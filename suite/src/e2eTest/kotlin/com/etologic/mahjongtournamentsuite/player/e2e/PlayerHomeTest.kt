@@ -39,8 +39,8 @@ class PlayerHomeTest : PlayerE2eTest() {
         val inPlaySelected = hasText("In play", ignoreCase = true) and isSelected()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
         c.clickButton("Stats")
-        // On the iPhone the Overall part is below the skills of the player, out of the screen.
-        c.scrollListTo("Overall")
+        // The statistics of the player: their skills first.
+        c.waitForText("Win rate")
         c.pressBack()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
         c.waitForText("Test - Live ongoing tournament")
