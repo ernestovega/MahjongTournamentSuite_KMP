@@ -46,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.StatGrid
@@ -96,7 +97,7 @@ fun TournamentInfoTab(view: PlayerTournamentView) {
     val hasInfo = !venue.isEmpty || hasPlace || hasSchedule(tournament) || tournament.organizers.isNotEmpty()
     Column(
         // The padding is inside the scroll, so the content ends at the tabs.
-        Modifier.fillMaxWidth().verticalScrollWithIndicators(rememberScrollState(), MtsScrollbar.Overlay).padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().verticalScrollWithIndicators(rememberScrollState(), MtsScrollbar.Overlay).padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!view.tournament.inRegistration) ProgressCard(view.progress)
