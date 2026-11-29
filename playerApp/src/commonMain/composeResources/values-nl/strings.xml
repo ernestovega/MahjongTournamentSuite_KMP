@@ -295,7 +295,7 @@
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Alleen de organisatie ziet het.</string>
     <string name="preg_food">Dieetwensen (optioneel)</string>
-    <string name="preg_food_hint">Allergieën, intoleranties of diëten. Privé: alleen de organisatie ziet het.</string>
+    <string name="preg_food_hint">Privé: alleen de organisatie ziet het.</string>
     <string name="preg_consent">Ik ga ermee akkoord dat de organisatie dit bewaart om het eten van het toernooi voor te bereiden.</string>
     <string name="preg_manage_title">Mijn inschrijving</string>
     <string name="preg_shared_email_note">Een andere inschrijving voor dit toernooi gebruikt ook %1$s. Dat is geen probleem, bijvoorbeeld voor een ouder en een kind.

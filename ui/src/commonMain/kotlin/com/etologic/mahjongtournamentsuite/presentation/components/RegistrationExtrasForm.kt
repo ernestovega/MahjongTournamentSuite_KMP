@@ -155,12 +155,11 @@ fun RegistrationExtrasForm(
     }
 }
 
+/** The option with its price in brackets, as part of its label: "No (− 15 €)" (Ernesto, 29-nov). */
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.OptionText(label: String, price: String) {
-    Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-    if (price.isNotEmpty()) {
-        Text(price, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = MtsTheme.spacing.sm))
-    }
+    // The price never breaks inside: "(+ 35 €)" goes whole to the next line when it does not fit.
+    Text(if (price.isEmpty()) label else "$label (${price.replace(' ', '\u00A0')})", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
 }
 
 /**
@@ -180,9 +179,10 @@ fun RegistrationExtrasSummary(
     if (feeCents == null && visible.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         if (feeCents != null) SummaryLine(stringResource(Res.string.extras_fee), money(feeCents, currency))
-        // Each question in two lines, the question small and the answer under it, with its price at the right: easier
-        // to read than question and answer in one line (Ernesto, 29-nov).
-        visible.forEach { field ->
+        // Each question with a divider over it, as the rows of the summary of the registrations (Ernesto, 29-nov): the
+        // question small, the answer under it and its price at the right.
+        visible.forEachIndexed { index, field ->
+            if (index > 0 || feeCents != null) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             val answer = answers[field.id]!!
             val price = field.options.filter { it.id in answer.optionIds }.sumOf { it.priceCents }
             SummaryAnswer(field.title, extraAnswerText(field, answer), priceChange(price, currency))

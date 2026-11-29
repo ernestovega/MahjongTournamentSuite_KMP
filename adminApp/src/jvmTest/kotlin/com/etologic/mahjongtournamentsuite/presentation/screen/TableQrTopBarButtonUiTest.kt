@@ -51,7 +51,7 @@ class TableQrTopBarButtonUiTest {
     @Test
     fun anotherWindowOpensWithTheThemeOfTheOpenOne() {
         TableQrDisplayLink.opened(LINK, dark = true)
-        assertEquals(listOf(true), opens("table_qr_open_another"))
+        assertEquals(listOf(true), opens("open_another_window"))
     }
 
     @Test
@@ -61,7 +61,7 @@ class TableQrTopBarButtonUiTest {
             setContent { MtsTheme(useDarkTheme = false) { TableQrTopBarButton(LINK, enabled = true) { opened += it } } }
             onNodeWithTag("table_qr_show").performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("table_qr_show_dark").fetchSemanticsNodes().isNotEmpty() }
-            assertEquals(0, onAllNodesWithTag("table_qr_open_another").fetchSemanticsNodes().size)
+            assertEquals(0, onAllNodesWithTag("open_another_window").fetchSemanticsNodes().size)
         }
     }
 

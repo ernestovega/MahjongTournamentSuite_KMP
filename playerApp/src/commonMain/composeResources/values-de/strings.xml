@@ -295,7 +295,7 @@
     <string name="preg_email">E-Mail</string>
     <string name="preg_email_hint">Nur die Organisation sieht sie.</string>
     <string name="preg_food">Ernährungseinschränkungen (optional)</string>
-    <string name="preg_food_hint">Allergien, Unverträglichkeiten oder Diäten. Privat: nur die Organisation sieht es.</string>
+    <string name="preg_food_hint">Privat: nur die Organisation sieht es.</string>
     <string name="preg_consent">Ich bin einverstanden, dass die Organisation diese Angabe für das Essen des Turniers speichert.</string>
     <string name="preg_manage_title">Meine Anmeldung</string>
     <string name="preg_shared_email_note">Eine andere Anmeldung für dieses Turnier nutzt auch %1$s. Das ist in Ordnung, zum Beispiel für ein Elternteil und ein Kind.

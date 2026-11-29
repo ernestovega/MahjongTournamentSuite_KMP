@@ -295,7 +295,7 @@
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Only the organization sees it.</string>
     <string name="preg_food">Food restrictions (optional)</string>
-    <string name="preg_food_hint">Allergies, intolerances or diets. Private: only the organization sees it.</string>
+    <string name="preg_food_hint">Private: only the organization sees it.</string>
     <string name="preg_consent">I agree that the organization keeps this information to prepare the food of the tournament.</string>
     <string name="preg_manage_title">My registration</string>
     <string name="preg_shared_email_note">Another registration of this tournament also uses %1$s. That is fine, for example for a parent and a child.

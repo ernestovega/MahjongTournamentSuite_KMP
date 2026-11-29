@@ -1006,14 +1006,6 @@ internal fun ManageRegistrationDialog(
                     }
                     FoodFields(food, { food = it }, consent, { consent = it })
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
-                    TextButton(
-                        enabled = !busy &&
-                            (food.isBlank() || consent) &&
-                            (food != own.foodRestrictions || extrasChanged) &&
-                            RegistrationExtras.firstMissing(fields, extras) == null,
-                        onClick = { run { presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null) } },
-                        modifier = Modifier.testTag("registration-save"),
-                    ) { ButtonText(stringResource(Res.string.preg_save)) }
                     if (!afterDraw && list?.isTeams == true) {
                         HorizontalDivider()
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1073,6 +1065,16 @@ internal fun ManageRegistrationDialog(
             },
             confirmButton = {
                 MtsDialogButtons {
+                    // Save with the buttons of the dialog, always in sight (Ernesto, 29-nov): it was at the end of the
+                    // form, under the fold on a phone.
+                    Button(
+                        enabled = !busy &&
+                            (food.isBlank() || consent) &&
+                            (food != own.foodRestrictions || extrasChanged) &&
+                            RegistrationExtras.firstMissing(fields, extras) == null,
+                        onClick = { run { presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null) } },
+                        modifier = Modifier.testTag("registration-save"),
+                    ) { ButtonText(stringResource(Res.string.preg_save)) }
                     TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.preg_close)) }
                     if (!afterDraw) {
                         OutlinedButton(

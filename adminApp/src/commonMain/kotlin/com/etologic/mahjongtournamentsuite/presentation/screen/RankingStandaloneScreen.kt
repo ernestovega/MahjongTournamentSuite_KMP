@@ -159,6 +159,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.use_a_shorter_page_in
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -340,10 +341,12 @@ private fun RankingStandaloneContent(
             parts = scrollPart.second,
             tournamentName = snapshot?.tournament?.name,
         )
-        LaunchedEffect(status) { RankingDisplayLink.setStatus(tournamentId, status) }
+        // Each projection has an id: with several open, the control screen follows one (Ernesto, 2026-11-29).
+        val projectionId = remember { Random.nextLong().toString(36) }
+        LaunchedEffect(status) { RankingDisplayLink.setStatus(tournamentId, status, projectionId) }
         DisposableEffect(tournamentId) {
             RankingDisplayLink.hello(tournamentId)
-            onDispose { RankingDisplayLink.closeStatus(tournamentId) }
+            onDispose { RankingDisplayLink.closeStatus(tournamentId, projectionId) }
         }
     }
 
