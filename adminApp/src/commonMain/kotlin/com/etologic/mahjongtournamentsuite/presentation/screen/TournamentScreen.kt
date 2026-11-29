@@ -568,16 +568,6 @@ fun TournamentScreen(
             onBack = { requestAction(RoundEditorAction.Back) },
             leadingActions = {
                 ProfileInfo(profile, roleLabel, navController)
-                AppTopBarLeadingActions(
-                    onTimer = { requestAction(RoundEditorAction.Timer) },
-                    onRanking = { requestAction(RoundEditorAction.Rankings) },
-                )
-                // The code of the tournament in a window of its own, to project it, as the Timer and the Ranking. It does not
-                // leave the table, so it opens also with changes not saved.
-                // Its menu chooses the theme of the window: light or dark.
-                TableQrTopBarButton(link = tournament?.myTableQrLink(PublicSite.url), enabled = tournament != null) { dark ->
-                    tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor, dark) }
-                }
             },
             actions = {
                 if (canHere(Permission.TOURNAMENT_ROUND_CONTROL)) {
@@ -587,6 +577,17 @@ fun TournamentScreen(
                         onClick = { requestAction(RoundEditorAction.RoundControl) },
                         enabled = !isLoading,
                     )
+                }
+                // Timer, Ranking and QR at the right, between Round control and the More menu (Ernesto, 2026-11-29).
+                AppTopBarLeadingActions(
+                    onTimer = { requestAction(RoundEditorAction.Timer) },
+                    onRanking = { requestAction(RoundEditorAction.Rankings) },
+                )
+                // The code of the tournament in a window of its own, to project it, as the Timer and the Ranking. It does not
+                // leave the table, so it opens also with changes not saved.
+                // Its menu chooses the theme of the window: light or dark.
+                TableQrTopBarButton(link = tournament?.myTableQrLink(PublicSite.url), enabled = tournament != null) { dark ->
+                    tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor, dark) }
                 }
                 // The screens that are not used during the rounds, in one menu so that the top bar stays light.
                 AppTopBarMoreMenu {
