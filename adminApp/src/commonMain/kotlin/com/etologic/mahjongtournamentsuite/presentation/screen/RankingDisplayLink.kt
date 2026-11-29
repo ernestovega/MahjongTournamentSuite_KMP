@@ -126,6 +126,8 @@ internal data class RankingDisplayMessage(
     val closed: Boolean = false,
     /** A window that opened and asks the others for what they hold. */
     val hello: Boolean = false,
+    /** The projection that sends [status] or [closed], when several are open (Ernesto, 2026-11-29). */
+    val projectionId: String = "",
 )
 
 /** Carries the messages to the other windows or tabs of this computer that run the app. */
@@ -147,6 +149,12 @@ object RankingDisplayLink {
     private val json = Json { ignoreUnknownKeys = true }
     private val controls = MutableStateFlow<Map<String, RankingDisplayControl>>(emptyMap())
     private val statuses = MutableStateFlow<Map<String, RankingDisplayStatus>>(emptyMap())
+
+    /**
+     * The projection whose status the control screen shows, by tournament. With several projections open (Ernesto,
+     * 2026-11-29), each one pages on its own: the control follows the first one, and the next one when it closes.
+     */
+    private val owners = mutableMapOf<String, String>()
     private var listening = false
 
     val control: StateFlow<Map<String, RankingDisplayControl>> get() = start().let { controls.asStateFlow() }
@@ -162,16 +170,25 @@ object RankingDisplayLink {
 
     fun updateControl(tournamentId: String, change: (RankingDisplayControl) -> RankingDisplayControl) = setControl(tournamentId, change(control(tournamentId)))
 
-    fun setStatus(tournamentId: String, status: RankingDisplayStatus) {
+    fun setStatus(tournamentId: String, status: RankingDisplayStatus, projectionId: String = "") {
         start()
+        if (!takeStatus(tournamentId, projectionId)) return
         if (statuses.value[tournamentId] == status) return
         statuses.update { it + (tournamentId to status) }
-        send(RankingDisplayMessage(tournamentId, status = status))
+        send(RankingDisplayMessage(tournamentId, status = status, projectionId = projectionId))
     }
 
-    fun closeStatus(tournamentId: String) {
+    fun closeStatus(tournamentId: String, projectionId: String = "") {
+        if (owners[tournamentId].let { it != null && it != projectionId }) return
+        owners.remove(tournamentId)
         statuses.update { it - tournamentId }
-        send(RankingDisplayMessage(tournamentId, closed = true))
+        send(RankingDisplayMessage(tournamentId, closed = true, projectionId = projectionId))
+    }
+
+    /** Whether the status of [projectionId] is the one the control shows: the first projection open takes it. */
+    private fun takeStatus(tournamentId: String, projectionId: String): Boolean {
+        val owner = owners.getOrPut(tournamentId) { projectionId }
+        return owner == projectionId
     }
 
     /** A window that opens asks the others for the control and the status of [tournamentId]. */
@@ -189,6 +206,7 @@ object RankingDisplayLink {
         start()
         if (!betweenTabs) return
         statuses.update { it - tournamentId }
+        owners.remove(tournamentId)
         send(RankingDisplayMessage(tournamentId, hello = true))
     }
 
@@ -199,17 +217,21 @@ object RankingDisplayLink {
     internal fun reset() {
         controls.value = emptyMap()
         statuses.value = emptyMap()
+        owners.clear()
     }
 
     internal fun receive(text: String) {
         val message = runCatching { json.decodeFromString<RankingDisplayMessage>(text) }.getOrNull() ?: return
         val id = message.tournamentId
         message.control?.let { control -> controls.update { it + (id to control) } }
-        message.status?.let { status -> statuses.update { it + (id to status) } }
-        if (message.closed) statuses.update { it - id }
+        message.status?.let { status -> if (takeStatus(id, message.projectionId)) statuses.update { it + (id to status) } }
+        if (message.closed && owners[id].let { it == null || it == message.projectionId }) {
+            owners.remove(id)
+            statuses.update { it - id }
+        }
         if (message.hello) {
             controls.value[id]?.let { send(RankingDisplayMessage(id, control = it)) }
-            statuses.value[id]?.let { send(RankingDisplayMessage(id, status = it)) }
+            statuses.value[id]?.let { send(RankingDisplayMessage(id, status = it, projectionId = owners[id].orEmpty())) }
         }
     }
 

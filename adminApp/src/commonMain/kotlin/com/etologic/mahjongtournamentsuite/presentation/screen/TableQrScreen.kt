@@ -37,7 +37,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppButtonsEnabled
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
 import com.etologic.mahjongtournamentsuite.presentation.theme.label
-import mahjongtournamentsuite.adminapp.generated.resources.table_qr_open_another
+import mahjongtournamentsuite.adminapp.generated.resources.open_another_window
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -459,14 +459,14 @@ fun TableQrTopBarButton(link: String?, enabled: Boolean, onOpen: (dark: Boolean)
             if (link != null && TableQrDisplayLink.isOpen(link)) {
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.table_qr_open_another)) },
+                    text = { Text(stringResource(Res.string.open_another_window)) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
                     onClick = {
                         open = false
                         outerMenu?.dismiss()
                         onOpen(themes[link] ?: false)
                     },
-                    modifier = Modifier.testTag("table_qr_open_another"),
+                    modifier = Modifier.testTag("open_another_window"),
                 )
             }
         }
