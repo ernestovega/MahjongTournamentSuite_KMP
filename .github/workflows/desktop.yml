@@ -194,6 +194,16 @@ jobs:
           path: msix/*.msix
           if-no-files-found: error
 
+      - name: Microsoft Store reminder
+        if: runner.os == 'Windows' && github.ref_name == 'main'
+        shell: bash
+        run: |
+          {
+            echo "## Microsoft Store: manual upload pending"
+            echo "Download the \`msstore-msix\` artifact of this run and upload it in Partner Center (app 9PKVM3JB0105) as a new submission."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Microsoft Store::Upload the msstore-msix artifact of this run to Partner Center by hand."
+
       - name: Notarize
         if: runner.os == 'macOS' && env.SIGNED == 'true'
         env:
