@@ -49,6 +49,23 @@ class TableQrTopBarButtonUiTest {
     }
 
     @Test
+    fun anotherWindowOpensWithTheThemeOfTheOpenOne() {
+        TableQrDisplayLink.opened(LINK, dark = true)
+        assertEquals(listOf(true), opens("table_qr_open_another"))
+    }
+
+    @Test
+    fun withoutAWindowThereIsNoOtherToOpen() {
+        val opened = mutableListOf<Boolean>()
+        runComposeUiTest {
+            setContent { MtsTheme(useDarkTheme = false) { TableQrTopBarButton(LINK, enabled = true) { opened += it } } }
+            onNodeWithTag("table_qr_show").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("table_qr_show_dark").fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(0, onAllNodesWithTag("table_qr_open_another").fetchSemanticsNodes().size)
+        }
+    }
+
+    @Test
     fun aClosedWindowOpensAgain() {
         TableQrDisplayLink.opened(LINK, dark = false)
         TableQrDisplayLink.closed(LINK)
