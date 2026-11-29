@@ -422,7 +422,10 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val actionText = buttonCaps(if (url == null) stringResource(Res.string.apps_soon) else buttonText)
         val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } + AppButtonPadding
-        val besideTheName = maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
+        // On a phone every button goes under its text, all alike (Ernesto, 29-nov-2026); on wider windows beside it,
+        // unless a long text leaves no room.
+        val besideTheName = !MtsTheme.windowWidth.isCompact &&
+            maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
