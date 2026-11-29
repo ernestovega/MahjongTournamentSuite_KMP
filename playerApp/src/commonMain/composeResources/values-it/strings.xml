@@ -334,7 +334,6 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Scarica l'app</string>
-    <string name="apps_intro">MTS è anche un'app per telefoni, tablet e computer. Mostra gli stessi tornei di questo sito, con lo stesso account.</string>
     <string name="apps_ios">iPhone e iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>

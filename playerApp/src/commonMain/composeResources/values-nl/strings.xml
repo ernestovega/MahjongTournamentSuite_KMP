@@ -334,7 +334,6 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Download de app</string>
-    <string name="apps_intro">MTS is ook een app voor telefoons, tablets en computers. Hij toont dezelfde toernooien als deze website, met hetzelfde account.</string>
     <string name="apps_ios">iPhone en iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>

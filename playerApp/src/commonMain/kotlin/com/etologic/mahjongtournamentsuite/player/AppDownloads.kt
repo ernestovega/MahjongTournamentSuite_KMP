@@ -62,7 +62,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
 import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
-import mahjongtournamentsuite.playerapp.generated.resources.apps_intro
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
@@ -391,7 +390,6 @@ fun AppsScreen() {
             scrollable = true,
         ) {
             SectionCard {
-                Text(stringResource(Res.string.apps_intro), style = MaterialTheme.typography.bodyMedium)
                 AppList(device)
             }
         }

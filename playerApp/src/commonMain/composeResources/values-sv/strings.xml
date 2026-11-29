@@ -334,7 +334,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Hämta appen</string>
-    <string name="apps_intro">MTS finns också som app för mobiler, surfplattor och datorer. Den visar samma turneringar som den här webben, med samma konto.</string>
     <string name="apps_ios">iPhone och iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
