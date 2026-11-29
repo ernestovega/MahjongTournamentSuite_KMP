@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Più tardi</string>
     <string name="preg_open">Iscrizioni aperte</string>
     <string name="preg_closed">Iscrizioni chiuse</string>
-    <string name="preg_places">%1$d con un posto su %2$s\n%3$d in lista d'attesa</string>
+    <string name="preg_places">%1$d/%2$s · Lista d'attesa: %3$d</string>
     <string name="preg_status_pending">Apri il link dell'email che ti abbiamo inviato per confermare l'iscrizione.</string>
     <string name="preg_status_label">Stato</string>
     <string name="preg_places_label">Posti</string>

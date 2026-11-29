@@ -591,9 +591,10 @@ internal fun TournamentCard(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
+                                // One short line, a bit bigger: "54/80 · Waiting list: 0" (Ernesto, 29-nov).
                                 registrationPlacesText(registration.confirmed, registration.maxPlayers, registration.waiting),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                         // Already registered: no button. The stamp of the card says it (Ernesto, 21-nov).

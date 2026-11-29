@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Later</string>
     <string name="preg_open">Inschrijving geopend</string>
     <string name="preg_closed">Inschrijving gesloten</string>
-    <string name="preg_places">%1$d met een plaats van %2$s\n%3$d op de wachtlijst</string>
+    <string name="preg_places">%1$d/%2$s · Wachtlijst: %3$d</string>
     <string name="preg_status_pending">Open de link in de e-mail die we je stuurden om je inschrijving te bevestigen.</string>
     <string name="preg_status_label">Status</string>
     <string name="preg_places_label">Plaatsen</string>

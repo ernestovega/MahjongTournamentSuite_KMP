@@ -253,7 +253,7 @@
     <string name="my_table_dismiss">Позже</string>
     <string name="preg_open">Регистрация открыта</string>
     <string name="preg_closed">Регистрация закрыта</string>
-    <string name="preg_places">%1$d с местом из %2$s\n%3$d в листе ожидания</string>
+    <string name="preg_places">%1$d/%2$s · Лист ожидания: %3$d</string>
     <string name="preg_status_pending">Откройте ссылку из письма, чтобы подтвердить регистрацию.</string>
     <string name="preg_status_label">Статус</string>
     <string name="preg_places_label">Места</string>

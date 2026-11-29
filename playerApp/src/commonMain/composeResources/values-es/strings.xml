@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Más tarde</string>
     <string name="preg_open">Inscripciones abiertas</string>
     <string name="preg_closed">Inscripciones cerradas</string>
-    <string name="preg_places">%1$d con plaza de %2$s\n%3$d en lista de espera</string>
+    <string name="preg_places">%1$d/%2$s · Lista de espera: %3$d</string>
     <string name="preg_status_pending">Abre el enlace del email que te enviamos para confirmar tu inscripción.</string>
     <string name="preg_status_label">Estado</string>
     <string name="preg_places_label">Plazas</string>

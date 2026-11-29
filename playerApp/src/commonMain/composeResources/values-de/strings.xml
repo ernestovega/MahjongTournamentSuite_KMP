@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Später</string>
     <string name="preg_open">Anmeldung geöffnet</string>
     <string name="preg_closed">Anmeldung geschlossen</string>
-    <string name="preg_places">%1$d mit Platz von %2$s\n%3$d auf der Warteliste</string>
+    <string name="preg_places">%1$d/%2$s · Warteliste: %3$d</string>
     <string name="preg_status_pending">Öffne den Link in der E-Mail, die wir dir geschickt haben, um deine Anmeldung zu bestätigen.</string>
     <string name="preg_status_label">Status</string>
     <string name="preg_places_label">Plätze</string>

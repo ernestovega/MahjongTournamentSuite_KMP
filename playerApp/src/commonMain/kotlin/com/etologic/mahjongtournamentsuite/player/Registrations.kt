@@ -477,7 +477,7 @@ internal fun RegistrationsTab(tournament: Tournament) {
     }
 }
 
-/** "12 with a place of 60 · 3 on the waiting list". */
+/** "12/60 · Waiting list: 3". */
 @Composable
 internal fun registrationPlacesText(confirmed: Int, maxPlayers: Int?, waiting: Int): String = stringResource(Res.string.preg_places, confirmed, maxPlayers?.toString() ?: "∞", waiting)
 

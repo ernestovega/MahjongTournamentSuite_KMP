@@ -55,8 +55,7 @@ class TournamentCardRegistrationUiTest {
     fun anOpenTournamentShowsItsPlacesAndTheButtonToRegister() = runComposeUiTest {
         card(tournament(), mark = null)
 
-        onNodeWithText("40 with a place of 64", substring = true).assertExists()
-        onNodeWithText("3 on the waiting list", substring = true).assertExists()
+        onNodeWithText("40/64 · Waiting list: 3").assertExists()
         onNodeWithTag("tournament-register").performClick()
         waitForIdle()
         assertEquals(1, opened, "Register opens the tournament, where the person registers")
@@ -78,19 +77,19 @@ class TournamentCardRegistrationUiTest {
     fun closedRegistrationsHaveNoButton() = runComposeUiTest {
         card(tournament(RegistrationPhase.CLOSED), mark = null)
         onNodeWithTag("tournament-register").assertDoesNotExist()
-        onNodeWithText("40 with a place of 64", substring = true).assertExists()
+        onNodeWithText("40/64 ·", substring = true).assertExists()
     }
 
     @Test
     fun withoutALimitThePlacesHaveNoEnd() = runComposeUiTest {
         card(tournament().copy(registration = RegistrationSettings(maxPlayers = null, confirmed = 12)), mark = null)
-        onNodeWithText("12 with a place of ∞", substring = true).assertExists()
+        onNodeWithText("12/∞ · Waiting list: 0").assertExists()
     }
 
     @Test
     fun afterTheDrawTheCardHasNoRegistrations() = runComposeUiTest {
         card(tournament().copy(drawPending = false), mark = null)
         onNodeWithTag("tournament-register").assertDoesNotExist()
-        onNodeWithText("with a place of", substring = true).assertDoesNotExist()
+        onNodeWithText("Waiting list:", substring = true).assertDoesNotExist()
     }
 }

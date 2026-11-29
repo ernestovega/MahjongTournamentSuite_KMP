@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Later</string>
     <string name="preg_open">Registrations are open</string>
     <string name="preg_closed">Registrations are closed</string>
-    <string name="preg_places">%1$d with a place of %2$s\n%3$d on the waiting list</string>
+    <string name="preg_places">%1$d/%2$s · Waiting list: %3$d</string>
     <string name="preg_status_pending">Open the link of the email we sent you to confirm your registration.</string>
     <string name="preg_status_label">Status</string>
     <string name="preg_places_label">Places</string>
