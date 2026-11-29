@@ -937,6 +937,9 @@ class TournamentScreenUiTest {
                 onAllNodes((hasText(name) or hasContentDescription(name)) and hasClickAction()).onFirst().performClick()
                 waitForIdle()
             }
+            // The QR asks for the theme of its window.
+            onNodeWithTag("table_qr_show_light").performClick()
+            waitForIdle()
             onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
             // The ranking opens in a window of its own, and this window goes to its control.
             onAllNodes((hasText("Ranking") or hasContentDescription("Ranking")) and hasClickAction()).onFirst().performClick()
