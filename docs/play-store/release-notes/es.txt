@@ -1,0 +1,6 @@
+• Control del ranking proyectado en pantalla aparte, con la opción de ocultar los resultados de las últimas rondas hasta revelarlos.
+• Tarjeta de mano rediseñada en el editor de mesa.
+• Foto pública y alias: tu foto primero, y puedes ocultarla.
+• Las analíticas son opcionales y se cambian desde el perfil.
+• Mejores rivales en una lista compacta, filtros que se recogen al desplazar y un botón Atrás más coherente.
+• Correcciones y mejoras de rendimiento.
