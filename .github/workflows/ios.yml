@@ -208,12 +208,12 @@ jobs:
             ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             test > build/xcodebuild-ui-tests.log 2>&1 || {
-              grep -nE "Test Case|error|XCTAssert|failed|Failing|Assertion" build/xcodebuild-ui-tests.log | head -120 || true
+              grep -niE "Test case|error|XCTAssert|failed|Failing|Assertion" build/xcodebuild-ui-tests.log | head -120 || true
               echo "--- end of the log ---"
               tail -80 build/xcodebuild-ui-tests.log
               exit 1
             }
-          grep -E "Test Case .*(passed|failed)|Executed [0-9]+ test" build/xcodebuild-ui-tests.log | tail -20
+          grep -iE "Test case .*(passed|failed)|Executed [0-9]+ test|TEST SUCCEEDED" build/xcodebuild-ui-tests.log | tail -20 || true
 
       - name: Keep the build log
         if: always()
