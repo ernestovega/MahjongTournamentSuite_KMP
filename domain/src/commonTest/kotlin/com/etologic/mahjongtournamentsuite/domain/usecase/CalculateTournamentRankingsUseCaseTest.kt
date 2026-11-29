@@ -52,6 +52,37 @@ class CalculateTournamentRankingsUseCaseTest {
     }
 
     @Test
+    fun chickenHandsKeepTheTenBestLikeTheBestHands() {
+        // Twelve players on three tables, each with chicken hands: player p wins p of them, so the ten with most stay.
+        val players = (1..12).map { TournamentPlayer(id = it, name = "Player $it", team = 1) }
+        var handId = 0
+        val tables = (0 until 3).map { t ->
+            val ids = (1..4).map { t * 4 + it }
+            val table = TableState(
+                roundId = 1,
+                tableId = t + 1,
+                playerIds = ids,
+                playerEastId = ids[0].toString(),
+                playerSouthId = ids[1].toString(),
+                playerWestId = ids[2].toString(),
+                playerNorthId = ids[3].toString(),
+                playerEastScore = "0",
+                playerSouthScore = "0",
+                playerWestScore = "0",
+                playerNorthScore = "0",
+                isCompleted = true,
+                useTotalsOnly = false,
+            )
+            RankingTable(table, ids.flatMap { id -> List(id) { hand(id = ++handId, winner = id.toString(), score = "8", chicken = true) } })
+        }
+
+        val result = calculate(players, tables, includeTeams = false)
+
+        assertEquals((12 downTo 3).toList(), result.chickenHands.map { it.playerId })
+        assertEquals((1..10).toList(), result.chickenHands.map { it.position })
+    }
+
+    @Test
     fun ignoresHandsThatAreNotDoneInSpecialRankings() {
         val players = listOf(
             TournamentPlayer(id = 1, name = "Player 1", team = 1),

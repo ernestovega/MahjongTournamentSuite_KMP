@@ -85,7 +85,7 @@ class Ga4ValidationSmokeTest {
         val client = HttpClient.newHttpClient()
         // Every event of the app is checked, with its own parameters or with none.
         val problems = TelemetryEvent.all.mapNotNull { event ->
-            val body = measurementBody("test-client", properties, System.currentTimeMillis() / 1000, event, examples[event].orEmpty())
+            val body = measurementBody("test-client", properties, System.currentTimeMillis() / 1000, event, examples[event].orEmpty(), desktopDevice())
             val request = HttpRequest.newBuilder(
                 URI("https://www.google-analytics.com/debug/mp/collect?measurement_id=$measurementId&api_secret=$apiSecret"),
             ).POST(HttpRequest.BodyPublishers.ofString(body)).build()

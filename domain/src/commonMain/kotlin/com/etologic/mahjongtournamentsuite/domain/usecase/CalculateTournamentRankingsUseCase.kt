@@ -104,6 +104,8 @@ class CalculateTournamentRankingsUseCase {
                     .thenByDescending { it.points }
                     .thenByDescending { it.score },
             )
+            // The ten best, like the best hands (Ernesto, 2026-11-29).
+            .take(MAX_CHICKEN_HANDS)
             .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
 
         val bestHands = playedHands
@@ -150,5 +152,6 @@ class CalculateTournamentRankingsUseCase {
 
     private companion object {
         const val MAX_BEST_HANDS = 10
+        const val MAX_CHICKEN_HANDS = 10
     }
 }

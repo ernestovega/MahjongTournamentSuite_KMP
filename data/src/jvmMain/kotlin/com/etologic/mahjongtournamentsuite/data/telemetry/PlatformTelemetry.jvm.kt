@@ -60,6 +60,7 @@ internal class DesktopTelemetry(
     private var consent = runCatching { preferences.getBoolean(CONSENT_KEY, false) }.getOrDefault(false)
     // The answer of this run counts even when the preferences cannot be saved.
     private var answered = runCatching { preferences.get(CONSENT_KEY, null) != null }.getOrDefault(false)
+    private val device = desktopDevice()
 
     init {
         properties[TelemetryProperty.PLATFORM] = "desktop"
@@ -97,7 +98,7 @@ internal class DesktopTelemetry(
     private fun send(name: String, params: Map<String, Any>) {
         if (!consent) return
         runCatching {
-            val body = measurementBody(clientId, properties, sessionId, name, params)
+            val body = measurementBody(clientId, properties, sessionId, name, params, device)
             val request = HttpRequest.newBuilder(
                 URI("$endpoint?measurement_id=$measurementId&api_secret=$apiSecret"),
             ).timeout(Duration.ofSeconds(5)).POST(HttpRequest.BodyPublishers.ofString(body)).build()
@@ -126,9 +127,11 @@ internal fun measurementBody(
     sessionId: Long,
     name: String,
     params: Map<String, Any>,
+    device: DesktopDevice? = null,
 ): String = JsonObject(
-    mapOf(
+    listOfNotNull(
         "client_id" to JsonPrimitive(clientId),
+        device?.let { "device" to it.toJson() },
         "user_properties" to JsonObject(properties.mapValues { JsonObject(mapOf("value" to JsonPrimitive(it.value))) }),
         "events" to JsonArray(
             listOf(
@@ -147,8 +150,47 @@ internal fun measurementBody(
                 ),
             ),
         ),
-    ),
+    ).toMap(),
 ).toString()
+
+/**
+ * The system of the computer, for the `device` field of the Measurement Protocol. The Measurement Protocol does not
+ * read it by itself, so without it GA4 shows the system of the desktop app as "(not set)". It holds no personal data.
+ * [operatingSystem] uses the names that GA4 shows for the web: Windows, Macintosh and Linux.
+ */
+internal data class DesktopDevice(val operatingSystem: String, val operatingSystemVersion: String, val language: String) {
+    fun toJson() = JsonObject(
+        mapOf(
+            "category" to JsonPrimitive("desktop"),
+            "operating_system" to JsonPrimitive(operatingSystem),
+            "operating_system_version" to JsonPrimitive(operatingSystemVersion),
+            "language" to JsonPrimitive(language),
+        ),
+    )
+}
+
+/**
+ * The device from the Java values `os.name` and `os.version`. Windows 11 says version 10.0, but its name is
+ * "Windows 11", so the version of Windows comes from the name.
+ */
+internal fun desktopDevice(
+    osName: String = System.getProperty("os.name").orEmpty(),
+    osVersion: String = System.getProperty("os.version").orEmpty(),
+    language: String = Locale.getDefault().toLanguageTag(),
+): DesktopDevice {
+    val name = osName.trim()
+    val lower = name.lowercase(Locale.ROOT)
+    return when {
+        lower.startsWith("windows") -> DesktopDevice(
+            "Windows",
+            name.substringAfter(' ', "").trim().ifEmpty { osVersion.trim() },
+            language,
+        )
+        lower.startsWith("mac") -> DesktopDevice("Macintosh", osVersion.trim(), language)
+        lower.contains("linux") -> DesktopDevice("Linux", osVersion.trim(), language)
+        else -> DesktopDevice(name.ifEmpty { "(not set)" }, osVersion.trim(), language)
+    }
+}
 
 /** A file in the home folder. A crash writes it, and the next start sends it. */
 internal class FilePendingCrashStore(private val file: File) : PendingCrashStore {

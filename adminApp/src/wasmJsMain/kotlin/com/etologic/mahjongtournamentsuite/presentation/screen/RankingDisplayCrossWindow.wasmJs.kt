@@ -24,6 +24,8 @@ private external fun listenRankingMessages(onMessage: (String) -> Unit)
 
 /** The projected ranking opens in another tab: the tabs of the app talk through a BroadcastChannel of the browser. */
 internal actual object RankingDisplayCrossWindow {
+    actual val betweenTabs: Boolean = true
+
     actual fun post(message: String) = postRankingMessage(message)
 
     actual fun listen(onMessage: (String) -> Unit) = listenRankingMessages(onMessage)
