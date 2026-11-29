@@ -415,7 +415,7 @@ private fun TableQrProjectionContent(
         val roomWidth = maxWidth
         val roomHeight = maxHeight
         val wide = roomWidth > roomHeight * 1.3f
-        val titleStyle = if (wide) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium
+        val titleStyle = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall
         if (wide) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
                 Column(
@@ -424,7 +424,7 @@ private fun TableQrProjectionContent(
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
                 ) {
                     ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 160.dp)
-                    ProjectionTexts(tournamentName, link, titleStyle, TextAlign.Center, colors)
+                    ProjectionTexts(tournamentName, link, titleStyle, TextAlign.Center, colors, wide)
                 }
                 QrCode(link, Modifier.size(minOf(roomHeight, roomWidth * 0.55f)).testTag("table_qr_projection_code"), colors)
             }
@@ -435,7 +435,7 @@ private fun TableQrProjectionContent(
                 Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
                     QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"), colors)
                 }
-                ProjectionHint(link, TextAlign.Center, colors)
+                ProjectionHint(link, TextAlign.Center, colors, wide = false)
             }
         }
     }
@@ -454,18 +454,25 @@ private fun ProjectionLogo(organizerName: String, logoUrl: String?, organizerCol
 }
 
 @Composable
-private fun ProjectionTexts(tournamentName: String, link: String, titleStyle: TextStyle, align: TextAlign, colors: ProjectionColors) {
+private fun ProjectionTexts(tournamentName: String, link: String, titleStyle: TextStyle, align: TextAlign, colors: ProjectionColors, wide: Boolean) {
     Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, maxLines = 3, overflow = TextOverflow.Ellipsis)
-    ProjectionHint(link, align, colors)
+    ProjectionHint(link, align, colors, wide)
 }
 
 @Composable
-private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionColors) {
-    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-        Text(stringResource(Res.string.table_qr_hint), style = MaterialTheme.typography.headlineSmall, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionColors, wide: Boolean) {
+    // On a projector the lines under the name go almost as big as it, so the room reads them from far away.
+    val typography = MaterialTheme.typography
+    val hintStyle = if (wide) typography.headlineMedium else typography.headlineSmall
+    val openAppStyle = if (wide) typography.titleLarge else typography.titleMedium
+    val siteStyle = if (wide) typography.headlineSmall else typography.titleLarge
+    // Room between the texts, so the room reads each line on its own from far away.
+    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
         Spacer(Modifier.height(MtsTheme.spacing.sm))
-        Text(stringResource(Res.string.table_qr_open_app), style = MaterialTheme.typography.titleMedium, color = colors.secondaryText, textAlign = align, modifier = Modifier.fillMaxWidth())
-        Text(link.mainSite(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.table_qr_hint), style = hintStyle, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(MtsTheme.spacing.xl))
+        Text(stringResource(Res.string.table_qr_open_app), style = openAppStyle, color = colors.secondaryText, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(link.mainSite(), style = siteStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
     }
 }
 
