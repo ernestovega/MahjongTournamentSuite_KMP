@@ -25,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconBu
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.contentDescription
+import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.icon
 import com.etologic.mahjongtournamentsuite.presentation.theme.rememberScreenThemeController
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -479,7 +480,8 @@ private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionCol
 /** "Or just open the app:" over the main site, both alike. On a projector they go bigger, so the room reads them from far away. */
 @Composable
 private fun ProjectionSite(link: String, align: TextAlign, colors: ProjectionColors, wide: Boolean) {
-    val style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge
+    // In the text font, which reads the address better than the font of the titles.
+    val style = (if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge).inTextFont()
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         Text(stringResource(Res.string.table_qr_open_app), style = style, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
         Text(link.mainSite(), style = style, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
