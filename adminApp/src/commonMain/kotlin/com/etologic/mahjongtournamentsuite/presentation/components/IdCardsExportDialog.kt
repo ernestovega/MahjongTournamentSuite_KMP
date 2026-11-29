@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Straighten
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
@@ -408,7 +409,7 @@ fun IdCardsExportDialog(
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }

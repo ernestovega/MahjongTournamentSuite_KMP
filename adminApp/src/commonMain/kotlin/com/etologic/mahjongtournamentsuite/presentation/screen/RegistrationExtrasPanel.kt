@@ -59,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.moneyInput
 import com.etologic.mahjongtournamentsuite.domain.model.parseMoneyCents
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
@@ -534,7 +535,7 @@ internal fun RegistrationExtraDialog(
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }

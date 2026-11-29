@@ -26,7 +26,8 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsWindowWidth
  *   main one on the right;
  * - a destructive action is red: filled when it is the main button, outlined when it is a secondary one;
  * - when the content scrolls and there is more than one button, the buttons go at the end of the content, inside its
- *   scroll, and not fixed under it (Ernesto, 2026-11-29): [MtsDialogScrollButtons], with an empty confirm slot.
+ *   scroll, and not fixed under it (Ernesto, 2026-11-29): [MtsDialogScrollButtons], with
+ *   `confirmButton = ButtonsInContent` (ui).
  */
 
 /** The colors of the buttons of the suite that are not in the Material defaults. */
@@ -128,7 +129,8 @@ fun MtsDialogButtons(modifier: Modifier = Modifier, stacked: Boolean? = null, co
 /**
  * The buttons of a dialog whose content scrolls, at the end of that content and inside its scroll (Ernesto,
  * 2026-11-29): the last item of the scrolling column, or of the lazy list, of the text slot. The confirm slot of the
- * AlertDialog stays empty (`confirmButton = {}`). A dialog with only one button keeps it in the confirm slot.
+ * AlertDialog is `ButtonsInContent` (ui), which gives the content the space Material keeps for the buttons. A dialog
+ * with only one button keeps it in the confirm slot.
  * [top] is the space over the buttons, added to the spacing of the column.
  */
 @Composable

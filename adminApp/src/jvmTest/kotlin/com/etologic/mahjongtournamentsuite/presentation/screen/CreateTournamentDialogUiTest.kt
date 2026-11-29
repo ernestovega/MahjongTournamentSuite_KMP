@@ -25,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepositor
 import com.etologic.mahjongtournamentsuite.domain.usecase.DrawTournamentScheduleUseCase
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.IdCardProofPresenter
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -80,15 +81,15 @@ class CreateTournamentDialogUiTest {
         onAllNodesWithText(" *").assertCountEquals(GeneralRequiredFieldCount)
         onNodeWithText("Fields marked with * are required.").assertExists()
 
-        onNodeWithText("Organizers").performClick()
+        onNodeWithText("Organizers").scrollToAndClick()
         waitForIdle()
         onAllNodesWithText(" *").assertCountEquals(OrganizersRequiredFieldCount)
 
-        onNodeWithText("Venue").performClick()
+        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
         onAllNodesWithText(" *").assertCountEquals(VenueRequiredFieldCount)
 
-        onNodeWithText("Schedule").performClick()
+        onNodeWithText("Schedule").scrollToAndClick()
         waitForIdle()
         onAllNodesWithText(" *").assertCountEquals(ScheduleRequiredFieldCount)
     }
@@ -101,11 +102,11 @@ class CreateTournamentDialogUiTest {
 
         onNodeWithTag("drawExplanationButton").assertExists()
 
-        registrationSwitch.performClick()
+        registrationSwitch.scrollToAndClick()
         waitForIdle()
         onNodeWithTag("drawExplanationButton").assertDoesNotExist()
 
-        registrationSwitch.performClick()
+        registrationSwitch.scrollToAndClick()
         waitForIdle()
         onNodeWithTag("drawExplanationButton").assertExists()
     }
@@ -114,7 +115,7 @@ class CreateTournamentDialogUiTest {
     @Test
     fun theExplanationShowsBothWaysToDrawInOrder() = runComposeUiTest {
         showForm()
-        onNodeWithTag("drawExplanationButton").performClick()
+        onNodeWithTag("drawExplanationButton").scrollToAndClick()
         waitForIdle()
         onNodeWithText("First way: seat by seat").assertExists()
         onNodeWithContentDescription("Flowchart of the draw").assertExists()
@@ -130,7 +131,7 @@ class CreateTournamentDialogUiTest {
     @Test
     fun theExplanationEndsWithTheBlocks() = runComposeUiTest {
         showForm()
-        onNodeWithTag("drawExplanationButton").performClick()
+        onNodeWithTag("drawExplanationButton").scrollToAndClick()
         waitForIdle()
         onNodeWithTag("drawBlocksTitle").performScrollTo().assertIsDisplayed()
             .assertTextEquals("Third case: more rounds than fit without repeats")
@@ -179,7 +180,7 @@ class CreateTournamentDialogUiTest {
         )
 
         // With registrations open there is no draw now.
-        onNode(isToggleable() and hasText("Open registrations")).performClick()
+        onNode(isToggleable() and hasText("Open registrations")).scrollToAndClick()
         waitForIdle()
         onNodeWithTag("createRoundsNotice").assertDoesNotExist()
     }
@@ -188,13 +189,13 @@ class CreateTournamentDialogUiTest {
     fun emptyRequiredFieldsAreMarkedWrongWithAShortText() = runComposeUiTest {
         showForm()
 
-        onNodeWithText("Create").performClick()
+        onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Name is required.").assertExists()
         onNodeWithText("Use 1 to 10 characters.").assertExists()
 
-        onNodeWithText("Venue").performClick()
+        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Select a host country.").assertExists()
         onNodeWithText("City is required.").assertExists()
@@ -205,10 +206,10 @@ class CreateTournamentDialogUiTest {
     @Test
     fun aWrongFieldOnAnotherTabOpensThatTab() = runComposeUiTest {
         showForm()
-        onNodeWithText("Schedule").performClick()
+        onNodeWithText("Schedule").scrollToAndClick()
         waitForIdle()
 
-        onNodeWithText("Create").performClick()
+        onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
 
         // The first wrong field is on the General tab, so the dialog goes back to it.
@@ -218,13 +219,13 @@ class CreateTournamentDialogUiTest {
     @Test
     fun anInvalidContactEmailIsMarkedWrong() = runComposeUiTest {
         showForm()
-        onNodeWithText("Venue").performClick()
+        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Contact email").performTextInput("not an email")
 
-        onNodeWithText("Create").performClick()
+        onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Venue").performClick()
+        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Use a valid email address.").assertExists()
@@ -233,7 +234,7 @@ class CreateTournamentDialogUiTest {
     @Test
     fun aWrongFieldIsClearedWhenTheUserTypesInIt() = runComposeUiTest {
         showForm()
-        onNodeWithText("Create").performClick()
+        onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Name is required.").assertExists()
 
@@ -247,7 +248,7 @@ class CreateTournamentDialogUiTest {
     @Test
     fun theTimeZoneIsAFieldWithAMenuAndStartsWithTheZoneOfTheDevice() = runComposeUiTest {
         showForm()
-        onNodeWithText("Venue").performClick()
+        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Time zone").assertExists()
@@ -291,11 +292,11 @@ class CreateTournamentDialogUiTest {
         showForm()
         awaitText("Crear")
 
-        onNodeWithText("Crear").performClick()
+        onNodeWithText("Crear").scrollToAndClick()
         awaitText("El nombre es obligatorio.")
         onNodeWithText("Usa de 1 a 10 caracteres.").assertExists()
 
-        onNodeWithText("Sede").performClick()
+        onNodeWithText("Sede").scrollToAndClick()
         awaitText("Elige un país anfitrión.")
         onNodeWithText("La ciudad es obligatoria.").assertExists()
         onNodeWithText("Añade un enlace de Google Maps, o escribe el nombre de la sede y la dirección.").assertExists()

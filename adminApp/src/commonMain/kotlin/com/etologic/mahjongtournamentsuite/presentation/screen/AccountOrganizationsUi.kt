@@ -28,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AccountRequestKind
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
@@ -216,7 +217,7 @@ internal fun RemoveFromOrganizationsDialog(
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }

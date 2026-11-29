@@ -91,6 +91,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
@@ -888,7 +889,7 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }
@@ -1081,7 +1082,7 @@ internal fun ManageRegistrationDialog(
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }
@@ -1195,7 +1196,7 @@ private fun NoEmaNumberDialog(onSend: (NoEmaNumberRequest) -> Unit, onDismiss: (
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }

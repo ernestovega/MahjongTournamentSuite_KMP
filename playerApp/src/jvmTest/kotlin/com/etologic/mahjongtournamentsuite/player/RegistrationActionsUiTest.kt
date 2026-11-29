@@ -10,7 +10,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -180,7 +179,7 @@ class RegistrationActionsUiTest {
         // A button low in a dialog that scrolls: a click out of the dialog would close it.
         val node = onNode(hasClickAction() and hasText(text) and !hasSetTextAction())
         if (scroll) node.performScrollTo()
-        node.performClick()
+        node.scrollToAndClick()
         waitForIdle()
     }
 
@@ -191,7 +190,7 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(own = captain)
         show(repository)
         waitForTag("registration-manage")
-        onNodeWithTag("registration-manage").performClick()
+        onNodeWithTag("registration-manage").scrollToAndClick()
         waitForTag("registration-shared-email")
         waitFor("BEA RUIZ")
         onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextReplacement("Vegan")
@@ -222,7 +221,7 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(own = OwnRegistration("10990003", "CARLA GIL", "FR", RegistrationStatus.CONFIRMED, 3), failing = true)
         show(repository)
         waitForTag("registration-manage")
-        onNodeWithTag("registration-manage").performClick()
+        onNodeWithTag("registration-manage").scrollToAndClick()
         waitFor("Create the team")
         field("Team name").performTextInput("Tigers")
         click("Create the team")
@@ -266,9 +265,9 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())))
         show(repository, auth = account(signedIn = true, emaId = "10990004"))
         waitFor("Nobody has registered yet.")
-        onNodeWithTag("registration-register").performClick()
+        onNodeWithTag("registration-register").scrollToAndClick()
         waitFor("You register as DANI SOL (EMA 10990004).")
-        onNodeWithTag("registration-submit").performClick()
+        onNodeWithTag("registration-submit").scrollToAndClick()
         waitFor("You are number 3 on the waiting list")
         assertEquals(listOf("register:10990004"), repository.calls)
     }
@@ -280,9 +279,9 @@ class RegistrationActionsUiTest {
         waitFor("ANA LOPEZ")
         field("Search").performTextInput("nobody")
         waitFor("Nobody matches the search.")
-        onNodeWithTag("registration-register").performClick()
+        onNodeWithTag("registration-register").scrollToAndClick()
         waitFor("(EMA 10990009)")
-        onNodeWithTag("registration-submit").performClick()
+        onNodeWithTag("registration-submit").scrollToAndClick()
         waitFor("with place 4")
     }
 
@@ -291,9 +290,9 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())), failing = true)
         show(repository, auth = account(signedIn = true, emaId = "10990004"))
         waitFor("Nobody has registered yet.")
-        onNodeWithTag("registration-register").performClick()
+        onNodeWithTag("registration-register").scrollToAndClick()
         waitFor("(EMA 10990004)")
-        onNodeWithTag("registration-submit").performClick()
+        onNodeWithTag("registration-submit").scrollToAndClick()
         waitFor("OK")
         click("OK")
         assertEquals(listOf("register:10990004"), repository.calls)
@@ -304,7 +303,7 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(own = captain, failing = true)
         show(repository)
         waitForTag("registration-manage")
-        onNodeWithTag("registration-manage").performClick()
+        onNodeWithTag("registration-manage").scrollToAndClick()
         waitFor("Cancel my registration")
         click("Cancel my registration")
         waitFor("Cancel your registration?")

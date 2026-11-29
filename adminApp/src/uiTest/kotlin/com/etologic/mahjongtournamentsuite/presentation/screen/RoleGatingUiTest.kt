@@ -48,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepositor
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -145,7 +146,7 @@ class RoleGatingUiTest {
         onNodeWithText("EMA players").assertExists()
         // The tools for development are in one DEV menu.
         onAllNodesWithText("App errors").assertCountEquals(0)
-        onNodeWithText("DEV").performClick()
+        onNodeWithText("DEV").scrollToAndClick()
         waitForIdle()
         listOf("Activity", "App errors", "Design system", "Screenshots", "Versions", "Privacy policy", "API (Swagger)", "Staging (test site)")
             .forEach { onNodeWithText(it).assertExists() }
@@ -180,14 +181,14 @@ class RoleGatingUiTest {
         show(world) { TournamentsScreen(rememberNavController()) }
         awaitText("Me")
 
-        onNodeWithText("Me").performClick()
+        onNodeWithText("Me").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Profile").assertExists()
         onNodeWithText("me@example.test").assertExists()
         onNodeWithText("Save").assertIsNotEnabled()
         onNodeWithText("Alias").performTextReplacement("Mei")
         onNodeWithText("Save").assertIsEnabled()
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { world.store.profile.value?.alias == "Mei" }
 
         assertEquals("Mei", world.store.profile.value?.alias)
@@ -222,16 +223,16 @@ class RoleGatingUiTest {
         show(world, registry = registry) { PlayerBaseScreen(rememberNavController()) }
 
         awaitText("20001")
-        onNodeWithText("New player").performClick()
+        onNodeWithText("New player").scrollToAndClick()
         awaitText("Add player")
         onNode(hasText("EMA number") and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("99999")
         onNode(hasText("First name") and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("Test")
         onNode(hasText("Last name") and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("Zulu")
-        onNode(hasText("Country") and hasAnyAncestor(isDialog())).performClick()
+        onNode(hasText("Country") and hasAnyAncestor(isDialog())).scrollToAndClick()
         awaitText("No country")
-        onAllNodesWithText("No country").onFirst().performClick()
+        onAllNodesWithText("No country").onFirst().scrollToAndClick()
         waitForIdle()
-        onNode(hasText("Add player") and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        onNode(hasText("Add player") and hasClickAction() and hasAnyAncestor(isDialog())).scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
         assertEquals("", registry.saved.single().country)
 
@@ -248,7 +249,7 @@ class RoleGatingUiTest {
         show(world, listOf(player.copy(country = "GBR"), babbage)) { PlayerBaseScreen(rememberNavController()) }
 
         awaitText("10001")
-        onAllNodes(hasText("10001", substring = true) and !hasSetTextAction()).onFirst().performClick()
+        onAllNodes(hasText("10001", substring = true) and !hasSetTextAction()).onFirst().scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Ada") and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
 
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("Babb")
@@ -271,10 +272,10 @@ class RoleGatingUiTest {
         show(world, registry = registry) { PlayerBaseScreen(rememberNavController()) }
 
         awaitText("10002")
-        onNodeWithContentDescription("10002", substring = true).performClick()
+        onNodeWithContentDescription("10002", substring = true).scrollToAndClick()
         // The small test window shows only the top of the third row, under the filters: its click action is run directly.
         onNodeWithContentDescription("10003", substring = true).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        onNodeWithText("Delete players (2)").performClick()
+        onNodeWithText("Delete players (2)").scrollToAndClick()
         awaitText("Delete the EMA players?")
         // The warning names the player with data and its tournaments: it is deactivated, not deleted.
         onNodeWithText("1 player has results in tournaments", substring = true).assertExists()
@@ -282,16 +283,16 @@ class RoleGatingUiTest {
         onNodeWithText("ALAN TURING (10003)").assertExists()
         onNodeWithText("• Open de Madrid").assertExists()
         assertEquals(emptyList(), registry.deleteRequests)
-        onAllNodesWithText("Delete players (2)").onLast().performClick()
+        onAllNodesWithText("Delete players (2)").onLast().scrollToAndClick()
         awaitText("Deleted")
         awaitText("Deactivated")
 
         assertEquals(listOf(listOf("10002", "10003")), registry.deleteRequests)
-        onNodeWithText("OK").performClick()
+        onNodeWithText("OK").scrollToAndClick()
         waitForIdle()
         // The deleted player leaves the list at once. The deactivated one stays, and its details say so.
         onAllNodesWithText("10002", substring = true).assertCountEquals(0)
-        onAllNodesWithText("10003", substring = true).onFirst().performClick()
+        onAllNodesWithText("10003", substring = true).onFirst().scrollToAndClick()
         awaitText("Deactivated")
         onNodeWithText("0 selected").assertExists()
     }
@@ -322,7 +323,7 @@ class RoleGatingUiTest {
         show(world, listOf(player)) { PlayerBaseScreen(rememberNavController()) }
 
         awaitText("10001")
-        onAllNodesWithText("10001", substring = true).onFirst().performClick()
+        onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
         waitForIdle()
 
         onAllNodesWithText("Save").assertCountEquals(0)
@@ -336,15 +337,15 @@ class RoleGatingUiTest {
         show(world, registry = registry) { PlayerBaseScreen(rememberNavController()) }
 
         awaitText("10001")
-        onAllNodesWithText("10001", substring = true).onFirst().performClick()
+        onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
         waitForIdle()
         onNodeWithText("Hide from the public").performScrollTo()
         // The list checkboxes come first; the switch is in the details, after them.
-        onAllNodes(isToggleable()).onLast().assertIsOff().performClick()
+        onAllNodes(isToggleable()).onLast().assertIsOff().scrollToAndClick()
         waitForIdle()
         onNodeWithText("Save").performScrollTo().performClick()
         awaitText("Save player changes")
-        onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+        onNode(hasText("Save") and hasAnyAncestor(isDialog())).scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
 
         assertTrue(registry.saved.single().hiddenFromPublic)
@@ -356,7 +357,7 @@ class RoleGatingUiTest {
         show(world, listOf(player.copy(hiddenFromPublic = true))) { PlayerBaseScreen(rememberNavController()) }
 
         awaitText("10001")
-        onAllNodesWithText("10001", substring = true).onFirst().performClick()
+        onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
         waitForIdle()
 
         onAllNodes(isToggleable()).onFirst().assertIsOn().assertIsNotEnabled()
@@ -389,7 +390,7 @@ class RoleGatingUiTest {
 
         onNodeWithText("New user").assertExists()
         awaitText("boss@example.test")
-        onNodeWithText("boss@example.test").performClick()
+        onNodeWithText("boss@example.test").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Save").assertExists()
     }
@@ -421,7 +422,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").performClick()
+        onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Disable account").assertExists()
@@ -432,7 +433,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").performClick()
+        onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
 
         // Save comes first and Cancel last: one under the other, or in a row with Save on the right.
@@ -448,9 +449,9 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").performClick()
+        onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Global role").performClick()
+        onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
 
         onAllNodesWithText("Player").onFirst().assertExists()
@@ -461,7 +462,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.EDITOR, listOf(boss, ed, me))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("me@example.test")
-        onNodeWithText("me@example.test").performClick()
+        onNodeWithText("me@example.test").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Save").assertExists()
@@ -473,7 +474,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.EDITOR, listOf(boss, ed, me))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").performClick()
+        onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
 
         onAllNodesWithText("Save").assertCountEquals(0)
@@ -484,7 +485,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.EDITOR, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("boss@example.test")
-        onNodeWithText("boss@example.test").performClick()
+        onNodeWithText("boss@example.test").scrollToAndClick()
         waitForIdle()
 
         onAllNodesWithText("Save").assertCountEquals(0)
@@ -495,12 +496,12 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.EDITOR, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("New user").performClick()
+        onNodeWithText("New user").scrollToAndClick()
         waitForIdle()
 
         // The role is Player and cannot change: the field opens no menu, so only the role filter and the row of Ed say Editor.
         onNodeWithText("Confirm email").assertExists()
-        onNodeWithText("Global role").performClick()
+        onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
         onAllNodesWithText("Editor").assertCountEquals(2)
     }
@@ -510,14 +511,14 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.CLUB_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("New user").performClick()
+        onNodeWithText("New user").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Global role").performClick()
+        onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
 
         // A club admin never creates a super admin: only the role filter and the row of Boss say Super Admin.
         onAllNodesWithText("Super Admin").assertCountEquals(2)
-        onAllNodesWithText("Club Admin").onLast().performClick()
+        onAllNodesWithText("Club Admin").onLast().scrollToAndClick()
         waitForIdle()
         onNodeWithText("Add an organization").assertExists()
         onNodeWithText("A Club Admin needs at least one organization.").assertExists()
@@ -529,16 +530,16 @@ class RoleGatingUiTest {
         show(world) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").performClick()
+        onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
         onAllNodesWithText("Disable account").assertCountEquals(0)
         onAllNodesWithText("Delete account").assertCountEquals(0)
-        onNodeWithText("Remove from my organizations").performClick()
+        onNodeWithText("Remove from my organizations").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("And ask a Super Admin to disable the account").performClick()
+        onNodeWithText("And ask a Super Admin to disable the account").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Reason for the Super Admins").performTextInput("Left the club")
-        onNodeWithText("Remove").performClick()
+        onNodeWithText("Remove").scrollToAndClick()
         waitForIdle()
 
         assertEquals(listOf("removal e1 DISABLE Left the club"), world.admin.calls)
@@ -559,7 +560,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.CLUB_ADMIN, listOf(boss, former))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("former@example.test")
-        onNodeWithText("former@example.test").performClick()
+        onNodeWithText("former@example.test").scrollToAndClick()
         waitForIdle()
         onNodeWithText("This account was disabled when it lost its last tournament.", substring = true).assertExists()
         onNodeWithText("Global role").assertIsEnabled()
@@ -570,7 +571,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("New user").performClick()
+        onNodeWithText("New user").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Confirm email").assertExists()
@@ -580,7 +581,7 @@ class RoleGatingUiTest {
     fun theRoleChoiceOfAnEditorIsLockedWhileAdminsCanChangeIt() = runComposeUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").performClick()
+        onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Global role").assertIsEnabled()
     }
@@ -589,7 +590,7 @@ class RoleGatingUiTest {
     fun anEditorCannotChangeTheRoleOfAnAccount() = runComposeUiTest {
         show(World(GlobalUserRole.EDITOR, listOf(boss, ed, me))) { GlobalUsersScreen(rememberNavController()) }
         awaitText("me@example.test")
-        onNodeWithText("me@example.test").performClick()
+        onNodeWithText("me@example.test").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Global role").assertIsNotEnabled()
@@ -611,11 +612,11 @@ class RoleGatingUiTest {
         show(world) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").performClick()
+        onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Remove from my organizations").performClick()
+        onNodeWithText("Remove from my organizations").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Remove").performClick()
+        onNodeWithText("Remove").scrollToAndClick()
         awaitText("Network request failed.")
     }
 }

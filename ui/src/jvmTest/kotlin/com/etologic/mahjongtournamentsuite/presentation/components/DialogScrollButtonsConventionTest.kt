@@ -6,9 +6,9 @@ import kotlin.test.assertEquals
 
 /**
  * In a dialog whose content scrolls, with more than one button, the buttons go at the end of the content, inside its
- * scroll (Ernesto, 29-nov-2026): [MtsDialogScrollButtons], and an empty confirm slot. The scan reads every
- * `AlertDialog(` call of the sources: a scroll in its text slot and two or more buttons in its confirm or dismiss
- * slot break the rule.
+ * scroll (Ernesto, 29-nov-2026): [MtsDialogScrollButtons], and `confirmButton = ButtonsInContent`. The scan reads
+ * every `AlertDialog(` call of the sources: a scroll in its text slot and two or more buttons in its confirm or
+ * dismiss slot break the rule, and so do buttons in the scroll with another confirm slot.
  */
 class DialogScrollButtonsConventionTest {
     private val scroll = Regex("""inDialog = true|dialogVerticalScroll\(|verticalScroll\(|LazyColumn\(|ScrollableColumnWithScrollbar\(|LazyColumnWithScrollbar\(""")
@@ -78,7 +78,10 @@ class DialogScrollButtonsConventionTest {
             val call = match.range.last..closing(source, match.range.last, '(', ')')
             val scrolls = scroll.containsMatchIn(slot(source, call, "text"))
             val fixed = button.findAll(slot(source, call, "confirmButton") + slot(source, call, "dismissButton")).count()
-            if (scrolls && fixed > 1) "${file.path}:${source.substring(0, match.range.first).count { it == '\n' } + 1}" else null
+            val inScroll = slot(source, call, "text").contains("MtsDialogScrollButtons")
+            val buttonsInContent = source.substring(call.first, call.last).contains("confirmButton = ButtonsInContent")
+            val line = source.substring(0, match.range.first).count { it == '\n' } + 1
+            if ((scrolls && fixed > 1) || (inScroll && !buttonsInContent)) "${file.path}:$line" else null
         }.toList()
     }
 
@@ -93,7 +96,7 @@ class DialogScrollButtonsConventionTest {
         assertEquals(
             emptyList(),
             sourceFiles().flatMap(::offenders),
-            "Put the buttons of a dialog that scrolls at the end of its content, in MtsDialogScrollButtons, with confirmButton = {}.",
+            "Put the buttons of a dialog that scrolls at the end of its content, in MtsDialogScrollButtons, with confirmButton = ButtonsInContent.",
         )
     }
 }

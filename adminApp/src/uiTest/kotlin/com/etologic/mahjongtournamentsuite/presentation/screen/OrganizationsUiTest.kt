@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -30,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.EditTournamen
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.presenter.IdCardProofPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -104,7 +104,7 @@ class OrganizationsUiTest {
         typeInto("Google Maps link", link)
         awaitText("Calle Mayor 1")
         assertEquals(link, asked)
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
 
         val draft = assertNotNull(saved)
         assertEquals(OrganizationPlace(link, "Club room", "Calle Mayor 1", "Madrid"), draft.place)
@@ -117,14 +117,14 @@ class OrganizationsUiTest {
         showEditor(organization = club, onSave = { saved = it })
 
         typeInto("Name of the premises", "Club room")
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         awaitText("Add a Google Maps link or an address")
         assertNull(saved)
 
         typeInto("Address", "Calle Mayor 1")
         // Every button ignores a second press within 500 ms.
         pressClock += 600.milliseconds
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         assertEquals(OrganizationPlace(name = "Club room", address = "Calle Mayor 1"), saved?.place)
     }
 
@@ -133,7 +133,7 @@ class OrganizationsUiTest {
         var saved: OrganizationDraft? = null
         showEditor(organization = club, onSave = { saved = it })
 
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         assertTrue(assertNotNull(saved).place.isEmpty)
     }
 
@@ -144,7 +144,7 @@ class OrganizationsUiTest {
         showEditor(organization = federation, onSave = { saved = it })
 
         assertEquals(0, onAllNodesWithText("Club premises").fetchSemanticsNodes().size)
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         assertTrue(assertNotNull(saved).place.isEmpty, "a federation saves no place")
     }
 
@@ -192,7 +192,7 @@ class OrganizationsUiTest {
             }
         }
         waitForIdle()
-        onNodeWithText("Organizers").performClick()
+        onNodeWithText("Organizers").scrollToAndClick()
         awaitText("Main organizer")
     }
 

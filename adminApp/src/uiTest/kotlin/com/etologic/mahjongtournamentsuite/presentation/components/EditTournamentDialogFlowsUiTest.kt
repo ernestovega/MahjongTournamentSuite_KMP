@@ -37,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPre
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeAdminRepository
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeSignedInAuthRepository
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeTournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -154,7 +155,7 @@ class EditTournamentDialogFlowsUiTest {
     private fun ComposeUiTest.field(label: String) = onNode(hasSetTextAction() and hasText(label))
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().size
     private fun ComposeUiTest.click(text: String) {
-        button(text).performClick()
+        button(text).scrollToAndClick()
         waitForIdle()
     }
     private fun ComposeUiTest.save() = click("Save")
@@ -217,7 +218,7 @@ class EditTournamentDialogFlowsUiTest {
     fun aCoOrganizerCanBeRemovedBeforeTheSave() = runComposeUiTest {
         val world = show(valid.copy(organizerIds = listOf("org-es", "org-fr")))
         tab("Organizers")
-        onNode(hasContentDescription("Remove Paris Club"), useUnmergedTree = true).performClick()
+        onNode(hasContentDescription("Remove Paris Club"), useUnmergedTree = true).scrollToAndClick()
         waitForIdle()
         assertEquals(0, onAllNodes(hasContentDescription("Remove Paris Club"), useUnmergedTree = true).fetchSemanticsNodes().size)
         save()
@@ -308,14 +309,14 @@ class EditTournamentDialogFlowsUiTest {
     fun theDatePickerGivesBackTheChosenDates() = runComposeUiTest {
         show()
         tab("Schedule")
-        onNode(hasClickAction() and hasContentDescription("Choose start date")).performClick()
+        onNode(hasClickAction() and hasContentDescription("Choose start date")).scrollToAndClick()
         waitForIdle()
         click("OK")
         field("From").assert(hasText("22/10/2026"))
         field("To").assert(hasText("24/10/2026"))
-        onNode(hasClickAction() and hasContentDescription("Choose end date")).performClick()
+        onNode(hasClickAction() and hasContentDescription("Choose end date")).scrollToAndClick()
         waitForIdle()
-        onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick()
+        onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
         waitForIdle()
         assertEquals(1, onAllNodes(hasClickAction() and hasText("Cancel")).fetchSemanticsNodes().size)
     }
@@ -364,7 +365,7 @@ class EditTournamentDialogFlowsUiTest {
         click("Delete")
         onNodeWithText("Delete tournament", substring = true).assertExists()
         onNodeWithText("This will permanently delete \"Open\" (ID: t1).", substring = true).assertExists()
-        onAllNodes(hasClickAction() and hasText("Delete")).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick()
+        onAllNodes(hasClickAction() and hasText("Delete")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { world.deletedCalls == 1 }
         assertEquals(listOf("t1"), world.deleted)
     }
@@ -373,13 +374,13 @@ class EditTournamentDialogFlowsUiTest {
     fun aRefusedDeleteShowsTheErrorAndCancelKeepsTheTournament() = runComposeUiTest {
         val world = show()
         click("Delete")
-        onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick()
+        onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
         waitForIdle()
         assertEquals(0, count("This will permanently delete \"Open\" (ID: t1).", substring = true))
 
         pressClock += 1.seconds
         click("Delete")
-        onAllNodes(hasClickAction() and hasText("Delete")).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick()
+        onAllNodes(hasClickAction() and hasText("Delete")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { count("Network request failed.") > 0 }
         assertEquals(0, world.deletedCalls)
     }
@@ -426,7 +427,7 @@ class EditTournamentDialogFlowsUiTest {
         waitUntil(timeoutMillis = 5_000) { count("Italy") > 0 }
         onNodeWithTag(SELECT_SEARCH_TAG).performTextInput("ital")
         waitForIdle()
-        onNode(hasText("Italy") and !hasSetTextAction()).performClick()
+        onNode(hasText("Italy") and !hasSetTextAction()).scrollToAndClick()
         waitForIdle()
         assertEquals(0, count("Select a host country."))
         pressClock += 1.seconds

@@ -34,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppButtonsEnabled
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
@@ -238,7 +239,7 @@ internal fun TablesIdsDialogContent(
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }

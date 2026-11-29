@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
@@ -26,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import java.util.Locale
 import kotlin.test.AfterTest
@@ -68,7 +68,7 @@ class RegistrationExtrasUiTest {
 
     private fun ComposeUiTest.tapTag(tag: String) {
         clock += 1.seconds
-        onNode(hasTestTag(tag)).performClick()
+        onNode(hasTestTag(tag)).scrollToAndClick()
         waitForIdle()
     }
 
@@ -176,9 +176,9 @@ class RegistrationExtrasUiTest {
         waitForIdle()
         onNode(hasTestTag("registration-extra-type-TEXT")).assertDoesNotExist()
         onNode(hasTestTag("registration-extra-title") and hasSetTextAction()).performTextReplacement("Arrival")
-        onNode(hasTestTag("registration-extra-type")).performClick()
+        onNode(hasTestTag("registration-extra-type")).scrollToAndClick()
         waitForIdle()
-        onNode(hasText("Text") and hasClickAction()).performClick()
+        onNode(hasText("Text") and hasClickAction()).scrollToAndClick()
         waitForIdle()
         tapTag("registration-extra-save")
 

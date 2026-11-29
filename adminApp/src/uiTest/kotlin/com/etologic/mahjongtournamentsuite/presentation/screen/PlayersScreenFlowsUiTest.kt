@@ -15,7 +15,6 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
@@ -44,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalBackgrou
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -148,11 +148,11 @@ class PlayersScreenFlowsUiTest {
 
     /** The Send of the dialog of the missing emails, drawn over the Invitations dialog. */
     private fun ComposeUiTest.sendTheTypedEmails() {
-        onAllNodes(hasClickAction() and hasText("Send (1)")).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick()
+        onAllNodes(hasClickAction() and hasText("Send (1)")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
     }
 
     private fun ComposeUiTest.click(text: String) {
-        button(text).performClick()
+        button(text).scrollToAndClick()
         waitForIdle()
     }
 
@@ -168,7 +168,7 @@ class PlayersScreenFlowsUiTest {
         lastTextField().performTextInput("china")
         waitForIdle()
         assertEquals(0, count("BEN SMITH"))
-        onNode(hasClickAction() and hasText(cai.emaId, substring = true)).performClick()
+        onNode(hasClickAction() and hasText(cai.emaId, substring = true)).scrollToAndClick()
 
         waitUntil(timeoutMillis = 5_000) { world.server.writes.isNotEmpty() }
         assertEquals(listOf("assign 3 03000003"), world.server.writes)
@@ -180,7 +180,7 @@ class PlayersScreenFlowsUiTest {
         world.server.writesSucceed = false
         show(world)
         click("Assign")
-        onNode(hasClickAction() and hasText(ana.emaId, substring = true)).performClick()
+        onNode(hasClickAction() and hasText(ana.emaId, substring = true)).scrollToAndClick()
         awaitText("Error")
         click("OK")
         assertEquals(0, count("Error"))
@@ -382,9 +382,9 @@ class PlayersScreenFlowsUiTest {
         val world = world(slotBen)
         world.accounts.fails = true
         show(world)
-        onAllNodesWithContentDescription("Player actions")[0].performClick()
+        onAllNodesWithContentDescription("Player actions")[0].scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Edit email").performClick()
+        onNodeWithText("Edit email").scrollToAndClick()
         waitForIdle()
         onNodeWithText("BEN SMITH").assertExists()
         onNode(hasSetTextAction() and hasText("Email")).performTextInput("ben@example.test")

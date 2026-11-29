@@ -1,11 +1,15 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
 /**
@@ -39,6 +43,12 @@ fun AlertDialog(
     properties: DialogProperties = DialogProperties(),
 ) {
     DialogBackHandler(properties.dismissOnBackPress, onDismissRequest)
+    // With the buttons inside the content, the space that Material keeps under the text for them goes to the content.
+    val content = if (confirmButton === ButtonsInContent && dismissButton == null && text != null) {
+        { Box(Modifier.intoButtonSpace()) { text() } }
+    } else {
+        text
+    }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
@@ -46,7 +56,7 @@ fun AlertDialog(
         dismissButton = dismissButton,
         icon = icon,
         title = title,
-        text = text,
+        text = content,
         shape = shape,
         containerColor = containerColor,
         iconContentColor = iconContentColor,
@@ -55,4 +65,23 @@ fun AlertDialog(
         tonalElevation = tonalElevation,
         properties = properties,
     )
+}
+
+/**
+ * The confirm slot of a dialog whose buttons are at the end of its content, inside its scroll
+ * ([MtsDialogScrollButtons]): `confirmButton = ButtonsInContent`. The dialog then gives the content the space under
+ * it that Material keeps for the buttons, so the dialog ends as close under the buttons as it does with fixed ones.
+ */
+val ButtonsInContent: @Composable () -> Unit = {}
+
+/** The space that Material keeps between the text of an AlertDialog and its buttons. */
+private val MaterialTextBottomPadding = 24.dp
+
+/** The content takes [MaterialTextBottomPadding] more than its place, over the padding under it. */
+private fun Modifier.intoButtonSpace(): Modifier = layout { measurable, constraints ->
+    val extra = MaterialTextBottomPadding.roundToPx()
+    val maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight + extra else Constraints.Infinity
+    val placeable = measurable.measure(constraints.copy(maxHeight = maxHeight))
+    val height = (placeable.height - extra).coerceIn(constraints.minHeight, maxOf(constraints.minHeight, placeable.height))
+    layout(placeable.width, height) { placeable.place(0, 0) }
 }

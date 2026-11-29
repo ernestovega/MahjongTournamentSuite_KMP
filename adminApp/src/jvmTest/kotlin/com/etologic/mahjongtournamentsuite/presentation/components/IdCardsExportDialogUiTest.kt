@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -21,6 +20,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardSheetLayout
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardStaffCandidate
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import java.util.Locale
 import kotlin.test.AfterTest
@@ -47,7 +47,7 @@ class IdCardsExportDialogUiTest {
     private fun ComposeUiTest.export(): IdCardSheetLayout? {
         // The buttons ignore a second press within 500 ms (real time).
         Thread.sleep(700)
-        onNodeWithText("Create PDF").performClick()
+        onNodeWithText("Create PDF").scrollToAndClick()
         waitForIdle()
         return exported
     }
@@ -78,9 +78,9 @@ class IdCardsExportDialogUiTest {
 
     private fun ComposeUiTest.chooseBack(current: String, choice: String) {
         Thread.sleep(700)
-        onAllNodesWithText(current).onFirst().performClick()
+        onAllNodesWithText(current).onFirst().scrollToAndClick()
         waitForIdle()
-        onAllNodesWithText(choice).onFirst().performClick()
+        onAllNodesWithText(choice).onFirst().scrollToAndClick()
         waitForIdle()
     }
 
@@ -134,7 +134,7 @@ class IdCardsExportDialogUiTest {
 
     private fun ComposeUiTest.press(node: androidx.compose.ui.test.SemanticsNodeInteraction) {
         Thread.sleep(700)
-        node.performClick()
+        node.scrollToAndClick()
         waitForIdle()
     }
 

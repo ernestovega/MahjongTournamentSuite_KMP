@@ -464,7 +464,7 @@ internal fun StatisticsFiltersDialog(
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 }

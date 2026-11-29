@@ -56,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.domain.validation.TournamentPlayerCou
 import com.etologic.mahjongtournamentsuite.presentation.components.AgendaItemEditorRow
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CreateProgressDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
@@ -917,7 +918,7 @@ fun CreateTournamentDialog(
                     }
                 }
             },
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 

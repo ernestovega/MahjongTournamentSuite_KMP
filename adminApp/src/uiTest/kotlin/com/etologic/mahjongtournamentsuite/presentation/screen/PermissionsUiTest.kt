@@ -18,6 +18,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.LevelPermissions
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.RolesCatalog
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,7 +56,7 @@ class PermissionsUiTest {
         show { AccountPermissionsDialog(editor, catalog, superAdmin, saving = false, onDismiss = {}, onSave = { saved = it }, onSaveAsNewRole = { _, _ -> }) }
         onNodeWithText("ID cards").performScrollTo().performClick()
         onNodeWithText("Changed for this person").assertExistsCompat()
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         val level = assertNotNull(saved?.get(GlobalUserRole.EDITOR))
         assertNull(level.customRoleId)
         assertEquals(editorDefaults - Permission.TOOLS_ID_CARDS, level.permissions)
@@ -65,9 +66,9 @@ class PermissionsUiTest {
     fun choosingACustomRoleStartsTheBoxesFromThatRole() = runComposeUiTest {
         var saved: Map<GlobalUserRole, LevelPermissions>? = null
         show { AccountPermissionsDialog(editor, catalog, superAdmin, saving = false, onDismiss = {}, onSave = { saved = it }, onSaveAsNewRole = { _, _ -> }) }
-        onNodeWithText("Editor (standard)").performClick()
-        onNodeWithText("Referee").performClick()
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Editor (standard)").scrollToAndClick()
+        onNodeWithText("Referee").scrollToAndClick()
+        onNodeWithText("Save").scrollToAndClick()
         assertEquals(LevelPermissions("r1", referee.permissions), saved?.get(GlobalUserRole.EDITOR))
     }
 
@@ -77,11 +78,11 @@ class PermissionsUiTest {
         show { AccountPermissionsDialog(editor, catalog, clubAdmin, saving = false, onDismiss = {}, onSave = { saved = it }, onSaveAsNewRole = { _, _ -> }) }
         onNodeWithText("Only a super admin changes single permissions", substring = true).assertExistsCompat()
         onNodeWithText("Edit players, tables, hands and results").assertIsNotEnabled()
-        onNodeWithText("Editor (standard)").performClick()
+        onNodeWithText("Editor (standard)").scrollToAndClick()
         // The registry role edits EMA players, which a club admin cannot do.
         assertTrue(onAllNodesWithText("Registry").fetchSemanticsNodes().isEmpty())
-        onNodeWithText("Referee").performClick()
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Referee").scrollToAndClick()
+        onNodeWithText("Save").scrollToAndClick()
         assertEquals(LevelPermissions("r1", null), saved?.get(GlobalUserRole.EDITOR))
     }
 
@@ -111,7 +112,7 @@ class PermissionsUiTest {
         onNodeWithText("Another role already has this name.").assertExistsCompat()
         onNodeWithText("Save").assertIsNotEnabled()
         onNodeWithText("Name").performTextInput(" 2")
-        onNodeWithText("Save").assertIsEnabled().performClick()
+        onNodeWithText("Save").assertIsEnabled().scrollToAndClick()
         assertEquals(Triple("referee 2", GlobalUserRole.EDITOR, setOf(Permission.TOURNAMENT_VIEW)), saved)
     }
 
@@ -131,7 +132,7 @@ class PermissionsUiTest {
         }
         onNodeWithText("Round control and Timer").assertIsNotEnabled()
         assertTrue(onAllNodesWithText("Save").fetchSemanticsNodes().isEmpty())
-        onNodeWithText("Duplicate").performClick()
+        onNodeWithText("Duplicate").scrollToAndClick()
         assertTrue(duplicated)
     }
 

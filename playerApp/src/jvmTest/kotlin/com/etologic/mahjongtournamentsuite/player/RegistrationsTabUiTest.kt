@@ -12,7 +12,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
@@ -211,18 +210,18 @@ class RegistrationsTabUiTest {
         val repository = FakeRegistrations()
         show(repository)
         waitUntil { onAllNodesWithTextExists("ANA LOPEZ") }
-        onNodeWithTag("registration-register").performClick()
+        onNodeWithTag("registration-register").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("registration-ema-search") }
         onNodeWithTag("registration-submit").assertIsNotEnabled()
         onNodeWithTag("registration-ema-search").performTextInput("dani")
         waitUntil { onAllNodesWithTextExists("DANI SOL") }
-        onNodeWithText("DANI SOL").performClick()
+        onNodeWithText("DANI SOL").scrollToAndClick()
         onNode(hasTestTag("registration-email") and hasSetTextAction()).performTextInput("dani@example.com")
         // Food restrictions need the consent.
         onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextInput("Celiac")
         onNodeWithTag("registration-submit").assertIsNotEnabled()
-        onNodeWithTag("registration-consent").performClick()
-        onNodeWithTag("registration-submit").assertIsEnabled().performClick()
+        onNodeWithTag("registration-consent").scrollToAndClick()
+        onNodeWithTag("registration-submit").assertIsEnabled().scrollToAndClick()
         waitUntil { repository.registered.isNotEmpty() }
         assertEquals(RegisterRequest("10990004", "dani@example.com", "Celiac", consent = true), repository.registered.single())
         waitUntil { onAllNodesWithTextExists("We sent a link to da***@example.com.", substring = true) }
@@ -238,12 +237,12 @@ class RegistrationsTabUiTest {
         onNodeWithTag("registration-team-missing").assertIsDisplayed()
         onNodeWithText("Your team is missing").assertIsDisplayed()
         onNodeWithTag("registration-register").assertDoesNotExist()
-        onNodeWithTag("registration-manage").performClick()
+        onNodeWithTag("registration-manage").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("registration-cancel") }
         onNodeWithText("Create the team").assertIsDisplayed()
-        onNodeWithTag("registration-cancel").performClick()
+        onNodeWithTag("registration-cancel").scrollToAndClick()
         waitUntil { onAllNodesWithTextExists("Cancel your registration?") }
-        onNodeWithText("Cancel registration").performClick()
+        onNodeWithText("Cancel registration").scrollToAndClick()
         waitUntil { repository.cancelled == 1 }
         waitUntil { onAllNodesWithTagExists("registration-register") }
     }
@@ -252,7 +251,7 @@ class RegistrationsTabUiTest {
     fun theWarningOfTheMissingTeamOpensTheRegistrationToSetUpTheTeam() = runComposeUiTest {
         show(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2)))
         waitUntil { onAllNodesWithTagExists("registration-set-up-team") }
-        onNodeWithTag("registration-set-up-team").performClick()
+        onNodeWithTag("registration-set-up-team").scrollToAndClick()
         waitUntil { onAllNodesWithTextExists("Create the team") }
     }
 
@@ -260,7 +259,7 @@ class RegistrationsTabUiTest {
     fun theOwnLineHasThePencilOfMyRegistration() = runComposeUiTest {
         show(FakeRegistrations(own = OwnRegistration("10990001", "ANA LOPEZ", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "dragons")))
         waitUntil { onAllNodesWithTagExists("registration-line-edit") }
-        onNodeWithTag("registration-line-edit").performClick()
+        onNodeWithTag("registration-line-edit").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("registration-cancel") }
     }
 
@@ -305,24 +304,24 @@ class RegistrationsTabUiTest {
         val repository = FakeRegistrations(list = paidList)
         show(repository, paidTournament)
         waitUntil { onAllNodesWithTagExists("registration-register") }
-        onNodeWithTag("registration-register").performClick()
+        onNodeWithTag("registration-register").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("extra-lunch") }
         // Lunch starts marked: the total is the fee.
         assertTotal("extras-form-total", "60 €")
         onNodeWithTag("extra-menu").assertDoesNotExist()
-        onNodeWithTag("extra-dinner-yes").performClick()
+        onNodeWithTag("extra-dinner-yes").scrollToAndClick()
         // The menu of the dinner shows with the yes and it is required.
         waitUntil { onAllNodesWithTagExists("extra-menu") }
         assertTotal("extras-form-total", "95 €")
-        onNodeWithTag("extra-lunch-no").performClick()
+        onNodeWithTag("extra-lunch-no").scrollToAndClick()
         assertTotal("extras-form-total", "80 €")
         onNodeWithTag("registration-ema-search").performTextInput("dani")
         waitUntil { onAllNodesWithTextExists("DANI SOL") }
-        onNodeWithText("DANI SOL").performClick()
+        onNodeWithText("DANI SOL").scrollToAndClick()
         onNode(hasTestTag("registration-email") and hasSetTextAction()).performTextInput("dani@example.com")
         onNodeWithTag("registration-submit").assertIsNotEnabled()
-        onNodeWithTag("extra-menu-fish").performClick()
-        onNodeWithTag("registration-submit").assertIsEnabled().performClick()
+        onNodeWithTag("extra-menu-fish").scrollToAndClick()
+        onNodeWithTag("registration-submit").assertIsEnabled().scrollToAndClick()
         waitUntil { repository.registered.isNotEmpty() }
         assertEquals(
             mapOf(
@@ -343,12 +342,12 @@ class RegistrationsTabUiTest {
         assertTotal("extras-total", "60 €")
         onNodeWithText("Lunch on Saturday and Sunday").assertIsDisplayed()
         onNodeWithText("You can change your options until", substring = true).assertIsDisplayed()
-        onNodeWithTag("registration-manage").performClick()
+        onNodeWithTag("registration-manage").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("extra-dinner") }
         // Nothing changed yet: nothing to save.
         onNodeWithTag("registration-save").assertIsNotEnabled()
-        onNodeWithTag("extra-lunch-no").performClick()
-        onNodeWithTag("registration-save").assertIsEnabled().performClick()
+        onNodeWithTag("extra-lunch-no").scrollToAndClick()
+        onNodeWithTag("registration-save").assertIsEnabled().scrollToAndClick()
         waitUntil { repository.own?.extras?.get("lunch")?.optionIds == listOf("no") }
     }
 
@@ -359,7 +358,7 @@ class RegistrationsTabUiTest {
         show(FakeRegistrations(own = own, list = paidList), started)
         waitUntil { onAllNodesWithTagExists("registration-own-extras") }
         onNodeWithText("You can change your options", substring = true).assertDoesNotExist()
-        onNodeWithTag("registration-manage").performClick()
+        onNodeWithTag("registration-manage").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("extra-lunch") }
         onNodeWithTag("extra-lunch-no").assertIsNotEnabled()
         waitUntil { onAllNodesWithTextExists("It can no longer be changed.") }
@@ -379,12 +378,12 @@ class RegistrationsTabUiTest {
         onNodeWithText("Your registration").assertIsDisplayed()
         assertTotal("extras-total", "95 €")
         onNodeWithText("Gala dinner").assertIsDisplayed()
-        onNodeWithTag("registration-manage").performClick()
+        onNodeWithTag("registration-manage").scrollToAndClick()
         waitUntil { onAllNodesWithTagExists("extra-menu") }
         onNodeWithTag("registration-cancel").assertDoesNotExist()
         onNodeWithText("Create the team").assertDoesNotExist()
-        onNodeWithTag("extra-menu-fish").performClick()
-        onNodeWithTag("registration-save").performClick()
+        onNodeWithTag("extra-menu-fish").scrollToAndClick()
+        onNodeWithTag("registration-save").scrollToAndClick()
         waitUntil { repository.own?.extras?.get("menu")?.optionIds == listOf("fish") }
     }
 

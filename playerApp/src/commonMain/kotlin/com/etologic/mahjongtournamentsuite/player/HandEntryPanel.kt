@@ -75,6 +75,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.HandProposal
 import com.etologic.mahjongtournamentsuite.domain.model.PenaltyEntry
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
@@ -547,7 +548,7 @@ fun HandEntryPanel(
                         }
                     }
                 },
-                confirmButton = {},
+                confirmButton = ButtonsInContent,
             )
         }
     }
@@ -616,7 +617,7 @@ fun HandEntryPanel(
                 },
                 // Hand 16 and a hand in the extra time end the table on their own. No other hand is the last one.
                 // The buttons centered, one under the other: Confirm, and below it Edit (Cancel for a draw) (Ernesto, 2026-11-25).
-                confirmButton = {},
+                confirmButton = ButtonsInContent,
             )
         }
     }
@@ -640,7 +641,7 @@ fun HandEntryPanel(
                         }
                     }
                 },
-                confirmButton = {},
+                confirmButton = ButtonsInContent,
             )
         }
     }
@@ -690,7 +691,7 @@ fun HandEntryPanel(
                         }
                     }
                 },
-                confirmButton = {},
+                confirmButton = ButtonsInContent,
             )
         }
     }

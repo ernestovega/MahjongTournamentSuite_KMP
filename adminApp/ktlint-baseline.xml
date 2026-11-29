@@ -79,7 +79,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/ActivityScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="345" column="1" source="standard:indent" />
+        <error line="346" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/CompletionStatus.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -95,7 +95,6 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/ErrorsScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="238" column="1" source="standard:indent" />
         <error line="239" column="1" source="standard:indent" />
         <error line="240" column="1" source="standard:indent" />
         <error line="241" column="1" source="standard:indent" />
@@ -119,6 +118,7 @@
         <error line="259" column="1" source="standard:indent" />
         <error line="260" column="1" source="standard:indent" />
         <error line="261" column="1" source="standard:indent" />
+        <error line="262" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/GlobalUsersScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -201,7 +201,6 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/OrganizationsScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="255" column="1" source="standard:indent" />
         <error line="256" column="1" source="standard:indent" />
         <error line="257" column="1" source="standard:indent" />
         <error line="258" column="1" source="standard:indent" />
@@ -291,6 +290,7 @@
         <error line="342" column="1" source="standard:indent" />
         <error line="343" column="1" source="standard:indent" />
         <error line="344" column="1" source="standard:indent" />
+        <error line="345" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PasswordResetsUi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -310,8 +310,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerBaseScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="767" column="1" source="standard:indent" />
-        <error line="774" column="1" source="standard:indent" />
+        <error line="768" column="1" source="standard:indent" />
         <error line="775" column="1" source="standard:indent" />
         <error line="776" column="1" source="standard:indent" />
         <error line="777" column="1" source="standard:indent" />
@@ -394,7 +393,7 @@
         <error line="854" column="1" source="standard:indent" />
         <error line="855" column="1" source="standard:indent" />
         <error line="856" column="1" source="standard:indent" />
-        <error line="875" column="1" source="standard:indent" />
+        <error line="857" column="1" source="standard:indent" />
         <error line="876" column="1" source="standard:indent" />
         <error line="877" column="1" source="standard:indent" />
         <error line="878" column="1" source="standard:indent" />
@@ -410,6 +409,7 @@
         <error line="888" column="1" source="standard:indent" />
         <error line="889" column="1" source="standard:indent" />
         <error line="890" column="1" source="standard:indent" />
+        <error line="891" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerCountScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -854,7 +854,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableQrScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="368" column="55" source="standard:function-signature" />
+        <error line="369" column="55" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableReconciler.kt">
         <error line="97" column="28" source="standard:argument-list-wrapping" />
@@ -870,8 +870,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TeamsScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="304" column="1" source="standard:indent" />
-        <error line="312" column="1" source="standard:indent" />
+        <error line="305" column="1" source="standard:indent" />
         <error line="313" column="1" source="standard:indent" />
         <error line="314" column="1" source="standard:indent" />
         <error line="315" column="1" source="standard:indent" />
@@ -950,6 +949,7 @@
         <error line="388" column="1" source="standard:indent" />
         <error line="389" column="1" source="standard:indent" />
         <error line="390" column="1" source="standard:indent" />
+        <error line="391" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TextInputs.kt">
         <error line="3" column="1" source="standard:import-ordering" />

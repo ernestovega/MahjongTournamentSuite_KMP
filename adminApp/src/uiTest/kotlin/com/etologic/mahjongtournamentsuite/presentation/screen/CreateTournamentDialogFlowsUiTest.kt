@@ -36,6 +36,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTim
 import com.etologic.mahjongtournamentsuite.presentation.components.SELECT_SEARCH_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.IdCardProofPresenter
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -131,7 +132,7 @@ class CreateTournamentDialogFlowsUiTest {
     private fun ComposeUiTest.count(text: String, substring: Boolean = false) = onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().size
 
     private fun ComposeUiTest.click(text: String) {
-        button(text).performClick()
+        button(text).scrollToAndClick()
         waitForIdle()
     }
 
@@ -259,14 +260,14 @@ class CreateTournamentDialogFlowsUiTest {
         click("Schedule")
         field("From").performTextReplacement("22/10/2026")
         field("To").performTextReplacement("24/10/2026")
-        onNode(hasClickAction() and hasContentDescription("Choose start date")).performClick()
+        onNode(hasClickAction() and hasContentDescription("Choose start date")).scrollToAndClick()
         waitForIdle()
         click("OK")
         field("From").assert(hasText("22/10/2026"))
         field("To").assert(hasText("24/10/2026"))
-        onNode(hasClickAction() and hasContentDescription("Choose end date")).performClick()
+        onNode(hasClickAction() and hasContentDescription("Choose end date")).scrollToAndClick()
         waitForIdle()
-        onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.performClick()
+        onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
         waitForIdle()
         assertEquals(1, onAllNodes(hasClickAction() and hasText("Cancel")).fetchSemanticsNodes().size)
     }
@@ -425,7 +426,7 @@ class CreateTournamentDialogFlowsUiTest {
             onNodeWithTag(SELECT_SEARCH_TAG).performTextInput(search)
             waitForIdle()
         }
-        onAllNodes(hasText(option, substring = true) and !hasSetTextAction()).onFirst().performClick()
+        onAllNodes(hasText(option, substring = true) and !hasSetTextAction()).onFirst().scrollToAndClick()
         waitForIdle()
     }
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -852,7 +853,7 @@ fun EditTournamentDialog(
                 }
             },
             // Delete is at the left of the button row. Cancel and Save are at the right. On a small phone Delete goes above.
-            confirmButton = {},
+            confirmButton = ButtonsInContent,
         )
     }
 

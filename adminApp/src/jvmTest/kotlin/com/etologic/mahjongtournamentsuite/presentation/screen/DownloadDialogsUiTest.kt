@@ -5,7 +5,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
@@ -13,6 +12,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BackgroundExp
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalBackgroundExports
 import com.etologic.mahjongtournamentsuite.presentation.platform.chooseSaveFile
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +71,7 @@ class DownloadDialogsUiTest {
     fun theBlankScoreSheetsOfATournamentWithoutTablesAreSaved() = runComposeUiTest {
         val tournament = Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 0, numRounds = 0)
         val dismissed = show { onDismiss -> ScoreSheetsDialog(tournament, onDismiss) }
-        onNodeWithText("Create PDF").performClick()
+        onNodeWithText("Create PDF").scrollToAndClick()
         waitForIdle()
         assertEquals(1, dismissed.size)
         saveTheReadyExport()
@@ -81,7 +81,7 @@ class DownloadDialogsUiTest {
     fun theTableCardsAreSaved() = runComposeUiTest {
         val tournament = Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 16, numRounds = 2)
         val dismissed = show { onDismiss -> TablesIdsDialog(tournament, onDismiss, site = "https://play.test") }
-        onNodeWithText("Create PDF").performClick()
+        onNodeWithText("Create PDF").scrollToAndClick()
         waitForIdle()
         assertEquals(1, dismissed.size)
         saveTheReadyExport()

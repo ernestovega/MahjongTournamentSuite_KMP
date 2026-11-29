@@ -29,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPre
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeAdminRepository
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeSignedInAuthRepository
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeTournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -71,7 +72,7 @@ class EditTournamentDialogPublicUiTest {
             }
         }
         waitForIdle()
-        onNodeWithText("General").performClick()
+        onNodeWithText("General").scrollToAndClick()
         waitForIdle()
     }
 
@@ -92,10 +93,10 @@ class EditTournamentDialogPublicUiTest {
         onNodeWithText("Public tournament").performScrollTo()
         val switch = onAllNodes(isToggleable())[publicSwitch]
         switch.assertIsOn()
-        switch.performClick()
+        switch.scrollToAndClick()
         waitForIdle()
         switch.assertIsOff()
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         waitForIdle()
         assertEquals(false, server.savedIsPublic)
     }
@@ -112,9 +113,9 @@ class EditTournamentDialogPublicUiTest {
         openGeneralTab(tournament(isPublic = true, numRounds = 4, hideResultsFromRound = 4))
         onNodeWithTag("hide_results_from_round").performScrollTo().performClick()
         waitForIdle()
-        onAllNodesWithText("Round 2").onLast().performClick()
+        onAllNodesWithText("Round 2").onLast().scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Save").performClick()
+        onNodeWithText("Save").scrollToAndClick()
         waitForIdle()
         assertEquals(2, server.savedHideResultsFromRound)
     }

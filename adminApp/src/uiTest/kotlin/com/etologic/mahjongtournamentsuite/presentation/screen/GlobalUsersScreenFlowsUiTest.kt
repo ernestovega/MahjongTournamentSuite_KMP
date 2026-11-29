@@ -11,7 +11,6 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -39,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTim
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedImageForTests
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
+import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -170,18 +170,18 @@ class GlobalUsersScreenFlowsUiTest {
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size
     private fun ComposeUiTest.button(text: String) = onNode(hasClickAction() and hasText(text))
     private fun ComposeUiTest.click(text: String) {
-        button(text).performClick()
+        button(text).scrollToAndClick()
         waitForIdle()
     }
 
     private fun ComposeUiTest.open(email: String) {
-        onNodeWithText(email).performClick()
+        onNodeWithText(email).scrollToAndClick()
         waitForIdle()
         onNodeWithText("Edit account").assertExists()
     }
 
     private fun ComposeUiTest.lastButton(text: String) {
-        onAllNodes(hasClickAction() and hasText(text)).onLast().performClick()
+        onAllNodes(hasClickAction() and hasText(text)).onLast().scrollToAndClick()
         waitForIdle()
     }
 
@@ -192,9 +192,9 @@ class GlobalUsersScreenFlowsUiTest {
         click("New user")
         onNode(hasSetTextAction() and hasText("Email")).performTextInput("new@example.test")
         onNode(hasSetTextAction() and hasText("Confirm email")).performTextInput("new@example.test")
-        onNodeWithText("Global role").performClick()
+        onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
-        onAllNodesWithText("Player").onLast().performClick()
+        onAllNodesWithText("Player").onLast().scrollToAndClick()
         waitForIdle()
         onNode(hasSetTextAction() and hasText("EMA ID")).performTextInput("55")
         waitForIdle()
@@ -215,9 +215,9 @@ class GlobalUsersScreenFlowsUiTest {
         click("New user")
         onNode(hasSetTextAction() and hasText("Email")).performTextInput("new@example.test")
         onNode(hasSetTextAction() and hasText("Confirm email")).performTextInput("new@example.test")
-        onNodeWithText("Global role").performClick()
+        onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
-        onAllNodesWithText("Player").onLast().performClick()
+        onAllNodesWithText("Player").onLast().scrollToAndClick()
         waitForIdle()
         onNode(hasSetTextAction() and hasText("EMA ID")).performTextInput("55")
         waitForIdle()
@@ -329,7 +329,7 @@ class GlobalUsersScreenFlowsUiTest {
         awaitText("club@example.test asks to delete ann@example.test.")
         onNodeWithText("club@example.test asks to disable cy@example.test.").assertExists()
 
-        onAllNodes(hasClickAction() and hasText("Reject"))[1].performClick()
+        onAllNodes(hasClickAction() and hasText("Reject"))[1].scrollToAndClick()
         waitForIdle()
         awaitText("The request was rejected.")
         click("OK")
@@ -366,7 +366,7 @@ class GlobalUsersScreenFlowsUiTest {
         show(world(me, ann, ed))
         awaitText("ed@example.test")
         // The role buttons come above the list, so the first "Editor" is the button.
-        onAllNodes(hasClickAction() and hasText("Editor"))[0].performClick()
+        onAllNodes(hasClickAction() and hasText("Editor"))[0].scrollToAndClick()
         waitForIdle()
         assertEquals(0, count("ann@example.test"))
         onNodeWithText("ed@example.test").assertExists()
@@ -390,7 +390,7 @@ class GlobalUsersScreenFlowsUiTest {
         val nodes = onAllNodes(hasClickAction() and hasText(text) and !hasSetTextAction())
         val node = if (last) nodes.onLast() else nodes[0]
         runCatching { node.performScrollTo() }
-        node.performClick()
+        node.scrollToAndClick()
         waitForIdle()
     }
 
