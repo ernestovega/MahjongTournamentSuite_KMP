@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -681,7 +682,7 @@ fun EditTournamentDialog(
                                     }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = MtsDialogPadding),
                             spacing = 0.dp,
                         ) {
                             FocusedTextButton(

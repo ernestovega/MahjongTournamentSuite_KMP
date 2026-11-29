@@ -131,7 +131,8 @@ fun MtsDialogButtons(modifier: Modifier = Modifier, stacked: Boolean? = null, co
  * 2026-11-29): the last item of the scrolling column, or of the lazy list, of the text slot. The confirm slot of the
  * AlertDialog is `ButtonsInContent` (ui), which gives the content the space Material keeps for the buttons. A dialog
  * with only one button keeps it in the confirm slot.
- * [top] is the space over the buttons, added to the spacing of the column.
+ * [top] is the space over the buttons, added to the spacing of the column. Under them goes the bottom padding of the
+ * dialog, inside the scroll, so the scroll and its fading edge reach the bottom edge of the dialog.
  */
 @Composable
 fun MtsDialogScrollButtons(
@@ -140,5 +141,5 @@ fun MtsDialogScrollButtons(
     top: Dp = MtsTheme.spacing.sm,
     content: @Composable () -> Unit,
 ) {
-    MtsDialogButtons(modifier.padding(top = top), stacked = stacked, content = content)
+    MtsDialogButtons(modifier.padding(top = top, bottom = MtsDialogPadding), stacked = stacked, content = content)
 }

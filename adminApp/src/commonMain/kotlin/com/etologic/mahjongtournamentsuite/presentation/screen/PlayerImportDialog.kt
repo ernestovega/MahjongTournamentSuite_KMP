@@ -252,7 +252,8 @@ fun PlayerImportDialog(
                         color = AlertDialogDefaults.containerColor,
                         tonalElevation = AlertDialogDefaults.TonalElevation,
                     ) {
-                        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        // No padding at the bottom: the table and its fading edge reach the bottom edge (Ernesto, 29-nov-2026).
+                        Column(Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Text(stringResource(Res.string.import_players_title), style = MaterialTheme.typography.headlineSmall)
                             // The buttons go at the end of the table, inside its scroll (Ernesto, 29-nov-2026).
                             Box(Modifier.weight(1f)) {
@@ -387,7 +388,7 @@ internal fun ImportPreviewContent(
             }
             if (buttons != null) {
                 item(key = "buttons") {
-                    Box(Modifier.padding(start = MtsDialogPadding, top = 16.dp, end = MtsDialogPadding)) { buttons() }
+                    Box(Modifier.padding(start = MtsDialogPadding, top = 16.dp, end = MtsDialogPadding, bottom = MtsDialogPadding)) { buttons() }
                 }
             }
         }

@@ -70,16 +70,21 @@ fun AlertDialog(
 /**
  * The confirm slot of a dialog whose buttons are at the end of its content, inside its scroll
  * ([MtsDialogScrollButtons]): `confirmButton = ButtonsInContent`. The dialog then gives the content the space under
- * it that Material keeps for the buttons, so the dialog ends as close under the buttons as it does with fixed ones.
+ * it that Material keeps for the buttons and its bottom padding, so the fading edge of the scroll reaches the bottom
+ * edge of the dialog. The buttons keep that padding under them, inside the scroll.
  */
 val ButtonsInContent: @Composable () -> Unit = {}
 
-/** The space that Material keeps between the text of an AlertDialog and its buttons. */
-private val MaterialTextBottomPadding = 24.dp
+/**
+ * The space that Material keeps under the text of an AlertDialog: the gap to its buttons and the padding of the
+ * dialog. The content reaches the bottom edge of the dialog over it, so its fading edge touches that edge (Ernesto,
+ * 29-nov-2026), and the end of the scroll keeps the same space under the buttons ([MtsDialogScrollButtons]).
+ */
+private val MaterialSpaceUnderText = 48.dp
 
-/** The content takes [MaterialTextBottomPadding] more than its place, over the padding under it. */
+/** The content takes [MaterialSpaceUnderText] more than its place, over the space under it. */
 private fun Modifier.intoButtonSpace(): Modifier = layout { measurable, constraints ->
-    val extra = MaterialTextBottomPadding.roundToPx()
+    val extra = MaterialSpaceUnderText.roundToPx()
     val maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight + extra else Constraints.Infinity
     val placeable = measurable.measure(constraints.copy(maxHeight = maxHeight))
     val height = (placeable.height - extra).coerceIn(constraints.minHeight, maxOf(constraints.minHeight, placeable.height))

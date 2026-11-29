@@ -308,7 +308,7 @@ fun PlayerAccountsBulkDialog(
                                             )
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth().padding(start = MtsDialogPadding, top = 16.dp, end = MtsDialogPadding),
+                                    modifier = Modifier.fillMaxWidth().padding(start = MtsDialogPadding, top = 16.dp, end = MtsDialogPadding, bottom = MtsDialogPadding),
                                 ) {
                                     TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.close)) }
                                     Button(
