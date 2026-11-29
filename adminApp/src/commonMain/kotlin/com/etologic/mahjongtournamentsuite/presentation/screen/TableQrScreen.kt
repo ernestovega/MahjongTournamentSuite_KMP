@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -417,9 +416,14 @@ private fun TableQrProjectionContent(
         val wide = roomWidth > roomHeight * 1.3f
         val titleStyle = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall
         if (wide) {
+            val qrSize = minOf(roomHeight, roomWidth * 0.55f)
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
                 // The logo and the name at the top, the sentence big in the middle and the site at the bottom.
-                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                // As tall as the drawn code: the logo starts at its top edge and the site ends at its bottom edge.
+                Column(
+                    Modifier.weight(1f).height(qrSize).padding(vertical = MtsTheme.spacing.sm),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 120.dp)
                     Spacer(Modifier.height(MtsTheme.spacing.lg))
                     Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -434,7 +438,7 @@ private fun TableQrProjectionContent(
                     }
                     ProjectionSite(link, TextAlign.Center, colors, wide = true)
                 }
-                QrCode(link, Modifier.size(minOf(roomHeight, roomWidth * 0.55f)).testTag("table_qr_projection_code"), colors)
+                QrCode(link, Modifier.size(qrSize).testTag("table_qr_projection_code"), colors)
             }
         } else {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterVertically)) {
@@ -472,13 +476,13 @@ private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionCol
     }
 }
 
-/** "Or just open the app:" over the main site. On a projector they go bigger, so the room reads them from far away. */
+/** "Or just open the app:" over the main site, both alike. On a projector they go bigger, so the room reads them from far away. */
 @Composable
 private fun ProjectionSite(link: String, align: TextAlign, colors: ProjectionColors, wide: Boolean) {
-    val typography = MaterialTheme.typography
-    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-        Text(stringResource(Res.string.table_qr_open_app), style = if (wide) typography.titleLarge else typography.titleMedium, color = colors.secondaryText, textAlign = align, modifier = Modifier.fillMaxWidth())
-        Text(link.mainSite(), style = if (wide) typography.headlineSmall else typography.titleLarge, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+    val style = if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge
+    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+        Text(stringResource(Res.string.table_qr_open_app), style = style, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(link.mainSite(), style = style, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
     }
 }
 
