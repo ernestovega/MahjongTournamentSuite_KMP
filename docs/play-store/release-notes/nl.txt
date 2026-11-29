@@ -1,0 +1,6 @@
+• Bediening van de geprojecteerde ranglijst op een eigen scherm, met de optie om de uitslagen van de laatste rondes te verbergen tot ze onthuld worden.
+• Vernieuwde handkaart in de tafeleditor.
+• Openbare foto en alias: eerst je eigen foto, en je kunt hem verbergen.
+• Analyses zijn optioneel en aan te passen in je profiel.
+• Beste rivalen in een compacte lijst, filters die inklappen tijdens het scrollen en een consequentere Terug-knop.
+• Oplossingen en betere prestaties.

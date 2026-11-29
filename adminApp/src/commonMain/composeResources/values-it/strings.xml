@@ -823,9 +823,9 @@
     <string name="round_control_running">In corso</string>
     <string name="round_control_paused">In pausa</string>
     <string name="round_control_over">Tempo scaduto</string>
-    <string name="round_control_hands">Inserimento mani</string>
+    <string name="round_control_hands">Inserire le mani</string>
     <string name="round_control_hands_help">• Secondo l'orologio: aperto da Avvia fino alla fine del tempo.\n• Aperto: i giocatori aggiungono mani qualunque cosa dica l'orologio.\n• Chiuso: nessuno aggiunge mani.\n\nUna modalità manuale resta finché non rimetti Secondo l'orologio.</string>
-    <string name="round_control_seats">Posti</string>
+    <string name="round_control_seats">Assegnare i posti</string>
     <string name="round_control_seats_help">• Secondo l'orologio: da 10 minuti prima dell'inizio previsto fino alla prima mano.\n• Aperto: i giocatori scelgono il posto in qualsiasi momento prima della prima mano.\n• Chiuso: non possono sceglierlo.</string>
     <string name="round_control_auto">Secondo l'orologio</string>
     <string name="round_control_open">Aperto</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Controllo del turno modificato</string>
     <string name="round_control_round_in_play">È il turno in gioco.</string>
     <string name="round_control_other_round_in_play">Il turno in gioco è il turno %1$d.</string>
+    <string name="round_control_start_blocked">Il turno %1$d è in gioco.\nFermalo prima di avviare questo.</string>
     <string name="round_control_clock_help">Gli stessi pulsanti del Timer.\n\n• Avvia: premilo al gong d'inizio.\n• Stop: termina subito il turno.\n\nCon Secondo l'orologio, i giocatori aggiungono mani da Avvia fino alla fine del tempo.</string>
     <string name="round_control_players">Cosa possono fare i giocatori</string>
     <string name="round_control_table_hands">Inserimento mani</string>
@@ -1227,7 +1228,7 @@ Cambia i posti in Iscrizioni.</string>
     <string name="table_qr_save">Salva le schede dei tavoli</string>
     <string name="table_qr_no_tables">Il torneo non ha ancora tavoli.\nLe schede si possono stampare dopo il sorteggio.</string>
     <string name="table_qr_card_size">Dimensioni di ogni scheda: %1$s</string>
-    <string name="table_qr_hint">Scansiona il codice per andare al tuo tavolo.</string>
+    <string name="table_qr_hint">Scansiona il codice\nper andare al tuo tavolo</string>
     <string name="table_qr_open_app">Oppure apri semplicemente l'app:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d giocatore</item>
@@ -1267,7 +1268,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="reveal_third_place">Svela il 3º posto</string>
     <string name="reveal_second_place">Svela il 2º posto</string>
     <string name="reveal_first_place">Svela il 1º posto</string>
-    <string name="ranking_control">Controllo della classifica</string>
+    <string name="ranking_control">Controllo della classifica proiettata</string>
     <string name="ranking_control_not_open_title">La classifica proiettata non è aperta</string>
     <string name="ranking_control_not_open_message">Aprila e porta la sua finestra sul proiettore. La controlli da qui.</string>
     <string name="open_projected_ranking">Proietta la classifica</string>
@@ -1341,4 +1342,5 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="regx_col_extras">Extra</string>
     <string name="regx_col_total">Importo</string>
     <string name="regx_money">%1$s attesi · %2$s pagati</string>
+    <string name="ranking_round_of">Turno %1$d di %2$d</string>
 </resources>

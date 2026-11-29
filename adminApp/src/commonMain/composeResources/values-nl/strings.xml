@@ -825,7 +825,7 @@
     <string name="round_control_over">Tijd is om</string>
     <string name="round_control_hands">Handen invoeren</string>
     <string name="round_control_hands_help">• Klok volgen: open vanaf Start tot het einde van de tijd.\n• Open: de spelers voeren handen in, wat de klok ook zegt.\n• Gesloten: niemand voert handen in.\n\nEen handmatige modus blijft tot je weer Klok volgen kiest.</string>
-    <string name="round_control_seats">Plaatsen</string>
+    <string name="round_control_seats">Plaatsen toewijzen</string>
     <string name="round_control_seats_help">• Klok volgen: vanaf 10 minuten voor de geplande start tot de eerste hand.\n• Open: de spelers kiezen hun plaats op elk moment voor de eerste hand.\n• Gesloten: ze kunnen geen plaats kiezen.</string>
     <string name="round_control_auto">Klok volgen</string>
     <string name="round_control_open">Open</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Rondebeheer gewijzigd</string>
     <string name="round_control_round_in_play">Dit is de ronde in spel.</string>
     <string name="round_control_other_round_in_play">De ronde in spel is ronde %1$d.</string>
+    <string name="round_control_start_blocked">Ronde %1$d is bezig.\nStop die voordat je deze start.</string>
     <string name="round_control_clock_help">Dezelfde knoppen als in de Timer.\n\n• Start: druk erop als de startgong klinkt.\n• De ronde stoppen: beëindigt de ronde meteen.\n\nMet Klok volgen voeren de spelers handen in vanaf Start tot het einde van de tijd.</string>
     <string name="round_control_players">Wat de spelers kunnen doen</string>
     <string name="round_control_table_hands">Handen invoeren</string>
@@ -1227,7 +1228,7 @@ Wijzig de plaatsen bij Inschrijvingen.</string>
     <string name="table_qr_save">Kaarten van de tafels opslaan</string>
     <string name="table_qr_no_tables">Het toernooi heeft nog geen tafels.\nDe kaarten kunnen na de loting worden afgedrukt.</string>
     <string name="table_qr_card_size">Formaat van elke kaart: %1$s</string>
-    <string name="table_qr_hint">Scan de code om naar je tafel te gaan.</string>
+    <string name="table_qr_hint">Scan de code\nom naar je tafel te gaan</string>
     <string name="table_qr_open_app">Of open gewoon de app:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d speler</item>
@@ -1267,7 +1268,7 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="reveal_third_place">3e plaats onthullen</string>
     <string name="reveal_second_place">2e plaats onthullen</string>
     <string name="reveal_first_place">1e plaats onthullen</string>
-    <string name="ranking_control">Ranglijstbediening</string>
+    <string name="ranking_control">Bediening van de geprojecteerde ranglijst</string>
     <string name="ranking_control_not_open_title">De geprojecteerde ranglijst is niet open</string>
     <string name="ranking_control_not_open_message">Open hem en sleep het venster naar de projector. Je bedient hem van hieruit.</string>
     <string name="open_projected_ranking">Ranglijst projecteren</string>
@@ -1341,4 +1342,5 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="regx_col_extras">Extra's</string>
     <string name="regx_col_total">Bedrag</string>
     <string name="regx_money">%1$s verwacht · %2$s betaald</string>
+    <string name="ranking_round_of">Ronde %1$d van %2$d</string>
 </resources>

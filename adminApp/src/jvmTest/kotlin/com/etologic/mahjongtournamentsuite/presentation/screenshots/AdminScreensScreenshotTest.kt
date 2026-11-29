@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
@@ -135,6 +136,19 @@ class AdminScreensScreenshotTest {
     /** Round control, the plan B of the Timer, on the round in play. */
     @Test
     fun roundControl() = adminScreenshots("round-control", ready = { waitForText("2:00:00") }) { nav ->
+        RoundControlScreen(ONGOING, initialRound = 3, onBack = { nav.popBackStack() })
+    }
+
+    /** Round control scrolled down to its tables: one line per table on a wide screen, a block per table on a phone. */
+    @Test
+    fun roundControlTables() = adminScreenshots(
+        "round-control-tables",
+        ready = {
+            waitForText("2:00:00")
+            onNodeWithTag("table_row_4").performScrollTo()
+            waitForIdle()
+        },
+    ) { nav ->
         RoundControlScreen(ONGOING, initialRound = 3, onBack = { nav.popBackStack() })
     }
 
@@ -465,6 +479,7 @@ class AdminScreensScreenshotTest {
                     remainingSeconds = 7,
                     resultsHidden = true,
                     podiumSecret = true,
+                    tournamentName = "Madrid Open 2026",
                 ),
             )
         }
@@ -497,6 +512,7 @@ class AdminScreensScreenshotTest {
                     remainingSeconds = 5,
                     part = 1,
                     parts = 3,
+                    tournamentName = "Madrid Open 2026",
                 ),
             )
         }

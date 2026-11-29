@@ -282,7 +282,7 @@
     <string name="preg_ema">EMA %1$s</string>
     <string name="preg_manage">Моя регистрация</string>
     <string name="preg_edit">Изменить</string>
-    <string name="preg_register">Зарегистрироваться</string>
+    <string name="preg_register">Записаться</string>
     <string name="preg_no_ema">У меня нет номера EMA</string>
     <string name="preg_search_ema">Поиск</string>
     <string name="preg_empty">Пока никто не зарегистрировался.</string>
@@ -342,16 +342,18 @@
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Скачать приложение</string>
-    <string name="apps_intro">MTS есть и в виде приложения для телефонов, планшетов и компьютеров. В нём те же турниры, что и на этом сайте, с той же учётной записью.</string>
     <string name="apps_ios">iPhone и iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Mac с Apple silicon</string>
     <string name="apps_windows_detail">Установщик для Windows 10 и 11</string>
     <string name="apps_linux_detail">Debian и Ubuntu</string>
+    <string name="apps_detail_version">%1$s · версия %2$s</string>
     <string name="apps_download">Скачать</string>
+    <string name="apps_go_to_store">Открыть %1$s</string>
     <string name="apps_soon">Скоро</string>
     <string name="apps_this_device">Для этого устройства</string>
+    <string name="apps_other_systems">Другие системы</string>
     <string name="apps_notice_title">Приложения MTS</string>
     <string name="apps_notice_message">MTS есть и в виде приложения для Android, iPhone, Mac, Windows и Linux.</string>
     <string name="apps_notice_later">Позже их можно найти в меню «Ещё», в пункте «Скачать приложение».</string>

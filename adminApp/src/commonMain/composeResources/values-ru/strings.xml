@@ -841,9 +841,9 @@
     <string name="round_control_running">Идёт</string>
     <string name="round_control_paused">Пауза</string>
     <string name="round_control_over">Время вышло</string>
-    <string name="round_control_hands">Ввод раздач</string>
+    <string name="round_control_hands">Вносить раздачи</string>
     <string name="round_control_hands_help">• По часам: открыто от Старта до конца времени.\n• Открыто: игроки вносят раздачи, что бы ни показывали часы.\n• Закрыто: никто не вносит раздачи.\n\nРучной режим действует, пока вы снова не выберете По часам.</string>
-    <string name="round_control_seats">Рассадка</string>
+    <string name="round_control_seats">Распределять места</string>
     <string name="round_control_seats_help">• По часам: с 10 минут до запланированного начала и до первой раздачи.\n• Открыто: игроки выбирают места в любой момент до первой раздачи.\n• Закрыто: выбрать места нельзя.</string>
     <string name="round_control_auto">По часам</string>
     <string name="round_control_open">Открыто</string>
@@ -875,6 +875,7 @@
     <string name="activity_action_round_control">Управление раундом изменено</string>
     <string name="round_control_round_in_play">Это текущий раунд.</string>
     <string name="round_control_other_round_in_play">Текущий раунд — раунд %1$d.</string>
+    <string name="round_control_start_blocked">Идёт раунд %1$d.\nОстановите его, прежде чем начать этот.</string>
     <string name="round_control_clock_help">Те же кнопки, что и в Таймере.\n\n• Старт: нажмите, когда прозвучит стартовый гонг.\n• Остановить раунд: сразу завершает раунд.\n\nВ режиме По часам игроки вносят раздачи от Старта до конца времени.</string>
     <string name="round_control_players">Что могут делать игроки</string>
     <string name="round_control_table_hands">Ввод раздач</string>
@@ -1277,7 +1278,7 @@
     <string name="table_qr_save">Сохранить карточки столов</string>
     <string name="table_qr_no_tables">В турнире ещё нет столов.\nКарточки можно напечатать после жеребьёвки.</string>
     <string name="table_qr_card_size">Размер каждой карточки: %1$s</string>
-    <string name="table_qr_hint">Отсканируйте код, чтобы перейти к своему столу.</string>
+    <string name="table_qr_hint">Отсканируйте код,\nчтобы перейти к своему столу</string>
     <string name="table_qr_open_app">Или просто откройте приложение:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d игрок</item>
@@ -1321,7 +1322,7 @@
     <string name="reveal_third_place">Открыть 3-е место</string>
     <string name="reveal_second_place">Открыть 2-е место</string>
     <string name="reveal_first_place">Открыть 1-е место</string>
-    <string name="ranking_control">Управление рейтингом</string>
+    <string name="ranking_control">Управление проецируемым рейтингом</string>
     <string name="ranking_control_not_open_title">Проецируемый рейтинг не открыт</string>
     <string name="ranking_control_not_open_message">Откройте его и перетащите окно на проектор. Управляйте им отсюда.</string>
     <string name="open_projected_ranking">Проецировать рейтинг</string>
@@ -1395,4 +1396,5 @@
     <string name="regx_col_extras">Опции</string>
     <string name="regx_col_total">Сумма</string>
     <string name="regx_money">Ожидается %1$s · оплачено %2$s</string>
+    <string name="ranking_round_of">Раунд %1$d из %2$d</string>
 </resources>

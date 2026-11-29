@@ -334,16 +334,18 @@ But one email can have only one account in the app: whoever wants their own acco
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Get the app</string>
-    <string name="apps_intro">MTS is also an app for phones, tablets and computers. It shows the same tournaments as this web, with the same account.</string>
     <string name="apps_ios">iPhone and iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Macs with Apple silicon</string>
     <string name="apps_windows_detail">Installer for Windows 10 and 11</string>
     <string name="apps_linux_detail">Debian and Ubuntu</string>
+    <string name="apps_detail_version">%1$s · version %2$s</string>
     <string name="apps_download">Download</string>
+    <string name="apps_go_to_store">Go to %1$s</string>
     <string name="apps_soon">Coming soon</string>
     <string name="apps_this_device">For this device</string>
+    <string name="apps_other_systems">Other systems</string>
     <string name="apps_notice_title">MTS apps</string>
     <string name="apps_notice_message">MTS also comes as an app for Android, iPhone, Mac, Windows and Linux.</string>
     <string name="apps_notice_later">You can find them later in the More menu, under Get the app.</string>

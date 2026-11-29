@@ -1,0 +1,6 @@
+• Styrning av den visade rankingen på en egen skärm, med möjlighet att dölja resultaten från de sista omgångarna tills de avslöjas.
+• Omgjort handkort i bordsredigeraren.
+• Offentligt foto och alias: ditt eget foto först, och du kan dölja det.
+• Analys är frivillig och kan ändras i profilen.
+• Bästa rivaler i en kompakt lista, filter som fälls ihop när du scrollar och en mer konsekvent Tillbaka-knapp.
+• Rättningar och bättre prestanda.

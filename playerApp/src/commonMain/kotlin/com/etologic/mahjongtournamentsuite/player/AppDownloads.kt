@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -21,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -49,10 +52,16 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
+import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
-import mahjongtournamentsuite.playerapp.generated.resources.apps_intro
+import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
@@ -62,6 +71,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_message
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
+import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_this_device
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
@@ -95,8 +105,8 @@ object AppDownloads {
     /** The App Store. Null until Apple publishes the app. */
     val ios: String? = null
 
-    /** The desktop installers. Null until the first `desktop-v*` release of GitHub. */
-    val desktop: Boolean = false
+    /** The desktop installers: the release `desktop-v1.0.535` of 28-nov-2026 was the first one. */
+    val desktop: Boolean = true
 
     fun url(platform: AppPlatform): String? = when (platform) {
         AppPlatform.ANDROID -> android
@@ -113,6 +123,47 @@ object AppDownloads {
     const val MAC_FILE = "MTS-macos-arm64.dmg"
     const val WINDOWS_FILE = "MTS-windows-x64.msi"
     const val LINUX_FILE = "mts_amd64.deb"
+
+    /**
+     * The tags of the published versions: `Publish · Desktop` tags `desktop-v<version>` with its release, and the
+     * Google Play job of `Deploy · Production` tags `android-v<version>` once the app is on Google Play.
+     */
+    const val DESKTOP_TAG = "desktop-v"
+    const val ANDROID_TAG = "android-v"
+
+    /** The tags of the repository that start with a prefix, read without a token (GitHub allows it from browsers). */
+    fun tagsUrl(prefix: String): String = "https://api.github.com/repos/ernestovega/MahjongTournamentSuite_KMP/git/matching-refs/tags/$prefix"
+}
+
+/**
+ * The newest version in an answer of the GitHub API `git/matching-refs/tags/<prefix>`, such as `1.0.535` for the tag
+ * `desktop-v1.0.535`. Null when the answer has no tag with a version of numbers.
+ */
+internal fun newestTagVersion(json: String?, prefix: String): String? = runCatching { Json.parseToJsonElement(json.orEmpty()).jsonArray }
+    .getOrNull()
+    .orEmpty()
+    .mapNotNull { ((it as? JsonObject)?.get("ref") as? JsonPrimitive)?.contentOrNull?.removePrefix("refs/tags/") }
+    .filter { it.startsWith(prefix) }
+    .map { it.removePrefix(prefix) }
+    .filter { version -> version.split('.').all { part -> part.isNotEmpty() && part.all(Char::isDigit) } }
+    .maxWithOrNull(::compareVersions)
+
+private fun compareVersions(a: String, b: String): Int {
+    val left = a.split('.').map { it.toInt() }
+    val right = b.split('.').map { it.toInt() }
+    for (i in 0 until maxOf(left.size, right.size)) {
+        val diff = left.getOrElse(i) { 0 }.compareTo(right.getOrElse(i) { 0 })
+        if (diff != 0) return diff
+    }
+    return 0
+}
+
+/** The published version of each app, from the answers of [AppDownloads.tagsUrl] for the Android and desktop tags. */
+internal fun publishedVersions(androidTags: String?, desktopTags: String?): Map<AppPlatform, String> = buildMap {
+    newestTagVersion(androidTags, AppDownloads.ANDROID_TAG)?.let { put(AppPlatform.ANDROID, it) }
+    newestTagVersion(desktopTags, AppDownloads.DESKTOP_TAG)?.let { version ->
+        listOf(AppPlatform.MACOS, AppPlatform.WINDOWS, AppPlatform.LINUX).forEach { put(it, version) }
+    }
 }
 
 /**
@@ -124,9 +175,24 @@ class WebApps(
     val device: AppPlatform?,
     private val noticeHidden: () -> Boolean,
     private val hideNotice: () -> Unit,
+    /** Reads the published version of each app ([publishedVersions]). An app that it leaves out shows no version. */
+    private val loadVersions: suspend () -> Map<AppPlatform, String> = { emptyMap() },
 ) {
     /** True after the notice closed in this page load: it shows again on the next visit. */
     private var closedThisLoad by mutableStateOf(false)
+
+    /** The published version of each app. Empty until [loadVersionsOnce] reads them. */
+    var versions: Map<AppPlatform, String> by mutableStateOf(emptyMap())
+        private set
+
+    private var versionsRequested = false
+
+    /** Reads the versions the first time that the apps show in this page load. A failure leaves the versions out. */
+    suspend fun loadVersionsOnce() {
+        if (versionsRequested) return
+        versionsRequested = true
+        versions = runCatching { loadVersions() }.getOrDefault(emptyMap())
+    }
 
     val showsNotice: Boolean get() = !closedThisLoad && AppDownloads.anyAvailable && !noticeHidden()
 
@@ -186,9 +252,79 @@ private val AppPlatform.detail: StringResource
         AppPlatform.LINUX -> Res.string.apps_linux_detail
     }
 
-/** One app: its icon, the system, where it comes from, and the button that downloads it (or "Coming soon"). */
+/**
+ * The store of an app, or null for an installer that the web downloads. The Mac goes here too once it is on the
+ * App Store; for now it is a DMG.
+ */
+internal val AppPlatform.store: String?
+    get() = when (this) {
+        AppPlatform.ANDROID -> "Google Play"
+        AppPlatform.IOS -> "App Store"
+        AppPlatform.MACOS, AppPlatform.WINDOWS, AppPlatform.LINUX -> null
+    }
+
+/** "Go to Google Play" for an app of a store, "Download" for an installer. */
 @Composable
-private fun AppRow(platform: AppPlatform, thisDevice: Boolean, onOpen: (String) -> Unit) {
+private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.string.apps_go_to_store, it) } ?: stringResource(Res.string.apps_download)
+
+/** The detail of an app (its store or installer) and, once it is out, its published version. */
+@Composable
+private fun AppPlatform.detailText(available: Boolean, version: String?): String {
+    val detail = stringResource(detail)
+    return if (available && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail
+}
+
+/** "Coming soon", where the button goes while an app is not out. */
+@Composable
+private fun ComingSoon() {
+    Text(
+        stringResource(Res.string.apps_soon),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * The app of the device of the browser, first and big: a large icon, the system, the detail, and the main button
+ * centered under them.
+ */
+@Composable
+private fun FeaturedApp(platform: AppPlatform, version: String?, onOpen: (String) -> Unit) {
+    val url = AppDownloads.url(platform)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+    ) {
+        Text(
+            stringResource(Res.string.apps_this_device),
+            style = MaterialTheme.typography.labelLarge,
+            color = MtsTheme.colors.link,
+        )
+        Icon(platform.icon, contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(
+            platform.detailText(url != null, version),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Box(Modifier.padding(top = MtsTheme.spacing.sm)) {
+            if (url == null) {
+                ComingSoon()
+            } else {
+                DebouncedButton(
+                    onClick = { onOpen(url) },
+                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
+                ) { ButtonText(platform.buttonText()) }
+            }
+        }
+    }
+}
+
+/** One of the other apps: its icon, the system, where it comes from, and its button (or "Coming soon"). */
+@Composable
+private fun AppRow(platform: AppPlatform, version: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
@@ -199,50 +335,53 @@ private fun AppRow(platform: AppPlatform, thisDevice: Boolean, onOpen: (String) 
         Column(Modifier.weight(1f)) {
             Text(platform.title(), style = MaterialTheme.typography.titleMedium)
             Text(
-                stringResource(platform.detail),
+                platform.detailText(url != null, version),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (thisDevice) {
-                Text(
-                    stringResource(Res.string.apps_this_device),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MtsTheme.colors.link,
-                )
-            }
         }
-        when {
-            url == null -> Text(
-                stringResource(Res.string.apps_soon),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            thisDevice -> DebouncedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
-            else -> DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
-        }
+        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(platform.buttonText()) }
     }
 }
 
-/** The apps, one per row, the system of the browser first. */
+/**
+ * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
+ * under "Other systems". Without a known device every app is a row.
+ */
 @Composable
 internal fun AppList(device: AppPlatform?) {
     val open = rememberOpenLink(TelemetryLink.APP_DOWNLOAD)
+    val apps = LocalWebApps.current
+    LaunchedEffect(apps) { apps?.loadVersionsOnce() }
+    val versions = apps?.versions.orEmpty()
     Column {
-        appsInOrder(device).forEachIndexed { index, platform ->
+        if (device != null) {
+            FeaturedApp(device, versions[device], onOpen = open)
+            HorizontalDivider()
+            Text(
+                stringResource(Res.string.apps_other_systems),
+                modifier = Modifier.padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.xs),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        appsInOrder(device).filter { it != device }.forEachIndexed { index, platform ->
             if (index > 0) HorizontalDivider()
-            AppRow(platform, thisDevice = platform == device, onOpen = open)
+            AppRow(platform, version = versions[platform], onOpen = open)
         }
     }
 }
 
-/** The page of the apps: `/download`, the More menu and the sign-in open it. */
+/**
+ * The page of the apps: `/download`, the More menu and the sign-in open it. It has no back arrow (Ernesto,
+ * 29-nov-2026): the back of the browser or of the system leaves it.
+ */
 @Composable
-fun AppsScreen(navController: NavHostController) {
+fun AppsScreen() {
     val device = LocalWebApps.current?.device
     AppScaffold(
         title = stringResource(Res.string.apps_title),
         autoFocusFirst = false,
-        onBack = { if (!navController.popBackStack()) navController.reopen(emptyList()) },
     ) {
         ScreenColumn(
             maxWidth = 640.dp,
@@ -251,7 +390,6 @@ fun AppsScreen(navController: NavHostController) {
             scrollable = true,
         ) {
             SectionCard {
-                Text(stringResource(Res.string.apps_intro), style = MaterialTheme.typography.bodyMedium)
                 AppList(device)
             }
         }

@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -29,11 +28,12 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.WarningAmber
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +43,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -80,7 +84,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitles
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -92,21 +98,21 @@ import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.enter_remaining_time_in_minutes
+import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
+import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
+import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_title
 import mahjongtournamentsuite.adminapp.generated.resources.remaining_time
 import mahjongtournamentsuite.adminapp.generated.resources.reset_timer
+import mahjongtournamentsuite.adminapp.generated.resources.results_hidden_notice
+import mahjongtournamentsuite.adminapp.generated.resources.results_revealed_notice
+import mahjongtournamentsuite.adminapp.generated.resources.reveal_results
+import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confirm_message
+import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confirm_title
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_auto
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_clock
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_clock_help
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_closed
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_completed_notice
-import mahjongtournamentsuite.adminapp.generated.resources.results_hidden_notice
-import mahjongtournamentsuite.adminapp.generated.resources.results_revealed_notice
-import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
-import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_title
-import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
-import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confirm_message
-import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confirm_title
-import mahjongtournamentsuite.adminapp.generated.resources.reveal_results
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_finished_badge
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_finished_notice
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_finished_review
@@ -123,6 +129,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.round_control_round_i
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_running
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_seats
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_seats_help
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_start_blocked
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_all_hands_done
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_completed
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_hands
@@ -150,11 +157,11 @@ import mahjongtournamentsuite.adminapp.generated.resources.timer_stop
 import mahjongtournamentsuite.adminapp.generated.resources.timer_stop_confirm
 import mahjongtournamentsuite.adminapp.generated.resources.timer_stop_confirm_message
 import mahjongtournamentsuite.adminapp.generated.resources.timer_stop_confirm_title
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton as SegmentedButton
 
 /**
  * Round control: the plan B of the Timer, for admins. A screen of its own, opened from the tournament screen. It holds
@@ -278,6 +285,8 @@ internal fun RoundControlContent(
     val finished = state.isStarted && remaining <= 0L
     // The round whose clock runs now, if any.
     val runningRound = state.clocks.runningRound(state.durationMinutes, state.serverNow(now))
+    // Another round in play keeps the Start of this one off, as the server would refuse it.
+    val startBlockedBy = startBlockedBy(state.roundId, state.isStarted, runningRound, allTables)
     // The tables that stayed open in the rounds that are over: a badge on their rounds and a button closes them.
     val finishedOpenTables = allTables?.let { tables ->
         val finished = finishedRounds(
@@ -447,7 +456,7 @@ internal fun RoundControlContent(
                     if (state.control.isManual) Notice(stringResource(Res.string.round_control_manual_warning), warning = true)
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val clock: @Composable (Modifier) -> Unit = { modifier ->
-                            ClockCard(state, now, remaining, finished, modifier, onPrompt = { prompt = it }, scope = scope, controller = controller)
+                            ClockCard(state, now, remaining, finished, startBlockedBy, modifier, onPrompt = { prompt = it }, scope = scope, controller = controller)
                         }
                         val rules: @Composable (Modifier) -> Unit = { modifier ->
                             PlayersCard(
@@ -558,6 +567,8 @@ private fun ClockCard(
     now: Long,
     remaining: Long,
     finished: Boolean,
+    /** The round in play that keeps this one from starting, or null. */
+    startBlockedBy: Int?,
     modifier: Modifier,
     onPrompt: (RoundControlPrompt) -> Unit,
     scope: kotlinx.coroutines.CoroutineScope,
@@ -608,13 +619,22 @@ private fun ClockCard(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 !state.isStarted -> {
+                    val canStart = canClock && startBlockedBy == null
+                    startBlockedBy?.let {
+                        Text(
+                            stringResource(Res.string.round_control_start_blocked, it),
+                            Modifier.fillMaxWidth().testTag("start_blocked"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     buttonRow {
-                        FocusedButton(enabled = canClock, onClick = { scope.launch { controller.play() } }) {
+                        FocusedButton(enabled = canStart, onClick = { scope.launch { controller.play() } }) {
                             ButtonText(stringResource(Res.string.timer_gong_start))
                         }
                     }
                     buttonRow {
-                        FocusedOutlinedButton(enabled = canClock, onClick = { onPrompt(RoundControlPrompt.StartedAgo) }) {
+                        FocusedOutlinedButton(enabled = canStart, onClick = { onPrompt(RoundControlPrompt.StartedAgo) }) {
                             ButtonText(stringResource(Res.string.timer_started_ago))
                         }
                     }
@@ -705,55 +725,29 @@ private fun TablesCard(
         when {
             tables == null -> AppLoadingCompact()
             tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables))
-            else -> tables.forEachIndexed { index, table ->
-                if (index > 0) HorizontalDivider()
-                val requester = remember { BringIntoViewRequester() }
-                if (scrollTo == table.tableId) {
-                    LaunchedEffect(scrollTo) {
-                        // Let the round's tables lay out first.
-                        delay(100)
-                        requester.bringIntoView()
-                        onScrolled()
-                    }
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.bringIntoViewRequester(requester).testTag("table_row_${table.tableId}"),
-                ) {
-                    Text("${stringResource(Res.string.table)} ${table.tableId}", fontWeight = FontWeight.SemiBold, modifier = Modifier.widthIn(min = 72.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        // The same mark as the Completed switch of the table editor. A completed table takes no hand.
-                        SubCard(stringResource(Res.string.round_control_table_status)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    selected = !table.isCompleted,
-                                    enabled = enabled,
-                                    onClick = { if (table.isCompleted) onChange(RoundControlChange(reopenTables = listOf(table.tableId))) },
-                                    label = { Text(stringResource(Res.string.round_control_table_in_play)) },
-                                    modifier = Modifier.testTag("table_${table.tableId}_in_play"),
-                                )
-                                FilterChip(
-                                    selected = table.isCompleted,
-                                    enabled = enabled,
-                                    onClick = { if (!table.isCompleted) onChange(RoundControlChange(completeTables = listOf(table.tableId))) },
-                                    label = { Text(stringResource(Res.string.round_control_table_completed)) },
-                                    modifier = Modifier.testTag("table_${table.tableId}_completed"),
-                                )
+            else -> BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val wide = maxWidth >= TABLE_ROW_WIDE_MIN_WIDTH
+                Column(Modifier.fillMaxWidth()) {
+                    if (wide) TableRowsHeader()
+                    tables.forEachIndexed { index, table ->
+                        if (index > 0 || wide) HorizontalDivider()
+                        val requester = remember { BringIntoViewRequester() }
+                        if (scrollTo == table.tableId) {
+                            LaunchedEffect(scrollTo) {
+                                // Let the round's tables lay out first.
+                                delay(100)
+                                requester.bringIntoView()
+                                onScrolled()
                             }
                         }
-                        SubCard(stringResource(Res.string.round_control_table_hands)) {
-                            ModeChips(
-                                tag = "table_${table.tableId}",
-                                selected = control.tables[table.tableId] ?: ControlMode.AUTO,
-                                enabled = enabled,
-                                autoLabel = Res.string.round_control_table_round,
-                            ) { mode -> onChange(RoundControlChange(table = table.tableId to mode)) }
-                        }
+                        TableRow(
+                            table = table,
+                            handsMode = control.tables[table.tableId] ?: ControlMode.AUTO,
+                            enabled = enabled,
+                            wide = wide,
+                            modifier = Modifier.fillMaxWidth().bringIntoViewRequester(requester).testTag("table_row_${table.tableId}"),
+                            onChange = onChange,
+                        )
                     }
                 }
             }
@@ -761,28 +755,135 @@ private fun TablesCard(
     }
 }
 
-/** A small titled group inside a table row. */
+/** The column titles of the rows, on a wide card. */
 @Composable
-private fun SubCard(title: String, content: @Composable () -> Unit) {
-    Surface(
-        // A shade darker than the white card around it.
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            content()
+private fun TableRowsHeader() {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
+        val style = MaterialTheme.typography.labelLarge
+        Text(stringResource(Res.string.table), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_status), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_STATUS_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_hands), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_HANDS_WIDTH), textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * One line per table, like a table with columns under [TableRowsHeader]. A narrow card puts the name, centered, on a first line and
+ * the status and the hand entry under it, each with its label.
+ */
+@Composable
+private fun TableRow(
+    table: TournamentTable,
+    handsMode: ControlMode,
+    enabled: Boolean,
+    wide: Boolean,
+    modifier: Modifier,
+    onChange: (RoundControlChange) -> Unit,
+) {
+    val name = "${stringResource(Res.string.table)} ${table.tableId}"
+    if (wide) {
+        Row(modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
+            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
+            StatusSegments(table, enabled, Modifier.width(TABLE_STATUS_WIDTH), onChange)
+            HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
+        }
+    } else {
+        Column(modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            LabeledSegments(stringResource(Res.string.round_control_table_status)) { StatusSegments(table, enabled, Modifier.fillMaxWidth(), onChange) }
+            LabeledSegments(stringResource(Res.string.round_control_table_hands)) { HandsSegments(table.tableId, handsMode, enabled, Modifier.fillMaxWidth(), onChange) }
         }
     }
 }
 
-/** A centered label with an info button, above its options. */
+/** A small label above its segmented buttons. */
+@Composable
+private fun LabeledSegments(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        content()
+    }
+}
+
+/** In play or Completed: the same mark as the Completed switch of the table editor. A completed table takes no hand. */
+@Composable
+private fun StatusSegments(table: TournamentTable, enabled: Boolean, modifier: Modifier, onChange: (RoundControlChange) -> Unit) {
+    // Every label is as tall as the tallest one, so all the segments are as tall, with the short labels centered.
+    var labelHeight by remember { mutableIntStateOf(0) }
+    SingleChoiceSegmentedButtonRow(modifier) {
+        SegmentedButton(
+            selected = !table.isCompleted,
+            enabled = enabled,
+            onClick = { if (table.isCompleted) onChange(RoundControlChange(reopenTables = listOf(table.tableId))) },
+            shape = SegmentedButtonDefaults.itemShape(0, 2),
+            icon = {},
+            label = { SegmentLabel(stringResource(Res.string.round_control_table_in_play), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
+            modifier = Modifier.testTag("table_${table.tableId}_in_play"),
+        )
+        SegmentedButton(
+            selected = table.isCompleted,
+            enabled = enabled,
+            onClick = { if (!table.isCompleted) onChange(RoundControlChange(completeTables = listOf(table.tableId))) },
+            shape = SegmentedButtonDefaults.itemShape(1, 2),
+            icon = {},
+            label = { SegmentLabel(stringResource(Res.string.round_control_table_completed), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
+            modifier = Modifier.testTag("table_${table.tableId}_completed"),
+        )
+    }
+}
+
+/** Like the round, Open or Closed: the hand entry of one table. */
+@Composable
+private fun HandsSegments(tableId: Int, selected: ControlMode, enabled: Boolean, modifier: Modifier, onChange: (RoundControlChange) -> Unit) {
+    // Every label is as tall as the tallest one, so all the segments are as tall, with the short labels centered.
+    var labelHeight by remember { mutableIntStateOf(0) }
+    SingleChoiceSegmentedButtonRow(modifier) {
+        ControlMode.entries.forEachIndexed { index, mode ->
+            val label = when (mode) {
+                ControlMode.AUTO -> Res.string.round_control_table_round
+                ControlMode.OPEN -> Res.string.round_control_open
+                ControlMode.CLOSED -> Res.string.round_control_closed
+            }
+            SegmentedButton(
+                selected = mode == selected,
+                enabled = enabled,
+                onClick = { if (mode != selected) onChange(RoundControlChange(table = tableId to mode)) },
+                shape = SegmentedButtonDefaults.itemShape(index, ControlMode.entries.size),
+                icon = {},
+                label = { SegmentLabel(stringResource(label), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
+                modifier = Modifier.testTag("table_${tableId}_${mode.name.lowercase()}"),
+            )
+        }
+    }
+}
+
+/**
+ * A segment label that fits: one line when it can, more centered lines when the text is long or the font is big.
+ * It is at least [minHeight] pixels tall, centered, and reports its own text height to [onHeight], so the labels of a
+ * group match.
+ */
+@Composable
+private fun SegmentLabel(text: String, minHeight: Int, onHeight: (Int) -> Unit) {
+    val density = LocalDensity.current
+    Box(Modifier.heightIn(min = with(density) { minHeight.toDp() }), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            maxLines = SEGMENT_MAX_LINES,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelLarge,
+            onTextLayout = { onHeight(it.size.height) },
+        )
+    }
+}
+
+private const val SEGMENT_MAX_LINES = 3
+
+/** A centered label with an info button, above its options. The titles of [info] go in bold. */
 @Composable
 private fun LabeledModes(label: String, info: String, modifier: Modifier = Modifier, options: @Composable () -> Unit) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.titleSmall)
-            InfoTooltipIcon(info, iconSize = INFO_ICON_SIZE)
+            InfoTooltipIcon(boldHelpTitles(info), iconSize = INFO_ICON_SIZE)
         }
         options()
     }
@@ -817,34 +918,7 @@ private fun ModeRadios(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ModeChips(
-    tag: String,
-    selected: ControlMode,
-    enabled: Boolean,
-    autoLabel: StringResource,
-    onSelect: (ControlMode) -> Unit,
-) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ControlMode.entries.forEach { mode ->
-            val label = when (mode) {
-                ControlMode.AUTO -> autoLabel
-                ControlMode.OPEN -> Res.string.round_control_open
-                ControlMode.CLOSED -> Res.string.round_control_closed
-            }
-            FilterChip(
-                selected = mode == selected,
-                enabled = enabled,
-                onClick = { if (mode != selected) onSelect(mode) },
-                label = { Text(stringResource(label)) },
-                modifier = Modifier.testTag("${tag}_${mode.name.lowercase()}"),
-            )
-        }
-    }
-}
-
-/** A white card with a centred title. [info] adds an info button after the title. */
+/** A white card with a centred title. [info] adds an info button after the title, with its titles in bold. */
 @Composable
 private fun Card(title: String, info: String?, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     SectionCard(
@@ -852,7 +926,7 @@ private fun Card(title: String, info: String?, modifier: Modifier, content: @Com
         title = title,
         titleStyle = MaterialTheme.typography.titleLarge,
         centerTitle = true,
-        titleAction = info?.let { { InfoTooltipIcon(it, iconSize = INFO_ICON_SIZE) } },
+        titleAction = info?.let { { InfoTooltipIcon(boldHelpTitles(it), iconSize = INFO_ICON_SIZE) } },
         verticalSpacing = 12.dp,
         content = content,
     )
@@ -976,3 +1050,31 @@ private val RADIO_GROUPS_SIDE_BY_SIDE_MIN_WIDTH = 440.dp
 
 /** The widest the content gets: the clock and the rules of the players fit side by side. */
 private val ROUND_CONTROL_MAX_WIDTH = 1120.dp
+
+/** From this width of the card, each table is one line with columns. */
+private val TABLE_ROW_WIDE_MIN_WIDTH = 800.dp
+
+/** The column of the table names. */
+private val TABLE_NAME_WIDTH = 80.dp
+
+/** The columns of the status and the hand entry: narrow buttons, with wide gaps between the columns. */
+private val TABLE_STATUS_WIDTH = 240.dp
+private val TABLE_HANDS_WIDTH = 420.dp
+
+/** The columns of the tables, centered with a wide gap between them. */
+private val TABLE_COLUMNS_ARRANGEMENT = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally)
+
+/**
+ * The round in play that keeps [roundId] from starting, or null. A round starts only once the round before it is over
+ * (the server refuses the Play otherwise), so the Start of every other round waits while one plays. The one exception is
+ * the round right after it when every table of the round in play is completed: the server ends that round and starts the
+ * next one, so its Start stays on. [allTables] null (not loaded yet) never blocks: the server still has the last word.
+ */
+internal fun startBlockedBy(roundId: Int, isStarted: Boolean, runningRound: Int?, allTables: List<TournamentTable>?): Int? {
+    if (isStarted || runningRound == null || runningRound == roundId) return null
+    if (runningRound == roundId - 1) {
+        val tables = allTables?.filter { it.roundId == runningRound } ?: return null
+        if (tables.isNotEmpty() && tables.all { it.isCompleted }) return null
+    }
+    return runningRound
+}

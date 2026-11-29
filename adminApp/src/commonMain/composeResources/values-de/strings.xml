@@ -823,9 +823,9 @@
     <string name="round_control_running">Läuft</string>
     <string name="round_control_paused">Pausiert</string>
     <string name="round_control_over">Zeit abgelaufen</string>
-    <string name="round_control_hands">Handeingabe</string>
+    <string name="round_control_hands">Hände eintragen</string>
     <string name="round_control_hands_help">• Der Uhr folgen: offen von Start bis zum Ende der Zeit.\n• Offen: Die Spieler tragen Hände ein, egal was die Uhr sagt.\n• Geschlossen: Niemand trägt Hände ein.\n\nEin manueller Modus bleibt, bis du wieder Der Uhr folgen einstellst.</string>
-    <string name="round_control_seats">Plätze</string>
+    <string name="round_control_seats">Plätze zuweisen</string>
     <string name="round_control_seats_help">• Der Uhr folgen: ab 10 Minuten vor dem geplanten Beginn bis zur ersten Hand.\n• Offen: Die Spieler legen die Plätze jederzeit vor der ersten Hand fest.\n• Geschlossen: Sie können sie nicht festlegen.</string>
     <string name="round_control_auto">Der Uhr folgen</string>
     <string name="round_control_open">Offen</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Rundensteuerung geändert</string>
     <string name="round_control_round_in_play">Das ist die laufende Runde.</string>
     <string name="round_control_other_round_in_play">Die laufende Runde ist Runde %1$d.</string>
+    <string name="round_control_start_blocked">Runde %1$d läuft.\nBeende sie, bevor du diese startest.</string>
     <string name="round_control_clock_help">Dieselben Schaltflächen wie im Timer.\n\n• Start: Drücke ihn, wenn der Startgong ertönt.\n• Runde beenden: beendet die Runde sofort.\n\nMit Der Uhr folgen tragen die Spieler ab Start bis zum Ende der Zeit Hände ein.</string>
     <string name="round_control_players">Was die Spieler tun können</string>
     <string name="round_control_table_hands">Handeingabe</string>
@@ -1227,7 +1228,7 @@ Die Spielerzahl kann sich nur vor der ersten Hand ändern.</string>
     <string name="table_qr_save">Karten der Tische speichern</string>
     <string name="table_qr_no_tables">Das Turnier hat noch keine Tische.\nDie Karten können nach der Auslosung gedruckt werden.</string>
     <string name="table_qr_card_size">Größe jeder Karte: %1$s</string>
-    <string name="table_qr_hint">Scanne den Code, um zu deinem Tisch zu gelangen.</string>
+    <string name="table_qr_hint">Scanne den Code,\num zu deinem Tisch zu gelangen</string>
     <string name="table_qr_open_app">Oder öffne einfach die App:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d Spieler</item>
@@ -1267,7 +1268,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="reveal_third_place">3. Platz enthüllen</string>
     <string name="reveal_second_place">2. Platz enthüllen</string>
     <string name="reveal_first_place">1. Platz enthüllen</string>
-    <string name="ranking_control">Ranglisten-Steuerung</string>
+    <string name="ranking_control">Steuerung der projizierten Rangliste</string>
     <string name="ranking_control_not_open_title">Die projizierte Rangliste ist nicht geöffnet</string>
     <string name="ranking_control_not_open_message">Öffne sie und zieh ihr Fenster auf den Projektor. Du steuerst sie von hier aus.</string>
     <string name="open_projected_ranking">Rangliste projizieren</string>
@@ -1341,4 +1342,5 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="regx_col_extras">Extras</string>
     <string name="regx_col_total">Betrag</string>
     <string name="regx_money">%1$s erwartet · %2$s bezahlt</string>
+    <string name="ranking_round_of">Runde %1$d von %2$d</string>
 </resources>

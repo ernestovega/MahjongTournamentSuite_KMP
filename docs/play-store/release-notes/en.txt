@@ -1,0 +1,6 @@
+• Projected ranking control on its own screen, with the option to hide the results of the last rounds until you reveal them.
+• Redesigned hand card in the table editor.
+• Public photo and alias: your own photo first, and you can hide it.
+• Analytics are optional and can be changed from your profile.
+• Best rivals in a compact list, filters that fold away as you scroll and a more consistent Back button.
+• Fixes and performance improvements.

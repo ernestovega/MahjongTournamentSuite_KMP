@@ -823,9 +823,9 @@
     <string name="round_control_running">Pågår</string>
     <string name="round_control_paused">Pausad</string>
     <string name="round_control_over">Tiden är slut</string>
-    <string name="round_control_hands">Inmatning av händer</string>
+    <string name="round_control_hands">Mata in händer</string>
     <string name="round_control_hands_help">• Följ klockan: öppet från Start till tidens slut.\n• Öppet: spelarna matar in händer oavsett vad klockan säger.\n• Stängt: ingen matar in händer.\n\nEtt manuellt läge gäller tills du väljer Följ klockan igen.</string>
-    <string name="round_control_seats">Platser</string>
+    <string name="round_control_seats">Tilldela platser</string>
     <string name="round_control_seats_help">• Följ klockan: från 10 minuter före planerad start till första handen.\n• Öppet: spelarna väljer platser när som helst före första handen.\n• Stängt: de kan inte välja platser.</string>
     <string name="round_control_auto">Följ klockan</string>
     <string name="round_control_open">Öppet</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Omgångskontroll ändrad</string>
     <string name="round_control_round_in_play">Det här är omgången som spelas.</string>
     <string name="round_control_other_round_in_play">Omgången som spelas är omgång %1$d.</string>
+    <string name="round_control_start_blocked">Omgång %1$d pågår.\nStoppa den innan du startar den här.</string>
     <string name="round_control_clock_help">Samma knappar som i Timern.\n\n• Start: tryck när startgongen ljuder.\n• Stoppa omgången: avslutar omgången direkt.\n\nMed Följ klockan matar spelarna in händer från Start till tidens slut.</string>
     <string name="round_control_players">Vad spelarna kan göra</string>
     <string name="round_control_table_hands">Inmatning av händer</string>
@@ -1227,7 +1228,7 @@ Antalet spelare kan bara ändras före den första given.</string>
     <string name="table_qr_save">Spara bordens kort</string>
     <string name="table_qr_no_tables">Turneringen har inga bord än.\nKorten kan skrivas ut efter lottningen.</string>
     <string name="table_qr_card_size">Storlek på varje kort: %1$s</string>
-    <string name="table_qr_hint">Skanna koden för att komma till ditt bord.</string>
+    <string name="table_qr_hint">Skanna koden\nför att komma till ditt bord</string>
     <string name="table_qr_open_app">Eller öppna bara appen:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d spelare</item>
@@ -1267,7 +1268,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="reveal_third_place">Avslöja 3:e plats</string>
     <string name="reveal_second_place">Avslöja 2:a plats</string>
     <string name="reveal_first_place">Avslöja 1:a plats</string>
-    <string name="ranking_control">Styrning av rankingen</string>
+    <string name="ranking_control">Styrning av den projicerade rankingen</string>
     <string name="ranking_control_not_open_title">Den projicerade rankingen är inte öppen</string>
     <string name="ranking_control_not_open_message">Öppna den och dra fönstret till projektorn. Du styr den härifrån.</string>
     <string name="open_projected_ranking">Projicera rankingen</string>
@@ -1341,4 +1342,5 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="regx_col_extras">Extra</string>
     <string name="regx_col_total">Avgift</string>
     <string name="regx_money">%1$s väntat · %2$s betalt</string>
+    <string name="ranking_round_of">Omgång %1$d av %2$d</string>
 </resources>

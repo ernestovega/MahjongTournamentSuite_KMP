@@ -31,9 +31,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -102,11 +105,16 @@ fun RankingControlScreen(
     tournamentId: String,
     onOpenProjection: () -> Unit,
     onBack: () -> Unit,
+    /** The name of the tournament for the subtitle, before the projection opens and tells it. */
+    loadTournamentName: suspend () -> String? = { null },
 ) {
     val controls by RankingDisplayLink.control.collectAsState()
     val statuses by RankingDisplayLink.status.collectAsState()
     val control = controls[tournamentId] ?: RankingDisplayControl()
     val status = statuses[tournamentId]
+    var loadedName by remember(tournamentId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(tournamentId) { loadedName = runCatching { loadTournamentName() }.getOrNull() }
+    val tournamentName = status?.tournamentName?.ifBlank { null } ?: loadedName?.ifBlank { null }
     val telemetry = LocalTelemetry.current
     fun track(action: String) = telemetry.event(TelemetryEvent.RANKING_CONTROL, mapOf(TelemetryParam.ACTION to action))
     fun change(update: (RankingDisplayControl) -> RankingDisplayControl) {
@@ -128,6 +136,8 @@ fun RankingControlScreen(
 
     AppScaffold(
         title = stringResource(Res.string.ranking_control),
+        // Which tournament this control runs (Ernesto, 2026-11-29).
+        subtitle = tournamentName,
         onBack = onBack,
         actions = {
             AppTopBarButton(

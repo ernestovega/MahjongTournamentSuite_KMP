@@ -24,5 +24,12 @@ cp third_party/swagger-ui/swagger-ui-bundle.js third_party/swagger-ui/swagger-ui
 # The published web version, for python3 scripts/versions.py status. See docs/versioning.md.
 web_version=$(sed -n 's/^web-versionName *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml)
 [ -n "$web_version" ] || { echo "web-versionName is missing in gradle/libs.versions.toml" >&2; exit 1; }
-printf '{"web":"%s"}\n' "$web_version" > "$out/version.json"
+# The build: a hash of every file of the site, so two builds with the same version still differ when a file does.
+build=$(cd "$out" && find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16)
+printf '{"web":"%s","build":"%s"}\n' "$web_version" "$build" > "$out/version.json"
+# Each page knows its own build, so recovery.js can tell a tab of an old build to reload (2026-11-29).
+for page in "$out/index.html" "$out/admin/index.html"; do
+  sed -i.bak "s|<head>|<head>\n    <meta name=\"mts-web-build\" content=\"$build\">|" "$page" && rm -f "$page.bak"
+  grep -q 'name="mts-web-build"' "$page" || { echo "Could not write the build in $page" >&2; exit 1; }
+done
 echo "Web hosting files in $out (web $web_version)"
