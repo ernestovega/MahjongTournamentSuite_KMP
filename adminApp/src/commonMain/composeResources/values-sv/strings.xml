@@ -193,7 +193,6 @@
     <string name="no_tournaments_yet">Inga turneringar än</string>
     <string name="create_the_first_tournament_to_see">Skapa den första turneringen för att se den här.</string>
     <string name="logout">Logga ut</string>
-    <string name="color">Färg</string>
     <string name="city">Stad</string>
     <string name="name">Namn</string>
     <string name="short_name">Kortnamn</string>
@@ -433,7 +432,6 @@
     <string name="outcome_label_invited">Inbjuden</string>
     <string name="edit_tournament_named">Redigera %1$s</string>
     <string name="no_logo_for">Ingen logotyp för %1$s</string>
-    <string name="tournament_color_value">Turneringens färg %1$s</string>
     <string name="open_profile">Öppna profil</string>
     <string name="best_hands_header">Bästa\nhänder</string>
     <string name="chicken_hands_header">Kyckling-\nhänder</string>

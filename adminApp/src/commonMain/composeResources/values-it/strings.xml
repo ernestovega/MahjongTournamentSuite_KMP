@@ -193,7 +193,6 @@
     <string name="no_tournaments_yet">Ancora nessun torneo</string>
     <string name="create_the_first_tournament_to_see">Crea il primo torneo per vederlo qui.</string>
     <string name="logout">Esci</string>
-    <string name="color">Colore</string>
     <string name="city">Città</string>
     <string name="name">Nome</string>
     <string name="short_name">Nome breve</string>
@@ -433,7 +432,6 @@
     <string name="outcome_label_invited">Invitato</string>
     <string name="edit_tournament_named">Modifica %1$s</string>
     <string name="no_logo_for">Nessun logo per %1$s</string>
-    <string name="tournament_color_value">Colore del torneo %1$s</string>
     <string name="open_profile">Apri il profilo</string>
     <string name="best_hands_header">Mani\nmigliori</string>
     <string name="chicken_hands_header">Mani\npollo</string>

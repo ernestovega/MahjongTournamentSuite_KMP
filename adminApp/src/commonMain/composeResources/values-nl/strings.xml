@@ -193,7 +193,6 @@
     <string name="no_tournaments_yet">Nog geen toernooien</string>
     <string name="create_the_first_tournament_to_see">Maak het eerste toernooi om het hier te zien.</string>
     <string name="logout">Afmelden</string>
-    <string name="color">Kleur</string>
     <string name="city">Stad</string>
     <string name="name">Naam</string>
     <string name="short_name">Korte naam</string>
@@ -433,7 +432,6 @@
     <string name="outcome_label_invited">Uitgenodigd</string>
     <string name="edit_tournament_named">%1$s bewerken</string>
     <string name="no_logo_for">Geen logo voor %1$s</string>
-    <string name="tournament_color_value">Toernooikleur %1$s</string>
     <string name="open_profile">Profiel openen</string>
     <string name="best_hands_header">Beste\nhanden</string>
     <string name="chicken_hands_header">Kippen-\nhanden</string>

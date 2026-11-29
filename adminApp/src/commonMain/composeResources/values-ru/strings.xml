@@ -193,7 +193,6 @@
     <string name="no_tournaments_yet">Турниров пока нет</string>
     <string name="create_the_first_tournament_to_see">Создайте первый турнир, чтобы увидеть его здесь.</string>
     <string name="logout">Выйти</string>
-    <string name="color">Цвет</string>
     <string name="city">Город</string>
     <string name="name">Название</string>
     <string name="short_name">Короткое название</string>
@@ -439,7 +438,6 @@
     <string name="outcome_label_invited">Приглашён</string>
     <string name="edit_tournament_named">Редактировать %1$s</string>
     <string name="no_logo_for">Нет логотипа для %1$s</string>
-    <string name="tournament_color_value">Цвет турнира %1$s</string>
     <string name="open_profile">Открыть профиль</string>
     <string name="best_hands_header">Лучшие\nраздачи</string>
     <string name="chicken_hands_header">Курицы</string>

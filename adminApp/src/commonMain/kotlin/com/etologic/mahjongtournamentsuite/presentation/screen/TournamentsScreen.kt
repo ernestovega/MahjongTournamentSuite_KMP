@@ -138,7 +138,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands_header
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands_header
 import mahjongtournamentsuite.adminapp.generated.resources.city
-import mahjongtournamentsuite.adminapp.generated.resources.color
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.create_the_first_tournament_to_see
 import mahjongtournamentsuite.adminapp.generated.resources.edit_tournament_named
@@ -160,7 +159,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.open_profile
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.short_name
 import mahjongtournamentsuite.adminapp.generated.resources.teams
-import mahjongtournamentsuite.adminapp.generated.resources.tournament_color_value
 import mahjongtournamentsuite.adminapp.generated.resources.tournaments
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -495,11 +493,11 @@ fun TournamentsScreen(
                                         val scrollState = rememberScrollState()
                                         val listState = rememberPersistentLazyListState("tournaments")
                                         val cellMinWidth = 56.dp
-                                        val numColumns = 10
+                                        val numColumns = 9
                                         val actionCellMinWidth = 56.dp
                                         val flexibleColumns = 5
                                         val columnsMinWidth = (cellMinWidth * flexibleColumns) + featuresGroupMinWidth(cellMinWidth) +
-                                            ColorColumnWidth + CountryColumnWidth + ShortNameColumnWidth + actionCellMinWidth +
+                                            CountryColumnWidth + ShortNameColumnWidth + actionCellMinWidth +
                                             (PlayersColumnMinWidth - cellMinWidth)
                                         val columnSpacing = 12.dp
                                         val baseMinWidth = columnsMinWidth + (columnSpacing * (numColumns - 1)) + sideMargin * 2
@@ -711,7 +709,6 @@ private fun TournamentTableHeader(
     actionCellMinWidth: Dp,
 ) {
     DataTableHeaderRow {
-        HeaderCell(text = stringResource(Res.string.color), minWidth = cellMinWidth, weight = 0f, width = ColorColumnWidth)
         HeaderCell(text = stringResource(Res.string.logo), minWidth = cellMinWidth, weight = .5f)
         HeaderCell(text = stringResource(Res.string.country), minWidth = cellMinWidth, weight = 0f, width = CountryColumnWidth)
         HeaderCell(text = stringResource(Res.string.city), minWidth = cellMinWidth, weight = 0.7f)
@@ -756,10 +753,6 @@ private fun TournamentTableRow(
         modifier = modifier,
         onClick = if (enabled) onClick else null,
     ) {
-        TournamentColorCell(
-            colorValue = tournament.primaryColor,
-            minWidth = cellMinWidth,
-        )
         TournamentLogoCell(
             logoUrl = tournament.associationLogoUrl,
             tournamentName = tournament.name,
@@ -858,7 +851,7 @@ private fun CompactTournamentCard(
         enabled = enabled,
     ) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            // The color of the tournament marks the card, as the color column does in the table.
+            // The color of the tournament marks the card.
             Box(Modifier.width(6.dp).fillMaxHeight().background(accent))
             Row(
                 modifier = Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
@@ -994,36 +987,6 @@ private fun RowScope.TournamentLogoCell(
 }
 
 @Composable
-private fun RowScope.TournamentColorCell(
-    colorValue: String,
-    minWidth: Dp,
-) {
-    val colorDescription = stringResource(Res.string.tournament_color_value, colorValue)
-    Box(
-        modifier = Modifier
-            .width(ColorColumnWidth)
-            .height(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .background(
-                    color = colorValue.toTournamentColorOrNull()
-                        ?: MaterialTheme.colorScheme.surfaceVariant,
-                    shape = MaterialTheme.shapes.small,
-                )
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = MaterialTheme.shapes.small,
-                )
-                .semantics { contentDescription = colorDescription },
-        )
-    }
-}
-
-@Composable
 private fun RowScope.HeaderCell(
     text: String,
     minWidth: Dp,
@@ -1100,7 +1063,6 @@ private const val FeatureWeight = .8f
 private const val FeaturesGroupWeight = TeamsWeight + FeatureWeight * 2
 
 private fun featuresGroupMinWidth(cellMinWidth: Dp): Dp = TeamsColumnMinWidth + (FeatureColumnMinWidth * 2) + 24.dp
-private val ColorColumnWidth = 44.dp
 private val CountryColumnWidth = 76.dp
 private val ShortNameColumnWidth = 88.dp
 private val PlayersColumnMinWidth = 80.dp

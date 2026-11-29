@@ -193,7 +193,6 @@
     <string name="no_tournaments_yet">No tournaments yet</string>
     <string name="create_the_first_tournament_to_see">Create the first tournament to see it here.</string>
     <string name="logout">Logout</string>
-    <string name="color">Color</string>
     <string name="city">City</string>
     <string name="name">Name</string>
     <string name="short_name">Short name</string>
@@ -433,7 +432,6 @@
     <string name="outcome_label_invited">Invited</string>
     <string name="edit_tournament_named">Edit %1$s</string>
     <string name="no_logo_for">No logo for %1$s</string>
-    <string name="tournament_color_value">Tournament color %1$s</string>
     <string name="open_profile">Open profile</string>
     <string name="best_hands_header">Best\nhands</string>
     <string name="chicken_hands_header">Chicken\nhands</string>
