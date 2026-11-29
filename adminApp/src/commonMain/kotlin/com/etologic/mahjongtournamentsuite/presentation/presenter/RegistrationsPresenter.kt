@@ -11,6 +11,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.REGISTRATION_TEAM_SIZE
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
@@ -47,6 +49,17 @@ class RegistrationsPresenter(
     suspend fun remove(tournamentId: String, emaId: String, notify: Boolean): AppResult<Unit> = repository.adminRemove(tournamentId, emaId, notify).trackAction(telemetry, TelemetryAction.REGISTRATION_REMOVED)
 
     suspend fun saveSettings(tournamentId: String, settings: RegistrationSettings): AppResult<RegistrationSettings> = repository.updateSettings(tournamentId, settings).trackAction(telemetry, TelemetryAction.REGISTRATION_SETTINGS_UPDATED)
+
+    /**
+     * The fee and the extra options of the form. They change at any time, also after the draw. [action] says what the
+     * organizer did (TelemetryAction.REGISTRATION_FEE_UPDATED, REGISTRATION_EXTRA_ADDED...); the emails about a new
+     * option count too, as REGISTRATION_EXTRAS_NOTIFIED.
+     */
+    suspend fun saveOptions(tournamentId: String, options: RegistrationOptions, action: String): AppResult<RegistrationOptionsResult> {
+        val result = repository.updateOptions(tournamentId, options).trackAction(telemetry, action)
+        if (result is AppResult.Success && result.value.notified > 0) result.trackAction(telemetry, TelemetryAction.REGISTRATION_EXTRAS_NOTIFIED)
+        return result
+    }
 
     suspend fun previewImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> = repository.previewImport(tournamentId, fileName, bytes)
 

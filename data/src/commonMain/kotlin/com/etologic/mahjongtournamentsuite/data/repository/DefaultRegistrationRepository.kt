@@ -14,7 +14,11 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.NoEmaNumberRequestDt
 import com.etologic.mahjongtournamentsuite.data.backend.dto.OwnRegistrationDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.PublicRegistrationDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegisterRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationExtraAnswerDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationExtraDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationExtraOptionDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationImportRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationOptionsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationSettingsDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationSettingsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationTeamDto
@@ -25,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
@@ -33,8 +38,14 @@ import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImportRow
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSource
@@ -92,6 +103,7 @@ class DefaultRegistrationRepository(
                 email = request.email.trim(),
                 foodRestrictions = request.foodRestrictions.trim(),
                 consent = request.consent,
+                extras = request.extras.takeIf { it.isNotEmpty() }?.toDto(),
             ),
         )
         dto.manageToken?.takeIf(String::isNotBlank)?.let { saveToken(tournamentId, it) }
@@ -123,9 +135,19 @@ class DefaultRegistrationRepository(
         }
     }
 
-    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean): AppResult<OwnRegistration> = personCall(tournamentId, "Saving the own registration") { idToken, token ->
-            backendApi.updateOwnRegistration(idToken, token, tournamentId, UpdateOwnRegistrationRequestDto(foodRestrictions.trim(), consent)).toDomain()
-        }
+    override suspend fun updateOwn(
+        tournamentId: String,
+        foodRestrictions: String,
+        consent: Boolean,
+        extras: Map<String, RegistrationExtraAnswer>?,
+    ): AppResult<OwnRegistration> = personCall(tournamentId, "Saving the own registration") { idToken, token ->
+        backendApi.updateOwnRegistration(
+            idToken,
+            token,
+            tournamentId,
+            UpdateOwnRegistrationRequestDto(foodRestrictions.trim(), consent, extras?.toDto()),
+        ).toDomain()
+    }
 
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> = personCall(tournamentId, "Cancelling the own registration") { idToken, token ->
         backendApi.cancelOwnRegistration(idToken, token, tournamentId)
@@ -186,25 +208,27 @@ class DefaultRegistrationRepository(
                 foodRestrictions = registration.foodRestrictions.trim(),
                 teamName = registration.teamName.trim(),
                 notify = registration.notify,
+                extras = registration.extras.takeIf { it.isNotEmpty() }?.toDto(),
             ),
         ).toDomain().also { countersChanged() }
     }
 
     override suspend fun adminUpdate(tournamentId: String, emaId: String, update: RegistrationUpdate): AppResult<AdminRegistration> = adminCall("Changing a registration") { idToken ->
-            backendApi.adminUpdateRegistration(
-                idToken,
-                tournamentId,
-                emaId,
-                AdminUpdateRegistrationRequestDto(
-                    email = update.email?.trim(),
-                    status = update.status?.name,
-                    paid = update.paid,
-                    teamName = update.teamName?.trim(),
-                    foodRestrictions = update.foodRestrictions?.trim(),
-                    newEmaId = update.newEmaId,
-                ),
-            ).toDomain().also { countersChanged() }
-        }
+        backendApi.adminUpdateRegistration(
+            idToken,
+            tournamentId,
+            emaId,
+            AdminUpdateRegistrationRequestDto(
+                email = update.email?.trim(),
+                status = update.status?.name,
+                paid = update.paid,
+                teamName = update.teamName?.trim(),
+                foodRestrictions = update.foodRestrictions?.trim(),
+                newEmaId = update.newEmaId,
+                extras = update.extras?.toDto(),
+            ),
+        ).toDomain().also { countersChanged() }
+    }
 
     override suspend fun adminRemove(tournamentId: String, emaId: String, notify: Boolean): AppResult<Unit> = adminCall("Removing a registration") { idToken ->
         backendApi.adminRemoveRegistration(idToken, tournamentId, emaId, notify)
@@ -212,37 +236,52 @@ class DefaultRegistrationRepository(
     }
 
     override suspend fun updateSettings(tournamentId: String, settings: RegistrationSettings): AppResult<RegistrationSettings> = adminCall("Changing the registration settings") { idToken ->
-            backendApi.updateRegistrationSettings(idToken, tournamentId, settings.toRequestDto()).toDomain().also { countersChanged() }
-        }
+        backendApi.updateRegistrationSettings(idToken, tournamentId, settings.toRequestDto()).toDomain().also { countersChanged() }
+    }
+
+    override suspend fun updateOptions(tournamentId: String, options: RegistrationOptions): AppResult<RegistrationOptionsResult> = adminCall("Changing the registration options") { idToken ->
+        val dto = backendApi.updateRegistrationOptions(
+            idToken,
+            tournamentId,
+            RegistrationOptionsRequestDto(
+                feeCents = options.feeCents,
+                currency = options.currency,
+                extras = options.extras.map { it.toDto() },
+                notify = options.notify,
+            ),
+        )
+        countersChanged()
+        RegistrationOptionsResult(dto.settings.toDomain(), dto.notified)
+    }
 
     override suspend fun previewImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> = import(tournamentId, fileName, bytes, apply = false)
 
     override suspend fun applyImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> = import(tournamentId, fileName, bytes, apply = true)
 
     private suspend fun import(tournamentId: String, fileName: String, bytes: ByteArray, apply: Boolean): AppResult<RegistrationImport> = adminCall("Importing registrations") { idToken ->
-            val dto = backendApi.importRegistrations(idToken, tournamentId, RegistrationImportRequestDto(fileName, Base64.Default.encode(bytes), apply))
-            if (apply) countersChanged()
-            RegistrationImport(
-                rows = dto.rows.map { row ->
-                    RegistrationImportRow(
-                        line = row.line,
-                        emaId = row.emaId,
-                        firstName = row.firstName,
-                        lastName = row.lastName,
-                        email = row.email,
-                        country = row.country,
-                        team = row.team,
-                        foodRestrictions = row.foodRestrictions,
-                        registryName = row.registryName,
-                        registryCountry = row.registryCountry,
-                        sharedEmail = row.sharedEmail,
-                        problems = row.problems,
-                    )
-                },
-                imported = dto.imported,
-                replaced = dto.replaced,
-            )
-        }
+        val dto = backendApi.importRegistrations(idToken, tournamentId, RegistrationImportRequestDto(fileName, Base64.Default.encode(bytes), apply))
+        if (apply) countersChanged()
+        RegistrationImport(
+            rows = dto.rows.map { row ->
+                RegistrationImportRow(
+                    line = row.line,
+                    emaId = row.emaId,
+                    firstName = row.firstName,
+                    lastName = row.lastName,
+                    email = row.email,
+                    country = row.country,
+                    team = row.team,
+                    foodRestrictions = row.foodRestrictions,
+                    registryName = row.registryName,
+                    registryCountry = row.registryCountry,
+                    sharedEmail = row.sharedEmail,
+                    problems = row.problems,
+                )
+            },
+            imported = dto.imported,
+            replaced = dto.replaced,
+        )
+    }
 
     override suspend fun makeDraw(
         tournamentId: String,
@@ -315,7 +354,41 @@ internal fun RegistrationSettingsDto.toDomain() = RegistrationSettings(
     slug = slug,
     confirmed = confirmed,
     waiting = waiting,
+    feeCents = feeCents?.takeIf { it >= 0 },
+    currency = currency.ifBlank { DEFAULT_REGISTRATION_CURRENCY },
+    extras = extras.mapNotNull { it.toDomain() },
 )
+
+internal fun RegistrationExtraDto.toDomain(): RegistrationExtra? {
+    val kind = RegistrationExtraType.entries.firstOrNull { it.name == type } ?: return null
+    return RegistrationExtra(
+        id = id,
+        title = title,
+        description = description,
+        type = kind,
+        options = options.map { RegistrationExtraOption(it.id, it.label, it.priceCents) },
+        defaultOptionIds = defaultOptionIds,
+        required = required,
+        changeUntil = changeUntil?.takeIf(String::isNotBlank),
+        dependsOn = dependsOn?.takeIf(String::isNotBlank),
+    )
+}
+
+internal fun RegistrationExtra.toDto() = RegistrationExtraDto(
+    id = id,
+    title = title.trim(),
+    description = description.trim(),
+    type = type.name,
+    options = options.map { RegistrationExtraOptionDto(it.id, it.label.trim(), it.priceCents) },
+    defaultOptionIds = defaultOptionIds,
+    required = required,
+    changeUntil = changeUntil,
+    dependsOn = dependsOn,
+)
+
+internal fun Map<String, RegistrationExtraAnswerDto>.toDomainAnswers(): Map<String, RegistrationExtraAnswer> = mapValues { (_, answer) -> RegistrationExtraAnswer(answer.optionIds, answer.text) }
+
+internal fun Map<String, RegistrationExtraAnswer>.toDto(): Map<String, RegistrationExtraAnswerDto> = mapValues { (_, answer) -> RegistrationExtraAnswerDto(answer.optionIds, answer.text.trim()) }
 
 internal fun RegistrationSettings.toRequestDto() = RegistrationSettingsRequestDto(
     status = status.name,
@@ -347,6 +420,7 @@ private fun AdminRegistrationDto.toDomain() = AdminRegistration(
     sharedEmail = sharedEmail,
     problems = problems,
     fileEmaId = fileEmaId,
+    extras = extras.toDomainAnswers(),
 )
 
 private fun OwnRegistrationDto.toDomain() = OwnRegistration(
@@ -360,6 +434,7 @@ private fun OwnRegistrationDto.toDomain() = OwnRegistration(
     foodRestrictions = foodRestrictions,
     manageToken = manageToken,
     sharedEmail = sharedEmail,
+    extras = extras.toDomainAnswers(),
 )
 
 /**

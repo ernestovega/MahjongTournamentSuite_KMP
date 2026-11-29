@@ -1,4 +1,5 @@
 import { badRequest, conflict } from "../api/httpError";
+import { DEFAULT_CURRENCY, readExtraFields, type ExtraField } from "./registrationExtras";
 import { isValidIsoDate } from "./tournamentDates";
 
 /**
@@ -20,6 +21,12 @@ export type RegistrationSettingsView = {
   confirmed: number;
   /** Registrations on the waiting list. */
   waiting: number;
+  /** The fee of the registration in cents, informative. Null: the tournament shows none. */
+  feeCents: number | null;
+  /** The currency of the fee and the prices, such as EUR. */
+  currency: string;
+  /** The extra options of the form, such as the lunch or the dinner (registrationExtras.ts). */
+  extras: ExtraField[];
 };
 
 export const MAX_REGISTRATION_PLAYERS = 1000;
@@ -46,6 +53,9 @@ export function readRegistrationSettings(value: unknown): RegistrationSettingsVi
     slug: typeof data.slug === "string" ? data.slug : "",
     confirmed: Number.isInteger(data.confirmed) ? Number(data.confirmed) : 0,
     waiting: Number.isInteger(data.waiting) ? Number(data.waiting) : 0,
+    feeCents: Number.isInteger(data.feeCents) && Number(data.feeCents) >= 0 ? Number(data.feeCents) : null,
+    currency: typeof data.currency === "string" && /^[A-Z]{3}$/.test(data.currency) ? data.currency : DEFAULT_CURRENCY,
+    extras: readExtraFields(data.extras),
   };
 }
 

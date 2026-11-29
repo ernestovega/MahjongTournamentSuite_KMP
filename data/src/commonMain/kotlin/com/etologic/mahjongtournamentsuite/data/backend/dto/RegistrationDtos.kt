@@ -10,6 +10,49 @@ data class RegistrationSettingsDto(
     val slug: String = "",
     val confirmed: Int = 0,
     val waiting: Int = 0,
+    val feeCents: Long? = null,
+    val currency: String = "EUR",
+    val extras: List<RegistrationExtraDto> = emptyList(),
+)
+
+@Serializable
+data class RegistrationExtraOptionDto(
+    val id: String = "",
+    val label: String = "",
+    val priceCents: Long = 0,
+)
+
+@Serializable
+data class RegistrationExtraDto(
+    val id: String = "",
+    val title: String = "",
+    val description: String = "",
+    val type: String = "TEXT",
+    val options: List<RegistrationExtraOptionDto> = emptyList(),
+    val defaultOptionIds: List<String> = emptyList(),
+    val required: Boolean = false,
+    val changeUntil: String? = null,
+    val dependsOn: String? = null,
+)
+
+@Serializable
+data class RegistrationExtraAnswerDto(
+    val optionIds: List<String> = emptyList(),
+    val text: String = "",
+)
+
+@Serializable
+data class RegistrationOptionsRequestDto(
+    val feeCents: Long? = null,
+    val currency: String = "EUR",
+    val extras: List<RegistrationExtraDto> = emptyList(),
+    val notify: Boolean = false,
+)
+
+@Serializable
+data class RegistrationOptionsResultDto(
+    val settings: RegistrationSettingsDto = RegistrationSettingsDto(),
+    val notified: Int = 0,
 )
 
 @Serializable
@@ -57,6 +100,7 @@ data class AdminRegistrationDto(
     val sharedEmail: Boolean = false,
     val problems: List<String> = emptyList(),
     val fileEmaId: String? = null,
+    val extras: Map<String, RegistrationExtraAnswerDto> = emptyMap(),
 )
 
 @Serializable
@@ -81,6 +125,7 @@ data class OwnRegistrationDto(
     val foodRestrictions: String = "",
     val manageToken: String = "",
     val sharedEmail: Boolean = false,
+    val extras: Map<String, RegistrationExtraAnswerDto> = emptyMap(),
 )
 
 @Serializable
@@ -90,6 +135,7 @@ data class RegisterRequestDto(
     val foodRestrictions: String,
     val consent: Boolean,
     val language: String? = null,
+    val extras: Map<String, RegistrationExtraAnswerDto>? = null,
 )
 
 @Serializable
@@ -109,6 +155,8 @@ data class ConfirmRegistrationRequestDto(
 data class UpdateOwnRegistrationRequestDto(
     val foodRestrictions: String,
     val consent: Boolean,
+    /** Null keeps the answers: the server changes them only when they come. */
+    val extras: Map<String, RegistrationExtraAnswerDto>? = null,
 )
 
 @Serializable
@@ -138,6 +186,7 @@ data class AdminAddRegistrationRequestDto(
     val foodRestrictions: String = "",
     val teamName: String = "",
     val notify: Boolean = true,
+    val extras: Map<String, RegistrationExtraAnswerDto>? = null,
 )
 
 @Serializable
@@ -149,6 +198,7 @@ data class AdminUpdateRegistrationRequestDto(
     val foodRestrictions: String? = null,
     /** Another EMA number, to fix a row of an import. */
     val newEmaId: String? = null,
+    val extras: Map<String, RegistrationExtraAnswerDto>? = null,
 )
 
 @Serializable

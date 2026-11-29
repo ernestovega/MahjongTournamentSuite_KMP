@@ -19,6 +19,11 @@ data class RegistrationSettings(
     val confirmed: Int = 0,
     /** Registrations on the waiting list. */
     val waiting: Int = 0,
+    /** The fee of the registration, in cents. Informative: nobody pays in the app. Null: the tournament shows none. */
+    val feeCents: Long? = null,
+    val currency: String = DEFAULT_REGISTRATION_CURRENCY,
+    /** The extra options of the form, such as the lunch or the dinner. See [RegistrationExtras]. */
+    val extras: List<RegistrationExtra> = emptyList(),
 ) {
     val isOpen: Boolean get() = status == RegistrationPhase.OPEN
     val isFull: Boolean get() = maxPlayers != null && confirmed >= maxPlayers
@@ -96,6 +101,8 @@ data class AdminRegistration(
      */
     val problems: List<String> = emptyList(),
     val fileEmaId: String? = null,
+    /** The answers to the extra options of the tournament, by the id of the option. Private. */
+    val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
 ) {
     /** The person has no EMA number to play with yet: the draw waits until the organizer picks the right one. */
     val hasEmaProblem: Boolean get() = problems.any { it in EMA_PROBLEMS }
@@ -147,6 +154,8 @@ data class OwnRegistration(
     val manageToken: String = "",
     /** Another registration of the tournament has the same email: allowed, but one email has only one account. */
     val sharedEmail: Boolean = false,
+    /** The answers to the extra options of the tournament. */
+    val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
 )
 
 data class RegisterRequest(
@@ -156,6 +165,8 @@ data class RegisterRequest(
     val foodRestrictions: String,
     /** The consent to keep the food restrictions, which can be health data. */
     val consent: Boolean,
+    /** The answers to the extra options. */
+    val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
 )
 
 data class RegisterResult(
@@ -186,6 +197,8 @@ data class RegistrationUpdate(
     val foodRestrictions: String? = null,
     /** Another EMA number, to fix a row of an import. */
     val newEmaId: String? = null,
+    /** All the answers to the extra options. */
+    val extras: Map<String, RegistrationExtraAnswer>? = null,
 )
 
 data class NewRegistration(
@@ -197,6 +210,7 @@ data class NewRegistration(
     val teamName: String = "",
     /** False adds the person without an email, for example when the organizer adds people who registered elsewhere. */
     val notify: Boolean = true,
+    val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
 )
 
 /** One answer of the old Google Form. */
@@ -241,11 +255,17 @@ enum class RegistrationErrorCode {
     DRAW_PENDING,
     EMA_NOT_FOUND,
     EMPTY_FILE,
+    EXTRAS_CHANGED,
+    EXTRAS_LOCKED,
+    EXTRAS_REQUIRED,
     FOOD_TOO_LONG,
     IMPORT_PROBLEMS,
     INCOMPLETE_TEAMS,
     INVALID_CLOSE_DATE,
+    INVALID_CURRENCY,
     INVALID_EMAIL,
+    INVALID_EXTRAS,
+    INVALID_FEE,
     INVALID_MAX_PLAYERS,
     INVALID_NAME,
     INVALID_SLUG,

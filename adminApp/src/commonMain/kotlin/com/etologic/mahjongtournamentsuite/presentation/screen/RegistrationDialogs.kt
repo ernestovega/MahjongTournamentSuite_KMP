@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,9 +29,14 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
@@ -41,8 +44,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
@@ -80,8 +86,11 @@ internal fun RegistrationEditDialog(
     registry: List<Player>,
     isTeams: Boolean,
     teamName: String,
-    onSave: (emaId: String, email: String, teamName: String, food: String, paid: Boolean, notify: Boolean) -> Unit,
+    onSave: (emaId: String, email: String, teamName: String, food: String, paid: Boolean, notify: Boolean, extras: Map<String, RegistrationExtraAnswer>) -> Unit,
     onDismiss: () -> Unit,
+    settings: RegistrationSettings = RegistrationSettings(),
+    /** After the draw only the payment, the food restrictions and the extra options change. */
+    afterDraw: Boolean = false,
 ) {
     var person by remember { mutableStateOf(registration?.let { Player(it.emaId, it.name, "", it.country) }) }
     var picking by remember { mutableStateOf(false) }
@@ -90,6 +99,8 @@ internal fun RegistrationEditDialog(
     var food by remember { mutableStateOf(registration?.foodRestrictions.orEmpty()) }
     var paid by remember { mutableStateOf(registration?.paid == true) }
     var notify by remember { mutableStateOf(true) }
+    // A new person starts with the options that the organizer marks at first.
+    var extras by remember { mutableStateOf(registration?.extras ?: RegistrationExtras.defaults(settings.extras)) }
     if (picking) {
         EmaPlayerPickerDialog(
             players = registry,
@@ -119,7 +130,7 @@ internal fun RegistrationEditDialog(
                             shown?.let { "${it.displayName.ifBlank { it.emaId }} · ${it.emaId}" } ?: "${registration.name} · ${registration.shownEmaId}",
                             fontWeight = FontWeight.SemiBold,
                         )
-                        if (registration.hasEmaProblem) {
+                        if (registration.hasEmaProblem && !afterDraw) {
                             if (shown == null) {
                                 ProblemLines(registration.problems.filter { it in AdminRegistration.EMA_PROBLEMS })
                                 registration.fileEmaId?.let {
@@ -136,9 +147,10 @@ internal fun RegistrationEditDialog(
                         onValueChange = { email = it.trim() },
                         label = { Text(stringResource(if (registration == null) Res.string.reg_email_optional else Res.string.reg_email)) },
                         singleLine = true,
+                        enabled = !afterDraw,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    if (isTeams) {
+                    if (isTeams && !afterDraw) {
                         OutlinedTextField(
                             value = team,
                             onValueChange = { team = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
@@ -153,6 +165,18 @@ internal fun RegistrationEditDialog(
                         label = { Text(stringResource(Res.string.reg_food)) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
                     )
+                    if (settings.extras.isNotEmpty()) {
+                        HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+                        RegistrationExtrasForm(
+                            fields = settings.extras,
+                            answers = extras,
+                            onAnswers = { extras = it },
+                            currency = settings.currency,
+                            showChangeUntil = false,
+                            modifier = Modifier.testTag("registration-edit-extras"),
+                        )
+                    }
+                    RegistrationExtrasTotal(settings.feeCents, settings.currency, settings.extras, extras)
                     MtsCheckboxRow(text = stringResource(Res.string.reg_paid), checked = paid, onCheckedChange = { paid = it })
                     if (registration == null) {
                         MtsCheckboxRow(text = stringResource(Res.string.reg_notify), checked = notify, onCheckedChange = { notify = it })
@@ -163,7 +187,7 @@ internal fun RegistrationEditDialog(
                 MtsDialogButtons {
                     FocusedButton(
                         enabled = person != null,
-                        onClick = { person?.let { onSave(it.emaId, email, team, food, paid, notify) } },
+                        onClick = { person?.let { onSave(it.emaId, email, team, food, paid, notify, RegistrationExtras.clean(settings.extras, extras)) } },
                     ) { ButtonText(stringResource(Res.string.reg_save)) }
                     FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }

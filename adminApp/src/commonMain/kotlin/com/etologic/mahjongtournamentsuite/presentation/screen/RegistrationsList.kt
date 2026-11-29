@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,10 +47,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
@@ -58,7 +65,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
+import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
+import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -81,6 +90,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
 import mahjongtournamentsuite.adminapp.generated.resources.reg_paid_count
 import mahjongtournamentsuite.adminapp.generated.resources.reg_remove
 import mahjongtournamentsuite.adminapp.generated.resources.reg_shared_email
+import mahjongtournamentsuite.adminapp.generated.resources.regx_col_extras
+import mahjongtournamentsuite.adminapp.generated.resources.regx_col_total
 import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -103,6 +114,10 @@ internal fun RegistrationFilters(
     confirmed: Int,
     busy: Boolean,
     onAdd: () -> Unit,
+    /** "840 € expected · 300 € paid", when the tournament has a fee or prices. */
+    moneyLine: String? = null,
+    /** After the draw nobody is added. */
+    canAdd: Boolean = true,
 ) {
     val compact = LocalCompactLayout.current
     Column(Modifier.padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.xs), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
@@ -124,12 +139,14 @@ internal fun RegistrationFilters(
                 },
                 modifier = Modifier.weight(1f).testTag("registrations-search"),
             )
-            if (compact) {
-                FocusedIconButton(onClick = onAdd, enabled = !busy) {
-                    Icon(Icons.Default.PersonAdd, contentDescription = stringResource(Res.string.reg_add))
+            if (canAdd) {
+                if (compact) {
+                    FocusedIconButton(onClick = onAdd, enabled = !busy) {
+                        Icon(Icons.Default.PersonAdd, contentDescription = stringResource(Res.string.reg_add))
+                    }
+                } else {
+                    AddPersonButton(busy = busy, onAdd = onAdd)
                 }
-            } else {
-                AddPersonButton(busy = busy, onAdd = onAdd)
             }
         }
         Row(
@@ -167,18 +184,24 @@ internal fun RegistrationFilters(
                 }
             }
             if (!compact) {
-                Text(
-                    stringResource(Res.string.reg_paid_count, paid, confirmed),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        stringResource(Res.string.reg_paid_count, paid, confirmed),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    moneyLine?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("registrations-money"))
+                    }
+                }
             }
         }
         if (compact) {
             Text(
-                stringResource(Res.string.reg_paid_count, paid, confirmed),
+                listOfNotNull(stringResource(Res.string.reg_paid_count, paid, confirmed), moneyLine).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("registrations-money"),
             )
         }
     }
@@ -192,7 +215,7 @@ private fun statusColor(status: RegistrationStatus): Color = when (status) {
 }
 
 @Composable
-internal fun RegistrationsHeaderRow(isTeams: Boolean) {
+internal fun RegistrationsHeaderRow(isTeams: Boolean, settings: RegistrationSettings = RegistrationSettings()) {
     Column {
         DataTableHeaderRow {
             HeaderText("#", Modifier.width(PositionColumnWidth))
@@ -201,6 +224,8 @@ internal fun RegistrationsHeaderRow(isTeams: Boolean) {
             HeaderText(stringResource(Res.string.reg_email), Modifier.weight(0.3f))
             if (isTeams) HeaderText(stringResource(Res.string.reg_col_team), Modifier.weight(0.2f))
             HeaderText(stringResource(Res.string.reg_col_food), Modifier.width(FoodColumnWidth), maxLines = 1)
+            if (settings.extras.isNotEmpty()) HeaderText(stringResource(Res.string.regx_col_extras), Modifier.weight(0.26f))
+            if (RegistrationExtras.hasAny(settings)) HeaderText(stringResource(Res.string.regx_col_total), Modifier.width(TotalColumnWidth), maxLines = 1)
             HeaderText(stringResource(Res.string.reg_paid), Modifier.width(PaidColumnWidth))
             Spacer(Modifier.width(ActionsColumnWidth))
         }
@@ -251,8 +276,12 @@ internal fun RegistrationRow(
     onEdit: () -> Unit,
     onMove: (RegistrationStatus) -> Unit,
     onRemove: () -> Unit,
+    settings: RegistrationSettings = RegistrationSettings(),
+    /** After the draw the person keeps its place: no moves and no removal. */
+    afterDraw: Boolean = false,
 ) {
     val compact = LocalCompactLayout.current
+    val total = RegistrationExtras.totalCents(settings.feeCents, settings.extras, registration.extras)
     // Without a team: a dash in the column of a wide screen, nothing on a phone.
     val team = if (isTeams) teamName ?: "—" else null
     DataTableRow(
@@ -283,6 +312,9 @@ internal fun RegistrationRow(
                     Text(registration.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 RowNotes(registration, showFood = true)
+                if (settings.extras.isNotEmpty() || total != null) {
+                    ExtrasChips(settings, registration, total = total?.let { money(it, settings.currency) })
+                }
                 ProblemLines(registration.problems)
             }
             PaidBox(registration, enabled, onPaidChange, compact = true)
@@ -314,9 +346,21 @@ internal fun RegistrationRow(
                     Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            if (settings.extras.isNotEmpty()) {
+                Box(Modifier.weight(0.26f)) { ExtrasChips(settings, registration, total = null) }
+            }
+            if (RegistrationExtras.hasAny(settings)) {
+                Text(
+                    total?.let { money(it, settings.currency) } ?: "—",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.width(TotalColumnWidth).testTag("registration-total-${registration.emaId}"),
+                )
+            }
             PaidBox(registration, enabled, onPaidChange, compact = false)
         }
-        RegistrationMenu(registration, displayName, enabled, onEdit, onMove, onRemove)
+        RegistrationMenu(registration, displayName, enabled, onEdit, onMove, onRemove, afterDraw)
     }
 }
 
@@ -355,6 +399,50 @@ private fun RowNotes(registration: AdminRegistration, showFood: Boolean) {
                 Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                 Text(stringResource(Res.string.reg_shared_email), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
             }
+        }
+    }
+}
+
+/**
+ * The answers of the person in short chips: the yes or no questions by their title (crossed out for a no), the lists
+ * by the chosen options. The texts stay in the dialog and the CSV. On a phone the total goes after them.
+ */
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun ExtrasChips(settings: RegistrationSettings, registration: AdminRegistration, total: String?) {
+    val answers = registration.extras
+    val visible = RegistrationExtras.visible(settings.extras, answers).filter { it.type != RegistrationExtraType.TEXT && answers[it.id]?.isEmpty == false }
+    if (visible.isEmpty() && total == null) {
+        if (!LocalCompactLayout.current) Text("—", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.testTag("registration-extras-${registration.emaId}"),
+    ) {
+        visible.forEach { field ->
+            val answer = answers[field.id]!!
+            val no = field.type == RegistrationExtraType.YES_NO && RegistrationExtra.NO in answer.optionIds
+            val text = if (field.type == RegistrationExtraType.YES_NO) field.title else extraAnswerText(field, answer)
+            Surface(
+                shape = MtsTheme.shapes.pill,
+                color = if (no) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = if (no) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.labelMedium,
+                    textDecoration = if (no) TextDecoration.LineThrough else null,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = 2.dp).widthIn(max = 160.dp),
+                )
+            }
+        }
+        if (total != null) {
+            Text(total, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("registration-total-${registration.emaId}"))
         }
     }
 }
@@ -399,6 +487,7 @@ private fun RegistrationMenu(
     onEdit: () -> Unit,
     onMove: (RegistrationStatus) -> Unit,
     onRemove: () -> Unit,
+    afterDraw: Boolean = false,
 ) {
     var menu by remember { mutableStateOf(false) }
     Box(Modifier.width(ActionsColumnWidth), contentAlignment = Alignment.Center) {
@@ -414,6 +503,7 @@ private fun RegistrationMenu(
                     onEdit()
                 },
             )
+            if (afterDraw) return@DropdownMenu
             if (registration.status != RegistrationStatus.CONFIRMED) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.reg_give_place)) },

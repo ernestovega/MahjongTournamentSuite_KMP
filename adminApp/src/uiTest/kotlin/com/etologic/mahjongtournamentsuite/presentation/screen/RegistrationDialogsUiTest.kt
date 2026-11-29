@@ -56,7 +56,7 @@ class RegistrationDialogsUiTest {
                     registry = listOf(ana, ben),
                     isTeams = isTeams,
                     teamName = teamName,
-                    onSave = { emaId, email, team, food, paid, notify -> host.saved = Saved(emaId, email, team, food, paid, notify) },
+                    onSave = { emaId, email, team, food, paid, notify, _ -> host.saved = Saved(emaId, email, team, food, paid, notify) },
                     onDismiss = { host.dismissed++ },
                 )
             }

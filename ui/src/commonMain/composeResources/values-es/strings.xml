@@ -795,4 +795,18 @@ Gana el primero que sale bien</string>
     <string name="consent_change">En tu perfil, cuando quieras.</string>
     <string name="consent_accept">Aceptar</string>
     <string name="consent_decline">Rechazar</string>
+    <string name="registration_error_extras_changed">Las opciones de la inscripción han cambiado. Ábrela de nuevo y revisa tus respuestas.</string>
+    <string name="registration_error_extras_locked">Ya no se puede cambiar esta respuesta. Escribe a la organización.</string>
+    <string name="registration_error_extras_required">Responde a todas las preguntas obligatorias.</string>
+    <string name="registration_error_invalid_extras">Una opción extra no es válida. Revisa su pregunta, sus opciones y sus precios.</string>
+    <string name="registration_error_invalid_fee">El importe tiene que ser una cantidad de 0 o más.</string>
+    <string name="registration_error_invalid_currency">La moneda no es válida.</string>
+    <string name="extras_yes">Sí</string>
+    <string name="extras_no">No</string>
+    <string name="extras_total">Total</string>
+    <string name="extras_fee">Inscripción</string>
+    <string name="extras_answer">Respuesta</string>
+    <string name="extras_required">Obligatoria</string>
+    <string name="extras_locked">Ya no se puede cambiar.</string>
+    <string name="extras_change_until">Puedes cambiarlo hasta el %1$s.</string>
 </resources>

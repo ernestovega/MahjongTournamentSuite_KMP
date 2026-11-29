@@ -70,6 +70,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.domain.model.isAssigned
 import com.etologic.mahjongtournamentsuite.domain.model.map
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
+import com.etologic.mahjongtournamentsuite.presentation.RegistrationsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TeamsRoute
 import com.etologic.mahjongtournamentsuite.presentation.UsersRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
@@ -609,6 +610,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                     accountResults = emptyList()
                     bulkAccountsOpen = true
                 },
+                // A tournament that had registrations keeps them after the draw, for the payments and the extra options.
+                onRegistrations = currentTournament
+                    ?.takeIf { it.registration != null && adminStatus?.can(Permission.TOURNAMENT_PLAYER_EMAILS, it.permissions) == true }
+                    ?.let { { navController.navigate(RegistrationsRoute(tournamentId = tournamentId)) } },
             )
         },
         actions = {

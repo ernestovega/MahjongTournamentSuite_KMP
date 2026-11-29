@@ -800,4 +800,18 @@
     <string name="consent_change">В вашем профиле, в любое время.</string>
     <string name="consent_accept">Принять</string>
     <string name="consent_decline">Отклонить</string>
+    <string name="registration_error_extras_changed">Опции регистрации изменились. Откройте её снова и проверьте ответы.</string>
+    <string name="registration_error_extras_locked">Этот ответ уже нельзя изменить. Напишите организаторам.</string>
+    <string name="registration_error_extras_required">Ответьте на все обязательные вопросы.</string>
+    <string name="registration_error_invalid_extras">Дополнительная опция неверна. Проверьте вопрос, варианты и цены.</string>
+    <string name="registration_error_invalid_fee">Сумма должна быть 0 или больше.</string>
+    <string name="registration_error_invalid_currency">Неверная валюта.</string>
+    <string name="extras_yes">Да</string>
+    <string name="extras_no">Нет</string>
+    <string name="extras_total">Итого</string>
+    <string name="extras_fee">Регистрация</string>
+    <string name="extras_answer">Ответ</string>
+    <string name="extras_required">Обязательно</string>
+    <string name="extras_locked">Изменить уже нельзя.</string>
+    <string name="extras_change_until">Можно изменить до %1$s.</string>
 </resources>
