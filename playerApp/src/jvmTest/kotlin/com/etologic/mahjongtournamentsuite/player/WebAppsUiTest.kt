@@ -121,4 +121,17 @@ class WebAppsUiTest {
         waitForIdle()
         onNodeWithText("Download for Intel Macs").assertExists()
     }
+
+    @Test
+    fun withoutTheIntelDmgTheMacSaysItComesSoon() = runComposeUiTest {
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                CompositionLocalProvider(LocalWebApps provides WebApps(AppPlatform.MACOS, { false }, {})) {
+                    AppList(AppPlatform.MACOS, macIntelUrl = null)
+                }
+            }
+        }
+        onNodeWithText("Intel Macs: coming soon").assertExists()
+        onAllNodesWithText("Download for Intel Macs").assertCountEquals(0)
+    }
 }

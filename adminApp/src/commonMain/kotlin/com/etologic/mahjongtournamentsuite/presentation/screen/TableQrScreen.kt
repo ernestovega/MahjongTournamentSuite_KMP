@@ -22,10 +22,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowRight
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppButtonsEnabled
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
 import com.etologic.mahjongtournamentsuite.presentation.theme.label
+import mahjongtournamentsuite.adminapp.generated.resources.table_qr_open_another
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -407,8 +410,8 @@ fun TableQrProjectionScreen(
 
 /**
  * The "QR" button of the top bar of the tournament. It opens a menu with the theme of the window: light or dark. When
- * the window of [link] is open, the choice changes its theme at once and the menu marks the current one; otherwise it
- * opens the window with that theme. Inside the menu of a narrow top bar it is an item that opens the same menu.
+ * the window of [link] is open, the choice changes its theme at once and the menu marks the current one, and "Open
+ * another window" opens one more with the same theme; otherwise it opens the window with that theme. Inside the menu of a narrow top bar it is an item that opens the same menu.
  */
 @Composable
 fun TableQrTopBarButton(link: String?, enabled: Boolean, onOpen: (dark: Boolean) -> Unit) {
@@ -450,6 +453,20 @@ fun TableQrTopBarButton(link: String?, enabled: Boolean, onOpen: (dark: Boolean)
                         if (link != null && TableQrDisplayLink.isOpen(link)) TableQrDisplayLink.setDark(link, dark) else onOpen(dark)
                     },
                     modifier = Modifier.testTag(if (dark) "table_qr_show_dark" else "table_qr_show_light"),
+                )
+            }
+            // With a window open, the choices above change its theme; this one opens one more with the same theme.
+            if (link != null && TableQrDisplayLink.isOpen(link)) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.table_qr_open_another)) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        outerMenu?.dismiss()
+                        onOpen(themes[link] ?: false)
+                    },
+                    modifier = Modifier.testTag("table_qr_open_another"),
                 )
             }
         }
