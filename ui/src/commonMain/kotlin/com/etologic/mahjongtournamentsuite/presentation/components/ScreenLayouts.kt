@@ -108,6 +108,13 @@ fun ResetScrollOnChange(state: ScrollState?, key: Any?) {
     }
 }
 
+/**
+ * The bottom space that the floating buttons over a screen need, so the end of a list can scroll above them and nothing
+ * stays hidden under a button. An app provides it while a floating button covers its screens; a scrolling [ScreenColumn]
+ * and every list add it after their last item. It is 0 when no floating button shows.
+ */
+val LocalFabClearance = compositionLocalOf { 0.dp }
+
 /** The space between the content and the two edges of a [ScreenColumn]. A [FullBleedRow] uses it to reach the edges. */
 class ScreenBleed(val start: Dp, val end: Dp)
 
@@ -197,15 +204,22 @@ fun ScreenColumn(
         val layoutDirection = LocalLayoutDirection.current
         // A phone keeps the margins small, so the content has room.
         val gutter = screenLayout.screenGutter
+        // A scrolling column ends above the floating buttons, so they never cover its last content.
+        val fabClearance = if (scrollable) LocalFabClearance.current else 0.dp
         val contentPadding = if (LocalCompactLayout.current) {
             PaddingValues(
                 start = contentPadding.calculateStartPadding(layoutDirection).coerceAtMost(gutter),
                 top = contentPadding.calculateTopPadding().coerceAtMost(gutter),
                 end = contentPadding.calculateEndPadding(layoutDirection).coerceAtMost(gutter),
-                bottom = contentPadding.calculateBottomPadding(),
+                bottom = contentPadding.calculateBottomPadding() + fabClearance,
             )
         } else {
-            contentPadding
+            PaddingValues(
+                start = contentPadding.calculateStartPadding(layoutDirection),
+                top = contentPadding.calculateTopPadding(),
+                end = contentPadding.calculateEndPadding(layoutDirection),
+                bottom = contentPadding.calculateBottomPadding() + fabClearance,
+            )
         }
         // The column fills the width. The side space keeps the content inside maxWidth and lets a full-bleed row use it.
         val sideSpace = ((this.maxWidth - maxWidth) / 2).coerceAtLeast(0.dp)

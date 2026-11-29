@@ -15,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -353,10 +352,7 @@ internal fun MyResultsButton(onClick: () -> Unit) {
     }
 }
 
-/** The bottom space that a list leaves for the floating buttons over it. */
-internal val LocalFabClearance = compositionLocalOf { 0.dp }
-
-/** The space of the button "My results" over the bottom of a list. */
+/** The space of one floating button ("My results" or "Go to my table") over the bottom of a list. */
 internal val FabClearance = 80.dp
 
 /** The height of the button "Go to my table" and a gap above it. */
