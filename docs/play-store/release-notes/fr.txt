@@ -1,0 +1,6 @@
+• Contrôle du classement projeté sur un écran à part, avec l'option de masquer les résultats des dernières manches jusqu'à leur révélation.
+• Carte de main repensée dans l'éditeur de table.
+• Photo publique et alias : votre photo d'abord, et vous pouvez la masquer.
+• Les statistiques d'usage sont facultatives et se règlent depuis le profil.
+• Meilleurs rivaux en liste compacte, filtres qui se replient au défilement et bouton Retour plus cohérent.
+• Corrections et meilleures performances.

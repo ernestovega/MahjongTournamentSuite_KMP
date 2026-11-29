@@ -3,6 +3,7 @@
 
     python3 scripts/play.py pending
     python3 scripts/play.py tracks
+    python3 scripts/play.py notes
     python3 scripts/play.py upload admin <path/to/app-release.aab> [path/to/mapping.txt]
     python3 scripts/play.py promote admin <track>[,<track>...]
 
@@ -14,6 +15,9 @@ so the workflow only builds and uploads the app when it has a new version.
 $PLAY_RELEASE_STATUS (default `completed`, which rolls it out to the testers at once). With the mapping file of R8 it
 also uploads it as the deobfuscation file of that version, so Play shows the crashes and ANRs with their real names.
 The bundle already carries it, so this only makes sure.
+
+`upload` and `promote` give the release the "What's new" text of docs/play-store/release-notes/<lang>.txt (at most 500
+characters each). Update those files before each release; `python3 scripts/play.py notes` checks them.
 
 `promote` releases the version code of gradle/libs.versions.toml, already uploaded, on each track of the list (for
 example `production,beta,alpha`) with the status $PLAY_RELEASE_STATUS, all in one edit. With managed publishing on,
@@ -104,6 +108,45 @@ def pending() -> int:
     return 0
 
 
+# The Play code of each language of the release notes, as in scripts/play_listing.py.
+NOTES_LANGUAGES = {
+    "en": "en-US",
+    "es": "es-ES",
+    "fr": "fr-FR",
+    "it": "it-IT",
+    "de": "de-DE",
+    "sv": "sv-SE",
+    "nl": "nl-NL",
+    "ru": "ru-RU",
+}
+NOTES = ROOT / "docs" / "play-store" / "release-notes"
+NOTES_MAX = 500
+
+
+def release_notes() -> list[dict[str, str]]:
+    """The "What's new" text of each language, from docs/play-store/release-notes/<lang>.txt. A missing file is left out."""
+    notes = []
+    for language, code in NOTES_LANGUAGES.items():
+        path = NOTES / f"{language}.txt"
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8").strip()
+        if len(text) > NOTES_MAX:
+            raise SystemExit(f"{path.relative_to(ROOT)} has {len(text)} characters; Play takes at most {NOTES_MAX}.")
+        if text:
+            notes.append({"language": code, "text": text})
+    return notes
+
+
+def release(version: dict[str, str], code: int, status: str) -> dict:
+    """The release of one version code on a track, with its release notes."""
+    body = {"name": f"{version['name']} ({code})", "versionCodes": [str(code)], "status": status}
+    notes = release_notes()
+    if notes:
+        body["releaseNotes"] = notes
+    return body
+
+
 def upload(app: str, bundle: Path, mapping: Path | None = None) -> int:
     package = PACKAGES[app]
     version = local_versions()[app]
@@ -136,7 +179,7 @@ def upload(app: str, bundle: Path, mapping: Path | None = None) -> int:
             track=track,
             body={
                 "track": track,
-                "releases": [{"name": f"{version['name']} ({code})", "versionCodes": [str(code)], "status": status}],
+                "releases": [release(version, code, status)],
             },
         ).execute()
         edits.commit(packageName=package, editId=edit_id).execute()
@@ -171,7 +214,7 @@ def promote(app: str, track_list: str) -> int:
                 track=track,
                 body={
                     "track": track,
-                    "releases": [{"name": f"{version['name']} ({code})", "versionCodes": [str(code)], "status": status}],
+                    "releases": [release(version, code, status)],
                 },
             ).execute()
         edits.commit(packageName=package, editId=edit_id).execute()
@@ -189,6 +232,10 @@ def promote(app: str, track_list: str) -> int:
 def main(args: list[str]) -> int:
     if args == ["pending"]:
         return pending()
+    if args == ["notes"]:
+        for note in release_notes():
+            print(f"{note['language']}: {len(note['text'])} characters")
+        return 0
     if args == ["tracks"]:
         for app, package in PACKAGES.items():
             for track, releases in tracks(publisher(), package).items():

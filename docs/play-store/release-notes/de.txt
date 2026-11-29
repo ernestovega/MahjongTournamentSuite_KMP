@@ -1,0 +1,6 @@
+• Steuerung der projizierten Rangliste auf eigenem Bildschirm, mit der Option, die Ergebnisse der letzten Runden bis zur Enthüllung zu verbergen.
+• Neu gestaltete Handkarte im Tisch-Editor.
+• Öffentliches Foto und Alias: zuerst dein eigenes Foto, und du kannst es ausblenden.
+• Analysen sind optional und lassen sich im Profil ändern.
+• Beste Rivalen in einer kompakten Liste, Filter, die sich beim Scrollen einklappen, und eine stimmigere Zurück-Taste.
+• Fehlerbehebungen und bessere Leistung.
