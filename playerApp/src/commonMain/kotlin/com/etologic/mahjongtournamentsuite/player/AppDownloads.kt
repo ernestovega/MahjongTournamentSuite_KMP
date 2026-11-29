@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -59,6 +61,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
+import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
 import mahjongtournamentsuite.playerapp.generated.resources.apps_intro
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
@@ -69,6 +72,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_message
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
+import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_this_device
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
@@ -249,9 +253,79 @@ private val AppPlatform.detail: StringResource
         AppPlatform.LINUX -> Res.string.apps_linux_detail
     }
 
-/** One app: its icon, the system, where it comes from, and the button that downloads it (or "Coming soon"). */
+/**
+ * The store of an app, or null for an installer that the web downloads. The Mac goes here too once it is on the
+ * App Store; for now it is a DMG.
+ */
+internal val AppPlatform.store: String?
+    get() = when (this) {
+        AppPlatform.ANDROID -> "Google Play"
+        AppPlatform.IOS -> "App Store"
+        AppPlatform.MACOS, AppPlatform.WINDOWS, AppPlatform.LINUX -> null
+    }
+
+/** "Go to Google Play" for an app of a store, "Download" for an installer. */
 @Composable
-private fun AppRow(platform: AppPlatform, thisDevice: Boolean, version: String?, onOpen: (String) -> Unit) {
+private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.string.apps_go_to_store, it) } ?: stringResource(Res.string.apps_download)
+
+/** The detail of an app (its store or installer) and, once it is out, its published version. */
+@Composable
+private fun AppPlatform.detailText(available: Boolean, version: String?): String {
+    val detail = stringResource(detail)
+    return if (available && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail
+}
+
+/** "Coming soon", where the button goes while an app is not out. */
+@Composable
+private fun ComingSoon() {
+    Text(
+        stringResource(Res.string.apps_soon),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * The app of the device of the browser, first and big: a large icon, the system, the detail, and the main button
+ * centered under them.
+ */
+@Composable
+private fun FeaturedApp(platform: AppPlatform, version: String?, onOpen: (String) -> Unit) {
+    val url = AppDownloads.url(platform)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+    ) {
+        Text(
+            stringResource(Res.string.apps_this_device),
+            style = MaterialTheme.typography.labelLarge,
+            color = MtsTheme.colors.link,
+        )
+        Icon(platform.icon, contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(
+            platform.detailText(url != null, version),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Box(Modifier.padding(top = MtsTheme.spacing.sm)) {
+            if (url == null) {
+                ComingSoon()
+            } else {
+                DebouncedButton(
+                    onClick = { onOpen(url) },
+                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
+                ) { ButtonText(platform.buttonText()) }
+            }
+        }
+    }
+}
+
+/** One of the other apps: its icon, the system, where it comes from, and its button (or "Coming soon"). */
+@Composable
+private fun AppRow(platform: AppPlatform, version: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
@@ -261,33 +335,20 @@ private fun AppRow(platform: AppPlatform, thisDevice: Boolean, version: String?,
         Icon(platform.icon, contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
             Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-            val detail = stringResource(platform.detail)
             Text(
-                if (url != null && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail,
+                platform.detailText(url != null, version),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (thisDevice) {
-                Text(
-                    stringResource(Res.string.apps_this_device),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MtsTheme.colors.link,
-                )
-            }
         }
-        when {
-            url == null -> Text(
-                stringResource(Res.string.apps_soon),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            thisDevice -> DebouncedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
-            else -> DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
-        }
+        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(platform.buttonText()) }
     }
 }
 
-/** The apps, one per row, the system of the browser first. */
+/**
+ * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
+ * under "Other systems". Without a known device every app is a row.
+ */
 @Composable
 internal fun AppList(device: AppPlatform?) {
     val open = rememberOpenLink(TelemetryLink.APP_DOWNLOAD)
@@ -295,9 +356,19 @@ internal fun AppList(device: AppPlatform?) {
     LaunchedEffect(apps) { apps?.loadVersionsOnce() }
     val versions = apps?.versions.orEmpty()
     Column {
-        appsInOrder(device).forEachIndexed { index, platform ->
+        if (device != null) {
+            FeaturedApp(device, versions[device], onOpen = open)
+            HorizontalDivider()
+            Text(
+                stringResource(Res.string.apps_other_systems),
+                modifier = Modifier.padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.xs),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        appsInOrder(device).filter { it != device }.forEachIndexed { index, platform ->
             if (index > 0) HorizontalDivider()
-            AppRow(platform, thisDevice = platform == device, version = versions[platform], onOpen = open)
+            AppRow(platform, version = versions[platform], onOpen = open)
         }
     }
 }
