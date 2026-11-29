@@ -45,6 +45,20 @@ class RankingDisplayControlTest {
     }
 
     @Test
+    fun aRevealedPlaceHidesAgainWithTheBetterOnesRevealedAfterIt() {
+        val all = RankingDisplayControl(playing = true).reveal("players").reveal("players").reveal("players")
+        val firstHidden = all.hide("players", place = 1)
+        assertEquals(2, firstHidden.revealed["players"])
+        assertEquals(1, firstHidden.nextReveal(players, podiumSecret = true))
+        assertFalse(firstHidden.playing)
+        assertEquals("players", firstHidden.pageKey)
+        // The third place hides the second and the first too.
+        assertEquals(3, all.hide("players", place = 3).nextReveal(players, podiumSecret = true))
+        // A place that was not revealed changes nothing.
+        assertEquals(1, RankingDisplayControl().reveal("players").hide("players", place = 1).revealed["players"])
+    }
+
+    @Test
     fun aListWithTwoPlacesStartsItsRevealAtTheSecondPlace() {
         val short = RankingDisplayPage("teams", "Teams", podium = 2)
         val control = RankingDisplayControl(showTopThree = false)
@@ -75,6 +89,8 @@ class RankingDisplayControlTest {
         assertEquals(listOf(TelemetryRankingControlAction.LIST_SHOWN), words(start.showPage("teams")))
         // The reveal also pauses and shows its list: one word for it.
         assertEquals(listOf(TelemetryRankingControlAction.PLACE_REVEALED), words(start.reveal("players"), secret = true))
+        val shown = start.reveal("players")
+        assertEquals(listOf(TelemetryRankingControlAction.PLACE_HIDDEN), words(shown.hide("players", 3), before = shown, secret = true))
         assertEquals(listOf(TelemetryRankingControlAction.TOP_THREE_HIDDEN), words(start.withShowTopThree(false)))
         assertEquals(listOf(TelemetryRankingControlAction.TOP_THREE_SHOWN), words(start.withShowTopThree(true), secret = true))
         // Choosing what already shows by default changes nothing on the screen.

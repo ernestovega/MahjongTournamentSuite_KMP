@@ -137,7 +137,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.previous_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_title
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_ties_title
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_first_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_second_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_third_place
@@ -283,6 +282,8 @@ private fun RankingStandaloneContent(
     // Over the title of each list: the tournament and the round it is in, as "Madrid Open · Round 5 of 7"
     // (Ernesto, 2026-11-29).
     val tournamentLine = snapshot?.let { rankingTournamentLine(it) }
+    // Between the logos of a phone: the tournament over its round, each on its own line.
+    val tournamentLines = snapshot?.let { rankingTournamentLine(it, separator = "\n") }
 
     // The control screen asked for a list, or revealed a place of one: the room goes to that list, at its top.
     LaunchedEffect(control.pageRequest) {
@@ -376,6 +377,7 @@ private fun RankingStandaloneContent(
     // (Ernesto, 2026-11-29), not a table cut on the right.
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val narrow = LocalCompactLayout.current || maxWidth < RankingTableWidth + MtsTheme.spacing.lg * 2
+        val windowWidth = maxWidth
         CompositionLocalProvider(LocalCompactLayout provides narrow) {
             MtsBrandTheme(snapshot?.tournament?.let { organizationColor(it.primaryColor) }) {
                 Surface(modifier = Modifier.fillMaxSize().appFocusGroup()) {
@@ -388,7 +390,11 @@ private fun RankingStandaloneContent(
                             // On a phone the title goes between the logos (Ernesto, 2026-11-27), in the band they take: the
                             // logos and, while paused, their switches. The table starts under that band.
                             val hasLogos = snapshot?.tournament != null
-                            val compactBand = if (playing || separateControls) COMPACT_LOGO_SIZE else COMPACT_LOGO_BAND_WITH_SWITCHES
+                            // On a tablet held upright the logos and the title between them grow with the width, as the
+                            // rows do (Ernesto, 2026-11-29).
+                            val bandScale = if (compact) (windowWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE) else 1f
+                            val compactLogoSize = COMPACT_LOGO_SIZE * bandScale
+                            val compactBand = if (playing || separateControls) compactLogoSize else compactLogoSize + COMPACT_LOGO_SWITCH_HEIGHT
                             val compactTop = if (hasLogos) COMPACT_LOGO_TOP + compactBand + 8.dp else 24.dp
                             val showsPage = currentPage != null && !(snapshot?.tournament?.resultsHiddenFromRound != null && !showHiddenResults)
                             Column(
@@ -453,12 +459,30 @@ private fun RankingStandaloneContent(
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopCenter)
-                                        .padding(top = COMPACT_LOGO_TOP, start = COMPACT_TITLE_SIDE, end = COMPACT_TITLE_SIDE)
+                                        .padding(top = COMPACT_LOGO_TOP, start = compactLogoSize + COMPACT_TITLE_GAP, end = compactLogoSize + COMPACT_TITLE_GAP)
                                         .height(compactBand)
                                         .fillMaxWidth(),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    RankingTitle(currentPage.title, compact = true)
+                                    // With the tournament and its round over the title, in line with the logos (Ernesto, 2026-11-29).
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        if (!tournamentLines.isNullOrBlank()) {
+                                            val lineStyle = MaterialTheme.typography.labelMedium
+                                            // One line each, cut if too long, so the round always shows.
+                                            tournamentLines.lines().forEach { line ->
+                                                Text(
+                                                    text = line,
+                                                    style = lineStyle.copy(fontSize = lineStyle.fontSize * bandScale, lineHeight = lineStyle.lineHeight * bandScale),
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.testTag("ranking_tournament_line"),
+                                                )
+                                            }
+                                        }
+                                        RankingTitle(currentPage.title, compact = true, maxLines = if (tournamentLines.isNullOrBlank()) 2 else 1, scale = bandScale)
+                                    }
                                 }
                             }
                             // With the control screen the room does not see it: the control screen does (Ernesto, 2026-11-27).
@@ -473,7 +497,7 @@ private fun RankingStandaloneContent(
                             }
                             snapshot?.tournament?.let { tournament ->
                                 // The logos of the main organizer (when it has one), over the controls, and of the EMA.
-                                val logoSize = if (compact) COMPACT_LOGO_SIZE else LOGO_SIZE
+                                val logoSize = if (compact) compactLogoSize else LOGO_SIZE
                                 tournament.mainOrganizerLogo()?.let { logoUrl ->
                                     ProjectionLogo(
                                         // With the control screen the room never sees the switch: it is there.
@@ -521,27 +545,6 @@ private fun RankingStandaloneContent(
                                         .padding(if (compact) PaddingValues(16.dp) else PaddingValues(start = 24.dp, top = if (separateControls) 24.dp else 32.dp))
                                         .testTag("ranking_countdown"),
                                 )
-                            }
-                            // How the ties of the list on screen go: small and faint at the bottom, over the bar of the buttons when there
-                            // is one (Ernesto, 2026-11-29).
-                            if (showsPage) {
-                                val tiebreakBottom = when {
-                                    separateControls -> 8.dp
-                                    compact -> 72.dp
-                                    else -> 80.dp
-                                }
-                                currentPage?.key?.let(::rankingTiebreak)?.let { tiebreak ->
-                                    Text(
-                                        text = stringResource(Res.string.ranking_ties_title) + ": " + stringResource(tiebreak),
-                                        style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .padding(start = 24.dp, end = 24.dp, bottom = tiebreakBottom)
-                                            .testTag("ranking_tiebreak"),
-                                    )
-                                }
                             }
                             // The buttons on the ranking (Android and iOS) are a bar at the bottom on every screen, as on a phone
                             // (Ernesto, 2026-11-29), with the other settings in its sheet.
@@ -844,12 +847,13 @@ private fun RankingControls(
 
 /** The title of a page of the ranking: Players, Teams... */
 @Composable
-private fun RankingTitle(title: String, compact: Boolean, modifier: Modifier = Modifier) {
+private fun RankingTitle(title: String, compact: Boolean, modifier: Modifier = Modifier, maxLines: Int = 2, scale: Float = 1f) {
+    val style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
     Text(
         text = title,
-        style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium).copy(fontWeight = FontWeight.Bold),
+        style = style.copy(fontWeight = FontWeight.Bold, fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale),
         textAlign = TextAlign.Center,
-        maxLines = 2,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
     )
@@ -1474,17 +1478,17 @@ private val COMPACT_LOGO_SIZE = 64.dp
 /** Where the small logos start on a phone: under the line that says which data the screen shows. */
 private val COMPACT_LOGO_TOP = 24.dp
 
-/** The height of a small logo with its switch under it, while paused. */
-private val COMPACT_LOGO_BAND_WITH_SWITCHES = COMPACT_LOGO_SIZE + 64.dp
+/** The height that the switch under a small logo adds, while paused. */
+private val COMPACT_LOGO_SWITCH_HEIGHT = 64.dp
 
-/** The room the title keeps on each side for the logos and their switches. */
-private val COMPACT_TITLE_SIDE = 104.dp
+/** The room the title keeps on each side beyond the logos and their switches. */
+private val COMPACT_TITLE_GAP = 40.dp
 
 /** "Madrid Open · Round 5 of 7": the tournament, and the last round with results, when there is one. */
 @Composable
-private fun rankingTournamentLine(snapshot: RankingSnapshot): String {
+private fun rankingTournamentLine(snapshot: RankingSnapshot, separator: String = " · "): String {
     val name = snapshot.tournament.name.trim()
     val round = snapshot.roundInPlay
     val roundText = round?.let { stringResource(Res.string.ranking_round_of, it, snapshot.tournament.numRounds) }
-    return listOfNotNull(name.ifBlank { null }, roundText).joinToString(" · ")
+    return listOfNotNull(name.ifBlank { null }, roundText).joinToString(separator)
 }

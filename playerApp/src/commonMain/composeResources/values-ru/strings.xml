@@ -99,7 +99,7 @@
     <string name="table_n">Стол %1$d</string>
     <string name="table_hands_done">%1$d/%2$d раздач</string>
     <string name="team_n">Команда %1$d</string>
-    <string name="ranking_points_score">%1$s очк. стола - счёт %2$d</string>
+    <string name="ranking_points_score">%1$s очк. стола · счёт %2$d</string>
     <string name="ranking_empty">Рейтинг появится, когда будет сыграна первая раздача.</string>
     <string name="ranking_empty_title">Рейтинга пока нет</string>
     <string name="ranking_teams">Команды</string>
@@ -369,9 +369,4 @@
     <string name="preg_fee_label">Взнос</string>
     <string name="preg_extras_until">Ты можешь изменить свои опции до %1$s.</string>
     <string name="preg_own_title">Твоя регистрация</string>
-    <string name="ranking_ties_title">При равенстве</string>
-    <string name="ranking_tiebreak_players">Больше очков стола, затем больше счёта.</string>
-    <string name="ranking_tiebreak_teams">Больше очков стола всех игроков команды вместе, затем больше счёта.</string>
-    <string name="ranking_tiebreak_chicken">Больше очков за эти куриные руки, затем больше очков стола, затем больше счёта.</string>
-    <string name="ranking_tiebreak_best">Рука с самостоятельного набора выше руки со сброса, затем больше очков стола, затем больше счёта.</string>
 </resources>

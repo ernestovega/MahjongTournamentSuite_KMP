@@ -5,6 +5,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -15,6 +17,9 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import java.util.Locale
 import kotlin.test.AfterTest
@@ -135,5 +140,80 @@ class WebAppsUiTest {
         }
         onNodeWithText("Intel Macs: coming soon").assertExists()
         onAllNodesWithText("Download for Intel Macs").assertCountEquals(0)
+    }
+
+    @Test
+    fun eachDownloadCountsItsAppAndWhereItsButtonWas() = runComposeUiTest {
+        val telemetry = AppsTelemetry()
+        val opened = mutableListOf<String>()
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                CompositionLocalProvider(
+                    LocalWebApps provides WebApps(AppPlatform.WINDOWS, { false }, {}),
+                    LocalTelemetry provides telemetry,
+                    LocalUriHandler provides object : UriHandler {
+                        override fun openUri(uri: String) {
+                            opened += uri
+                        }
+                    },
+                ) { AppList(AppPlatform.WINDOWS, macIntelUrl = "https://example.com/intel.dmg") }
+            }
+        }
+        onAllNodesWithText("Download")[0].performClick()
+        onNodeWithText("Go to Google Play").performClick()
+        onNodeWithText("Download for Intel Macs").performClick()
+        waitForIdle()
+        assertEquals(
+            listOf(
+                mapOf("action" to "download", "kind" to "windows", "scope" to "featured"),
+                mapOf("action" to "download", "kind" to "android", "scope" to "other"),
+                mapOf("action" to "download", "kind" to "mac_intel", "scope" to "other"),
+            ),
+            telemetry.apps,
+        )
+        assertEquals(3, opened.size)
+        assertEquals(3, telemetry.links)
+    }
+
+    @Test
+    fun theNoticeCountsCloseAndDontShowAgain() = runComposeUiTest {
+        val telemetry = AppsTelemetry()
+        var shown by mutableStateOf(true)
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                CompositionLocalProvider(LocalTelemetry provides telemetry) {
+                    if (shown) AppsNoticeDialog(device = null, onClose = { shown = false })
+                }
+            }
+        }
+        onNodeWithText("Close").performClick()
+        waitForIdle()
+        shown = true
+        waitForIdle()
+        onNodeWithText("Don't show again").performClick()
+        waitForIdle()
+        assertEquals(listOf(mapOf("action" to "notice_closed"), mapOf("action" to "notice_hidden")), telemetry.apps)
+    }
+
+    @Test
+    fun anAddressOfNoAppHasNoKind() {
+        assertEquals(null, appDownloadKind("https://example.com/other", macIntelUrl = null))
+        assertEquals("mac_intel", appDownloadKind("https://example.com/intel.dmg", "https://example.com/intel.dmg"))
+    }
+
+    /** Keeps the events `apps` and counts `link_opened`. */
+    private class AppsTelemetry : Telemetry {
+        val apps = mutableListOf<Map<String, String>>()
+        var links = 0
+        override fun event(name: String, params: Map<String, Any>) {
+            if (name == TelemetryEvent.APPS) apps += params.mapValues { it.value.toString() }
+            if (name == TelemetryEvent.LINK_OPENED) links++
+        }
+        override fun screen(name: String) = Unit
+        override fun error(throwable: Throwable, area: String) = Unit
+        override fun userProperty(name: String, value: String?) = Unit
+        override val requiresConsent: Boolean = false
+        override fun hasConsent(): Boolean = true
+        override fun setConsent(granted: Boolean) = Unit
     }
 }

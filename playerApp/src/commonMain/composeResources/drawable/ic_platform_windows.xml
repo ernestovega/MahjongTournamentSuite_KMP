@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The four panes of the Windows logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M0,0h11.377v11.372H0zM12.623,0H24v11.372H12.623zM0,12.623h11.377V24H0zM12.623,12.623H24V24H12.623z" />
+</vector>

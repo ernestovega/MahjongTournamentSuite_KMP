@@ -93,7 +93,7 @@
     <string name="table_n">Table %1$d</string>
     <string name="table_hands_done">%1$d/%2$d hands</string>
     <string name="team_n">Team %1$d</string>
-    <string name="ranking_points_score">%1$s table points - %2$d score</string>
+    <string name="ranking_points_score">%1$s table points · %2$d score</string>
     <string name="ranking_empty">The ranking shows when the first hand is played.</string>
     <string name="ranking_empty_title">No ranking yet</string>
     <string name="ranking_teams">Teams</string>
@@ -361,9 +361,4 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_fee_label">Fee</string>
     <string name="preg_extras_until">You can change your options until %1$s.</string>
     <string name="preg_own_title">Your registration</string>
-    <string name="ranking_ties_title">Ties</string>
-    <string name="ranking_tiebreak_players">More table points, then more score.</string>
-    <string name="ranking_tiebreak_teams">More table points of all its players together, then more score.</string>
-    <string name="ranking_tiebreak_chicken">More hand points in those chicken hands, then more table points, then more score.</string>
-    <string name="ranking_tiebreak_best">A self-drawn hand before one won on a discard, then more table points, then more score.</string>
 </resources>

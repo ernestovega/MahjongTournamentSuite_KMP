@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Computer
-import androidx.compose.material.icons.filled.DesktopWindows
-import androidx.compose.material.icons.filled.LaptopMac
 import androidx.compose.material.icons.filled.PhoneIphone
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -32,14 +28,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppPlatform
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsAction
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsSpot
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableCol
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.buttonCaps
 import com.etologic.mahjongtournamentsuite.presentation.language.LocalLanguageController
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -65,6 +66,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_linux
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_windows
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
@@ -85,7 +90,9 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_this_device
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The page of the apps, `/download` on the web. */
@@ -224,6 +231,20 @@ class WebApps(
 /** The apps of the web. Null in the apps. */
 val LocalWebApps = staticCompositionLocalOf<WebApps?> { null }
 
+/** The word of `apps` for the app behind [url], or null for an address that is none of them. */
+internal fun appDownloadKind(url: String, macIntelUrl: String?): String? = when (url) {
+    macIntelUrl -> TelemetryAppPlatform.MAC_INTEL
+    else -> AppPlatform.entries.firstOrNull { AppDownloads.url(it) == url }?.let {
+        when (it) {
+            AppPlatform.ANDROID -> TelemetryAppPlatform.ANDROID
+            AppPlatform.IOS -> TelemetryAppPlatform.IOS
+            AppPlatform.MACOS -> TelemetryAppPlatform.MAC
+            AppPlatform.WINDOWS -> TelemetryAppPlatform.WINDOWS
+            AppPlatform.LINUX -> TelemetryAppPlatform.LINUX
+        }
+    }
+}
+
 /** The order of the page: the system of the browser first. */
 internal fun appsInOrder(device: AppPlatform?): List<AppPlatform> = AppPlatform.entries.sortedBy { if (it == device) -1 else it.ordinal }
 
@@ -243,13 +264,13 @@ fun appPlatformOfUserAgent(userAgent: String, touchPoints: Int = 0): AppPlatform
     }
 }
 
-private val AppPlatform.icon: ImageVector
+/** The logo of each system (Ernesto, 29-nov-2026): Apple for iPhone, iPad and Mac, Tux for Linux. */
+private val AppPlatform.icon: DrawableResource
     get() = when (this) {
-        AppPlatform.ANDROID -> Icons.Default.Android
-        AppPlatform.IOS -> Icons.Default.PhoneIphone
-        AppPlatform.MACOS -> Icons.Default.LaptopMac
-        AppPlatform.WINDOWS -> Icons.Default.DesktopWindows
-        AppPlatform.LINUX -> Icons.Default.Computer
+        AppPlatform.ANDROID -> Res.drawable.ic_platform_android
+        AppPlatform.IOS, AppPlatform.MACOS -> Res.drawable.ic_platform_apple
+        AppPlatform.WINDOWS -> Res.drawable.ic_platform_windows
+        AppPlatform.LINUX -> Res.drawable.ic_platform_linux
     }
 
 /** The names of the systems are brands: the same in every language, except iPhone and iPad. */
@@ -329,7 +350,7 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
             style = MaterialTheme.typography.labelLarge,
             color = MtsTheme.colors.link,
         )
-        Icon(platform.icon, contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
             platform.detailText(url != null, version),
@@ -363,7 +384,7 @@ private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: Str
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-            Icon(platform.icon, contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
             Column {
                 Text(
                     stringResource(Res.string.apps_this_device),
@@ -422,13 +443,16 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val actionText = buttonCaps(if (url == null) stringResource(Res.string.apps_soon) else buttonText)
         val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } + AppButtonPadding
-        val besideTheName = maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
+        // On a phone every button goes under its text, all alike (Ernesto, 29-nov-2026); on wider windows beside it,
+        // unless a long text leaves no room.
+        val besideTheName = !MtsTheme.windowWidth.isCompact &&
+            maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
         ) {
-            Icon(platform.icon, contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 Text(platform.title(), style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -465,13 +489,25 @@ internal fun AppList(
     /** The DMG for Intel Macs: [AppDownloads.macIntelUrl]. Tests pass their own. */
     macIntelUrl: String? = AppDownloads.macIntelUrl,
 ) {
-    val open = rememberOpenLink(TelemetryLink.APP_DOWNLOAD)
+    val link = rememberOpenLink(TelemetryLink.APP_DOWNLOAD)
+    val telemetry = LocalTelemetry.current
+
+    // Which app and where its button was: one event per download (Ernesto, 29-nov-2026).
+    fun open(spot: String): (String) -> Unit = { url ->
+        link(url)
+        appDownloadKind(url, macIntelUrl)?.let { kind ->
+            telemetry.event(
+                TelemetryEvent.APPS,
+                mapOf(TelemetryParam.ACTION to TelemetryAppsAction.DOWNLOAD, TelemetryParam.KIND to kind, TelemetryParam.SCOPE to spot),
+            )
+        }
+    }
     val apps = LocalWebApps.current
     LaunchedEffect(apps) { apps?.loadVersionsOnce() }
     val versions = apps?.versions.orEmpty()
     Column {
         if (device != null) {
-            FeaturedApp(device, versions[device], macIntelUrl, onOpen = open)
+            FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
             HorizontalDivider()
             Text(
                 stringResource(Res.string.apps_other_systems),
@@ -480,9 +516,10 @@ internal fun AppList(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        val openOther = open(TelemetryAppsSpot.OTHER)
         appsInOrder(device).filter { it != device }.forEachIndexed { index, platform ->
             if (index > 0) HorizontalDivider()
-            AppRow(platform, version = versions[platform], macIntelUrl = macIntelUrl, onOpen = open)
+            AppRow(platform, version = versions[platform], macIntelUrl = macIntelUrl, onOpen = openOther)
         }
     }
 }
@@ -536,9 +573,15 @@ fun AppsNotice() {
 /** The dialog of [AppsNotice]. [onClose] gets true for "Don't show again". */
 @Composable
 internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) -> Unit) {
+    val telemetry = LocalTelemetry.current
+    val close = { forever: Boolean ->
+        val action = if (forever) TelemetryAppsAction.NOTICE_HIDDEN else TelemetryAppsAction.NOTICE_CLOSED
+        telemetry.event(TelemetryEvent.APPS, mapOf(TelemetryParam.ACTION to action))
+        onClose(forever)
+    }
     TrackedDialog("AppsNotice") {
         AlertDialog(
-            onDismissRequest = { onClose(false) },
+            onDismissRequest = { close(false) },
             title = { MtsDialogTitle(stringResource(Res.string.apps_notice_title)) },
             text = {
                 ScrollableColumnWithScrollbar(
@@ -551,8 +594,8 @@ internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) 
                     CompositionLocalProvider(LocalCompactApps provides true) { AppList(device) }
                     // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
                     MtsDialogButtons {
-                        DebouncedButton(onClick = { onClose(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
-                        AppTextButton(onClick = { onClose(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
+                        DebouncedButton(onClick = { close(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
+                        AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
                     }
                     Text(
                         stringResource(Res.string.apps_notice_later),

@@ -93,7 +93,7 @@
     <string name="table_n">Mesa %1$d</string>
     <string name="table_hands_done">%1$d/%2$d manos</string>
     <string name="team_n">Equipo %1$d</string>
-    <string name="ranking_points_score">%1$s puntos de mesa - %2$d de puntuación</string>
+    <string name="ranking_points_score">%1$s puntos de mesa · %2$d de puntuación</string>
     <string name="ranking_empty">La clasificación aparece cuando se juega la primera mano.</string>
     <string name="ranking_empty_title">Aún no hay clasificación</string>
     <string name="ranking_teams">Equipos</string>
@@ -361,9 +361,4 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="preg_fee_label">Importe</string>
     <string name="preg_extras_until">Puedes cambiar tus opciones hasta el %1$s.</string>
     <string name="preg_own_title">Tu inscripción</string>
-    <string name="ranking_ties_title">Empates</string>
-    <string name="ranking_tiebreak_players">Más puntos de mesa y luego más puntuación.</string>
-    <string name="ranking_tiebreak_teams">Más puntos de mesa sumando a todos sus jugadores y luego más puntuación.</string>
-    <string name="ranking_tiebreak_chicken">Más puntos de mano en esas manos del pollo, luego más puntos de mesa y luego más puntuación.</string>
-    <string name="ranking_tiebreak_best">Una mano autorrobada va antes que una ganada por descarte, luego más puntos de mesa y luego más puntuación.</string>
 </resources>

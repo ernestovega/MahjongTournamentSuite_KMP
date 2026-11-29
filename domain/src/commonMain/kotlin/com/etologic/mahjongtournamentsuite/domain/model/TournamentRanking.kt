@@ -51,8 +51,6 @@ data class ChickenHandRanking(
     val chickenHands: Int,
     val points: Double,
     val score: Int,
-    /** The hand points of those chicken hands, added: the first tiebreak (Ernesto, 2026-11-29). */
-    val chickenHandPoints: Int = 0,
 )
 
 data class BestHandRanking(
@@ -61,6 +59,4 @@ data class BestHandRanking(
     val handScore: Int,
     val points: Double,
     val score: Int,
-    /** Won by self-draw, not on a discard: the first tiebreak (Ernesto, 2026-11-29). */
-    val selfDrawn: Boolean = false,
 )
