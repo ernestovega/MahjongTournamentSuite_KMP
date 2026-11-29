@@ -396,10 +396,12 @@ private fun RankingStandaloneContent(
                             .appFocusGroup(),
                     ) {
                         error?.let {
-                            AppErrorDialog(
-                                message = it,
-                                onDismiss = { error = null },
-                            )
+                            AdminDialogTheme {
+                                AppErrorDialog(
+                                    message = it,
+                                    onDismiss = { error = null },
+                                )
+                            }
                         }
                         when {
                             loading && snapshot == null -> AppLoading(Modifier.weight(1f), containerColor = Color.Transparent)
@@ -768,14 +770,17 @@ private fun RankingControls(
         if (settingsOpen) {
             TrackedDialog("RankingsSettings") {
                 DialogBackHandler(onDismiss = { settingsOpen = false })
-                ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp).appFocusGroup(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(stringResource(Res.string.settings), style = MaterialTheme.typography.titleMedium)
-                        settings()
+                // A tool of the organizer: the purple of the admin app, not the color of the organizer.
+                AdminDialogTheme {
+                    ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp).appFocusGroup(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(stringResource(Res.string.settings), style = MaterialTheme.typography.titleMedium)
+                            settings()
+                        }
                     }
                 }
             }
