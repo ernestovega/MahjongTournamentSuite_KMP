@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -101,8 +102,9 @@ class WebAppsUiTest {
         // A store opens its page; an installer downloads.
         onNodeWithText("Go to Google Play").assertExists()
         onAllNodesWithText("Download").assertCountEquals(3)
-        // The iPhone app is not out yet: no version beside "Coming soon".
+        // The iPhone app is not out yet: no version beside "Coming soon", a disabled button.
         onNodeWithText("App Store").assertExists()
+        onNodeWithText("Coming soon").assertIsNotEnabled()
     }
 
     @Test
