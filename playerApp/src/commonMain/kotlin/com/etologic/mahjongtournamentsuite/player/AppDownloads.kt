@@ -66,6 +66,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
+import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_message
@@ -108,6 +109,15 @@ object AppDownloads {
     /** The desktop installers: the release `desktop-v1.0.535` of 28-nov-2026 was the first one. */
     val desktop: Boolean = true
 
+    /**
+     * The DMG for Intel Macs. False until a `desktop-v*` release has [MAC_INTEL_FILE]: Publish · Desktop builds it since
+     * 29-nov-2026 (desktop 1.0.535 had only Apple silicon).
+     */
+    val macIntel: Boolean = false
+
+    /** The DMG for Intel Macs, or null while no release has it. */
+    val macIntelUrl: String? get() = LATEST_RELEASE.takeIf { desktop && macIntel }?.plus(MAC_INTEL_FILE)
+
     fun url(platform: AppPlatform): String? = when (platform) {
         AppPlatform.ANDROID -> android
         AppPlatform.IOS -> ios
@@ -121,6 +131,7 @@ object AppDownloads {
 
     // The names of the files in the release. .github/workflows/desktop.yml gives them.
     const val MAC_FILE = "MTS-macos-arm64.dmg"
+    const val MAC_INTEL_FILE = "MTS-macos-x64.dmg"
     const val WINDOWS_FILE = "MTS-windows-x64.msi"
     const val LINUX_FILE = "mts_amd64.deb"
 
@@ -289,7 +300,7 @@ private fun ComingSoon() {
  * centered under them.
  */
 @Composable
-private fun FeaturedApp(platform: AppPlatform, version: String?, onOpen: (String) -> Unit) {
+private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.md),
@@ -319,12 +330,20 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, onOpen: (String
                 ) { ButtonText(platform.buttonText()) }
             }
         }
+        if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
     }
+}
+
+/** The DMG for Intel Macs, under the Mac. Nothing while no release has it. */
+@Composable
+private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
+    url ?: return
+    AppTextButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_mac_intel)) }
 }
 
 /** One of the other apps: its icon, the system, where it comes from, and its button (or "Coming soon"). */
 @Composable
-private fun AppRow(platform: AppPlatform, version: String?, onOpen: (String) -> Unit) {
+private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
@@ -339,6 +358,7 @@ private fun AppRow(platform: AppPlatform, version: String?, onOpen: (String) -> 
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
         }
         if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(platform.buttonText()) }
     }
@@ -349,14 +369,18 @@ private fun AppRow(platform: AppPlatform, version: String?, onOpen: (String) -> 
  * under "Other systems". Without a known device every app is a row.
  */
 @Composable
-internal fun AppList(device: AppPlatform?) {
+internal fun AppList(
+    device: AppPlatform?,
+    /** The DMG for Intel Macs: [AppDownloads.macIntelUrl]. Tests pass their own. */
+    macIntelUrl: String? = AppDownloads.macIntelUrl,
+) {
     val open = rememberOpenLink(TelemetryLink.APP_DOWNLOAD)
     val apps = LocalWebApps.current
     LaunchedEffect(apps) { apps?.loadVersionsOnce() }
     val versions = apps?.versions.orEmpty()
     Column {
         if (device != null) {
-            FeaturedApp(device, versions[device], onOpen = open)
+            FeaturedApp(device, versions[device], macIntelUrl, onOpen = open)
             HorizontalDivider()
             Text(
                 stringResource(Res.string.apps_other_systems),
@@ -367,7 +391,7 @@ internal fun AppList(device: AppPlatform?) {
         }
         appsInOrder(device).filter { it != device }.forEachIndexed { index, platform ->
             if (index > 0) HorizontalDivider()
-            AppRow(platform, version = versions[platform], onOpen = open)
+            AppRow(platform, version = versions[platform], macIntelUrl = macIntelUrl, onOpen = open)
         }
     }
 }
