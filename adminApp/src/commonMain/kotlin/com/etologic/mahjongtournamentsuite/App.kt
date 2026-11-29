@@ -145,7 +145,7 @@ fun TableQrApp(
     AppWithModules(modules = modules) {
         ProvideAppLanguage {
             MtsTheme(useDarkTheme = dark) {
-                TrackedScreen("TableQrProjection") { TableQrProjectionScreen(tournamentName, link, logoUrl, organizerName, organizerColor, dark) }
+                TrackedScreen("TableQrProjection") { TableQrProjectionScreen(tournamentName, link, logoUrl, organizerName, organizerColor, initialDark = dark) }
             }
         }
     }

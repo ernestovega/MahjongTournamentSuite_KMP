@@ -1278,7 +1278,7 @@
     <string name="table_qr_save">Сохранить карточки столов</string>
     <string name="table_qr_no_tables">В турнире ещё нет столов.\nКарточки можно напечатать после жеребьёвки.</string>
     <string name="table_qr_card_size">Размер каждой карточки: %1$s</string>
-    <string name="table_qr_hint">Отсканируйте код,\nчтобы перейти к своему столу.</string>
+    <string name="table_qr_hint">Отсканируйте код,\nчтобы перейти к своему столу</string>
     <string name="table_qr_open_app">Или просто откройте приложение:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d игрок</item>

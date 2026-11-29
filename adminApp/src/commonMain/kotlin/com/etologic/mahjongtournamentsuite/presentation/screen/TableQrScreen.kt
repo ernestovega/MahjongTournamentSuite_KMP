@@ -22,9 +22,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
@@ -379,8 +383,15 @@ fun TableQrProjectionScreen(
     /** Without a logo, the circle shows the first letter of the organizer on its color, like the rest of the app. */
     organizerName: String = "",
     organizerColor: String = "",
-    dark: Boolean = false,
+    /** The theme it opens with. The menu of the "QR" button changes it while it is open ([TableQrDisplayLink]). */
+    initialDark: Boolean = false,
 ) {
+    DisposableEffect(link) {
+        TableQrDisplayLink.opened(link, initialDark)
+        onDispose { TableQrDisplayLink.closed(link) }
+    }
+    val themes by TableQrDisplayLink.dark.collectAsState()
+    val dark = themes[link] ?: initialDark
     MtsTheme(useDarkTheme = dark) {
         val colors = ProjectionColors(
             background = if (dark) MaterialTheme.colorScheme.background else Color.White,
@@ -395,14 +406,18 @@ fun TableQrProjectionScreen(
 }
 
 /**
- * The "QR" button of the top bar of the tournament. It opens a menu to choose the theme of the window: light or dark.
- * Inside the menu of a narrow top bar it is an item that opens the same menu.
+ * The "QR" button of the top bar of the tournament. It opens a menu with the theme of the window: light or dark. When
+ * the window of [link] is open, the choice changes its theme at once and the menu marks the current one; otherwise it
+ * opens the window with that theme. Inside the menu of a narrow top bar it is an item that opens the same menu.
  */
 @Composable
-fun TableQrTopBarButton(enabled: Boolean, onOpen: (dark: Boolean) -> Unit) {
+fun TableQrTopBarButton(link: String?, enabled: Boolean, onOpen: (dark: Boolean) -> Unit) {
     val label = stringResource(Res.string.table_qr_show)
     val outerMenu = LocalTopBarMenu.current
     var open by remember { mutableStateOf(false) }
+    val themes by TableQrDisplayLink.dark.collectAsState()
+    // Asks the tabs of the browser which projections they show, so the menu knows whether to open one.
+    LaunchedEffect(open) { if (open) TableQrDisplayLink.ping() }
     Box {
         if (outerMenu != null) {
             DropdownMenuItem(
@@ -420,13 +435,19 @@ fun TableQrTopBarButton(enabled: Boolean, onOpen: (dark: Boolean) -> Unit) {
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             listOf(ThemePreference.Light to false, ThemePreference.Dark to true).forEach { (theme, dark) ->
+                val current = link != null && TableQrDisplayLink.isOpen(link) && (themes[link] ?: false) == dark
                 DropdownMenuItem(
                     text = { Text(theme.label) },
                     leadingIcon = { Icon(theme.icon, contentDescription = null) },
+                    trailingIcon = if (current) {
+                        { Icon(Icons.Default.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
                     onClick = {
                         open = false
                         outerMenu?.dismiss()
-                        onOpen(dark)
+                        if (link != null && TableQrDisplayLink.isOpen(link)) TableQrDisplayLink.setDark(link, dark) else onOpen(dark)
                     },
                     modifier = Modifier.testTag(if (dark) "table_qr_show_dark" else "table_qr_show_light"),
                 )
@@ -468,7 +489,9 @@ private fun TableQrProjectionContent(
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text(
                             stringResource(Res.string.table_qr_hint),
-                            style = MaterialTheme.typography.displayMedium,
+                            // In the text font, bold so it reads from the back of the room.
+                            style = MaterialTheme.typography.displayMedium.inTextFont(),
+                            fontWeight = FontWeight.Bold,
                             color = colors.text,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().testTag("table_qr_projection_hint"),
@@ -508,7 +531,7 @@ private fun ProjectionLogo(organizerName: String, logoUrl: String?, organizerCol
 private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionColors) {
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
         Spacer(Modifier.height(MtsTheme.spacing.sm))
-        Text(stringResource(Res.string.table_qr_hint), style = MaterialTheme.typography.headlineSmall, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.table_qr_hint), style = MaterialTheme.typography.headlineSmall.inTextFont(), fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(MtsTheme.spacing.md))
         ProjectionSite(link, align, colors, wide = false)
     }

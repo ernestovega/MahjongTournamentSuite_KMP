@@ -300,7 +300,7 @@ class AdminDialogsScreenshotTest {
     /** The same window opened dark from the menu of the "QR" button: the code white on dark. */
     @Test
     fun tableQrProjectionDark() = adminScreenshots("table-qr-projection-dark") {
-        TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B", dark = true)
+        TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B", initialDark = true)
     }
 
     /** The score sheets: blank or one for each table of each round, with or without the chicken hand column. */
