@@ -604,7 +604,6 @@
     <string name="failure_unexpected">Something went wrong. Try again.</string>
     <string name="failure_player_not_found">The player does not exist.</string>
     <string name="insight_accounts_with_password">%1$s of the player accounts have a password (%2$d of %3$d).</string>
-    <string name="email_dialog_title">Email of %1$s</string>
     <string name="email_dialog_hidden_hint">The app does not show saved emails to editors. The saved email stays until you save a new one.</string>
     <string name="email_invalid">Use a valid email address.</string>
     <string name="emails_are_missing">Emails are missing</string>
@@ -898,7 +897,7 @@
     <string name="organization_type_club">Club</string>
     <string name="organization_type_federation">Federation</string>
     <string name="organization_country_needed">Choose the country of the organization.</string>
-    <string name="organization_delete_title">Delete %1$s?</string>
+    <string name="organization_delete_title">Delete the organization?</string>
     <string name="organization_delete_text">The organization is deleted for good.\nIts Club Admins lose it.\n\nAn organization that still organizes tournaments cannot be deleted.</string>
     <string name="tab_organizers">Organizers</string>
     <string name="tournament_main_organizer">Main organizer</string>

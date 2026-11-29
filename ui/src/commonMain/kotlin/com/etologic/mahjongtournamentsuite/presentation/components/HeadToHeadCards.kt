@@ -75,11 +75,7 @@ import kotlin.math.roundToInt
 @Composable
 fun HeadToHeadCard(headToHead: HeadToHead, me: PlayerProfile?, rival: PlayerProfile?, modifier: Modifier = Modifier) {
     StatCard(stringResource(Res.string.h2h_title), modifier, info = stringResource(Res.string.h2h_info)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            PlayerName(me, Modifier.weight(1f))
-            Text("vs", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PlayerName(rival, Modifier.weight(1f))
-        }
+        PlayersHeader(me, rival)
         // The number of shared tables in its own small card, like the numbers of the other cards.
         BigNumber(
             stringResource(Res.string.rival_shared_tables),
@@ -164,6 +160,24 @@ fun SharedTablesCard(
                 }
             }
         }
+    }
+}
+
+/**
+ * The two players side by side, with "vs" between them. The flags are on the same line, even when one name takes two
+ * lines, and "vs" has room on both sides, so it does not read as part of a long name.
+ */
+@Composable
+private fun PlayersHeader(me: PlayerProfile?, rival: PlayerProfile?) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        PlayerName(me, Modifier.weight(1f))
+        Text(
+            "vs",
+            Modifier.align(Alignment.CenterVertically).padding(horizontal = MtsTheme.spacing.sm),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PlayerName(rival, Modifier.weight(1f))
     }
 }
 
@@ -268,11 +282,7 @@ private fun oneDecimal(value: Double): String {
 @Composable
 fun ComparisonCard(mine: PlayerStatistics, theirs: PlayerStatistics, me: PlayerProfile?, rival: PlayerProfile?, modifier: Modifier = Modifier) {
     StatCard(stringResource(Res.string.compare_title), modifier, info = stringResource(Res.string.compare_info)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            PlayerName(me, Modifier.weight(1f))
-            Text("vs", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PlayerName(rival, Modifier.weight(1f))
-        }
+        PlayersHeader(me, rival)
         fun perTable(s: PlayerStatistics, value: Double) = s.tablesPlayed.takeIf { it > 0 }?.let { value / it }
         val percent: (Double) -> String = { v -> "${(v * 100).roundToInt()}%" }
         val decimal: (Double) -> String = { v -> oneDecimal(v) }

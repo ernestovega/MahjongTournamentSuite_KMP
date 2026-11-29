@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -47,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitl
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
+import com.etologic.mahjongtournamentsuite.presentation.components.buttonCaps
 import com.etologic.mahjongtournamentsuite.presentation.language.LocalLanguageController
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
@@ -341,28 +346,57 @@ private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
     AppTextButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_mac_intel)) }
 }
 
-/** One of the other apps: its icon, the system, where it comes from, and its button (or "Coming soon"). */
+/**
+ * One of the other apps: its icon, the system, where it comes from, and its button (or "Coming soon"). The button goes
+ * at the right when its text leaves [AppTextMinWidth] for the name of the system, and under the name when it does not:
+ * a long button ("HERUNTERLADEN", "ALLER SUR GOOGLE PLAY") cut "Android" and "Windows" in pieces on a phone (29-nov).
+ */
 @Composable
 private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-    ) {
-        Icon(platform.icon, contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f)) {
-            Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-            Text(
-                platform.detailText(url != null, version),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
+    val buttonText = platform.buttonText()
+    val measurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+    val density = LocalDensity.current
+    val action: @Composable () -> Unit = {
+        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(buttonText) }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val actionText = if (url == null) stringResource(Res.string.apps_soon) else buttonCaps(buttonText)
+        val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } +
+            if (url == null) 0.dp else AppButtonPadding
+        val besideTheName = maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+        ) {
+            Icon(platform.icon, contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f)) {
+                Text(platform.title(), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    platform.detailText(url != null, version),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
+                if (!besideTheName) {
+                    Box(Modifier.padding(top = MtsTheme.spacing.sm)) { action() }
+                }
+            }
+            if (besideTheName) action()
         }
-        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(platform.buttonText()) }
     }
 }
+
+/** The icon of a system in its row of the list of apps. */
+private val AppIconSize = 32.dp
+
+/** The padding of an outlined button around its text, both sides together, with a little more for safety. */
+private val AppButtonPadding = 56.dp
+
+/** The least width that the name of a system and the line under it need, so that no word is cut in pieces. */
+private val AppTextMinWidth = 120.dp
 
 /**
  * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,

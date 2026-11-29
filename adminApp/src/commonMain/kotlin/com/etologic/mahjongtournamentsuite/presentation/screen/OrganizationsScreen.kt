@@ -687,7 +687,8 @@ internal fun DeleteOrganizationDialog(organization: Organization, saving: Boolea
         AlertDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.organization_delete_title, organization.name)) },
+            // The name goes under the title, smaller: a long name in the title took four lines on a phone.
+            title = { MtsDialogTitle(stringResource(Res.string.organization_delete_title), subtitle = organization.name) },
             text = { MtsDialogText(stringResource(Res.string.organization_delete_text)) },
             confirmButton = {
                 MtsDialogButtons {

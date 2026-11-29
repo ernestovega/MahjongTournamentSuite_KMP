@@ -134,7 +134,7 @@ class OrganizationsScreenUiTest {
         tap("Spanish Federation", last = false)
         waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
         tap("Delete")
-        waitUntil(timeoutMillis = 5_000) { shown("Delete Spanish Federation?") }
+        waitUntil(timeoutMillis = 5_000) { shown("Delete the organization?") }
         tap("Delete")
         waitUntil(timeoutMillis = 5_000) { !shown("Spanish Federation") }
         assertEquals("delete fed", server.calls.last())

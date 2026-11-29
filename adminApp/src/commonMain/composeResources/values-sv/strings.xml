@@ -604,7 +604,6 @@
     <string name="failure_unexpected">Något gick fel. Försök igen.</string>
     <string name="failure_player_not_found">Spelaren finns inte.</string>
     <string name="insight_accounts_with_password">%1$s av spelarkontona har ett lösenord (%2$d av %3$d).</string>
-    <string name="email_dialog_title">E-post för %1$s</string>
     <string name="email_dialog_hidden_hint">Appen visar inte sparade e-postadresser för redaktörer. Den sparade adressen finns kvar tills du sparar en ny.</string>
     <string name="email_invalid">Använd en giltig e-postadress.</string>
     <string name="emails_are_missing">E-postadresser saknas</string>
@@ -898,7 +897,7 @@
     <string name="organization_type_club">Klubb</string>
     <string name="organization_type_federation">Förbund</string>
     <string name="organization_country_needed">Välj organisationens land.</string>
-    <string name="organization_delete_title">Radera %1$s?</string>
+    <string name="organization_delete_title">Radera organisationen?</string>
     <string name="organization_delete_text">Organisationen raderas för gott.\nDess klubbadministratörer förlorar den.\n\nEn organisation som fortfarande arrangerar turneringar kan inte raderas.</string>
     <string name="tab_organizers">Arrangörer</string>
     <string name="tournament_main_organizer">Huvudarrangör</string>

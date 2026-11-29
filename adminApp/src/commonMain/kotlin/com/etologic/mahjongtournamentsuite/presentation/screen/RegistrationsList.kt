@@ -469,12 +469,21 @@ private fun PaidBox(registration: AdminRegistration, enabled: Boolean, onPaidCha
         Modifier
     }
     Column(
-        Modifier.width(if (compact) 48.dp else PaidColumnWidth).then(paidToggle),
+        // On a phone the column is as wide as its word, at least 48 dp: a narrow one cut "Оплачено" in two (29-nov).
+        (if (compact) Modifier.widthIn(min = 48.dp) else Modifier.width(PaidColumnWidth)).then(paidToggle),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (registration.status != RegistrationStatus.PENDING) {
             Checkbox(checked = registration.paid, onCheckedChange = null, enabled = enabled, modifier = Modifier.padding(MtsTheme.spacing.md))
-            if (compact) Text(stringResource(Res.string.reg_paid), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (compact) {
+                Text(
+                    stringResource(Res.string.reg_paid),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
     }
 }

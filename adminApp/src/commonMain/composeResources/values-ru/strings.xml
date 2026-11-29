@@ -612,7 +612,6 @@
     <string name="failure_unexpected">Что-то пошло не так. Попробуйте снова.</string>
     <string name="failure_player_not_found">Игрок не существует.</string>
     <string name="insight_accounts_with_password">%1$s аккаунтов игроков имеют пароль (%2$d из %3$d).</string>
-    <string name="email_dialog_title">Эл. почта: %1$s</string>
     <string name="email_dialog_hidden_hint">Приложение не показывает сохранённые адреса редакторам. Сохранённый адрес остаётся, пока вы не сохраните новый.</string>
     <string name="email_invalid">Используйте правильный адрес эл. почты.</string>
     <string name="emails_are_missing">Нет адресов эл. почты</string>
@@ -924,7 +923,7 @@
     <string name="organization_type_club">Клуб</string>
     <string name="organization_type_federation">Федерация</string>
     <string name="organization_country_needed">Выберите страну организации.</string>
-    <string name="organization_delete_title">Удалить %1$s?</string>
+    <string name="organization_delete_title">Удалить организацию?</string>
     <string name="organization_delete_text">Организация удаляется навсегда.\nЕё администраторы клуба теряют её.\n\nОрганизацию, которая ещё организует турниры, удалить нельзя.</string>
     <string name="tab_organizers">Организаторы</string>
     <string name="tournament_main_organizer">Главный организатор</string>

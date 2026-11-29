@@ -386,7 +386,7 @@ class PlayersScreenFlowsUiTest {
         waitForIdle()
         onNodeWithText("Edit email").performClick()
         waitForIdle()
-        onNodeWithText("Email of BEN SMITH").assertExists()
+        onNodeWithText("BEN SMITH").assertExists()
         onNode(hasSetTextAction() and hasText("Email")).performTextInput("ben@example.test")
         waitForIdle()
         click("Save")

@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -107,23 +108,11 @@ internal fun TableResultsCard(
             null
         },
         actions = {
-            // On a phone the row has the full width: Edit seats on the left and the switch on the right.
+            // On a phone the row has the full width: Edit seats on the left and the switch on the right. When a long
+            // text does not leave room for both, the switch goes to its own line, so its name is not cut in pieces
+            // (Russian "Ручной счёт" was cut every two letters, 29-nov).
             val compactActions = LocalCompactLayout.current
-            Row(
-                modifier = if (compactActions) Modifier.fillMaxWidth() else Modifier,
-                horizontalArrangement = if (compactActions) {
-                    Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.End)
-                } else {
-                    Arrangement.spacedBy(MtsTheme.spacing.lg)
-                },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (editor.hasCompleteSeatPositions) {
-                    FocusedOutlinedButton(onClick = { editingSeats = !editingSeats }, enabled = enabled) {
-                        ButtonText(stringResource(if (editingSeats) Res.string.table_done else Res.string.edit_seats))
-                    }
-                    if (compactActions) Spacer(Modifier.weight(1f))
-                }
+            val manualScores: @Composable () -> Unit = {
                 LabeledSwitch(
                     label = stringResource(Res.string.manual_scores),
                     description = stringResource(Res.string.when_on_enter_each_player_s),
@@ -133,6 +122,35 @@ internal fun TableResultsCard(
                         if (manual) editor.enableManualTotals() else editor.disableManualTotals()
                     },
                 )
+            }
+            val editSeats: @Composable () -> Unit = {
+                FocusedOutlinedButton(onClick = { editingSeats = !editingSeats }, enabled = enabled) {
+                    ButtonText(stringResource(if (editingSeats) Res.string.table_done else Res.string.edit_seats))
+                }
+            }
+            if (compactActions && editor.hasCompleteSeatPositions) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    editSeats()
+                    manualScores()
+                }
+            } else {
+                Row(
+                    modifier = if (compactActions) Modifier.fillMaxWidth() else Modifier,
+                    horizontalArrangement = if (compactActions) {
+                        Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.End)
+                    } else {
+                        Arrangement.spacedBy(MtsTheme.spacing.lg)
+                    },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (editor.hasCompleteSeatPositions) editSeats()
+                    manualScores()
+                }
             }
         },
     ) {

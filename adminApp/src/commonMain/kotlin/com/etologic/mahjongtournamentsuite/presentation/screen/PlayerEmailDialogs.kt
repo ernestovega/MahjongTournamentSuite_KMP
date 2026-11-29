@@ -41,7 +41,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.email
 import mahjongtournamentsuite.adminapp.generated.resources.email_dialog_hidden_hint
-import mahjongtournamentsuite.adminapp.generated.resources.email_dialog_title
 import mahjongtournamentsuite.adminapp.generated.resources.email_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.emails_are_missing
 import mahjongtournamentsuite.adminapp.generated.resources.remove_email
@@ -79,7 +78,8 @@ internal fun SlotEmailDialog(
             modifier = Modifier.appFocusGroup().padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.email_dialog_title, playerName)) },
+            // The name goes under the title, smaller: a long name in the title took three lines on a phone.
+            title = { MtsDialogTitle(stringResource(Res.string.email), subtitle = playerName) },
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (currentEmail == null && hasEmail) MtsDialogText(stringResource(Res.string.email_dialog_hidden_hint))

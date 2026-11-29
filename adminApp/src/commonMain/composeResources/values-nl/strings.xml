@@ -604,7 +604,6 @@
     <string name="failure_unexpected">Er ging iets mis. Probeer het opnieuw.</string>
     <string name="failure_player_not_found">De speler bestaat niet.</string>
     <string name="insight_accounts_with_password">%1$s van de spelersaccounts hebben een wachtwoord (%2$d van %3$d).</string>
-    <string name="email_dialog_title">E-mail van %1$s</string>
     <string name="email_dialog_hidden_hint">De app toont opgeslagen e-mailadressen niet aan redacteuren. Het opgeslagen e-mailadres blijft tot je een nieuw opslaat.</string>
     <string name="email_invalid">Gebruik een geldig e-mailadres.</string>
     <string name="emails_are_missing">Er ontbreken e-mailadressen</string>
@@ -898,7 +897,7 @@
     <string name="organization_type_club">Club</string>
     <string name="organization_type_federation">Bond</string>
     <string name="organization_country_needed">Kies het land van de organisatie.</string>
-    <string name="organization_delete_title">%1$s verwijderen?</string>
+    <string name="organization_delete_title">Organisatie verwijderen?</string>
     <string name="organization_delete_text">De organisatie wordt definitief verwijderd.\nHaar clubbeheerders verliezen haar.\n\nEen organisatie die nog toernooien organiseert, kan niet worden verwijderd.</string>
     <string name="tab_organizers">Organisatoren</string>
     <string name="tournament_main_organizer">Hoofdorganisator</string>

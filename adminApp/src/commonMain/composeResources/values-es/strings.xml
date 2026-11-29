@@ -604,7 +604,6 @@
     <string name="failure_unexpected">Algo salió mal. Inténtalo de nuevo.</string>
     <string name="failure_player_not_found">El jugador no existe.</string>
     <string name="insight_accounts_with_password">El %1$s de las cuentas de jugador tiene contraseña (%2$d de %3$d).</string>
-    <string name="email_dialog_title">Email de %1$s</string>
     <string name="email_dialog_hidden_hint">La app no muestra los emails guardados a los editores. El email guardado se mantiene hasta que guardes uno nuevo.</string>
     <string name="email_invalid">Usa una dirección de email válida.</string>
     <string name="emails_are_missing">Faltan emails</string>
@@ -898,7 +897,7 @@
     <string name="organization_type_club">Club</string>
     <string name="organization_type_federation">Federación</string>
     <string name="organization_country_needed">Elige el país de la organización.</string>
-    <string name="organization_delete_title">¿Borrar %1$s?</string>
+    <string name="organization_delete_title">¿Borrar la organización?</string>
     <string name="organization_delete_text">La organización se borra para siempre.\nSus administradores de club la pierden.\n\nUna organización que aún organiza torneos no se puede borrar.</string>
     <string name="tab_organizers">Organizadores</string>
     <string name="tournament_main_organizer">Organizador principal</string>
