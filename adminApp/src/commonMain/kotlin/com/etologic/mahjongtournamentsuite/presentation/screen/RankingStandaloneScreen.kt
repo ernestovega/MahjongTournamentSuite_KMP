@@ -38,6 +38,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -367,183 +368,196 @@ private fun RankingStandaloneContent(
     }
 
     // The room sees the color of the main organizer of the tournament, not the green of the suite.
-    MtsBrandTheme(snapshot?.tournament?.let { organizationColor(it.primaryColor) }) {
-        Surface(modifier = Modifier.fillMaxSize().appFocusGroup()) {
-            // Edge to edge: the background fills the whole window, the content stays clear of the system bars and the cutout.
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                Box(modifier = Modifier.fillMaxSize().appFocusGroup()) {
-                    val compact = LocalCompactLayout.current
-                    // On a phone the switches under the logos would cover the first rows: while paused, the table
-                    // goes down to leave them room.
-                    // On a phone the title goes between the logos (Ernesto, 2026-11-27), in the band they take: the
-                    // logos and, while paused, their switches. The table starts under that band.
-                    val hasLogos = snapshot?.tournament != null
-                    val compactBand = if (playing || separateControls) COMPACT_LOGO_SIZE else COMPACT_LOGO_BAND_WITH_SWITCHES
-                    val compactTop = if (hasLogos) COMPACT_LOGO_TOP + compactBand + 8.dp else 24.dp
-                    val showsPage = currentPage != null && !(snapshot?.tournament?.resultsHiddenFromRound != null && !showHiddenResults)
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            // On a wide screen the list goes from the top edge to the bottom one, with the title in it
-                            // (Ernesto, 2026-11-27).
-                            .padding(
-                                if (compact) {
-                                    PaddingValues(start = 8.dp, top = compactTop, end = 8.dp, bottom = 132.dp)
-                                } else {
-                                    PaddingValues(horizontal = MtsTheme.spacing.lg)
-                                },
-                            )
-                            .appFocusGroup(),
-                    ) {
-                        error?.let {
-                            AdminDialogTheme {
-                                AppErrorDialog(
-                                    message = it,
-                                    onDismiss = { error = null },
-                                )
-                            }
-                        }
-                        when {
-                            loading && snapshot == null -> AppLoading(Modifier.weight(1f), containerColor = Color.Transparent)
-                            currentPage == null -> AppEmptyState(
-                                icon = Icons.Default.Leaderboard,
-                                title = stringResource(Res.string.no_ranking_yet),
-                                message = stringResource(Res.string.the_ranking_shows_when_the_first),
-                                modifier = Modifier.weight(1f),
-                            )
-                            snapshot?.tournament?.resultsHiddenFromRound != null && !showHiddenResults -> Column(
-                                modifier = Modifier.weight(1f).fillMaxWidth().testTag("ranking_hidden_results"),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
+    // The wide table needs its full width: a narrower window, such as a tablet held upright, gets the phone layout
+    // (Ernesto, 2026-11-29), not a table cut on the right.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val narrow = LocalCompactLayout.current || maxWidth < RankingTableWidth + MtsTheme.spacing.lg * 2
+        CompositionLocalProvider(LocalCompactLayout provides narrow) {
+            MtsBrandTheme(snapshot?.tournament?.let { organizationColor(it.primaryColor) }) {
+                Surface(modifier = Modifier.fillMaxSize().appFocusGroup()) {
+                    // Edge to edge: the background fills the whole window, the content stays clear of the system bars and the cutout.
+                    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+                        Box(modifier = Modifier.fillMaxSize().appFocusGroup()) {
+                            val compact = LocalCompactLayout.current
+                            // On a phone the switches under the logos would cover the first rows: while paused, the table
+                            // goes down to leave them room.
+                            // On a phone the title goes between the logos (Ernesto, 2026-11-27), in the band they take: the
+                            // logos and, while paused, their switches. The table starts under that band.
+                            val hasLogos = snapshot?.tournament != null
+                            val compactBand = if (playing || separateControls) COMPACT_LOGO_SIZE else COMPACT_LOGO_BAND_WITH_SWITCHES
+                            val compactTop = if (hasLogos) COMPACT_LOGO_TOP + compactBand + 8.dp else 24.dp
+                            val showsPage = currentPage != null && !(snapshot?.tournament?.resultsHiddenFromRound != null && !showHiddenResults)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    // On a wide screen the list goes from the top edge to the bottom one, with the title in it
+                                    // (Ernesto, 2026-11-27).
+                                    .padding(
+                                        if (compact) {
+                                            PaddingValues(start = 8.dp, top = compactTop, end = 8.dp, bottom = 132.dp)
+                                        } else {
+                                            // The bar of the buttons at the bottom, when they are on the ranking, covers no row.
+                                            PaddingValues(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = if (separateControls) 0.dp else 80.dp)
+                                        },
+                                    )
+                                    .appFocusGroup(),
                             ) {
-                                AppEmptyState(
-                                    icon = Icons.Default.VisibilityOff,
-                                    title = stringResource(Res.string.ranking_hidden_from_public_title),
-                                    message = stringResource(Res.string.ranking_hidden_from_public_message),
-                                )
-                                if (!separateControls) {
-                                    FocusedButton(onClick = { change { it.copy(showHiddenResults = true) } }) {
-                                        ButtonText(stringResource(Res.string.show_ranking_here_anyway))
+                                error?.let {
+                                    AdminDialogTheme {
+                                        AppErrorDialog(
+                                            message = it,
+                                            onDismiss = { error = null },
+                                        )
                                     }
                                 }
+                                when {
+                                    loading && snapshot == null -> AppLoading(Modifier.weight(1f), containerColor = Color.Transparent)
+                                    currentPage == null -> AppEmptyState(
+                                        icon = Icons.Default.Leaderboard,
+                                        title = stringResource(Res.string.no_ranking_yet),
+                                        message = stringResource(Res.string.the_ranking_shows_when_the_first),
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    snapshot?.tournament?.resultsHiddenFromRound != null && !showHiddenResults -> Column(
+                                        modifier = Modifier.weight(1f).fillMaxWidth().testTag("ranking_hidden_results"),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        AppEmptyState(
+                                            icon = Icons.Default.VisibilityOff,
+                                            title = stringResource(Res.string.ranking_hidden_from_public_title),
+                                            message = stringResource(Res.string.ranking_hidden_from_public_message),
+                                        )
+                                        if (!separateControls) {
+                                            FocusedButton(onClick = { change { it.copy(showHiddenResults = true) } }) {
+                                                ButtonText(stringResource(Res.string.show_ranking_here_anyway))
+                                            }
+                                        }
+                                    }
+                                    else -> RankingPage(
+                                        page = currentPage,
+                                        showTitle = !(compact && hasLogos),
+                                        tournamentLine = tournamentLine,
+                                        listState = listState,
+                                        rowsPerScroll = rowsPerScroll,
+                                        onMaxRowsChanged = { maxRowsPerScreen = it },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
                             }
-                            else -> RankingPage(
-                                page = currentPage,
-                                showTitle = !(compact && hasLogos),
-                                tournamentLine = tournamentLine,
-                                listState = listState,
-                                rowsPerScroll = rowsPerScroll,
-                                onMaxRowsChanged = { maxRowsPerScreen = it },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                    if (compact && hasLogos && showsPage && currentPage != null) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = COMPACT_LOGO_TOP, start = COMPACT_TITLE_SIDE, end = COMPACT_TITLE_SIDE)
-                                .height(compactBand)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            RankingTitle(currentPage.title, compact = true)
-                        }
-                    }
-                    // With the control screen the room does not see it: the control screen does (Ernesto, 2026-11-27).
-                    dataStatusText?.takeIf { !separateControls }?.let { text ->
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                        )
-                    }
-                    snapshot?.tournament?.let { tournament ->
-                        // The logos of the main organizer (when it has one), over the controls, and of the EMA.
-                        val logoSize = if (compact) COMPACT_LOGO_SIZE else LOGO_SIZE
-                        tournament.mainOrganizerLogo()?.let { logoUrl ->
-                            ProjectionLogo(
-                                // With the control screen the room never sees the switch: it is there.
-                                running = playing || separateControls,
-                                showWhileRunning = showOrganizerLogo,
-                                onShowWhileRunningChange = { show -> change { it.copy(showOrganizerLogo = show) } },
-                                // On a wide screen at the bottom left, and the EMA logo at the bottom right (Ernesto, 2026-11-29).
-                                modifier = if (compact) {
-                                    Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = COMPACT_LOGO_TOP)
-                                } else {
-                                    Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 24.dp)
-                                },
-                            ) {
-                                OrganizationLogo(
-                                    name = tournament.mainOrganizerName(),
-                                    logoUrl = logoUrl,
-                                    primaryColor = tournament.primaryColor,
-                                    size = logoSize,
+                            if (compact && hasLogos && showsPage && currentPage != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .padding(top = COMPACT_LOGO_TOP, start = COMPACT_TITLE_SIDE, end = COMPACT_TITLE_SIDE)
+                                        .height(compactBand)
+                                        .fillMaxWidth(),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    RankingTitle(currentPage.title, compact = true)
+                                }
+                            }
+                            // With the control screen the room does not see it: the control screen does (Ernesto, 2026-11-27).
+                            // Without it, only while paused: the room never sees it run (Ernesto, 2026-11-29).
+                            dataStatusText?.takeIf { !separateControls && !playing }?.let { text ->
+                                Text(
+                                    text = text,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
                                 )
                             }
+                            snapshot?.tournament?.let { tournament ->
+                                // The logos of the main organizer (when it has one), over the controls, and of the EMA.
+                                val logoSize = if (compact) COMPACT_LOGO_SIZE else LOGO_SIZE
+                                tournament.mainOrganizerLogo()?.let { logoUrl ->
+                                    ProjectionLogo(
+                                        // With the control screen the room never sees the switch: it is there.
+                                        running = playing || separateControls,
+                                        showWhileRunning = showOrganizerLogo,
+                                        onShowWhileRunningChange = { show -> change { it.copy(showOrganizerLogo = show) } },
+                                        // On a wide screen at the bottom left, and the EMA logo at the bottom right (Ernesto, 2026-11-29).
+                                        modifier = if (compact) {
+                                            Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = COMPACT_LOGO_TOP)
+                                        } else {
+                                            Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 24.dp)
+                                        },
+                                    ) {
+                                        OrganizationLogo(
+                                            name = tournament.mainOrganizerName(),
+                                            logoUrl = logoUrl,
+                                            primaryColor = tournament.primaryColor,
+                                            size = logoSize,
+                                        )
+                                    }
+                                }
+                                ProjectionLogo(
+                                    running = playing || separateControls,
+                                    showWhileRunning = showEmaLogo,
+                                    onShowWhileRunningChange = { show -> change { it.copy(showEmaLogo = show) } },
+                                    // On a wide screen at the bottom right, so the table keeps its width (Ernesto, 2026-11-29).
+                                    modifier = if (compact) {
+                                        Modifier.align(Alignment.TopEnd).padding(end = 8.dp, top = COMPACT_LOGO_TOP)
+                                    } else {
+                                        Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
+                                    },
+                                ) {
+                                    EmaLogo(size = logoSize)
+                                }
+                            }
+                            if (playing) {
+                                // The seconds to the next page: at the top left on a wide screen, where nothing else is
+                                // (Ernesto, 2026-11-29); at the bottom on a phone, whose top corners hold the logos.
+                                Text(
+                                    text = remainingSeconds.toString(),
+                                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold).inTextFont(),
+                                    modifier = Modifier
+                                        .align(if (compact) Alignment.BottomEnd else Alignment.TopStart)
+                                        // Under the line of the data, when the ranking shows it (no control screen).
+                                        .padding(if (compact) PaddingValues(16.dp) else PaddingValues(start = 24.dp, top = if (separateControls) 24.dp else 32.dp))
+                                        .testTag("ranking_countdown"),
+                                )
+                            }
+                            // The buttons on the ranking (Android and iOS) are a bar at the bottom on every screen, as on a phone
+                            // (Ernesto, 2026-11-29), with the other settings in its sheet.
+                            if (!separateControls) {
+                                CompositionLocalProvider(LocalCompactLayout provides true) {
+                                    RankingControls(
+                                        playing = playing,
+                                        themePreference = themePreference,
+                                        rowsPerScroll = rowsPerScroll,
+                                        maxVisibleRows = maxRowsPerScreen,
+                                        intervalSeconds = intervalSeconds,
+                                        pageIndex = pageIndex,
+                                        pageCount = pages.size,
+                                        onTogglePlaying = { change { it.copy(playing = !it.playing) } },
+                                        onRowsChanged = { rows -> change { it.copy(rowsPerScroll = rows.coerceIn(MIN_ROWS_PER_SCROLL, maxRowsPerScreen)) } },
+                                        onIntervalChanged = { seconds ->
+                                            change { it.copy(intervalSeconds = seconds) }
+                                            remainingSeconds = seconds
+                                        },
+                                        onPrevious = {
+                                            if (pages.isNotEmpty()) pageIndex = (pageIndex - 1 + pages.size) % pages.size
+                                        },
+                                        onNext = {
+                                            if (pages.isNotEmpty()) pageIndex = (pageIndex + 1) % pages.size
+                                        },
+                                        onToggleTheme = onToggleTheme,
+                                        showTopThree = showTopThree,
+                                        onShowTopThreeChanged = { show -> change { it.withShowTopThree(show) } },
+                                        // The place that the next press shows: the lowest hidden one of the page, 3, then 2, then 1.
+                                        nextReveal = currentPage?.rows?.take(3)?.indexOfLast { it.isMasked }?.takeIf { it >= 0 }?.plus(1),
+                                        onReveal = {
+                                            // The room watches the podium: the paging stops and the page goes back to its top.
+                                            currentPage?.let { page -> change { it.reveal(page.key, podium = page.rows.size.coerceAtMost(3)) } }
+                                        },
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(if (compact) 8.dp else 16.dp),
+                                    )
+                                }
+                            }
                         }
-                        ProjectionLogo(
-                            running = playing || separateControls,
-                            showWhileRunning = showEmaLogo,
-                            onShowWhileRunningChange = { show -> change { it.copy(showEmaLogo = show) } },
-                            // On a wide screen at the bottom right, so the table keeps its width (Ernesto, 2026-11-29).
-                            modifier = if (compact) {
-                                Modifier.align(Alignment.TopEnd).padding(end = 8.dp, top = COMPACT_LOGO_TOP)
-                            } else {
-                                Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
-                            },
-                        ) {
-                            EmaLogo(size = logoSize)
-                        }
-                    }
-                    if (playing) {
-                        // The seconds to the next page: at the top left on a wide screen, where nothing else is
-                        // (Ernesto, 2026-11-29); at the bottom on a phone, whose top corners hold the logos.
-                        Text(
-                            text = remainingSeconds.toString(),
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold).inTextFont(),
-                            modifier = Modifier
-                                .align(if (compact) Alignment.BottomEnd else Alignment.TopStart)
-                                // Under the line of the data, when the ranking shows it (no control screen).
-                                .padding(if (compact) PaddingValues(16.dp) else PaddingValues(start = 24.dp, top = if (separateControls) 24.dp else 32.dp))
-                                .testTag("ranking_countdown"),
-                        )
-                    }
-                    if (!separateControls) {
-                        RankingControls(
-                            playing = playing,
-                            themePreference = themePreference,
-                            rowsPerScroll = rowsPerScroll,
-                            maxVisibleRows = maxRowsPerScreen,
-                            intervalSeconds = intervalSeconds,
-                            pageIndex = pageIndex,
-                            pageCount = pages.size,
-                            onTogglePlaying = { change { it.copy(playing = !it.playing) } },
-                            onRowsChanged = { rows -> change { it.copy(rowsPerScroll = rows.coerceIn(MIN_ROWS_PER_SCROLL, maxRowsPerScreen)) } },
-                            onIntervalChanged = { seconds ->
-                                change { it.copy(intervalSeconds = seconds) }
-                                remainingSeconds = seconds
-                            },
-                            onPrevious = {
-                                if (pages.isNotEmpty()) pageIndex = (pageIndex - 1 + pages.size) % pages.size
-                            },
-                            onNext = {
-                                if (pages.isNotEmpty()) pageIndex = (pageIndex + 1) % pages.size
-                            },
-                            onToggleTheme = onToggleTheme,
-                            showTopThree = showTopThree,
-                            onShowTopThreeChanged = { show -> change { it.withShowTopThree(show) } },
-                            // The place that the next press shows: the lowest hidden one of the page, 3, then 2, then 1.
-                            nextReveal = currentPage?.rows?.take(3)?.indexOfLast { it.isMasked }?.takeIf { it >= 0 }?.plus(1),
-                            onReveal = {
-                                // The room watches the podium: the paging stops and the page goes back to its top.
-                                currentPage?.let { page -> change { it.reveal(page.key, podium = page.rows.size.coerceAtMost(3)) } }
-                            },
-                            modifier = Modifier
-                                .align(if (compact) Alignment.BottomCenter else Alignment.CenterStart)
-                                .padding(if (compact) 8.dp else 12.dp),
-                        )
                     }
                 }
             }
@@ -769,8 +783,8 @@ private fun RankingControls(
         }
         if (settingsOpen) {
             TrackedDialog("RankingsSettings") {
-                DialogBackHandler(onDismiss = { settingsOpen = false })
                 // A tool of the organizer: the purple of the admin app, not the color of the organizer.
+                DialogBackHandler(onDismiss = { settingsOpen = false })
                 AdminDialogTheme {
                     ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
                         Column(

@@ -480,6 +480,7 @@ class AdminScreensScreenshotTest {
                     resultsHidden = true,
                     podiumSecret = true,
                     tournamentName = "Madrid Open 2026",
+                    dataStatus = "Results r164 · loaded 10:00:00",
                 ),
             )
         }
@@ -513,6 +514,7 @@ class AdminScreensScreenshotTest {
                     part = 1,
                     parts = 3,
                     tournamentName = "Madrid Open 2026",
+                    dataStatus = "Results r164 · loaded 10:00:00",
                 ),
             )
         }

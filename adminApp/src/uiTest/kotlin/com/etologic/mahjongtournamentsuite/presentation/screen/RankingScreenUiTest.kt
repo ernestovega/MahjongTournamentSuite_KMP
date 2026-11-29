@@ -190,6 +190,7 @@ class RankingScreenUiTest {
 
     private fun androidx.compose.ui.test.ComposeUiTest.press(description: String) {
         onAllNodesWithContentDescription(description).onFirst().performClick()
+        pressClock += 1.seconds
         mainClock.advanceTimeBy(600)
         waitForIdle()
     }
@@ -206,6 +207,8 @@ class RankingScreenUiTest {
         press("Pause automatic paging")
         press("Next ranking list")
         press("Previous ranking list")
+        // The buttons are a bar at the bottom on every screen; the other settings open in its sheet (Ernesto, 2026-11-29).
+        press("Settings")
         press("Show more rows")
         press("Show fewer rows")
         onAllNodesWithText("Show first 3").onFirst().performClick()
@@ -233,6 +236,8 @@ class RankingScreenUiTest {
             mainClock.advanceTimeBy(16_000)
             waitForIdle()
         }
+        // The line of the data shows only while paused (Ernesto, 2026-11-29).
+        assertTrue(onAllNodesWithText("Results r1 · loaded ", substring = true).fetchSemanticsNodes().isEmpty())
         press("Pause automatic paging")
         onNodeWithText("Results r1 · loaded ", substring = true).assertExists()
     }

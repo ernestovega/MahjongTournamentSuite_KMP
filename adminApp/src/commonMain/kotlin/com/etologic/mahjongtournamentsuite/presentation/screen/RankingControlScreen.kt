@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,9 +45,12 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
@@ -58,6 +62,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -95,9 +101,13 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_scre
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_best
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_chicken
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_players
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_teams
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_ties_title
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_place
 import mahjongtournamentsuite.adminapp.generated.resources.seconds_short
 import mahjongtournamentsuite.adminapp.generated.resources.show_first_3
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton as SegmentedButton
@@ -287,13 +297,24 @@ private fun ListsCard(
         }
         // With the top three on screen there is nothing to reveal, so the lines of the reveal go (Ernesto, 2026-11-27).
         val revealLines = if (control.showsTopThree(status.podiumSecret)) emptyList() else status.pages
+        val compact = LocalCompactLayout.current
         revealLines.forEachIndexed { index, page ->
-            // One line each, never wrapped (Ernesto, 2026-11-27).
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            // The name of the list and its buttons on one line; on a phone the buttons go on a line of their own under
+            // the name, so the name is never cut (Ernesto, 2026-11-29).
+            val header: @Composable RowScope.() -> Unit = {
+                // How the ties of this list go, behind an info icon before its name (Ernesto, 2026-11-29).
+                rankingTiebreak(page.key)?.let { tiebreak ->
+                    val title = stringResource(Res.string.ranking_ties_title)
+                    InfoTooltipIcon(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
+                            append("\n")
+                            append(stringResource(tiebreak))
+                        },
+                        contentDescription = "$title · ${page.title}",
+                        iconSize = 20.dp,
+                    )
+                }
                 Text(
                     page.title,
                     style = MaterialTheme.typography.titleSmall,
@@ -302,7 +323,7 @@ private fun ListsCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 // The list that the room sees now: a mark in the middle between the name and the button (Ernesto, 2026-11-27).
-                BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                BoxWithConstraints(Modifier.weight(1f), contentAlignment = if (compact) Alignment.CenterStart else Alignment.Center) {
                     if (index == status.pageIndex) {
                         // A "live" mark, a dot and a text, so it does not look like a button. The dot alone when the text
                         // does not fit (Ernesto, 2026-11-27).
@@ -324,10 +345,12 @@ private fun ListsCard(
                         }
                     }
                 }
-                // One button per place, in the order of the reveal: 3rd, 2nd, 1st. A revealed place shows a check, the
-                // next one is the button to press, and the ones after it wait (Ernesto, 2026-11-29).
-                val nextReveal = control.nextReveal(page, status.podiumSecret)
-                val shown = (control.revealed[page.key] ?: 0).coerceIn(0, 3)
+            }
+            // One button per place, in the order of the reveal: 3rd, 2nd, 1st. A revealed place shows a check, the
+            // next one is the button to press, and the ones after it wait (Ernesto, 2026-11-29).
+            val nextReveal = control.nextReveal(page, status.podiumSecret)
+            val shown = (control.revealed[page.key] ?: 0).coerceIn(0, 3)
+            val buttons: @Composable () -> Unit = {
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                     for (place in 3 downTo 1) {
                         if (place > page.podium) continue
@@ -341,16 +364,32 @@ private fun ListsCard(
                     }
                 }
             }
-        }
-        // How the ties of the special lists go (Ernesto, 2026-11-29).
-        val tiebreaks = listOfNotNull(
-            stringResource(Res.string.ranking_tiebreak_chicken).takeIf { status.pages.any { it.key == "chicken-hands" } },
-            stringResource(Res.string.ranking_tiebreak_best).takeIf { status.pages.any { it.key == "best-hands" } },
-        )
-        tiebreaks.forEach { text ->
-            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (compact) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically, content = header)
+                    buttons()
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    header()
+                    buttons()
+                }
+            }
         }
     }
+}
+
+/** The tiebreak text of the list [key], or null for a list that has none. */
+private fun rankingTiebreak(key: String): StringResource? = when (key) {
+    "players" -> Res.string.ranking_tiebreak_players
+    "teams" -> Res.string.ranking_tiebreak_teams
+    "chicken-hands" -> Res.string.ranking_tiebreak_chicken
+    "best-hands" -> Res.string.ranking_tiebreak_best
+    else -> null
 }
 
 /** A place of the podium of a list: revealed (a check), the next to reveal (a button), or later (off). */
