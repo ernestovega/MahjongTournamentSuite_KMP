@@ -9,7 +9,7 @@ of most distributions (`flatpak install flathub io.github.ernestovega.MTS`).
 | What it packs | `mts-linux-x64.tar.gz` of the GitHub release (`scripts/linux-tarball.sh`): the app of `:suite:createDistributable`, with its Java runtime, plus the desktop entry, the icon and the MetaInfo |
 | Updates | The Flathub bot (`x-checker-data`) sees each new `desktop-v*` release and opens the pull request that changes the url and the sha256; with `automerge-flathubbot-prs` it merges it when it builds |
 | In the app | The recipe sets `-Dmts.distribution=flathub`, so the app does not look for releases on GitHub (`DesktopUpdates.kt`) |
-| Check | The job **Flatpak** of Publish · Desktop builds the Flatpak from the tarball of the run, runs the Flathub linter and leaves `MTS.flatpak` in the artifacts |
+| Check | The step **Flatpak** of the Linux job of Publish · Desktop builds the Flatpak from the tarball of the run, runs the Flathub linter and leaves `MTS.flatpak` in the artifact `flatpak-bundle` |
 
 The id is `io.github.ernestovega.*` because Flathub checks it with the GitHub account: no domain to prove.
 

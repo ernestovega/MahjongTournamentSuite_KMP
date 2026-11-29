@@ -141,6 +141,38 @@ jobs:
         if: runner.os == 'Linux'
         run: scripts/linux-tarball.sh "${{ needs.version.outputs.version }}" out/mts-linux-x64.tar.gz
 
+      # Builds the Flatpak from that tarball, as Flathub will, and runs the Flathub linter, so a broken recipe shows
+      # here before the Flathub bot takes the release. The bundle stays in the artifacts, to try it:
+      # flatpak install --user MTS.flatpak
+      - name: Flatpak
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install -y --user --noninteractive flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08 org.flatpak.Builder
+          mkdir -p flatpak
+          cp out/mts-linux-x64.tar.gz flatpak/
+          cp packaging/flatpak/io.github.ernestovega.MTS.yml flatpak/
+          # The recipe with the local tarball in place of the release.
+          sed -E -e 's|^( *)url: https://github.com/.*/mts-linux-x64.tar.gz$|\1path: mts-linux-x64.tar.gz|' \
+            -e "/sha256: '@SHA256@'/d" \
+            packaging/flatpak/io.github.ernestovega.MTS.yml > flatpak/local.yml
+          grep -q 'path: mts-linux-x64.tar.gz' flatpak/local.yml
+          cd flatpak
+          flatpak-builder --user --force-clean --repo=repo build local.yml
+          flatpak build-bundle repo MTS.flatpak io.github.ernestovega.MTS
+          echo "Flathub linter (manifest, then the built repo):"
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest io.github.ernestovega.MTS.yml || echo "::warning::flatpak-builder-lint manifest has remarks (see above)."
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo || echo "::warning::flatpak-builder-lint repo has remarks (see above)."
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: flatpak-bundle
+          path: flatpak/MTS.flatpak
+          if-no-files-found: error
+
       # Not in the release: an unsigned MSIX does not install by a double click. Only the Store job takes it.
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows'
@@ -189,47 +221,6 @@ jobs:
           name: desktop-${{ matrix.dir }}
           path: out/*
           if-no-files-found: error
-
-  # Builds the Flatpak from the tarball of the Linux job, as Flathub will, and runs the linter of Flathub, so a broken
-  # recipe shows here before the Flathub bot takes the release. The bundle stays in the artifacts, to try it:
-  # flatpak install --user MTS.flatpak
-  flatpak:
-    name: Flatpak
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
-      options: --privileged
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: desktop-deb
-          path: out
-
-      - name: Recipe with the local tarball
-        run: |
-          cp out/mts-linux-x64.tar.gz packaging/flatpak/
-          sed -E -e 's|^( *)url: https://github.com/.*/mts-linux-x64.tar.gz$|\1path: mts-linux-x64.tar.gz|' \
-            -e "/sha256: '@SHA256@'/d" \
-            packaging/flatpak/io.github.ernestovega.MTS.yml > packaging/flatpak/local.yml
-          grep -q 'path: mts-linux-x64.tar.gz' packaging/flatpak/local.yml
-
-      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
-        with:
-          bundle: MTS.flatpak
-          manifest-path: packaging/flatpak/local.yml
-          cache: false
-
-      - name: Flathub linter
-        continue-on-error: true
-        run: |
-          flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install -y --user flathub org.flatpak.Builder
-          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest packaging/flatpak/io.github.ernestovega.MTS.yml || true
-          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
 
   # Releases leave only from main, like the store uploads (docs/ci-deploy.md, "Branches"). From another branch the run
   # only builds the installers, which stay in the artifacts of the run.
