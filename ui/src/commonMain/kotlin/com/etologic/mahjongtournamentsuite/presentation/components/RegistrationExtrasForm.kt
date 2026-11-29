@@ -24,7 +24,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.formatPriceChange
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.extras_answer
 import mahjongtournamentsuite.ui.generated.resources.extras_change_until
 import mahjongtournamentsuite.ui.generated.resources.extras_fee
 import mahjongtournamentsuite.ui.generated.resources.extras_locked
@@ -60,6 +59,15 @@ fun extraAnswerText(field: RegistrationExtra, answer: RegistrationExtraAnswer?):
 }
 
 /**
+ * The title of a field of the registration, above the field: every field of the form has its title on top, also the
+ * text fields, which then have no label inside (Ernesto, 29-nov).
+ */
+@Composable
+fun RegistrationFieldTitle(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = modifier)
+}
+
+/**
  * The extra options of the registration, as the person or an organizer answers them: yes or no, one option, several
  * options or a text, each option with what it adds to the fee. A question that depends on a "no" is hidden. The
  * questions of [lockedIds] show their answer without a change (the time to change it is over).
@@ -82,7 +90,7 @@ fun RegistrationExtrasForm(
             val answer = answers[field.id] ?: RegistrationExtraAnswer()
             fun set(value: RegistrationExtraAnswer) = onAnswers(answers + (field.id to value))
             Column(Modifier.fillMaxWidth().testTag("extra-${field.id}")) {
-                Text(field.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                RegistrationFieldTitle(field.title)
                 if (field.required) {
                     Text(stringResource(Res.string.extras_required), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -90,7 +98,20 @@ fun RegistrationExtrasForm(
                     Text(field.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 when (field.type) {
-                    RegistrationExtraType.YES_NO, RegistrationExtraType.ONE -> field.options.forEach { option ->
+                    // Yes and No side by side: two short answers fit in one line (Ernesto, 29-nov).
+                    RegistrationExtraType.YES_NO -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                        field.options.forEach { option ->
+                            MtsRadioRow(
+                                selected = option.id in answer.optionIds,
+                                onClick = { set(RegistrationExtraAnswer(optionIds = listOf(option.id))) },
+                                enabled = canChange,
+                                modifier = Modifier.weight(1f).testTag("extra-${field.id}-${option.id}"),
+                            ) {
+                                OptionText(extraOptionLabel(field, option.id), priceChange(option.priceCents, currency))
+                            }
+                        }
+                    }
+                    RegistrationExtraType.ONE -> field.options.forEach { option ->
                         MtsRadioRow(
                             selected = option.id in answer.optionIds,
                             onClick = { set(RegistrationExtraAnswer(optionIds = listOf(option.id))) },
@@ -116,7 +137,6 @@ fun RegistrationExtrasForm(
                     RegistrationExtraType.TEXT -> OutlinedTextField(
                         value = answer.text,
                         onValueChange = { set(RegistrationExtraAnswer(text = it.take(RegistrationExtra.MAX_TEXT_LENGTH))) },
-                        label = { Text(stringResource(Res.string.extras_answer)) },
                         enabled = canChange,
                         modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xs).testTag("extra-${field.id}-text"),
                     )
@@ -158,23 +178,30 @@ fun RegistrationExtrasSummary(
     val visible = RegistrationExtras.visible(fields, answers).filter { answers[it.id]?.isEmpty == false }
     val total = RegistrationExtras.totalCents(feeCents, fields, answers)
     if (feeCents == null && visible.isEmpty()) return
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         if (feeCents != null) SummaryLine(stringResource(Res.string.extras_fee), money(feeCents, currency))
+        // Each question in two lines, the question small and the answer under it, with its price at the right: easier
+        // to read than question and answer in one line (Ernesto, 29-nov).
         visible.forEach { field ->
             val answer = answers[field.id]!!
             val price = field.options.filter { it.id in answer.optionIds }.sumOf { it.priceCents }
-            val words = extraAnswerText(field, answer)
-            if (price != 0L) {
-                val label = if (field.type == RegistrationExtraType.YES_NO) field.title else "${field.title} · $words"
-                SummaryLine(label, priceChange(price, currency))
-            } else {
-                SummaryLine(field.title, words)
-            }
+            SummaryAnswer(field.title, extraAnswerText(field, answer), priceChange(price, currency))
         }
         if (total != null) {
             HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
             SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-total"))
         }
+    }
+}
+
+@Composable
+private fun SummaryAnswer(question: String, answer: String, price: String) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = MtsTheme.spacing.sm)) {
+            Text(question, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(answer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        }
+        if (price.isNotEmpty()) Text(price, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

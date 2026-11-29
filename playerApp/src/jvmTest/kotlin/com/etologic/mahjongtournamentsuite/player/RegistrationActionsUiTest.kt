@@ -194,7 +194,7 @@ class RegistrationActionsUiTest {
         onNodeWithTag("registration-manage").performClick()
         waitForTag("registration-shared-email")
         waitFor("BEA RUIZ")
-        field("Food restrictions").performTextReplacement("Vegan")
+        onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextReplacement("Vegan")
         click("Save")
         field("Team name").performTextReplacement("Tigers")
         click("Rename the team")

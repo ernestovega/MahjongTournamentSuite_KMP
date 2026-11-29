@@ -810,7 +810,6 @@
     <string name="extras_no">Нет</string>
     <string name="extras_total">Итого</string>
     <string name="extras_fee">Регистрация</string>
-    <string name="extras_answer">Ответ</string>
     <string name="extras_required">Обязательно</string>
     <string name="extras_locked">Изменить уже нельзя.</string>
     <string name="extras_change_until">Можно изменить до %1$s.</string>

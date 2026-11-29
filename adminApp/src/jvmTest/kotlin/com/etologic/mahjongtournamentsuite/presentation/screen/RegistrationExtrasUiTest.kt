@@ -24,6 +24,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import java.util.Locale
@@ -160,6 +161,28 @@ class RegistrationExtrasUiTest {
         assertEquals(RegistrationExtraType.MANY, field.type)
         assertEquals(listOf("Saturday" to 0L, "Sunday" to 1250L), field.options.map { it.label to it.priceCents })
         assertEquals(2, field.options.map { it.id }.distinct().size)
+    }
+
+    @Test
+    fun onAPhoneTheTypeIsChosenFromAMenu() = runComposeUiTest {
+        val saved = mutableListOf<RegistrationExtra>()
+        setContent {
+            CompositionLocalProvider(LocalPressTimeSource provides clock, LocalCompactLayout provides true) {
+                MtsTheme(useDarkTheme = false) {
+                    RegistrationExtraDialog(null, fields = emptyList(), feeCents = null, currency = "EUR", hasPeople = false, onSave = { field, _ -> saved += field }, onDismiss = {})
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasTestTag("registration-extra-type-TEXT")).assertDoesNotExist()
+        onNode(hasTestTag("registration-extra-title") and hasSetTextAction()).performTextReplacement("Arrival")
+        onNode(hasTestTag("registration-extra-type")).performClick()
+        waitForIdle()
+        onNode(hasText("Text") and hasClickAction()).performClick()
+        waitForIdle()
+        tapTag("registration-extra-save")
+
+        assertEquals(RegistrationExtraType.TEXT, saved.single().type)
     }
 
     @Test

@@ -100,6 +100,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitl
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -620,62 +621,57 @@ private fun OwnRegistrationCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         border = if (own == null || own.status == RegistrationStatus.PENDING) null else BorderStroke(1.dp, accent),
     ) {
-        // With a place the card is one line: the icon in the middle of the title and its button.
-        Row(
-            Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = if (own?.status == RegistrationStatus.CONFIRMED) Alignment.CenterVertically else Alignment.Top,
-        ) {
+        // The icon goes in the line of the title, so the lines under it (the options, the total) take the whole width
+        // of the card (Ernesto, 29-nov).
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             val (icon, tint) = when (own?.status) {
                 RegistrationStatus.CONFIRMED -> Icons.Default.CheckCircle to accent
                 RegistrationStatus.WAITING -> Icons.Default.HourglassTop to MtsTheme.colors.warning
                 RegistrationStatus.PENDING -> Icons.Default.MarkEmailUnread to MtsTheme.colors.link
                 null -> Icons.Default.HowToReg to MtsTheme.colors.link
             }
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(32.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                // The title, with Edit at its right when there is a registration to change (Ernesto, 24-nov).
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    Text(
-                        when (own?.status) {
-                            RegistrationStatus.CONFIRMED -> stringResource(Res.string.preg_mine_place, own.position)
-                            RegistrationStatus.WAITING -> stringResource(Res.string.preg_mine_waiting, own.position)
-                            RegistrationStatus.PENDING -> stringResource(Res.string.preg_mine_pending)
-                            null -> stringResource(Res.string.preg_join_title)
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (own == null || own.status == RegistrationStatus.PENDING) MaterialTheme.colorScheme.onSurface else accent,
-                        modifier = Modifier.weight(1f).testTag("registration-own-title"),
-                    )
-                    if (own != null && own.status != RegistrationStatus.PENDING) {
-                        Button(onClick = onManage, modifier = Modifier.testTag("registration-manage")) {
-                            Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp))
-                            ButtonText(stringResource(Res.string.preg_edit), Modifier.padding(start = MtsTheme.spacing.sm))
-                        }
+            // The title, with Edit at its right when there is a registration to change (Ernesto, 24-nov).
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+                Text(
+                    when (own?.status) {
+                        RegistrationStatus.CONFIRMED -> stringResource(Res.string.preg_mine_place, own.position)
+                        RegistrationStatus.WAITING -> stringResource(Res.string.preg_mine_waiting, own.position)
+                        RegistrationStatus.PENDING -> stringResource(Res.string.preg_mine_pending)
+                        null -> stringResource(Res.string.preg_join_title)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (own == null || own.status == RegistrationStatus.PENDING) MaterialTheme.colorScheme.onSurface else accent,
+                    modifier = Modifier.weight(1f).testTag("registration-own-title"),
+                )
+                if (own != null && own.status != RegistrationStatus.PENDING) {
+                    Button(onClick = onManage, modifier = Modifier.testTag("registration-manage")) {
+                        Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp))
+                        ButtonText(stringResource(Res.string.preg_edit), Modifier.padding(start = MtsTheme.spacing.sm))
                     }
                 }
-                // With a place the title and the button say it all (Ernesto, 24-nov): no text under the title.
-                when (own?.status) {
-                    RegistrationStatus.CONFIRMED -> null
-                    RegistrationStatus.WAITING -> stringResource(Res.string.preg_mine_waiting_detail)
-                    RegistrationStatus.PENDING -> stringResource(Res.string.preg_status_pending)
-                    null -> stringResource(Res.string.preg_join_detail)
-                }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                if (own != null && own.status != RegistrationStatus.PENDING) OwnExtrasLines(own, tournament, settings)
-                if (own == null) {
-                    FlowRow(
-                        modifier = Modifier.padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Button(onClick = onRegister, modifier = Modifier.testTag("registration-register")) {
-                            Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp))
-                            ButtonText(stringResource(Res.string.preg_register), Modifier.padding(start = 8.dp))
-                        }
-                        TextButton(onClick = onNoEma) { ButtonText(stringResource(Res.string.preg_no_ema)) }
+            }
+            // With a place the title and the button say it all (Ernesto, 24-nov): no text under the title.
+            when (own?.status) {
+                RegistrationStatus.CONFIRMED -> null
+                RegistrationStatus.WAITING -> stringResource(Res.string.preg_mine_waiting_detail)
+                RegistrationStatus.PENDING -> stringResource(Res.string.preg_status_pending)
+                null -> stringResource(Res.string.preg_join_detail)
+            }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            if (own != null && own.status != RegistrationStatus.PENDING) OwnExtrasLines(own, tournament, settings)
+            if (own == null) {
+                FlowRow(
+                    modifier = Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Button(onClick = onRegister, modifier = Modifier.testTag("registration-register")) {
+                        Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp))
+                        ButtonText(stringResource(Res.string.preg_register), Modifier.padding(start = 8.dp))
                     }
+                    TextButton(onClick = onNoEma) { ButtonText(stringResource(Res.string.preg_no_ema)) }
                 }
             }
         }
@@ -820,10 +816,10 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
                                 TextButton(onClick = { picked = null }) { ButtonText(stringResource(Res.string.action_cancel)) }
                             }
                         } else {
+                            RegistrationFieldTitle(stringResource(Res.string.preg_search_ema))
                             OutlinedTextField(
                                 value = query,
                                 onValueChange = { query = it },
-                                label = { Text(stringResource(Res.string.preg_search_ema)) },
                                 placeholder = { Text(stringResource(Res.string.preg_pick_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth().testTag("registration-ema-search"),
@@ -851,13 +847,13 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
                                 }
                             }
                         }
+                        RegistrationFieldTitle(stringResource(Res.string.preg_email))
                         OutlinedTextField(
                             value = email,
                             onValueChange = { email = it.trim() },
-                            label = { Text(stringResource(Res.string.preg_email)) },
                             supportingText = { Text(stringResource(Res.string.preg_email_hint)) },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag("registration-email"),
                         )
                     }
                     if (loaded && fields.isNotEmpty()) {
@@ -900,12 +896,12 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
 /** The private field of the food restrictions, with the consent that it needs. Only the organizers see it. */
 @Composable
 private fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean, onConsent: (Boolean) -> Unit) {
+    RegistrationFieldTitle(stringResource(Res.string.preg_food))
     OutlinedTextField(
         value = food,
         onValueChange = { onFood(it.take(MAX_FOOD_RESTRICTIONS_LENGTH)) },
-        label = { Text(stringResource(Res.string.preg_food)) },
         supportingText = { Text(stringResource(Res.string.preg_food_hint)) },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("registration-food"),
     )
     if (food.isNotBlank()) {
         MtsCheckboxRow(
