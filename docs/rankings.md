@@ -47,9 +47,8 @@ The calculation counts hands marked as chicken hands for each recorded winner.
 Players are sorted by:
 
 1. Chicken-hand count, from highest to lowest.
-2. The hand points of those chicken hands, added, from highest to lowest (Ernesto, 2026-11-29).
-3. Total tournament points, from highest to lowest.
-4. Total tournament score, from highest to lowest.
+2. Total tournament points, from highest to lowest.
+3. Total tournament score, from highest to lowest.
 
 Players without a chicken hand do not appear in this view. The view shows the ten best players, like Best hands.
 
@@ -59,12 +58,11 @@ The calculation uses hands with a valid winner and numeric hand score. It shows 
 appear more than once. Hands are sorted by:
 
 1. Hand score, from highest to lowest.
-2. A self-drawn hand (no loser) before a hand won on a discard (Ernesto, 2026-11-29).
-3. Total tournament points of the winner, from highest to lowest.
-4. Total tournament score of the winner, from highest to lowest.
+2. Total tournament points of the winner, from highest to lowest.
+3. Total tournament score of the winner, from highest to lowest.
 
-The apps say these tiebreaks under the Chicken hands and Best hands lists of the Player ranking, and in the Lists card
-of the ranking control (`ranking_tiebreak_chicken`, `ranking_tiebreak_best`).
+Every tie of every ranking goes by table points, then score (Ernesto, 2026-11-29): no special tiebreak, so the apps
+do not explain them.
 
 ## Tournament best hands
 

@@ -1348,10 +1348,5 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="regx_col_total">Avgift</string>
     <string name="regx_money">%1$s väntat · %2$s betalt</string>
     <string name="ranking_round_of">Omgång %1$d av %2$d</string>
-    <string name="ranking_ties_title">Lika</string>
-    <string name="ranking_tiebreak_players">Fler bordspoäng, sedan högre score.</string>
-    <string name="ranking_tiebreak_teams">Fler bordspoäng för alla dess spelare tillsammans, sedan högre score.</string>
-    <string name="ranking_tiebreak_chicken">Fler handpoäng i de kycklinghänderna, sedan fler bordspoäng, sedan högre score.</string>
-    <string name="ranking_tiebreak_best">En självdragen hand före en vunnen på kast, sedan fler bordspoäng, sedan högre score.</string>
     <string name="projection_language">Språk på skärmen</string>
 </resources>

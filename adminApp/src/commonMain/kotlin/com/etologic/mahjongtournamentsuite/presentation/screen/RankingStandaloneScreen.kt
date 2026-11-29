@@ -137,7 +137,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.previous_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_title
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_ties_title
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_first_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_second_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_third_place
@@ -546,28 +545,6 @@ private fun RankingStandaloneContent(
                                         .padding(if (compact) PaddingValues(16.dp) else PaddingValues(start = 24.dp, top = if (separateControls) 24.dp else 32.dp))
                                         .testTag("ranking_countdown"),
                                 )
-                            }
-                            // How the ties of the list on screen go: small and faint at the bottom, over the bar of the buttons when there
-                            // is one (Ernesto, 2026-11-29).
-                            if (showsPage) {
-                                val tiebreakBottom = when {
-                                    separateControls -> 8.dp
-                                    compact -> 72.dp
-                                    else -> 80.dp
-                                }
-                                currentPage?.key?.let(::rankingTiebreak)?.let { tiebreak ->
-                                    val tiesStyle = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge
-                                    Text(
-                                        text = stringResource(Res.string.ranking_ties_title) + ": " + stringResource(tiebreak),
-                                        style = tiesStyle.copy(fontSize = tiesStyle.fontSize * bandScale, lineHeight = tiesStyle.lineHeight * bandScale),
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier
-                                            .align(Alignment.BottomCenter)
-                                            .padding(start = 24.dp, end = 24.dp, bottom = tiebreakBottom)
-                                            .testTag("ranking_tiebreak"),
-                                    )
-                                }
                             }
                             // The buttons on the ranking (Android and iOS) are a bar at the bottom on every screen, as on a phone
                             // (Ernesto, 2026-11-29), with the other settings in its sheet.

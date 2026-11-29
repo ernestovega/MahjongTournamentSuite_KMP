@@ -45,12 +45,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
@@ -62,7 +59,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
@@ -100,15 +96,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playb
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_best
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_chicken
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_players
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_teams
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_ties_title
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_place
 import mahjongtournamentsuite.adminapp.generated.resources.seconds_short
 import mahjongtournamentsuite.adminapp.generated.resources.show_first_3
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton as SegmentedButton
@@ -304,19 +294,6 @@ private fun ListsCard(
             // The name of the list and its buttons on one line; on a phone the buttons go on a line of their own under
             // the name, so the name is never cut (Ernesto, 2026-11-29).
             val header: @Composable RowScope.() -> Unit = {
-                // How the ties of this list go, behind an info icon before its name (Ernesto, 2026-11-29).
-                rankingTiebreak(page.key)?.let { tiebreak ->
-                    val title = stringResource(Res.string.ranking_ties_title)
-                    InfoTooltipIcon(
-                        buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
-                            append("\n")
-                            append(stringResource(tiebreak))
-                        },
-                        contentDescription = "$title · ${page.title}",
-                        iconSize = 20.dp,
-                    )
-                }
                 Text(
                     page.title,
                     style = MaterialTheme.typography.titleSmall,
@@ -384,15 +361,6 @@ private fun ListsCard(
             }
         }
     }
-}
-
-/** The tiebreak text of the list [key], or null for a list that has none. */
-internal fun rankingTiebreak(key: String): StringResource? = when (key) {
-    "players" -> Res.string.ranking_tiebreak_players
-    "teams" -> Res.string.ranking_tiebreak_teams
-    "chicken-hands" -> Res.string.ranking_tiebreak_chicken
-    "best-hands" -> Res.string.ranking_tiebreak_best
-    else -> null
 }
 
 /**

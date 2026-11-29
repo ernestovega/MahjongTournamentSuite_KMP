@@ -93,7 +93,7 @@
     <string name="table_n">Tafel %1$d</string>
     <string name="table_hands_done">%1$d/%2$d handen</string>
     <string name="team_n">Team %1$d</string>
-    <string name="ranking_points_score">%1$s tafelpunten - %2$d score</string>
+    <string name="ranking_points_score">%1$s tafelpunten · %2$d score</string>
     <string name="ranking_empty">Het klassement verschijnt zodra de eerste hand gespeeld is.</string>
     <string name="ranking_empty_title">Nog geen klassement</string>
     <string name="ranking_teams">Teams</string>
@@ -361,9 +361,4 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_fee_label">Inschrijfgeld</string>
     <string name="preg_extras_until">Je kunt je opties wijzigen tot en met %1$s.</string>
     <string name="preg_own_title">Jouw inschrijving</string>
-    <string name="ranking_ties_title">Gelijkspel</string>
-    <string name="ranking_tiebreak_players">Meer tafelpunten, dan meer score.</string>
-    <string name="ranking_tiebreak_teams">Meer tafelpunten van al zijn spelers samen, dan meer score.</string>
-    <string name="ranking_tiebreak_chicken">Meer handpunten in die kippenhanden, dan meer tafelpunten, dan meer score.</string>
-    <string name="ranking_tiebreak_best">Een zelfgetrokken hand vóór een hand gewonnen op een afgooi, dan meer tafelpunten, dan meer score.</string>
 </resources>

@@ -93,11 +93,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_messa
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_title
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_points_score
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_best
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_chicken
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_players
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_teams
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_ties_title
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_after_round
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_now
 import mahjongtournamentsuite.playerapp.generated.resources.scope_me
@@ -263,15 +258,6 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
         // The choice of the round shows once a round has a ranking. Share needs lines to share.
         roundButton = if (playedRounds.isEmpty()) null else ({ RankingRoundButton(playedRounds, round, { afterRound = it }) }),
         onShare = { sharing = true },
-        // How the ties go, behind an info button by the search (Ernesto, 2026-11-29).
-        tiebreak = stringResource(
-            when (kind) {
-                RankingKind.PLAYERS -> Res.string.ranking_tiebreak_players
-                RankingKind.TEAMS -> Res.string.ranking_tiebreak_teams
-                RankingKind.CHICKEN -> Res.string.ranking_tiebreak_chicken
-                RankingKind.BEST -> Res.string.ranking_tiebreak_best
-            },
-        ),
         tabs = {
             if (kinds.size > 1) {
                 val selectedIndex = kinds.indexOf(kind)
@@ -336,7 +322,6 @@ private fun RankingRows(
     onShare: (() -> Unit)? = null,
     /** A note under the list, such as how its ties go. */
     /** How the ties of the list go, shown by an info button next to the search. */
-    tiebreak: String? = null,
 ) {
     if (rows.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -360,7 +345,6 @@ private fun RankingRows(
                 state = listState,
                 modifier = Modifier.scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                // The list scrolls over the floating button: the tiebreak text under it stays readable (Ernesto, 2026-11-29).
                 contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
             ) {
                 item(key = "controls") {
@@ -399,24 +383,9 @@ private fun RankingRows(
                 items(visible, key = { it.key }) { row ->
                     RankingCard(row, onPlayerClick, narrow)
                 }
-                // "Ties: …" under the list, on every size (Ernesto, 2026-11-29).
-                tiebreak?.let { text ->
-                    item(key = "tiebreak") { RankingTiebreakText(text) }
-                }
             }
         }
     }
-}
-
-/** How the ties of the list go, as "Ties: More table points, then more score.", discreet under the list. */
-@Composable
-private fun RankingTiebreakText(tiebreak: String) {
-    Text(
-        text = stringResource(Res.string.ranking_ties_title) + ": " + tiebreak,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp).testTag("ranking_tiebreak"),
-    )
 }
 
 /** One ranking line. A team line folds out to show its players. */

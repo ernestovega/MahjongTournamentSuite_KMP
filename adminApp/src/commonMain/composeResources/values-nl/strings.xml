@@ -1348,10 +1348,5 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="regx_col_total">Bedrag</string>
     <string name="regx_money">%1$s verwacht · %2$s betaald</string>
     <string name="ranking_round_of">Ronde %1$d van %2$d</string>
-    <string name="ranking_ties_title">Gelijkspel</string>
-    <string name="ranking_tiebreak_players">Meer tafelpunten, dan meer score.</string>
-    <string name="ranking_tiebreak_teams">Meer tafelpunten van al zijn spelers samen, dan meer score.</string>
-    <string name="ranking_tiebreak_chicken">Meer handpunten in die kippenhanden, dan meer tafelpunten, dan meer score.</string>
-    <string name="ranking_tiebreak_best">Een zelfgetrokken hand vóór een hand gewonnen op een afgooi, dan meer tafelpunten, dan meer score.</string>
     <string name="projection_language">Taal op het scherm</string>
 </resources>

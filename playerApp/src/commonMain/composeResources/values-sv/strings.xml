@@ -93,7 +93,7 @@
     <string name="table_n">Bord %1$d</string>
     <string name="table_hands_done">%1$d/%2$d händer</string>
     <string name="team_n">Lag %1$d</string>
-    <string name="ranking_points_score">%1$s bordspoäng - %2$d resultat</string>
+    <string name="ranking_points_score">%1$s bordspoäng · %2$d resultat</string>
     <string name="ranking_empty">Rankingen visas när första handen är spelad.</string>
     <string name="ranking_empty_title">Ingen ranking än</string>
     <string name="ranking_teams">Lag</string>
@@ -361,9 +361,4 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="preg_fee_label">Avgift</string>
     <string name="preg_extras_until">Du kan ändra dina val till och med %1$s.</string>
     <string name="preg_own_title">Din anmälan</string>
-    <string name="ranking_ties_title">Lika</string>
-    <string name="ranking_tiebreak_players">Fler bordspoäng, sedan högre score.</string>
-    <string name="ranking_tiebreak_teams">Fler bordspoäng för alla dess spelare tillsammans, sedan högre score.</string>
-    <string name="ranking_tiebreak_chicken">Fler handpoäng i de kycklinghänderna, sedan fler bordspoäng, sedan högre score.</string>
-    <string name="ranking_tiebreak_best">En självdragen hand före en vunnen på kast, sedan fler bordspoäng, sedan högre score.</string>
 </resources>

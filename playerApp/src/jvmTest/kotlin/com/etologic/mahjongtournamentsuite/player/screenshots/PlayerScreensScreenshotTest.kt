@@ -9,13 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -26,7 +23,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -305,7 +301,7 @@ class PlayerScreensScreenshotTest {
     @Test
     fun tournamentRanking() = playerScreenshots("tournament-ranking", ready = { openTab(MainTab.RANKING) }) { nav -> TournamentScreen(nav, ONGOING) }
 
-    /** The chicken hands, with how their ties go under the list (Ernesto, 2026-11-29). */
+    /** The chicken hands of the ranking. */
     @Test
     fun tournamentRankingChicken() = playerScreenshots(
         "tournament-ranking-chicken",
@@ -314,25 +310,6 @@ class PlayerScreensScreenshotTest {
             val tab = playerText("ranking_chicken_short")
             waitForText(tab)
             onAllNodesWithText(tab).onFirst().performClick()
-            waitForIdle()
-        },
-    ) { nav -> TournamentScreen(nav, ONGOING) }
-
-    /** The end of the chicken hands on a phone: "Ties: …" under the list, scrolled over "My results" (Ernesto, 2026-11-29). */
-    @Test
-    fun tournamentRankingChickenEnd() = playerScreenshots(
-        "tournament-ranking-chicken-end",
-        variants = listOf(Variant(ScreenSize.Phone, false)),
-        ready = {
-            openTab(MainTab.RANKING)
-            val tab = playerText("ranking_chicken_short")
-            waitForText(tab)
-            onAllNodesWithText(tab).onFirst().performClick()
-            waitForIdle()
-            // To the very end of the list, where the tiebreak text sits over "My results".
-            val list = onAllNodes(hasScrollAction() and hasAnyDescendant(hasText("GIULIA ROSSI"))).onFirst()
-            // The list fits but for the room it keeps over "My results": scroll by that room, the swipes do not reach it.
-            list.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, 2_000f) }
             waitForIdle()
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
