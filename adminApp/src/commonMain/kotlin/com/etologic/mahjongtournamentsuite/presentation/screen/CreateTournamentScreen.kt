@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_DUR
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_EXTRA_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MatchTimeFields
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RequiredLabel
@@ -890,7 +891,7 @@ fun CreateTournamentDialog(
                         }
                         // The buttons go at the end of the form, inside its scroll (Ernesto, 29-nov-2026).
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = MtsDialogPadding),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             // How the tables of the rounds are drawn, with a flowchart. Centered just above Cancel and Create.

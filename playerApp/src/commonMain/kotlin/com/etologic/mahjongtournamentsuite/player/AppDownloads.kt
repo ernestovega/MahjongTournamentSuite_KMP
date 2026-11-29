@@ -48,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInCont
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -599,7 +600,8 @@ internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) 
                     }
                     Text(
                         stringResource(Res.string.apps_notice_later),
-                        modifier = Modifier.fillMaxWidth(),
+                        // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
+                        modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
