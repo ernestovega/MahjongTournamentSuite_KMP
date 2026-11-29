@@ -13,6 +13,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSource
@@ -31,11 +37,13 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -551,5 +559,110 @@ class DefaultRegistrationRepositoryTest {
 
         val broken = repository { HttpStatusCode.Conflict to """{"details":{"code":"INCOMPLETE_TEAMS","emaIds":"not a list"}}""" }.loadAdminList("t-1")
         assertEquals(AppError.Registration(RegistrationErrorCode.INCOMPLETE_TEAMS, emptyList()), assertIs<AppResult.Failure>(broken).error)
+    }
+
+    @Test
+    fun theFeeAndTheExtraOptionsAreReadAndAnUnknownTypeIsLeftOut() = runTest {
+        val list = assertIs<AppResult.Success<*>>(
+            repository {
+                ok(
+                    """{"settings":{"status":"OPEN","feeCents":6000,"currency":"GBP","extras":[
+                        {"id":"lunch","title":"Lunch","type":"YES_NO","options":[{"id":"yes"},{"id":"no","priceCents":-1500}],"defaultOptionIds":["yes"],"required":true},
+                        {"id":"menu","title":"Menu","type":"ONE","options":[{"id":"fish","label":"Fish"}],"changeUntil":"2027-04-10","dependsOn":"lunch"},
+                        {"id":"poll","title":"Poll","type":"SOMETHING_NEW"},
+                        {"id":"note","title":"Note","type":"TEXT","changeUntil":"","dependsOn":""}]},
+                    "registrations":[]}""",
+                )
+            }.loadPublicList("t-1"),
+        ).value as com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
+
+        assertEquals(6000L, list.settings.feeCents)
+        assertEquals("GBP", list.settings.currency)
+        assertEquals(listOf("lunch", "menu", "note"), list.settings.extras.map { it.id }, "a type that this app does not know is left out")
+        val lunch = list.settings.extras[0]
+        assertEquals(RegistrationExtraType.YES_NO, lunch.type)
+        assertEquals(-1500L, lunch.option("no")?.priceCents)
+        assertEquals(listOf("yes"), lunch.defaultOptionIds)
+        assertTrue(lunch.required)
+        assertEquals("2027-04-10", list.settings.extras[1].changeUntil)
+        assertEquals("lunch", list.settings.extras[1].dependsOn)
+        assertNull(list.settings.extras[2].changeUntil, "an empty day is no day")
+        assertNull(list.settings.extras[2].dependsOn)
+    }
+
+    @Test
+    fun theAnswersGoWithTheRegistrationAndComeBackWithTheOwnOne() = runTest {
+        val repository = repository(auth = NoSession()) {
+            ok("""{"status":"CONFIRMED","position":1,"manageToken":"token-1","emaId":"10990001","name":"Ana","country":"ES","extras":{"lunch":{"optionIds":["no"]},"note":{"text":"Late"}}}""")
+        }
+        repository.register("t-1", RegisterRequest("10990001", "ana@example.test", "", false, mapOf("lunch" to RegistrationExtraAnswer(listOf("no")))))
+        assertEquals("no", requests.single().json["extras"]!!.jsonObject["lunch"]!!.jsonObject["optionIds"]!!.jsonArray.single().jsonPrimitive.content)
+
+        requests.clear()
+        val saved = assertIs<AppResult.Success<*>>(
+            repository.updateOwn("t-1", "", consent = false, extras = mapOf("note" to RegistrationExtraAnswer(text = "Late"))),
+        ).value as com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
+        assertEquals("Late", requests.single().json["extras"]!!.jsonObject["note"]!!.jsonObject["text"]?.jsonPrimitive?.content)
+        assertEquals(mapOf("lunch" to RegistrationExtraAnswer(listOf("no")), "note" to RegistrationExtraAnswer(text = "Late")), saved.extras)
+
+        // Without answers the app sends no extras, so the server keeps them.
+        requests.clear()
+        repository.updateOwn("t-1", "Vegan", consent = true)
+        assertFalse("extras" in requests.single().json)
+    }
+
+    @Test
+    fun theOrganizerSavesTheFeeAndTheOptionsTrimmedAndLearnsHowManyEmailsWent() = runTest {
+        val result = repository {
+            ok("""{"settings":{"status":"OPEN","feeCents":5000,"currency":"EUR","extras":[{"id":"abc","title":"Dinner","type":"YES_NO","options":[{"id":"yes","priceCents":3500},{"id":"no"}]}]},"notified":12}""")
+        }.updateOptions(
+            "t-1",
+            RegistrationOptions(
+                feeCents = 5000,
+                currency = "EUR",
+                extras = listOf(
+                    RegistrationExtra(
+                        id = "abc",
+                        title = " Dinner ",
+                        description = " At 21:30 ",
+                        type = RegistrationExtraType.ONE,
+                        options = listOf(RegistrationExtraOption("x", " Fish ", 100)),
+                    ),
+                ),
+                notify = true,
+            ),
+        )
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Put, request.method)
+        assertEquals("/functions/tournaments/t-1/registration-options", request.url.encodedPath)
+        assertEquals("5000", request.json["feeCents"]?.jsonPrimitive?.content)
+        assertEquals(JsonPrimitive(true), request.json["notify"])
+        val field = request.json["extras"]!!.jsonArray.single().jsonObject
+        assertEquals("Dinner", field["title"]?.jsonPrimitive?.content)
+        assertEquals("At 21:30", field["description"]?.jsonPrimitive?.content)
+        assertEquals("ONE", field["type"]?.jsonPrimitive?.content)
+        assertEquals("Fish", field["options"]!!.jsonArray.single().jsonObject["label"]?.jsonPrimitive?.content)
+        val saved = assertIs<AppResult.Success<RegistrationOptionsResult>>(result).value
+        assertEquals(12, saved.notified)
+        assertEquals(3500L, saved.settings.extras.single().option("yes")?.priceCents)
+    }
+
+    @Test
+    fun theOrganizerSendsTheAnswersOfAPersonOnlyWhenTheyChange() = runTest {
+        val repository = repository { ok("""{"emaId":"1","name":"A","country":"ES","status":"CONFIRMED","position":1,"extras":{"lunch":{"optionIds":["yes"]}}}""") }
+        val saved = assertIs<AppResult.Success<*>>(
+            repository.adminUpdate("t-1", "1", RegistrationUpdate(extras = mapOf("lunch" to RegistrationExtraAnswer(listOf("yes"))))),
+        ).value as com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
+        assertEquals("yes", requests.single().json["extras"]!!.jsonObject["lunch"]!!.jsonObject["optionIds"]!!.jsonArray.single().jsonPrimitive.content)
+        assertEquals(listOf("yes"), saved.extras["lunch"]?.optionIds)
+
+        requests.clear()
+        repository.adminUpdate("t-1", "1", RegistrationUpdate(paid = true))
+        assertFalse("extras" in requests.single().json)
+
+        requests.clear()
+        repository.adminAdd("t-1", NewRegistration("2", "b@c.d", extras = mapOf("note" to RegistrationExtraAnswer(text = "Hi"))))
+        assertEquals("Hi", requests.single().json["extras"]!!.jsonObject["note"]!!.jsonObject["text"]?.jsonPrimitive?.content)
     }
 }

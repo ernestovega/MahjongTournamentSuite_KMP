@@ -342,17 +342,19 @@
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Скачать приложение</string>
-    <string name="apps_intro">MTS есть и в виде приложения для телефонов, планшетов и компьютеров. В нём те же турниры, что и на этом сайте, с той же учётной записью.</string>
     <string name="apps_ios">iPhone и iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Mac с Apple silicon</string>
+    <string name="apps_mac_intel">Скачать для Mac с Intel</string>
     <string name="apps_windows_detail">Установщик для Windows 10 и 11</string>
     <string name="apps_linux_detail">Debian и Ubuntu</string>
     <string name="apps_detail_version">%1$s · версия %2$s</string>
     <string name="apps_download">Скачать</string>
+    <string name="apps_go_to_store">Открыть %1$s</string>
     <string name="apps_soon">Скоро</string>
     <string name="apps_this_device">Для этого устройства</string>
+    <string name="apps_other_systems">Другие системы</string>
     <string name="apps_notice_title">Приложения MTS</string>
     <string name="apps_notice_message">MTS есть и в виде приложения для Android, iPhone, Mac, Windows и Linux.</string>
     <string name="apps_notice_later">Позже их можно найти в меню «Ещё», в пункте «Скачать приложение».</string>
@@ -363,4 +365,9 @@
     <string name="ranking_frozen_notice">Рейтинг заморожен после раунда %1$d. Итоги объявят на награждении.</string>
     <string name="table_results_hidden_title">Результаты скрыты до награждения</string>
     <string name="table_results_hidden_message">Только игроки этого стола видят его раздачи, пока организаторы не откроют результаты.</string>
+    <string name="ranking_tiebreak_chicken">При равенстве: больше очков за эти куриные руки, затем больше очков, затем больше счёта.</string>
+    <string name="ranking_tiebreak_best">При равенстве: рука с самостоятельного набора выше руки со сброса, затем больше очков, затем больше счёта.</string>
+    <string name="preg_fee_label">Взнос</string>
+    <string name="preg_extras_until">Ты можешь изменить свои опции до %1$s.</string>
+    <string name="preg_own_title">Твоя регистрация</string>
 </resources>

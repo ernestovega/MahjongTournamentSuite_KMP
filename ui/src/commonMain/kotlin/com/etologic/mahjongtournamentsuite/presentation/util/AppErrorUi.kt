@@ -50,61 +50,67 @@ import mahjongtournamentsuite.ui.generated.resources.error_not_linked_to_player
 import mahjongtournamentsuite.ui.generated.resources.error_permission_denied
 import mahjongtournamentsuite.ui.generated.resources.error_schedule_generation
 import mahjongtournamentsuite.ui.generated.resources.error_session_expired
-import mahjongtournamentsuite.ui.generated.resources.error_tournament_not_found
 import mahjongtournamentsuite.ui.generated.resources.error_timeout
 import mahjongtournamentsuite.ui.generated.resources.error_too_many_attempts
-import mahjongtournamentsuite.ui.generated.resources.import_file_not_excel
-import mahjongtournamentsuite.ui.generated.resources.import_file_too_large
-import mahjongtournamentsuite.ui.generated.resources.import_file_no_sheet
-import mahjongtournamentsuite.ui.generated.resources.import_file_sheet_too_large
+import mahjongtournamentsuite.ui.generated.resources.error_tournament_not_found
 import mahjongtournamentsuite.ui.generated.resources.import_file_empty
+import mahjongtournamentsuite.ui.generated.resources.import_file_has_errors
 import mahjongtournamentsuite.ui.generated.resources.import_file_missing_columns
 import mahjongtournamentsuite.ui.generated.resources.import_file_no_rows
+import mahjongtournamentsuite.ui.generated.resources.import_file_no_sheet
+import mahjongtournamentsuite.ui.generated.resources.import_file_not_excel
+import mahjongtournamentsuite.ui.generated.resources.import_file_sheet_too_large
+import mahjongtournamentsuite.ui.generated.resources.import_file_too_large
 import mahjongtournamentsuite.ui.generated.resources.import_file_too_many_rows
 import mahjongtournamentsuite.ui.generated.resources.import_file_tournament_started
-import mahjongtournamentsuite.ui.generated.resources.import_file_has_errors
 import mahjongtournamentsuite.ui.generated.resources.registration_error_already_in_team
 import mahjongtournamentsuite.ui.generated.resources.registration_error_already_registered
 import mahjongtournamentsuite.ui.generated.resources.registration_error_bad_assignments
 import mahjongtournamentsuite.ui.generated.resources.registration_error_bad_draw
 import mahjongtournamentsuite.ui.generated.resources.registration_error_bad_player_count
-import mahjongtournamentsuite.ui.generated.resources.registration_error_consent_required
-import mahjongtournamentsuite.ui.generated.resources.registration_error_draw_made
 import mahjongtournamentsuite.ui.generated.resources.registration_error_bad_removed_slots
 import mahjongtournamentsuite.ui.generated.resources.registration_error_bad_waiting
+import mahjongtournamentsuite.ui.generated.resources.registration_error_closed
+import mahjongtournamentsuite.ui.generated.resources.registration_error_consent_required
+import mahjongtournamentsuite.ui.generated.resources.registration_error_draw_made
 import mahjongtournamentsuite.ui.generated.resources.registration_error_draw_pending
-import mahjongtournamentsuite.ui.generated.resources.registration_error_not_waiting
-import mahjongtournamentsuite.ui.generated.resources.registration_error_partial_team
-import mahjongtournamentsuite.ui.generated.resources.registration_error_same_player_count
-import mahjongtournamentsuite.ui.generated.resources.registration_error_tournament_completed
-import mahjongtournamentsuite.ui.generated.resources.registration_error_tournament_started
 import mahjongtournamentsuite.ui.generated.resources.registration_error_ema_not_found
 import mahjongtournamentsuite.ui.generated.resources.registration_error_empty_file
+import mahjongtournamentsuite.ui.generated.resources.registration_error_extras_changed
+import mahjongtournamentsuite.ui.generated.resources.registration_error_extras_locked
+import mahjongtournamentsuite.ui.generated.resources.registration_error_extras_required
 import mahjongtournamentsuite.ui.generated.resources.registration_error_food_too_long
 import mahjongtournamentsuite.ui.generated.resources.registration_error_import_problems
 import mahjongtournamentsuite.ui.generated.resources.registration_error_incomplete_teams
 import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_close_date
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_currency
 import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_email
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_extras
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_fee
 import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_max_players
 import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_name
 import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_slug
 import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_team_name
 import mahjongtournamentsuite.ui.generated.resources.registration_error_link_expired
-import mahjongtournamentsuite.ui.generated.resources.registration_error_not_in_team
 import mahjongtournamentsuite.ui.generated.resources.registration_error_no_contact
 import mahjongtournamentsuite.ui.generated.resources.registration_error_no_ema_column
 import mahjongtournamentsuite.ui.generated.resources.registration_error_no_ema_id
 import mahjongtournamentsuite.ui.generated.resources.registration_error_no_registrations
 import mahjongtournamentsuite.ui.generated.resources.registration_error_no_team
 import mahjongtournamentsuite.ui.generated.resources.registration_error_no_teams
-import mahjongtournamentsuite.ui.generated.resources.registration_error_pending
-import mahjongtournamentsuite.ui.generated.resources.registration_error_closed
 import mahjongtournamentsuite.ui.generated.resources.registration_error_not_found
+import mahjongtournamentsuite.ui.generated.resources.registration_error_not_in_team
+import mahjongtournamentsuite.ui.generated.resources.registration_error_not_waiting
 import mahjongtournamentsuite.ui.generated.resources.registration_error_open
+import mahjongtournamentsuite.ui.generated.resources.registration_error_partial_team
+import mahjongtournamentsuite.ui.generated.resources.registration_error_pending
+import mahjongtournamentsuite.ui.generated.resources.registration_error_same_player_count
 import mahjongtournamentsuite.ui.generated.resources.registration_error_slug_taken
 import mahjongtournamentsuite.ui.generated.resources.registration_error_team_full
 import mahjongtournamentsuite.ui.generated.resources.registration_error_team_name_taken
 import mahjongtournamentsuite.ui.generated.resources.registration_error_too_many_rows
+import mahjongtournamentsuite.ui.generated.resources.registration_error_tournament_completed
+import mahjongtournamentsuite.ui.generated.resources.registration_error_tournament_started
 import mahjongtournamentsuite.ui.generated.resources.registration_error_use_leave
 import org.jetbrains.compose.resources.StringResource
 
@@ -137,11 +143,17 @@ fun AppError.toUiText(): UiText = when (this) {
         RegistrationErrorCode.DRAW_PENDING -> UiText.of(Res.string.registration_error_draw_pending)
         RegistrationErrorCode.EMA_NOT_FOUND -> UiText.of(Res.string.registration_error_ema_not_found)
         RegistrationErrorCode.EMPTY_FILE -> UiText.of(Res.string.registration_error_empty_file)
+        RegistrationErrorCode.EXTRAS_CHANGED -> UiText.of(Res.string.registration_error_extras_changed)
+        RegistrationErrorCode.EXTRAS_LOCKED -> UiText.of(Res.string.registration_error_extras_locked)
+        RegistrationErrorCode.EXTRAS_REQUIRED -> UiText.of(Res.string.registration_error_extras_required)
         RegistrationErrorCode.FOOD_TOO_LONG -> UiText.of(Res.string.registration_error_food_too_long)
         RegistrationErrorCode.IMPORT_PROBLEMS -> UiText.of(Res.string.registration_error_import_problems, args.joinToString(", "))
         RegistrationErrorCode.INCOMPLETE_TEAMS -> UiText.of(Res.string.registration_error_incomplete_teams, args.joinToString(", "))
         RegistrationErrorCode.INVALID_CLOSE_DATE -> UiText.of(Res.string.registration_error_invalid_close_date)
+        RegistrationErrorCode.INVALID_CURRENCY -> UiText.of(Res.string.registration_error_invalid_currency)
         RegistrationErrorCode.INVALID_EMAIL -> UiText.of(Res.string.registration_error_invalid_email)
+        RegistrationErrorCode.INVALID_EXTRAS -> UiText.of(Res.string.registration_error_invalid_extras)
+        RegistrationErrorCode.INVALID_FEE -> UiText.of(Res.string.registration_error_invalid_fee)
         RegistrationErrorCode.INVALID_MAX_PLAYERS -> UiText.of(Res.string.registration_error_invalid_max_players)
         RegistrationErrorCode.INVALID_NAME -> UiText.of(Res.string.registration_error_invalid_name)
         RegistrationErrorCode.INVALID_SLUG -> UiText.of(Res.string.registration_error_invalid_slug)
@@ -227,10 +239,13 @@ private fun String?.toFriendlyErrorResource(): StringResource {
     val details = "$normalized $backendMessage"
 
     return when {
-        details.contains("missing email") || details.contains("missing identifier") ||
+        details.contains("missing email") ||
+            details.contains("missing identifier") ||
             details.contains("missing password") -> Res.string.error_credentials_missing
-        details.contains("invalid_login_credentials") || details.contains("invalid password") ||
-            details.contains("email_not_found") || details.contains("user not found") ->
+        details.contains("invalid_login_credentials") ||
+            details.contains("invalid password") ||
+            details.contains("email_not_found") ||
+            details.contains("user not found") ->
             Res.string.error_credentials_wrong
         details.contains("invalid_email") || details.contains("invalid email") ->
             Res.string.error_email_invalid

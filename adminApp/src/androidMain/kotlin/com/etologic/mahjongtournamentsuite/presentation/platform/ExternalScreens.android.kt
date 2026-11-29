@@ -24,13 +24,14 @@ actual fun openRankings(
     }
 }
 
-actual fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String) {
+actual fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String, dark: Boolean) {
     startStandaloneActivity(TABLE_QR_ACTIVITY) {
         putExtra(EXTRA_TOURNAMENT_NAME, tournamentName)
         putExtra(EXTRA_LINK, link)
         logoUrl?.let { putExtra(EXTRA_LOGO_URL, it) }
         putExtra(EXTRA_ORGANIZER_NAME, organizerName)
         putExtra(EXTRA_ORGANIZER_COLOR, organizerColor)
+        putExtra(EXTRA_DARK, dark)
     }
 }
 
@@ -56,5 +57,6 @@ private const val EXTRA_LINK = "link"
 private const val EXTRA_LOGO_URL = "logoUrl"
 private const val EXTRA_ORGANIZER_NAME = "organizerName"
 private const val EXTRA_ORGANIZER_COLOR = "organizerColor"
+private const val EXTRA_DARK = "dark"
 private const val EXTRA_INITIAL_ROUND = "initialRound"
 private const val EXTRA_TOURNAMENT_ID = "tournamentId"

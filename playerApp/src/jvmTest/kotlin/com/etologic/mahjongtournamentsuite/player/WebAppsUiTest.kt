@@ -98,7 +98,27 @@ class WebAppsUiTest {
         onNodeWithText("Google Play · version 1.0.540").assertExists()
         onNodeWithText("Installer for Windows 10 and 11 · version 1.0.535").assertExists()
         onNodeWithText("Debian and Ubuntu").assertExists()
+        // A store opens its page; an installer downloads.
+        onNodeWithText("Go to Google Play").assertExists()
+        onAllNodesWithText("Download").assertCountEquals(3)
         // The iPhone app is not out yet: no version beside "Coming soon".
         onNodeWithText("App Store").assertExists()
+    }
+
+    @Test
+    fun theMacOffersTheIntelDmgOnceAReleaseHasIt() = runComposeUiTest {
+        var device: AppPlatform? by mutableStateOf(AppPlatform.MACOS)
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                CompositionLocalProvider(LocalWebApps provides WebApps(device, { false }, {})) {
+                    AppList(device, macIntelUrl = "https://example.com/intel.dmg")
+                }
+            }
+        }
+        onNodeWithText("Download for Intel Macs").assertExists()
+        // The Mac as one of the other systems also offers it.
+        device = AppPlatform.WINDOWS
+        waitForIdle()
+        onNodeWithText("Download for Intel Macs").assertExists()
     }
 }

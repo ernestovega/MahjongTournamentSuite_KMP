@@ -794,4 +794,18 @@ De eerste die lukt, wint</string>
     <string name="consent_change">In je profiel, wanneer je wilt.</string>
     <string name="consent_accept">Akkoord</string>
     <string name="consent_decline">Weigeren</string>
+    <string name="registration_error_extras_changed">De opties van de inschrijving zijn veranderd. Open haar opnieuw en controleer je antwoorden.</string>
+    <string name="registration_error_extras_locked">Dit antwoord kan niet meer worden gewijzigd. Schrijf naar de organisatie.</string>
+    <string name="registration_error_extras_required">Beantwoord alle verplichte vragen.</string>
+    <string name="registration_error_invalid_extras">Een extra optie is niet geldig. Controleer de vraag, de keuzes en de prijzen.</string>
+    <string name="registration_error_invalid_fee">Het bedrag moet 0 of meer zijn.</string>
+    <string name="registration_error_invalid_currency">De valuta is niet geldig.</string>
+    <string name="extras_yes">Ja</string>
+    <string name="extras_no">Nee</string>
+    <string name="extras_total">Totaal</string>
+    <string name="extras_fee">Inschrijving</string>
+    <string name="extras_answer">Antwoord</string>
+    <string name="extras_required">Verplicht</string>
+    <string name="extras_locked">Kan niet meer worden gewijzigd.</string>
+    <string name="extras_change_until">Je kunt het wijzigen tot en met %1$s.</string>
 </resources>

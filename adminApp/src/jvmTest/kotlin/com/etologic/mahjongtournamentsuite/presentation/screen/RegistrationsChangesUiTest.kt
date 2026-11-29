@@ -23,7 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -131,7 +131,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun theOrganizerMarksAPaymentMovesChangesAndRemovesPeople() = runComposeUiTest {
+    fun theOrganizerMarksAPaymentMovesChangesAndRemovesPeople() = runDesktopComposeUiTest(1024, 1300) {
         val registrations = ChangingRegistrations()
         show(registrations)
         val first = people[0].emaId
@@ -155,7 +155,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun aChangeThatFailsShowsTheErrorAndTheAddDialogCloses() = runComposeUiTest {
+    fun aChangeThatFailsShowsTheErrorAndTheAddDialogCloses() = runDesktopComposeUiTest(1024, 1300) {
         show(ScreenshotRegistrationRepository())
         onNodeWithTag("registration-paid-${people[0].emaId}").performScrollTo().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("OK")).fetchSemanticsNodes().isNotEmpty() }
@@ -169,14 +169,14 @@ class RegistrationsChangesUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
-    fun aSearchThatFindsNobodySaysSo() = runComposeUiTest {
+    fun aSearchThatFindsNobodySaysSo() = runDesktopComposeUiTest(1024, 1300) {
         show(ScreenshotRegistrationRepository())
         onAllNodes(hasSetTextAction())[0].performTextInput("zzzz nobody")
         waitForText("Nobody matches the search.")
     }
 
     @Test
-    fun theLinkOfTheRegistrationsIsCopied() = runComposeUiTest {
+    fun theLinkOfTheRegistrationsIsCopied() = runDesktopComposeUiTest(1024, 1300) {
         show(ScreenshotRegistrationRepository())
         clock += 1.seconds
         onNodeWithTag("registrations-copy-link").performScrollTo().performClick()
@@ -184,7 +184,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun aChangedSettingIsSavedAndTheListLoadsAgain() = runComposeUiTest {
+    fun aChangedSettingIsSavedAndTheListLoadsAgain() = runDesktopComposeUiTest(1024, 1300) {
         show(ScreenshotRegistrationRepository())
         clock += 1.seconds
         onNodeWithTag("registrations-edit-places").performScrollTo().performClick()
@@ -196,7 +196,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun withoutRegistrationsTheScreenOffersToAddThePeople() = runComposeUiTest {
+    fun withoutRegistrationsTheScreenOffersToAddThePeople() = runDesktopComposeUiTest(1024, 1300) {
         val empty = object : ScreenshotRegistrationRepository() {
             override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> =
                 (super.loadAdminList(tournamentId) as AppResult.Success).let { AppResult.Success(it.value.copy(registrations = emptyList())) }
@@ -208,7 +208,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun theDrawDialogShowsItsProgressAndItsExplanation() = runComposeUiTest {
+    fun theDrawDialogShowsItsProgressAndItsExplanation() = runDesktopComposeUiTest(1024, 1300) {
         var tries by mutableStateOf<Long?>(null)
         setContent {
             CompositionLocalProvider(LocalPressTimeSource provides clock) {
@@ -227,7 +227,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun aPersonAddedFromTheRegistryGoesToTheServer() = runComposeUiTest {
+    fun aPersonAddedFromTheRegistryGoesToTheServer() = runDesktopComposeUiTest(1024, 1300) {
         val registrations = ChangingRegistrations()
         show(registrations)
         // The screenshots register the first 17 people of the registry, so the last one is free.
@@ -246,7 +246,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun aDrawThatCannotBeMadeSaysWhy() = runComposeUiTest {
+    fun aDrawThatCannotBeMadeSaysWhy() = runDesktopComposeUiTest(1024, 1300) {
         val closed = object : ScreenshotRegistrationRepository() {
             override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> =
                 (super.loadAdminList(tournamentId) as AppResult.Success).let { loaded ->
@@ -262,9 +262,9 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun anExportThatCannotOpenTheSaveDialogShowsTheError() = runComposeUiTest {
+    fun anExportThatCannotOpenTheSaveDialogShowsTheError() = runDesktopComposeUiTest(1024, 1300) {
         // Without a screen the save dialog cannot open. With one it would wait for a person, so the test runs only headless.
-        if (!java.awt.GraphicsEnvironment.isHeadless()) return@runComposeUiTest
+        if (!java.awt.GraphicsEnvironment.isHeadless()) return@runDesktopComposeUiTest
         show(ScreenshotRegistrationRepository())
         click("Export CSV")
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("OK")).fetchSemanticsNodes().isNotEmpty() }
@@ -272,7 +272,7 @@ class RegistrationsChangesUiTest {
     }
 
     @Test
-    fun aPersonOfTheWaitingListGetsAPlaceAndASharedEmailIsWarned() = runComposeUiTest {
+    fun aPersonOfTheWaitingListGetsAPlaceAndASharedEmailIsWarned() = runDesktopComposeUiTest(1024, 1300) {
         val registrations = object : ChangingRegistrations() {
             override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> =
                 (super.loadAdminList(tournamentId) as AppResult.Success).let { loaded ->

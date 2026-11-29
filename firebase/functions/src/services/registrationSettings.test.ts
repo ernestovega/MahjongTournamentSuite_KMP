@@ -66,10 +66,19 @@ describe("registration settings", () => {
     assert.equal(readRegistrationSettings(null), null);
     assert.deepEqual(readRegistrationSettings({ status: "OPEN", maxPlayers: 64, closesOn: "2027-01-31", slug: "mmc-2027", confirmed: 3, waiting: 1 }), {
       status: "OPEN", maxPlayers: 64, closesOn: "2027-01-31", slug: "mmc-2027", confirmed: 3, waiting: 1,
+      feeCents: null, currency: "EUR", extras: [],
     });
     assert.deepEqual(readRegistrationSettings({ status: "X", maxPlayers: -1, closesOn: "bad" }), {
       status: "CLOSED", maxPlayers: null, closesOn: null, slug: "", confirmed: 0, waiting: 0,
+      feeCents: null, currency: "EUR", extras: [],
     });
+    const withFee = readRegistrationSettings({ status: "OPEN", feeCents: 6000, currency: "GBP", extras: [{ type: "TEXT", title: "Arrival" }, { type: "X" }] });
+    assert.equal(withFee?.feeCents, 6000);
+    assert.equal(withFee?.currency, "GBP");
+    assert.deepEqual(withFee?.extras.map((field) => field.title), ["Arrival"]);
+    const broken = readRegistrationSettings({ status: "OPEN", feeCents: -5, currency: "euro" });
+    assert.equal(broken?.feeCents, null);
+    assert.equal(broken?.currency, "EUR");
   });
 
   it("gives the local date, hour and weekday of a time zone", () => {

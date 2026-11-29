@@ -124,6 +124,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.best_hands
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.hand_score
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_round_of
 import mahjongtournamentsuite.adminapp.generated.resources.next_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.no_country
 import mahjongtournamentsuite.adminapp.generated.resources.no_ranking_yet
@@ -276,6 +277,9 @@ private fun RankingStandaloneContent(
     }
 
     val currentPage = pages.getOrNull(pageIndex)
+    // Over the title of each list: the tournament and the round it is in, as "Madrid Open · Round 5 of 7"
+    // (Ernesto, 2026-11-29).
+    val tournamentLine = snapshot?.let { rankingTournamentLine(it) }
 
     // The control screen asked for a list, or revealed a place of one: the room goes to that list, at its top.
     LaunchedEffect(control.pageRequest) {
@@ -332,6 +336,7 @@ private fun RankingStandaloneContent(
             podiumSecret = podiumSecret,
             part = scrollPart.first,
             parts = scrollPart.second,
+            tournamentName = snapshot?.tournament?.name,
         )
         LaunchedEffect(status) { RankingDisplayLink.setStatus(tournamentId, status) }
         DisposableEffect(tournamentId) {
@@ -391,10 +396,12 @@ private fun RankingStandaloneContent(
                             .appFocusGroup(),
                     ) {
                         error?.let {
-                            AppErrorDialog(
-                                message = it,
-                                onDismiss = { error = null },
-                            )
+                            AdminDialogTheme {
+                                AppErrorDialog(
+                                    message = it,
+                                    onDismiss = { error = null },
+                                )
+                            }
                         }
                         when {
                             loading && snapshot == null -> AppLoading(Modifier.weight(1f), containerColor = Color.Transparent)
@@ -423,6 +430,7 @@ private fun RankingStandaloneContent(
                             else -> RankingPage(
                                 page = currentPage,
                                 showTitle = !(compact && hasLogos),
+                                tournamentLine = tournamentLine,
                                 listState = listState,
                                 rowsPerScroll = rowsPerScroll,
                                 onMaxRowsChanged = { maxRowsPerScreen = it },
@@ -460,9 +468,12 @@ private fun RankingStandaloneContent(
                                 running = playing || separateControls,
                                 showWhileRunning = showOrganizerLogo,
                                 onShowWhileRunningChange = { show -> change { it.copy(showOrganizerLogo = show) } },
-                                modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .padding(start = if (compact) 8.dp else 24.dp, top = if (compact) COMPACT_LOGO_TOP else 40.dp),
+                                // On a wide screen at the bottom left, and the EMA logo at the bottom right (Ernesto, 2026-11-29).
+                                modifier = if (compact) {
+                                    Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = COMPACT_LOGO_TOP)
+                                } else {
+                                    Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 24.dp)
+                                },
                             ) {
                                 OrganizationLogo(
                                     name = tournament.mainOrganizerName(),
@@ -476,24 +487,27 @@ private fun RankingStandaloneContent(
                             running = playing || separateControls,
                             showWhileRunning = showEmaLogo,
                             onShowWhileRunningChange = { show -> change { it.copy(showEmaLogo = show) } },
-                            // On a wide screen at the bottom left, under the controls, so the table keeps its width.
+                            // On a wide screen at the bottom right, so the table keeps its width (Ernesto, 2026-11-29).
                             modifier = if (compact) {
                                 Modifier.align(Alignment.TopEnd).padding(end = 8.dp, top = COMPACT_LOGO_TOP)
                             } else {
-                                Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 24.dp)
+                                Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)
                             },
                         ) {
                             EmaLogo(size = logoSize)
                         }
                     }
                     if (playing) {
-                        // The seconds to the next page, in the bottom corner: the top corners hold the logos.
+                        // The seconds to the next page: at the top left on a wide screen, where nothing else is
+                        // (Ernesto, 2026-11-29); at the bottom on a phone, whose top corners hold the logos.
                         Text(
                             text = remainingSeconds.toString(),
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold).inTextFont(),
                             modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(16.dp),
+                                .align(if (compact) Alignment.BottomEnd else Alignment.TopStart)
+                                // Under the line of the data, when the ranking shows it (no control screen).
+                                .padding(if (compact) PaddingValues(16.dp) else PaddingValues(start = 24.dp, top = if (separateControls) 24.dp else 32.dp))
+                                .testTag("ranking_countdown"),
                         )
                     }
                     if (!separateControls) {
@@ -756,14 +770,17 @@ private fun RankingControls(
         if (settingsOpen) {
             TrackedDialog("RankingsSettings") {
                 DialogBackHandler(onDismiss = { settingsOpen = false })
-                ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp).appFocusGroup(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(stringResource(Res.string.settings), style = MaterialTheme.typography.titleMedium)
-                        settings()
+                // A tool of the organizer: the purple of the admin app, not the color of the organizer.
+                AdminDialogTheme {
+                    ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp).appFocusGroup(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(stringResource(Res.string.settings), style = MaterialTheme.typography.titleMedium)
+                            settings()
+                        }
                     }
                 }
             }
@@ -808,6 +825,8 @@ private fun RankingPage(
     modifier: Modifier = Modifier,
     /** False when the title goes elsewhere: between the logos on a phone. */
     showTitle: Boolean = true,
+    /** The tournament and its round, over the title on a wide screen. */
+    tournamentLine: String? = null,
 ) {
     // A phone reads the ranking in the hand: a normal text size, the full width, and the name column takes the space left.
     val compact = LocalCompactLayout.current
@@ -833,7 +852,9 @@ private fun RankingPage(
                 else -> RANKING_TITLE_HEIGHT
             }
             val titleTop = if (showTitle && !compact) RANKING_TITLE_TOP else 0.dp
-            val availableRowsHeight = (maxHeight - titleTop - titleHeight - headerHeight).coerceAtLeast(0.dp)
+            val tournamentLineShown = showTitle && !compact && !tournamentLine.isNullOrBlank()
+            val tournamentLineHeight = if (tournamentLineShown) RANKING_TOURNAMENT_LINE_HEIGHT else 0.dp
+            val availableRowsHeight = (maxHeight - titleTop - tournamentLineHeight - titleHeight - headerHeight).coerceAtLeast(0.dp)
             val rowHeight = availableRowsHeight / (rowsPerScroll + ROW_LAYOUT_SAFETY_ROWS).toFloat()
             val fontSize = (rowHeight - ROW_VERTICAL_OVERHEAD).value
                 .coerceIn(MIN_RANKING_FONT_SIZE_SP, MAX_RANKING_FONT_SIZE_SP)
@@ -895,7 +916,21 @@ private fun RankingPage(
                     item(key = RANKING_HEAD_KEY) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                             if (showTitle) {
-                                Box(modifier = Modifier.height(titleTop + titleHeight).padding(top = titleTop), contentAlignment = Alignment.TopCenter) {
+                                Column(
+                                    modifier = Modifier.height(titleTop + tournamentLineHeight + titleHeight).padding(top = titleTop),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    if (tournamentLineShown) {
+                                        Text(
+                                            text = tournamentLine.orEmpty(),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.height(RANKING_TOURNAMENT_LINE_HEIGHT).testTag("ranking_tournament_line"),
+                                        )
+                                    }
                                     RankingTitle(page.title, compact)
                                 }
                             }
@@ -1354,6 +1389,9 @@ private val COMPACT_RANKING_TITLE_HEIGHT = 36.dp
 
 /** The room over the title on a wide screen, in the list, so it scrolls away with the title. */
 private val RANKING_TITLE_TOP = 16.dp
+
+/** The line with the tournament and its round over the title, on a wide screen. */
+private val RANKING_TOURNAMENT_LINE_HEIGHT = 36.dp
 private const val RANKING_HEAD_KEY = "ranking-head"
 
 /** How a page whose rows all fit spreads over the screen: more room in each row, and equal margins above and below. */
@@ -1389,3 +1427,12 @@ private val COMPACT_LOGO_BAND_WITH_SWITCHES = COMPACT_LOGO_SIZE + 64.dp
 
 /** The room the title keeps on each side for the logos and their switches. */
 private val COMPACT_TITLE_SIDE = 104.dp
+
+/** "Madrid Open · Round 5 of 7": the tournament, and the last round with results, when there is one. */
+@Composable
+private fun rankingTournamentLine(snapshot: RankingSnapshot): String {
+    val name = snapshot.tournament.name.trim()
+    val round = snapshot.roundInPlay
+    val roundText = round?.let { stringResource(Res.string.ranking_round_of, it, snapshot.tournament.numRounds) }
+    return listOfNotNull(name.ifBlank { null }, roundText).joinToString(" · ")
+}

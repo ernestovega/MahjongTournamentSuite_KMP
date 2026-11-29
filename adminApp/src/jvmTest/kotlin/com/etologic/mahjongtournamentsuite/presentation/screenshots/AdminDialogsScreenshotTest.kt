@@ -64,6 +64,7 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountFrame
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountSummary
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerSubstitutionDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerWithData
+import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationExtraDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.RemoveFromOrganizationsDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.ResetTableDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.ReviewContent
@@ -83,7 +84,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.UserDeletesConfir
 import com.etologic.mahjongtournamentsuite.presentation.screen.UserDeletesResultDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.WorkingContent
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
-import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.screenshots.dialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
@@ -148,6 +148,28 @@ class AdminDialogsScreenshotTest {
     @Test
     fun registrationsDraw() = dialog("registrations-draw") {
         MakeDrawDialog(confirmed = 16, rounds = 7, tries = null, onConfirm = {}, onDismiss = {})
+    }
+
+    /** An extra option of the registrations being changed: the gala dinner, a yes or no that adds 35 € to the fee. */
+    @Test
+    fun registrationExtra() = dialog("registration-extra") {
+        val settings = ScreenshotData.registrationSettings
+        RegistrationExtraDialog(
+            initial = settings.extras[1],
+            fields = settings.extras,
+            feeCents = settings.feeCents,
+            currency = settings.currency,
+            hasPeople = true,
+            onSave = { _, _ -> },
+            onDismiss = {},
+        )
+    }
+
+    /** A new extra option with a list of choices, with the email to the people already registered. */
+    @Test
+    fun registrationExtraNew() = dialog("registration-extra-new") {
+        val settings = ScreenshotData.registrationSettings
+        RegistrationExtraDialog(initial = null, fields = settings.extras, feeCents = settings.feeCents, currency = settings.currency, hasPeople = true, onSave = { _, _ -> }, onDismiss = {})
     }
 
     /** Change of the number of players before the first hand, on its own screen: 3 marked, which do not fit in a table yet. */
@@ -298,10 +320,10 @@ class AdminDialogsScreenshotTest {
     @Test
     fun tableQrProjection() = adminScreenshots("table-qr-projection") { TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B") }
 
-    /** The same window after its theme button: it follows the theme of each variant, so the dark one shows it dark. */
+    /** The same window opened dark from the menu of the "QR" button: the code white on dark. */
     @Test
-    fun tableQrProjectionThemed() = adminScreenshots("table-qr-projection-themed") {
-        TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B", initialTheme = ThemePreference.System)
+    fun tableQrProjectionDark() = adminScreenshots("table-qr-projection-dark") {
+        TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B", initialDark = true)
     }
 
     /** The score sheets: blank or one for each table of each round, with or without the chicken hand column. */

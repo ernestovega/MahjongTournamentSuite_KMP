@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,13 +41,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
+import com.etologic.mahjongtournamentsuite.domain.model.REGISTRATION_CURRENCIES
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.domain.model.moneyInput
+import com.etologic.mahjongtournamentsuite.domain.model.parseMoneyCents
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
+import com.etologic.mahjongtournamentsuite.presentation.components.money
+import com.etologic.mahjongtournamentsuite.presentation.components.moneyDecimalSeparator
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -76,6 +82,11 @@ import mahjongtournamentsuite.adminapp.generated.resources.reg_state_open
 import mahjongtournamentsuite.adminapp.generated.resources.reg_status_closed_detail
 import mahjongtournamentsuite.adminapp.generated.resources.reg_status_label
 import mahjongtournamentsuite.adminapp.generated.resources.reg_waiting_and_pending
+import mahjongtournamentsuite.adminapp.generated.resources.regx_currency
+import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_detail
+import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_field
+import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_label
+import mahjongtournamentsuite.adminapp.generated.resources.regx_fee_none
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 
@@ -94,6 +105,7 @@ internal fun RegistrationSettingsPanel(
     onSave: (RegistrationSettings) -> Unit,
     onCopyLink: () -> Unit,
     onDraw: () -> Unit,
+    onSaveFee: (feeCents: Long?, currency: String) -> Unit = { _, _ -> },
 ) {
     val settings = data.settings
     val compact = LocalCompactLayout.current
@@ -111,94 +123,99 @@ internal fun RegistrationSettingsPanel(
     }
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(horizontal = MtsTheme.layout.cardPadding, vertical = MtsTheme.spacing.xs)) {
-            // Status: open or closed, what that means, and the two steps that follow: close, and make the draw.
-            SettingRow(
-                label = stringResource(Res.string.reg_status_label),
-                actions = {
-                    if (canConfigure) {
-                        LabeledIconButton(
-                            text = stringResource(if (settings.isOpen) Res.string.reg_close_action else Res.string.reg_open_action),
-                            icon = if (settings.isOpen) Icons.Default.Lock else Icons.Default.LockOpen,
-                            enabled = !busy,
-                            onClick = { onSave(settings.copy(status = if (settings.isOpen) RegistrationPhase.CLOSED else RegistrationPhase.OPEN)) },
-                            modifier = Modifier.testTag("registrations-toggle-status"),
+            // After the draw the registrations are over: only the fee stays, for the extra options and the payments.
+            if (data.drawPending) {
+                // Status: open or closed, what that means, and the two steps that follow: close, and make the draw.
+                SettingRow(
+                    label = stringResource(Res.string.reg_status_label),
+                    actions = {
+                        if (canConfigure) {
+                            LabeledIconButton(
+                                text = stringResource(if (settings.isOpen) Res.string.reg_close_action else Res.string.reg_open_action),
+                                icon = if (settings.isOpen) Icons.Default.Lock else Icons.Default.LockOpen,
+                                enabled = !busy,
+                                onClick = { onSave(settings.copy(status = if (settings.isOpen) RegistrationPhase.CLOSED else RegistrationPhase.OPEN)) },
+                                modifier = Modifier.testTag("registrations-toggle-status"),
+                            )
+                        }
+                    },
+                ) {
+                    val color = if (settings.isOpen) MtsTheme.colors.link else MaterialTheme.colorScheme.onSurfaceVariant
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+                        Text(
+                            stringResource(if (settings.isOpen) Res.string.reg_state_open else Res.string.reg_state_closed),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = color,
+                            modifier = Modifier.testTag("registrations-status-value"),
                         )
                     }
-                },
-            ) {
-                val color = if (settings.isOpen) MtsTheme.colors.link else MaterialTheme.colorScheme.onSurfaceVariant
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-                    Text(
-                        stringResource(if (settings.isOpen) Res.string.reg_state_open else Res.string.reg_state_closed),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = color,
-                        modifier = Modifier.testTag("registrations-status-value"),
-                    )
-                }
-                SettingDetail(stringResource(if (settings.isOpen) Res.string.reg_draw_needs_close else Res.string.reg_status_closed_detail))
-                if (canConfigure && !settings.isOpen) {
-                    OutlinedButton(onClick = onDraw, enabled = !busy, modifier = Modifier.padding(top = MtsTheme.spacing.xs)) {
-                        Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
-                        ButtonText(stringResource(Res.string.reg_draw), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
+                    SettingDetail(stringResource(if (settings.isOpen) Res.string.reg_draw_needs_close else Res.string.reg_status_closed_detail))
+                    if (canConfigure && !settings.isOpen) {
+                        OutlinedButton(onClick = onDraw, enabled = !busy, modifier = Modifier.padding(top = MtsTheme.spacing.xs)) {
+                            Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                            ButtonText(stringResource(Res.string.reg_draw), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
+                        }
                     }
                 }
-            }
-            HorizontalDivider()
-            SettingRow(
-                label = stringResource(Res.string.reg_places_label),
-                actions = { changeButton(RegistrationSettingField.PLACES, "registrations-edit-places") },
-            ) {
-                if (editing == RegistrationSettingField.PLACES && canConfigure) {
-                    var places by remember { mutableStateOf(settings.maxPlayers?.toString().orEmpty()) }
-                    InlineEditor(onCancel = onCancel, onSave = { onSave(settings.copy(maxPlayers = places.toIntOrNull())) }) {
-                        OutlinedTextField(
-                            value = places,
-                            onValueChange = { typed -> places = typed.filter(Char::isDigit).take(4) },
-                            label = { Text(stringResource(Res.string.reg_places_optional)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("registrations-places-field"),
+                HorizontalDivider()
+                SettingRow(
+                    label = stringResource(Res.string.reg_places_label),
+                    actions = { changeButton(RegistrationSettingField.PLACES, "registrations-edit-places") },
+                ) {
+                    if (editing == RegistrationSettingField.PLACES && canConfigure) {
+                        var places by remember { mutableStateOf(settings.maxPlayers?.toString().orEmpty()) }
+                        InlineEditor(onCancel = onCancel, onSave = { onSave(settings.copy(maxPlayers = places.toIntOrNull())) }) {
+                            OutlinedTextField(
+                                value = places,
+                                onValueChange = { typed -> places = typed.filter(Char::isDigit).take(4) },
+                                label = { Text(stringResource(Res.string.reg_places_optional)) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().testTag("registrations-places-field"),
+                            )
+                        }
+                    } else {
+                        val max = settings.maxPlayers
+                        Text(
+                            if (max == null) {
+                                stringResource(Res.string.reg_places_value_no_limit, settings.confirmed)
+                            } else {
+                                stringResource(Res.string.reg_places_value, settings.confirmed, max)
+                            },
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.testTag("registrations-places-value"),
+                        )
+                        SettingDetail(stringResource(Res.string.reg_waiting_and_pending, settings.waiting, pending), Modifier.testTag("registrations-waiting-value"))
+                    }
+                }
+                HorizontalDivider()
+                SettingRow(
+                    label = stringResource(Res.string.reg_closes_label),
+                    actions = { changeButton(RegistrationSettingField.CLOSES_ON, "registrations-edit-closes") },
+                ) {
+                    if (editing == RegistrationSettingField.CLOSES_ON && canConfigure) {
+                        var closesOn by remember { mutableStateOf(settings.closesOn.orEmpty()) }
+                        InlineEditor(onCancel = onCancel, onSave = { onSave(settings.copy(closesOn = closesOn.ifBlank { null })) }) {
+                            DateField(
+                                label = stringResource(Res.string.reg_closes_on_optional),
+                                value = closesOn,
+                                onChange = { closesOn = it },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    } else {
+                        val closesOn = settings.closesOn
+                        Text(
+                            if (closesOn == null) stringResource(Res.string.reg_no_close_date) else stringResource(Res.string.reg_closes_until, formatLocalizedDate(closesOn)),
+                            style = MaterialTheme.typography.bodyLarge,
                         )
                     }
-                } else {
-                    val max = settings.maxPlayers
-                    Text(
-                        if (max == null) {
-                            stringResource(Res.string.reg_places_value_no_limit, settings.confirmed)
-                        } else {
-                            stringResource(Res.string.reg_places_value, settings.confirmed, max)
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.testTag("registrations-places-value"),
-                    )
-                    SettingDetail(stringResource(Res.string.reg_waiting_and_pending, settings.waiting, pending), Modifier.testTag("registrations-waiting-value"))
                 }
+                HorizontalDivider()
             }
-            HorizontalDivider()
-            SettingRow(
-                label = stringResource(Res.string.reg_closes_label),
-                actions = { changeButton(RegistrationSettingField.CLOSES_ON, "registrations-edit-closes") },
-            ) {
-                if (editing == RegistrationSettingField.CLOSES_ON && canConfigure) {
-                    var closesOn by remember { mutableStateOf(settings.closesOn.orEmpty()) }
-                    InlineEditor(onCancel = onCancel, onSave = { onSave(settings.copy(closesOn = closesOn.ifBlank { null })) }) {
-                        DateField(
-                            label = stringResource(Res.string.reg_closes_on_optional),
-                            value = closesOn,
-                            onChange = { closesOn = it },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                } else {
-                    val closesOn = settings.closesOn
-                    Text(
-                        if (closesOn == null) stringResource(Res.string.reg_no_close_date) else stringResource(Res.string.reg_closes_until, formatLocalizedDate(closesOn)),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-            }
-            if (data.publicLink.isNotBlank() || editing == RegistrationSettingField.LINK) {
+            FeeRow(settings, editing == RegistrationSettingField.FEE && canConfigure, onCancel, onSaveFee) { changeButton(RegistrationSettingField.FEE, "registrations-edit-fee") }
+            if (data.drawPending && (data.publicLink.isNotBlank() || editing == RegistrationSettingField.LINK)) {
                 HorizontalDivider()
                 SettingRow(
                     label = stringResource(Res.string.reg_link_label),
@@ -239,6 +256,53 @@ internal fun RegistrationSettingsPanel(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The fee of the registration: informative, the people see it and their total with the extra options. */
+@Composable
+private fun FeeRow(
+    settings: RegistrationSettings,
+    editing: Boolean,
+    onCancel: () -> Unit,
+    onSave: (Long?, String) -> Unit,
+    actions: @Composable () -> Unit,
+) {
+    SettingRow(label = stringResource(Res.string.regx_fee_label), actions = actions) {
+        if (editing) {
+            val separator = moneyDecimalSeparator()
+            var amount by remember { mutableStateOf(settings.feeCents?.let { moneyInput(it, separator) }.orEmpty()) }
+            var currency by remember { mutableStateOf(settings.currency) }
+            val cents = parseMoneyCents(amount)
+            val valid = amount.isBlank() || (cents != null && cents >= 0)
+            InlineEditor(onCancel = onCancel, saveEnabled = valid, onSave = { onSave(if (amount.isBlank()) null else cents, currency) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.Top) {
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = { typed -> amount = typed.filter { it.isDigit() || it == ',' || it == '.' }.take(10) },
+                        label = { Text(stringResource(Res.string.regx_fee_field)) },
+                        isError = !valid,
+                        singleLine = true,
+                        modifier = Modifier.weight(1f).testTag("registrations-fee-field"),
+                    )
+                    SelectField(
+                        label = stringResource(Res.string.regx_currency),
+                        options = (REGISTRATION_CURRENCIES + listOf(currency)).distinct().map { it to it },
+                        selected = currency,
+                        onSelect = { currency = it },
+                        modifier = Modifier.width(140.dp).testTag("registrations-currency-field"),
+                    )
+                }
+            }
+        } else {
+            val fee = settings.feeCents
+            Text(
+                if (fee == null) stringResource(Res.string.regx_fee_none) else money(fee, settings.currency),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.testTag("registrations-fee-value"),
+            )
+            SettingDetail(stringResource(Res.string.regx_fee_detail))
         }
     }
 }

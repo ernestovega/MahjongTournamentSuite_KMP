@@ -2,13 +2,19 @@ package com.etologic.mahjongtournamentsuite.presentation.presenter
 
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.domain.model.moneyInput
 
 /**
  * The registrations of a tournament as a CSV file with the columns that the import reads
  * (firebase/functions/src/services/registrationImport.ts finds them by their title), so the file is also the example
- * of the import and goes back in as it is. The import leaves out the last two columns, Status and Paid: they are
- * only for the organizers. See docs/registrations.md.
+ * of the import and goes back in as it is. The import leaves out the columns after them, Status and Paid, and, when the
+ * tournament has them, one column per extra option and the Total of the fee: they are only for the organizers. See
+ * docs/registrations.md.
  */
 object RegistrationsCsv {
     /** The titles of the columns. The import finds each one by its title, in any order. */
@@ -34,6 +40,9 @@ object RegistrationsCsv {
      */
     fun build(data: AdminRegistrations, registry: List<Player>): String {
         val byEma = registry.associateBy { it.emaId }
+        val fields = data.settings.extras
+        val withTotal = RegistrationExtras.hasAny(data.settings)
+        val header = HEADER + fields.map { it.title } + if (withTotal) listOf("Total (${data.settings.currency})") else emptyList()
         val rows = STATUS_ORDER.flatMap { status ->
             data.registrations.filter { it.status == status }.sortedBy { it.position }
         }.map { registration ->
@@ -51,12 +60,24 @@ object RegistrationsCsv {
                 registration.foodRestrictions,
                 registration.status.csvName,
                 if (registration.paid) "Yes" else "No",
-            )
+            ) + fields.map { field -> extraCell(field, fields, registration.extras) } +
+                if (withTotal) listOf(RegistrationExtras.totalCents(data.settings.feeCents, fields, registration.extras)?.let { moneyInput(it, '.') }.orEmpty()) else emptyList()
         }
-        return BOM + (listOf(HEADER) + rows).joinToString(separator = "\r\n", postfix = "\r\n") { cells -> cells.joinToString(",") { escape(it) } }
+        return BOM + (listOf(header) + rows).joinToString(separator = "\r\n", postfix = "\r\n") { cells -> cells.joinToString(",") { escape(it) } }
     }
 
     const val BOM = "\uFEFF"
+
+    /** The answer to one extra option: Yes or No, the chosen options, or the text. Empty when the question is hidden. */
+    private fun extraCell(field: RegistrationExtra, fields: List<RegistrationExtra>, answers: Map<String, RegistrationExtraAnswer>): String {
+        if (RegistrationExtras.visible(fields, answers).none { it.id == field.id }) return ""
+        val answer = answers[field.id] ?: return ""
+        return when (field.type) {
+            RegistrationExtraType.TEXT -> answer.text
+            RegistrationExtraType.YES_NO -> answer.optionIds.joinToString("; ") { if (it == RegistrationExtra.YES) "Yes" else "No" }
+            else -> answer.optionIds.mapNotNull { field.option(it)?.label }.joinToString("; ")
+        }
+    }
 
     private val RegistrationStatus.csvName: String
         get() = when (this) {

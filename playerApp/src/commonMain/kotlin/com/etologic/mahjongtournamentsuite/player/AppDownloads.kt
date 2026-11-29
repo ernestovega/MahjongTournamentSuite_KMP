@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -59,16 +61,18 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
-import mahjongtournamentsuite.playerapp.generated.resources.apps_intro
+import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
+import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_message
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
+import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_this_device
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
@@ -105,6 +109,15 @@ object AppDownloads {
     /** The desktop installers: the release `desktop-v1.0.535` of 28-nov-2026 was the first one. */
     val desktop: Boolean = true
 
+    /**
+     * The DMG for Intel Macs. False until a `desktop-v*` release has [MAC_INTEL_FILE]: Publish · Desktop builds it since
+     * 29-nov-2026 (desktop 1.0.535 had only Apple silicon).
+     */
+    val macIntel: Boolean = false
+
+    /** The DMG for Intel Macs, or null while no release has it. */
+    val macIntelUrl: String? get() = LATEST_RELEASE.takeIf { desktop && macIntel }?.plus(MAC_INTEL_FILE)
+
     fun url(platform: AppPlatform): String? = when (platform) {
         AppPlatform.ANDROID -> android
         AppPlatform.IOS -> ios
@@ -118,6 +131,7 @@ object AppDownloads {
 
     // The names of the files in the release. .github/workflows/desktop.yml gives them.
     const val MAC_FILE = "MTS-macos-arm64.dmg"
+    const val MAC_INTEL_FILE = "MTS-macos-x64.dmg"
     const val WINDOWS_FILE = "MTS-windows-x64.msi"
     const val LINUX_FILE = "mts_amd64.deb"
 
@@ -249,9 +263,87 @@ private val AppPlatform.detail: StringResource
         AppPlatform.LINUX -> Res.string.apps_linux_detail
     }
 
-/** One app: its icon, the system, where it comes from, and the button that downloads it (or "Coming soon"). */
+/**
+ * The store of an app, or null for an installer that the web downloads. The Mac goes here too once it is on the
+ * App Store; for now it is a DMG.
+ */
+internal val AppPlatform.store: String?
+    get() = when (this) {
+        AppPlatform.ANDROID -> "Google Play"
+        AppPlatform.IOS -> "App Store"
+        AppPlatform.MACOS, AppPlatform.WINDOWS, AppPlatform.LINUX -> null
+    }
+
+/** "Go to Google Play" for an app of a store, "Download" for an installer. */
 @Composable
-private fun AppRow(platform: AppPlatform, thisDevice: Boolean, version: String?, onOpen: (String) -> Unit) {
+private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.string.apps_go_to_store, it) } ?: stringResource(Res.string.apps_download)
+
+/** The detail of an app (its store or installer) and, once it is out, its published version. */
+@Composable
+private fun AppPlatform.detailText(available: Boolean, version: String?): String {
+    val detail = stringResource(detail)
+    return if (available && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail
+}
+
+/** "Coming soon", where the button goes while an app is not out. */
+@Composable
+private fun ComingSoon() {
+    Text(
+        stringResource(Res.string.apps_soon),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * The app of the device of the browser, first and big: a large icon, the system, the detail, and the main button
+ * centered under them.
+ */
+@Composable
+private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
+    val url = AppDownloads.url(platform)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+    ) {
+        Text(
+            stringResource(Res.string.apps_this_device),
+            style = MaterialTheme.typography.labelLarge,
+            color = MtsTheme.colors.link,
+        )
+        Icon(platform.icon, contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(
+            platform.detailText(url != null, version),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Box(Modifier.padding(top = MtsTheme.spacing.sm)) {
+            if (url == null) {
+                ComingSoon()
+            } else {
+                DebouncedButton(
+                    onClick = { onOpen(url) },
+                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
+                ) { ButtonText(platform.buttonText()) }
+            }
+        }
+        if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
+    }
+}
+
+/** The DMG for Intel Macs, under the Mac. Nothing while no release has it. */
+@Composable
+private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
+    url ?: return
+    AppTextButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_mac_intel)) }
+}
+
+/** One of the other apps: its icon, the system, where it comes from, and its button (or "Coming soon"). */
+@Composable
+private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
@@ -261,43 +353,45 @@ private fun AppRow(platform: AppPlatform, thisDevice: Boolean, version: String?,
         Icon(platform.icon, contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
             Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-            val detail = stringResource(platform.detail)
             Text(
-                if (url != null && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail,
+                platform.detailText(url != null, version),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (thisDevice) {
-                Text(
-                    stringResource(Res.string.apps_this_device),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MtsTheme.colors.link,
-                )
-            }
+            if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
         }
-        when {
-            url == null -> Text(
-                stringResource(Res.string.apps_soon),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            thisDevice -> DebouncedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
-            else -> DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
-        }
+        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(platform.buttonText()) }
     }
 }
 
-/** The apps, one per row, the system of the browser first. */
+/**
+ * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
+ * under "Other systems". Without a known device every app is a row.
+ */
 @Composable
-internal fun AppList(device: AppPlatform?) {
+internal fun AppList(
+    device: AppPlatform?,
+    /** The DMG for Intel Macs: [AppDownloads.macIntelUrl]. Tests pass their own. */
+    macIntelUrl: String? = AppDownloads.macIntelUrl,
+) {
     val open = rememberOpenLink(TelemetryLink.APP_DOWNLOAD)
     val apps = LocalWebApps.current
     LaunchedEffect(apps) { apps?.loadVersionsOnce() }
     val versions = apps?.versions.orEmpty()
     Column {
-        appsInOrder(device).forEachIndexed { index, platform ->
+        if (device != null) {
+            FeaturedApp(device, versions[device], macIntelUrl, onOpen = open)
+            HorizontalDivider()
+            Text(
+                stringResource(Res.string.apps_other_systems),
+                modifier = Modifier.padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.xs),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        appsInOrder(device).filter { it != device }.forEachIndexed { index, platform ->
             if (index > 0) HorizontalDivider()
-            AppRow(platform, thisDevice = platform == device, version = versions[platform], onOpen = open)
+            AppRow(platform, version = versions[platform], macIntelUrl = macIntelUrl, onOpen = open)
         }
     }
 }
@@ -320,7 +414,6 @@ fun AppsScreen() {
             scrollable = true,
         ) {
             SectionCard {
-                Text(stringResource(Res.string.apps_intro), style = MaterialTheme.typography.bodyMedium)
                 AppList(device)
             }
         }

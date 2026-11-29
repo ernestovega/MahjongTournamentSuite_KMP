@@ -795,4 +795,18 @@ The first one that works wins</string>
     <string name="consent_change">In your profile, at any time.</string>
     <string name="consent_accept">Accept</string>
     <string name="consent_decline">Decline</string>
+    <string name="registration_error_extras_changed">The options of the registration changed. Open it again and check your answers.</string>
+    <string name="registration_error_extras_locked">The time to change this answer is over. Write to the organization.</string>
+    <string name="registration_error_extras_required">Answer every required question.</string>
+    <string name="registration_error_invalid_extras">An extra option is not valid. Check its question, its options and its prices.</string>
+    <string name="registration_error_invalid_fee">The fee must be an amount of 0 or more.</string>
+    <string name="registration_error_invalid_currency">The currency is not valid.</string>
+    <string name="extras_yes">Yes</string>
+    <string name="extras_no">No</string>
+    <string name="extras_total">Total</string>
+    <string name="extras_fee">Registration</string>
+    <string name="extras_answer">Answer</string>
+    <string name="extras_required">Required</string>
+    <string name="extras_locked">It can no longer be changed.</string>
+    <string name="extras_change_until">You can change it until %1$s.</string>
 </resources>

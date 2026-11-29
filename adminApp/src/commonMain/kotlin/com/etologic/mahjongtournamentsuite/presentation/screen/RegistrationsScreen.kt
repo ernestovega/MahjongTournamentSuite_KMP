@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.HowToReg
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,16 +41,22 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAction
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawBackupRunningNote
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
@@ -70,6 +74,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
+import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.platform.rememberSpreadsheetPicker
@@ -110,11 +115,14 @@ import mahjongtournamentsuite.adminapp.generated.resources.reg_pending_section
 import mahjongtournamentsuite.adminapp.generated.resources.reg_remove
 import mahjongtournamentsuite.adminapp.generated.resources.reg_title
 import mahjongtournamentsuite.adminapp.generated.resources.reg_waiting_section
+import mahjongtournamentsuite.adminapp.generated.resources.regx_money
+import mahjongtournamentsuite.adminapp.generated.resources.regx_notified
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 /** The setting of the registrations that is open for a change on the screen, if any. */
-internal enum class RegistrationSettingField { PLACES, CLOSES_ON, LINK }
+internal enum class RegistrationSettingField { PLACES, CLOSES_ON, FEE, LINK }
 
 /** The lists of the registrations, in the order of the screen and of the export, with their titles and colors. */
 internal val RegistrationSections = listOf(
@@ -127,6 +135,7 @@ internal val PositionColumnWidth = 36.dp
 internal val PhotoSize = 36.dp
 internal val FoodColumnWidth = 48.dp
 internal val PaidColumnWidth = 72.dp
+internal val TotalColumnWidth = 80.dp
 internal val ActionsColumnWidth = 48.dp
 
 /**
@@ -170,6 +179,9 @@ fun RegistrationsScreen(
         onSelected = { selected -> importFile = selected.fileName to selected.bytes },
         onError = { error = it },
     )
+    var addingExtra by remember { mutableStateOf(false) }
+    var editingExtra by remember { mutableStateOf<RegistrationExtra?>(null) }
+    var removingExtra by remember { mutableStateOf<RegistrationExtra?>(null) }
     var drawConfirm by remember { mutableStateOf(false) }
     var drawTries by remember { mutableStateOf<Long?>(null) }
     var drawBackup by remember { mutableStateOf(false) }
@@ -199,6 +211,33 @@ fun RegistrationsScreen(
     fun saveSettings(settings: RegistrationSettings) {
         editingSetting = null
         change { presenter.saveSettings(tournamentId, settings) }
+    }
+
+    /** Saves the fee and the extra options. The people told about new options show in a short message at the bottom. */
+    fun saveOptions(
+        settings: RegistrationSettings,
+        extras: List<RegistrationExtra>,
+        action: String,
+        notify: Boolean = false,
+        feeCents: Long? = settings.feeCents,
+        currency: String = settings.currency,
+    ) {
+        editingSetting = null
+        scope.launch {
+            saving = true
+            when (val result = presenter.saveOptions(tournamentId, RegistrationOptions(feeCents, currency, extras, notify), action)) {
+                is AppResult.Success -> {
+                    refresh()
+                    val notified = result.value.notified
+                    if (notified > 0) {
+                        snackbar.currentSnackbarData?.dismiss()
+                        launch { snackbar.showSnackbar(getString(Res.string.regx_notified, notified)) }
+                    }
+                }
+                is AppResult.Failure -> error = result.error.toUiText()
+            }
+            saving = false
+        }
     }
 
     LaunchedEffect(tournamentId) {
@@ -237,12 +276,14 @@ fun RegistrationsScreen(
                 },
                 enabled = current != null && current.registrations.isNotEmpty(),
             )
-            AppTopBarButton(
-                text = stringResource(Res.string.reg_import),
-                icon = Icons.Default.FileDownload,
-                onClick = { importPicker.launch() },
-                enabled = current != null,
-            )
+            if (current?.drawPending != false) {
+                AppTopBarButton(
+                    text = stringResource(Res.string.reg_import),
+                    icon = Icons.Default.FileDownload,
+                    onClick = { importPicker.launch() },
+                    enabled = current != null,
+                )
+            }
         },
     ) {
         ScreenColumn(
@@ -285,9 +326,32 @@ fun RegistrationsScreen(
                                 }
                             },
                             onDraw = { drawConfirm = true },
+                            onSaveFee = { fee, currency -> saveOptions(current.settings, current.settings.extras, TelemetryAction.REGISTRATION_FEE_UPDATED, feeCents = fee, currency = currency) },
                         )
                     }
-                    if (current.registrations.isEmpty()) {
+                    item(key = "extras") {
+                        RegistrationExtrasPanel(
+                            data = current,
+                            canConfigure = canConfigure,
+                            busy = busy,
+                            onAdd = { addingExtra = true },
+                            onEdit = { editingExtra = it },
+                            onMove = { field, by ->
+                                val list = current.settings.extras.toMutableList()
+                                val from = list.indexOfFirst { it.id == field.id }
+                                val to = (from + by).coerceIn(0, list.lastIndex)
+                                list.add(to, list.removeAt(from))
+                                // A question goes after the yes or no question that opens it: a move that breaks it keeps it open always.
+                                val fixed = list.mapIndexed { index, item ->
+                                    val parent = item.dependsOn
+                                    if (parent != null && list.take(index).none { it.id == parent }) item.copy(dependsOn = null) else item
+                                }
+                                saveOptions(current.settings, fixed, TelemetryAction.REGISTRATION_EXTRA_MOVED)
+                            },
+                            onRemove = { removingExtra = it },
+                        )
+                    }
+                    if (current.registrations.isEmpty() && current.drawPending) {
                         item(key = "add") {
                             AddPersonButton(busy = busy, onAdd = { adding = true }, modifier = Modifier.padding(top = MtsTheme.spacing.lg))
                         }
@@ -318,6 +382,8 @@ fun RegistrationsScreen(
                                 confirmed = current.registrations.count { it.status == RegistrationStatus.CONFIRMED },
                                 busy = busy,
                                 onAdd = { adding = true },
+                                moneyLine = moneyLine(current),
+                                canAdd = current.drawPending,
                             )
                         }
                         if (shown.isEmpty()) {
@@ -330,7 +396,7 @@ fun RegistrationsScreen(
                             }
                         } else {
                             if (!compact) {
-                                item(key = "header") { RegistrationsHeaderRow(isTeams = current.isTeams) }
+                                item(key = "header") { RegistrationsHeaderRow(isTeams = current.isTeams, settings = current.settings) }
                             }
                             RegistrationSections.forEach { (status, title) ->
                                 val rows = shown.filter { it.status == status }.sortedBy { it.position }
@@ -353,6 +419,8 @@ fun RegistrationsScreen(
                                                 change { presenter.update(tournamentId, registration.emaId, RegistrationUpdate(status = newStatus)) }
                                             },
                                             onRemove = { removing = registration },
+                                            settings = current.settings,
+                                            afterDraw = !current.drawPending,
                                         )
                                         DataTableDivider()
                                     }
@@ -372,16 +440,17 @@ fun RegistrationsScreen(
             registry = registry,
             isTeams = current.isTeams,
             teamName = "",
-            onSave = { emaId, email, teamName, food, paid, notify ->
+            onSave = { emaId, email, teamName, food, paid, notify, extras ->
                 adding = false
                 change {
                     presenter.add(
                         tournamentId,
-                        NewRegistration(emaId = emaId, email = email, paid = paid, foodRestrictions = food, teamName = teamName, notify = notify),
+                        NewRegistration(emaId = emaId, email = email, paid = paid, foodRestrictions = food, teamName = teamName, notify = notify, extras = extras),
                     )
                 }
             },
             onDismiss = { adding = false },
+            settings = current.settings,
         )
     }
     editing?.let { registration ->
@@ -391,23 +460,28 @@ fun RegistrationsScreen(
             registry = registry,
             isTeams = current?.isTeams == true,
             teamName = current?.teamOf(registration)?.name.orEmpty(),
-            onSave = { emaId, email, teamName, food, paid, _ ->
+            onSave = { emaId, email, teamName, food, paid, _, extras ->
                 editing = null
+                // After the draw the email, the team and the EMA number belong to the tournament: they change there.
+                val beforeDraw = current?.drawPending != false
                 change {
                     presenter.update(
                         tournamentId,
                         registration.emaId,
                         RegistrationUpdate(
-                            newEmaId = emaId.takeIf { it != registration.emaId },
-                            email = email,
+                            newEmaId = emaId.takeIf { it != registration.emaId && beforeDraw },
+                            email = email.takeIf { beforeDraw },
                             paid = paid,
-                            teamName = teamName.takeIf { current?.isTeams == true },
+                            teamName = teamName.takeIf { current?.isTeams == true && beforeDraw },
                             foodRestrictions = food,
+                            extras = extras.takeIf { current?.settings?.extras?.isNotEmpty() == true },
                         ),
                     )
                 }
             },
             onDismiss = { editing = null },
+            settings = current?.settings ?: RegistrationSettings(),
+            afterDraw = current?.drawPending == false,
         )
     }
     removing?.let { registration ->
@@ -445,6 +519,38 @@ fun RegistrationsScreen(
                 },
             )
         }
+    }
+    if ((addingExtra || editingExtra != null) && current != null) {
+        val initial = editingExtra
+        RegistrationExtraDialog(
+            initial = initial,
+            fields = current.settings.extras,
+            feeCents = current.settings.feeCents,
+            currency = current.settings.currency,
+            hasPeople = current.registrations.any { it.status != RegistrationStatus.PENDING && it.email.isNotBlank() },
+            onSave = { field, notify ->
+                addingExtra = false
+                editingExtra = null
+                val list = if (initial == null) current.settings.extras + field else current.settings.extras.map { if (it.id == initial.id) field else it }
+                saveOptions(current.settings, list, if (initial == null) TelemetryAction.REGISTRATION_EXTRA_ADDED else TelemetryAction.REGISTRATION_EXTRA_UPDATED, notify = notify)
+            },
+            onDismiss = {
+                addingExtra = false
+                editingExtra = null
+            },
+        )
+    }
+    removingExtra?.let { field ->
+        RemoveRegistrationExtraDialog(
+            field = field,
+            onConfirm = {
+                removingExtra = null
+                val rest = current?.settings?.extras.orEmpty().filter { it.id != field.id }
+                    .map { if (it.dependsOn == field.id) it.copy(dependsOn = null) else it }
+                current?.let { saveOptions(it.settings, rest, TelemetryAction.REGISTRATION_EXTRA_REMOVED) }
+            },
+            onDismiss = { removingExtra = null },
+        )
     }
     importFile?.let { chosen ->
         RegistrationImportDialog(
@@ -496,6 +602,21 @@ fun RegistrationsScreen(
             onDismiss = { drawConfirm = false },
         )
     }
+}
+
+/**
+ * "840 € expected · 300 € paid": the totals of the people with a place, when the tournament has a fee or prices.
+ * Null otherwise.
+ */
+@Composable
+private fun moneyLine(data: AdminRegistrations): String? {
+    if (!RegistrationExtras.hasAny(data.settings)) return null
+    val placed = data.registrations.filter { it.status == RegistrationStatus.CONFIRMED }
+    val totals = placed.map { it to RegistrationExtras.totalCents(data.settings.feeCents, data.settings.extras, it.extras) }
+    if (totals.all { it.second == null }) return null
+    val expected = totals.sumOf { it.second ?: 0L }
+    val paid = totals.filter { it.first.paid }.sumOf { it.second ?: 0L }
+    return stringResource(Res.string.regx_money, money(expected, data.settings.currency), money(paid, data.settings.currency))
 }
 
 /**

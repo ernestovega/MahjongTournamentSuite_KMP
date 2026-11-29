@@ -301,6 +301,19 @@ class PlayerScreensScreenshotTest {
     @Test
     fun tournamentRanking() = playerScreenshots("tournament-ranking", ready = { openTab(MainTab.RANKING) }) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** The chicken hands, with how their ties go under the list (Ernesto, 2026-11-29). */
+    @Test
+    fun tournamentRankingChicken() = playerScreenshots(
+        "tournament-ranking-chicken",
+        ready = {
+            openTab(MainTab.RANKING)
+            val tab = playerText("ranking_chicken_short")
+            waitForText(tab)
+            onAllNodesWithText(tab).onFirst().performClick()
+            waitForIdle()
+        },
+    ) { nav -> TournamentScreen(nav, ONGOING) }
+
     /** The results are hidden from round 3 until the prize giving: the ranking after round 2 with its frozen notice. */
     @Test
     fun tournamentRankingHidden() = playerScreenshots(
@@ -403,11 +416,54 @@ class PlayerScreensScreenshotTest {
             playerModules(
                 tournaments = RegistrationTournamentRepository(),
                 registrations = ScreenshotRegistrationRepository(
-                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red"),
+                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red", extras = ScreenshotData.registrationAnswers(0)),
                 ),
             )
         },
-        ready = { waitForText("04010002", substring = true) },
+        // The own registration with its options is tall: the people of the list start below it.
+        ready = { waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-own-extras").fetchSemanticsNodes().isNotEmpty() } },
+    ) { nav -> TournamentScreen(nav, UPCOMING) }
+
+    /** The own registration being changed: the extra options with their prices, the food restrictions and the total. */
+    @Test
+    fun tournamentRegistrationsManage() = playerScreenshots(
+        "tournament-registrations-manage",
+        modules = {
+            playerModules(
+                tournaments = RegistrationTournamentRepository(),
+                registrations = ScreenshotRegistrationRepository(
+                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red", extras = ScreenshotData.registrationAnswers(0)),
+                ),
+            )
+        },
+        ready = {
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-manage").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("registration-manage").performClick()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("extra-dinner").fetchSemanticsNodes().isNotEmpty() }
+        },
+    ) { nav -> TournamentScreen(nav, UPCOMING) }
+
+    /** After the draw, the Info tab keeps the own registration: what the person pays and its options, with Edit. */
+    @Test
+    fun tournamentInfoRegistration() = playerScreenshots(
+        "tournament-info-registration",
+        modules = {
+            playerModules(
+                tournaments = ScreenshotTournamentRepository(
+                    tournaments = ScreenshotData.tournaments.map { if (it.id == UPCOMING) it.copy(registration = ScreenshotData.registrationSettings) else it },
+                ),
+                registrations = ScreenshotRegistrationRepository(
+                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, extras = ScreenshotData.registrationAnswers(0)),
+                ),
+            )
+        },
+        ready = {
+            waitForText("Berlin Spring 2099", substring = true)
+            val info = playerText(MainTab.title(MainTab.INFO).key)
+            waitForText(info)
+            onAllNodesWithText(info).onFirst().performClick()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-own-info").fetchSemanticsNodes().isNotEmpty() }
+        },
     ) { nav -> TournamentScreen(nav, UPCOMING) }
 
     /** The same list for a person with a place and no team yet: the big warning of the missing team is on top. */
@@ -528,7 +584,7 @@ class PlayerScreensScreenshotTest {
 
     /** The page of the apps of the web (`/download`), on a Windows browser: Windows goes first, with the versions. */
     @Test
-    fun apps() = playerScreenshots("apps", ready = { waitForText(playerText("apps_intro"), substring = true) }) {
+    fun apps() = playerScreenshots("apps", ready = { waitForText(playerText("apps_this_device")) }) {
         val web = WebApps(AppPlatform.WINDOWS, { false }, {}, loadVersions = { publishedVersions(SCREENSHOT_ANDROID_TAGS, SCREENSHOT_DESKTOP_TAGS) })
         CompositionLocalProvider(LocalWebApps provides web) { AppsScreen() }
     }

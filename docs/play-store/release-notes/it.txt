@@ -1,0 +1,6 @@
+• Controllo della classifica proiettata su una schermata a parte, con l'opzione di nascondere i risultati degli ultimi turni fino alla rivelazione.
+• Scheda della mano ridisegnata nell'editor del tavolo.
+• Foto pubblica e alias: prima la tua foto, e puoi nasconderla.
+• Le statistiche d'uso sono facoltative e si cambiano dal profilo.
+• Migliori rivali in un elenco compatto, filtri che si chiudono scorrendo e un tasto Indietro più coerente.
+• Correzioni e prestazioni migliori.

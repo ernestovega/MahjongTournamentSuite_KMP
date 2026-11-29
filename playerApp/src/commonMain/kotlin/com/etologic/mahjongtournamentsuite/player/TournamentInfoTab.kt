@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,6 +44,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
@@ -100,6 +100,8 @@ fun TournamentInfoTab(view: PlayerTournamentView) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!view.tournament.inRegistration) ProgressCard(view.progress)
+        // After the draw the person still sees what it pays and its options, and changes them while they are open.
+        if (!tournament.inRegistration && tournament.registration != null) OwnRegistrationInfoCard(tournament)
         if (tournament.organizers.isNotEmpty()) OrganizersCard(tournament.organizers)
         // The venue and the contact come before the schedule (Ernesto, 22-nov).
         // An email alone gives no venue card. It has its own card.

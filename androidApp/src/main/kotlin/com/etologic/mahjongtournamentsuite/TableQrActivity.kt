@@ -18,6 +18,7 @@ class TableQrActivity : ComponentActivity() {
                 logoUrl = intent.getStringExtra(EXTRA_LOGO_URL),
                 organizerName = intent.getStringExtra(EXTRA_ORGANIZER_NAME).orEmpty(),
                 organizerColor = intent.getStringExtra(EXTRA_ORGANIZER_COLOR).orEmpty(),
+                dark = intent.getBooleanExtra(EXTRA_DARK, false),
             )
         }
     }
@@ -28,5 +29,6 @@ class TableQrActivity : ComponentActivity() {
         const val EXTRA_LOGO_URL = "logoUrl"
         const val EXTRA_ORGANIZER_NAME = "organizerName"
         const val EXTRA_ORGANIZER_COLOR = "organizerColor"
+        const val EXTRA_DARK = "dark"
     }
 }

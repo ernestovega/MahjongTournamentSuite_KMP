@@ -104,7 +104,8 @@ see the screen and manage the people. Only who configures the tournament (`tourn
 club admins of the organizers, or a custom permission) changes the settings and makes the draw: an editor sees the
 settings without Change or Close registrations, and no Make the draw (screenshot `registrations-editor`).
 
-Admin app, Registrations (opens from the tournament while `drawPending`):
+Admin app, Registrations (opens from the tournament while `drawPending`, and after the draw from the top bar of its
+Players screen, for the payments and the extra options):
 
 - Settings on the screen itself, no settings dialog: one card with a row per setting (title, value in words, buttons).
   Status says what it means ("Anyone with the link can register. Close the registrations to make the draw." / "Nobody
@@ -141,12 +142,59 @@ Admin app, Registrations (opens from the tournament while `drawPending`):
 - Emails to the organization (the contact email of the tournament): each cancellation, each place that the waiting
   list takes, and a weekly report on Sunday at 21:00 of the tournament, until the draw.
 
+## Fee and extra options
+
+Asked by Ernesto on 29-nov-2026: many tournaments offer the lunch during the tournament (without it the fee is lower)
+or optional dinners, and the registration shows the fee. The fee is information only: nobody pays in the app, and the
+registration never needs it.
+
+- **Fee**: `registration.feeCents` (null: no fee) and `registration.currency` (ISO code, EUR by default; one currency
+  per tournament). The organizer changes it in the Fee row of the settings card, also after the draw. The person sees
+  it in the summary of the Players tab ("Fee · 60 €").
+- **Extra options** (`registration.extras`, at most 20): each one has a title, an explanation, a type, its options
+  with what each adds to the fee (negative lowers it, for example "No lunch −15 €"), the options marked at first, a
+  "required" flag, a last day to change the answer (`changeUntil`, inclusive) and, optionally, an earlier yes/no
+  question that it depends on (`dependsOn`: it shows only after a yes). Types: `YES_NO` (its options are `yes` and
+  `no`), `ONE`, `MANY` (2 to 20 options each) and `TEXT` (up to 300 characters, no price). The server gives the ids
+  of new options (`[a-z0-9]{1,24}`); the app makes the ids of the choices of a list, so a default can be picked before
+  saving.
+- **Answers**: `registrations/{emaId}.extras`, a map `{fieldId: {optionIds, text}}`. They are private: the person and
+  the organizers see them, the public list never. Answers of a hidden question are dropped. An unknown question or
+  option is refused with 409 `EXTRAS_CHANGED` (the form is old: open it again), a missing required answer with
+  `EXTRAS_REQUIRED`.
+- **Who changes them, and until when**: the person, from its registration, until the last day of each option, and
+  never from the day the tournament starts (the local date of the venue, `isLocked` on both sides). A change after that
+  is refused with `EXTRAS_LOCKED`; sending the same answer again is no change. The organizers change any answer at any
+  time, also after the draw (`adminUpdateRegistration` allows paid, food and extras after the draw; email, status,
+  team and EMA number still need `drawPending`).
+- **Total**: fee plus the prices of the marked options of the visible questions (`totalCents`, the same rule in
+  `registrationExtras.ts` and `RegistrationExtras.kt`). The apps show it as information.
+- **New option for people already registered**: Save with "Tell the registered people by email" sends one email to
+  each person with a place or on the waiting list, with the titles of the new options and the link to its
+  registration (`extrasAddedEmail`, 8 languages). The answer says how many emails went (`notified`).
+- **API**: `PUT /tournaments/{id}/registration-options` (`tournament.configure`) with `{feeCents, currency, extras,
+  notify}` replaces the fee and the whole list; the old `registration-settings` route does not touch them, so older
+  apps keep working. `POST /registrations/{id}` and `PUT /registrations/{id}/me` take `extras` (left out: no change),
+  and so do the organizer's add and change of a person.
+- **Admin**: the Extra options section under the settings (add, change, move up and down, remove; each row with how
+  many people chose each answer, counting people with a place or waiting), the Extras and Fee columns of the list
+  (chips of the chosen options, a crossed-out chip for a no), the line "X expected · Y paid" over the list, the
+  options in the Change dialog of a person with its total, and in the CSV one column per option plus `Total (EUR)`.
+- **Player**: the form of the registration asks the options (defaults marked, required ones checked, total under
+  it); the own registration shows the fee, each answer with its price, the total and the last day to change them; Edit
+  changes them. After the draw the Info tab keeps a "Your registration" card with the same lines and Edit (without
+  team or cancel).
+- **Analytics**: admin actions `registration_fee_updated`, `registration_extra_added`, `registration_extra_updated`,
+  `registration_extra_moved`, `registration_extra_removed` and `registration_extras_notified`; registration action
+  `extras_updated` (the person changed its answers; a change of only the food restrictions stays `food_updated`).
+  See docs/telemetry.md.
+
 ## Data
 
 | Where | What |
 | --- | --- |
-| `tournaments/{id}` | `drawPending`, `registration` (status, maxPlayers, closesOn, slug, counters) |
-| `tournaments/{id}/registrations/{emaId}` | status, position, email, team, paid, source, the token of its links, dates |
+| `tournaments/{id}` | `drawPending`, `registration` (status, maxPlayers, closesOn, slug, counters, feeCents, currency, extras) |
+| `tournaments/{id}/registrations/{emaId}` | status, position, email, team, paid, source, extras (the answers), the token of its links, dates |
 | `tournaments/{id}/registrationTeams/{teamId}` | name, captain |
 | `tournaments/{id}/registrationLog` | the changes for the weekly report |
 | `registrationSlugs/{slug}` | the tournament of a public link |
@@ -177,9 +225,11 @@ it is done once. An account keeps its food restrictions in its profile.
 
 - Backend: `firebase/functions/src/services/registration*.ts`, `api/routes/registrations.routes.ts` (the person),
   `tournaments.routes.ts` (organizers), `tournaments.registrations.routes.ts` (registrations and draw), `public.routes.ts` (public list and links).
-- Domain: `model/Registration.kt`, `RegistrationRepository`, `assignRegistrationsToDraw`.
-- Admin: `RegistrationsScreen`, `RegistrationsPresenter`, the switch in `CreateTournamentScreen`.
-- Player: `Registrations.kt` (Players tab, dialogs, links), `main.kt` of the web (`/<slug>`, `/registration`, the old `/inscripcion/...`).
+- Domain: `model/Registration.kt`, `model/RegistrationExtras.kt` (fee, options, total, money), `RegistrationRepository`, `assignRegistrationsToDraw`.
+- Backend of the fee and the options: `services/registrationExtras.ts`.
+- Admin: `RegistrationsScreen`, `RegistrationExtrasPanel` (the options and their dialog), `RegistrationsPresenter`, the switch in `CreateTournamentScreen`.
+- Shared UI: `RegistrationExtrasForm.kt` (the form of the options, the summary and the total, for both apps).
+- Player: `Registrations.kt` (Players tab, dialogs, links, the Your registration card of the Info tab), `main.kt` of the web (`/<slug>`, `/registration`, the old `/inscripcion/...`).
 - Analytics: the `registration` event with its actions, and the admin actions (docs/telemetry.md).
 
 ## Tests
@@ -195,5 +245,10 @@ it is done once. An account keeps its food restrictions in its profile.
   refuses by name: count, EMA problems of the import, incomplete teams) and `RegistrationsProblemsUiTest` (the rows with
   problems and the With problems filter) (admin)
   and the screenshots `registrations`, `registrations-list` and `registrations-editor` (admin), `tournament-registrations` and `tournaments-registration-guest` (player).
+- Fee and extra options: `registrationExtras.test.ts` and `registrationExtras.integration.test.ts` (backend),
+  `RegistrationExtrasTest` (domain), `DefaultRegistrationRepositoryTest` (data), `RegistrationExtrasUiTest`,
+  `RegistrationSettingsPanelUiTest` and `RegistrationsCsvTest` (admin), `RegistrationsTabUiTest` (player), and the
+  screenshots `dialogs/registration-extra`, `dialogs/registration-extra-new` (admin), `tournament-registrations-manage`
+  and `tournament-info-registration` (player).
 - Game day: the job "Registrations before the tournament" of every scenario runs the whole process in staging
   (`scripts/rehearsal/registrations.mjs`, docs/scenarios.md).

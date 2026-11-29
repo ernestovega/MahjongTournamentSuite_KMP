@@ -83,6 +83,7 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
   - With an EMA account: a place or the waiting list at once.
   - Without an account: find yourself in the EMA registry, enter your email and confirm with a link. That link manages your registration without an account.
   - «I have no EMA number»: sends a message to the organization.
+- **Fee and extra options**: the summary shows the fee. The form asks the extra options of the tournament (lunch, dinners, a menu, a text), each with what it adds to or takes from the fee, and shows the total. The person changes them until the last day of each option, and never once the tournament starts. After the draw, the Info tab keeps «Your registration» with the same lines and Edit.
 - **My registration**: food restrictions (private, with explicit consent), team and cancellation (the organization gets an email).
 - **Teams**: a captain creates the team and adds up to 3 registered people by their EMA number, so one person can register the whole team. A reminder goes out one week before the close to anyone without a full team.
 
@@ -176,6 +177,7 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 - **Settings on the screen itself**: status (open or close), places, last day and public link with a Copy button.
 - **List** with search, chips (All, With a place, Waiting list, Email not confirmed, and With problems after an import) and how many have paid.
 - **Per person**: change email, team, food or paid; give a place; move to the waiting list; remove (with or without an email).
+- **Fee and extra options**: the fee (one currency per tournament) and up to 20 options of four types (yes/no, one option, several, text), each option with a price, a default, a last day to change it, «required» and «only after a yes to...». Counts per answer, Extras and Fee columns, «X expected · Y paid», and an optional email to the people already registered when an option is added. It keeps working after the draw, from the Players screen.
 - **Import** the Google Form or an exported file (CSV or Excel, up to 500 rows): the button opens the file picker, and a review shows the problems of each row and warns how many registrations go away, because the file **replaces** the list (no emails are sent).
   - Rows with problems (invalid, repeated or unknown EMA number, invalid email) are imported too and marked in the list. **Edit** picks the right person from the EMA registry, and a new email clears the email problem.
 - **Export CSV**, which can be imported again.

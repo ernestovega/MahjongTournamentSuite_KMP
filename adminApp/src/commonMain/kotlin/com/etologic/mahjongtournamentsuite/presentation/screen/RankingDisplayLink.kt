@@ -94,6 +94,8 @@ data class RankingDisplayStatus(
     /** The screen of the list on show, from 1, when the list takes more than one ([parts]) (Ernesto, 2026-11-27). */
     val part: Int = 1,
     val parts: Int = 1,
+    /** The name of the tournament, for the subtitle of the control screen (Ernesto, 2026-11-29). */
+    val tournamentName: String? = null,
 )
 
 /**
@@ -128,6 +130,9 @@ internal data class RankingDisplayMessage(
 
 /** Carries the messages to the other windows or tabs of this computer that run the app. */
 internal expect object RankingDisplayCrossWindow {
+    /** True when the windows are tabs of a browser, each with its own app; false when they share [RankingDisplayLink]. */
+    val betweenTabs: Boolean
+
     fun post(message: String)
     fun listen(onMessage: (String) -> Unit)
 }
@@ -174,6 +179,21 @@ object RankingDisplayLink {
         start()
         send(RankingDisplayMessage(tournamentId, hello = true))
     }
+
+    /**
+     * Asks again whether a projection of [tournamentId] is open, so [projectionOpen] answers right away when the
+     * ranking button is pressed (Ernesto, 2026-11-29). Between tabs the status heard before is forgotten, since a tab
+     * closed without saying so; an open projection answers within a moment. In one app the status is always current.
+     */
+    fun refreshProjection(tournamentId: String, betweenTabs: Boolean = RankingDisplayCrossWindow.betweenTabs) {
+        start()
+        if (!betweenTabs) return
+        statuses.update { it - tournamentId }
+        send(RankingDisplayMessage(tournamentId, hello = true))
+    }
+
+    /** Whether a projection of [tournamentId] is open, as far as this window knows. */
+    fun projectionOpen(tournamentId: String): Boolean = status.value[tournamentId] != null
 
     /** Forgets everything, between tests. */
     internal fun reset() {

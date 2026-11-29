@@ -90,6 +90,10 @@ To release the same version on more tracks (for example production after interna
 `scripts/play.py promote` after the upload; with managed publishing, Play reviews it and it waits in Play Console
 until it is published. The service account needs **Release to production** for the production track.
 
+Each release carries the **What's new** text of `docs/play-store/release-notes/<lang>.txt`, one file per language of
+the listing (en, es, fr, it, de, sv, nl, ru), at most 500 characters each. Update them before each release to production;
+`python3 scripts/play.py notes` shows their lengths, and the upload stops if one is too long.
+
 The script that talks to Google Play is `scripts/play.py`. The job also runs from **Actions > Deploy · Production > Run
 workflow** on `main`, for example to retry a failed upload.
 

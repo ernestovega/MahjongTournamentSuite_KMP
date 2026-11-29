@@ -124,4 +124,21 @@ class RankingDisplayControlTest {
         RankingDisplayLink.closeStatus("t1")
         assertNull(RankingDisplayLink.status.value["t1"])
     }
+
+    @Test
+    fun theRankingButtonGoesBackToAnOpenProjection() {
+        assertFalse(RankingDisplayLink.projectionOpen("t1"))
+        RankingDisplayLink.setStatus("t1", RankingDisplayStatus(remainingSeconds = 5))
+        assertTrue(RankingDisplayLink.projectionOpen("t1"))
+        // In one app the status is always current, so asking again keeps it.
+        RankingDisplayLink.refreshProjection("t1", betweenTabs = false)
+        assertTrue(RankingDisplayLink.projectionOpen("t1"))
+        // Between tabs a tab closed without saying so: the status heard before goes until the projection answers again.
+        RankingDisplayLink.refreshProjection("t1", betweenTabs = true)
+        assertFalse(RankingDisplayLink.projectionOpen("t1"))
+        RankingDisplayLink.receive(Json.encodeToString(RankingDisplayMessage("t1", status = RankingDisplayStatus(remainingSeconds = 4))))
+        assertTrue(RankingDisplayLink.projectionOpen("t1"))
+        RankingDisplayLink.closeStatus("t1")
+        assertFalse(RankingDisplayLink.projectionOpen("t1"))
+    }
 }

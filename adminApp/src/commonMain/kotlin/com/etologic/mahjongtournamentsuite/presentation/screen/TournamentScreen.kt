@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Print
-import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material3.MaterialTheme
@@ -103,7 +102,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.scope_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.score_sheets_title
 import mahjongtournamentsuite.adminapp.generated.resources.statistics
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_button
-import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Clock
@@ -323,6 +321,8 @@ fun TournamentScreen(
     }
 
     LaunchedEffect(tournamentId) { refresh() }
+    // Whether the projected ranking of this tournament is still open in another window, for the ranking button.
+    LaunchedEffect(tournamentId) { if (rankingControlsInSeparateScreen) RankingDisplayLink.refreshProjection(tournamentId) }
     DisposableEffect(Unit) { onDispose { restJob?.cancel() } }
     val selectedTableLoaded = selectedTableId in tableEditors
     LaunchedEffect(selectedRoundId, selectedTableId, isLoading, selectedTableLoaded, sync.focusToken) {
@@ -407,10 +407,15 @@ fun TournamentScreen(
             )?.takeIf { it in tableEditors } ?: selectedTableId
             RoundEditorAction.Players -> navController.navigate(PlayersRoute(tournamentId))
             RoundEditorAction.TableQr -> tablesIdsOpen = true
-            RoundEditorAction.Rankings -> {
-                openRankings(navController, tournamentId)
+            RoundEditorAction.Rankings -> if (rankingControlsInSeparateScreen) {
                 // On the desktop and the web the ranking opens in a window of its own, and this one goes to its control.
-                if (rankingControlsInSeparateScreen) navController.navigate(RankingControlRoute(tournamentId))
+                // A projection that is still open keeps going: the button only goes back to its control (Ernesto,
+                // 2026-11-29).
+                // The window opens right with the press: a browser blocks it later.
+                if (!RankingDisplayLink.projectionOpen(tournamentId)) openRankings(navController, tournamentId)
+                navController.navigate(RankingControlRoute(tournamentId))
+            } else {
+                openRankings(navController, tournamentId)
             }
             RoundEditorAction.Statistics -> {
                 val round = selectedRoundId
@@ -564,14 +569,10 @@ fun TournamentScreen(
                 )
                 // The code of the tournament in a window of its own, to project it, as the Timer and the Ranking. It does not
                 // leave the table, so it opens also with changes not saved.
-                AppTopBarButton(
-                    text = stringResource(Res.string.table_qr_show),
-                    icon = Icons.Default.QrCode2,
-                    onClick = {
-                        tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor) }
-                    },
-                    enabled = tournament != null,
-                )
+                // Its menu chooses the theme of the window: light or dark.
+                TableQrTopBarButton(link = tournament?.myTableQrLink(PublicSite.url), enabled = tournament != null) { dark ->
+                    tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor, dark) }
+                }
             },
             actions = {
                 if (canHere(Permission.TOURNAMENT_ROUND_CONTROL)) {
