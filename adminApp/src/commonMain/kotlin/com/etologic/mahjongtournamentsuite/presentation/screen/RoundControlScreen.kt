@@ -810,7 +810,7 @@ private fun SelectionBar(openCount: Int, selectedCount: Int, enabled: Boolean, o
             enabled = enabled,
             modifier = Modifier.testTag("tables_select_open"),
         )
-        FocusedButton(enabled = enabled && selectedCount > 0, onClick = onComplete, modifier = Modifier.testTag("tables_complete_selected")) {
+        FocusedButton(enabled = enabled && selectedCount > 0, onClick = onComplete, buttonModifier = Modifier.testTag("tables_complete_selected")) {
             ButtonText(stringResource(Res.string.round_control_complete_selected, selectedCount))
         }
     }
