@@ -178,6 +178,10 @@ If you already filled the App Check values in the manifest, keep them. App Check
    the desktop app: `mts.ga4.apiSecret=...`. The variable `MTS_GA4_API_SECRET` also works, for example on CI.
    The build of the data module puts it in the resource `mts-desktop-telemetry.properties`. A build without it sends nothing.
 5. The desktop events appear in the stream of the admin web app. The user property `platform = desktop` tells them apart.
+6. The Measurement Protocol does not read the system of the computer by itself. Each desktop request sends it in the
+   `device` field: category `desktop`, the system (`Windows`, `Macintosh` or `Linux`, the names GA4 shows for the
+   web), its version (on Windows the 10 or 11 of the name, because Java says 10.0 for both) and the language. GA4
+   shows them in Tech details under Operating system and OS version (Ernesto 2026-11-29).
 
 ### 5. Server
 

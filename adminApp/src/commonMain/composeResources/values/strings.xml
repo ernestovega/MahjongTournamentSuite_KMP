@@ -1278,6 +1278,11 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_control_playback">Paging</string>
     <string name="ranking_control_lists">Lists</string>
     <string name="podium_revealed">Podium revealed</string>
+    <string name="podium_place_1">1st</string>
+    <string name="podium_place_2">2nd</string>
+    <string name="podium_place_3">3rd</string>
+    <string name="podium_place_revealed">%1$s revealed</string>
+    <string name="reveal_place">Reveal %1$s</string>
     <string name="ranking_control_show_hidden">Show the ranking in the room</string>
     <string name="ranking_control_display">Display</string>
     <string name="organizer_logo_on_screen">Organizer logo</string>
