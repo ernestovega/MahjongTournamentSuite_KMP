@@ -161,9 +161,8 @@ jobs:
             packaging/flatpak/io.github.ernestovega.MahjongTournamentSuite_KMP.yml > flatpak/local.yml
           grep -q 'path: mts-linux-x64.tar.gz' flatpak/local.yml
           cd flatpak
-          # As Flathub builds it: the screenshots go into the repo, where the linter looks for them.
+          # As Flathub builds it: flatpak-builder puts the screenshots into the repo (screenshots/x86_64), where the linter looks.
           flatpak-builder --user --force-clean --repo=repo --mirror-screenshots-url=https://dl.flathub.org/media/ build local.yml
-          ostree commit --repo=repo --canonical-permissions --branch=screenshots/x86_64 build/screenshots
           flatpak build-bundle repo MTS.flatpak io.github.ernestovega.MahjongTournamentSuite_KMP
           echo "Flathub linter (manifest, then the built repo):"
           flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest local.yml || echo "::warning::flatpak-builder-lint manifest has remarks (see above)."
