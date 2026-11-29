@@ -102,10 +102,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
+import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePullToRefresh
+import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
-import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
@@ -354,13 +356,25 @@ internal fun RegistrationsTab(tournament: Tournament) {
     var done by remember { mutableStateOf<UiText?>(null) }
     var query by remember { mutableStateOf("") }
 
+    // Pulling the list down loads it again at once. The indicator stays until the list and the own registration come.
+    var pulled by remember { mutableStateOf(false) }
+    ProvidePullToRefresh(
+        PullToRefresh(pulled) {
+            if (!pulled) {
+                pulled = true
+                reload++
+            }
+        },
+    )
     LaunchedEffect(tournament.id, reload) {
+        // A pull starts this again, so the first round of the loop ends the indicator.
         while (true) {
             when (val result = presenter.loadList(tournament.id)) {
                 is AppResult.Success -> list = result.value
                 is AppResult.Failure -> if (list == null) error = result.error.toUiText()
             }
             (presenter.loadOwn(tournament.id) as? AppResult.Success)?.let { own = it.value }
+            pulled = false
             delay(REGISTRATIONS_REFRESH_MS)
         }
     }

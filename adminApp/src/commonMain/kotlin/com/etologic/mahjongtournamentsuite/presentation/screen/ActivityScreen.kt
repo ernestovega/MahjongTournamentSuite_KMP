@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -48,6 +47,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ActivityOrigin
 import com.etologic.mahjongtournamentsuite.domain.model.ActivitySource
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -68,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWit
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
@@ -88,8 +89,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOrNull
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -179,6 +178,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.time.Clock
+import kotlin.time.Instant
 import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup as TitledFilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
@@ -261,6 +262,8 @@ fun ActivityScreen(
     var openEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     var restoreEntryId by remember { mutableStateOf<String?>(null) }
     var reloadCount by remember { mutableStateOf(0) }
+    // Pulling the list down reads it again, like the Reload button.
+    var pulled by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val reloadFocusRequester = remember { FocusRequester() }
     val rowFocusRequesters = remember(entries.map(ActivityEntry::id)) { entries.associate { it.id to FocusRequester() } }
@@ -307,6 +310,7 @@ fun ActivityScreen(
         entries = emptyList()
         nextCursor = null
         loadPage(null)
+        pulled = false
     }
 
     LaunchedEffect(openEntryId, loading) {
@@ -318,6 +322,12 @@ fun ActivityScreen(
     }
 
     AppScaffold(
+        pullToRefresh = PullToRefresh(pulled) {
+            if (!pulled) {
+                pulled = true
+                reloadCount++
+            }
+        },
         title = stringResource(Res.string.app_activity),
         isLoading = loading && !loadedOnce,
         showProgress = loading && loadedOnce,

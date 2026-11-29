@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.UnsavedChange
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackgroundExports
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentOptionalInt
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
@@ -549,8 +550,12 @@ fun TournamentScreen(
         revision = allTables.takeIf { it.isNotEmpty() }?.let { rows -> tournamentDataRevision(rows.map { it.version }) },
         at = sync.lastCheckedAt,
     ).asString()
+    // Pulling the content down loads the rounds and the tables again. Not while a table has unsaved changes, which the
+    // load would drop: Save or Discard first.
+    val pullToRefresh = rememberPullToRefresh { refresh(force = true) }
     Box(modifier = Modifier.trackActivity(activity)) {
         AppScaffold(
+            pullToRefresh = pullToRefresh.takeIf { !hasUnsavedChanges },
             title = tournament?.name?.ifBlank { null } ?: stringResource(Res.string.scope_tournament),
             shortTitle = tournament?.shortName,
             titleAction = {

@@ -39,31 +39,36 @@ import org.koin.dsl.module
  * Screenshots of an admin screen with the same frame as the app (theme, logo, adaptive top bar, compact layout on a
  * phone) and the fake repositories of [modules]. A Logger is always there. The images go to adminApp/screenshots/<name>/.
  */
-@OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
+@OptIn(ExperimentalTestApi::class)
 internal fun adminScreenshots(
     name: String,
     modules: () -> List<Module> = { adminModules() },
     variants: List<Variant> = allVariants,
     ready: ComposeUiTest.() -> Unit = {},
     content: @Composable (NavHostController) -> Unit,
-) = screenshots(name, variants, ready) { variant ->
+) = screenshots(name, variants, ready) { variant -> AdminFrame(modules, variant.dark, content) }
+
+/** The frame of the admin app around [content]: its Koin graph over [modules], its theme ([dark] or light) and logos. */
+@OptIn(InternalComposeUiApi::class)
+@Composable
+internal fun AdminFrame(modules: () -> List<Module>, dark: Boolean, content: @Composable (NavHostController) -> Unit) {
     val koin = remember {
         koinApplication {
             modules(module { single { Logger.withTag("screenshot") } })
             modules(modules())
         }.koin
     }
-    val preference = if (variant.dark) ThemePreference.Dark else ThemePreference.Light
+    val preference = if (dark) ThemePreference.Dark else ThemePreference.Light
     KoinContext(koin) {
         CompositionLocalProvider(
-            LocalThemeController provides ThemeController(preference, variant.dark, {}),
+            LocalThemeController provides ThemeController(preference, dark, {}),
             // The Timer and the rankings keep a theme of their own that starts from the system theme.
-            LocalSystemTheme provides if (variant.dark) SystemTheme.Dark else SystemTheme.Light,
+            LocalSystemTheme provides if (dark) SystemTheme.Dark else SystemTheme.Light,
             LocalAppLogo provides painterResource(Res.drawable.app_logo),
             LocalAppLogoOnDark provides painterResource(Res.drawable.app_logo_dark),
             LocalAdaptiveTopBar provides true,
         ) {
-            MtsTheme(useDarkTheme = variant.dark, adminApp = true) {
+            MtsTheme(useDarkTheme = dark, adminApp = true) {
                 ProvideCompactLayout {
                     // A real NavHost, so a screen that reads its back stack works. Screenshots never navigate.
                     val navController = rememberNavController()

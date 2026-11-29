@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.HowToReg
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Schedule
@@ -75,6 +73,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
@@ -83,14 +82,15 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClear
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
-import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
+import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePullToRefresh
+import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
+import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
-import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
@@ -180,6 +180,8 @@ fun TournamentsScreen(navController: NavHostController) {
     var standingsCheck by remember { mutableIntStateOf(0) }
     var standingsRevision by remember { mutableStateOf<String?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Pulling the list down checks at once and reads it all again. The Statistics tab pulls its own data.
+    val refresh = rememberManualRefresh()
     LaunchedEffect(Unit) {
         // Every check asks for changes only: the revision of the manifest says if the list saved on the device is still
         // the last one, so a page load that finds it the same shows it after one request and not after two in a row.
@@ -191,9 +193,12 @@ fun TournamentsScreen(navController: NavHostController) {
             forceFirst = false,
             load = { mode -> tournaments.listTournaments(mode) },
             nextDelay = { PollSchedule.listDelay(items, currentLocalDateTime()) },
+            refresh = refresh,
         ) { result ->
             when (result) {
                 is AppResult.Success -> {
+                    // A pull of the list also asks for the places again.
+                    if (refresh.isRefreshing) standingsCheck++
                     val unchanged = result.value == items
                     items = result.value
                     message = null
@@ -258,6 +263,7 @@ fun TournamentsScreen(navController: NavHostController) {
         actions = { InfoTopBarButtons(navController, drawExplanation) },
         isLoading = (items == null && message == null) || (tab == StartTab.STATS && statisticsLoading),
         contentLoading = items == null && message == null,
+        pullToRefresh = refresh.pullToRefresh,
         autoFocusFirst = false,
     ) {
         // The tab row touches the top bar, so the screen has no padding. The content under the tabs has its own.
@@ -732,6 +738,9 @@ internal fun rememberTournamentView(
     var message by remember(tournamentId) { mutableStateOf<UiText?>(null) }
     var failures by remember(tournamentId) { mutableIntStateOf(0) }
     var lastUpdate by remember(tournamentId) { mutableStateOf(TimeSource.Monotonic.markNow()) }
+    // A pull of the screen checks at once and reads the whole tournament again. A tab with its own data pulls that one.
+    val refresh = rememberManualRefresh(tournamentId)
+    ProvidePullToRefresh(refresh.pullToRefresh)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(tournamentId, reloadKey, tableRoundId, tableId) {
         // Only the first load after a manual reload reads everything again. The later checks ask for changes only.
@@ -754,6 +763,7 @@ internal fun rememberTournamentView(
                     tableCompleted = view?.tables?.any { it.roundId == tableRoundId && it.tableId == tableId && it.table.isCompleted } ?: false,
                 )
             },
+            refresh = refresh,
         ) { result ->
             when (result) {
                 is AppResult.Success -> {

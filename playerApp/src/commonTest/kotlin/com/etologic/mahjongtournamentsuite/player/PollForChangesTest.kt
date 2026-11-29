@@ -3,6 +3,8 @@ package com.etologic.mahjongtournamentsuite.player
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -11,6 +13,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -23,6 +27,7 @@ class PollForChangesTest {
     private val results = mutableListOf<AppResult<Int>>()
     private var nextWait: Duration? = PollSchedule.ONGOING
     private var answer: AppResult<Int> = AppResult.Success(1)
+    private val refresh = ManualRefresh()
 
     private fun TestScope.start(forceFirst: Boolean = false) {
         backgroundScope.launch {
@@ -34,6 +39,7 @@ class PollForChangesTest {
                     answer
                 },
                 nextDelay = { nextWait },
+                refresh = refresh,
                 onResult = { results += it },
             )
         }
@@ -147,5 +153,88 @@ class PollForChangesTest {
         pass(PollSchedule.ONGOING)
 
         assertEquals(listOf(AppResult.Failure(AppError.Network), AppResult.Success(2)), results)
+    }
+
+    @Test
+    fun aPullChecksAtOnceAndReadsEverythingAgain() = runTest {
+        nextWait = PollSchedule.LIST_IDLE
+        start()
+
+        refresh.request()
+        assertTrue(refresh.isRefreshing, "The indicator shows at once.")
+        runCurrent()
+
+        assertEquals(listOf(RefreshMode.IF_CHANGED, RefreshMode.FORCE), modes)
+        assertFalse(refresh.isRefreshing, "The answer ends the indicator.")
+    }
+
+    @Test
+    fun aPullDoesNotChangeTheLaterChecks() = runTest {
+        nextWait = PollSchedule.ONGOING
+        start()
+        refresh.request()
+        runCurrent()
+
+        pass(PollSchedule.ONGOING)
+        assertEquals(listOf(RefreshMode.IF_CHANGED, RefreshMode.FORCE, RefreshMode.IF_CHANGED), modes)
+    }
+
+    @Test
+    fun aPullWaitsUntilTheCheckOnTheWayAnswers() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        backgroundScope.launch {
+            pollForChanges(
+                isStarted = foreground,
+                forceFirst = false,
+                load = { mode ->
+                    modes += mode
+                    if (modes.size == 1) gate.await()
+                    answer
+                },
+                nextDelay = { PollSchedule.LIST_IDLE },
+                refresh = refresh,
+                onResult = { results += it },
+            )
+        }
+        runCurrent()
+        refresh.request()
+        runCurrent()
+        assertTrue(refresh.isRefreshing, "The first check has not answered: the pull still waits.")
+
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(RefreshMode.IF_CHANGED, RefreshMode.FORCE), modes)
+        assertFalse(refresh.isRefreshing)
+    }
+
+    @Test
+    fun aSecondPullWhileLoadingDoesNothing() = runTest {
+        nextWait = PollSchedule.LIST_IDLE
+        start()
+        refresh.request()
+        refresh.request()
+        runCurrent()
+
+        assertEquals(2, modes.size)
+    }
+
+    @Test
+    fun closingTheScreenEndsTheIndicator() = runTest {
+        val job = backgroundScope.launch {
+            pollForChanges<Int>(
+                isStarted = foreground,
+                forceFirst = false,
+                load = { awaitCancellation() },
+                nextDelay = { nextWait },
+                refresh = refresh,
+                onResult = {},
+            )
+        }
+        runCurrent()
+        refresh.request()
+        job.cancel()
+        runCurrent()
+
+        assertFalse(refresh.isRefreshing)
     }
 }

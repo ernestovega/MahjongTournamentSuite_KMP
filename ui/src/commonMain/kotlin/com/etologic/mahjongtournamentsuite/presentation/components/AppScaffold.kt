@@ -96,6 +96,11 @@ fun AppScaffold(
      */
     contentLoading: Boolean = false,
     showProgress: Boolean = isLoading && !contentLoading,
+    /**
+     * Pulling the content down from its top loads it again, on Android, iOS and the web on a touch screen. Every screen
+     * with a list from the server passes it. While it loads, the app logo with a progress below it stays at the top.
+     */
+    pullToRefresh: PullToRefresh? = null,
     onBack: (() -> Unit)? = null,
     navigationIcon: @Composable (() -> Unit)? = null,
     leadingActions: @Composable (() -> Unit)? = null,
@@ -269,7 +274,8 @@ fun AppScaffold(
                             )
                         }
 
-                        if (showProgress) {
+                        // A pull of the list shows its own indicator, the logo with the progress, so the bar stays hidden.
+                        if (showProgress && pullToRefresh?.isRefreshing != true) {
                             SlowLinearLoadingIndicator(Modifier.align(Alignment.BottomCenter))
                         }
                     }
@@ -284,7 +290,7 @@ fun AppScaffold(
             snackbarHost = snackbarHost,
             containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
-            Box(modifier = Modifier.padding(padding)) {
+            PullToRefreshArea(pullToRefresh, enabled = !contentLoading, modifier = Modifier.padding(padding)) {
                 // The content stays in the same place whether the logo shows or not, so it keeps its state.
                 AppBackground(showLogo = showBackgroundLogo && showsLoadingBackgroundLogo && !contentLoading) {
                     CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {

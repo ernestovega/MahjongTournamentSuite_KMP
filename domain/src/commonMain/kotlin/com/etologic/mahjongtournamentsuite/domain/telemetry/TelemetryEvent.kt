@@ -107,6 +107,12 @@ object TelemetryEvent {
      */
     const val RANKING_SHARED = "ranking_shared"
 
+    /**
+     * The person pulled a list down to load it again (both apps, Android, iOS and the web on a touch screen).
+     * [TelemetryParam.SCREEN] is the open screen and [TelemetryParam.TAB] its tab, if any.
+     */
+    const val LIST_REFRESHED = "list_refreshed"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(
         REGISTRATION,
@@ -142,6 +148,7 @@ object TelemetryEvent {
         PREFERENCE_CHANGED,
         RESULTS_SHARED,
         RANKING_SHARED,
+        LIST_REFRESHED,
     )
 }
 

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,19 +60,17 @@ import com.etologic.mahjongtournamentsuite.domain.model.OrganizationPlace
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaCountryDropdown
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
@@ -100,6 +97,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScr
 import com.etologic.mahjongtournamentsuite.presentation.components.organizationColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentScrollState
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
@@ -110,6 +108,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -148,6 +147,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 
 /** The longest name of an organization that the server keeps. */
 private const val MAX_ORGANIZATION_NAME_LENGTH = 80
@@ -182,19 +184,17 @@ fun OrganizationsScreen(navController: NavHostController) {
     var selectedCountryCodes by remember { mutableStateOf(emptySet<String>()) }
     val searchFocusRequester = remember { FocusRequester() }
 
-    fun reload() {
-        scope.launch {
-            loading = true
-            when (val status = presenter.loadAdminStatus()) {
-                is AppResult.Success -> access = status.value
-                is AppResult.Failure -> error = status.error.toUiText()
-            }
-            when (val result = presenter.loadOrganizations()) {
-                is AppResult.Success -> organizations = result.value
-                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
-            }
-            loading = false
+    fun reload(): Job = scope.launch {
+        loading = true
+        when (val status = presenter.loadAdminStatus()) {
+            is AppResult.Success -> access = status.value
+            is AppResult.Failure -> error = status.error.toUiText()
         }
+        when (val result = presenter.loadOrganizations()) {
+            is AppResult.Success -> organizations = result.value
+            is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+        }
+        loading = false
     }
     LaunchedEffect(presenter) { reload() }
 
@@ -235,6 +235,8 @@ fun OrganizationsScreen(navController: NavHostController) {
     }
 
     AppScaffold(
+        // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
+        pullToRefresh = rememberPullToRefresh { reload().join() },
         title = stringResource(Res.string.organizations_title),
         isLoading = loading || saving,
         contentLoading = loading && organizations == null,

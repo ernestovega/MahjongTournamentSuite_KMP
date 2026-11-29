@@ -75,6 +75,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitl
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.money
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.platform.rememberSpreadsheetPicker
@@ -256,6 +257,8 @@ fun RegistrationsScreen(
     val shown = matching.filter { (statusFilter == null || it.status == statusFilter) && (!problemsOnly || it.problems.isNotEmpty()) }
 
     AppScaffold(
+        // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
+        pullToRefresh = rememberPullToRefresh { refresh().join() },
         title = stringResource(Res.string.reg_title),
         subtitle = tournament?.name,
         shortSubtitle = tournament?.shortName,

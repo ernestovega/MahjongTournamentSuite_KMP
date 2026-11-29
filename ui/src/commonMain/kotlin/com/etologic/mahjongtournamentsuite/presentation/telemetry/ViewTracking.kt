@@ -13,6 +13,8 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryViewKind
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalPullToRefreshSlot
+import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefreshSlot
 import kotlinx.coroutines.delay
 import kotlin.time.TimeSource
 
@@ -53,7 +55,14 @@ private const val MAX_VIEW_SECONDS = 1800L
 fun TrackedScreen(name: String, content: @Composable () -> Unit) {
     TrackView(TelemetryViewKind.SCREEN, name, parent = null)
     val load = remember(name) { ScreenLoad(name) }
-    CompositionLocalProvider(LocalScreenName provides name, LocalScreenLoad provides load, content = content)
+    // Where the pull to refresh of the screen goes, also from the loads that run before its scaffold.
+    val pullSlot = remember(name) { PullToRefreshSlot() }
+    CompositionLocalProvider(
+        LocalScreenName provides name,
+        LocalScreenLoad provides load,
+        LocalPullToRefreshSlot provides pullSlot,
+        content = content,
+    )
 }
 
 /**
@@ -89,6 +98,28 @@ fun ReportScreenLoading(isLoading: Boolean) {
             },
         )
         publishScreenLoad(load.name, load.tab, kind, millis)
+    }
+}
+
+/**
+ * Counts `list_refreshed` each time the person pulls a list down to load it again, with the open screen and its tab.
+ * [com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold] calls it for every pull.
+ */
+@Composable
+fun rememberRefreshTracking(): () -> Unit {
+    val telemetry = LocalTelemetry.current
+    val screen = LocalScreenName.current
+    val load = LocalScreenLoad.current
+    return remember(telemetry, screen, load) {
+        {
+            telemetry.event(
+                TelemetryEvent.LIST_REFRESHED,
+                buildMap {
+                    if (screen != null) put(TelemetryParam.SCREEN, screen)
+                    load?.tab?.let { put(TelemetryParam.TAB, it) }
+                },
+            )
+        }
     }
 }
 

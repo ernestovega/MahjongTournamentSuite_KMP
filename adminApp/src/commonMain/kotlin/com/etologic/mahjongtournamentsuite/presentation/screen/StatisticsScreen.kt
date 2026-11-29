@@ -29,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FilteredStati
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.ResetScrollOnChange
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
@@ -84,14 +85,18 @@ fun StatisticsScreen(navController: NavHostController, route: StatisticsRoute) {
         (presenter.tournaments() as? AppResult.Success)?.let { tournaments = it.value }
         (presenter.registry() as? AppResult.Success)?.let { registry = it.value }
     }
-    LaunchedEffect(filters) {
+    // Pulling the statistics down reads them again. Each pull counts one more, so the load below runs again.
+    var reloadCount by remember { mutableStateOf(0) }
+    var pulled by remember { mutableStateOf(false) }
+    LaunchedEffect(filters, reloadCount) {
+        val again = pulled
         isLoading = true
         message = null
         when (filters.view) {
             StatisticsView.PERSON -> {
                 val emaId = filters.emaId.orEmpty()
-                if (person?.emaId != emaId) {
-                    person = null
+                if (again || person?.emaId != emaId) {
+                    if (!again) person = null
                     when (val result = presenter.person(emaId)) {
                         is AppResult.Success -> person = result.value
                         is AppResult.Failure -> message = result.error.toUiText()
@@ -100,8 +105,8 @@ fun StatisticsScreen(navController: NavHostController, route: StatisticsRoute) {
             }
             StatisticsView.TABLE, StatisticsView.SLOT, StatisticsView.TOURNAMENT -> {
                 val id = filters.tournamentId.orEmpty()
-                if (tournament?.tournament?.id != id) {
-                    tournament = null
+                if (again || tournament?.tournament?.id != id) {
+                    if (!again) tournament = null
                     when (val result = presenter.tournament(id)) {
                         is AppResult.Success -> tournament = result.value
                         is AppResult.Failure -> message = result.error.toUiText()
@@ -109,7 +114,7 @@ fun StatisticsScreen(navController: NavHostController, route: StatisticsRoute) {
                 }
             }
             StatisticsView.GROUP -> {
-                group = null
+                if (!again) group = null
                 when (val result = presenter.group(filters.groupFilter())) {
                     is AppResult.Success -> group = result.value
                     is AppResult.Failure -> message = result.error.toUiText()
@@ -118,10 +123,17 @@ fun StatisticsScreen(navController: NavHostController, route: StatisticsRoute) {
         }
         isLoading = false
         loadedOnce = true
+        pulled = false
     }
 
     AppScaffold(
         title = stringResource(Res.string.statistics),
+        pullToRefresh = PullToRefresh(pulled) {
+            if (!pulled) {
+                pulled = true
+                reloadCount++
+            }
+        },
         isLoading = isLoading,
         showBackgroundLogo = isLoading && !loadedOnce,
         contentLoading = isLoading && !loadedOnce,

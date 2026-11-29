@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -43,10 +41,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.LevelPermissions
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.RolesCatalog
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppSuccessDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -66,11 +65,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions
@@ -153,6 +154,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
 
 /** The permissions by area, in the order that every list of permissions shows them. */
 internal val PERMISSION_GROUPS: List<Pair<StringResource, List<Permission>>> = listOf(
@@ -295,15 +297,13 @@ fun RolesScreen(navController: NavHostController) {
     var draft by remember { mutableStateOf<RoleDraft?>(null) }
     var deleting by remember { mutableStateOf<CustomRole?>(null) }
 
-    fun refresh() {
-        scope.launch {
-            loading = true
-            when (val result = presenter.loadRoles()) {
-                is AppResult.Success -> catalog = result.value
-                is AppResult.Failure -> error = result.error.toUiText()
-            }
-            loading = false
+    fun refresh(): Job = scope.launch {
+        loading = true
+        when (val result = presenter.loadRoles()) {
+            is AppResult.Success -> catalog = result.value
+            is AppResult.Failure -> error = result.error.toUiText()
         }
+        loading = false
     }
     LaunchedEffect(presenter) { refresh() }
 
@@ -341,6 +341,8 @@ fun RolesScreen(navController: NavHostController) {
     }
 
     AppScaffold(
+        // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
+        pullToRefresh = rememberPullToRefresh { refresh().join() },
         title = stringResource(Res.string.roles_title),
         isLoading = loading || saving,
         contentLoading = loading && catalog == null,

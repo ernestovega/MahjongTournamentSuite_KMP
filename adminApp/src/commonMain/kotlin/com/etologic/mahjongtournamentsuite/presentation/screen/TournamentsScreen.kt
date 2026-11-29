@@ -113,6 +113,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.emaCountryFla
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusIfAttached
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusOnOpen
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
@@ -130,6 +131,7 @@ import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -194,45 +196,43 @@ fun TournamentsScreen(
     val usersFocusRequester = remember { FocusRequester() }
     val newTournamentFocusRequester = remember { FocusRequester() }
 
-    fun refresh(force: Boolean = false) {
-        coroutineScope.launch {
-            isRefreshing = true
-            errorMessage = null
+    fun refresh(force: Boolean = false): Job = coroutineScope.launch {
+        isRefreshing = true
+        errorMessage = null
 
-            when (val profileResult = presenter.loadProfile(force)) {
-                is AppResult.Success -> store.profile.value = profileResult.value
-                is AppResult.Failure -> errorMessage = profileResult.error.toUiText()
-            }
-
-            when (val adminResult = presenter.loadAdminStatus(force)) {
-                is AppResult.Success -> store.adminStatus.value = adminResult.value
-                is AppResult.Failure -> if (errorMessage == null) {
-                    errorMessage =
-                        adminResult.error.toUiText()
-                }
-            }
-
-            when (val tournamentsResult = presenter.loadTournaments(force)) {
-                is AppResult.Success -> {
-                    store.upsertTournaments(tournamentsResult.value)
-                }
-
-                is AppResult.Failure -> if (errorMessage == null) {
-                    errorMessage =
-                        tournamentsResult.error.toUiText()
-                }
-            }
-
-            when (val countriesResult = presenter.loadCountries(force)) {
-                is AppResult.Success -> countries = countriesResult.value
-                is AppResult.Failure -> if (errorMessage == null) {
-                    errorMessage =
-                        countriesResult.error.toUiText()
-                }
-            }
-
-            isRefreshing = false
+        when (val profileResult = presenter.loadProfile(force)) {
+            is AppResult.Success -> store.profile.value = profileResult.value
+            is AppResult.Failure -> errorMessage = profileResult.error.toUiText()
         }
+
+        when (val adminResult = presenter.loadAdminStatus(force)) {
+            is AppResult.Success -> store.adminStatus.value = adminResult.value
+            is AppResult.Failure -> if (errorMessage == null) {
+                errorMessage =
+                    adminResult.error.toUiText()
+            }
+        }
+
+        when (val tournamentsResult = presenter.loadTournaments(force)) {
+            is AppResult.Success -> {
+                store.upsertTournaments(tournamentsResult.value)
+            }
+
+            is AppResult.Failure -> if (errorMessage == null) {
+                errorMessage =
+                    tournamentsResult.error.toUiText()
+            }
+        }
+
+        when (val countriesResult = presenter.loadCountries(force)) {
+            is AppResult.Success -> countries = countriesResult.value
+            is AppResult.Failure -> if (errorMessage == null) {
+                errorMessage =
+                    countriesResult.error.toUiText()
+            }
+        }
+
+        isRefreshing = false
     }
 
     fun openTournament(tournament: Tournament) {
@@ -367,6 +367,8 @@ fun TournamentsScreen(
     }
 
     AppScaffold(
+        // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
+        pullToRefresh = rememberPullToRefresh { refresh(force = true).join() },
         title = stringResource(Res.string.tournaments),
         isLoading = isRefreshing || isLoading,
         contentLoading = isRefreshing && tournaments.isEmpty(),

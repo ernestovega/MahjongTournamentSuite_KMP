@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -45,6 +44,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ErrorGroup
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorGroupDetail
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorLogCursor
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorReportEntry
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -63,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWit
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -84,8 +85,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOrNull
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.app_errors
@@ -139,6 +138,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.time.Clock
+import kotlin.time.Instant
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
@@ -173,6 +174,8 @@ fun ErrorsScreen(navController: NavHostController) {
     val rowFocusRequesters = remember(groups.map(ErrorGroup::id)) { groups.associate { it.id to FocusRequester() } }
 
     var reloadCount by remember { mutableStateOf(0) }
+    // Pulling the list down reads it again, like the Reload button.
+    var pulled by remember { mutableStateOf(false) }
 
     // The period goes to the server. The screen then reads every page of that period, so no problem is left out.
     // The other filters work on the loaded problems.
@@ -195,6 +198,7 @@ fun ErrorsScreen(navController: NavHostController) {
         } while (cursor != null)
         loading = false
         loadedOnce = true
+        pulled = false
     }
 
     val now = Clock.System.now().toEpochMilliseconds()
@@ -218,6 +222,12 @@ fun ErrorsScreen(navController: NavHostController) {
     }
 
     AppScaffold(
+        pullToRefresh = PullToRefresh(pulled) {
+            if (!pulled) {
+                pulled = true
+                reloadCount++
+            }
+        },
         title = stringResource(Res.string.app_errors),
         isLoading = loading,
         // The list fills in while it loads, so the logo with a progress covers it only until the first problems.

@@ -1,10 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import mahjongtournamentsuite.adminapp.generated.resources.top_bar_new_user
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.foundation.layout.Column
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,10 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -50,16 +47,19 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppSuccessDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarActions
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_created_reset_sent
@@ -77,6 +77,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.removed_from_organiza
 import mahjongtournamentsuite.adminapp.generated.resources.role
 import mahjongtournamentsuite.adminapp.generated.resources.send_password_reset_count
 import mahjongtournamentsuite.adminapp.generated.resources.status
+import mahjongtournamentsuite.adminapp.generated.resources.top_bar_new_user
 import mahjongtournamentsuite.adminapp.generated.resources.user_deleted
 import mahjongtournamentsuite.adminapp.generated.resources.user_disabled
 import mahjongtournamentsuite.adminapp.generated.resources.user_enabled
@@ -170,39 +171,37 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     // An admin cannot delete the own account, so a bulk delete leaves it out.
     val deletableUids = chosenUids.filter { it != access?.uid }
 
-    fun refresh(force: Boolean = false) {
-        scope.launch {
-            loading = true
-            error = null
-            when (val status = presenter.loadAdminStatus(force)) {
-                is AppResult.Success -> access = status.value
-                is AppResult.Failure -> error = status.error.toUiText()
-            }
-            when (val result = presenter.loadUsers(force)) {
-                is AppResult.Success -> users = result.value
-                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
-            }
-            when (val result = presenter.loadTournaments(force)) {
-                is AppResult.Success -> tournaments = result.value
-                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
-            }
-            when (val result = presenter.loadOrganizations()) {
-                is AppResult.Success -> organizations = result.value
-                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
-            }
-            when (val result = presenter.loadEmaPlayers(force)) {
-                is AppResult.Success -> emaPlayers = result.value
-                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
-            }
-            if (access?.canReviewRequests == true) {
-                when (val result = presenter.loadAccountRequests()) {
-                    is AppResult.Success -> accountRequests = result.value
-                    is AppResult.Failure -> if (error == null) error = result.error.toUiText()
-                }
-            }
-            loading = false
-            loaded = true
+    fun refresh(force: Boolean = false): Job = scope.launch {
+        loading = true
+        error = null
+        when (val status = presenter.loadAdminStatus(force)) {
+            is AppResult.Success -> access = status.value
+            is AppResult.Failure -> error = status.error.toUiText()
         }
+        when (val result = presenter.loadUsers(force)) {
+            is AppResult.Success -> users = result.value
+            is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+        }
+        when (val result = presenter.loadTournaments(force)) {
+            is AppResult.Success -> tournaments = result.value
+            is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+        }
+        when (val result = presenter.loadOrganizations()) {
+            is AppResult.Success -> organizations = result.value
+            is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+        }
+        when (val result = presenter.loadEmaPlayers(force)) {
+            is AppResult.Success -> emaPlayers = result.value
+            is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+        }
+        if (access?.canReviewRequests == true) {
+            when (val result = presenter.loadAccountRequests()) {
+                is AppResult.Success -> accountRequests = result.value
+                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+            }
+        }
+        loading = false
+        loaded = true
     }
 
     fun saveUser(original: ManagedUser?, edit: AccountEdit) {
@@ -344,6 +343,8 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     val showResetFab = compact && access?.canSendPasswordResets == true && chosenUids.isNotEmpty() && !saving && !loading
     val canCreateUsers = access?.has(Permission.ACCOUNTS_CREATE_PLAYER) == true
     AppScaffold(
+        // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
+        pullToRefresh = rememberPullToRefresh { refresh(force = true).join() },
         title = stringResource(Res.string.app_users),
         isLoading = loading || saving,
         contentLoading = !loaded,

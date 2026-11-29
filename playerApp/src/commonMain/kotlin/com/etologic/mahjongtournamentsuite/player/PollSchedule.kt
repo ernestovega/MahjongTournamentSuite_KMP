@@ -1,8 +1,16 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -11,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Duration
@@ -118,33 +127,71 @@ internal object PollSchedule {
  * - Nothing is checked in the background. The return to the foreground checks at once.
  * - Only the first check uses [RefreshMode.FORCE], and only when [forceFirst] is true (a manual reload).
  * - [nextDelay] is read after each answer. Null waits until the app goes to the background and comes back.
+ * - A pull of the list ([refresh]) ends the wait and reads everything again with [RefreshMode.FORCE]. Its indicator
+ *   stays until that check answers.
  */
 internal suspend fun <T> pollForChanges(
     isStarted: Flow<Boolean>,
     forceFirst: Boolean,
     load: suspend (RefreshMode) -> AppResult<T>,
     nextDelay: () -> Duration?,
+    refresh: ManualRefresh? = null,
     onResult: suspend (AppResult<T>) -> Unit,
 ): Nothing {
     var forceNext = forceFirst
-    while (true) {
-        isStarted.first { it }
-        val mode = if (forceNext) RefreshMode.FORCE else RefreshMode.IF_CHANGED
-        forceNext = false
-        onResult(load(mode))
-        // Going to the background ends the wait, so the return checks at once. The wait counts with delay and not
-        // with withTimeout: in the Compose UI tests the test clock moves delay, while withTimeout keeps the real time.
-        val wait = nextDelay()
-        merge(
-            if (wait == null) {
-                emptyFlow()
-            } else {
-                flow {
-                    delay(wait)
-                    emit(Unit)
-                }
-            },
-            isStarted.filter { !it }.map { },
-        ).first()
+    var pulled = false
+    try {
+        while (true) {
+            isStarted.first { it }
+            val mode = if (forceNext) RefreshMode.FORCE else RefreshMode.IF_CHANGED
+            forceNext = false
+            onResult(load(mode))
+            if (pulled) refresh?.done()
+            // Going to the background ends the wait, so the return checks at once. The wait counts with delay and not
+            // with withTimeout: in the Compose UI tests the test clock moves delay, while withTimeout keeps the real time.
+            val wait = nextDelay()
+            pulled = merge(
+                if (wait == null) {
+                    emptyFlow()
+                } else {
+                    flow {
+                        delay(wait)
+                        emit(false)
+                    }
+                },
+                isStarted.filter { !it }.map { false },
+                refresh?.requests?.receiveAsFlow()?.map { true } ?: emptyFlow(),
+            ).first()
+            if (pulled) forceNext = true
+        }
+    } finally {
+        // A screen that closes or starts its checks again leaves no indicator behind.
+        refresh?.done()
     }
 }
+
+/**
+ * The pull to refresh of a screen that checks for changes with [pollForChanges]: a pull starts the next check at
+ * once, and [isRefreshing] stays true until it answers.
+ */
+@Stable
+internal class ManualRefresh {
+    var isRefreshing by mutableStateOf(false)
+        private set
+    internal val requests = Channel<Unit>(Channel.CONFLATED)
+
+    fun request() {
+        if (isRefreshing) return
+        isRefreshing = true
+        requests.trySend(Unit)
+    }
+
+    internal fun done() {
+        isRefreshing = false
+    }
+
+    val pullToRefresh: PullToRefresh get() = PullToRefresh(isRefreshing, ::request)
+}
+
+@Composable
+internal fun rememberManualRefresh(key: Any? = Unit): ManualRefresh = remember(key) { ManualRefresh() }

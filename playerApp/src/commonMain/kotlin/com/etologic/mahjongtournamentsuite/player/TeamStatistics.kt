@@ -26,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.TeamRanking
 import com.etologic.mahjongtournamentsuite.domain.model.byRound
+import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.usecase.TournamentStatisticsData
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
@@ -35,11 +36,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStatisticsPanel
+import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.StatCard
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.TeamRoundsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.hasResults
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentScrollState
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -85,12 +88,15 @@ internal fun TeamStatisticsTab(
     val presenter = koinInject<PlayerStatisticsPresenter>()
     var data by remember(tournamentId) { mutableStateOf<TournamentStatisticsData?>(null) }
     var message by remember(tournamentId) { mutableStateOf<UiText?>(null) }
-    LaunchedEffect(tournamentId) {
-        when (val result = presenter.tournament(tournamentId)) {
+    suspend fun load(mode: RefreshMode) {
+        when (val result = presenter.tournament(tournamentId, mode, track = mode != RefreshMode.FORCE)) {
             is AppResult.Success -> data = result.value
-            is AppResult.Failure -> message = result.error.toUiText()
+            is AppResult.Failure -> if (data == null) message = result.error.toUiText()
         }
     }
+    LaunchedEffect(tournamentId) { load(RefreshMode.IF_CHANGED) }
+    // Pulling the statistics down reads them again.
+    ProvidePullToRefresh(rememberPullToRefresh { load(RefreshMode.FORCE) })
     val loading = data == null && message == null
     LaunchedEffect(loading) { onLoadingChange(loading) }
     DisposableEffect(Unit) { onDispose { onLoadingChange(false) } }
