@@ -384,7 +384,7 @@ private fun ListsCard(
 }
 
 /** The tiebreak text of the list [key], or null for a list that has none. */
-private fun rankingTiebreak(key: String): StringResource? = when (key) {
+internal fun rankingTiebreak(key: String): StringResource? = when (key) {
     "players" -> Res.string.ranking_tiebreak_players
     "teams" -> Res.string.ranking_tiebreak_teams
     "chicken-hands" -> Res.string.ranking_tiebreak_chicken

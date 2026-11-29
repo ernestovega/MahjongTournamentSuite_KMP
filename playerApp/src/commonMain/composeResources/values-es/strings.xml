@@ -358,9 +358,12 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="ranking_frozen_notice">Clasificación congelada tras la ronda %1$d. Los resultados finales se conocerán en la entrega de premios.</string>
     <string name="table_results_hidden_title">Resultados ocultos hasta la entrega de premios</string>
     <string name="table_results_hidden_message">Solo los jugadores de esta mesa ven sus manos hasta que la organización revele los resultados.</string>
-    <string name="ranking_tiebreak_chicken">Empates: más puntos de mano en esas manos del pollo, luego más puntos y luego más puntuación.</string>
-    <string name="ranking_tiebreak_best">Empates: una mano autorrobada va antes que una ganada por descarte, luego más puntos y luego más puntuación.</string>
     <string name="preg_fee_label">Importe</string>
     <string name="preg_extras_until">Puedes cambiar tus opciones hasta el %1$s.</string>
     <string name="preg_own_title">Tu inscripción</string>
+    <string name="ranking_ties_title">Empates</string>
+    <string name="ranking_tiebreak_players">Más puntos y luego más puntuación.</string>
+    <string name="ranking_tiebreak_teams">Más puntos sumando a todos sus jugadores y luego más puntuación.</string>
+    <string name="ranking_tiebreak_chicken">Más puntos de mano en esas manos del pollo, luego más puntos y luego más puntuación.</string>
+    <string name="ranking_tiebreak_best">Una mano autorrobada va antes que una ganada por descarte, luego más puntos y luego más puntuación.</string>
 </resources>

@@ -138,6 +138,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.points
 import mahjongtournamentsuite.adminapp.generated.resources.previous_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_title
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_ties_title
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_first_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_second_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_third_place
@@ -397,7 +398,7 @@ private fun RankingStandaloneContent(
                                             PaddingValues(start = 8.dp, top = compactTop, end = 8.dp, bottom = 132.dp)
                                         } else {
                                             // The bar of the buttons at the bottom, when they are on the ranking, covers no row.
-                                            PaddingValues(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = if (separateControls) 0.dp else 80.dp)
+                                            PaddingValues(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = if (separateControls) 40.dp else 112.dp)
                                         },
                                     )
                                     .appFocusGroup(),
@@ -517,6 +518,27 @@ private fun RankingStandaloneContent(
                                         .padding(if (compact) PaddingValues(16.dp) else PaddingValues(start = 24.dp, top = if (separateControls) 24.dp else 32.dp))
                                         .testTag("ranking_countdown"),
                                 )
+                            }
+                            // How the ties of the list on screen go: small and faint at the bottom, over the bar of the buttons when there
+                            // is one (Ernesto, 2026-11-29).
+                            if (showsPage) {
+                                val tiebreakBottom = when {
+                                    separateControls -> 8.dp
+                                    compact -> 72.dp
+                                    else -> 80.dp
+                                }
+                                currentPage?.key?.let(::rankingTiebreak)?.let { tiebreak ->
+                                    Text(
+                                        text = stringResource(Res.string.ranking_ties_title) + " · " + stringResource(tiebreak),
+                                        style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .padding(start = 24.dp, end = 24.dp, bottom = tiebreakBottom)
+                                            .testTag("ranking_tiebreak"),
+                                    )
+                                }
                             }
                             // The buttons on the ranking (Android and iOS) are a bar at the bottom on every screen, as on a phone
                             // (Ernesto, 2026-11-29), with the other settings in its sheet.
@@ -858,7 +880,10 @@ private fun RankingPage(
                 .then(if (compact) Modifier else Modifier.horizontalScrollWithIndicators(rememberScrollState())),
             contentAlignment = Alignment.TopCenter,
         ) {
-            val headerHeight = 28.dp
+            // On a phone layout wider than a phone, such as a tablet held upright, the text grows with the width, so the
+            // room can read it (Ernesto, 2026-11-29).
+            val compactScale = if (compact) (maxWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE) else 1f
+            val headerHeight = 28.dp * compactScale
             // The title goes with the table, so the two are centered together when the rows do not fill the screen.
             val titleHeight = when {
                 !showTitle -> 0.dp
@@ -881,7 +906,9 @@ private fun RankingPage(
                 onMaxRowsChanged(maxRowsAtReadableFont)
             }
             val textStyle = if (compact) {
-                MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                MaterialTheme.typography.bodyLarge.let {
+                    it.copy(fontSize = it.fontSize * compactScale, lineHeight = it.lineHeight * compactScale, fontWeight = FontWeight.Bold)
+                }
             } else {
                 MaterialTheme.typography.headlineSmall.copy(
                     fontSize = fontSize,
@@ -891,7 +918,9 @@ private fun RankingPage(
             }
             // The photo is as tall as a line of text, so it does not change the rows that fit on a page.
             val photoSize = with(androidx.compose.ui.platform.LocalDensity.current) { textStyle.lineHeight.toDp() }
-            val headerStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+            val headerStyle = MaterialTheme.typography.labelLarge.let {
+                it.copy(fontSize = it.fontSize * compactScale, lineHeight = it.lineHeight * compactScale, fontWeight = FontWeight.Bold)
+            }
             // The team in a smaller text, up to two lines in the height of one line (Ernesto, 2026-11-27).
             val teamStyle = textStyle.copy(
                 fontSize = (textStyle.lineHeight.value * TEAM_TEXT_SCALE).sp,
@@ -1400,6 +1429,12 @@ private val ROW_BASE_VERTICAL_PADDING = 2.dp
 // The title leaves some room above the header of the table (Ernesto, 2026-11-27).
 private val RANKING_TITLE_HEIGHT = 64.dp
 private val COMPACT_RANKING_TITLE_HEIGHT = 36.dp
+
+/** The width of a phone, where the phone layout of the ranking has its normal text size. */
+private val COMPACT_REFERENCE_WIDTH = 412.dp
+
+/** How much the text of the phone layout can grow on a wider screen. */
+private const val COMPACT_MAX_TEXT_SCALE = 2f
 
 /** The room over the title on a wide screen, in the list, so it scrolls away with the title. */
 private val RANKING_TITLE_TOP = 16.dp
