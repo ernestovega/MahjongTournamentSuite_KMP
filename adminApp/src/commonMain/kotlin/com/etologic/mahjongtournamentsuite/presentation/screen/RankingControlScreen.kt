@@ -93,6 +93,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playb
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_best
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_chicken
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_place
 import mahjongtournamentsuite.adminapp.generated.resources.seconds_short
 import mahjongtournamentsuite.adminapp.generated.resources.show_first_3
@@ -339,6 +341,14 @@ private fun ListsCard(
                     }
                 }
             }
+        }
+        // How the ties of the special lists go (Ernesto, 2026-11-29).
+        val tiebreaks = listOfNotNull(
+            stringResource(Res.string.ranking_tiebreak_chicken).takeIf { status.pages.any { it.key == "chicken-hands" } },
+            stringResource(Res.string.ranking_tiebreak_best).takeIf { status.pages.any { it.key == "best-hands" } },
+        )
+        tiebreaks.forEach { text ->
+            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -1347,4 +1347,6 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="regx_col_total">Betrag</string>
     <string name="regx_money">%1$s erwartet · %2$s bezahlt</string>
     <string name="ranking_round_of">Runde %1$d von %2$d</string>
+    <string name="ranking_tiebreak_chicken">Gleichstand: mehr Handpunkte in diesen Hühnerhänden, dann mehr Punkte, dann mehr Score.</string>
+    <string name="ranking_tiebreak_best">Gleichstand: eine selbst gezogene Hand vor einer auf Abwurf gewonnenen, dann mehr Punkte, dann mehr Score.</string>
 </resources>

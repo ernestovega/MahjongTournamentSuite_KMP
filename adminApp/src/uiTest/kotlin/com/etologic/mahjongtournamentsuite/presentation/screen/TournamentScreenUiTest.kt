@@ -937,11 +937,7 @@ class TournamentScreenUiTest {
                 onAllNodes((hasText(name) or hasContentDescription(name)) and hasClickAction()).onFirst().performClick()
                 waitForIdle()
             }
-<<<<<<< HEAD
             // The QR button opens a menu with the theme of the window first.
-=======
-            // The QR asks for the theme of its window.
->>>>>>> claude/project-thread-tbom9b
             onNodeWithTag("table_qr_show_light").performClick()
             waitForIdle()
             onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()

@@ -357,6 +357,8 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="ranking_frozen_notice">Classement figé après le tour %1$d. Les résultats finaux seront dévoilés à la remise des prix.</string>
     <string name="table_results_hidden_title">Résultats masqués jusqu'à la remise des prix</string>
     <string name="table_results_hidden_message">Seuls les joueurs de cette table voient ses mains jusqu'à ce que l'organisation révèle les résultats.</string>
+    <string name="ranking_tiebreak_chicken">Égalités : plus de points de main dans ces mains poulet, puis plus de points, puis plus de score.</string>
+    <string name="ranking_tiebreak_best">Égalités : une main gagnée en tirant elle-même avant une main gagnée sur une défausse, puis plus de points, puis plus de score.</string>
     <string name="preg_fee_label">Tarif</string>
     <string name="preg_extras_until">Tu peux modifier tes options jusqu'au %1$s.</string>
     <string name="preg_own_title">Ton inscription</string>

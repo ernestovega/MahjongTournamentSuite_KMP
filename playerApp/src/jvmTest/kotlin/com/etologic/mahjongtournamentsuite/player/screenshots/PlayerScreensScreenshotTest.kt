@@ -301,6 +301,19 @@ class PlayerScreensScreenshotTest {
     @Test
     fun tournamentRanking() = playerScreenshots("tournament-ranking", ready = { openTab(MainTab.RANKING) }) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** The chicken hands, with how their ties go under the list (Ernesto, 2026-11-29). */
+    @Test
+    fun tournamentRankingChicken() = playerScreenshots(
+        "tournament-ranking-chicken",
+        ready = {
+            openTab(MainTab.RANKING)
+            val tab = playerText("ranking_chicken_short")
+            waitForText(tab)
+            onAllNodesWithText(tab).onFirst().performClick()
+            waitForIdle()
+        },
+    ) { nav -> TournamentScreen(nav, ONGOING) }
+
     /** The results are hidden from round 3 until the prize giving: the ranking after round 2 with its frozen notice. */
     @Test
     fun tournamentRankingHidden() = playerScreenshots(

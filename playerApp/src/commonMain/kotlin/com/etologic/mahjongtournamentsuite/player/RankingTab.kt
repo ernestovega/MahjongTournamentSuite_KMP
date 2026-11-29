@@ -92,6 +92,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_messa
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_title
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_points_score
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_best
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_chicken
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_after_round
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_now
 import mahjongtournamentsuite.playerapp.generated.resources.scope_me
@@ -257,6 +259,12 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
         // The choice of the round shows once a round has a ranking. Share needs lines to share.
         roundButton = if (playedRounds.isEmpty()) null else ({ RankingRoundButton(playedRounds, round, { afterRound = it }) }),
         onShare = { sharing = true },
+        // How the ties go, under the list (Ernesto, 2026-11-29).
+        footnote = when (kind) {
+            RankingKind.CHICKEN -> stringResource(Res.string.ranking_tiebreak_chicken)
+            RankingKind.BEST -> stringResource(Res.string.ranking_tiebreak_best)
+            else -> null
+        },
         tabs = {
             if (kinds.size > 1) {
                 val selectedIndex = kinds.indexOf(kind)
@@ -319,6 +327,8 @@ private fun RankingRows(
     /** The button that chooses the ranking of now or of a past round. Null before any round has a ranking. */
     roundButton: (@Composable () -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    /** A note under the list, such as how its ties go. */
+    footnote: String? = null,
 ) {
     if (rows.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -379,6 +389,17 @@ private fun RankingRows(
                 }
                 items(visible, key = { it.key }) { row ->
                     RankingCard(row, onPlayerClick, narrow)
+                }
+                footnote?.let { text ->
+                    item(key = "footnote") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("ranking_tiebreak"),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
         }
