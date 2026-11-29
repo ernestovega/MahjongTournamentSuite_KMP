@@ -60,14 +60,23 @@ jobs:
             os: macos-26
             task: packageDmg
             dir: dmg
+            file: MTS-macos-arm64.dmg
+          # jpackage builds for the processor of the runner, so the Intel DMG needs an Intel runner.
+          - name: macOS (Intel)
+            os: macos-15-intel
+            task: packageDmg
+            dir: dmg
+            file: MTS-macos-x64.dmg
           - name: Windows
             os: windows-latest
             task: packageMsi
             dir: msi
+            file: MTS-windows-x64.msi
           - name: Linux
             os: ubuntu-latest
             task: packageDeb
             dir: deb
+            file: mts_amd64.deb
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -145,16 +154,12 @@ jobs:
         run: |
           mkdir -p out
           FILE=$(ls suite/build/compose/binaries/main/${{ matrix.dir }}/* | head -1)
-          case "${{ matrix.dir }}" in
-            dmg) cp "$FILE" out/MTS-macos-arm64.dmg ;;
-            msi) cp "$FILE" out/MTS-windows-x64.msi ;;
-            deb) cp "$FILE" out/mts_amd64.deb ;;
-          esac
+          cp "$FILE" "out/${{ matrix.file }}"
           ls -la out
 
       - uses: actions/upload-artifact@v7
         with:
-          name: desktop-${{ matrix.dir }}
+          name: desktop-${{ matrix.file }}
           path: out/*
           if-no-files-found: error
 
@@ -183,7 +188,7 @@ jobs:
           cat > notes.md <<EOF
           MTS $VERSION for the desktop: the player part and the admin part, like the Android and iOS apps.
 
-          - **macOS** (Apple silicon): open the .dmg and drag MTS to Applications.
+          - **macOS**: open the .dmg and drag MTS to Applications. MTS-macos-arm64.dmg for Apple silicon (M1 and later), MTS-macos-x64.dmg for Intel.
           - **Windows**: run the .msi. Windows may warn the first time: More info > Run anyway.
           - **Linux** (Debian, Ubuntu): \`sudo apt install ./mts_amd64.deb\`
 

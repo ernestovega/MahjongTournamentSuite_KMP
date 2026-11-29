@@ -338,6 +338,7 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Mac mit Apple silicon</string>
+    <string name="apps_mac_intel">Für Mac mit Intel herunterladen</string>
     <string name="apps_windows_detail">Installationsprogramm für Windows 10 und 11</string>
     <string name="apps_linux_detail">Debian und Ubuntu</string>
     <string name="apps_detail_version">%1$s · Version %2$s</string>
