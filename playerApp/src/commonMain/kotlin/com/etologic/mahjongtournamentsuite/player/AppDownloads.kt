@@ -378,7 +378,7 @@ private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: Str
             }
         }
         if (url == null) {
-            ComingSoon()
+            ComingSoon(featured = true)
         } else {
             DebouncedButton(onClick = { onOpen(url) }, modifier = Modifier.widthIn(min = 220.dp)) { ButtonText(platform.buttonText()) }
         }
