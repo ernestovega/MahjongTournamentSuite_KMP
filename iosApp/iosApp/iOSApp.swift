@@ -17,6 +17,13 @@ struct IOSApp: App {
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     if let url = activity.webpageURL { openLink(url) }
                 }
+                // The interface tests (iosAppUITests) hand the app a link this way: on the simulator a test cannot open a
+                // universal link of the site in the app. The app itself never has this variable.
+                .onAppear {
+                    if let link = ProcessInfo.processInfo.environment["MTS_UI_TEST_LINK"], let url = URL(string: link) {
+                        openLink(url)
+                    }
+                }
         }
     }
 

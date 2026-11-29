@@ -80,7 +80,7 @@ jobs:
     name: Build and open in the simulator
     # The repository is public, so the macOS runners cost nothing.
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
 
@@ -187,9 +187,35 @@ jobs:
           done
           if xcrun simctl spawn "$DEVICE" launchctl list | grep -q com.etologic.mahjongtournamentsuite; then echo "App running"; else echo "::error::The app is not running on the iPad"; exit 1; fi
 
+      # The interface tests in Swift (iosApp/iosAppUITests) on an iPhone and an iPad at the same time: the start of the
+      # app with Firebase, a link of the site and the way back from the background. Both devices must pass.
+      - name: Interface tests on an iPhone and an iPad
+        run: |
+          IPHONE=$(xcrun simctl list devices available | grep -E "^\s+iPhone [0-9]+ Pro \(" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          IPAD=$(xcrun simctl list devices available | grep -E "^\s+iPad Pro 13-inch" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          [ -n "$IPAD" ] || IPAD=$(xcrun simctl list devices available | grep -E "^\s+iPad" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          echo "iPhone $IPHONE, iPad $IPAD"
+          xcrun simctl ui "$IPAD" appearance light || true
+          set -o pipefail
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -derivedDataPath build/ios \
+            -destination "platform=iOS Simulator,id=$IPHONE" \
+            -destination "platform=iOS Simulator,id=$IPAD" \
+            -resultBundlePath build/ios-screens/ui-tests.xcresult \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            test > build/xcodebuild-ui-tests.log 2>&1 || {
+              grep -nE ": error:|error: |Test Case .* failed|XCTAssert|Testing failed|FAILED" build/xcodebuild-ui-tests.log | head -80 || true
+              exit 1
+            }
+          grep -E "Test Case .*(passed|failed)|Executed [0-9]+ test" build/xcodebuild-ui-tests.log | tail -20
+
       - name: Keep the build log
         if: always()
-        run: mkdir -p build/ios-screens && cp build/xcodebuild.log build/ios-screens/ 2>/dev/null || true
+        run: mkdir -p build/ios-screens && cp build/xcodebuild.log build/xcodebuild-ui-tests.log build/ios-screens/ 2>/dev/null || true
 
       - uses: actions/upload-artifact@v7
         if: always()

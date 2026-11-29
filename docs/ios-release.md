@@ -87,6 +87,13 @@ universal links) and the shared UI tests on the iOS simulator.
   (`jvmTest`) and on the iOS simulator (`iosTest`) alike: the same files, compiled for each. A UI test goes there when
   it uses only common APIs (`runComposeUiTest`, no `java.*`, `String.format`, `runDesktopComposeUiTest` or JUnit
   rules); the others stay in `src/jvmTest`. The screenshot tests stay on the desktop.
+- `suite/src/e2eTest` holds the end-to-end tests of the whole app (a copy of `androidApp/src/androidTest`), which
+  `.github/workflows/ios-e2e.yml` (Test · UI (iOS simulator)) runs every night on the simulator against the local
+  backend: the admin part on an iPad on its side and the player part on an iPhone.
+- `iosApp/iosAppUITests` holds the interface tests in Swift (XCUITest) of the real app: it starts with Firebase (the
+  analytics question shows only then), a link of the site opens its screen (handed in through the variable
+  `MTS_UI_TEST_LINK`, since the simulator cannot open a universal link of an unsigned app), and it comes back from the
+  background. Build · iOS runs them on an iPhone and an iPad at the same time.
 
 Both iOS workflows select Xcode 27 (iOS 27 SDK), which App Store Connect requires from April 2027. Until the GitHub macOS runner ships Xcode 27 they fall back to the newest Xcode on it (26.6 in November 2026) and print a warning.
 
