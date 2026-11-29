@@ -66,15 +66,16 @@ jobs:
         include:
           - name: macOS (Apple silicon)
             os: macos-26
-            task: packageDmg
+            task: :suite:packageDmg
             dir: dmg
           - name: Windows
             os: windows-latest
-            task: packageMsi
+            # The MSI, and the app as it is for the MSIX.
+            task: :suite:packageMsi :suite:createDistributable
             dir: msi
           - name: Linux
             os: ubuntu-latest
-            task: packageDeb
+            task: :suite:packageDeb :suite:createDistributable
             dir: deb
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -123,7 +124,7 @@ jobs:
         env:
           # The analytics of the desktop app (data/build.gradle.kts).
           MTS_GA4_API_SECRET: ${{ secrets.MTS_GA4_API_SECRET }}
-        run: ./gradlew :suite:${{ matrix.task }} --no-configuration-cache
+        run: ./gradlew ${{ matrix.task }} --no-configuration-cache
 
       # The package of the Microsoft Store, from the same app that the MSI installs. The identity is in the variables
       # of the repository (Settings > Secrets and variables > Actions > Variables): it is not secret.
@@ -134,6 +135,11 @@ jobs:
           MSSTORE_PUBLISHER: ${{ vars.MSSTORE_PUBLISHER }}
           MSSTORE_PUBLISHER_DISPLAY_NAME: ${{ vars.MSSTORE_PUBLISHER_DISPLAY_NAME }}
         run: scripts/msix.sh "${{ needs.version.outputs.version }}" msix/MTS-windows-x64.msix
+
+      # The Linux app as it is, which Flathub repackages (packaging/flatpak, docs/flathub.md).
+      - name: Tarball for Flathub
+        if: runner.os == 'Linux'
+        run: scripts/linux-tarball.sh "${{ needs.version.outputs.version }}" out/mts-linux-x64.tar.gz
 
       # Not in the release: an unsigned MSIX does not install by a double click. Only the Store job takes it.
       - uses: actions/upload-artifact@v7
@@ -184,6 +190,47 @@ jobs:
           path: out/*
           if-no-files-found: error
 
+  # Builds the Flatpak from the tarball of the Linux job, as Flathub will, and runs the linter of Flathub, so a broken
+  # recipe shows here before the Flathub bot takes the release. The bundle stays in the artifacts, to try it:
+  # flatpak install --user MTS.flatpak
+  flatpak:
+    name: Flatpak
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop-deb
+          path: out
+
+      - name: Recipe with the local tarball
+        run: |
+          cp out/mts-linux-x64.tar.gz packaging/flatpak/
+          sed -E -e 's|^( *)url: https://github.com/.*/mts-linux-x64.tar.gz$|\1path: mts-linux-x64.tar.gz|' \
+            -e "/sha256: '@SHA256@'/d" \
+            packaging/flatpak/io.github.ernestovega.MTS.yml > packaging/flatpak/local.yml
+          grep -q 'path: mts-linux-x64.tar.gz' packaging/flatpak/local.yml
+
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: MTS.flatpak
+          manifest-path: packaging/flatpak/local.yml
+          cache: false
+
+      - name: Flathub linter
+        continue-on-error: true
+        run: |
+          flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install -y --user flathub org.flatpak.Builder
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest packaging/flatpak/io.github.ernestovega.MTS.yml || true
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
+
   # Releases leave only from main, like the store uploads (docs/ci-deploy.md, "Branches"). From another branch the run
   # only builds the installers, which stay in the artifacts of the run.
   release:
@@ -211,7 +258,7 @@ jobs:
 
           - **macOS** (Apple silicon): open the .dmg and drag MTS to Applications.
           - **Windows**: run the .msi. Windows may warn the first time: More info > Run anyway.
-          - **Linux** (Debian, Ubuntu): \`sudo apt install ./mts_amd64.deb\`
+          - **Linux** (Debian, Ubuntu): \`sudo apt install ./mts_amd64.deb\`. Other systems: \`mts-linux-x64.tar.gz\` and run \`MTS/bin/MTS\`.
 
           The app tells you when a new version is out.
           EOF

@@ -9,7 +9,7 @@ the admin part with the button of the top bar (`SuiteRoot`). It runs on macOS (A
 | Version | The admin version (`admin-versionName`), like the Android and iOS apps. See [versioning.md](versioning.md) |
 | Backend | Production only |
 | Installers | macOS `.dmg` (signed and notarized), Windows `.msi` (per user, no administrator), Linux `.deb` |
-| Where | GitHub releases tagged `desktop-v<version>`; Windows also in the Microsoft Store (`.msix`) |
+| Where | GitHub releases tagged `desktop-v<version>`; Windows also in the Microsoft Store (`.msix`), Linux also on Flathub ([flathub.md](flathub.md)) |
 | Updates | At start the app asks GitHub for the newest `desktop-v*` release and offers it in a dialog (`DesktopUpdates.kt`) |
 
 ## Run it

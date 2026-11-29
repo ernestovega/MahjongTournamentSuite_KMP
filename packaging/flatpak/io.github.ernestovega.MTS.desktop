@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MTS
+GenericName=Mahjong Tournament Suite
+Comment=Follow, play and run Mahjong tournaments with MCR rules
+Exec=mts
+Icon=io.github.ernestovega.MTS
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=mahjong;mcr;tournament;ranking;ema;
