@@ -477,9 +477,20 @@ internal fun RegistrationsTab(tournament: Tournament) {
     }
 }
 
-/** "12/60 · Waiting list: 3". */
+/**
+ * "12/60 · Waiting list: 3". The waiting list never splits across two lines: on a narrow card the line breaks after the
+ * dot, so the label and its number stay together.
+ */
 @Composable
-internal fun registrationPlacesText(confirmed: Int, maxPlayers: Int?, waiting: Int): String = stringResource(Res.string.preg_places, confirmed, maxPlayers?.toString() ?: "∞", waiting)
+internal fun registrationPlacesText(confirmed: Int, maxPlayers: Int?, waiting: Int): String = keepWaitingTogether(stringResource(Res.string.preg_places, confirmed, maxPlayers?.toString() ?: "∞", waiting))
+
+/** The spaces after the " · " of [text] turn into no-break spaces. */
+internal fun keepWaitingTogether(text: String): String {
+    val dot = text.indexOf(" · ")
+    if (dot < 0) return text
+    val start = dot + 3
+    return text.substring(0, start) + text.substring(start).replace(' ', '\u00A0')
+}
 
 /** The width under which the rows of the summary put their title over their value, as on a phone. */
 private val CompactSummaryWidth = 600.dp

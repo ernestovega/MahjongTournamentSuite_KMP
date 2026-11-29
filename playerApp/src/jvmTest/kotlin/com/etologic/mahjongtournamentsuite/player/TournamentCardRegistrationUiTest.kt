@@ -55,7 +55,7 @@ class TournamentCardRegistrationUiTest {
     fun anOpenTournamentShowsItsPlacesAndTheButtonToRegister() = runComposeUiTest {
         card(tournament(), mark = null)
 
-        onNodeWithText("40/64 · Waiting list: 3").assertExists()
+        onNodeWithText("40/64 · Waiting\u00A0list:\u00A03").assertExists()
         onNodeWithTag("tournament-register").performClick()
         waitForIdle()
         assertEquals(1, opened, "Register opens the tournament, where the person registers")
@@ -83,13 +83,19 @@ class TournamentCardRegistrationUiTest {
     @Test
     fun withoutALimitThePlacesHaveNoEnd() = runComposeUiTest {
         card(tournament().copy(registration = RegistrationSettings(maxPlayers = null, confirmed = 12)), mark = null)
-        onNodeWithText("12/∞ · Waiting list: 0").assertExists()
+        onNodeWithText("12/∞ · Waiting\u00A0list:\u00A00").assertExists()
     }
 
     @Test
     fun afterTheDrawTheCardHasNoRegistrations() = runComposeUiTest {
         card(tournament().copy(drawPending = false), mark = null)
         onNodeWithTag("tournament-register").assertDoesNotExist()
-        onNodeWithText("Waiting list:", substring = true).assertDoesNotExist()
+        onNodeWithText("Waiting\u00A0list:", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theWaitingListKeepsItsWordsTogether() {
+        assertEquals("54/80 · Lista\u00A0de\u00A0espera:\u00A00", keepWaitingTogether("54/80 · Lista de espera: 0"))
+        assertEquals("no dot here", keepWaitingTogether("no dot here"))
     }
 }
