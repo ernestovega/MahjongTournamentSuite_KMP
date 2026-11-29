@@ -362,11 +362,7 @@
     <string name="weekday_friday">пятница</string>
     <string name="weekday_saturday">суббота</string>
     <string name="weekday_sunday">воскресенье</string>
-    <string name="tab_general">Общее</string>
-    <string name="tab_venue">Место</string>
     <string name="tab_branding">Оформление</string>
-    <string name="tab_schedule">Расписание</string>
-    <string name="tab_data">Данные</string>
     <string name="field_error_name_required">Название обязательно.</string>
     <string name="field_error_short_name">Используйте от 1 до 10 символов.</string>
     <string name="field_error_players">Должно быть кратно 4 и не меньше %1$d.</string>
@@ -925,7 +921,6 @@
     <string name="organization_country_needed">Выберите страну организации.</string>
     <string name="organization_delete_title">Удалить организацию?</string>
     <string name="organization_delete_text">Организация удаляется навсегда.\nЕё администраторы клуба теряют её.\n\nОрганизацию, которая ещё организует турниры, удалить нельзя.</string>
-    <string name="tab_organizers">Организаторы</string>
     <string name="tournament_main_organizer">Главный организатор</string>
     <string name="tournament_co_organizers">Соорганизаторы</string>
     <string name="tournament_add_co_organizer">Добавить соорганизатора</string>
@@ -1403,4 +1398,14 @@
     <string name="regx_money">Ожидается %1$s · оплачено %2$s</string>
     <string name="ranking_round_of">Раунд %1$d из %2$d</string>
     <string name="projection_language">Язык на экране</string>
+    <string name="form_section_tournament">Турнир</string>
+    <string name="form_section_format">Формат</string>
+    <string name="form_section_scoring">Подсчёт очков</string>
+    <string name="form_section_scoring_visibility">Очки и видимость</string>
+    <string name="form_section_venue">Место</string>
+    <string name="form_section_organizers">Организаторы</string>
+    <string name="form_section_dates">Даты и расписание</string>
+    <string name="form_section_data">Данные</string>
+    <string name="form_section_missing">Не заполнено</string>
+    <string name="form_section_check">Проверьте этот раздел</string>
 </resources>

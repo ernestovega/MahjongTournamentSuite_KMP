@@ -59,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
+import com.etologic.mahjongtournamentsuite.presentation.presenter.IdCardProofPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TableManagerPresenter
@@ -142,6 +143,7 @@ private class ScreenHarness(
                             single<AdminRepository> { FakeAdminRepository(role ?: GlobalUserRole.EDITOR) }
                             single<AuthRepository> { FakeSignedInAuthRepository() }
                             factory { TournamentsPresenter(get(), get(), get()) }
+                            factory { IdCardProofPresenter(get()) }
                             single { AppMemoryStore().also { store -> role?.let { store.adminStatus.value = AdminStatus("u1", it) } } }
                             factory { TablesPresenter(get(), get(), get()) }
                             single<PlayerAccountRepository> { FakePlayerAccountRepository() }
@@ -919,8 +921,6 @@ class TournamentScreenUiTest {
             loadScreen()
             onNode(hasContentDescription("Edit tournament")).performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Data").fetchSemanticsNodes().isNotEmpty() }
-            onAllNodes(hasText("Data") and hasClickAction()).onFirst().performClick()
-            waitForIdle()
             onNodeWithTag("changePlayerCount").performScrollTo().performClick()
             waitForText("Player count of t1")
         }

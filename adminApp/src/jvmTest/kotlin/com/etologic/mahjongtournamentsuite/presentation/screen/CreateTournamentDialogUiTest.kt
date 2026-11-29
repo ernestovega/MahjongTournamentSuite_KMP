@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -78,20 +79,11 @@ class CreateTournamentDialogUiTest {
         showForm()
 
         // Each required label has a separate star text. The fields without a star are optional.
-        onAllNodesWithText(" *").assertCountEquals(GeneralRequiredFieldCount)
+        // The form shows every section, one under the other.
+        onAllNodesWithText(" *").assertCountEquals(
+            GeneralRequiredFieldCount + OrganizersRequiredFieldCount + VenueRequiredFieldCount + ScheduleRequiredFieldCount,
+        )
         onNodeWithText("Fields marked with * are required.").assertExists()
-
-        onNodeWithText("Organizers").scrollToAndClick()
-        waitForIdle()
-        onAllNodesWithText(" *").assertCountEquals(OrganizersRequiredFieldCount)
-
-        onNodeWithText("Venue").scrollToAndClick()
-        waitForIdle()
-        onAllNodesWithText(" *").assertCountEquals(VenueRequiredFieldCount)
-
-        onNodeWithText("Schedule").scrollToAndClick()
-        waitForIdle()
-        onAllNodesWithText(" *").assertCountEquals(ScheduleRequiredFieldCount)
     }
 
     /** With registrations open there is no draw now, so "How does the draw work?" is not shown until the switch is off again. */
@@ -195,7 +187,6 @@ class CreateTournamentDialogUiTest {
         onNodeWithText("Name is required.").assertExists()
         onNodeWithText("Use 1 to 10 characters.").assertExists()
 
-        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Select a host country.").assertExists()
         onNodeWithText("City is required.").assertExists()
@@ -204,28 +195,25 @@ class CreateTournamentDialogUiTest {
     }
 
     @Test
-    fun aWrongFieldOnAnotherTabOpensThatTab() = runComposeUiTest {
+    fun aWrongFieldFurtherDownScrollsBackToIt() = runComposeUiTest {
         showForm()
-        onNodeWithText("Schedule").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
 
-        // The first wrong field is on the General tab, so the dialog goes back to it.
+        // The first wrong field is at the top of the form, so the form goes back to it.
         onNodeWithText("Name is required.").assertExists()
     }
 
     @Test
     fun anInvalidContactEmailIsMarkedWrong() = runComposeUiTest {
         showForm()
-        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Contact email").performTextInput("not an email")
 
         onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Use a valid email address.").assertExists()
@@ -248,7 +236,6 @@ class CreateTournamentDialogUiTest {
     @Test
     fun theTimeZoneIsAFieldWithAMenuAndStartsWithTheZoneOfTheDevice() = runComposeUiTest {
         showForm()
-        onNodeWithText("Venue").scrollToAndClick()
         waitForIdle()
 
         onNodeWithText("Time zone").assertExists()
@@ -279,10 +266,10 @@ class CreateTournamentDialogUiTest {
 
         awaitText("Los campos marcados con * son obligatorios.")
         onNodeWithText("Crea las rondas, las mesas y los jugadores automáticamente.").assertExists()
-        onNodeWithText("General").assertExists()
-        onNodeWithText("Sede").assertExists()
-        onNodeWithText("Organizadores").assertExists()
-        onNodeWithText("Horario").assertExists()
+        onAllNodesWithText("Torneo").onFirst().assertExists()
+        onAllNodesWithText("Sede").onFirst().assertExists()
+        onAllNodesWithText("Organización").onFirst().assertExists()
+        onAllNodesWithText("Fechas y horario").onFirst().assertExists()
         onNodeWithText("Crear").assertExists()
     }
 
@@ -296,7 +283,6 @@ class CreateTournamentDialogUiTest {
         awaitText("El nombre es obligatorio.")
         onNodeWithText("Usa de 1 a 10 caracteres.").assertExists()
 
-        onNodeWithText("Sede").scrollToAndClick()
         awaitText("Elige un país anfitrión.")
         onNodeWithText("La ciudad es obligatoria.").assertExists()
         onNodeWithText("Añade un enlace de Google Maps, o escribe el nombre de la sede y la dirección.").assertExists()

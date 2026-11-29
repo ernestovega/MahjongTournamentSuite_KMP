@@ -1,0 +1,332 @@
+package com.etologic.mahjongtournamentsuite.presentation.components
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import kotlinx.coroutines.launch
+import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_check
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_missing
+import org.jetbrains.compose.resources.stringResource
+
+/** The keys of the sections of the tournament form, shared by the create and edit forms and their tests. */
+const val SECTION_TOURNAMENT = "tournament"
+const val SECTION_FORMAT = "format"
+const val SECTION_SCORING = "scoring"
+const val SECTION_VENUE = "venue"
+const val SECTION_ORGANIZERS = "organizers"
+const val SECTION_DATES = "dates"
+const val SECTION_DATA = "data"
+
+/** The smallest width of the main button of the form, so it reads as the main action. */
+val TournamentFormButtonMinWidth = 200.dp
+
+/** How complete a section of the tournament form is, shown beside its name in the index of a wide window. */
+enum class TournamentFormSectionStatus { DONE, MISSING, ERROR }
+
+/** A group of fields of the tournament form: a title with its icon above a card. */
+class TournamentFormSection(
+    val key: String,
+    val title: String,
+    val icon: ImageVector,
+    val status: TournamentFormSectionStatus? = null,
+    val content: @Composable ColumnScope.() -> Unit,
+)
+
+/** The scroll of the tournament form, and where each section starts in it, so the index and the errors go there. */
+@Stable
+class TournamentFormState(val scrollState: ScrollState) {
+    internal val offsets = mutableStateMapOf<String, Int>()
+
+    /** Scrolls to the start of the section [key]. */
+    suspend fun scrollTo(key: String) {
+        val offset = offsets[key] ?: return
+        scrollState.animateScrollTo(offset.coerceAtMost(scrollState.maxValue))
+    }
+}
+
+@Composable
+fun rememberTournamentFormState(): TournamentFormState {
+    val scrollState = rememberScrollState()
+    return remember(scrollState) { TournamentFormState(scrollState) }
+}
+
+/** From this width the index of the sections and the buttons go in a column at the left of the form. */
+private val WideFormMinWidth = 840.dp
+private val FormIndexWidth = 260.dp
+private val FormMaxWidth = 820.dp
+
+/**
+ * The form to create or edit a tournament, as a screen over the current one (Ernesto, 29-nov-2026): its fields in
+ * sections, one under the other, in place of the tabs of a dialog. In a wide window an index at the left lists the
+ * sections, says which are complete and holds the buttons, so they are always in sight. On a phone the buttons go at
+ * the end of the form, inside its scroll. The back of the top bar and of the system close it, like [onBack].
+ */
+@Composable
+fun TournamentFormScreen(
+    title: String,
+    subtitle: String?,
+    onBack: () -> Unit,
+    isLoading: Boolean,
+    state: TournamentFormState,
+    sections: List<TournamentFormSection>,
+    buttons: @Composable ColumnScope.() -> Unit,
+    /** Small texts above the first section, such as the note on the required fields. */
+    header: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val back = { if (!isLoading) onBack() }
+    // A screen over the current one. It is a full-size dialog, so it keeps the state of the screen below and the
+    // callbacks of the dialogs it replaces.
+    DialogBackHandler(onDismiss = back)
+    Dialog(
+        onDismissRequest = back,
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            AppScaffold(
+                title = title,
+                subtitle = subtitle,
+                isLoading = isLoading,
+                onBack = back,
+                autoFocusFirst = false,
+            ) {
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    if (maxWidth >= WideFormMinWidth) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .widthIn(max = FormIndexWidth + FormMaxWidth + MtsTheme.spacing.lg * 3)
+                                .fillMaxHeight()
+                                .padding(horizontal = MtsTheme.spacing.lg),
+                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
+                        ) {
+                            FormIndex(
+                                state = state,
+                                sections = sections,
+                                buttons = buttons,
+                                modifier = Modifier.width(FormIndexWidth).fillMaxHeight(),
+                            )
+                            FormSections(
+                                state = state,
+                                sections = sections,
+                                header = header,
+                                buttons = null,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
+                    } else {
+                        FormSections(
+                            state = state,
+                            sections = sections,
+                            header = header,
+                            buttons = buttons,
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalPadding = MtsTheme.spacing.lg,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FormSections(
+    state: TournamentFormState,
+    sections: List<TournamentFormSection>,
+    header: (@Composable ColumnScope.() -> Unit)?,
+    buttons: (@Composable ColumnScope.() -> Unit)?,
+    modifier: Modifier,
+    horizontalPadding: androidx.compose.ui.unit.Dp = 0.dp,
+) {
+    ScrollableColumnWithScrollbar(
+        state = state.scrollState,
+        modifier = modifier.testTag("tournamentForm"),
+        contentPadding = PaddingValues(horizontal = horizontalPadding),
+    ) {
+        if (header != null) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.md),
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
+                content = header,
+            )
+        }
+        sections.forEach { section ->
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { state.offsets[section.key] = it.positionInParent().y.toInt() }
+                    .testTag("formSection_${section.key}"),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .padding(top = MtsTheme.spacing.xl, bottom = MtsTheme.spacing.sm, start = MtsTheme.spacing.xs)
+                        .semantics { heading() },
+                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(section.title, style = MaterialTheme.typography.titleMedium)
+                }
+                SectionCard(verticalSpacing = MtsTheme.spacing.sm, content = section.content)
+            }
+        }
+        if (buttons != null) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = buttons,
+            )
+        } else {
+            Spacer(Modifier.height(MtsTheme.spacing.xl))
+        }
+    }
+}
+
+@Composable
+private fun FormIndex(
+    state: TournamentFormState,
+    sections: List<TournamentFormSection>,
+    buttons: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier,
+) {
+    val scope = rememberCoroutineScope()
+    // The section at the top of the form, or the last one when the form is at its end.
+    val current by remember(sections) {
+        derivedStateOf {
+            val scroll = state.scrollState
+            if (scroll.maxValue > 0 && scroll.value >= scroll.maxValue) {
+                sections.lastOrNull()?.key
+            } else {
+                sections.lastOrNull { (state.offsets[it.key] ?: Int.MAX_VALUE) <= scroll.value + 24 }?.key
+                    ?: sections.firstOrNull()?.key
+            }
+        }
+    }
+    ScrollableColumnWithScrollbar(
+        state = rememberScrollState(),
+        modifier = modifier.testTag("tournamentFormIndex"),
+        contentPadding = PaddingValues(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
+    ) {
+        sections.forEach { section ->
+            FormIndexItem(
+                section = section,
+                selected = section.key == current,
+                onClick = { scope.launch { state.scrollTo(section.key) } },
+            )
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = buttons,
+        )
+    }
+}
+
+@Composable
+private fun FormIndexItem(section: TournamentFormSection, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    var focused by remember { mutableStateOf(false) }
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background,
+        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .focusRing(focused, shape)
+            .onFocusChanged { focused = it.isFocused }
+            .testTag("formIndex_${section.key}"),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(
+                section.title,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            when (section.status) {
+                TournamentFormSectionStatus.DONE -> Icon(
+                    Icons.Default.Check,
+                    contentDescription = null,
+                    tint = MtsTheme.colors.scoreOk,
+                    modifier = Modifier.size(18.dp),
+                )
+                TournamentFormSectionStatus.MISSING -> Text(
+                    stringResource(Res.string.form_section_missing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TournamentFormSectionStatus.ERROR -> Icon(
+                    Icons.Default.ErrorOutline,
+                    contentDescription = stringResource(Res.string.form_section_check),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(18.dp),
+                )
+                null -> Unit
+            }
+        }
+    }
+}
+
+/** A thin line between groups of fields inside a section card. */
+@Composable
+fun FormDivider() {
+    androidx.compose.material3.HorizontalDivider(
+        modifier = Modifier.padding(vertical = MtsTheme.spacing.xxs),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
+}

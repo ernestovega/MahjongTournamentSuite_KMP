@@ -356,11 +356,7 @@
     <string name="weekday_friday">vrijdag</string>
     <string name="weekday_saturday">zaterdag</string>
     <string name="weekday_sunday">zondag</string>
-    <string name="tab_general">Algemeen</string>
-    <string name="tab_venue">Locatie</string>
     <string name="tab_branding">Huisstijl</string>
-    <string name="tab_schedule">Schema</string>
-    <string name="tab_data">Gegevens</string>
     <string name="field_error_name_required">De naam is verplicht.</string>
     <string name="field_error_short_name">Gebruik 1 tot 10 tekens.</string>
     <string name="field_error_players">Moet een veelvoud van 4 zijn en minstens %1$d.</string>
@@ -899,7 +895,6 @@
     <string name="organization_country_needed">Kies het land van de organisatie.</string>
     <string name="organization_delete_title">Organisatie verwijderen?</string>
     <string name="organization_delete_text">De organisatie wordt definitief verwijderd.\nHaar clubbeheerders verliezen haar.\n\nEen organisatie die nog toernooien organiseert, kan niet worden verwijderd.</string>
-    <string name="tab_organizers">Organisatoren</string>
     <string name="tournament_main_organizer">Hoofdorganisator</string>
     <string name="tournament_co_organizers">Medeorganisatoren</string>
     <string name="tournament_add_co_organizer">Medeorganisator toevoegen</string>
@@ -1349,4 +1344,14 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="regx_money">%1$s verwacht · %2$s betaald</string>
     <string name="ranking_round_of">Ronde %1$d van %2$d</string>
     <string name="projection_language">Taal op het scherm</string>
+    <string name="form_section_tournament">Toernooi</string>
+    <string name="form_section_format">Opzet</string>
+    <string name="form_section_scoring">Puntentelling</string>
+    <string name="form_section_scoring_visibility">Puntentelling en zichtbaarheid</string>
+    <string name="form_section_venue">Locatie</string>
+    <string name="form_section_organizers">Organisatie</string>
+    <string name="form_section_dates">Data en schema</string>
+    <string name="form_section_data">Gegevens</string>
+    <string name="form_section_missing">Ontbreekt</string>
+    <string name="form_section_check">Controleer dit onderdeel</string>
 </resources>

@@ -144,7 +144,6 @@ class CreateTournamentDialogFlowsUiTest {
 
     /** The dates of the tournament and the date and time of its one round. */
     private fun ComposeUiTest.fillSchedule() {
-        click("Schedule")
         field("From").performTextReplacement("22/10/2026")
         field("To").performTextReplacement("22/10/2026")
         field("Date").performScrollTo().performTextInput("22/10/2026")
@@ -161,7 +160,6 @@ class CreateTournamentDialogFlowsUiTest {
     }
 
     private fun ComposeUiTest.fillVenue() {
-        click("Venue")
         field("Venue name").performScrollTo().performTextInput("Club")
         field("Address").performScrollTo().performTextInput("Calle 1")
         field("City").performScrollTo().performTextInput("Madrid")
@@ -191,7 +189,6 @@ class CreateTournamentDialogFlowsUiTest {
         show()
         fillGeneral()
         fillVenue()
-        click("General")
         field("Match duration (minutes)").performScrollTo().performTextReplacement("0")
         onNode(isToggleable() and hasText("Finish the hand in play")).performScrollTo().performClick()
         waitForIdle()
@@ -221,10 +218,8 @@ class CreateTournamentDialogFlowsUiTest {
         show()
         fillGeneral()
         fillVenue()
-        click("Schedule")
         field("From").performTextReplacement("")
         waitForIdle()
-        click("General")
         create()
         onNodeWithText("Use DD/MM/YYYY.").assertExists()
 
@@ -245,7 +240,6 @@ class CreateTournamentDialogFlowsUiTest {
         show()
         fillGeneral()
         fillVenue()
-        click("Schedule")
         field("From").performTextReplacement("")
         field("To").performTextReplacement("")
         waitForIdle()
@@ -257,7 +251,6 @@ class CreateTournamentDialogFlowsUiTest {
     @Test
     fun theDatePickerGivesBackTheChosenDates() = runComposeUiTest {
         show()
-        click("Schedule")
         field("From").performTextReplacement("22/10/2026")
         field("To").performTextReplacement("24/10/2026")
         onNode(hasClickAction() and hasContentDescription("Choose start date")).scrollToAndClick()
@@ -277,7 +270,6 @@ class CreateTournamentDialogFlowsUiTest {
         val world = show()
         fillGeneral()
         fillVenue()
-        click("Schedule")
         field("From").performTextReplacement("22/10/2026")
         field("To").performTextReplacement("22/10/2026")
         waitForIdle()
@@ -387,17 +379,14 @@ class CreateTournamentDialogFlowsUiTest {
     fun aPlaceWithoutItsNameOrItsEmailOpensTheVenueTab() = runComposeUiTest {
         val world = show()
         fillGeneral()
-        click("Venue")
         field("City").performScrollTo().performTextInput("Madrid")
         field("Contact email").performScrollTo().performTextInput("club@example.test")
-        click("General")
         create()
         assertTrue(count("required", substring = true) >= 1)
 
         field("Venue name").performScrollTo().performTextInput("Club")
         field("Address").performScrollTo().performTextInput("Calle 1")
         field("Contact email").performScrollTo().performTextReplacement("")
-        click("General")
         create()
         onNodeWithText("Contact email is required.").assertExists()
         assertEquals(emptyList(), world.requests)
@@ -438,7 +427,6 @@ class CreateTournamentDialogFlowsUiTest {
         pick("Country", "spa", "Spain")
         pick("Time zone", "Lisbon", "Lisbon")
         fillSchedule()
-        click("General")
         create()
         onNodeWithText("Choose the main organizer.").assertExists()
 

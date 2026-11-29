@@ -202,9 +202,9 @@ class EditTournamentDialogFlowsUiTest {
     fun aMissingVenueAndContactEmailAreMarked() = runComposeUiTest {
         show(valid.copy(venue = TournamentVenue()))
         save()
-        // The venue tab is open: its time zone field shows.
+        // The form scrolls to the venue, which is marked as wrong.
         onNodeWithText("Time zone", substring = true).assertExists()
-        assertEquals(0, count("Tournament name"))
+        onNodeWithText("Add a Google Maps link, or type the venue name and the address.").assertExists()
     }
 
     @Test
@@ -217,7 +217,6 @@ class EditTournamentDialogFlowsUiTest {
     @Test
     fun aCoOrganizerCanBeRemovedBeforeTheSave() = runComposeUiTest {
         val world = show(valid.copy(organizerIds = listOf("org-es", "org-fr")))
-        tab("Organizers")
         onNode(hasContentDescription("Remove Paris Club"), useUnmergedTree = true).scrollToAndClick()
         waitForIdle()
         assertEquals(0, onAllNodes(hasContentDescription("Remove Paris Club"), useUnmergedTree = true).fetchSemanticsNodes().size)
@@ -308,7 +307,6 @@ class EditTournamentDialogFlowsUiTest {
     @Test
     fun theDatePickerGivesBackTheChosenDates() = runComposeUiTest {
         show()
-        tab("Schedule")
         onNode(hasClickAction() and hasContentDescription("Choose start date")).scrollToAndClick()
         waitForIdle()
         click("OK")
@@ -324,7 +322,6 @@ class EditTournamentDialogFlowsUiTest {
     @Test
     fun theDataTabShowsTheTournamentAndOpensTheChangeOfPlayers() = runComposeUiTest {
         val world = show(valid.copy(isCompleted = true), withPlayerCount = true)
-        tab("Data")
         onNodeWithText("t1").assertExists()
         onNodeWithText("Yes").assertExists()
         onNodeWithText("No").assertExists()
@@ -337,7 +334,6 @@ class EditTournamentDialogFlowsUiTest {
     @Test
     fun withoutTheRightToConfigureThereIsNoChangeOfPlayersNorDelete() = runComposeUiTest {
         show(world = World(AdminStatus("me", GlobalUserRole.EDITOR, permissions = emptySet())), withPlayerCount = true)
-        tab("Data")
         onNodeWithTag("changePlayerCount").assertDoesNotExist()
         assertEquals(0, count("Delete"))
     }
