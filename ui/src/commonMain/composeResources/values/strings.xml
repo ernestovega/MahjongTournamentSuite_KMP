@@ -805,7 +805,6 @@ The first one that works wins</string>
     <string name="extras_no">No</string>
     <string name="extras_total">Total</string>
     <string name="extras_fee">Registration</string>
-    <string name="extras_answer">Answer</string>
     <string name="extras_required">Required</string>
     <string name="extras_locked">It can no longer be changed.</string>
     <string name="extras_change_until">You can change it until %1$s.</string>

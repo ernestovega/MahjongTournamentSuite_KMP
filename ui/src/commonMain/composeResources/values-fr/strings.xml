@@ -805,7 +805,6 @@ La première qui marche gagne</string>
     <string name="extras_no">Non</string>
     <string name="extras_total">Total</string>
     <string name="extras_fee">Inscription</string>
-    <string name="extras_answer">Réponse</string>
     <string name="extras_required">Obligatoire</string>
     <string name="extras_locked">Elle ne peut plus être modifiée.</string>
     <string name="extras_change_until">Vous pouvez la modifier jusqu'au %1$s.</string>
