@@ -13,12 +13,12 @@ untested, in order of priority. The last part lists the test tournaments of the 
 
 | Part | Code lines | Unit | UI (JVM) | Screenshot | Integration | Android E2E | Web E2E | Lines run | Branches run |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `domain`: business rules, use cases | 6,073 | 284 | – | – | – | – | – | 100 % | 95 % |
+| `domain`: business rules, use cases | 6,115 | 284 | – | – | – | – | – | 100 % | 95 % |
 | `data`: repositories, network, telemetry | 8,191 | 530 | – | – | – | – | – | 99 % | 90 % |
 | `designsystem`: theme, base components | 2,313 | – | 38 | 4 | – | – | – | 94 % | 61 % |
 | `ui`: shared Compose components | 18,907 | 114 | 368 | 27 | – | – | – | 97 % | 72 % |
-| `adminApp`: admin screens | 36,175 | 391 | 721 | 108 | – | 175 | 5 | 93 % | 72 % |
-| `playerApp`: player screens | 12,624 | 217 | 222 | 62 | – | 74 | 8 | 95 % | 69 % |
+| `adminApp`: admin screens | 36,229 | 392 | 721 | 108 | – | 175 | 5 | 93 % | 72 % |
+| `playerApp`: player screens | 12,659 | 217 | 225 | 62 | – | 74 | 8 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,128 | 68 | – | – | 385 | – | – | 93 % | 86 % |
 | Backend: services | 17,061 | 468 | – | – | 303 | – | – | 96 % | 88 % |
@@ -26,7 +26,7 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Backend: maintenance and seed scripts | 2,837 | 6 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 7,522 | 128 | – | – | – | – | – | – | – |
-| **Total** | **116,353** | **2,246** | **1,349** | **201** | **688** | **249** | **13** | **95 %** | **76 %** |
+| **Total** | **116,484** | **2,247** | **1,352** | **201** | **688** | **249** | **13** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.

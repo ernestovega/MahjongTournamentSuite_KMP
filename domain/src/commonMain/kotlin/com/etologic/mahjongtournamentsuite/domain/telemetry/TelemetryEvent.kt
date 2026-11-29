@@ -74,6 +74,13 @@ object TelemetryEvent {
     const val LINK_OPENED = "link_opened"
 
     /**
+     * The page and the notice of the apps of the web. [TelemetryParam.ACTION] is one word of [TelemetryAppsAction]. A
+     * download also has [TelemetryParam.KIND], one word of [TelemetryAppPlatform], and [TelemetryParam.SCOPE], one word
+     * of [TelemetryAppsSpot].
+     */
+    const val APPS = "apps"
+
+    /**
      * The user changed the own profile (both apps). [TelemetryParam.ACTION] is one word of [TelemetryProfileAction].
      * Only a change that worked is counted.
      */
@@ -130,6 +137,7 @@ object TelemetryEvent {
         SUPPORT_SENT,
         TABLE_REMINDER,
         LINK_OPENED,
+        APPS,
         PROFILE_UPDATED,
         PREFERENCE_CHANGED,
         RESULTS_SHARED,
@@ -464,6 +472,48 @@ object TelemetryReminderMoment {
 
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(STARTS_SOON, AWAITING_GONG, PLAYING)
+}
+
+/** The values of [TelemetryParam.ACTION] in `apps`. */
+object TelemetryAppsAction {
+    /** A button that opens a store or downloads an installer. */
+    const val DOWNLOAD = "download"
+
+    /** The notice of the apps closed until the next visit. */
+    const val NOTICE_CLOSED = "notice_closed"
+
+    /** "Don't show again" in the notice of the apps. */
+    const val NOTICE_HIDDEN = "notice_hidden"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(DOWNLOAD, NOTICE_CLOSED, NOTICE_HIDDEN)
+}
+
+/** The values of [TelemetryParam.KIND] in `apps`: the app that the user downloads. */
+object TelemetryAppPlatform {
+    const val ANDROID = "android"
+    const val IOS = "ios"
+    const val MAC = "mac"
+
+    /** The DMG for Intel Macs. */
+    const val MAC_INTEL = "mac_intel"
+    const val WINDOWS = "windows"
+    const val LINUX = "linux"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(ANDROID, IOS, MAC, MAC_INTEL, WINDOWS, LINUX)
+}
+
+/** The values of [TelemetryParam.SCOPE] in `apps`: where the button of the download was. */
+object TelemetryAppsSpot {
+    /** The app of the device of the browser, first and big. */
+    const val FEATURED = "featured"
+
+    /** One of the other systems. */
+    const val OTHER = "other"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(FEATURED, OTHER)
 }
 
 /** The values of [TelemetryParam.KIND] in `link_opened`: which page outside the app opened. */
