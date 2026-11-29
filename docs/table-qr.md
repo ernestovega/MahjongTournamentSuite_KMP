@@ -49,9 +49,10 @@ browser. The staging app does not take the links.
 Two buttons of the top bar of the tournament screen:
 
 - "QR" (next to Timer and Ranking) opens a window of its own (a browser tab on the web, a window on the desktop, an activity on
-  Android) with the code as big as it fits, black on white, the logo of the main organizer (or its initial on its color
-  when it has no logo) over the name of the tournament and one sentence, then "Or just open the app:" over the main site
-  (only the host, `mts.mahjongmadrid.com`, not the full link), all centred, to project it. It opens on white; the
+  Android) with the code as big as it fits, black on white. On a wide screen, beside the code: the logo of the main organizer (or
+  its initial on its color when it has no logo) and the name of the tournament at the top, the sentence to scan in big
+  in the middle (on two lines), and "Or just open the app:" over the main site (only the host, `mts.mahjongmadrid.com`,
+  not the full link) at the bottom, all centred, to project it. It opens on white; the
   theme button at the top right (like the Timer's) cycles light, dark and system, and in the dark theme the code
   turns white on dark too (iOS and Android cameras read it; an old scanner app may not, then switch to light) (`TableQrProjectionScreen`, screen `TableQrProjection`). The window gets the name, the link, the logo address and
   the name and color of the organizer, so it loads nothing and needs no session;
