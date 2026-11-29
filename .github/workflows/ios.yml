@@ -208,7 +208,9 @@ jobs:
             ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             test > build/xcodebuild-ui-tests.log 2>&1 || {
-              grep -nE ": error:|error: |Test Case .* failed|XCTAssert|Testing failed|FAILED" build/xcodebuild-ui-tests.log | head -80 || true
+              grep -nE "Test Case|error|XCTAssert|failed|Failing|Assertion" build/xcodebuild-ui-tests.log | head -120 || true
+              echo "--- end of the log ---"
+              tail -80 build/xcodebuild-ui-tests.log
               exit 1
             }
           grep -E "Test Case .*(passed|failed)|Executed [0-9]+ test" build/xcodebuild-ui-tests.log | tail -20
