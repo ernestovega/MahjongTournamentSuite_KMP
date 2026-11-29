@@ -444,7 +444,7 @@ class AdminScreensScreenshotTest {
     fun rankingControl() = adminScreenshots(
         "ranking-control",
         ready = {
-            waitForText(adminText("reveal_second_place"))
+            waitForText(adminText("reveal_place", adminText("podium_place_2")))
             waitForIdle()
         },
     ) {

@@ -285,11 +285,13 @@ class RankingScreenUiTest {
         waitForIdle()
         // A reveal stops the paging, so the room keeps looking at the podium.
         assertTrue(onAllNodesWithContentDescription("Start automatic paging").fetchSemanticsNodes().size == 1)
-        click("Reveal 2nd place")
+        // One button per place (Ernesto, 2026-11-29): the 3rd is revealed, the 2nd is next, the 1st waits.
+        assertTrue(onAllNodesWithContentDescription("3rd revealed").fetchSemanticsNodes().isNotEmpty())
+        click("Reveal 2nd")
         assertTrue(!shown("PLAYER 1"))
-        click("Reveal 1st place")
+        click("Reveal 1st")
         assertTrue(shown("PLAYER 1"))
-        assertTrue(shown("Podium revealed"))
+        assertTrue(onAllNodesWithContentDescription("1st revealed").fetchSemanticsNodes().isNotEmpty())
 
         // The theme of the projection.
         listOf("Dark", "Light", "System").forEach { theme ->

@@ -1278,6 +1278,11 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_control_playback">Scorrimento</string>
     <string name="ranking_control_lists">Elenchi</string>
     <string name="podium_revealed">Podio svelato</string>
+    <string name="podium_place_1">1º</string>
+    <string name="podium_place_2">2º</string>
+    <string name="podium_place_3">3º</string>
+    <string name="podium_place_revealed">%1$s rivelato</string>
+    <string name="reveal_place">Rivela %1$s</string>
     <string name="ranking_control_show_hidden">Mostra la classifica in sala</string>
     <string name="ranking_control_display">Schermo</string>
     <string name="organizer_logo_on_screen">Logo dell'organizzatore</string>

@@ -1278,6 +1278,11 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_control_playback">Paso de páginas</string>
     <string name="ranking_control_lists">Listas</string>
     <string name="podium_revealed">Podio revelado</string>
+    <string name="podium_place_1">1.º</string>
+    <string name="podium_place_2">2.º</string>
+    <string name="podium_place_3">3.º</string>
+    <string name="podium_place_revealed">%1$s revelado</string>
+    <string name="reveal_place">Revelar %1$s</string>
     <string name="ranking_control_show_hidden">Mostrar el ranking en la sala</string>
     <string name="ranking_control_display">Pantalla</string>
     <string name="organizer_logo_on_screen">Logo del organizador</string>

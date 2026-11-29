@@ -1278,6 +1278,11 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_control_playback">Blättern</string>
     <string name="ranking_control_lists">Listen</string>
     <string name="podium_revealed">Podium enthüllt</string>
+    <string name="podium_place_1">1.</string>
+    <string name="podium_place_2">2.</string>
+    <string name="podium_place_3">3.</string>
+    <string name="podium_place_revealed">%1$s aufgedeckt</string>
+    <string name="reveal_place">%1$s aufdecken</string>
     <string name="ranking_control_show_hidden">Rangliste im Saal zeigen</string>
     <string name="ranking_control_display">Anzeige</string>
     <string name="organizer_logo_on_screen">Logo des Veranstalters</string>

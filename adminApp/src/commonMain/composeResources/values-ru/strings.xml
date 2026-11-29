@@ -1332,6 +1332,11 @@
     <string name="ranking_control_playback">Пролистывание</string>
     <string name="ranking_control_lists">Списки</string>
     <string name="podium_revealed">Подиум открыт</string>
+    <string name="podium_place_1">1-е</string>
+    <string name="podium_place_2">2-е</string>
+    <string name="podium_place_3">3-е</string>
+    <string name="podium_place_revealed">%1$s раскрыто</string>
+    <string name="reveal_place">Раскрыть %1$s</string>
     <string name="ranking_control_show_hidden">Показать рейтинг в зале</string>
     <string name="ranking_control_display">Экран</string>
     <string name="organizer_logo_on_screen">Логотип организатора</string>

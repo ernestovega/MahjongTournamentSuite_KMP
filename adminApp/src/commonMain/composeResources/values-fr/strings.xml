@@ -1278,6 +1278,11 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control_playback">Défilement</string>
     <string name="ranking_control_lists">Listes</string>
     <string name="podium_revealed">Podium révélé</string>
+    <string name="podium_place_1">1er</string>
+    <string name="podium_place_2">2e</string>
+    <string name="podium_place_3">3e</string>
+    <string name="podium_place_revealed">%1$s révélé</string>
+    <string name="reveal_place">Révéler %1$s</string>
     <string name="ranking_control_show_hidden">Afficher le classement dans la salle</string>
     <string name="ranking_control_display">Affichage</string>
     <string name="organizer_logo_on_screen">Logo de l'organisateur</string>

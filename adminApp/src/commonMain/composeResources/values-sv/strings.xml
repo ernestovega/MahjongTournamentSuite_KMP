@@ -1278,6 +1278,11 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_control_playback">Bläddring</string>
     <string name="ranking_control_lists">Listor</string>
     <string name="podium_revealed">Pallen avslöjad</string>
+    <string name="podium_place_1">1:a</string>
+    <string name="podium_place_2">2:a</string>
+    <string name="podium_place_3">3:a</string>
+    <string name="podium_place_revealed">%1$s avslöjad</string>
+    <string name="reveal_place">Avslöja %1$s</string>
     <string name="ranking_control_show_hidden">Visa rankingen i salen</string>
     <string name="ranking_control_display">Visning</string>
     <string name="organizer_logo_on_screen">Arrangörens logotyp</string>
