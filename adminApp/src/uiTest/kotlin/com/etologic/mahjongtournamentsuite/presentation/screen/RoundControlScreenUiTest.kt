@@ -403,7 +403,7 @@ class RoundControlScreenUiTest {
         onNodeWithTag("tables_complete_selected").assertIsNotEnabled()
         // Table 2 is completed: its box is off.
         onNodeWithTag("table_2_select").assertIsNotEnabled()
-        onNodeWithTag("tables_select_open").performClick()
+        onNodeWithTag("tables_select_open").performScrollTo().performClick()
         settle()
         onNodeWithTag("table_1_select").assertIsOn()
         onNodeWithTag("table_3_select").assertIsOn()
@@ -430,7 +430,7 @@ class RoundControlScreenUiTest {
         val server = serverWithThreeOpenTables()
         show(server, round = 1)
 
-        onNodeWithTag("table_1_select").performClick()
+        onNodeWithTag("table_1_select").performScrollTo().performClick()
         onNodeWithTag("table_4_select").performScrollTo().performClick()
         settle()
         onNodeWithTag("tables_select_open").assertIsOff()
@@ -448,9 +448,9 @@ class RoundControlScreenUiTest {
     fun unCheckingSelectOpenTablesClearsTheSelection() = runComposeUiTest {
         show(serverWithThreeOpenTables(), round = 1)
 
-        onNodeWithTag("tables_select_open").performClick()
+        onNodeWithTag("tables_select_open").performScrollTo().performClick()
         settle()
-        onNodeWithTag("tables_select_open").assertIsOn().performClick()
+        onNodeWithTag("tables_select_open").assertIsOn().performScrollTo().performClick()
         settle()
 
         onNodeWithTag("table_1_select").assertIsOff()
@@ -461,7 +461,7 @@ class RoundControlScreenUiTest {
     fun anotherRoundStartsWithNothingChecked() = runComposeUiTest {
         show(serverWithThreeOpenTables(), round = 1)
 
-        onNodeWithTag("table_1_select").performClick()
+        onNodeWithTag("table_1_select").performScrollTo().performClick()
         onNodeWithTag("round_chip_2").performClick()
         settle()
         onNodeWithTag("round_chip_1").performClick()
@@ -477,7 +477,7 @@ class RoundControlScreenUiTest {
         server.beforeCompleteTables = { gate.await() }
         show(server, round = 1)
 
-        onNodeWithTag("table_3_select").performClick()
+        onNodeWithTag("table_3_select").performScrollTo().performClick()
         settle()
         pressClock += 1.seconds
         onNodeWithTag("tables_complete_selected").performScrollTo().performClick()
