@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -431,6 +432,9 @@ internal fun statusColor(status: TournamentStatus): Color = when (status) {
 /** The space between the three lines of the header of a tournament card. */
 private val CardHeaderSpacing = 4.dp
 
+/** The widest the Register button of a card gets: a longer text goes to two lines. */
+private val RegisterButtonMaxWidth = 132.dp
+
 /** The line height of the status and the name of a tournament card. */
 private val CardHeadlineLine = 24.dp
 
@@ -599,7 +603,10 @@ internal fun TournamentCard(
                         }
                         // Already registered: no button. The stamp of the card says it (Ernesto, 21-nov).
                         if (registration.isOpen && mark != MyTournamentMark.REGISTERED && mark != MyTournamentMark.WAITING) {
-                            Button(onClick = onClick, modifier = Modifier.testTag("tournament-register")) { ButtonText(stringResource(Res.string.preg_register)) }
+                            // Narrow, so a long text goes to two lines instead of eating the line of the places (Ernesto, 29-nov).
+                            Button(onClick = onClick, modifier = Modifier.widthIn(max = RegisterButtonMaxWidth).testTag("tournament-register")) {
+                                ButtonText(stringResource(Res.string.preg_register), textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }

@@ -282,7 +282,7 @@
     <string name="preg_ema">EMA %1$s</string>
     <string name="preg_manage">Моя регистрация</string>
     <string name="preg_edit">Изменить</string>
-    <string name="preg_register">Зарегистрироваться</string>
+    <string name="preg_register">Записаться</string>
     <string name="preg_no_ema">У меня нет номера EMA</string>
     <string name="preg_search_ema">Поиск</string>
     <string name="preg_empty">Пока никто не зарегистрировался.</string>
