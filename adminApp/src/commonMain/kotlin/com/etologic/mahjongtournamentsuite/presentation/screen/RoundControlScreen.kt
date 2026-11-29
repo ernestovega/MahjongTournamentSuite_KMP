@@ -43,6 +43,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -755,11 +758,11 @@ private fun TablesCard(
 /** The column titles of the rows, on a wide card. */
 @Composable
 private fun TableRowsHeader() {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
         val style = MaterialTheme.typography.labelLarge
         Text(stringResource(Res.string.table), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.round_control_table_status), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.weight(2f), textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.round_control_table_hands), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.weight(3f), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_status), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_STATUS_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_hands), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_HANDS_WIDTH), textAlign = TextAlign.Center)
     }
 }
 
@@ -778,10 +781,10 @@ private fun TableRow(
 ) {
     val name = "${stringResource(Res.string.table)} ${table.tableId}"
     if (wide) {
-        Row(modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
             Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
-            StatusSegments(table, enabled, Modifier.weight(2f), onChange)
-            HandsSegments(table.tableId, handsMode, enabled, Modifier.weight(3f), onChange)
+            StatusSegments(table, enabled, Modifier.width(TABLE_STATUS_WIDTH), onChange)
+            HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
         }
     } else {
         Column(modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -804,6 +807,8 @@ private fun LabeledSegments(label: String, content: @Composable () -> Unit) {
 /** In play or Completed: the same mark as the Completed switch of the table editor. A completed table takes no hand. */
 @Composable
 private fun StatusSegments(table: TournamentTable, enabled: Boolean, modifier: Modifier, onChange: (RoundControlChange) -> Unit) {
+    // Every label is as tall as the tallest one, so all the segments are as tall, with the short labels centered.
+    var labelHeight by remember { mutableIntStateOf(0) }
     SingleChoiceSegmentedButtonRow(modifier) {
         SegmentedButton(
             selected = !table.isCompleted,
@@ -811,7 +816,7 @@ private fun StatusSegments(table: TournamentTable, enabled: Boolean, modifier: M
             onClick = { if (table.isCompleted) onChange(RoundControlChange(reopenTables = listOf(table.tableId))) },
             shape = SegmentedButtonDefaults.itemShape(0, 2),
             icon = {},
-            label = { SegmentLabel(stringResource(Res.string.round_control_table_in_play)) },
+            label = { SegmentLabel(stringResource(Res.string.round_control_table_in_play), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
             modifier = Modifier.testTag("table_${table.tableId}_in_play"),
         )
         SegmentedButton(
@@ -820,7 +825,7 @@ private fun StatusSegments(table: TournamentTable, enabled: Boolean, modifier: M
             onClick = { if (!table.isCompleted) onChange(RoundControlChange(completeTables = listOf(table.tableId))) },
             shape = SegmentedButtonDefaults.itemShape(1, 2),
             icon = {},
-            label = { SegmentLabel(stringResource(Res.string.round_control_table_completed)) },
+            label = { SegmentLabel(stringResource(Res.string.round_control_table_completed), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
             modifier = Modifier.testTag("table_${table.tableId}_completed"),
         )
     }
@@ -829,6 +834,8 @@ private fun StatusSegments(table: TournamentTable, enabled: Boolean, modifier: M
 /** Like the round, Open or Closed: the hand entry of one table. */
 @Composable
 private fun HandsSegments(tableId: Int, selected: ControlMode, enabled: Boolean, modifier: Modifier, onChange: (RoundControlChange) -> Unit) {
+    // Every label is as tall as the tallest one, so all the segments are as tall, with the short labels centered.
+    var labelHeight by remember { mutableIntStateOf(0) }
     SingleChoiceSegmentedButtonRow(modifier) {
         ControlMode.entries.forEachIndexed { index, mode ->
             val label = when (mode) {
@@ -842,18 +849,33 @@ private fun HandsSegments(tableId: Int, selected: ControlMode, enabled: Boolean,
                 onClick = { if (mode != selected) onChange(RoundControlChange(table = tableId to mode)) },
                 shape = SegmentedButtonDefaults.itemShape(index, ControlMode.entries.size),
                 icon = {},
-                label = { SegmentLabel(stringResource(label)) },
+                label = { SegmentLabel(stringResource(label), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
                 modifier = Modifier.testTag("table_${tableId}_${mode.name.lowercase()}"),
             )
         }
     }
 }
 
-/** A segment label that fits: one line when it can, more centered lines when the text is long or the font is big. */
+/**
+ * A segment label that fits: one line when it can, more centered lines when the text is long or the font is big.
+ * It is at least [minHeight] pixels tall, centered, and reports its own text height to [onHeight], so the labels of a
+ * group match.
+ */
 @Composable
-private fun SegmentLabel(text: String) {
-    Text(text, maxLines = 3, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)
+private fun SegmentLabel(text: String, minHeight: Int, onHeight: (Int) -> Unit) {
+    val density = LocalDensity.current
+    Box(Modifier.heightIn(min = with(density) { minHeight.toDp() }), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            maxLines = SEGMENT_MAX_LINES,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelLarge,
+            onTextLayout = { onHeight(it.size.height) },
+        )
+    }
 }
+
+private const val SEGMENT_MAX_LINES = 3
 
 /** A centered label with an info button, above its options. The titles of [info] go in bold. */
 @Composable
@@ -1030,10 +1052,17 @@ private val RADIO_GROUPS_SIDE_BY_SIDE_MIN_WIDTH = 440.dp
 private val ROUND_CONTROL_MAX_WIDTH = 1120.dp
 
 /** From this width of the card, each table is one line with columns. */
-private val TABLE_ROW_WIDE_MIN_WIDTH = 640.dp
+private val TABLE_ROW_WIDE_MIN_WIDTH = 800.dp
 
 /** The column of the table names. */
 private val TABLE_NAME_WIDTH = 80.dp
+
+/** The columns of the status and the hand entry: narrow buttons, with wide gaps between the columns. */
+private val TABLE_STATUS_WIDTH = 240.dp
+private val TABLE_HANDS_WIDTH = 420.dp
+
+/** The columns of the tables, centered with a wide gap between them. */
+private val TABLE_COLUMNS_ARRANGEMENT = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally)
 
 /**
  * The round in play that keeps [roundId] from starting, or null. A round starts only once the round before it is over
