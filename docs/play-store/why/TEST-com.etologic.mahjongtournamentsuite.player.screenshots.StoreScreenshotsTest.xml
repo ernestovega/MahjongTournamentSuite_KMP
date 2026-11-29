@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="StoreScreenshotsTest[jvm]" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-29T01:50:23.957Z" hostname="ip-10-0-134-128" time="127.442">
+  <properties/>
+  <testcase name="storeScreenshots[jvm]" classname="com.etologic.mahjongtournamentsuite.player.screenshots.StoreScreenshotsTest" time="127.434"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
