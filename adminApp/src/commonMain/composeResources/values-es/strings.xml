@@ -1220,7 +1220,7 @@ Cambia las plazas en Inscripciones.</string>
     <string name="table_qr_top_bar">IDs de mesa</string>
     <string name="table_qr_button">IDs de mesa</string>
     <string name="table_qr_show">QR</string>
-    <string name="table_qr_open_another">Abrir otra ventana</string>
+    <string name="open_another_window">Abrir otra ventana</string>
     <string name="table_qr_print_title">Imprimir las tarjetas de las mesas</string>
     <string name="table_qr_per_sheet">Tarjetas por folio</string>
     <string name="table_qr_print_info">Una tarjeta por mesa (%1$d mesas): el número de la mesa en grande y el código del torneo.</string>

@@ -28,8 +28,6 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -49,14 +47,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
+import com.etologic.mahjongtournamentsuite.presentation.components.AppPlainTooltip
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
@@ -68,9 +73,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
+import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.positionColor
-import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -95,6 +100,9 @@ import mahjongtournamentsuite.playerapp.generated.resources.ranking_points_score
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_best
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_chicken
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_players
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_tiebreak_teams
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_ties_title
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_after_round
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_now
 import mahjongtournamentsuite.playerapp.generated.resources.scope_me
@@ -260,12 +268,15 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
         // The choice of the round shows once a round has a ranking. Share needs lines to share.
         roundButton = if (playedRounds.isEmpty()) null else ({ RankingRoundButton(playedRounds, round, { afterRound = it }) }),
         onShare = { sharing = true },
-        // How the ties go, under the list (Ernesto, 2026-11-29).
-        footnote = when (kind) {
-            RankingKind.CHICKEN -> stringResource(Res.string.ranking_tiebreak_chicken)
-            RankingKind.BEST -> stringResource(Res.string.ranking_tiebreak_best)
-            else -> null
-        },
+        // How the ties go, behind an info button by the search (Ernesto, 2026-11-29).
+        tiebreak = stringResource(
+            when (kind) {
+                RankingKind.PLAYERS -> Res.string.ranking_tiebreak_players
+                RankingKind.TEAMS -> Res.string.ranking_tiebreak_teams
+                RankingKind.CHICKEN -> Res.string.ranking_tiebreak_chicken
+                RankingKind.BEST -> Res.string.ranking_tiebreak_best
+            },
+        ),
         tabs = {
             if (kinds.size > 1) {
                 val selectedIndex = kinds.indexOf(kind)
@@ -329,7 +340,8 @@ private fun RankingRows(
     roundButton: (@Composable () -> Unit)? = null,
     onShare: (() -> Unit)? = null,
     /** A note under the list, such as how its ties go. */
-    footnote: String? = null,
+    /** How the ties of the list go, shown by an info button next to the search. */
+    tiebreak: String? = null,
 ) {
     if (rows.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -384,6 +396,7 @@ private fun RankingRows(
                             modifier = Modifier.weight(1f),
                             compact = true,
                         )
+                        tiebreak?.let { RankingTiebreakButton(it) }
                         roundButton?.invoke()
                         onShare?.let { RankingShareButton(showLabel = !narrow, onClick = it) }
                     }
@@ -391,18 +404,37 @@ private fun RankingRows(
                 items(visible, key = { it.key }) { row ->
                     RankingCard(row, onPlayerClick, narrow)
                 }
-                footnote?.let { text ->
-                    item(key = "footnote") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("ranking_tiebreak"),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
             }
+        }
+    }
+}
+
+/** An info button that shows, on a tap or under the mouse, "Ties" in bold and how the ties of the list go. */
+@Composable
+private fun RankingTiebreakButton(tiebreak: String) {
+    val title = stringResource(Res.string.ranking_ties_title)
+    AppTooltipBox(
+        tooltip = {
+            AppPlainTooltip {
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
+                        append("\n")
+                        append(tiebreak)
+                    },
+                )
+            }
+        },
+    ) {
+        Box(
+            Modifier.size(40.dp)
+                .clip(CircleShape)
+                .clickable { toggleTooltip() }
+                .semantics { contentDescription = title }
+                .testTag("ranking_tiebreak"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

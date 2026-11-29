@@ -77,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.ema_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.on_screen_badge
+import mahjongtournamentsuite.adminapp.generated.resources.open_another_window
 import mahjongtournamentsuite.adminapp.generated.resources.open_projected_ranking
 import mahjongtournamentsuite.adminapp.generated.resources.organizer_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
@@ -157,8 +158,9 @@ fun RankingControlScreen(
         subtitle = tournamentName,
         onBack = onBack,
         actions = {
+            // With a projection open, it opens one more: the room can have several screens (Ernesto, 2026-11-29).
             AppTopBarButton(
-                text = stringResource(Res.string.open_projected_ranking),
+                text = stringResource(if (status == null) Res.string.open_projected_ranking else Res.string.open_another_window),
                 icon = Icons.AutoMirrored.Filled.OpenInNew,
                 onClick = openProjection,
             )
@@ -384,7 +386,7 @@ private fun ListsCard(
 }
 
 /** The tiebreak text of the list [key], or null for a list that has none. */
-private fun rankingTiebreak(key: String): StringResource? = when (key) {
+internal fun rankingTiebreak(key: String): StringResource? = when (key) {
     "players" -> Res.string.ranking_tiebreak_players
     "teams" -> Res.string.ranking_tiebreak_teams
     "chicken-hands" -> Res.string.ranking_tiebreak_chicken

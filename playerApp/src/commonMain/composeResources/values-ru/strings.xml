@@ -303,7 +303,7 @@
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Видят только организаторы.</string>
     <string name="preg_food">Ограничения в питании (необязательно)</string>
-    <string name="preg_food_hint">Аллергии, непереносимость или диеты. Видят только организаторы.</string>
+    <string name="preg_food_hint">Видят только организаторы.</string>
     <string name="preg_consent">Я согласен, чтобы организаторы хранили эти данные для организации питания на турнире.</string>
     <string name="preg_manage_title">Моя регистрация</string>
     <string name="preg_shared_email_note">Другая регистрация на этот турнир тоже использует %1$s. Это нормально, например для родителя и ребёнка.
@@ -366,9 +366,12 @@
     <string name="ranking_frozen_notice">Рейтинг заморожен после раунда %1$d. Итоги объявят на награждении.</string>
     <string name="table_results_hidden_title">Результаты скрыты до награждения</string>
     <string name="table_results_hidden_message">Только игроки этого стола видят его раздачи, пока организаторы не откроют результаты.</string>
-    <string name="ranking_tiebreak_chicken">При равенстве: больше очков за эти куриные руки, затем больше очков, затем больше счёта.</string>
-    <string name="ranking_tiebreak_best">При равенстве: рука с самостоятельного набора выше руки со сброса, затем больше очков, затем больше счёта.</string>
     <string name="preg_fee_label">Взнос</string>
     <string name="preg_extras_until">Ты можешь изменить свои опции до %1$s.</string>
     <string name="preg_own_title">Твоя регистрация</string>
+    <string name="ranking_ties_title">При равенстве</string>
+    <string name="ranking_tiebreak_players">Больше очков, затем больше счёта.</string>
+    <string name="ranking_tiebreak_teams">Больше очков всех игроков команды вместе, затем больше счёта.</string>
+    <string name="ranking_tiebreak_chicken">Больше очков за эти куриные руки, затем больше очков, затем больше счёта.</string>
+    <string name="ranking_tiebreak_best">Рука с самостоятельного набора выше руки со сброса, затем больше очков, затем больше счёта.</string>
 </resources>

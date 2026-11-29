@@ -295,7 +295,7 @@
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Only the organization sees it.</string>
     <string name="preg_food">Food restrictions (optional)</string>
-    <string name="preg_food_hint">Allergies, intolerances or diets. Private: only the organization sees it.</string>
+    <string name="preg_food_hint">Private: only the organization sees it.</string>
     <string name="preg_consent">I agree that the organization keeps this information to prepare the food of the tournament.</string>
     <string name="preg_manage_title">My registration</string>
     <string name="preg_shared_email_note">Another registration of this tournament also uses %1$s. That is fine, for example for a parent and a child.
@@ -358,9 +358,12 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="ranking_frozen_notice">Ranking frozen after round %1$d. The final results come at the prize giving.</string>
     <string name="table_results_hidden_title">Results hidden until the prize giving</string>
     <string name="table_results_hidden_message">Only the players of this table see its hands until the organizer reveals the results.</string>
-    <string name="ranking_tiebreak_chicken">Ties: more hand points in those chicken hands, then more points, then more score.</string>
-    <string name="ranking_tiebreak_best">Ties: a self-drawn hand before one won on a discard, then more points, then more score.</string>
     <string name="preg_fee_label">Fee</string>
     <string name="preg_extras_until">You can change your options until %1$s.</string>
     <string name="preg_own_title">Your registration</string>
+    <string name="ranking_ties_title">Ties</string>
+    <string name="ranking_tiebreak_players">More points, then more score.</string>
+    <string name="ranking_tiebreak_teams">More points of all its players together, then more score.</string>
+    <string name="ranking_tiebreak_chicken">More hand points in those chicken hands, then more points, then more score.</string>
+    <string name="ranking_tiebreak_best">A self-drawn hand before one won on a discard, then more points, then more score.</string>
 </resources>
