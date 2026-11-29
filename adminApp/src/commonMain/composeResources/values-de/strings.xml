@@ -843,13 +843,10 @@
         <item quantity="other">Es gibt %1$d offene Tische in beendeten Runden</item>
     </plurals>
     <string name="round_control_finished_review">Prüfen</string>
-    <string name="round_control_finished_title">Offene Tische in beendeten Runden</string>
-    <string name="round_control_finished_col_round">Runde</string>
-    <string name="round_control_finished_col_table">Tisch</string>
-    <string name="round_control_finished_col_hands">Hände</string>
-    <string name="round_control_finished_go">Ansehen</string>
-    <string name="round_control_finished_close_selected">Ausgewählte schließen</string>
     <string name="round_control_finished_badge">Offene Tische: %1$d</string>
+    <string name="round_control_select_open_tables">Offene Tische auswählen (%1$d)</string>
+    <string name="round_control_complete_selected">Ausgewählte schließen (%1$d)</string>
+    <string name="round_control_select_table">Tisch %1$d auswählen</string>
     <string name="timer_manual_warning">Die manuelle Rundensteuerung ist aktiv: Die Uhr entscheidet nicht, was die Spieler tun können.\nÄndere das in der Rundensteuerung.</string>
     <string name="activity_action_round_control">Rundensteuerung geändert</string>
     <string name="round_control_round_in_play">Das ist die laufende Runde.</string>

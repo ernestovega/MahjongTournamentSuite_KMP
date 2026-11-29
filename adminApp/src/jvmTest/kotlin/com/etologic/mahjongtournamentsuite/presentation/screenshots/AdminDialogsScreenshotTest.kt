@@ -7,7 +7,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
-import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardSheetLayout
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardStaffCandidate
@@ -54,7 +53,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.LockedContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.MakeDrawDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.MissingEmailsDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.NewRoleNameDialog
-import com.etologic.mahjongtournamentsuite.presentation.screen.OpenTablesReviewDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationEditorDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PasswordResetsConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PasswordResetsResultDialog
@@ -408,27 +406,6 @@ class AdminDialogsScreenshotTest {
     fun tableUpdates() = dialog("table-updates") {
         TableUpdatesDialog(listOf(TableUpdateNotice(TableKey(3, 2), emptyList(), saveRejected = true)), onDismiss = {})
     }
-
-    @Test
-    fun roundControlOpenTablesReview() = dialog("round-control-open-tables-review") {
-        OpenTablesReviewDialog(
-            tables = listOf(TableKey(2, 1), TableKey(2, 3), TableKey(4, 2)),
-            busy = false,
-            loadRoundHands = { roundId -> openRoundHands(roundId) },
-            onGoTo = {},
-            onCloseSelected = {},
-            onDismiss = {},
-        )
-    }
-
-    /** The tables of a round with part of their hands, like tables that stayed open: 11, 0, 7 and 14 hands. */
-    private fun openRoundHands(roundId: Int) = AppResult.Success(
-        (1..4).map { tableId ->
-            val (table, hands) = ScreenshotData.table(ONGOING, roundId, tableId)
-            val done = listOf(11, 0, 7, 14)[tableId - 1]
-            table to hands.mapIndexed { index, hand -> hand.copy(isDone = index < done) }
-        },
-    )
 
     @Test
     fun handsNotDone() = dialog("hands-not-done") {

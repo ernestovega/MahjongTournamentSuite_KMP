@@ -61,6 +61,9 @@ object TelemetryEvent {
     /** The organizer used Ranking control, the remote of the projected ranking. [TelemetryParam.ACTION] is one word of [TelemetryRankingControlAction]. */
     const val RANKING_CONTROL = "ranking_control"
 
+    /** The tables of Round control. [TelemetryParam.ACTION] is one word of [TelemetryRoundTablesAction]. */
+    const val ROUND_CONTROL_TABLES = "round_control_tables"
+
     /** The support form sent a message. */
     const val SUPPORT_SENT = "support_sent"
 
@@ -140,6 +143,7 @@ object TelemetryEvent {
         SEATS_ASSIGNED,
         ROUND_CLOCK,
         RANKING_CONTROL,
+        ROUND_CONTROL_TABLES,
         SUPPORT_SENT,
         TABLE_REMINDER,
         LINK_OPENED,
@@ -258,7 +262,7 @@ object TelemetryAction {
     /** The manual control of a round (the plan B of the Timer) changed. */
     const val ROUND_CONTROL_CHANGED = "round_control_changed"
 
-    /** The open tables of the finished rounds were marked as completed (round control). */
+    /** The tables checked in Round control were marked as completed at once. */
     const val TABLES_COMPLETED = "tables_completed"
 
     /** The registrations of a tournament, before its draw. */
@@ -406,6 +410,18 @@ object TelemetryClockAction {
 }
 
 /** The values of [TelemetryParam.ACTION] in `ranking_control`: the controls of Ranking control (Ernesto, 2026-11-27). */
+/** The words of [TelemetryEvent.ROUND_CONTROL_TABLES]. */
+object TelemetryRoundTablesAction {
+    /** Review went to the first round that still has open tables. */
+    const val REVIEWED = "reviewed"
+
+    /** "Select open tables" checked every open table of the round. */
+    const val ALL_SELECTED = "all_selected"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(REVIEWED, ALL_SELECTED)
+}
+
 object TelemetryRankingControlAction {
     /** The button that opens the projected ranking in its own window or tab. */
     const val PROJECTION_OPENED = "projection_opened"

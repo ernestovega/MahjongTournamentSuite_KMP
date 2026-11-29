@@ -843,13 +843,10 @@
         <item quantity="other">Er zijn %1$d open tafels in afgelopen rondes</item>
     </plurals>
     <string name="round_control_finished_review">Bekijken</string>
-    <string name="round_control_finished_title">Open tafels in afgelopen rondes</string>
-    <string name="round_control_finished_col_round">Ronde</string>
-    <string name="round_control_finished_col_table">Tafel</string>
-    <string name="round_control_finished_col_hands">Handen</string>
-    <string name="round_control_finished_go">Bekijk</string>
-    <string name="round_control_finished_close_selected">Geselecteerde sluiten</string>
     <string name="round_control_finished_badge">Open tafels: %1$d</string>
+    <string name="round_control_select_open_tables">Open tafels selecteren (%1$d)</string>
+    <string name="round_control_complete_selected">Geselecteerde sluiten (%1$d)</string>
+    <string name="round_control_select_table">Tafel %1$d selecteren</string>
     <string name="timer_manual_warning">Handmatige rondebesturing staat aan: de klok beslist niet wat de spelers kunnen doen.\nWijzig dit in Rondebesturing.</string>
     <string name="activity_action_round_control">Rondebeheer gewijzigd</string>
     <string name="round_control_round_in_play">Dit is de ronde in spel.</string>

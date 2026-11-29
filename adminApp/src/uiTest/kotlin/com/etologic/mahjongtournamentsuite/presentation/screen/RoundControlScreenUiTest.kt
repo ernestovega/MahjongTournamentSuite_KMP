@@ -6,12 +6,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -29,8 +28,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRoundTablesAction
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.RecordingTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.Test
@@ -51,6 +54,8 @@ class RoundControlScreenUiTest {
 
     // The buttons ignore a second press within 500 ms of real time: the tests move this clock before a press.
     private val pressClock = TestTimeSource()
+
+    private val telemetry = RecordingTelemetry()
 
     private fun server(vararg clocks: RoundClock, numRounds: Int = 3) = FakeTournamentRepository().apply {
         tournaments = listOf(Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 8, numRounds = numRounds, matchDurationMinutes = 120))
@@ -76,12 +81,11 @@ class RoundControlScreenUiTest {
     ): RoundTimerController {
         val controller = RoundTimerController(server, "t1", round, deviceNowMs = { now })
         setContent {
-            CompositionLocalProvider(LocalPressTimeSource provides pressClock) {
+            CompositionLocalProvider(LocalPressTimeSource provides pressClock, LocalTelemetry provides telemetry) {
                 MtsTheme(useDarkTheme = false) {
                     RoundControlContent(
                         controller = controller,
                         loadTables = { mode -> server.listTournamentTables("t1", null, mode) },
-                        loadRoundHands = { roundId -> server.getRoundTablesWithHands("t1", roundId, RefreshMode.FORCE) },
                         onBack = {},
                         setResultsRevealed = setResultsRevealed,
                         deviceNowMs = { now },
@@ -360,151 +364,143 @@ class RoundControlScreenUiTest {
     }
 
     @Test
-    fun theOpenTablesOfAFinishedRoundShowABadgeAndCloseFromTheReview() = runComposeUiTest {
+    fun theOpenTablesOfAFinishedRoundShowABadgeAndANotice() = runComposeUiTest {
         // Round 1 is over: its time ran out. Table 1 stayed open, table 2 is completed.
-        val server = server(RoundClock(roundId = 1, startedAtMs = now - 200 * min))
-        show(server)
+        show(server(RoundClock(roundId = 1, startedAtMs = now - 200 * min)))
 
         onNodeWithTag("round_chip_1_open_tables", useUnmergedTree = true).assertExists()
         onNodeWithContentDescription("Open tables: 1").assertExists()
         onNodeWithText("There is 1 open table in ended rounds").assertExists()
-        onNodeWithText("Review").performClick()
-        settle()
-        onNodeWithText("Open tables in ended rounds").assertExists()
-        onNodeWithTag("open_table_1_1").assertExists()
-        onNodeWithTag("open_table_1_2").assertDoesNotExist()
-        onNodeWithTag("open_tables_select_all").performClick()
-        onNodeWithTag("open_tables_close_selected").performClick()
-        settle()
-
-        assertEquals(listOf(listOf(TableKey(1, 1))), server.completedTableRequests.toList())
-        onNodeWithTag("finished_rounds_open_tables").assertDoesNotExist()
-        onNodeWithTag("round_chip_1_open_tables", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
-    fun closingTheReviewWithoutCloseSelectedClosesNothing() = runComposeUiTest {
-        val server = server(RoundClock(roundId = 1, startedAtMs = now - 200 * min))
-        show(server)
-
-        onNodeWithText("Review").performClick()
-        settle()
-        onNodeWithTag("open_table_1_1_check").performClick()
-        onNodeWithTag("open_tables_dismiss").performClick()
-        settle()
-
-        assertTrue(server.completedTableRequests.isEmpty())
-        onNodeWithTag("finished_rounds_open_tables").assertExists()
-    }
-
-    @Test
-    fun goToRoundClosesTheReviewAndSelectsTheRoundOfTheTable() = runComposeUiTest {
-        // Round 2 is in play, so round 1 is over. The screen opens on round 2.
-        val server = server(RoundClock(roundId = 1, startedAtMs = now - 200 * min), RoundClock(roundId = 2, startedAtMs = now - 10 * min))
+    fun reviewGoesStraightToTheFirstRoundWithOpenTablesWithoutADialog() = runComposeUiTest {
+        // Round 1 is over with tables 1, 3 and 4 open. The screen opens on round 2, in play.
+        val server = serverWithThreeOpenTables()
         show(server, round = 2)
 
+        onNodeWithTag("round_chip_2").assertIsSelected()
+        pressClock += 1.seconds
         onNodeWithText("Review").performClick()
         settle()
-        onNodeWithTag("open_table_1_1_go").performClick()
-        settle()
 
-        onNodeWithText("Open tables in ended rounds").assertDoesNotExist()
         onNodeWithTag("round_chip_1").assertIsSelected()
         onNodeWithTag("table_row_1").assertIsDisplayed()
+        onNodeWithText("Open tables in ended rounds").assertDoesNotExist()
         assertTrue(server.completedTableRequests.isEmpty())
+        assertEquals(
+            listOf(TelemetryRoundTablesAction.REVIEWED),
+            telemetry.events.filter { it.first == TelemetryEvent.ROUND_CONTROL_TABLES }.map { it.second[TelemetryParam.ACTION] },
+        )
     }
 
     @Test
-    fun closeSelectedClosesTheCheckedTablesAndKeepsTheReviewOpen() = runComposeUiTest {
+    fun selectOpenTablesChecksOnlyTheOpenOnesAndClosesThemAtOnce() = runComposeUiTest {
         val server = serverWithThreeOpenTables()
-        show(server, round = 2)
+        show(server, round = 1)
 
-        onNodeWithText("Review").performClick()
+        onNodeWithText("Select open tables (3)").assertExists()
+        onNodeWithTag("tables_complete_selected").assertIsNotEnabled()
+        // Table 2 is completed: its box is off.
+        onNodeWithTag("table_2_select").assertIsNotEnabled()
+        onNodeWithTag("tables_select_open").performClick()
         settle()
-        onNodeWithTag("open_tables_close_selected").assertIsNotEnabled()
-        onNodeWithTag("open_table_1_1_check").performClick()
-        onNodeWithTag("open_table_1_4_check").performClick()
-        onNodeWithTag("open_tables_close_selected").performClick()
-        settle()
-
-        assertEquals(listOf(listOf(TableKey(1, 1), TableKey(1, 4))), server.completedTableRequests.toList())
-        onNodeWithText("Open tables in ended rounds").assertExists()
-        onNodeWithTag("open_table_1_1").assertDoesNotExist()
-        onNodeWithTag("open_table_1_4").assertDoesNotExist()
-        onNodeWithTag("open_table_1_3").assertExists()
-        onNodeWithTag("open_tables_close_selected").assertIsNotEnabled()
-    }
-
-    @Test
-    fun selectAllThenCloseSelectedEndsTheReviewWhenNothingIsLeft() = runComposeUiTest {
-        val server = serverWithThreeOpenTables()
-        show(server, round = 2)
-
-        onNodeWithText("Review").performClick()
-        settle()
-        onNodeWithTag("open_tables_select_all").performClick()
-        onNodeWithTag("open_tables_close_selected").performClick()
+        onNodeWithTag("table_1_select").assertIsOn()
+        onNodeWithTag("table_3_select").assertIsOn()
+        onNodeWithTag("table_4_select").assertIsOn()
+        onNodeWithTag("table_2_select").assertIsOff()
+        onNodeWithText("Close selected (3)").assertExists()
+        pressClock += 1.seconds
+        onNodeWithTag("tables_complete_selected").performScrollTo().performClick()
         settle()
 
         assertEquals(listOf(listOf(TableKey(1, 1), TableKey(1, 3), TableKey(1, 4))), server.completedTableRequests.toList())
-        onNodeWithText("Open tables in ended rounds").assertDoesNotExist()
+        // No open table is left in the round: the selection bar goes, and so do the notice and the badge.
+        onNodeWithTag("tables_select_open").assertDoesNotExist()
         onNodeWithTag("finished_rounds_open_tables").assertDoesNotExist()
+        onNodeWithTag("round_chip_1_open_tables", useUnmergedTree = true).assertDoesNotExist()
+        assertEquals(
+            listOf(TelemetryRoundTablesAction.ALL_SELECTED),
+            telemetry.events.filter { it.first == TelemetryEvent.ROUND_CONTROL_TABLES }.map { it.second[TelemetryParam.ACTION] },
+        )
     }
 
     @Test
-    fun theReviewWaitsWithASpinnerWhileTheTablesClose() = runComposeUiTest {
+    fun closeSelectedClosesOnlyTheCheckedTables() = runComposeUiTest {
+        val server = serverWithThreeOpenTables()
+        show(server, round = 1)
+
+        onNodeWithTag("table_1_select").performClick()
+        onNodeWithTag("table_4_select").performScrollTo().performClick()
+        settle()
+        onNodeWithTag("tables_select_open").assertIsOff()
+        pressClock += 1.seconds
+        onNodeWithText("Close selected (2)").performScrollTo().performClick()
+        settle()
+
+        assertEquals(listOf(listOf(TableKey(1, 1), TableKey(1, 4))), server.completedTableRequests.toList())
+        onNodeWithText("Select open tables (1)").assertExists()
+        onNodeWithTag("table_3_select").assertIsOff()
+        onNodeWithTag("tables_complete_selected").assertIsNotEnabled()
+    }
+
+    @Test
+    fun unCheckingSelectOpenTablesClearsTheSelection() = runComposeUiTest {
+        show(serverWithThreeOpenTables(), round = 1)
+
+        onNodeWithTag("tables_select_open").performClick()
+        settle()
+        onNodeWithTag("tables_select_open").assertIsOn().performClick()
+        settle()
+
+        onNodeWithTag("table_1_select").assertIsOff()
+        onNodeWithTag("tables_complete_selected").assertIsNotEnabled()
+    }
+
+    @Test
+    fun anotherRoundStartsWithNothingChecked() = runComposeUiTest {
+        show(serverWithThreeOpenTables(), round = 1)
+
+        onNodeWithTag("table_1_select").performClick()
+        onNodeWithTag("round_chip_2").performClick()
+        settle()
+        onNodeWithTag("round_chip_1").performClick()
+        settle()
+
+        onNodeWithTag("table_1_select").assertIsOff()
+    }
+
+    @Test
+    fun theListWaitsWhileTheCheckedTablesClose() = runComposeUiTest {
         val server = serverWithThreeOpenTables()
         val gate = CompletableDeferred<Unit>()
         server.beforeCompleteTables = { gate.await() }
-        show(server, round = 2)
+        show(server, round = 1)
 
-        onNodeWithText("Review").performClick()
+        onNodeWithTag("table_3_select").performClick()
         settle()
-        onNodeWithTag("open_table_1_3_check").performClick()
-        onNodeWithTag("open_tables_close_selected").performClick()
+        pressClock += 1.seconds
+        onNodeWithTag("tables_complete_selected").performScrollTo().performClick()
         settle()
 
-        onNodeWithTag("open_tables_closing", useUnmergedTree = true).assertExists()
-        onNodeWithTag("open_tables_close_selected").assertIsNotEnabled()
-        onNodeWithTag("open_table_1_1_check").assertIsNotEnabled()
-        onNodeWithTag("open_table_1_1_go").assertIsNotEnabled()
+        onNodeWithTag("tables_complete_selected").assertIsNotEnabled()
+        onNodeWithTag("table_1_select").assertIsNotEnabled()
 
         gate.complete(Unit)
         settle()
 
-        onNodeWithTag("open_tables_closing", useUnmergedTree = true).assertDoesNotExist()
-        onNodeWithTag("open_table_1_3").assertDoesNotExist()
-        onNodeWithTag("open_table_1_1_check").assertIsEnabled()
-        onNodeWithText("Open tables in ended rounds").assertExists()
+        assertEquals(listOf(listOf(TableKey(1, 3))), server.completedTableRequests.toList())
+        onNodeWithTag("table_1_select").assertIsEnabled()
+        onNodeWithTag("table_3_select").assertIsNotEnabled()
     }
 
     @Test
-    fun theReviewCountsTheHandsEnteredOfEachOpenTable() = runComposeUiTest {
-        val server = serverWithThreeOpenTables().apply {
-            val key = TableKey(1, 3)
-            val (table, hands) = tables.getValue(key)
-            tables[key] = table to hands.mapIndexed { index, hand -> hand.copy(isDone = index < 5) }
-        }
-        show(server, round = 2)
+    fun aRoundWithoutOpenTablesHasNoSelectionBar() = runComposeUiTest {
+        val server = server().apply { seed(syncTable(tableId = 1, isCompleted = true)) }
+        show(server)
 
-        onNodeWithText("Review").performClick()
-        settle()
-
-        onNodeWithTag("open_table_1_3").onChildren().filterToOne(hasText("5")).assertExists()
-        onNodeWithTag("open_table_1_1").onChildren().filterToOne(hasText("0")).assertExists()
-    }
-
-    @Test
-    fun theHeaderOfTheReviewStaysInPlaceWhileTheRowsScroll() = runComposeUiTest {
-        val server = serverWithThreeOpenTables().apply { (5..20).forEach { seed(syncTable(tableId = it)) } }
-        show(server, round = 2)
-
-        onNodeWithText("Review").performClick()
-        settle()
-        onNodeWithTag("open_table_1_20").performScrollTo().assertIsDisplayed()
-
-        onNodeWithTag("open_tables_select_all").assertIsDisplayed()
-        onNodeWithText("Hands").assertIsDisplayed()
+        onNodeWithTag("tables_select_open").assertDoesNotExist()
+        onNodeWithTag("table_1_select").assertIsNotEnabled()
     }
 
     @Test

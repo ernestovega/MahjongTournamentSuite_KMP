@@ -64,4 +64,10 @@ class FinishedRoundsOpenTablesTest {
         val tables = listOf(table(2, 3), table(1, 2), table(1, 1, completed = true), table(2, 1, progress = true), table(3, 1, progress = true))
         assertEquals(listOf(TableKey(1, 2), TableKey(2, 1), TableKey(2, 3)), openTablesOf(setOf(1, 2), tables))
     }
+
+    @Test
+    fun reviewGoesToTheLowestRoundAndItsLowestOpenTable() {
+        assertEquals(TableKey(2, 1), firstOpenTable(listOf(TableKey(3, 1), TableKey(2, 4), TableKey(2, 1))))
+        assertEquals(null, firstOpenTable(emptyList()))
+    }
 }
