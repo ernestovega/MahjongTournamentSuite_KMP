@@ -47,7 +47,10 @@ A round starts only once the round before it is closed (Ernesto, 2026-11-25). Th
 
 - While the round before plays, is paused or is in its extra time and has open tables, the Play answers `409`
   `PREVIOUS_ROUND_IN_PLAY` (`details.roundId`, `details.tables`). The Timer and Round control say "Round N is still in
-  play. Stop it before starting the next round."
+  play. Stop it before starting the next round." Round control does not wait for the refusal: while another round is
+  in play, Start and "The round started earlier" are off for every round that has not started, with "Round N is in play.
+  Stop it before starting this one." The one exception is the round right after it when every table of the round in play
+  is completed, as the next point explains (`startBlockedBy`, RoundControlScreen.kt, 2026-11-29).
 - When every table of the round before finished before its time, the Play ends it at once (as Stop) and starts the round.
 - When the time of the round before is over (or it never started) but it has open tables, the Play answers `409`
   `PREVIOUS_ROUND_OPEN_TABLES` (`details.roundId`, `details.tables`, `details.started`). The screen asks "Start round
@@ -91,7 +94,7 @@ While the clock runs, the screen hides all controls except Pause. The other cont
 
 ## Round control (plan B)
 
-The "Round control" button of the tournament screen (admins and the editors of the tournament) opens a screen of its own that works without the Timer (it was a dialog over the table editor: a table it closed popped up the "Table updated" notice of the editor behind it; now the tournament screen loads the tables again when the admin goes back). On top, one chip per round with the status icon of its tables and a play mark on the round whose clock runs. Below, the clock (an ended round shows its time and "Time is over" in red, like the Timer), "What the players can do" (hand entry and seats: Follow the clock, Open or Closed) and the tables. Info buttons explain each part. It holds the clock buttons of a round (Start, "The round started earlier", Pause, Resume, Stop, Set time, Reset, each with the same confirmations as the Timer) and the manual control of what the players can do. Picking a round there changes nothing on the server.
+The "Round control" button of the tournament screen (admins and the editors of the tournament) opens a screen of its own that works without the Timer (it was a dialog over the table editor: a table it closed popped up the "Table updated" notice of the editor behind it; now the tournament screen loads the tables again when the admin goes back). On top, one chip per round with the status icon of its tables and a play mark on the round whose clock runs. Below, the clock (an ended round shows its time and "Time is over" in red, like the Timer), "What the players can do" (Enter hands and Assign seats: Follow the clock, Open or Closed) and the tables: one line per table with its status (In play / Completed) and its hand entry (Like the round / Open / Closed) as segmented buttons, under column titles on a wide screen, and a block per table with the name centered on a phone. The titles of the info texts are in bold (`boldHelpTitles`, ui). Info buttons explain each part. It holds the clock buttons of a round (Start, "The round started earlier", Pause, Resume, Stop, Set time, Reset, each with the same confirmations as the Timer) and the manual control of what the players can do. Picking a round there changes nothing on the server.
 
 The control lives in the tournament document, apart from the settings:
 

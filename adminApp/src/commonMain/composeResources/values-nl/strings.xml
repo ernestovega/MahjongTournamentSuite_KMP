@@ -825,7 +825,7 @@
     <string name="round_control_over">Tijd is om</string>
     <string name="round_control_hands">Handen invoeren</string>
     <string name="round_control_hands_help">• Klok volgen: open vanaf Start tot het einde van de tijd.\n• Open: de spelers voeren handen in, wat de klok ook zegt.\n• Gesloten: niemand voert handen in.\n\nEen handmatige modus blijft tot je weer Klok volgen kiest.</string>
-    <string name="round_control_seats">Plaatsen</string>
+    <string name="round_control_seats">Plaatsen toewijzen</string>
     <string name="round_control_seats_help">• Klok volgen: vanaf 10 minuten voor de geplande start tot de eerste hand.\n• Open: de spelers kiezen hun plaats op elk moment voor de eerste hand.\n• Gesloten: ze kunnen geen plaats kiezen.</string>
     <string name="round_control_auto">Klok volgen</string>
     <string name="round_control_open">Open</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Rondebeheer gewijzigd</string>
     <string name="round_control_round_in_play">Dit is de ronde in spel.</string>
     <string name="round_control_other_round_in_play">De ronde in spel is ronde %1$d.</string>
+    <string name="round_control_start_blocked">Ronde %1$d is bezig.\nStop die voordat je deze start.</string>
     <string name="round_control_clock_help">Dezelfde knoppen als in de Timer.\n\n• Start: druk erop als de startgong klinkt.\n• De ronde stoppen: beëindigt de ronde meteen.\n\nMet Klok volgen voeren de spelers handen in vanaf Start tot het einde van de tijd.</string>
     <string name="round_control_players">Wat de spelers kunnen doen</string>
     <string name="round_control_table_hands">Handen invoeren</string>

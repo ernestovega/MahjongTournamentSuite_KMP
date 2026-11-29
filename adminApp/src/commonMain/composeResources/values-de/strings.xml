@@ -823,9 +823,9 @@
     <string name="round_control_running">Läuft</string>
     <string name="round_control_paused">Pausiert</string>
     <string name="round_control_over">Zeit abgelaufen</string>
-    <string name="round_control_hands">Handeingabe</string>
+    <string name="round_control_hands">Hände eintragen</string>
     <string name="round_control_hands_help">• Der Uhr folgen: offen von Start bis zum Ende der Zeit.\n• Offen: Die Spieler tragen Hände ein, egal was die Uhr sagt.\n• Geschlossen: Niemand trägt Hände ein.\n\nEin manueller Modus bleibt, bis du wieder Der Uhr folgen einstellst.</string>
-    <string name="round_control_seats">Plätze</string>
+    <string name="round_control_seats">Plätze zuweisen</string>
     <string name="round_control_seats_help">• Der Uhr folgen: ab 10 Minuten vor dem geplanten Beginn bis zur ersten Hand.\n• Offen: Die Spieler legen die Plätze jederzeit vor der ersten Hand fest.\n• Geschlossen: Sie können sie nicht festlegen.</string>
     <string name="round_control_auto">Der Uhr folgen</string>
     <string name="round_control_open">Offen</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Rundensteuerung geändert</string>
     <string name="round_control_round_in_play">Das ist die laufende Runde.</string>
     <string name="round_control_other_round_in_play">Die laufende Runde ist Runde %1$d.</string>
+    <string name="round_control_start_blocked">Runde %1$d läuft.\nBeende sie, bevor du diese startest.</string>
     <string name="round_control_clock_help">Dieselben Schaltflächen wie im Timer.\n\n• Start: Drücke ihn, wenn der Startgong ertönt.\n• Runde beenden: beendet die Runde sofort.\n\nMit Der Uhr folgen tragen die Spieler ab Start bis zum Ende der Zeit Hände ein.</string>
     <string name="round_control_players">Was die Spieler tun können</string>
     <string name="round_control_table_hands">Handeingabe</string>
