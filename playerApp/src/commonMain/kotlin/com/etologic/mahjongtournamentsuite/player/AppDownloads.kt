@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
-import androidx.compose.material.icons.filled.Computer
-import androidx.compose.material.icons.filled.DesktopWindows
-import androidx.compose.material.icons.filled.LaptopMac
 import androidx.compose.material.icons.filled.PhoneIphone
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -32,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -64,6 +59,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_linux
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_windows
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
@@ -84,7 +83,9 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_this_device
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The page of the apps, `/download` on the web. */
@@ -242,13 +243,13 @@ fun appPlatformOfUserAgent(userAgent: String, touchPoints: Int = 0): AppPlatform
     }
 }
 
-private val AppPlatform.icon: ImageVector
+/** The logo of each system (Ernesto, 29-nov-2026): Apple for iPhone, iPad and Mac, Tux for Linux. */
+private val AppPlatform.icon: DrawableResource
     get() = when (this) {
-        AppPlatform.ANDROID -> Icons.Default.Android
-        AppPlatform.IOS -> Icons.Default.PhoneIphone
-        AppPlatform.MACOS -> Icons.Default.LaptopMac
-        AppPlatform.WINDOWS -> Icons.Default.DesktopWindows
-        AppPlatform.LINUX -> Icons.Default.Computer
+        AppPlatform.ANDROID -> Res.drawable.ic_platform_android
+        AppPlatform.IOS, AppPlatform.MACOS -> Res.drawable.ic_platform_apple
+        AppPlatform.WINDOWS -> Res.drawable.ic_platform_windows
+        AppPlatform.LINUX -> Res.drawable.ic_platform_linux
     }
 
 /** The names of the systems are brands: the same in every language, except iPhone and iPad. */
@@ -323,7 +324,7 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
             style = MaterialTheme.typography.labelLarge,
             color = MtsTheme.colors.link,
         )
-        Icon(platform.icon, contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
             platform.detailText(url != null, version),
@@ -357,7 +358,7 @@ private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: Str
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-            Icon(platform.icon, contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
             Column {
                 Text(
                     stringResource(Res.string.apps_this_device),
@@ -423,7 +424,7 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
         ) {
-            Icon(platform.icon, contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 Text(platform.title(), style = MaterialTheme.typography.titleMedium)
                 Text(
