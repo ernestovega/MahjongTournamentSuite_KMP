@@ -9,7 +9,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
@@ -37,7 +40,13 @@ interface RegistrationRepository {
     /** The registration of the person, or null when the person is not registered (or it has no account and no link). */
     suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?>
 
-    suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean): AppResult<OwnRegistration>
+    /** Saves the food restrictions and, when [extras] is not null, all the answers to the extra options. */
+    suspend fun updateOwn(
+        tournamentId: String,
+        foodRestrictions: String,
+        consent: Boolean,
+        extras: Map<String, RegistrationExtraAnswer>? = null,
+    ): AppResult<OwnRegistration>
 
     suspend fun cancelOwn(tournamentId: String): AppResult<Unit>
 
@@ -64,6 +73,9 @@ interface RegistrationRepository {
     suspend fun adminRemove(tournamentId: String, emaId: String, notify: Boolean): AppResult<Unit>
 
     suspend fun updateSettings(tournamentId: String, settings: RegistrationSettings): AppResult<RegistrationSettings>
+
+    /** The fee and the extra options. They change at any time, also after the draw. */
+    suspend fun updateOptions(tournamentId: String, options: RegistrationOptions): AppResult<RegistrationOptionsResult>
 
     /** Reads the answers of the old Google Form (CSV or Excel) and checks them. It changes nothing. */
     suspend fun previewImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport>

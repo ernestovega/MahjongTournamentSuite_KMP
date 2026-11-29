@@ -3,6 +3,10 @@ package com.etologic.mahjongtournamentsuite.presentation.presenter
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationTeam
@@ -76,6 +80,40 @@ class RegistrationsCsvTest {
         val lines = RegistrationsCsv.build(SAMPLE.copy(isTeams = false), REGISTRY).trimEnd().split("\r\n").drop(1)
         assertTrue(lines.all { it.split(",")[6].isEmpty() }, lines.joinToString("\n"))
         assertTrue(lines[0].contains(",ES,,"), lines[0])
+    }
+
+    @Test
+    fun eachExtraOptionHasAColumnAndTheTotalComesLast() {
+        val extras = listOf(
+            RegistrationExtra("lunch", "Lunch", type = RegistrationExtraType.YES_NO, options = RegistrationExtra.yesNoOptions(noCents = -1500)),
+            RegistrationExtra(
+                "menu",
+                "Menu",
+                type = RegistrationExtraType.MANY,
+                options = listOf(RegistrationExtraOption("fish", "Fish", 500), RegistrationExtraOption("meat", "Meat")),
+                dependsOn = "lunch",
+            ),
+            RegistrationExtra("note", "Note, please", type = RegistrationExtraType.TEXT),
+        )
+        val people = listOf(
+            SAMPLE.registrations[0].copy(extras = mapOf("lunch" to RegistrationExtraAnswer(listOf("yes")), "menu" to RegistrationExtraAnswer(listOf("fish", "meat")))),
+            // The menu of a "no" is hidden: its answer does not go in the file.
+            SAMPLE.registrations[1].copy(extras = mapOf("lunch" to RegistrationExtraAnswer(listOf("no")), "menu" to RegistrationExtraAnswer(listOf("fish")), "note" to RegistrationExtraAnswer(text = "Late"))),
+        )
+        val data = SAMPLE.copy(settings = SAMPLE.settings.copy(feeCents = 6050, currency = "EUR", extras = extras), registrations = people)
+        val lines = RegistrationsCsv.build(data, REGISTRY).removePrefix(RegistrationsCsv.BOM).trimEnd().split("\r\n")
+
+        assertTrue(lines[0].endsWith(",Paid,Lunch,Menu,\"Note, please\",Total (EUR)"), lines[0])
+        val first = lines.single { it.contains(",${people[0].emaId},") }
+        val second = lines.single { it.contains(",${people[1].emaId},") }
+        assertTrue(first.endsWith(",Yes,\"Fish; Meat\",,65.50"), first)
+        assertTrue(second.endsWith(",No,,Late,45.50"), second)
+    }
+
+    @Test
+    fun withoutFeeAndOptionsThereAreNoMoreColumns() {
+        val header = RegistrationsCsv.build(SAMPLE, REGISTRY).removePrefix(RegistrationsCsv.BOM).lineSequence().first()
+        assertTrue(header.endsWith(",Paid"), header)
     }
 
     @Test

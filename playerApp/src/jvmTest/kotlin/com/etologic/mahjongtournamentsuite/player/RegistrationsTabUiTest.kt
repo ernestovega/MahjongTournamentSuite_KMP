@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,7 +24,13 @@ import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
@@ -82,7 +89,7 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     }
     override suspend fun confirm(tournamentId: String, token: String) = AppResult.Success(own!!)
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = AppResult.Success(own)
-    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions))
+    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions, extras = extras ?: own!!.extras).also { own = it })
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> {
         cancelled++
         own = null
@@ -99,6 +106,7 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     override suspend fun adminUpdate(tournamentId: String, emaId: String, update: RegistrationUpdate): AppResult<AdminRegistration> = error("admin")
     override suspend fun adminRemove(tournamentId: String, emaId: String, notify: Boolean): AppResult<Unit> = error("admin")
     override suspend fun updateSettings(tournamentId: String, settings: RegistrationSettings): AppResult<RegistrationSettings> = error("admin")
+    override suspend fun updateOptions(tournamentId: String, options: RegistrationOptions): AppResult<RegistrationOptionsResult> = error("admin")
     override suspend fun previewImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> = error("admin")
     override suspend fun applyImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> = error("admin")
     override suspend fun makeDraw(
@@ -109,6 +117,26 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
         assignments: List<DrawAssignment>,
     ): AppResult<Tournament> = error("admin")
 }
+
+private val extras = listOf(
+    RegistrationExtra("lunch", "Lunch on Saturday and Sunday", type = RegistrationExtraType.YES_NO, options = RegistrationExtra.yesNoOptions(noCents = -1500), defaultOptionIds = listOf("yes")),
+    RegistrationExtra("dinner", "Gala dinner", type = RegistrationExtraType.YES_NO, options = RegistrationExtra.yesNoOptions(yesCents = 3500)),
+    RegistrationExtra(
+        "menu",
+        "Menu of the dinner",
+        type = RegistrationExtraType.ONE,
+        options = listOf(RegistrationExtraOption("meat", "Meat"), RegistrationExtraOption("fish", "Fish")),
+        required = true,
+        dependsOn = "dinner",
+    ),
+)
+
+private val paidSettings = settings.copy(feeCents = 6000, extras = extras)
+
+/** A tournament with a fee and extra options that starts far in the future, so every option is still open. */
+private val paidTournament = tournament.copy(eventStartDate = "2099-04-24", registration = paidSettings)
+
+private val paidList = publicList.copy(settings = paidSettings)
 
 /** A guest: no session. */
 private val guest: AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, _ ->
@@ -261,6 +289,114 @@ class RegistrationsTabUiTest {
         assertTrue(MainTab.TABLES in MainTab.visible(isTeams = false))
         assertTrue(tournament.inRegistration)
     }
+
+    @Test
+    fun theSummaryShowsTheFee() = runComposeUiTest {
+        show(FakeRegistrations(list = paidList), paidTournament)
+        waitUntil { onAllNodesWithTagExists("registration-fee") }
+        onNodeWithText("Fee").assertIsDisplayed()
+        onNodeWithTag("registration-fee").assertTextContains("60 €")
+    }
+
+    @Test
+    fun theRegistrationAsksTheExtraOptionsWithTheirTotalAndARequiredQuestionBlocksIt() = runComposeUiTest {
+        val repository = FakeRegistrations(list = paidList)
+        show(repository, paidTournament)
+        waitUntil { onAllNodesWithTagExists("registration-register") }
+        onNodeWithTag("registration-register").performClick()
+        waitUntil { onAllNodesWithTagExists("extra-lunch") }
+        // Lunch starts marked: the total is the fee.
+        assertTotal("extras-form-total", "60 €")
+        onNodeWithTag("extra-menu").assertDoesNotExist()
+        onNodeWithTag("extra-dinner-yes").performClick()
+        // The menu of the dinner shows with the yes and it is required.
+        waitUntil { onAllNodesWithTagExists("extra-menu") }
+        assertTotal("extras-form-total", "95 €")
+        onNodeWithTag("extra-lunch-no").performClick()
+        assertTotal("extras-form-total", "80 €")
+        onNodeWithTag("registration-ema-search").performTextInput("dani")
+        waitUntil { onAllNodesWithTextExists("DANI SOL") }
+        onNodeWithText("DANI SOL").performClick()
+        onNodeWithText("Email").performTextInput("dani@example.com")
+        onNodeWithTag("registration-submit").assertIsNotEnabled()
+        onNodeWithTag("extra-menu-fish").performClick()
+        onNodeWithTag("registration-submit").assertIsEnabled().performClick()
+        waitUntil { repository.registered.isNotEmpty() }
+        assertEquals(
+            mapOf(
+                "lunch" to RegistrationExtraAnswer(listOf("no")),
+                "dinner" to RegistrationExtraAnswer(listOf("yes")),
+                "menu" to RegistrationExtraAnswer(listOf("fish")),
+            ),
+            repository.registered.single().extras,
+        )
+    }
+
+    @Test
+    fun theOwnRegistrationShowsWhatThePersonPaysAndSavesItsNewAnswers() = runComposeUiTest {
+        val own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2, teamId = "dragons", extras = mapOf("lunch" to RegistrationExtraAnswer(listOf("yes"))))
+        val repository = FakeRegistrations(own = own, list = paidList)
+        show(repository, paidTournament)
+        waitUntil { onAllNodesWithTagExists("registration-own-extras") }
+        assertTotal("extras-total", "60 €")
+        onNodeWithText("Lunch on Saturday and Sunday").assertIsDisplayed()
+        onNodeWithText("You can change your options until", substring = true).assertIsDisplayed()
+        onNodeWithTag("registration-manage").performClick()
+        waitUntil { onAllNodesWithTagExists("extra-dinner") }
+        // Nothing changed yet: nothing to save.
+        onNodeWithTag("registration-save").assertIsNotEnabled()
+        onNodeWithTag("extra-lunch-no").performClick()
+        onNodeWithTag("registration-save").assertIsEnabled().performClick()
+        waitUntil { repository.own?.extras?.get("lunch")?.optionIds == listOf("no") }
+    }
+
+    @Test
+    fun anOptionPastItsDayShowsItsAnswerWithoutAChange() = runComposeUiTest {
+        val started = paidTournament.copy(eventStartDate = "2020-01-01")
+        val own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2, teamId = "dragons", extras = mapOf("lunch" to RegistrationExtraAnswer(listOf("yes"))))
+        show(FakeRegistrations(own = own, list = paidList), started)
+        waitUntil { onAllNodesWithTagExists("registration-own-extras") }
+        onNodeWithText("You can change your options", substring = true).assertDoesNotExist()
+        onNodeWithTag("registration-manage").performClick()
+        waitUntil { onAllNodesWithTagExists("extra-lunch") }
+        onNodeWithTag("extra-lunch-no").assertIsNotEnabled()
+        waitUntil { onAllNodesWithTextExists("It can no longer be changed.") }
+    }
+
+    @Test
+    fun afterTheDrawTheInfoCardShowsTheRegistrationAndEditsItWithoutTeamOrCancel() = runComposeUiTest {
+        val own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2, extras = mapOf("dinner" to RegistrationExtraAnswer(listOf("yes")), "menu" to RegistrationExtraAnswer(listOf("meat"))))
+        val repository = FakeRegistrations(own = own, list = paidList)
+        val drawn = paidTournament.copy(drawPending = false)
+        setContent {
+            KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, guest, registry) } }) }) {
+                MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { OwnRegistrationInfoCard(drawn) } }
+            }
+        }
+        waitUntil { onAllNodesWithTagExists("registration-own-info") }
+        onNodeWithText("Your registration").assertIsDisplayed()
+        assertTotal("extras-total", "95 €")
+        onNodeWithText("Gala dinner").assertIsDisplayed()
+        onNodeWithTag("registration-manage").performClick()
+        waitUntil { onAllNodesWithTagExists("extra-menu") }
+        onNodeWithTag("registration-cancel").assertDoesNotExist()
+        onNodeWithText("Create the team").assertDoesNotExist()
+        onNodeWithTag("extra-menu-fish").performClick()
+        onNodeWithTag("registration-save").performClick()
+        waitUntil { repository.own?.extras?.get("menu")?.optionIds == listOf("fish") }
+    }
+
+    @Test
+    fun withoutFeeOrOptionsTheInfoCardIsNotThere() = runComposeUiTest {
+        val repository = FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2))
+        setContent {
+            KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, guest, registry) } }) }) {
+                MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { OwnRegistrationInfoCard(tournament.copy(drawPending = false)) } }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag("registration-own-info").assertDoesNotExist()
+    }
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -268,3 +404,9 @@ private fun androidx.compose.ui.test.ComposeUiTest.onAllNodesWithTextExists(text
 
 @OptIn(ExperimentalTestApi::class)
 private fun androidx.compose.ui.test.ComposeUiTest.onAllNodesWithTagExists(tag: String) = onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+
+/** The total line of [tag] shows [amount]. */
+@OptIn(ExperimentalTestApi::class)
+private fun androidx.compose.ui.test.ComposeUiTest.assertTotal(tag: String, amount: String) {
+    onNode(androidx.compose.ui.test.hasText(amount) and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag(tag))).assertExists()
+}

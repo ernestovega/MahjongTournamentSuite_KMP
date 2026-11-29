@@ -15,12 +15,22 @@ import {
   normalizeFoodRestrictions,
   parseTeamName,
   PENDING_HOURS,
+  localTime,
   readRegistrationSettings,
   TEAM_SIZE,
   type RegistrationSettingsView,
 } from "./registrationSettings";
 import { readFormRows, type FormRow } from "./registrationImport";
 import {
+  assertChangesOpen,
+  newFields,
+  parseExtraAnswers,
+  readExtraAnswers,
+  type ExtraAnswers,
+  type ExtraField,
+} from "./registrationExtras";
+import {
+  extrasAddedEmail,
   leftEmail,
   noEmaNumberEmail,
   organizationLanguage,
@@ -69,6 +79,8 @@ export type StoredRegistration = {
    */
   problems: string[];
   fileEmaId: string | null;
+  /** The answers to the extra options, as the document keeps them: [readExtraAnswers] checks them against the fields. */
+  extras: unknown;
 };
 
 /** The problems that stop the draw: the person has no EMA number to play with. */
@@ -116,6 +128,8 @@ export type AdminRegistration = Omit<PublicRegistration, "status"> & {
   /** See [StoredRegistration.problems]. */
   problems: string[];
   fileEmaId: string | null;
+  /** The answers to the extra options. Private. */
+  extras: ExtraAnswers;
 };
 
 export type OwnRegistration = Omit<PublicRegistration, "status"> & {
@@ -126,6 +140,8 @@ export type OwnRegistration = Omit<PublicRegistration, "status"> & {
   manageToken: string;
   /** Another registration of the tournament has the same email: the app tells the person that one email has one account. */
   sharedEmail: boolean;
+  /** The answers to the extra options. Private. */
+  extras: ExtraAnswers;
 };
 
 const REGISTRATIONS = "registrations";
@@ -183,7 +199,22 @@ function toStored(doc: FirebaseFirestore.DocumentSnapshot): StoredRegistration {
     pendingUntil: typeof doc.get("pendingUntil") === "number" ? Number(doc.get("pendingUntil")) : null,
     problems: Array.isArray(doc.get("problems")) ? (doc.get("problems") as unknown[]).map(String) : [],
     fileEmaId: typeof doc.get("fileEmaId") === "string" ? String(doc.get("fileEmaId")) : null,
+    extras: doc.get("extras") ?? null,
   };
+}
+
+/** The local date of the venue today, yyyy-MM-dd. */
+function venueToday(tournament: TournamentForRegistrations): string {
+  return localTime(new Date(), tournament.timeZone).date;
+}
+
+function eventStartOf(tournament: TournamentForRegistrations): string | null {
+  const value = tournament.data.eventStartDate;
+  return typeof value === "string" && value !== "" ? value : null;
+}
+
+function answersOf(tournament: TournamentForRegistrations, registration: StoredRegistration): ExtraAnswers {
+  return readExtraAnswers(tournament.settings.extras, registration.extras);
 }
 
 const byOrder = (left: StoredRegistration, right: StoredRegistration) => left.order - right.order || left.emaId.localeCompare(right.emaId);
@@ -390,6 +421,7 @@ export async function adminRegistrations(tournamentId: string): Promise<{
         sharedEmail: registration.email !== "" && emailCount.get(registration.email)! > 1,
         problems: registration.problems,
         fileEmaId: registration.fileEmaId,
+        extras: answersOf(tournament, registration),
       };
     }),
     teams: await listTeams(tournament, nonPending),
@@ -592,10 +624,13 @@ export async function register(params: {
   email: unknown;
   foodRestrictions: unknown;
   consent: boolean;
+  /** The answers to the extra options. Every required one needs an answer. */
+  extras?: unknown;
   language: Language;
 }): Promise<RegisterResult> {
   const tournament = await loadTournament(params.tournamentId);
   assertOpen(tournament);
+  const extras = parseExtraAnswers(tournament.settings.extras, params.extras ?? {}, true);
   const signedInEma = params.uid == null ? null : await emaIdOfUid(params.uid);
   if (params.uid != null && signedInEma == null && (params.emaId == null || params.emaId === "")) {
     throw badRequest("The account has no EMA number", { code: "NO_EMA_ID" });
@@ -629,6 +664,7 @@ export async function register(params: {
     language: params.language,
     source: "SELF",
     manageToken: token,
+    extras,
     ...(params.uid != null ? { uid: params.uid } : {}),
     ...(existing == null ? { createdAt: FieldValue.serverTimestamp() } : {}),
   };
@@ -696,6 +732,7 @@ async function ownView(tournament: TournamentForRegistrations, registration: Sto
     foodRestrictions: pendingFood ?? await foodRestrictionsOf(registration.emaId),
     manageToken: registration.manageToken,
     sharedEmail: registration.email !== "" && all.some((other) => other.emaId !== registration.emaId && other.email === registration.email),
+    extras: answersOf(tournament, registration),
   };
 }
 
@@ -725,13 +762,28 @@ export async function confirmRegistration(params: { tournamentId: string; token:
   return ownView(tournament, { ...registration, status: placed.status });
 }
 
+/**
+ * The person changes its food restrictions or its answers to the extra options. Each one is optional: an app that
+ * does not send [extras] keeps them. A changed answer needs its option still open (registrationExtras.isLocked), also
+ * after the draw, until the tournament starts.
+ */
 export async function updateOwnRegistration(params: {
-  tournamentId: string; uid: string | null; token: string | null; foodRestrictions: unknown; consent: boolean;
+  tournamentId: string; uid: string | null; token: string | null; foodRestrictions?: unknown; consent: boolean; extras?: unknown;
 }): Promise<OwnRegistration> {
   const { tournament, registration } = await resolveOwnRegistration(params);
-  const food = normalizeFoodRestrictions(params.foodRestrictions);
   if (registration.status === "PENDING") throw conflict("Confirm the registration first", { code: "PENDING" });
-  await saveFoodRestrictions(registration.emaId, food, params.consent);
+  const food = params.foodRestrictions === undefined ? null : normalizeFoodRestrictions(params.foodRestrictions);
+  let extras: ExtraAnswers | null = null;
+  if (params.extras !== undefined) {
+    const fields = tournament.settings.extras;
+    extras = parseExtraAnswers(fields, params.extras, true);
+    assertChangesOpen(fields, answersOf(tournament, registration), extras, venueToday(tournament), eventStartOf(tournament));
+  }
+  if (food != null) await saveFoodRestrictions(registration.emaId, food, params.consent);
+  if (extras != null) {
+    await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).update({ extras, updatedAt: FieldValue.serverTimestamp() });
+    return ownView(tournament, { ...registration, extras });
+  }
   return ownView(tournament, registration);
 }
 
@@ -900,10 +952,12 @@ export async function requestWithoutEmaNumber(params: {
 /** An organizer adds a person. The place is confirmed at once, or the waiting list when the places are full. */
 export async function adminAddRegistration(params: {
   tournamentId: string; emaId: unknown; email: unknown; status?: unknown; paid?: unknown; foodRestrictions?: unknown;
-  consent?: boolean; teamName?: unknown; notify?: boolean; language: Language;
+  consent?: boolean; teamName?: unknown; notify?: boolean; extras?: unknown; language: Language;
 }): Promise<AdminRegistration> {
   const tournament = await loadTournament(params.tournamentId);
   assertBeforeDraw(tournament);
+  // The organizer may leave a required option without an answer: the person answers it later.
+  const extras = parseExtraAnswers(tournament.settings.extras, params.extras ?? {}, false);
   const person = await registryPerson(params.emaId);
   const existing = await tournament.ref.collection(REGISTRATIONS).doc(person.emaId).get();
   if (existing.exists && toStored(existing).status !== "PENDING") throw conflict("This EMA number is already registered", { code: "ALREADY_REGISTERED" });
@@ -917,7 +971,7 @@ export async function adminAddRegistration(params: {
   const forced = params.status === "WAITING" ? "WAITING" : params.status === "CONFIRMED" ? "CONFIRMED" : undefined;
   const placed = await placeRegistration(tournament, person.emaId, {
     emaId: person.emaId, name: person.name, country: person.country, email, paid: params.paid === true, teamId: null,
-    language: params.language, source: "ADMIN", manageToken: token, createdAt: FieldValue.serverTimestamp(),
+    language: params.language, source: "ADMIN", manageToken: token, extras, createdAt: FieldValue.serverTimestamp(),
   }, forced);
   if (params.teamName != null && String(params.teamName).trim() !== "") {
     await adminSetTeam(tournament, person.emaId, params.teamName);
@@ -960,14 +1014,20 @@ async function adminSetTeam(tournament: TournamentForRegistrations, emaId: strin
   await batch.commit();
 }
 
-/** An organizer changes a registration: email, payment, team, food restrictions, or moves it between the lists. */
+/**
+ * An organizer changes a registration: email, payment, team, food restrictions, extra options, or moves it between
+ * the lists. The payment, the food restrictions and the extra options change after the draw too, without a deadline.
+ */
 export async function adminUpdateRegistration(params: {
   tournamentId: string; emaId: unknown; email?: unknown; status?: unknown; paid?: unknown; teamName?: unknown; foodRestrictions?: unknown;
   /** Another EMA number for the person, to fix a row of an import. */
   newEmaId?: unknown;
+  extras?: unknown;
 }): Promise<AdminRegistration> {
   const tournament = await loadTournament(params.tournamentId);
-  assertBeforeDraw(tournament);
+  const changesTheDraw = params.email !== undefined || params.status !== undefined || params.teamName !== undefined
+    || (params.newEmaId != null && String(params.newEmaId).trim() !== "");
+  if (changesTheDraw) assertBeforeDraw(tournament);
   let emaId = validateRegistrationId(params.emaId);
   if (params.newEmaId != null && String(params.newEmaId).trim() !== "" && String(params.newEmaId).trim() !== emaId) {
     emaId = await changeEmaNumber(tournament, emaId, params.newEmaId);
@@ -982,6 +1042,7 @@ export async function adminUpdateRegistration(params: {
     if (before.problems.includes("INVALID_EMAIL")) update.problems = before.problems.filter((problem) => problem !== "INVALID_EMAIL");
   }
   if (params.paid !== undefined) update.paid = params.paid === true;
+  if (params.extras !== undefined) update.extras = parseExtraAnswers(tournament.settings.extras, params.extras, false);
   let promoted = false;
   if (params.status !== undefined) {
     if (params.status !== "CONFIRMED" && params.status !== "WAITING") throw badRequest("status must be CONFIRMED or WAITING");
@@ -1076,6 +1137,41 @@ export async function updateRegistrationSettings(params: {
   // More places: the waiting list fills them at once.
   await promoteFromWaitingList(updated);
   return refreshCounters(updated);
+}
+
+/**
+ * Changes the fee and the extra options, at any time (also after the draw, for example a dinner added later). The
+ * answers to a removed option stay in the documents but nobody sees them. With [notify], the people with a place or on
+ * the waiting list get an email with the new options. Returns the settings and how many emails went out.
+ */
+export async function updateRegistrationOptions(params: {
+  tournamentId: string;
+  feeCents: number | null;
+  currency: string;
+  extras: ExtraField[];
+  notify: boolean;
+}): Promise<{ settings: RegistrationSettingsView; notified: number }> {
+  const tournament = await loadTournament(params.tournamentId);
+  await tournament.ref.update({
+    "registration.feeCents": params.feeCents,
+    "registration.currency": params.currency,
+    "registration.extras": params.extras,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  await bumpGlobalDataVersion("tournaments");
+  const added = newFields(tournament.settings.extras, params.extras);
+  let notified = 0;
+  if (params.notify && added.length > 0) {
+    const people = (await listStored(tournament)).filter((person) => person.status !== "PENDING" && person.email !== "");
+    for (const person of people) {
+      const sent = await sendSafely(person.email, extrasAddedEmail(person.language, {
+        tournament: tournament.name, titles: added.map((field) => field.title), link: manageLink(tournament.ref.id, person.manageToken),
+      }));
+      if (sent) notified += 1;
+    }
+  }
+  const settings = { ...tournament.settings, feeCents: params.feeCents, currency: params.currency, extras: params.extras };
+  return { settings, notified };
 }
 
 /**

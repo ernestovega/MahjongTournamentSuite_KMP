@@ -297,6 +297,20 @@ class AdminScreensScreenshotTest {
         },
     ) { nav -> RegistrationsScreen(nav, ScreenshotData.UPCOMING) }
 
+    /** The list of the registrations on a computer, scrolled past the settings: the columns of the extras and the amount. */
+    @Test
+    fun registrationsListDesktop() = adminScreenshots(
+        "registrations-list",
+        variants = listOf(Variant(ScreenSize.Desktop, dark = false)),
+        ready = {
+            waitForText("bs99", substring = true)
+            onNodeWithTag("registrations-list").performTouchInput {
+                swipeUp(startY = bottom - 40f, endY = top + 40f, durationMillis = 1_500)
+            }
+            waitForText("04010001", substring = true)
+        },
+    ) { nav -> RegistrationsScreen(nav, ScreenshotData.UPCOMING) }
+
     @Test
     fun roles() = adminScreenshots("roles", ready = { waitForText("Head referee") }) { nav -> RolesScreen(nav) }
 

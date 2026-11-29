@@ -8,7 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -106,7 +106,7 @@ class RegistrationsImportUiTest {
     }
 
     @Test
-    fun theChosenFileIsReviewedImportedAndCounted() = runComposeUiTest {
+    fun theChosenFileIsReviewedImportedAndCounted() = runDesktopComposeUiTest(1024, 1300) {
         val registrations = ImportingRegistrations()
         show(registrations) { SelectedSpreadsheet("form.csv", "a,b".encodeToByteArray()) }
 
@@ -121,7 +121,7 @@ class RegistrationsImportUiTest {
     }
 
     @Test
-    fun aChooserClosedWithoutAFileImportsNothing() = runComposeUiTest {
+    fun aChooserClosedWithoutAFileImportsNothing() = runDesktopComposeUiTest(1024, 1300) {
         val registrations = ImportingRegistrations()
         show(registrations) { null }
 

@@ -354,4 +354,7 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="ranking_frozen_notice">Rankingen är fryst efter omgång %1$d. Slutresultaten kommer vid prisutdelningen.</string>
     <string name="table_results_hidden_title">Resultaten är dolda till prisutdelningen</string>
     <string name="table_results_hidden_message">Bara spelarna vid det här bordet ser dess händer tills arrangören visar resultaten.</string>
+    <string name="preg_fee_label">Avgift</string>
+    <string name="preg_extras_until">Du kan ändra dina val till och med %1$s.</string>
+    <string name="preg_own_title">Din anmälan</string>
 </resources>
