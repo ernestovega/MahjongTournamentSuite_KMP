@@ -321,6 +321,8 @@ fun TournamentScreen(
     }
 
     LaunchedEffect(tournamentId) { refresh() }
+    // Whether the projected ranking of this tournament is still open in another window, for the ranking button.
+    LaunchedEffect(tournamentId) { if (rankingControlsInSeparateScreen) RankingDisplayLink.refreshProjection(tournamentId) }
     DisposableEffect(Unit) { onDispose { restJob?.cancel() } }
     val selectedTableLoaded = selectedTableId in tableEditors
     LaunchedEffect(selectedRoundId, selectedTableId, isLoading, selectedTableLoaded, sync.focusToken) {
@@ -405,10 +407,15 @@ fun TournamentScreen(
             )?.takeIf { it in tableEditors } ?: selectedTableId
             RoundEditorAction.Players -> navController.navigate(PlayersRoute(tournamentId))
             RoundEditorAction.TableQr -> tablesIdsOpen = true
-            RoundEditorAction.Rankings -> {
-                openRankings(navController, tournamentId)
+            RoundEditorAction.Rankings -> if (rankingControlsInSeparateScreen) {
                 // On the desktop and the web the ranking opens in a window of its own, and this one goes to its control.
-                if (rankingControlsInSeparateScreen) navController.navigate(RankingControlRoute(tournamentId))
+                // A projection that is still open keeps going: the button only goes back to its control (Ernesto,
+                // 2026-11-29).
+                // The window opens right with the press: a browser blocks it later.
+                if (!RankingDisplayLink.projectionOpen(tournamentId)) openRankings(navController, tournamentId)
+                navController.navigate(RankingControlRoute(tournamentId))
+            } else {
+                openRankings(navController, tournamentId)
             }
             RoundEditorAction.Statistics -> {
                 val round = selectedRoundId
