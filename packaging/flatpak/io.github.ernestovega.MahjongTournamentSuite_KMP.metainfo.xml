@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The Flathub listing of the desktop app. scripts/linux-tarball.sh fills @VERSION@ and @DATE@ (docs/flathub.md). -->
 <component type="desktop-application">
-  <id>io.github.ernestovega.MTS</id>
+  <id>io.github.ernestovega.MahjongTournamentSuite_KMP</id>
   <name>MTS</name>
   <summary>Follow, play and run Mahjong tournaments</summary>
   <metadata_license>CC0-1.0</metadata_license>
@@ -9,7 +9,7 @@
   <developer id="io.github.ernestovega">
     <name>Ernesto Vega</name>
   </developer>
-  <launchable type="desktop-id">io.github.ernestovega.MTS.desktop</launchable>
+  <launchable type="desktop-id">io.github.ernestovega.MahjongTournamentSuite_KMP.desktop</launchable>
   <description>
     <p>
       MTS (Mahjong Tournament Suite) is the app to follow, play and run Mahjong tournaments with MCR rules, from the

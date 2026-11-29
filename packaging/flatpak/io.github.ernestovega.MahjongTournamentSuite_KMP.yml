@@ -1,10 +1,10 @@
-# The Flatpak of the desktop app, as it goes into the Flathub repository flathub/io.github.ernestovega.MTS
+# The Flatpak of the desktop app, as it goes into the Flathub repository flathub/io.github.ernestovega.MahjongTournamentSuite_KMP
 # (docs/flathub.md). It repackages the Linux app of the GitHub release (mts-linux-x64.tar.gz, scripts/linux-tarball.sh),
 # which brings its own Java runtime. The Flathub bot (x-checker-data) sees each new desktop release and opens the
 # pull request that updates the url and sha256 below.
-id: io.github.ernestovega.MTS
+id: io.github.ernestovega.MahjongTournamentSuite_KMP
 runtime: org.freedesktop.Platform
-runtime-version: '24.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 command: mts
 finish-args:
@@ -30,9 +30,9 @@ modules:
       - sed -i 's/^\[JavaOptions\]$/[JavaOptions]\njava-options=-Dmts.distribution=flathub/' /app/lib/mts/lib/app/MTS.cfg
       - grep -q 'mts.distribution=flathub' /app/lib/mts/lib/app/MTS.cfg
       - install -Dm755 mts.sh /app/bin/mts
-      - install -Dm644 share/io.github.ernestovega.MTS.desktop -t /app/share/applications
-      - install -Dm644 share/io.github.ernestovega.MTS.metainfo.xml -t /app/share/metainfo
-      - install -Dm644 share/io.github.ernestovega.MTS.png /app/share/icons/hicolor/512x512/apps/io.github.ernestovega.MTS.png
+      - install -Dm644 share/io.github.ernestovega.MahjongTournamentSuite_KMP.desktop -t /app/share/applications
+      - install -Dm644 share/io.github.ernestovega.MahjongTournamentSuite_KMP.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 share/io.github.ernestovega.MahjongTournamentSuite_KMP.png /app/share/icons/hicolor/512x512/apps/io.github.ernestovega.MahjongTournamentSuite_KMP.png
     sources:
       - type: archive
         only-arches: [x86_64]

@@ -10,7 +10,7 @@ VERSION=${1:?version, such as 1.0.546}
 OUT=${2:?the .tar.gz to write}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/suite/build/compose/binaries/main/app/MTS"
-ID=io.github.ernestovega.MTS
+ID=io.github.ernestovega.MahjongTournamentSuite_KMP
 [ -x "$APP/bin/MTS" ] || { echo "No $APP/bin/MTS: run ./gradlew :suite:createDistributable first."; exit 1; }
 
 STAGE=$(mktemp -d)

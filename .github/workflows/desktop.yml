@@ -151,20 +151,22 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install -y --user --noninteractive flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08 org.flatpak.Builder
+          flatpak install -y --user --noninteractive flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 org.flatpak.Builder
           mkdir -p flatpak
           cp out/mts-linux-x64.tar.gz flatpak/
-          cp packaging/flatpak/io.github.ernestovega.MTS.yml flatpak/
+          cp packaging/flatpak/io.github.ernestovega.MahjongTournamentSuite_KMP.yml flatpak/
           # The recipe with the local tarball in place of the release.
           sed -E -e 's|^( *)url: https://github.com/.*/mts-linux-x64.tar.gz$|\1path: mts-linux-x64.tar.gz|' \
             -e "/sha256: '@SHA256@'/d" \
-            packaging/flatpak/io.github.ernestovega.MTS.yml > flatpak/local.yml
+            packaging/flatpak/io.github.ernestovega.MahjongTournamentSuite_KMP.yml > flatpak/local.yml
           grep -q 'path: mts-linux-x64.tar.gz' flatpak/local.yml
           cd flatpak
-          flatpak-builder --user --force-clean --repo=repo build local.yml
-          flatpak build-bundle repo MTS.flatpak io.github.ernestovega.MTS
+          # As Flathub builds it: the screenshots go into the repo, where the linter looks for them.
+          flatpak-builder --user --force-clean --repo=repo --mirror-screenshots-url=https://dl.flathub.org/media/ build local.yml
+          ostree commit --repo=repo --canonical-permissions --branch=screenshots/x86_64 build/screenshots
+          flatpak build-bundle repo MTS.flatpak io.github.ernestovega.MahjongTournamentSuite_KMP
           echo "Flathub linter (manifest, then the built repo):"
-          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest io.github.ernestovega.MTS.yml || echo "::warning::flatpak-builder-lint manifest has remarks (see above)."
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest local.yml || echo "::warning::flatpak-builder-lint manifest has remarks (see above)."
           flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo || echo "::warning::flatpak-builder-lint repo has remarks (see above)."
 
       - uses: actions/upload-artifact@v7
