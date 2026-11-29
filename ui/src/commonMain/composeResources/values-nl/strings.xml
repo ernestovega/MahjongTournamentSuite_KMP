@@ -804,7 +804,6 @@ De eerste die lukt, wint</string>
     <string name="extras_no">Nee</string>
     <string name="extras_total">Totaal</string>
     <string name="extras_fee">Inschrijving</string>
-    <string name="extras_answer">Antwoord</string>
     <string name="extras_required">Verplicht</string>
     <string name="extras_locked">Kan niet meer worden gewijzigd.</string>
     <string name="extras_change_until">Je kunt het wijzigen tot en met %1$s.</string>

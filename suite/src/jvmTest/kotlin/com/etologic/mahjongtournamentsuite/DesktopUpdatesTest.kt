@@ -36,4 +36,12 @@ class DesktopUpdatesTest {
         assertFalse(isNewer("1.0.414", "1.0.414"))
         assertFalse(isNewer("1.0.99", "1.0.414"))
     }
+
+    @Test
+    fun looksForUpdatesOnlyInAnInstalledAppOutsideTheStores() {
+        assertTrue(looksForUpdates(appPath = "C:\\MTS\\MTS.exe", distribution = null))
+        assertTrue(looksForUpdates(appPath = "/opt/mts/bin/MTS", distribution = ""))
+        assertFalse(looksForUpdates(appPath = null, distribution = null))
+        assertFalse(looksForUpdates(appPath = "C:\\MTS\\MTS.exe", distribution = "msstore"))
+    }
 }

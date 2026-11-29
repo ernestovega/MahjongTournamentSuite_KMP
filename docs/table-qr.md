@@ -55,7 +55,8 @@ Two buttons of the top bar of the tournament screen:
   not the full link) at the bottom, all centred, to project it. The "QR" button opens a menu
   to choose the theme of the window (`TableQrTopBarButton`): Light, black on white, or Dark, with the code white on
   dark too (iOS and Android cameras read it; an old scanner app may not, then open it in light). With the window
-  already open, the menu marks its theme and a choice changes it at once, without opening another window
+  already open, the menu marks its theme and a choice changes it at once, without opening another window; "Open
+  another window" opens one more, and every window of the QR follows the same theme
   (`TableQrDisplayLink`, over the BroadcastChannel of the ranking on the web) (`TableQrProjectionScreen`, screen `TableQrProjection`). The window gets the name, the link, the logo address and
   the name and color of the organizer, so it loads nothing and needs no session;
 - "Tables IDs" (in the "More" menu) opens a dialog like the one of the ID cards (`TablesIdsDialog`, dialog

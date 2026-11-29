@@ -72,6 +72,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel
+import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_message
@@ -339,11 +340,18 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
     }
 }
 
-/** The DMG for Intel Macs, under the Mac. Nothing while no release has it. */
+/** The DMG for Intel Macs, under the Mac. "Intel Macs: coming soon" while no release has it (Ernesto, 29-nov-2026). */
 @Composable
 private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
-    url ?: return
-    AppTextButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_mac_intel)) }
+    if (url == null) {
+        Text(
+            stringResource(Res.string.apps_mac_intel_soon),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
+        AppTextButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_mac_intel)) }
+    }
 }
 
 /**

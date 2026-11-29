@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -215,9 +217,9 @@ class RegistrationsTabUiTest {
         onNodeWithTag("registration-ema-search").performTextInput("dani")
         waitUntil { onAllNodesWithTextExists("DANI SOL") }
         onNodeWithText("DANI SOL").performClick()
-        onNodeWithText("Email").performTextInput("dani@example.com")
+        onNode(hasTestTag("registration-email") and hasSetTextAction()).performTextInput("dani@example.com")
         // Food restrictions need the consent.
-        onNodeWithText("Food restrictions (optional)").performTextInput("Celiac")
+        onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextInput("Celiac")
         onNodeWithTag("registration-submit").assertIsNotEnabled()
         onNodeWithTag("registration-consent").performClick()
         onNodeWithTag("registration-submit").assertIsEnabled().performClick()
@@ -317,7 +319,7 @@ class RegistrationsTabUiTest {
         onNodeWithTag("registration-ema-search").performTextInput("dani")
         waitUntil { onAllNodesWithTextExists("DANI SOL") }
         onNodeWithText("DANI SOL").performClick()
-        onNodeWithText("Email").performTextInput("dani@example.com")
+        onNode(hasTestTag("registration-email") and hasSetTextAction()).performTextInput("dani@example.com")
         onNodeWithTag("registration-submit").assertIsNotEnabled()
         onNodeWithTag("extra-menu-fish").performClick()
         onNodeWithTag("registration-submit").assertIsEnabled().performClick()

@@ -804,7 +804,6 @@ Den första som fungerar vinner</string>
     <string name="extras_no">Nej</string>
     <string name="extras_total">Totalt</string>
     <string name="extras_fee">Anmälan</string>
-    <string name="extras_answer">Svar</string>
     <string name="extras_required">Obligatorisk</string>
     <string name="extras_locked">Kan inte längre ändras.</string>
     <string name="extras_change_until">Du kan ändra det till och med %1$s.</string>

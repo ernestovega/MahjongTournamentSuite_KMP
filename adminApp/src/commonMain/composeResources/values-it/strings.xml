@@ -1220,6 +1220,7 @@ Cambia i posti in Iscrizioni.</string>
     <string name="table_qr_top_bar">ID dei tavoli</string>
     <string name="table_qr_button">ID dei tavoli</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_open_another">Apri un\'altra finestra</string>
     <string name="table_qr_print_title">Stampa le schede dei tavoli</string>
     <string name="table_qr_per_sheet">Schede per foglio</string>
     <string name="table_qr_print_info">Una scheda per tavolo (%1$d tavoli): il numero del tavolo in grande e il codice del torneo.</string>
@@ -1347,6 +1348,9 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="regx_col_total">Importo</string>
     <string name="regx_money">%1$s attesi · %2$s pagati</string>
     <string name="ranking_round_of">Turno %1$d di %2$d</string>
-    <string name="ranking_tiebreak_chicken">Pareggi: più punti mano in quelle mani pollo, poi più punti, poi più punteggio.</string>
-    <string name="ranking_tiebreak_best">Pareggi: una mano vinta pescando da sé prima di una vinta su scarto, poi più punti, poi più punteggio.</string>
+    <string name="ranking_ties_title">Pareggi</string>
+    <string name="ranking_tiebreak_players">Più punti, poi più punteggio.</string>
+    <string name="ranking_tiebreak_teams">Più punti di tutti i suoi giocatori insieme, poi più punteggio.</string>
+    <string name="ranking_tiebreak_chicken">Più punti mano in quelle mani pollo, poi più punti, poi più punteggio.</string>
+    <string name="ranking_tiebreak_best">Una mano vinta pescando da sé prima di una vinta su scarto, poi più punti, poi più punteggio.</string>
 </resources>

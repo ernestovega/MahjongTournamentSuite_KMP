@@ -1220,6 +1220,7 @@ Cambia las plazas en Inscripciones.</string>
     <string name="table_qr_top_bar">IDs de mesa</string>
     <string name="table_qr_button">IDs de mesa</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_open_another">Abrir otra ventana</string>
     <string name="table_qr_print_title">Imprimir las tarjetas de las mesas</string>
     <string name="table_qr_per_sheet">Tarjetas por folio</string>
     <string name="table_qr_print_info">Una tarjeta por mesa (%1$d mesas): el número de la mesa en grande y el código del torneo.</string>
@@ -1347,6 +1348,9 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="regx_col_total">Importe</string>
     <string name="regx_money">%1$s esperados · %2$s pagados</string>
     <string name="ranking_round_of">Ronda %1$d de %2$d</string>
-    <string name="ranking_tiebreak_chicken">Empates: más puntos de mano en esas manos del pollo, luego más puntos y luego más puntuación.</string>
-    <string name="ranking_tiebreak_best">Empates: una mano autorrobada va antes que una ganada por descarte, luego más puntos y luego más puntuación.</string>
+    <string name="ranking_ties_title">Empates</string>
+    <string name="ranking_tiebreak_players">Más puntos y luego más puntuación.</string>
+    <string name="ranking_tiebreak_teams">Más puntos sumando a todos sus jugadores y luego más puntuación.</string>
+    <string name="ranking_tiebreak_chicken">Más puntos de mano en esas manos del pollo, luego más puntos y luego más puntuación.</string>
+    <string name="ranking_tiebreak_best">Una mano autorrobada va antes que una ganada por descarte, luego más puntos y luego más puntuación.</string>
 </resources>

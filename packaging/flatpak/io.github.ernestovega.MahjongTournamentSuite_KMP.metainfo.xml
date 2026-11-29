@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Flathub listing of the desktop app. scripts/linux-tarball.sh fills @VERSION@ and @DATE@ (docs/flathub.md). -->
+<component type="desktop-application">
+  <id>io.github.ernestovega.MahjongTournamentSuite_KMP</id>
+  <name>MTS</name>
+  <summary>Follow, play and run Mahjong tournaments</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="io.github.ernestovega">
+    <name>Ernesto Vega</name>
+  </developer>
+  <launchable type="desktop-id">io.github.ernestovega.MahjongTournamentSuite_KMP.desktop</launchable>
+  <description>
+    <p>
+      MTS (Mahjong Tournament Suite) is the app to follow, play and run Mahjong tournaments with MCR rules, from the
+      registrations to the last ranking.
+    </p>
+    <p>Players and the public, with no account needed:</p>
+    <ul>
+      <li>Tournaments in play, upcoming and past, with filters by country and year</li>
+      <li>Live tables of every round, with each hand as it is played</li>
+      <li>Rankings of players and teams after any round, ready to share as an image</li>
+      <li>Registrations with places, a public waiting list and teams</li>
+      <li>Public statistics of players, rivals and tournaments</li>
+      <li>The 81 MCR combinations with tile pictures, and the penalties</li>
+    </ul>
+    <p>
+      Organizers, club admins and table editors switch to the admin part: tournaments, registrations, the draw of
+      the tables, round control with a timer, hidden results and a projected ranking.
+    </p>
+  </description>
+  <categories>
+    <category>Game</category>
+    <category>BoardGame</category>
+  </categories>
+  <url type="homepage">https://mts.mahjongmadrid.com</url>
+  <url type="bugtracker">https://github.com/ernestovega/MahjongTournamentSuite_KMP/issues</url>
+  <url type="vcs-browser">https://github.com/ernestovega/MahjongTournamentSuite_KMP</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Tournaments in play and upcoming</caption>
+      <image>https://media.githubusercontent.com/media/ernestovega/MahjongTournamentSuite_KMP/main/playerApp/screenshots/tournaments/desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A live table, hand by hand</caption>
+      <image>https://media.githubusercontent.com/media/ernestovega/MahjongTournamentSuite_KMP/main/playerApp/screenshots/table-in-play/desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The ranking of a tournament</caption>
+      <image>https://media.githubusercontent.com/media/ernestovega/MahjongTournamentSuite_KMP/main/playerApp/screenshots/tournament-ranking/desktop-light.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Round control for the organizers</caption>
+      <image>https://media.githubusercontent.com/media/ernestovega/MahjongTournamentSuite_KMP/main/adminApp/screenshots/round-control/desktop-light.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <url type="details">https://github.com/ernestovega/MahjongTournamentSuite_KMP/releases/tag/desktop-v@VERSION@</url>
+    </release>
+  </releases>
+</component>

@@ -1220,6 +1220,7 @@ Wijzig de plaatsen bij Inschrijvingen.</string>
     <string name="table_qr_top_bar">Tafel-ID's</string>
     <string name="table_qr_button">Tafel-ID's</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_open_another">Nog een venster openen</string>
     <string name="table_qr_print_title">Kaarten van de tafels afdrukken</string>
     <string name="table_qr_per_sheet">Kaarten per vel</string>
     <string name="table_qr_print_info">Eén kaart per tafel (%1$d tafels): het nummer van de tafel groot en de code van het toernooi.</string>
@@ -1347,6 +1348,9 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="regx_col_total">Bedrag</string>
     <string name="regx_money">%1$s verwacht · %2$s betaald</string>
     <string name="ranking_round_of">Ronde %1$d van %2$d</string>
-    <string name="ranking_tiebreak_chicken">Gelijkspel: meer handpunten in die kippenhanden, dan meer punten, dan meer score.</string>
-    <string name="ranking_tiebreak_best">Gelijkspel: een zelfgetrokken hand vóór een hand gewonnen op een afgooi, dan meer punten, dan meer score.</string>
+    <string name="ranking_ties_title">Gelijkspel</string>
+    <string name="ranking_tiebreak_players">Meer punten, dan meer score.</string>
+    <string name="ranking_tiebreak_teams">Meer punten van al zijn spelers samen, dan meer score.</string>
+    <string name="ranking_tiebreak_chicken">Meer handpunten in die kippenhanden, dan meer punten, dan meer score.</string>
+    <string name="ranking_tiebreak_best">Een zelfgetrokken hand vóór een hand gewonnen op een afgooi, dan meer punten, dan meer score.</string>
 </resources>

@@ -63,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
@@ -413,25 +414,39 @@ internal fun RegistrationExtraDialog(
                         label = { Text(stringResource(Res.string.regx_description)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text(stringResource(Res.string.regx_type), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val types = listOf(
                         RegistrationExtraType.YES_NO to Res.string.regx_type_yes_no,
                         RegistrationExtraType.ONE to Res.string.regx_type_one,
                         RegistrationExtraType.MANY to Res.string.regx_type_many,
                         RegistrationExtraType.TEXT to Res.string.regx_type_text,
                     )
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        types.forEachIndexed { index, (value, label) ->
-                            SegmentedButton(
-                                selected = type == value,
-                                onClick = {
-                                    type = value
-                                    defaultId = ""
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(index, types.size),
-                                modifier = Modifier.testTag("registration-extra-type-${value.name}"),
-                                icon = {},
-                            ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) }
+                    // On a phone the four types do not fit in a row of buttons: a menu shows their whole names (Ernesto, 29-nov).
+                    if (LocalCompactLayout.current) {
+                        SelectField(
+                            label = stringResource(Res.string.regx_type),
+                            options = types.map { (value, label) -> value to stringResource(label) },
+                            selected = type,
+                            onSelect = {
+                                type = it
+                                defaultId = ""
+                            },
+                            modifier = Modifier.fillMaxWidth().testTag("registration-extra-type"),
+                        )
+                    } else {
+                        Text(stringResource(Res.string.regx_type), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            types.forEachIndexed { index, (value, label) ->
+                                SegmentedButton(
+                                    selected = type == value,
+                                    onClick = {
+                                        type = value
+                                        defaultId = ""
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(index, types.size),
+                                    modifier = Modifier.testTag("registration-extra-type-${value.name}"),
+                                    icon = {},
+                                ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) }
+                            }
                         }
                     }
                     when (type) {

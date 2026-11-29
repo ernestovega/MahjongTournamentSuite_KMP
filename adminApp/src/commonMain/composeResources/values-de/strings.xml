@@ -1220,6 +1220,7 @@ Die Spielerzahl kann sich nur vor der ersten Hand ändern.</string>
     <string name="table_qr_top_bar">Tisch-IDs</string>
     <string name="table_qr_button">Tisch-IDs</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_open_another">Weiteres Fenster öffnen</string>
     <string name="table_qr_print_title">Karten der Tische drucken</string>
     <string name="table_qr_per_sheet">Karten pro Blatt</string>
     <string name="table_qr_print_info">Eine Karte pro Tisch (%1$d Tische): die Nummer des Tisches in groß und der Code des Turniers.</string>
@@ -1347,6 +1348,9 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="regx_col_total">Betrag</string>
     <string name="regx_money">%1$s erwartet · %2$s bezahlt</string>
     <string name="ranking_round_of">Runde %1$d von %2$d</string>
-    <string name="ranking_tiebreak_chicken">Gleichstand: mehr Handpunkte in diesen Hühnerhänden, dann mehr Punkte, dann mehr Score.</string>
-    <string name="ranking_tiebreak_best">Gleichstand: eine selbst gezogene Hand vor einer auf Abwurf gewonnenen, dann mehr Punkte, dann mehr Score.</string>
+    <string name="ranking_ties_title">Gleichstand</string>
+    <string name="ranking_tiebreak_players">Mehr Punkte, dann mehr Score.</string>
+    <string name="ranking_tiebreak_teams">Mehr Punkte aller Spieler zusammen, dann mehr Score.</string>
+    <string name="ranking_tiebreak_chicken">Mehr Handpunkte in diesen Hühnerhänden, dann mehr Punkte, dann mehr Score.</string>
+    <string name="ranking_tiebreak_best">Eine selbst gezogene Hand vor einer auf Abwurf gewonnenen, dann mehr Punkte, dann mehr Score.</string>
 </resources>

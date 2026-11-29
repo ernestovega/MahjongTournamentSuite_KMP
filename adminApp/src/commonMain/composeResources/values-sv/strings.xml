@@ -1220,6 +1220,7 @@ Antalet spelare kan bara ändras före den första given.</string>
     <string name="table_qr_top_bar">Bord-ID</string>
     <string name="table_qr_button">Bord-ID</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_open_another">Öppna ett fönster till</string>
     <string name="table_qr_print_title">Skriv ut bordens kort</string>
     <string name="table_qr_per_sheet">Kort per ark</string>
     <string name="table_qr_print_info">Ett kort per bord (%1$d bord): bordets nummer stort och turneringens kod.</string>
@@ -1347,6 +1348,9 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="regx_col_total">Avgift</string>
     <string name="regx_money">%1$s väntat · %2$s betalt</string>
     <string name="ranking_round_of">Omgång %1$d av %2$d</string>
-    <string name="ranking_tiebreak_chicken">Lika: fler handpoäng i de kycklinghänderna, sedan fler poäng, sedan högre score.</string>
-    <string name="ranking_tiebreak_best">Lika: en självdragen hand före en vunnen på kast, sedan fler poäng, sedan högre score.</string>
+    <string name="ranking_ties_title">Lika</string>
+    <string name="ranking_tiebreak_players">Fler poäng, sedan högre score.</string>
+    <string name="ranking_tiebreak_teams">Fler poäng för alla dess spelare tillsammans, sedan högre score.</string>
+    <string name="ranking_tiebreak_chicken">Fler handpoäng i de kycklinghänderna, sedan fler poäng, sedan högre score.</string>
+    <string name="ranking_tiebreak_best">En självdragen hand före en vunnen på kast, sedan fler poäng, sedan högre score.</string>
 </resources>

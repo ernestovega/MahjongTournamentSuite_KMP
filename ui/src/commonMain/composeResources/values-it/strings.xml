@@ -805,7 +805,6 @@ Vince la prima che riesce</string>
     <string name="extras_no">No</string>
     <string name="extras_total">Totale</string>
     <string name="extras_fee">Iscrizione</string>
-    <string name="extras_answer">Risposta</string>
     <string name="extras_required">Obbligatoria</string>
     <string name="extras_locked">Non si può più cambiare.</string>
     <string name="extras_change_until">Puoi cambiarla fino al %1$s.</string>
