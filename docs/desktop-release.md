@@ -81,19 +81,12 @@ From `main`, the input **microsoft_store** of Publish · Desktop sends it to Par
 1. Partner Center account, individual (free): <https://storedeveloper.microsoft.com> > Get started. Microsoft checks
    the identity with an ID document and a selfie.
 2. Apps and games > New product > **MSIX or PWA app** > reserve the name (MTS, or a longer one if it is taken).
-3. The app > Product management > **Product identity**. The repository variables (Settings > Secrets and variables >
-   Actions > Variables), which are not secret:
-
-   | Variable | From Product identity |
-   |---|---|
-   | `MSSTORE_IDENTITY_NAME` | Package/Identity/Name |
-   | `MSSTORE_PUBLISHER` | Package/Identity/Publisher (`CN=…`) |
-   | `MSSTORE_PUBLISHER_DISPLAY_NAME` | Package/Properties/PublisherDisplayName |
-   | `MSSTORE_PRODUCT_ID` | Store ID (`9N…`) |
-
-   Without the first three the MSIX is built with placeholders and the Store refuses it.
+3. The app > Product management > **Product identity**. Name, Publisher and PublisherDisplayName are in the `env` of
+   `.github/workflows/desktop.yml` (`MSSTORE_IDENTITY_NAME`, `MSSTORE_PUBLISHER`, `MSSTORE_PUBLISHER_DISPLAY_NAME`); they
+   are not secret. The Store ID (`9N…`) goes in the repository variable `MSSTORE_PRODUCT_ID` (Settings > Secrets and
+   variables > Actions > Variables), which only the upload needs.
 4. The first submission is made by hand, because the API only updates an app that already has one: run Publish ·
-   Desktop (any branch, with the variables set), download the artifact `msstore-msix`, and in Partner Center fill
+   Desktop (any branch), download the artifact `msstore-msix`, and in Partner Center fill
    Pricing (free, all markets), Properties (category Productivity or Sports), Age ratings, the Store listing (English
    at least, one screenshot of 1366×768 or more) and Packages (the `.msix`). In Submission options, the restricted
    capability `runFullTrust` needs a line: "MTS is a desktop app (Java runtime packaged with the app) that runs as a

@@ -33,6 +33,10 @@ permissions:
 env:
   ASC_KEY_ID: S8GAZ32F4X
   ASC_ISSUER_ID: 9ec15174-5e83-4917-9dd6-6fb152d6d888
+  # The identity of the app in Partner Center > Product management > Product identity (not secret).
+  MSSTORE_IDENTITY_NAME: ErnestoVega.MTS-MahjongTournamentSuite
+  MSSTORE_PUBLISHER: CN=575FF333-1943-41C3-9B4B-1B449E5BB28E
+  MSSTORE_PUBLISHER_DISPLAY_NAME: Ernesto Vega
 
 jobs:
   version:
@@ -136,14 +140,9 @@ jobs:
           MTS_GA4_API_SECRET: ${{ secrets.MTS_GA4_API_SECRET }}
         run: ./gradlew ${{ matrix.task }} --no-configuration-cache
 
-      # The package of the Microsoft Store, from the same app that the MSI installs. The identity is in the variables
-      # of the repository (Settings > Secrets and variables > Actions > Variables): it is not secret.
+      # The package of the Microsoft Store, from the same app that the MSI installs, with the identity of env above.
       - name: MSIX for the Microsoft Store
         if: runner.os == 'Windows'
-        env:
-          MSSTORE_IDENTITY_NAME: ${{ vars.MSSTORE_IDENTITY_NAME }}
-          MSSTORE_PUBLISHER: ${{ vars.MSSTORE_PUBLISHER }}
-          MSSTORE_PUBLISHER_DISPLAY_NAME: ${{ vars.MSSTORE_PUBLISHER_DISPLAY_NAME }}
         run: scripts/msix.sh "${{ needs.version.outputs.version }}" msix/MTS-windows-x64.msix
 
       # The Linux app as it is, which Flathub repackages (packaging/flatpak, docs/flathub.md).
