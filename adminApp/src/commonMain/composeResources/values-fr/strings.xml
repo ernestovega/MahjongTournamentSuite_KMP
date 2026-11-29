@@ -823,9 +823,9 @@
     <string name="round_control_running">En cours</string>
     <string name="round_control_paused">En pause</string>
     <string name="round_control_over">Temps écoulé</string>
-    <string name="round_control_hands">Saisie des mains</string>
+    <string name="round_control_hands">Saisir les mains</string>
     <string name="round_control_hands_help">• Selon l'horloge : ouverte de Démarrer jusqu'à la fin du temps.\n• Ouvert : les joueurs ajoutent des mains quoi que dise l'horloge.\n• Fermé : personne n'ajoute de mains.\n\nUn mode manuel reste jusqu'à ce que vous remettiez Selon l'horloge.</string>
-    <string name="round_control_seats">Places</string>
+    <string name="round_control_seats">Attribuer les places</string>
     <string name="round_control_seats_help">• Selon l'horloge : de 10 minutes avant le début prévu jusqu'à la première main.\n• Ouvert : les joueurs choisissent leur place à tout moment avant la première main.\n• Fermé : ils ne peuvent pas.</string>
     <string name="round_control_auto">Selon l'horloge</string>
     <string name="round_control_open">Ouvert</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Contrôle du tour modifié</string>
     <string name="round_control_round_in_play">C'est le tour en jeu.</string>
     <string name="round_control_other_round_in_play">Le tour en jeu est le tour %1$d.</string>
+    <string name="round_control_start_blocked">Le tour %1$d est en jeu.\nArrêtez-le avant de démarrer celui-ci.</string>
     <string name="round_control_clock_help">Les mêmes boutons que le Timer.\n\n• Démarrer : appuyez au gong de début.\n• Stop : termine le tour tout de suite.\n\nAvec Selon l'horloge, les joueurs ajoutent des mains de Démarrer jusqu'à la fin du temps.</string>
     <string name="round_control_players">Ce que les joueurs peuvent faire</string>
     <string name="round_control_table_hands">Saisie des mains</string>

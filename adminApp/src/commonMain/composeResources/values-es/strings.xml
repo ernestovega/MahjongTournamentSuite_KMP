@@ -823,9 +823,9 @@
     <string name="round_control_running">En marcha</string>
     <string name="round_control_paused">En pausa</string>
     <string name="round_control_over">Tiempo terminado</string>
-    <string name="round_control_hands">Entrada de manos</string>
+    <string name="round_control_hands">Introducir manos</string>
     <string name="round_control_hands_help">• Según el reloj: abierta desde Iniciar hasta el final del tiempo.\n• Abierto: los jugadores añaden manos diga lo que diga el reloj.\n• Cerrado: nadie añade manos.\n\nUn modo manual se mantiene hasta que vuelvas a poner Según el reloj.</string>
-    <string name="round_control_seats">Asientos</string>
+    <string name="round_control_seats">Asignar asientos</string>
     <string name="round_control_seats_help">• Según el reloj: desde 10 minutos antes del inicio previsto hasta la primera mano.\n• Abierto: los jugadores eligen asiento en cualquier momento antes de la primera mano.\n• Cerrado: no pueden elegirlos.</string>
     <string name="round_control_auto">Según el reloj</string>
     <string name="round_control_open">Abierto</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Control de ronda cambiado</string>
     <string name="round_control_round_in_play">Es la ronda en juego.</string>
     <string name="round_control_other_round_in_play">La ronda en juego es la %1$d.</string>
+    <string name="round_control_start_blocked">La ronda %1$d está en juego.\nPárala antes de iniciar esta.</string>
     <string name="round_control_clock_help">Los mismos botones que el Timer.\n\n• Iniciar: púlsalo cuando suene el gong.\n• Stop: termina la ronda ya.\n\nCon Según el reloj, los jugadores añaden manos desde Iniciar hasta el final del tiempo.</string>
     <string name="round_control_players">Qué pueden hacer los jugadores</string>
     <string name="round_control_table_hands">Entrada de manos</string>

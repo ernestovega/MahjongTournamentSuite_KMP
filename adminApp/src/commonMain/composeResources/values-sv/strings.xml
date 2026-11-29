@@ -823,9 +823,9 @@
     <string name="round_control_running">Pågår</string>
     <string name="round_control_paused">Pausad</string>
     <string name="round_control_over">Tiden är slut</string>
-    <string name="round_control_hands">Inmatning av händer</string>
+    <string name="round_control_hands">Mata in händer</string>
     <string name="round_control_hands_help">• Följ klockan: öppet från Start till tidens slut.\n• Öppet: spelarna matar in händer oavsett vad klockan säger.\n• Stängt: ingen matar in händer.\n\nEtt manuellt läge gäller tills du väljer Följ klockan igen.</string>
-    <string name="round_control_seats">Platser</string>
+    <string name="round_control_seats">Tilldela platser</string>
     <string name="round_control_seats_help">• Följ klockan: från 10 minuter före planerad start till första handen.\n• Öppet: spelarna väljer platser när som helst före första handen.\n• Stängt: de kan inte välja platser.</string>
     <string name="round_control_auto">Följ klockan</string>
     <string name="round_control_open">Öppet</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Omgångskontroll ändrad</string>
     <string name="round_control_round_in_play">Det här är omgången som spelas.</string>
     <string name="round_control_other_round_in_play">Omgången som spelas är omgång %1$d.</string>
+    <string name="round_control_start_blocked">Omgång %1$d pågår.\nStoppa den innan du startar den här.</string>
     <string name="round_control_clock_help">Samma knappar som i Timern.\n\n• Start: tryck när startgongen ljuder.\n• Stoppa omgången: avslutar omgången direkt.\n\nMed Följ klockan matar spelarna in händer från Start till tidens slut.</string>
     <string name="round_control_players">Vad spelarna kan göra</string>
     <string name="round_control_table_hands">Inmatning av händer</string>

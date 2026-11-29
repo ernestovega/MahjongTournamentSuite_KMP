@@ -823,9 +823,9 @@
     <string name="round_control_running">Running</string>
     <string name="round_control_paused">Paused</string>
     <string name="round_control_over">Time is over</string>
-    <string name="round_control_hands">Hand entry</string>
+    <string name="round_control_hands">Enter hands</string>
     <string name="round_control_hands_help">• Follow the clock: open from Start until the end of the time.\n• Open: the players add hands whatever the clock says.\n• Closed: nobody adds hands.\n\nA manual mode stays until you set Follow the clock again.</string>
-    <string name="round_control_seats">Seats</string>
+    <string name="round_control_seats">Assign seats</string>
     <string name="round_control_seats_help">• Follow the clock: from 10 minutes before the planned start until the first hand.\n• Open: the players set the seats at any time before the first hand.\n• Closed: they cannot set them.</string>
     <string name="round_control_auto">Follow the clock</string>
     <string name="round_control_open">Open</string>
@@ -855,6 +855,7 @@
     <string name="activity_action_round_control">Round control changed</string>
     <string name="round_control_round_in_play">This is the round in play.</string>
     <string name="round_control_other_round_in_play">The round in play is round %1$d.</string>
+    <string name="round_control_start_blocked">Round %1$d is in play.\nStop it before starting this one.</string>
     <string name="round_control_clock_help">The same buttons as the Timer.\n\n• Start: press it when the starting gong sounds.\n• Stop: ends the round now.\n\nWith Follow the clock, the players add hands from Start until the end of the time.</string>
     <string name="round_control_players">What the players can do</string>
     <string name="round_control_table_hands">Hand entry</string>
