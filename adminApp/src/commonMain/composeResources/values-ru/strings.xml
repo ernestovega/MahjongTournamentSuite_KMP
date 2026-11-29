@@ -1271,6 +1271,7 @@
     <string name="table_qr_top_bar">ID столов</string>
     <string name="table_qr_button">ID столов</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_open_another">Открыть ещё одно окно</string>
     <string name="table_qr_print_title">Печать карточек столов</string>
     <string name="table_qr_per_sheet">Карточек на лист</string>
     <string name="table_qr_print_info">Одна карточка на стол (столов: %1$d): крупный номер стола и код турнира.</string>
