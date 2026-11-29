@@ -76,6 +76,10 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+/** The page of the apps, `/download` on the web. */
+@Serializable
+data object AppsRoute
+
 /** The systems that have an app of MTS. */
 enum class AppPlatform {
     ANDROID,
@@ -173,20 +177,6 @@ class WebApps(
 ) {
     /** True after the notice closed in this page load: it shows again on the next visit. */
     private var closedThisLoad by mutableStateOf(false)
-
-    /** True while the dialog of the apps ([AppsDialog]) is open. */
-    var dialogOpen by mutableStateOf(false)
-        private set
-
-    /** Opens the dialog of the apps. The notice of the apps then does not show in this page load: it says the same. */
-    fun openDialog() {
-        dialogOpen = true
-        closedThisLoad = true
-    }
-
-    fun closeDialog() {
-        dialogOpen = false
-    }
 
     /** The published version of each app. Empty until [loadVersionsOnce] reads them. */
     var versions: Map<AppPlatform, String> by mutableStateOf(emptyMap())
@@ -312,57 +302,40 @@ internal fun AppList(device: AppPlatform?) {
     }
 }
 
-/** The option of the More menu that opens the dialog of the apps. Only the web shows it. */
+/**
+ * The page of the apps: `/download`, the More menu and the sign-in open it. It has no back arrow (Ernesto,
+ * 29-nov-2026): the back of the browser or of the system leaves it.
+ */
 @Composable
-fun AppsTopBarButton() {
-    val apps = LocalWebApps.current ?: return
+fun AppsScreen() {
+    val device = LocalWebApps.current?.device
+    AppScaffold(
+        title = stringResource(Res.string.apps_title),
+        autoFocusFirst = false,
+    ) {
+        ScreenColumn(
+            maxWidth = 640.dp,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            scrollable = true,
+        ) {
+            SectionCard {
+                Text(stringResource(Res.string.apps_intro), style = MaterialTheme.typography.bodyMedium)
+                AppList(device)
+            }
+        }
+    }
+}
+
+/** The option of the More menu that opens the page of the apps. Only the web shows it. */
+@Composable
+fun AppsTopBarButton(navController: NavHostController) {
+    if (LocalWebApps.current == null) return
     AppTopBarButton(
         text = stringResource(Res.string.apps_title),
         icon = Icons.Default.PhoneIphone,
-        onClick = apps::openDialog,
+        onClick = { navController.navigate(AppsRoute) },
     )
-}
-
-/**
- * The dialog of the apps, over any screen of the web: `/download`, the More menu and the sign-in open it
- * ([WebApps.openDialog]). The app shows it once, over its screens.
- */
-@Composable
-fun AppsDialog() {
-    val apps = LocalWebApps.current ?: return
-    if (!apps.dialogOpen) return
-    AppsDialogContent(device = apps.device, onClose = apps::closeDialog)
-}
-
-/** The content of [AppsDialog]: the apps and Close. */
-@Composable
-internal fun AppsDialogContent(device: AppPlatform?, onClose: () -> Unit) {
-    TrackedDialog("Apps") {
-        AlertDialog(
-            onDismissRequest = onClose,
-            title = { MtsDialogTitle(stringResource(Res.string.apps_title)) },
-            text = { AppsDialogBody(stringResource(Res.string.apps_intro), device) },
-            confirmButton = {
-                MtsDialogButtons {
-                    DebouncedButton(onClick = onClose) { ButtonText(stringResource(Res.string.apps_notice_close)) }
-                }
-            },
-        )
-    }
-}
-
-/** A text and the apps, in a column that scrolls when the window is short. */
-@Composable
-private fun AppsDialogBody(message: String, device: AppPlatform?) {
-    ScrollableColumnWithScrollbar(
-        inDialog = true,
-        state = rememberScrollState(),
-        modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
-        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-    ) {
-        MtsDialogText(message)
-        AppList(device)
-    }
 }
 
 /**
@@ -383,7 +356,17 @@ internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) 
         AlertDialog(
             onDismissRequest = { onClose(false) },
             title = { MtsDialogTitle(stringResource(Res.string.apps_notice_title)) },
-            text = { AppsDialogBody(stringResource(Res.string.apps_notice_message), device) },
+            text = {
+                ScrollableColumnWithScrollbar(
+                    inDialog = true,
+                    state = rememberScrollState(),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                ) {
+                    MtsDialogText(stringResource(Res.string.apps_notice_message))
+                    AppList(device)
+                }
+            },
             confirmButton = {
                 Column(
                     modifier = Modifier.fillMaxWidth(),

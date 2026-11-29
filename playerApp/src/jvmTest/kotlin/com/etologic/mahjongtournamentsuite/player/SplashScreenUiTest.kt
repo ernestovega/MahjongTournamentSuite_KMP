@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.material3.Text
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -23,8 +22,6 @@ import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 /** Where the player app goes after the splash: the tournaments, and over them the screen that the start asked for. */
 @OptIn(ExperimentalTestApi::class)
@@ -47,6 +44,7 @@ class SplashScreenUiTest {
                     composable<TournamentsRoute> { Text("screen: tournaments") }
                     composable<TournamentRoute> { Text("screen: tournament ${it.toRoute<TournamentRoute>().tournamentId}") }
                     composable<SupportRoute> { Text("screen: support") }
+                    composable<AppsRoute> { Text("screen: apps") }
                     composable<SignInRoute> { Text("screen: sign-in") }
                     composable<CombinationsRoute> { Text("screen: combinations") }
                 }
@@ -77,12 +75,9 @@ class SplashScreenUiTest {
     }
 
     @Test
-    fun theDialogOfTheAppsOpensOverTheTournamentsWhenAsked() = runComposeUiTest {
-        val web = WebApps(AppPlatform.ANDROID, { false }, {})
-        start { nav -> CompositionLocalProvider(LocalWebApps provides web) { SplashScreen(nav, openTournamentId = null, openApps = true) } }
-        waitFor("screen: tournaments")
-        assertTrue(web.dialogOpen)
-        assertFalse(web.showsNotice, "the notice says the same as the dialog")
+    fun theAppsPageOpensWhenAsked() = runComposeUiTest {
+        start { SplashScreen(it, openTournamentId = null, openApps = true) }
+        waitFor("screen: apps")
     }
 
     @Test

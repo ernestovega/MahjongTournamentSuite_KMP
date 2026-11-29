@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,6 +11,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import java.util.Locale
 import kotlin.test.AfterTest
@@ -29,13 +33,16 @@ class WebAppsUiTest {
     fun restore() = Locale.setDefault(original)
 
     @Test
-    fun theButtonOpensTheDialogOfTheAppsOnlyOnTheWeb() = runComposeUiTest {
+    fun theButtonOpensThePageOfTheAppsOnlyOnTheWeb() = runComposeUiTest {
         var web: WebApps? by mutableStateOf(null)
         setContent {
             MtsTheme(useDarkTheme = false) {
                 CompositionLocalProvider(LocalWebApps provides web) {
-                    AppsTopBarButton()
-                    AppsDialog()
+                    val nav = rememberNavController()
+                    NavHost(nav, startDestination = "home") {
+                        composable("home") { AppsTopBarButton(nav) }
+                        composable<AppsRoute> { Text("Apps page") }
+                    }
                 }
             }
         }
@@ -44,10 +51,7 @@ class WebAppsUiTest {
         waitForIdle()
         onNodeWithText("Get the app").performClick()
         waitForIdle()
-        onNodeWithText("MTS is also an app", substring = true).assertExists()
-        onNodeWithText("Close").performClick()
-        waitForIdle()
-        onAllNodesWithText("MTS is also an app", substring = true).assertCountEquals(0)
+        onNodeWithText("Apps page").assertExists()
     }
 
     @Test

@@ -36,8 +36,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.player.AppPlatform
-import com.etologic.mahjongtournamentsuite.player.AppsDialogContent
 import com.etologic.mahjongtournamentsuite.player.AppsNoticeDialog
+import com.etologic.mahjongtournamentsuite.player.AppsScreen
 import com.etologic.mahjongtournamentsuite.player.COMBINATION_DIALOG_TAG
 import com.etologic.mahjongtournamentsuite.player.CombinationDialog
 import com.etologic.mahjongtournamentsuite.player.Combinations
@@ -526,15 +526,11 @@ class PlayerScreensScreenshotTest {
     @Test
     fun penalties() = playerScreenshots("penalties", ready = { waitForText(playerText("penalties_section_dead_hand")) }) { nav -> PenaltiesScreen(nav) }
 
-    /** The dialog of the apps of the web (`/download`), on a Windows browser: Windows goes first, with the versions. */
+    /** The page of the apps of the web (`/download`), on a Windows browser: Windows goes first, with the versions. */
     @Test
-    fun apps() = playerScreenshots(
-        "dialogs/apps",
-        variants = dialogVariants,
-        ready = { waitForText(playerText("apps_intro"), substring = true) },
-    ) {
+    fun apps() = playerScreenshots("apps", ready = { waitForText(playerText("apps_intro"), substring = true) }) {
         val web = WebApps(AppPlatform.WINDOWS, { false }, {}, loadVersions = { publishedVersions(SCREENSHOT_ANDROID_TAGS, SCREENSHOT_DESKTOP_TAGS) })
-        CompositionLocalProvider(LocalWebApps provides web) { AppsDialogContent(web.device, onClose = {}) }
+        CompositionLocalProvider(LocalWebApps provides web) { AppsScreen() }
     }
 
     /** The notice of the apps on the list of tournaments of the web, on an Android phone. */

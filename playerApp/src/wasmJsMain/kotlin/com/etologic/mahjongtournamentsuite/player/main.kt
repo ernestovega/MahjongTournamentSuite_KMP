@@ -68,8 +68,7 @@ private fun registrationFromUrl(): RegistrationLink? {
 }
 
 /**
- * True for `/download` (or `/downloads`): the public address of the dialog of the apps. The address goes back to `/`,
- * like `/support`.
+ * True for `/download` (or `/downloads`): the public address of the page of the apps. The address goes back to `/`, like `/support`.
  */
 private fun appsFromUrl(): Boolean {
     if (window.location.pathname.trim('/') !in setOf("download", "downloads")) return false

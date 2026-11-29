@@ -139,9 +139,9 @@ fun PlayerApp(
     numpadEntry: Boolean = false,
     /** True in the Android app of the suite, which also holds the admin part. See [AppKoin]. */
     isolatedKoin: Boolean = false,
-    /** The apps of MTS, only on the web: the dialog of the apps, the More option and the notice. */
+    /** The apps of MTS, only on the web: the page of the apps, the More option and the notice. */
     webApps: WebApps? = null,
-    /** True when the address was `/download`: the app opens the dialog of the apps over the tournaments. */
+    /** True when the address was `/download`: the app opens the page of the apps over the tournaments. */
     openApps: Boolean = false,
     /** The graph of the app. Tests put fakes over the edges of the real one. */
     modules: List<Module> = playerAppModules,
@@ -203,8 +203,6 @@ private fun PlayerNavigation(
         MyTableReminder(navController, sessionStorage)
         // One time, when the app shows a language that was translated with AI.
         AiTranslationNotice(onContact = { navController.navigate(SupportRoute()) })
-        // On the web, over every screen: the apps of MTS (`/download`, the More menu and the sign-in open it).
-        AppsDialog()
     }
 }
 
@@ -233,6 +231,7 @@ private fun PlayerNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
+        screen<AppsRoute> { AppsScreen() }
         screen<TournamentsRoute> { TournamentsScreen(navController) }
         screen<TournamentRoute> { entry ->
             val route = entry.toRoute<TournamentRoute>()
