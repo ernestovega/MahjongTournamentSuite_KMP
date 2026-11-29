@@ -83,4 +83,22 @@ class WebAppsUiTest {
         waitForIdle()
         onAllNodesWithText("MTS apps").assertCountEquals(0)
     }
+
+    @Test
+    fun theAppsShowTheirPublishedVersion() = runComposeUiTest {
+        val web = WebApps(AppPlatform.WINDOWS, { false }, {}, loadVersions = {
+            mapOf(AppPlatform.ANDROID to "1.0.540", AppPlatform.WINDOWS to "1.0.535", AppPlatform.IOS to "1.0.1")
+        })
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                CompositionLocalProvider(LocalWebApps provides web) { AppList(web.device) }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("Google Play · version 1.0.540").assertExists()
+        onNodeWithText("Installer for Windows 10 and 11 · version 1.0.535").assertExists()
+        onNodeWithText("Debian and Ubuntu").assertExists()
+        // The iPhone app is not out yet: no version beside "Coming soon".
+        onNodeWithText("App Store").assertExists()
+    }
 }

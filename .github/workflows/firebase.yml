@@ -346,7 +346,8 @@ jobs:
     timeout-minutes: 60
     environment: production
     permissions:
-      contents: read
+      # write: the tag android-v<version> of the step "Tag the version on Google Play".
+      contents: write
       id-token: write
     env:
       # Repository variables can change the track or the status. See docs/android-release.md.
@@ -442,6 +443,21 @@ jobs:
           name: android-mapping
           path: androidApp/build/outputs/mapping/release/mapping.txt
           retention-days: 90
+
+      # The page of the apps of the web (/download) shows the newest android-v* tag as the version on Google Play
+      # (AppDownloads.kt). The version is on Google Play here: just uploaded, or uploaded by an earlier run.
+      - name: Tag the version on Google Play
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/^admin-versionName *= *"\([^"]*\)".*/\1/p' gradle/libs.versions.toml)
+          [ -n "$VERSION" ] || { echo "::error::admin-versionName is missing in gradle/libs.versions.toml"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/android-v$VERSION" >/dev/null 2>&1; then
+            echo "The tag android-v$VERSION already exists."
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/android-v$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+            echo "Tagged android-v$VERSION"
+          fi
 
       # After the app, never at the same time: Play keeps one edit of the app at a time (scripts/play_listing.py).
       - name: Upload the store listing

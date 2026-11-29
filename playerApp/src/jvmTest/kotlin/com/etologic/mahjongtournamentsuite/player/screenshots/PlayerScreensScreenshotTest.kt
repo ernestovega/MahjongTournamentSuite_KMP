@@ -66,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentStanding
 import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
 import com.etologic.mahjongtournamentsuite.player.WebApps
+import com.etologic.mahjongtournamentsuite.player.publishedVersions
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.screenshots.ScreenSize
@@ -525,10 +526,11 @@ class PlayerScreensScreenshotTest {
     @Test
     fun penalties() = playerScreenshots("penalties", ready = { waitForText(playerText("penalties_section_dead_hand")) }) { nav -> PenaltiesScreen(nav) }
 
-    /** The page of the apps of the web (`/download`), on a Windows browser: Windows goes first. */
+    /** The page of the apps of the web (`/download`), on a Windows browser: Windows goes first, with the versions. */
     @Test
     fun apps() = playerScreenshots("apps", ready = { waitForText(playerText("apps_intro"), substring = true) }) { nav ->
-        CompositionLocalProvider(LocalWebApps provides WebApps(AppPlatform.WINDOWS, { false }, {})) { AppsScreen(nav) }
+        val web = WebApps(AppPlatform.WINDOWS, { false }, {}, loadVersions = { publishedVersions(SCREENSHOT_ANDROID_TAGS, SCREENSHOT_DESKTOP_TAGS) })
+        CompositionLocalProvider(LocalWebApps provides web) { AppsScreen(nav) }
     }
 
     /** The notice of the apps on the list of tournaments of the web, on an Android phone. */
@@ -616,3 +618,6 @@ internal class SeatsOpenTournamentRepository :
             if (it.id == ONGOING) it.copy(roundControls = listOf(RoundControl(4, seats = ControlMode.OPEN))) else it
         },
     )
+
+private const val SCREENSHOT_ANDROID_TAGS = """[{"ref": "refs/tags/android-v1.0.542"}]"""
+private const val SCREENSHOT_DESKTOP_TAGS = """[{"ref": "refs/tags/desktop-v1.0.535"}]"""

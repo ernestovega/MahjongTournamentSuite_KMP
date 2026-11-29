@@ -7,6 +7,10 @@ import com.etologic.mahjongtournamentsuite.domain.AppVersion
 import com.etologic.mahjongtournamentsuite.presentation.platform.BrowserSessionStorage
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
+import kotlinx.coroutines.async
+import kotlinx.coroutines.await
+import kotlinx.coroutines.coroutineScope
+import org.w3c.fetch.Response
 
 private external fun decodeURIComponent(value: String): String
 
@@ -82,7 +86,23 @@ private fun webApps() = WebApps(
     device = appPlatformOfUserAgent(window.navigator.userAgent, runCatching { touchPoints() }.getOrDefault(0)),
     noticeHidden = { runCatching { localStorage.getItem(APPS_NOTICE_HIDDEN) == "1" }.getOrDefault(false) },
     hideNotice = { runCatching { localStorage.setItem(APPS_NOTICE_HIDDEN, "1") } },
+    loadVersions = {
+        coroutineScope {
+            val android = async { fetchText(AppDownloads.tagsUrl(AppDownloads.ANDROID_TAG)) }
+            val desktop = async { fetchText(AppDownloads.tagsUrl(AppDownloads.DESKTOP_TAG)) }
+            publishedVersions(android.await(), desktop.await())
+        }
+    },
 )
+
+/**
+ * The text of a public address, or null when it fails. A plain GET of the browser, without the headers of the API of
+ * MTS, so GitHub answers it without a preflight and never sees the App Check token.
+ */
+private suspend fun fetchText(url: String): String? = runCatching {
+    val response = window.fetch(url).await<Response>()
+    if (response.ok) response.text().await<JsString>().toString() else null
+}.getOrNull()
 
 /**
  * True when the page asked for the accessibility tree of Compose in the DOM: the web E2E tests (`e2e/web`) set
