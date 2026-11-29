@@ -361,6 +361,7 @@ private fun ListsCard(
                             revealed = place > 3 - shown,
                             next = place == nextReveal,
                             onReveal = { change { it.reveal(page.key, page.podium) } },
+                            onHide = { change { it.hide(page.key, place) } },
                             modifier = Modifier.testTag(if (place == nextReveal) "ranking_control_reveal_${page.key}" else "ranking_control_place_${page.key}_$place"),
                         )
                     }
@@ -394,9 +395,19 @@ internal fun rankingTiebreak(key: String): StringResource? = when (key) {
     else -> null
 }
 
-/** A place of the podium of a list: revealed (a check), the next to reveal (a button), or later (off). */
+/**
+ * A place of the podium of a list: revealed (a check, that hides it again when pressed), the next to reveal (a button),
+ * or later (off).
+ */
 @Composable
-private fun PodiumPlaceButton(place: Int, revealed: Boolean, next: Boolean, onReveal: () -> Unit, modifier: Modifier = Modifier) {
+private fun PodiumPlaceButton(
+    place: Int,
+    revealed: Boolean,
+    next: Boolean,
+    onReveal: () -> Unit,
+    onHide: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val label = stringResource(
         when (place) {
             3 -> Res.string.podium_place_3
@@ -408,7 +419,9 @@ private fun PodiumPlaceButton(place: Int, revealed: Boolean, next: Boolean, onRe
     when {
         revealed -> {
             val description = stringResource(Res.string.podium_place_revealed, label)
+            // Pressed, it hides that place again, and the better ones revealed after it (Ernesto, 2026-11-29).
             Surface(
+                onClick = onHide,
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 shape = MtsTheme.shapes.pill,
@@ -564,10 +577,12 @@ private fun ValueIndicator(text: String) {
  */
 internal fun rankingControlActions(before: RankingDisplayControl, after: RankingDisplayControl, podiumSecret: Boolean): List<String> {
     val actions = mutableListOf<String>()
-    val revealed = after.revealed.values.sum() > before.revealed.values.sum()
+    val revealedSum = after.revealed.values.sum() - before.revealed.values.sum()
+    val revealed = revealedSum != 0
     when {
-        // A reveal also stops the paging and goes to its list: that is part of the reveal.
-        revealed -> actions += TelemetryRankingControlAction.PLACE_REVEALED
+        // A reveal, or a hide again, also stops the paging and goes to its list: that is part of it.
+        revealedSum > 0 -> actions += TelemetryRankingControlAction.PLACE_REVEALED
+        revealedSum < 0 && after.showTopThree == before.showTopThree -> actions += TelemetryRankingControlAction.PLACE_HIDDEN
         after.pageRequest != before.pageRequest -> actions += TelemetryRankingControlAction.LIST_SHOWN
     }
     if (!revealed && after.playing != before.playing) {

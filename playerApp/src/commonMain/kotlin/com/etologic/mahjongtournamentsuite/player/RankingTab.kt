@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,17 +51,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
-import com.etologic.mahjongtournamentsuite.presentation.components.AppPlainTooltip
-import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
@@ -366,14 +360,8 @@ private fun RankingRows(
                 state = listState,
                 modifier = Modifier.scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                // On a phone the tiebreak button ends the list, beside the floating button when the list is at its
-                // end (Ernesto, 2026-11-29).
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    top = 12.dp,
-                    end = 16.dp,
-                    bottom = if (narrow && tiebreak != null && LocalFabClearance.current > 0.dp) 16.dp else 12.dp + LocalFabClearance.current,
-                ),
+                // The list scrolls over the floating button: the tiebreak text under it stays readable (Ernesto, 2026-11-29).
+                contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
             ) {
                 item(key = "controls") {
                     // One row that scrolls with the list: "Jump to me", then the search.
@@ -404,7 +392,6 @@ private fun RankingRows(
                             modifier = Modifier.weight(1f),
                             compact = true,
                         )
-                        if (!narrow) tiebreak?.let { RankingTiebreakButton(it) }
                         roundButton?.invoke()
                         onShare?.let { RankingShareButton(showLabel = !narrow, onClick = it) }
                     }
@@ -412,54 +399,24 @@ private fun RankingRows(
                 items(visible, key = { it.key }) { row ->
                     RankingCard(row, onPlayerClick, narrow)
                 }
-                if (narrow) {
-                    tiebreak?.let { text ->
-                        item(key = "tiebreak") {
-                            // As tall as the floating button, so the two line up at the end of the list.
-                            Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.CenterStart) {
-                                RankingTiebreakButton(text, showLabel = true)
-                            }
-                        }
-                    }
+                // "Ties: …" under the list, on every size (Ernesto, 2026-11-29).
+                tiebreak?.let { text ->
+                    item(key = "tiebreak") { RankingTiebreakText(text) }
                 }
             }
         }
     }
 }
 
-/** An info button that shows, on a tap or under the mouse, "Ties" in bold and how the ties of the list go. */
+/** How the ties of the list go, as "Ties: More table points, then more score.", discreet under the list. */
 @Composable
-private fun RankingTiebreakButton(tiebreak: String, showLabel: Boolean = false) {
-    val title = stringResource(Res.string.ranking_ties_title)
-    AppTooltipBox(
-        tooltip = {
-            AppPlainTooltip {
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
-                        append("\n")
-                        append(tiebreak)
-                    },
-                )
-            }
-        },
-    ) {
-        Row(
-            Modifier.heightIn(min = 40.dp)
-                .widthIn(min = 40.dp)
-                .clip(if (showLabel) MaterialTheme.shapes.medium else CircleShape)
-                .clickable { toggleTooltip() }
-                .semantics(mergeDescendants = true) { if (!showLabel) contentDescription = title }
-                .padding(horizontal = if (showLabel) 8.dp else 0.dp)
-                .testTag("ranking_tiebreak"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-        ) {
-            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            // "Ties" beside the icon at the end of the list on a phone (Ernesto, 2026-11-29).
-            if (showLabel) Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
+private fun RankingTiebreakText(tiebreak: String) {
+    Text(
+        text = stringResource(Res.string.ranking_ties_title) + ": " + tiebreak,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp).testTag("ranking_tiebreak"),
+    )
 }
 
 /** One ranking line. A team line folds out to show its players. */

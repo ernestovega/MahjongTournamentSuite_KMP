@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyDescendant
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -316,7 +318,7 @@ class PlayerScreensScreenshotTest {
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
-    /** The end of the chicken hands on a phone: "Ties" at the bottom left, beside "My results" (Ernesto, 2026-11-29). */
+    /** The end of the chicken hands on a phone: "Ties: …" under the list, scrolled over "My results" (Ernesto, 2026-11-29). */
     @Test
     fun tournamentRankingChickenEnd() = playerScreenshots(
         "tournament-ranking-chicken-end",
@@ -327,12 +329,11 @@ class PlayerScreensScreenshotTest {
             waitForText(tab)
             onAllNodesWithText(tab).onFirst().performClick()
             waitForIdle()
-            // To the very end of the list, where the button sits beside "My results".
+            // To the very end of the list, where the tiebreak text sits over "My results".
             val list = onAllNodes(hasScrollAction() and hasAnyDescendant(hasText("GIULIA ROSSI"))).onFirst()
-            repeat(8) {
-                list.performTouchInput { swipeUp() }
-                waitForIdle()
-            }
+            // The list fits but for the room it keeps over "My results": scroll by that room, the swipes do not reach it.
+            list.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, 2_000f) }
+            waitForIdle()
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 

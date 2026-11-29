@@ -402,6 +402,9 @@ object TelemetryRankingControlAction {
 
     /** One more place of the hidden top three: third, second, then first. */
     const val PLACE_REVEALED = "place_revealed"
+
+    /** A revealed place hidden again, with the better ones revealed after it. */
+    const val PLACE_HIDDEN = "place_hidden"
     const val TOP_THREE_SHOWN = "top_three_shown"
     const val TOP_THREE_HIDDEN = "top_three_hidden"
 
@@ -416,6 +419,7 @@ object TelemetryRankingControlAction {
         PAUSED,
         LIST_SHOWN,
         PLACE_REVEALED,
+        PLACE_HIDDEN,
         TOP_THREE_SHOWN,
         TOP_THREE_HIDDEN,
         HIDDEN_RESULTS_SHOWN,

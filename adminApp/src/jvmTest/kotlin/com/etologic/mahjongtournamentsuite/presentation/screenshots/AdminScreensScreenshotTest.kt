@@ -440,6 +440,8 @@ class AdminScreensScreenshotTest {
     @Test
     fun rankingProjected() = adminScreenshots(
         "ranking-projected",
+        // With the logo of the main organizer, beside the one of the EMA.
+        modules = { adminModules(tournaments = BrandedTournamentRepository("#1565C0", fakeClubLogo)) },
         ready = {
             waitForText("LUCÍA MARTÍN", substring = true)
             Thread.sleep(1_500)
@@ -524,6 +526,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun rankingStandalone() = adminScreenshots(
         "ranking-standalone",
+        modules = { adminModules(tournaments = BrandedTournamentRepository("#1565C0", fakeClubLogo)) },
         ready = {
             waitForText("LUCÍA MARTÍN", substring = true)
             // The EMA logo loads in the background.

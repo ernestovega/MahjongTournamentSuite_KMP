@@ -315,6 +315,14 @@ class RankingScreenUiTest {
         click("Reveal 1st")
         assertTrue(shown("PLAYER 1"))
         assertTrue(onAllNodesWithContentDescription("1st revealed").fetchSemanticsNodes().isNotEmpty())
+        // A revealed place pressed hides it again, for a reveal by mistake (Ernesto, 2026-11-29).
+        onAllNodesWithContentDescription("1st revealed").onFirst().performClick()
+        pressClock += 1.seconds
+        mainClock.advanceTimeBy(600)
+        waitForIdle()
+        assertTrue(!shown("PLAYER 1"))
+        click("Reveal 1st")
+        assertTrue(shown("PLAYER 1"))
 
         // The theme of the projection.
         listOf("Dark", "Light", "System").forEach { theme ->
@@ -334,6 +342,8 @@ class RankingScreenUiTest {
             listOf(
                 TelemetryRankingControlAction.PLACE_REVEALED,
                 TelemetryRankingControlAction.PLACE_REVEALED,
+                TelemetryRankingControlAction.PLACE_REVEALED,
+                TelemetryRankingControlAction.PLACE_HIDDEN,
                 TelemetryRankingControlAction.PLACE_REVEALED,
                 TelemetryRankingControlAction.LIST_SHOWN,
             ),

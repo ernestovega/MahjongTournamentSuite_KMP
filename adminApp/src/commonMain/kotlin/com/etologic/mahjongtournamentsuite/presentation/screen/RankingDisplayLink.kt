@@ -65,6 +65,17 @@ data class RankingDisplayControl(
         pageRequest = pageRequest + 1,
     )
 
+    /**
+     * Hides again [place] of [pageKey] and the better places revealed after it, for a reveal by mistake: the next reveal
+     * shows [place] again (Ernesto, 2026-11-29). The projection goes to that list, as with a reveal.
+     */
+    fun hide(pageKey: String, place: Int): RankingDisplayControl = copy(
+        revealed = revealed + (pageKey to minOf(revealed[pageKey] ?: 0, 3 - place.coerceIn(1, 3))),
+        playing = false,
+        pageKey = pageKey,
+        pageRequest = pageRequest + 1,
+    )
+
     fun showPage(pageKey: String): RankingDisplayControl = copy(pageKey = pageKey, pageRequest = pageRequest + 1)
 
     fun withShowTopThree(show: Boolean): RankingDisplayControl = copy(showTopThree = show, revealed = emptyMap())
