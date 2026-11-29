@@ -36,8 +36,7 @@ private const val RELEASES_API = "https://api.github.com/repos/ernestovega/mahjo
  * is not a release), and not in one from a store, which updates it by itself. A store package sets the system property
  * `mts.distribution`, such as `msstore` in the Microsoft Store one (scripts/msix.sh).
  */
-internal fun looksForUpdates(appPath: String?, distribution: String?): Boolean =
-    appPath != null && distribution.isNullOrBlank()
+internal fun looksForUpdates(appPath: String?, distribution: String?): Boolean = appPath != null && distribution.isNullOrBlank()
 
 /**
  * Shows [UpdateAvailableDialog] when GitHub has a newer desktop release than this one. It looks once per start, and

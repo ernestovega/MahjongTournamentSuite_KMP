@@ -490,6 +490,7 @@ internal fun AppList(
 ) {
     val link = rememberOpenLink(TelemetryLink.APP_DOWNLOAD)
     val telemetry = LocalTelemetry.current
+
     // Which app and where its button was: one event per download (Ernesto, 29-nov-2026).
     fun open(spot: String): (String) -> Unit = { url ->
         link(url)
