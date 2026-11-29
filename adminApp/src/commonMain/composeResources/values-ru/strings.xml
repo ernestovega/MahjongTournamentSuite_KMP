@@ -1347,4 +1347,6 @@
     <string name="ranking_seconds_per_page">Секунд на страницу</string>
     <string name="ranking_control_part">Часть %1$d из %2$d</string>
     <string name="ranking_round_of">Раунд %1$d из %2$d</string>
+    <string name="ranking_tiebreak_chicken">При равенстве: больше очков за эти куриные руки, затем больше очков, затем больше счёта.</string>
+    <string name="ranking_tiebreak_best">При равенстве: рука с самостоятельного набора выше руки со сброса, затем больше очков, затем больше счёта.</string>
 </resources>

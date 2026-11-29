@@ -356,4 +356,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="ranking_frozen_notice">Ranking frozen after round %1$d. The final results come at the prize giving.</string>
     <string name="table_results_hidden_title">Results hidden until the prize giving</string>
     <string name="table_results_hidden_message">Only the players of this table see its hands until the organizer reveals the results.</string>
+    <string name="ranking_tiebreak_chicken">Ties: more hand points in those chicken hands, then more points, then more score.</string>
+    <string name="ranking_tiebreak_best">Ties: a self-drawn hand before one won on a discard, then more points, then more score.</string>
 </resources>

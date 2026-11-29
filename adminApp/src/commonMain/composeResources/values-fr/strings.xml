@@ -1293,4 +1293,6 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_seconds_per_page">Secondes par page</string>
     <string name="ranking_control_part">Partie %1$d sur %2$d</string>
     <string name="ranking_round_of">Tour %1$d sur %2$d</string>
+    <string name="ranking_tiebreak_chicken">Égalités : plus de points de main dans ces mains poulet, puis plus de points, puis plus de score.</string>
+    <string name="ranking_tiebreak_best">Égalités : une main gagnée en tirant elle-même avant une main gagnée sur une défausse, puis plus de points, puis plus de score.</string>
 </resources>

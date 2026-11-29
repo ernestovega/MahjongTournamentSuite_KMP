@@ -1293,4 +1293,6 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_seconds_per_page">Seconds per page</string>
     <string name="ranking_control_part">Part %1$d of %2$d</string>
     <string name="ranking_round_of">Round %1$d of %2$d</string>
+    <string name="ranking_tiebreak_chicken">Ties: more hand points in those chicken hands, then more points, then more score.</string>
+    <string name="ranking_tiebreak_best">Ties: a self-drawn hand before one won on a discard, then more points, then more score.</string>
 </resources>

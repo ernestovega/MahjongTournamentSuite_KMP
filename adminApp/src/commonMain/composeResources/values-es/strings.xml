@@ -1293,4 +1293,6 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_seconds_per_page">Segundos por página</string>
     <string name="ranking_control_part">Parte %1$d de %2$d</string>
     <string name="ranking_round_of">Ronda %1$d de %2$d</string>
+    <string name="ranking_tiebreak_chicken">Empates: más puntos de mano en esas manos del pollo, luego más puntos y luego más puntuación.</string>
+    <string name="ranking_tiebreak_best">Empates: una mano autorrobada va antes que una ganada por descarte, luego más puntos y luego más puntuación.</string>
 </resources>

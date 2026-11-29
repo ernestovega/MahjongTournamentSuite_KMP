@@ -83,6 +83,44 @@ class CalculateTournamentRankingsUseCaseTest {
     }
 
     @Test
+    fun specialRankingsBreakTiesByHandPointsAndSelfDraw() {
+        val players = (1..4).map { TournamentPlayer(id = it, name = "Player $it", team = 1) }
+        val table = TableState(
+            roundId = 1,
+            tableId = 1,
+            playerIds = listOf(1, 2, 3, 4),
+            playerEastId = "1",
+            playerSouthId = "2",
+            playerWestId = "3",
+            playerNorthId = "4",
+            // Player 4 has the most table points and score: the hand points still go first.
+            playerEastScore = "0",
+            playerSouthScore = "0",
+            playerWestScore = "0",
+            playerNorthScore = "100",
+            isCompleted = true,
+            useTotalsOnly = false,
+        )
+        val hands = listOf(
+            // Two chicken hands each for players 1 and 4: player 1 makes more hand points with them.
+            hand(id = 1, winner = "1", score = "12", chicken = true),
+            hand(id = 2, winner = "1", score = "10", chicken = true),
+            hand(id = 3, winner = "4", score = "8", chicken = true),
+            hand(id = 4, winner = "4", score = "8", chicken = true),
+            // Two hands of 40: the self-drawn one of player 2 goes before the one of player 3, won on a discard.
+            hand(id = 5, winner = "3", score = "40", chicken = false, loser = "1"),
+            hand(id = 6, winner = "2", score = "40", chicken = false, loser = ""),
+        )
+
+        val result = calculate(players, listOf(RankingTable(table, hands)), includeTeams = false)
+
+        assertEquals(listOf(1, 4), result.chickenHands.map { it.playerId })
+        assertEquals(listOf(22, 16), result.chickenHands.map { it.chickenHandPoints })
+        assertEquals(listOf(2, 3), result.bestHands.take(2).map { it.playerId })
+        assertEquals(listOf(true, false), result.bestHands.take(2).map { it.selfDrawn })
+    }
+
+    @Test
     fun ignoresHandsThatAreNotDoneInSpecialRankings() {
         val players = listOf(
             TournamentPlayer(id = 1, name = "Player 1", team = 1),
@@ -247,10 +285,11 @@ class CalculateTournamentRankingsUseCaseTest {
         score: String,
         chicken: Boolean,
         isDone: Boolean = true,
+        loser: String = "",
     ) = TableHand(
         handId = id,
         playerWinnerId = winner,
-        playerLooserId = "",
+        playerLooserId = loser,
         handScore = score,
         isChickenHand = chicken,
         isDone = isDone,

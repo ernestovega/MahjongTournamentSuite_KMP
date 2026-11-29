@@ -356,4 +356,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="ranking_frozen_notice">Rankingen är fryst efter omgång %1$d. Slutresultaten kommer vid prisutdelningen.</string>
     <string name="table_results_hidden_title">Resultaten är dolda till prisutdelningen</string>
     <string name="table_results_hidden_message">Bara spelarna vid det här bordet ser dess händer tills arrangören visar resultaten.</string>
+    <string name="ranking_tiebreak_chicken">Lika: fler handpoäng i de kycklinghänderna, sedan fler poäng, sedan högre score.</string>
+    <string name="ranking_tiebreak_best">Lika: en självdragen hand före en vunnen på kast, sedan fler poäng, sedan högre score.</string>
 </resources>

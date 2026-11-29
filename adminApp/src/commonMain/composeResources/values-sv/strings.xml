@@ -1293,4 +1293,6 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_seconds_per_page">Sekunder per sida</string>
     <string name="ranking_control_part">Del %1$d av %2$d</string>
     <string name="ranking_round_of">Omgång %1$d av %2$d</string>
+    <string name="ranking_tiebreak_chicken">Lika: fler handpoäng i de kycklinghänderna, sedan fler poäng, sedan högre score.</string>
+    <string name="ranking_tiebreak_best">Lika: en självdragen hand före en vunnen på kast, sedan fler poäng, sedan högre score.</string>
 </resources>
