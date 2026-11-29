@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -172,7 +173,7 @@ class PlayersScreenAccountsUiTest {
         onNodeWithText("Edit email").performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Email").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("The app does not show saved emails to editors. The saved email stays until you save a new one.").assertExists()
-        onNodeWithText("Email").performTextInput("new@example.test")
+        onNode(hasSetTextAction() and hasText("Email")).performTextInput("new@example.test")
         onNodeWithText("Save").performClick()
         waitForIdle()
 
