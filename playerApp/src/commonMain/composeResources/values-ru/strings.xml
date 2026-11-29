@@ -253,7 +253,7 @@
     <string name="my_table_dismiss">Позже</string>
     <string name="preg_open">Регистрация открыта</string>
     <string name="preg_closed">Регистрация закрыта</string>
-    <string name="preg_places">%1$d с местом из %2$s\n%3$d в листе ожидания</string>
+    <string name="preg_places">%1$d/%2$s · Лист ожидания: %3$d</string>
     <string name="preg_status_pending">Откройте ссылку из письма, чтобы подтвердить регистрацию.</string>
     <string name="preg_status_label">Статус</string>
     <string name="preg_places_label">Места</string>
@@ -282,7 +282,7 @@
     <string name="preg_ema">EMA %1$s</string>
     <string name="preg_manage">Моя регистрация</string>
     <string name="preg_edit">Изменить</string>
-    <string name="preg_register">Зарегистрироваться</string>
+    <string name="preg_register">Записаться</string>
     <string name="preg_no_ema">У меня нет номера EMA</string>
     <string name="preg_search_ema">Поиск</string>
     <string name="preg_empty">Пока никто не зарегистрировался.</string>
@@ -349,6 +349,7 @@
     <string name="apps_mac_detail">Mac с Apple silicon</string>
     <string name="apps_windows_detail">Установщик для Windows 10 и 11</string>
     <string name="apps_linux_detail">Debian и Ubuntu</string>
+    <string name="apps_detail_version">%1$s · версия %2$s</string>
     <string name="apps_download">Скачать</string>
     <string name="apps_soon">Скоро</string>
     <string name="apps_this_device">Для этого устройства</string>

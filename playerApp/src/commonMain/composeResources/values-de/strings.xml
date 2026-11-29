@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Später</string>
     <string name="preg_open">Anmeldung geöffnet</string>
     <string name="preg_closed">Anmeldung geschlossen</string>
-    <string name="preg_places">%1$d mit Platz von %2$s\n%3$d auf der Warteliste</string>
+    <string name="preg_places">%1$d/%2$s · Warteliste: %3$d</string>
     <string name="preg_status_pending">Öffne den Link in der E-Mail, die wir dir geschickt haben, um deine Anmeldung zu bestätigen.</string>
     <string name="preg_status_label">Status</string>
     <string name="preg_places_label">Plätze</string>
@@ -341,6 +341,7 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="apps_mac_detail">Mac mit Apple silicon</string>
     <string name="apps_windows_detail">Installationsprogramm für Windows 10 und 11</string>
     <string name="apps_linux_detail">Debian und Ubuntu</string>
+    <string name="apps_detail_version">%1$s · Version %2$s</string>
     <string name="apps_download">Herunterladen</string>
     <string name="apps_soon">Demnächst</string>
     <string name="apps_this_device">Für dieses Gerät</string>

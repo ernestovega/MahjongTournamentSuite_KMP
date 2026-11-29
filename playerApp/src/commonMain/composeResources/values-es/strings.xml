@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Más tarde</string>
     <string name="preg_open">Inscripciones abiertas</string>
     <string name="preg_closed">Inscripciones cerradas</string>
-    <string name="preg_places">%1$d con plaza de %2$s\n%3$d en lista de espera</string>
+    <string name="preg_places">%1$d/%2$s · Lista de espera: %3$d</string>
     <string name="preg_status_pending">Abre el enlace del email que te enviamos para confirmar tu inscripción.</string>
     <string name="preg_status_label">Estado</string>
     <string name="preg_places_label">Plazas</string>
@@ -341,6 +341,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="apps_mac_detail">Mac con Apple silicon</string>
     <string name="apps_windows_detail">Instalador para Windows 10 y 11</string>
     <string name="apps_linux_detail">Debian y Ubuntu</string>
+    <string name="apps_detail_version">%1$s · versión %2$s</string>
     <string name="apps_download">Descargar</string>
     <string name="apps_soon">Próximamente</string>
     <string name="apps_this_device">Para este dispositivo</string>

@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Plus tard</string>
     <string name="preg_open">Inscriptions ouvertes</string>
     <string name="preg_closed">Inscriptions fermées</string>
-    <string name="preg_places">%1$d avec une place sur %2$s\n%3$d en liste d'attente</string>
+    <string name="preg_places">%1$d/%2$s · Liste d'attente: %3$d</string>
     <string name="preg_status_pending">Ouvrez le lien de l'e-mail que nous vous avons envoyé pour confirmer votre inscription.</string>
     <string name="preg_status_label">Statut</string>
     <string name="preg_places_label">Places</string>
@@ -341,6 +341,7 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="apps_mac_detail">Mac avec Apple silicon</string>
     <string name="apps_windows_detail">Installateur pour Windows 10 et 11</string>
     <string name="apps_linux_detail">Debian et Ubuntu</string>
+    <string name="apps_detail_version">%1$s · version %2$s</string>
     <string name="apps_download">Télécharger</string>
     <string name="apps_soon">Bientôt</string>
     <string name="apps_this_device">Pour cet appareil</string>

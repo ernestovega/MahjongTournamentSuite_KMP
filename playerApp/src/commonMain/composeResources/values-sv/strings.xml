@@ -247,7 +247,7 @@
     <string name="my_table_dismiss">Senare</string>
     <string name="preg_open">Anmälan är öppen</string>
     <string name="preg_closed">Anmälan är stängd</string>
-    <string name="preg_places">%1$d med plats av %2$s\n%3$d på väntelistan</string>
+    <string name="preg_places">%1$d/%2$s · Väntelista: %3$d</string>
     <string name="preg_status_pending">Öppna länken i e-postmeddelandet vi skickade för att bekräfta din anmälan.</string>
     <string name="preg_status_label">Status</string>
     <string name="preg_places_label">Platser</string>
@@ -341,6 +341,7 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="apps_mac_detail">Mac med Apple silicon</string>
     <string name="apps_windows_detail">Installationsprogram för Windows 10 och 11</string>
     <string name="apps_linux_detail">Debian och Ubuntu</string>
+    <string name="apps_detail_version">%1$s · version %2$s</string>
     <string name="apps_download">Ladda ner</string>
     <string name="apps_soon">Kommer snart</string>
     <string name="apps_this_device">För den här enheten</string>

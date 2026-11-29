@@ -231,7 +231,7 @@ private fun PlayerNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        screen<AppsRoute> { AppsScreen(navController) }
+        screen<AppsRoute> { AppsScreen() }
         screen<TournamentsRoute> { TournamentsScreen(navController) }
         screen<TournamentRoute> { entry ->
             val route = entry.toRoute<TournamentRoute>()
