@@ -22,8 +22,9 @@ on:
         default: "no"
         options: ["no", "draft", "submit"]
 
+# One run per branch: a release from main never overlaps another, and a try on a branch does not wait for them.
 concurrency:
-  group: desktop-release
+  group: desktop-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
