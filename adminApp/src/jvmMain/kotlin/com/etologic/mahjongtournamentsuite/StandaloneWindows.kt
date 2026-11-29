@@ -30,6 +30,7 @@ sealed class StandaloneWindow {
         val logoUrl: String?,
         val organizerName: String,
         val organizerColor: String,
+        val dark: Boolean,
         override val id: String = UUID.randomUUID().toString(),
     ) : StandaloneWindow()
 
@@ -47,8 +48,8 @@ object StandaloneWindows {
         windows.add(StandaloneWindow.Timer(tournamentId = tournamentId, initialRound = initialRound))
     }
 
-    fun openTableQr(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String) {
-        windows.add(StandaloneWindow.TableQr(tournamentName, link, logoUrl, organizerName, organizerColor))
+    fun openTableQr(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String, dark: Boolean = false) {
+        windows.add(StandaloneWindow.TableQr(tournamentName, link, logoUrl, organizerName, organizerColor, dark))
     }
 
     fun openRankings(
@@ -85,7 +86,7 @@ object StandaloneWindows {
                         onCloseRequest = { windows.removeAll { it.id == w.id } },
                         state = rememberWindowState(placement = WindowPlacement.Maximized),
                     ) {
-                        TableQrApp(w.tournamentName, w.link, w.logoUrl, w.organizerName, w.organizerColor)
+                        TableQrApp(w.tournamentName, w.link, w.logoUrl, w.organizerName, w.organizerColor, dark = w.dark)
                     }
                 }
 

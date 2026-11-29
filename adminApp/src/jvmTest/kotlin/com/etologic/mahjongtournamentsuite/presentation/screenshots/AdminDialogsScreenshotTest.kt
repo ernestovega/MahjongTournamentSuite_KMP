@@ -83,7 +83,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.UserDeletesConfir
 import com.etologic.mahjongtournamentsuite.presentation.screen.UserDeletesResultDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.WorkingContent
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
-import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.screenshots.dialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
@@ -298,10 +297,10 @@ class AdminDialogsScreenshotTest {
     @Test
     fun tableQrProjection() = adminScreenshots("table-qr-projection") { TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B") }
 
-    /** The same window after its theme button: it follows the theme of each variant, so the dark one shows it dark. */
+    /** The same window opened dark from the menu of the "QR" button: the code white on dark. */
     @Test
-    fun tableQrProjectionThemed() = adminScreenshots("table-qr-projection-themed") {
-        TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B", initialTheme = ThemePreference.System)
+    fun tableQrProjectionDark() = adminScreenshots("table-qr-projection-dark") {
+        TableQrProjectionScreen("Madrid Open 2026", "$QR_SITE/madridopen/my-table", organizerName = "Madrid Riichi Club", organizerColor = "#02B16B", dark = true)
     }
 
     /** The score sheets: blank or one for each table of each round, with or without the chicken hand column. */

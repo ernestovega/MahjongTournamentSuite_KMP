@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Print
-import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material3.MaterialTheme
@@ -103,7 +102,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.scope_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.score_sheets_title
 import mahjongtournamentsuite.adminapp.generated.resources.statistics
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_button
-import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Clock
@@ -564,14 +562,10 @@ fun TournamentScreen(
                 )
                 // The code of the tournament in a window of its own, to project it, as the Timer and the Ranking. It does not
                 // leave the table, so it opens also with changes not saved.
-                AppTopBarButton(
-                    text = stringResource(Res.string.table_qr_show),
-                    icon = Icons.Default.QrCode2,
-                    onClick = {
-                        tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor) }
-                    },
-                    enabled = tournament != null,
-                )
+                // Its menu chooses the theme of the window: light or dark.
+                TableQrTopBarButton(enabled = tournament != null) { dark ->
+                    tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor, dark) }
+                }
             },
             actions = {
                 if (canHere(Permission.TOURNAMENT_ROUND_CONTROL)) {

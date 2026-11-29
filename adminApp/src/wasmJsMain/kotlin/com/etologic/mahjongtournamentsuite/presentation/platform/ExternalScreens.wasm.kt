@@ -24,11 +24,12 @@ actual fun openRankings(
 
 private external fun encodeURIComponent(value: String): String
 
-actual fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String) {
+actual fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String, dark: Boolean) {
     val logo = logoUrl?.let { "&logo=${encodeURIComponent(it)}" }.orEmpty()
     window.open(
         "${window.location.pathname}?standalone=table-qr&name=${encodeURIComponent(tournamentName)}&link=${encodeURIComponent(link)}$logo" +
-            "&organizer=${encodeURIComponent(organizerName)}&color=${encodeURIComponent(organizerColor)}",
+            "&organizer=${encodeURIComponent(organizerName)}&color=${encodeURIComponent(organizerColor)}" +
+            if (dark) "&dark=1" else "",
         "_blank",
     )
 }

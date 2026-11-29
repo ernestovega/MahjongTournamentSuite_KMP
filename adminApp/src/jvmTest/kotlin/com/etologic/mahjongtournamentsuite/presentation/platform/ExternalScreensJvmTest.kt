@@ -33,6 +33,6 @@ class ExternalScreensJvmTest {
     fun eachWindowHasItsOwnId() {
         assertNotEquals(StandaloneWindow.Timer("t1", 1).id, StandaloneWindow.Timer("t1", 1).id)
         assertNotEquals(StandaloneWindow.Rankings("t1").id, StandaloneWindow.Rankings("t1").id)
-        assertNotEquals(StandaloneWindow.TableQr("Open", "l", null, "Club", "#000").id, StandaloneWindow.TableQr("Open", "l", null, "Club", "#000").id)
+        assertNotEquals(StandaloneWindow.TableQr("Open", "l", null, "Club", "#000", dark = false).id, StandaloneWindow.TableQr("Open", "l", null, "Club", "#000", dark = false).id)
     }
 }

@@ -20,14 +20,21 @@ import androidx.compose.foundation.layout.width
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
-import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowRight
+import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppButtonsEnabled
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
+import com.etologic.mahjongtournamentsuite.presentation.theme.label
+import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
-import com.etologic.mahjongtournamentsuite.presentation.theme.contentDescription
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.icon
-import com.etologic.mahjongtournamentsuite.presentation.theme.rememberScreenThemeController
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -361,9 +368,8 @@ private const val HINT_TEXT = "Scan the code to go to your table."
 private const val OPEN_APP_TEXT = "Or just open the app:"
 
 /**
- * The code of the tournament as big as the window allows, to project it (docs/table-qr.md). It starts on white, which a
- * projector shows brightest, and the button at the top right changes the theme like on the Timer. In the dark theme
- * the code is white on dark too.
+ * The code of the tournament as big as the window allows, to project it (docs/table-qr.md). The menu of the "QR" button
+ * ([TableQrTopBarButton]) chooses the theme: black on white, which a projector shows brightest, or white on dark.
  */
 @Composable
 fun TableQrProjectionScreen(
@@ -373,26 +379,57 @@ fun TableQrProjectionScreen(
     /** Without a logo, the circle shows the first letter of the organizer on its color, like the rest of the app. */
     organizerName: String = "",
     organizerColor: String = "",
-    /** The theme it opens with. The screenshots open it dark. */
-    initialTheme: ThemePreference = ThemePreference.Light,
+    dark: Boolean = false,
 ) {
-    val themeController = rememberScreenThemeController(initial = initialTheme)
-    MtsTheme(useDarkTheme = themeController.isDarkTheme) {
-        val dark = themeController.isDarkTheme
+    MtsTheme(useDarkTheme = dark) {
         val colors = ProjectionColors(
             background = if (dark) MaterialTheme.colorScheme.background else Color.White,
             text = if (dark) MaterialTheme.colorScheme.onBackground else Color.Black,
             secondaryText = if (dark) MaterialTheme.colorScheme.onSurfaceVariant else Color.DarkGray,
             inverted = dark,
         )
-        Box(Modifier.fillMaxSize().background(colors.background).appFocusGroup()) {
+        Box(Modifier.fillMaxSize().background(colors.background)) {
             TableQrProjectionContent(tournamentName, link, logoUrl, organizerName, organizerColor, colors)
-            FocusedIconButton(
-                onClick = themeController.onTogglePreference,
-                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(MtsTheme.spacing.sm).testTag("table_qr_projection_theme"),
-                colors = IconButtonDefaults.iconButtonColors(contentColor = colors.secondaryText),
-            ) {
-                Icon(imageVector = themeController.preference.icon, contentDescription = themeController.preference.contentDescription)
+        }
+    }
+}
+
+/**
+ * The "QR" button of the top bar of the tournament. It opens a menu to choose the theme of the window: light or dark.
+ * Inside the menu of a narrow top bar it is an item that opens the same menu.
+ */
+@Composable
+fun TableQrTopBarButton(enabled: Boolean, onOpen: (dark: Boolean) -> Unit) {
+    val label = stringResource(Res.string.table_qr_show)
+    val outerMenu = LocalTopBarMenu.current
+    var open by remember { mutableStateOf(false) }
+    Box {
+        if (outerMenu != null) {
+            DropdownMenuItem(
+                text = { Text(label) },
+                leadingIcon = { Icon(Icons.Default.QrCode2, contentDescription = null) },
+                trailingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowRight, contentDescription = null) },
+                enabled = enabled && LocalAppButtonsEnabled.current,
+                onClick = { open = true },
+                modifier = Modifier.testTag("table_qr_show"),
+            )
+        } else {
+            Box(Modifier.testTag("table_qr_show")) {
+                AppTopBarButton(text = label, icon = Icons.Default.QrCode2, onClick = { open = true }, enabled = enabled)
+            }
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            listOf(ThemePreference.Light to false, ThemePreference.Dark to true).forEach { (theme, dark) ->
+                DropdownMenuItem(
+                    text = { Text(theme.label) },
+                    leadingIcon = { Icon(theme.icon, contentDescription = null) },
+                    onClick = {
+                        open = false
+                        outerMenu?.dismiss()
+                        onOpen(dark)
+                    },
+                    modifier = Modifier.testTag(if (dark) "table_qr_show_dark" else "table_qr_show_light"),
+                )
             }
         }
     }

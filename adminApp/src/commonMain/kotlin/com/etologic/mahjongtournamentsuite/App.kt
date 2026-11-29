@@ -138,12 +138,14 @@ fun TableQrApp(
     logoUrl: String? = null,
     organizerName: String = "",
     organizerColor: String = "",
+    /** White on dark, as chosen in the menu of the "QR" button. */
+    dark: Boolean = false,
     modules: List<Module> = adminAppModules,
 ) {
     AppWithModules(modules = modules) {
         ProvideAppLanguage {
-            MtsTheme(useDarkTheme = false) {
-                TrackedScreen("TableQrProjection") { TableQrProjectionScreen(tournamentName, link, logoUrl, organizerName, organizerColor) }
+            MtsTheme(useDarkTheme = dark) {
+                TrackedScreen("TableQrProjection") { TableQrProjectionScreen(tournamentName, link, logoUrl, organizerName, organizerColor, dark) }
             }
         }
     }

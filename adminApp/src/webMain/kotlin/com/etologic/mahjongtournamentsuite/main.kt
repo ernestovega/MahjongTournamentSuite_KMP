@@ -37,6 +37,7 @@ fun main() {
                 logoUrl = parameters["logo"]?.let(::decodeURIComponent)?.ifBlank { null },
                 organizerName = decodeURIComponent(parameters["organizer"].orEmpty()),
                 organizerColor = decodeURIComponent(parameters["color"].orEmpty()),
+                dark = parameters["dark"] == "1",
             )
             else -> App(remember { BrowserSessionStorage("adminApp") }, appVersion = AppVersion.web)
         }
