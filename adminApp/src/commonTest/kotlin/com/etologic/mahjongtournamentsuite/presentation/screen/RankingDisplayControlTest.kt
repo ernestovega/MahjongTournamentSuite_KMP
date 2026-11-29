@@ -141,4 +141,22 @@ class RankingDisplayControlTest {
         RankingDisplayLink.closeStatus("t1")
         assertFalse(RankingDisplayLink.projectionOpen("t1"))
     }
+
+    @Test
+    fun withSeveralProjectionsTheControlFollowsTheFirstAndThenTheNext() {
+        RankingDisplayLink.setStatus("t1", RankingDisplayStatus(remainingSeconds = 5), projectionId = "a")
+        RankingDisplayLink.setStatus("t1", RankingDisplayStatus(remainingSeconds = 2), projectionId = "b")
+        RankingDisplayLink.receive(Json.encodeToString(RankingDisplayMessage("t1", status = RankingDisplayStatus(remainingSeconds = 1), projectionId = "c")))
+        assertEquals(5, RankingDisplayLink.status.value["t1"]?.remainingSeconds)
+        // Another projection that closes leaves the first one on show.
+        RankingDisplayLink.closeStatus("t1", projectionId = "b")
+        assertEquals(5, RankingDisplayLink.status.value["t1"]?.remainingSeconds)
+        // When the first one closes, the next status that comes takes its place.
+        RankingDisplayLink.closeStatus("t1", projectionId = "a")
+        assertFalse(RankingDisplayLink.projectionOpen("t1"))
+        RankingDisplayLink.setStatus("t1", RankingDisplayStatus(remainingSeconds = 3), projectionId = "b")
+        assertEquals(3, RankingDisplayLink.status.value["t1"]?.remainingSeconds)
+        RankingDisplayLink.receive(Json.encodeToString(RankingDisplayMessage("t1", closed = true, projectionId = "b")))
+        assertFalse(RankingDisplayLink.projectionOpen("t1"))
+    }
 }

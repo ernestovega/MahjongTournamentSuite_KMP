@@ -1221,7 +1221,7 @@ Change the places in Registrations.</string>
     <string name="table_qr_top_bar">Tables IDs</string>
     <string name="table_qr_button">Tables IDs</string>
     <string name="table_qr_show">QR</string>
-    <string name="table_qr_open_another">Open another window</string>
+    <string name="open_another_window">Open another window</string>
     <string name="table_qr_print_title">Print the cards of the tables</string>
     <string name="table_qr_per_sheet">Cards per sheet</string>
     <string name="table_qr_print_info">One card for each table (%1$d tables): the number of the table in big and the code of the tournament.</string>

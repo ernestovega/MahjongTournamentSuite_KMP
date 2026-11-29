@@ -1221,7 +1221,7 @@ Change les places dans Inscriptions.</string>
     <string name="table_qr_top_bar">IDs de table</string>
     <string name="table_qr_button">IDs de table</string>
     <string name="table_qr_show">QR</string>
-    <string name="table_qr_open_another">Ouvrir une autre fenêtre</string>
+    <string name="open_another_window">Ouvrir une autre fenêtre</string>
     <string name="table_qr_print_title">Imprimer les cartes des tables</string>
     <string name="table_qr_per_sheet">Cartes par feuille</string>
     <string name="table_qr_print_info">Une carte par table (%1$d tables) : le numéro de la table en grand et le code du tournoi.</string>
