@@ -291,14 +291,19 @@ private fun AppPlatform.detailText(available: Boolean, version: String?): String
     return if (available && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail
 }
 
-/** "Coming soon", where the button goes while an app is not out. */
+/** "Coming soon": the button of an app that is not out yet, disabled (Ernesto, 29-nov-2026). */
 @Composable
-private fun ComingSoon() {
-    Text(
-        stringResource(Res.string.apps_soon),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+private fun ComingSoon(featured: Boolean = false) {
+    val text = stringResource(Res.string.apps_soon)
+    if (featured) {
+        DebouncedButton(
+            onClick = {},
+            enabled = false,
+            modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
+        ) { ButtonText(text) }
+    } else {
+        DebouncedOutlinedButton(onClick = {}, enabled = false) { ButtonText(text) }
+    }
 }
 
 /**
@@ -328,7 +333,7 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         )
         Box(Modifier.padding(top = MtsTheme.spacing.sm)) {
             if (url == null) {
-                ComingSoon()
+                ComingSoon(featured = true)
             } else {
                 DebouncedButton(
                     onClick = { onOpen(url) },
@@ -355,7 +360,7 @@ private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
 }
 
 /**
- * One of the other apps: its icon, the system, where it comes from, and its button (or "Coming soon"). The button goes
+ * One of the other apps: its icon, the system, where it comes from, and its button (a disabled "Coming soon" while it is not out). The button goes
  * at the right when its text leaves [AppTextMinWidth] for the name of the system, and under the name when it does not:
  * a long button ("HERUNTERLADEN", "ALLER SUR GOOGLE PLAY") cut "Android" and "Windows" in pieces on a phone (29-nov).
  */
@@ -370,9 +375,8 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
         if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(buttonText) }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val actionText = if (url == null) stringResource(Res.string.apps_soon) else buttonCaps(buttonText)
-        val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } +
-            if (url == null) 0.dp else AppButtonPadding
+        val actionText = buttonCaps(if (url == null) stringResource(Res.string.apps_soon) else buttonText)
+        val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } + AppButtonPadding
         val besideTheName = maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
