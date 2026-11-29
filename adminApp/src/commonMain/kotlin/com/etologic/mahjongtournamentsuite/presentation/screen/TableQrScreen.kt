@@ -68,6 +68,8 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
+import io.github.alexzhirkevich.qrose.options.QrBrush
+import io.github.alexzhirkevich.qrose.options.solid
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import kotlin.time.Clock
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -360,8 +362,8 @@ private const val OPEN_APP_TEXT = "Or just open the app:"
 
 /**
  * The code of the tournament as big as the window allows, to project it (docs/table-qr.md). It starts on white, which a
- * projector shows brightest, and the button at the top right changes the theme like on the Timer. The code itself
- * always stays black on white: phones read it best.
+ * projector shows brightest, and the button at the top right changes the theme like on the Timer. In the dark theme
+ * the code is white on dark too.
  */
 @Composable
 fun TableQrProjectionScreen(
@@ -381,6 +383,7 @@ fun TableQrProjectionScreen(
             background = if (dark) MaterialTheme.colorScheme.background else Color.White,
             text = if (dark) MaterialTheme.colorScheme.onBackground else Color.Black,
             secondaryText = if (dark) MaterialTheme.colorScheme.onSurfaceVariant else Color.DarkGray,
+            inverted = dark,
         )
         Box(Modifier.fillMaxSize().background(colors.background).appFocusGroup()) {
             TableQrProjectionContent(tournamentName, link, logoUrl, organizerName, organizerColor, colors)
@@ -396,7 +399,7 @@ fun TableQrProjectionScreen(
 }
 
 /** The colors of the projection: pure white and black in the light theme, the colors of the dark theme otherwise. */
-private class ProjectionColors(val background: Color, val text: Color, val secondaryText: Color)
+private class ProjectionColors(val background: Color, val text: Color, val secondaryText: Color, val inverted: Boolean)
 
 @Composable
 private fun TableQrProjectionContent(
@@ -423,14 +426,14 @@ private fun TableQrProjectionContent(
                     ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 160.dp)
                     ProjectionTexts(tournamentName, link, titleStyle, TextAlign.Center, colors)
                 }
-                QrCode(link, Modifier.size(minOf(roomHeight, roomWidth * 0.55f)).testTag("table_qr_projection_code"))
+                QrCode(link, Modifier.size(minOf(roomHeight, roomWidth * 0.55f)).testTag("table_qr_projection_code"), colors)
             }
         } else {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterVertically)) {
                 ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 96.dp)
                 Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
-                    QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"))
+                    QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"), colors)
                 }
                 ProjectionHint(link, TextAlign.Center, colors)
             }
@@ -469,12 +472,19 @@ private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionCol
 /** Only the host of the link ("mts.mahjongmadrid.com"), easier to type than the full path to the tournament. */
 internal fun String.mainSite(): String = substringAfter("://").substringBefore("/")
 
-/** The code on white with a margin around it, also in the dark theme: phones read black on white best. */
+/**
+ * The code with a margin around it: black on white in the light theme, and white on the dark background in the dark
+ * theme, so it does not dazzle. The cameras of iOS and Android read the inverted code; for an old scanner app, the
+ * theme button turns it back to black on white.
+ */
 @Composable
-private fun QrCode(link: String, modifier: Modifier) {
-    val painter = rememberQrCodePainter(link)
+private fun QrCode(link: String, modifier: Modifier, colors: ProjectionColors) {
+    val modules = if (colors.inverted) colors.text else Color.Black
+    val painter = rememberQrCodePainter(link) {
+        this.colors { dark = QrBrush.solid(modules) }
+    }
     Box(
-        modifier.background(Color.White, MaterialTheme.shapes.small).padding(MtsTheme.spacing.sm),
+        modifier.background(if (colors.inverted) colors.background else Color.White, MaterialTheme.shapes.small).padding(MtsTheme.spacing.sm),
         contentAlignment = Alignment.Center,
     ) {
         Image(painter, contentDescription = link, Modifier.fillMaxSize())
