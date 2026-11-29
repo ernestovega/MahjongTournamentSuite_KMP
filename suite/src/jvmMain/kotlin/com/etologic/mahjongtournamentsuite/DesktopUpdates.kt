@@ -32,14 +32,24 @@ internal const val DESKTOP_TAG_PREFIX = "desktop-v"
 private const val RELEASES_API = "https://api.github.com/repos/ernestovega/mahjongtournamentsuite_kmp/releases?per_page=30"
 
 /**
+ * True when the app should look for a newer release on GitHub: only in an installed app (a run from Gradle or the IDE
+ * is not a release), and not in one from a store, which updates it by itself. A store package sets the system property
+ * `mts.distribution`, such as `msstore` in the Microsoft Store one (scripts/msix.sh).
+ */
+internal fun looksForUpdates(appPath: String?, distribution: String?): Boolean =
+    appPath != null && distribution.isNullOrBlank()
+
+/**
  * Shows [UpdateAvailableDialog] when GitHub has a newer desktop release than this one. It looks once per start, and
- * only in an installed app: a run from Gradle or the IDE is not a release.
+ * only when [looksForUpdates].
  */
 @Composable
 internal fun DesktopUpdateCheck() {
     var release by remember { mutableStateOf<DesktopRelease?>(null) }
     LaunchedEffect(Unit) {
-        if (System.getProperty("jpackage.app-path") == null) return@LaunchedEffect
+        if (!looksForUpdates(System.getProperty("jpackage.app-path"), System.getProperty("mts.distribution"))) {
+            return@LaunchedEffect
+        }
         release = withContext(Dispatchers.IO) { runCatching { fetchReleasesJson() }.getOrNull() }
             ?.let { newestDesktopRelease(it) }
             ?.takeIf { isNewer(it.version, AppVersion.admin) }
