@@ -854,7 +854,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableQrScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="345" column="55" source="standard:function-signature" />
+        <error line="353" column="55" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableReconciler.kt">
         <error line="97" column="28" source="standard:argument-list-wrapping" />
@@ -1277,12 +1277,12 @@
         <error line="88" column="85" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screenshots/AdminDialogsScreenshotTest.kt">
-        <error line="245" column="28" source="standard:argument-list-wrapping" />
-        <error line="245" column="37" source="standard:argument-list-wrapping" />
-        <error line="245" column="49" source="standard:argument-list-wrapping" />
-        <error line="245" column="66" source="standard:argument-list-wrapping" />
-        <error line="247" column="31" source="standard:argument-list-wrapping" />
-        <error line="311" column="139" source="standard:function-signature" />
+        <error line="246" column="28" source="standard:argument-list-wrapping" />
+        <error line="246" column="37" source="standard:argument-list-wrapping" />
+        <error line="246" column="49" source="standard:argument-list-wrapping" />
+        <error line="246" column="66" source="standard:argument-list-wrapping" />
+        <error line="248" column="31" source="standard:argument-list-wrapping" />
+        <error line="318" column="139" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screenshots/AdminScreensScreenshotTest.kt">
         <error line="535" column="88" source="standard:function-signature" />

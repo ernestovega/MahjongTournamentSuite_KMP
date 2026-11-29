@@ -19,6 +19,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
+import com.etologic.mahjongtournamentsuite.presentation.theme.contentDescription
+import com.etologic.mahjongtournamentsuite.presentation.theme.icon
+import com.etologic.mahjongtournamentsuite.presentation.theme.rememberScreenThemeController
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -351,8 +359,9 @@ private const val HINT_TEXT = "Scan the code to go to your table."
 private const val OPEN_APP_TEXT = "Or just open the app:"
 
 /**
- * The code of the tournament as big as the window allows, to project it (docs/table-qr.md). Always black on white,
- * also in the dark theme: phones read it best, and a projector shows white brighter.
+ * The code of the tournament as big as the window allows, to project it (docs/table-qr.md). It starts on white, which a
+ * projector shows brightest, and the button at the top right changes the theme like on the Timer. The code itself
+ * always stays black on white: phones read it best.
  */
 @Composable
 fun TableQrProjectionScreen(
@@ -362,9 +371,44 @@ fun TableQrProjectionScreen(
     /** Without a logo, the circle shows the first letter of the organizer on its color, like the rest of the app. */
     organizerName: String = "",
     organizerColor: String = "",
+    /** The theme it opens with. The screenshots open it dark. */
+    initialTheme: ThemePreference = ThemePreference.Light,
+) {
+    val themeController = rememberScreenThemeController(initial = initialTheme)
+    MtsTheme(useDarkTheme = themeController.isDarkTheme) {
+        val dark = themeController.isDarkTheme
+        val colors = ProjectionColors(
+            background = if (dark) MaterialTheme.colorScheme.background else Color.White,
+            text = if (dark) MaterialTheme.colorScheme.onBackground else Color.Black,
+            secondaryText = if (dark) MaterialTheme.colorScheme.onSurfaceVariant else Color.DarkGray,
+        )
+        Box(Modifier.fillMaxSize().background(colors.background).appFocusGroup()) {
+            TableQrProjectionContent(tournamentName, link, logoUrl, organizerName, organizerColor, colors)
+            FocusedIconButton(
+                onClick = themeController.onTogglePreference,
+                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(MtsTheme.spacing.sm).testTag("table_qr_projection_theme"),
+                colors = IconButtonDefaults.iconButtonColors(contentColor = colors.secondaryText),
+            ) {
+                Icon(imageVector = themeController.preference.icon, contentDescription = themeController.preference.contentDescription)
+            }
+        }
+    }
+}
+
+/** The colors of the projection: pure white and black in the light theme, the colors of the dark theme otherwise. */
+private class ProjectionColors(val background: Color, val text: Color, val secondaryText: Color)
+
+@Composable
+private fun TableQrProjectionContent(
+    tournamentName: String,
+    link: String,
+    logoUrl: String?,
+    organizerName: String,
+    organizerColor: String,
+    colors: ProjectionColors,
 ) {
     // Edge to edge: the background fills the whole window, the content stays clear of the system bars and the cutout.
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.White).safeDrawingPadding().padding(MtsTheme.spacing.xl)) {
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(MtsTheme.spacing.xl)) {
         val roomWidth = maxWidth
         val roomHeight = maxHeight
         val wide = roomWidth > roomHeight * 1.3f
@@ -377,18 +421,18 @@ fun TableQrProjectionScreen(
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
                 ) {
                     ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 160.dp)
-                    ProjectionTexts(tournamentName, link, titleStyle, TextAlign.Center)
+                    ProjectionTexts(tournamentName, link, titleStyle, TextAlign.Center, colors)
                 }
                 QrCode(link, Modifier.size(minOf(roomHeight, roomWidth * 0.55f)).testTag("table_qr_projection_code"))
             }
         } else {
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterVertically)) {
                 ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 96.dp)
-                Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = Color.Black, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
                     QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"))
                 }
-                ProjectionHint(link, TextAlign.Center)
+                ProjectionHint(link, TextAlign.Center, colors)
             }
         }
     }
@@ -407,18 +451,18 @@ private fun ProjectionLogo(organizerName: String, logoUrl: String?, organizerCol
 }
 
 @Composable
-private fun ProjectionTexts(tournamentName: String, link: String, titleStyle: TextStyle, align: TextAlign) {
-    Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = Color.Black, textAlign = align, maxLines = 3, overflow = TextOverflow.Ellipsis)
-    ProjectionHint(link, align)
+private fun ProjectionTexts(tournamentName: String, link: String, titleStyle: TextStyle, align: TextAlign, colors: ProjectionColors) {
+    Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    ProjectionHint(link, align, colors)
 }
 
 @Composable
-private fun ProjectionHint(link: String, align: TextAlign) {
+private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionColors) {
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-        Text(stringResource(Res.string.table_qr_hint), style = MaterialTheme.typography.headlineSmall, color = Color.Black, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.table_qr_hint), style = MaterialTheme.typography.headlineSmall, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(MtsTheme.spacing.sm))
-        Text(stringResource(Res.string.table_qr_open_app), style = MaterialTheme.typography.titleMedium, color = Color.DarkGray, textAlign = align, modifier = Modifier.fillMaxWidth())
-        Text(link.mainSite(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.Black, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.table_qr_open_app), style = MaterialTheme.typography.titleMedium, color = colors.secondaryText, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(link.mainSite(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
     }
 }
 

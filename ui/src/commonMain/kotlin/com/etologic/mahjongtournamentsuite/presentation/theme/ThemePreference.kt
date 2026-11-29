@@ -120,10 +120,13 @@ fun rememberThemeController(): ThemeController {
     }
 }
 
-/** A theme controller for one screen. It starts from the app preference and does not save changes. */
+/**
+ * A theme controller for one screen. It starts from the app preference, or from [initial] when given, and does not
+ * save changes.
+ */
 @Composable
-fun rememberScreenThemeController(): ThemeController {
-    val initialPreference = rememberThemeController().preference
+fun rememberScreenThemeController(initial: ThemePreference? = null): ThemeController {
+    val initialPreference = initial ?: rememberThemeController().preference
     var preferenceName by rememberSaveable { mutableStateOf(initialPreference.name) }
     val preference = remember(preferenceName) {
         runCatching { ThemePreference.valueOf(preferenceName) }.getOrDefault(ThemePreference.System)

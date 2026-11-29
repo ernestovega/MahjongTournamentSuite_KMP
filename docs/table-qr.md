@@ -51,8 +51,9 @@ Two buttons of the top bar of the tournament screen:
 - "QR" (next to Timer and Ranking) opens a window of its own (a browser tab on the web, a window on the desktop, an activity on
   Android) with the code as big as it fits, black on white, the logo of the main organizer (or its initial on its color
   when it has no logo) over the name of the tournament and one sentence, then "Or just open the app:" over the main site
-  (only the host, `mts.mahjongmadrid.com`, not the full link), all centred, to project it
-  (`TableQrProjectionScreen`, screen `TableQrProjection`). The window gets the name, the link, the logo address and
+  (only the host, `mts.mahjongmadrid.com`, not the full link), all centred, to project it. It opens on white; the
+  theme button at the top right (like the Timer's) cycles light, dark and system, and the code stays black on white
+  in every theme (`TableQrProjectionScreen`, screen `TableQrProjection`). The window gets the name, the link, the logo address and
   the name and color of the organizer, so it loads nothing and needs no session;
 - "Tables IDs" (in the "More" menu) opens a dialog like the one of the ID cards (`TablesIdsDialog`, dialog
   `CreateTablesIds`): 1, 2, 4, 6 or 8 cards per A4 sheet, the size of each card, a preview of the first sheet, and
