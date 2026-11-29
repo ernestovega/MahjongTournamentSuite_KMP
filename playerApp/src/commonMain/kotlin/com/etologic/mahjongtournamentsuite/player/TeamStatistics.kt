@@ -30,6 +30,7 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.TournamentStatisticsDa
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
@@ -95,7 +96,7 @@ internal fun TeamStatisticsTab(
     DisposableEffect(Unit) { onDispose { onLoadingChange(false) } }
     Column(
         Modifier.fillMaxSize().verticalScrollWithIndicators(rememberPersistentScrollState("team-statistics-" + members.joinToString("-")), MtsScrollbar.Overlay)
-            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
     ) {
         message?.let { AppErrorDialog(it, onDismiss = { message = null }) }

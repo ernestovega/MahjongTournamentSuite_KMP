@@ -1,0 +1,49 @@
+# The Flatpak of the desktop app, as it goes into the Flathub repository flathub/io.github.ernestovega.MahjongTournamentSuite_KMP
+# (docs/flathub.md). It repackages the Linux app of the GitHub release (mts-linux-x64.tar.gz, scripts/linux-tarball.sh),
+# which brings its own Java runtime. The Flathub bot (x-checker-data) sees each new desktop release and opens the
+# pull request that updates the url and sha256 below.
+id: io.github.ernestovega.MahjongTournamentSuite_KMP
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: mts
+finish-args:
+  - --share=network
+  - --share=ipc
+  # Java (AWT) draws only on X11; on Wayland it runs on XWayland.
+  - --socket=x11
+  - --device=dri
+  # The session, the caches and the settings of the app (docs/desktop-release.md), and the native code of Skiko.
+  - --persist=.mahjongtournamentsuite
+  - --persist=.java
+  - --persist=.skiko
+  # The exports (CSV, rankings as images) and the imports of the admin part.
+  - --filesystem=xdg-download
+  - --filesystem=xdg-documents
+modules:
+  - name: mts
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib
+      - cp -a MTS /app/lib/mts
+      # Tells the app that it came from Flathub, which updates it: it does not look for releases on GitHub.
+      - sed -i 's/^\[JavaOptions\]$/[JavaOptions]\njava-options=-Dmts.distribution=flathub/' /app/lib/mts/lib/app/MTS.cfg
+      - grep -q 'mts.distribution=flathub' /app/lib/mts/lib/app/MTS.cfg
+      - install -Dm755 mts.sh /app/bin/mts
+      - install -Dm644 share/io.github.ernestovega.MahjongTournamentSuite_KMP.desktop -t /app/share/applications
+      - install -Dm644 share/io.github.ernestovega.MahjongTournamentSuite_KMP.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 share/io.github.ernestovega.MahjongTournamentSuite_KMP.png /app/share/icons/hicolor/512x512/apps/io.github.ernestovega.MahjongTournamentSuite_KMP.png
+    sources:
+      - type: archive
+        only-arches: [x86_64]
+        url: https://github.com/ernestovega/MahjongTournamentSuite_KMP/releases/download/desktop-v@VERSION@/mts-linux-x64.tar.gz
+        sha256: '@SHA256@'
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/ernestovega/MahjongTournamentSuite_KMP/releases/latest
+          version-query: .tag_name | sub("^desktop-v"; "")
+          url-query: .assets[] | select(.name == "mts-linux-x64.tar.gz") | .browser_download_url
+      - type: script
+        dest-filename: mts.sh
+        commands:
+          - exec /app/lib/mts/bin/MTS "$@"

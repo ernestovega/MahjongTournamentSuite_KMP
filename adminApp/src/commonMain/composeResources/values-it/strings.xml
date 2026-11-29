@@ -1221,6 +1221,7 @@ Cambia i posti in Iscrizioni.</string>
     <string name="table_qr_top_bar">ID dei tavoli</string>
     <string name="table_qr_button">ID dei tavoli</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_open_another">Apri un\'altra finestra</string>
     <string name="table_qr_print_title">Stampa le schede dei tavoli</string>
     <string name="table_qr_per_sheet">Schede per foglio</string>
     <string name="table_qr_print_info">Una scheda per tavolo (%1$d tavoli): il numero del tavolo in grande e il codice del torneo.</string>

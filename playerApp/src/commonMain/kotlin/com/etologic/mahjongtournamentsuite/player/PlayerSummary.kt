@@ -36,6 +36,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMaxWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMinWidth
@@ -103,7 +104,7 @@ internal fun ColumnScope.PlayerSummaryTab(
     if (shareError) AppErrorDialog(UiText.of(Res.string.summary_share_error), onDismiss = { shareError = false })
     Column(
         Modifier.weight(1f).fillMaxWidth().verticalScrollWithIndicators()
-            .padding(vertical = MtsTheme.spacing.md),
+            .padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.md + LocalFabClearance.current),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
         top?.let { Box(Modifier.padding(horizontal = MtsTheme.spacing.lg)) { it() } }

@@ -30,6 +30,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCom
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.FilteredStatistics
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerRoundsCard
@@ -128,7 +129,7 @@ fun PersonStatisticsTab(
     ReportLoading(data == null && message == null, onLoadingChange)
     Column(
         Modifier.fillMaxSize().verticalScrollWithIndicators(rememberPersistentScrollState("person-statistics-$emaId"), MtsScrollbar.Overlay)
-            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
     ) {
         message?.let { AppErrorDialog(it, onDismiss = polled.dismissMessage) }
@@ -169,7 +170,7 @@ fun PlayerSlotStatisticsTab(
     ReportLoading(data == null && message == null, onLoadingChange)
     Column(
         Modifier.fillMaxSize().verticalScrollWithIndicators(rememberPersistentScrollState("player-statistics-$slotId"), MtsScrollbar.Overlay)
-            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
+            .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
     ) {
         message?.let { AppErrorDialog(it, onDismiss = polled.dismissMessage) }
@@ -300,7 +301,7 @@ internal fun FilteredStatisticsTab(
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScrollWithIndicators(scroll, MtsScrollbar.Overlay)
-                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
+                .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
         ) {
             message?.let { AppErrorDialog(it, onDismiss = dismiss) }

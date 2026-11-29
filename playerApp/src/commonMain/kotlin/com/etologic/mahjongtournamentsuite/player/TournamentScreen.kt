@@ -76,6 +76,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LastPlaceIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
@@ -211,7 +212,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
         // The tab row touches the top bar, so the screen has no padding. The content under the tabs has its own.
         // The provider is outside the column, so all the tab rows use the same state.
         // The lists end above the floating buttons, so their last row never stays under them.
-        val fabClearance = if (myResultsSlot == null) 0.dp else FabClearance + if (MyTableButtonState.shown) MyTableButtonClearance else 0.dp
+        val fabClearance = if (myResultsSlot == null) LocalFabClearance.current else FabClearance + if (MyTableButtonState.shown) MyTableButtonClearance else 0.dp
         CompositionLocalProvider(LocalHideOnScroll provides hideOnScroll, LocalFabClearance provides fabClearance) {
             // The screen uses the full width. The tab rows and the other tabs keep a narrow column. The statistics use all the width.
             ScreenColumn(maxWidth = Dp.Infinity, contentPadding = PaddingValues(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {

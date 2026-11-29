@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -28,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalAdaptive
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppLogoOnDark
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppVersion
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFeatureFlags
 import com.etologic.mahjongtournamentsuite.presentation.components.SupportForm
 import com.etologic.mahjongtournamentsuite.presentation.di.AppKoin
@@ -196,7 +198,10 @@ private fun PlayerNavigation(
     }
 
     Box(Modifier.fillMaxSize()) {
-        PlayerNavHost(navController, openTournamentId, restoredRoutes, openSignIn, openSupport, openRegistration, openApps)
+        // While the button "Go to my table" shows over every screen, the lists end above it, so it covers no row.
+        CompositionLocalProvider(LocalFabClearance provides if (MyTableButtonState.shown) FabClearance else 0.dp) {
+            PlayerNavHost(navController, openTournamentId, restoredRoutes, openSignIn, openSupport, openRegistration, openApps)
+        }
         // On the web the back and forward of the browser move through the screens like the back of the app.
         BrowserHistory(navController)
         // Over every screen: the table of the player when a round of the player starts soon or is in play.

@@ -804,7 +804,6 @@ Die erste, die klappt, gewinnt</string>
     <string name="extras_no">Nein</string>
     <string name="extras_total">Gesamt</string>
     <string name="extras_fee">Anmeldung</string>
-    <string name="extras_answer">Antwort</string>
     <string name="extras_required">Pflichtfrage</string>
     <string name="extras_locked">Kann nicht mehr geändert werden.</string>
     <string name="extras_change_until">Änderbar bis %1$s.</string>

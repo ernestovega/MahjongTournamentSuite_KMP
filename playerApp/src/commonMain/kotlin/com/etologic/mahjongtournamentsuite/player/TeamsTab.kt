@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
@@ -152,7 +153,7 @@ private fun TeamList(view: PlayerTournamentView, onSelect: (Int) -> Unit) {
         state = listState,
         modifier = Modifier.fillMaxSize().scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalFabClearance.current),
     ) {
         item(key = "search") {
             OutlinedTextField(
@@ -277,7 +278,7 @@ private fun ColumnScope.TeamDetail(
                         // The draggable scrollbar of the tables is the scrollbar of this list.
                         modifier = Modifier.fillMaxSize().scrollIndicators(state, scrollbar = MtsScrollbar.None),
                         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalFabClearance.current),
                     ) {
                         items(tables, key = { "${it.roundId}_${it.tableId}" }) { table ->
                             // The card marks the first player of the team at the table.
@@ -306,7 +307,7 @@ private fun ColumnScope.TeamDetail(
                 state = listState,
                 modifier = Modifier.fillMaxSize().scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalFabClearance.current),
             ) {
                 items(rows, key = { it.slotId }) { row -> PlayerListCard(row.copy(team = null)) { onOpenPlayer(row.slotId) } }
             }
