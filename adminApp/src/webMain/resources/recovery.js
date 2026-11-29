@@ -90,3 +90,75 @@
   }, { capture: true, passive: true });
   window.addEventListener("touchcancel", hide, { capture: true, passive: true });
 })();
+
+// A new version of the site while the tab is open. The texts of the app live in files whose content changes with each
+// version, read by position: an old app that reads the new files shows empty or broken texts (the ranking control,
+// 2026-11-29). The tab reloads to the new version as soon as that is safe: a projection (?standalone=) at once, it has
+// nothing to lose; another tab when it comes back from the background, or with the button of a small notice.
+(function () {
+  if (typeof fetch !== "function") return;
+  const CHECK_EVERY_MS = 2 * 60 * 1000;
+  // The build that this page is, written in index.html when the site is built (assemble-web-hosting.sh); else the
+  // first one read.
+  const meta = typeof document.querySelector === "function" ? document.querySelector('meta[name="mts-web-build"]') : null;
+  let loadedVersion = (meta && meta.getAttribute("content")) || null;
+  let stale = false;
+  let notice = null;
+
+  const readVersion = () => fetch("/version.json", { cache: "no-store" })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((body) => (body && typeof body.build === "string" ? body.build : null))
+    .catch(() => null);
+
+  const projection = () => /[?&]standalone=/.test(window.location.search || "");
+
+  const spanish = () => /^es\b/i.test((typeof navigator !== "undefined" && navigator.language) || "");
+
+  const showNotice = () => {
+    if (notice) return;
+    notice = document.createElement("div");
+    notice.style.cssText = "position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:2147483647;" +
+      "display:flex;align-items:center;gap:16px;padding:10px 12px 10px 20px;border-radius:12px;" +
+      "background:#2b2930;color:#fff;font:15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.4)";
+    const text = document.createElement("span");
+    text.textContent = spanish() ? "Hay una versión nueva de MTS." : "A new version of MTS is out.";
+    const button = document.createElement("button");
+    button.textContent = spanish() ? "RECARGAR" : "RELOAD";
+    button.style.cssText = "border:0;border-radius:20px;padding:8px 16px;background:#d0bcff;color:#381e72;" +
+      "font:600 14px system-ui,sans-serif;cursor:pointer";
+    button.addEventListener("click", () => window.location.reload());
+    notice.appendChild(text);
+    notice.appendChild(button);
+    (document.documentElement || document.body).appendChild(notice);
+  };
+
+  const onStale = () => {
+    stale = true;
+    if (projection() || document.visibilityState === "hidden") {
+      if (projection()) window.location.reload();
+      return;
+    }
+    showNotice();
+  };
+
+  const check = () => readVersion().then((version) => {
+    if (version === null) return;
+    if (loadedVersion === null) {
+      loadedVersion = version;
+    } else if (version !== loadedVersion && !stale) {
+      onStale();
+    }
+  });
+
+  check();
+  setInterval(check, CHECK_EVERY_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    // Back from the background with an old version: nothing is being typed, so the reload is safe.
+    if (stale) {
+      window.location.reload();
+    } else {
+      check();
+    }
+  });
+})();

@@ -17,5 +17,8 @@ expect fun openRankings(
     tournamentId: String,
 )
 
-/** Opens the QR code of a tournament in a window of its own, as big as it fits, to project it (docs/table-qr.md). */
-expect fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String)
+/**
+ * Opens the QR code of a tournament in a window of its own, as big as it fits, to project it (docs/table-qr.md). [dark]
+ * shows it white on dark; otherwise black on white.
+ */
+expect fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String, dark: Boolean = false)

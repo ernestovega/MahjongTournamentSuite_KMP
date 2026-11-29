@@ -1228,7 +1228,7 @@ Change les places dans Inscriptions.</string>
     <string name="table_qr_save">Enregistrer les cartes des tables</string>
     <string name="table_qr_no_tables">Le tournoi n'a pas encore de tables.\nLes cartes peuvent être imprimées après le tirage.</string>
     <string name="table_qr_card_size">Taille de chaque carte : %1$s</string>
-    <string name="table_qr_hint">Scanne le code pour aller à ta table.</string>
+    <string name="table_qr_hint">Scanne le code\npour aller à ta table</string>
     <string name="table_qr_open_app">Ou ouvre simplement l'app :</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d joueur</item>
@@ -1268,7 +1268,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="reveal_third_place">Révéler la 3e place</string>
     <string name="reveal_second_place">Révéler la 2e place</string>
     <string name="reveal_first_place">Révéler la 1re place</string>
-    <string name="ranking_control">Contrôle du classement</string>
+    <string name="ranking_control">Contrôle du classement projeté</string>
     <string name="ranking_control_not_open_title">Le classement projeté n'est pas ouvert</string>
     <string name="ranking_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous le pilotez d'ici.</string>
     <string name="open_projected_ranking">Projeter le classement</string>
@@ -1287,4 +1287,5 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_rows_per_screen">Lignes par écran</string>
     <string name="ranking_seconds_per_page">Secondes par page</string>
     <string name="ranking_control_part">Partie %1$d sur %2$d</string>
+    <string name="ranking_round_of">Tour %1$d sur %2$d</string>
 </resources>

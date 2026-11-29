@@ -33,8 +33,8 @@ actual fun openRankings(
     presentSheet(keepScreenOn = true) { RankingApp(tournamentId) }
 }
 
-actual fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String) {
-    presentSheet(keepScreenOn = true) { TableQrApp(tournamentName, link, logoUrl, organizerName, organizerColor) }
+actual fun openTableQrWindow(tournamentName: String, link: String, logoUrl: String?, organizerName: String, organizerColor: String, dark: Boolean) {
+    presentSheet(keepScreenOn = true) { TableQrApp(tournamentName, link, logoUrl, organizerName, organizerColor, dark = dark) }
 }
 
 /**

@@ -1228,7 +1228,7 @@ Antalet spelare kan bara ändras före den första given.</string>
     <string name="table_qr_save">Spara bordens kort</string>
     <string name="table_qr_no_tables">Turneringen har inga bord än.\nKorten kan skrivas ut efter lottningen.</string>
     <string name="table_qr_card_size">Storlek på varje kort: %1$s</string>
-    <string name="table_qr_hint">Skanna koden för att komma till ditt bord.</string>
+    <string name="table_qr_hint">Skanna koden\nför att komma till ditt bord</string>
     <string name="table_qr_open_app">Eller öppna bara appen:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d spelare</item>
@@ -1268,7 +1268,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="reveal_third_place">Avslöja 3:e plats</string>
     <string name="reveal_second_place">Avslöja 2:a plats</string>
     <string name="reveal_first_place">Avslöja 1:a plats</string>
-    <string name="ranking_control">Styrning av rankingen</string>
+    <string name="ranking_control">Styrning av den projicerade rankingen</string>
     <string name="ranking_control_not_open_title">Den projicerade rankingen är inte öppen</string>
     <string name="ranking_control_not_open_message">Öppna den och dra fönstret till projektorn. Du styr den härifrån.</string>
     <string name="open_projected_ranking">Projicera rankingen</string>
@@ -1287,4 +1287,5 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_rows_per_screen">Rader per skärm</string>
     <string name="ranking_seconds_per_page">Sekunder per sida</string>
     <string name="ranking_control_part">Del %1$d av %2$d</string>
+    <string name="ranking_round_of">Omgång %1$d av %2$d</string>
 </resources>

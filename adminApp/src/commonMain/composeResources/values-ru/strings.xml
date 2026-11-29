@@ -1278,7 +1278,7 @@
     <string name="table_qr_save">Сохранить карточки столов</string>
     <string name="table_qr_no_tables">В турнире ещё нет столов.\nКарточки можно напечатать после жеребьёвки.</string>
     <string name="table_qr_card_size">Размер каждой карточки: %1$s</string>
-    <string name="table_qr_hint">Отсканируйте код, чтобы перейти к своему столу.</string>
+    <string name="table_qr_hint">Отсканируйте код,\nчтобы перейти к своему столу</string>
     <string name="table_qr_open_app">Или просто откройте приложение:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d игрок</item>
@@ -1322,7 +1322,7 @@
     <string name="reveal_third_place">Открыть 3-е место</string>
     <string name="reveal_second_place">Открыть 2-е место</string>
     <string name="reveal_first_place">Открыть 1-е место</string>
-    <string name="ranking_control">Управление рейтингом</string>
+    <string name="ranking_control">Управление проецируемым рейтингом</string>
     <string name="ranking_control_not_open_title">Проецируемый рейтинг не открыт</string>
     <string name="ranking_control_not_open_message">Откройте его и перетащите окно на проектор. Управляйте им отсюда.</string>
     <string name="open_projected_ranking">Проецировать рейтинг</string>
@@ -1341,4 +1341,5 @@
     <string name="ranking_rows_per_screen">Строк на экране</string>
     <string name="ranking_seconds_per_page">Секунд на страницу</string>
     <string name="ranking_control_part">Часть %1$d из %2$d</string>
+    <string name="ranking_round_of">Раунд %1$d из %2$d</string>
 </resources>

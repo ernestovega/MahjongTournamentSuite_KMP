@@ -1228,7 +1228,7 @@ Change the places in Registrations.</string>
     <string name="table_qr_save">Save the cards of the tables</string>
     <string name="table_qr_no_tables">The tournament has no tables yet.\nThe cards can be printed after the draw.</string>
     <string name="table_qr_card_size">Size of each card: %1$s</string>
-    <string name="table_qr_hint">Scan the code to go to your table.</string>
+    <string name="table_qr_hint">Scan the code\nto go to your table</string>
     <string name="table_qr_open_app">Or just open the app:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d player</item>
@@ -1268,7 +1268,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="reveal_third_place">Reveal 3rd place</string>
     <string name="reveal_second_place">Reveal 2nd place</string>
     <string name="reveal_first_place">Reveal 1st place</string>
-    <string name="ranking_control">Ranking control</string>
+    <string name="ranking_control">Projected ranking control</string>
     <string name="ranking_control_not_open_title">The projected ranking is not open</string>
     <string name="ranking_control_not_open_message">Open it and move its window to the projector. You run it from here.</string>
     <string name="open_projected_ranking">Project ranking</string>
@@ -1287,4 +1287,5 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_rows_per_screen">Rows per screen</string>
     <string name="ranking_seconds_per_page">Seconds per page</string>
     <string name="ranking_control_part">Part %1$d of %2$d</string>
+    <string name="ranking_round_of">Round %1$d of %2$d</string>
 </resources>
