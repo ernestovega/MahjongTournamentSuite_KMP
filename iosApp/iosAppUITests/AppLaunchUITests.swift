@@ -49,8 +49,15 @@ final class AppLaunchUITests: XCTestCase {
         }
         XCTAssertTrue(element(app, "Tournaments").waitForExistence(timeout: wait))
         XCUIDevice.shared.press(.home)
-        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
+        // The iPhone suspends the app at once and the iPad first leaves it running in the background, so the test
+        // only waits for the app to leave the screen.
+        let left = Date().addingTimeInterval(15)
+        while app.state == .runningForeground && Date() < left {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        }
+        XCTAssertNotEqual(app.state, .runningForeground, "The app did not go to the background")
         app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: wait), "The app did not come back to the screen")
         XCTAssertTrue(element(app, "Tournaments").waitForExistence(timeout: wait), "The app did not come back")
     }
 }
