@@ -295,7 +295,7 @@
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">La vede solo l'organizzazione.</string>
     <string name="preg_food">Restrizioni alimentari (facoltativo)</string>
-    <string name="preg_food_hint">Allergie, intolleranze o diete. Privato: lo vede solo l'organizzazione.</string>
+    <string name="preg_food_hint">Privato: lo vede solo l\'organizzazione.</string>
     <string name="preg_consent">Accetto che l'organizzazione conservi questa informazione per preparare i pasti del torneo.</string>
     <string name="preg_manage_title">La mia iscrizione</string>
     <string name="preg_shared_email_note">Un'altra iscrizione a questo torneo usa anche %1$s. Va bene, per esempio per un genitore e un figlio.

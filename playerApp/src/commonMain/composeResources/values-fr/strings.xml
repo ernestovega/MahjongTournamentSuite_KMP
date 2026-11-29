@@ -295,7 +295,7 @@
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Seule l'organisation le voit.</string>
     <string name="preg_food">Restrictions alimentaires (facultatif)</string>
-    <string name="preg_food_hint">Allergies, intolérances ou régimes. Privé : seule l'organisation le voit.</string>
+    <string name="preg_food_hint">Privé : seule l\'organisation le voit.</string>
     <string name="preg_consent">J'accepte que l'organisation conserve cette information pour préparer les repas du tournoi.</string>
     <string name="preg_manage_title">Mon inscription</string>
     <string name="preg_shared_email_note">Une autre inscription à ce tournoi utilise aussi %1$s. Ce n'est pas un problème, par exemple pour un parent et son enfant.

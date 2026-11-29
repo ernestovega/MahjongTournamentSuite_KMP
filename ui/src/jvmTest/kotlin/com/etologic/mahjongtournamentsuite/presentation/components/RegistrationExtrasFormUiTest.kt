@@ -61,7 +61,7 @@ class RegistrationExtrasFormUiTest {
         }
         onNodeWithText("Required").assertExists()
         onNodeWithText("Anything to tell us").assertExists()
-        onNodeWithText("− 15 €").assertExists()
+        onNodeWithText("No (−\u00A015\u00A0€)").assertExists()
         onNodeWithTag("extra-lunch-no").performClick()
         onNodeWithTag("extra-days-sun").performClick()
         onNodeWithTag("extra-days-sat").performClick()

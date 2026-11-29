@@ -303,7 +303,7 @@
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Видят только организаторы.</string>
     <string name="preg_food">Ограничения в питании (необязательно)</string>
-    <string name="preg_food_hint">Аллергии, непереносимость или диеты. Видят только организаторы.</string>
+    <string name="preg_food_hint">Видят только организаторы.</string>
     <string name="preg_consent">Я согласен, чтобы организаторы хранили эти данные для организации питания на турнире.</string>
     <string name="preg_manage_title">Моя регистрация</string>
     <string name="preg_shared_email_note">Другая регистрация на этот турнир тоже использует %1$s. Это нормально, например для родителя и ребёнка.
