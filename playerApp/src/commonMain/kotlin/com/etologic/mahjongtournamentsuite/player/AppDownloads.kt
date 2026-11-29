@@ -59,6 +59,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
+import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
 import mahjongtournamentsuite.playerapp.generated.resources.apps_intro
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
@@ -249,6 +250,21 @@ private val AppPlatform.detail: StringResource
         AppPlatform.LINUX -> Res.string.apps_linux_detail
     }
 
+/**
+ * The store of an app, or null for an installer that the web downloads. The Mac goes here too once it is on the
+ * App Store; for now it is a DMG.
+ */
+internal val AppPlatform.store: String?
+    get() = when (this) {
+        AppPlatform.ANDROID -> "Google Play"
+        AppPlatform.IOS -> "App Store"
+        AppPlatform.MACOS, AppPlatform.WINDOWS, AppPlatform.LINUX -> null
+    }
+
+/** "Go to Google Play" for an app of a store, "Download" for an installer. */
+@Composable
+private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.string.apps_go_to_store, it) } ?: stringResource(Res.string.apps_download)
+
 /** One app: its icon, the system, where it comes from, and the button that downloads it (or "Coming soon"). */
 @Composable
 private fun AppRow(platform: AppPlatform, thisDevice: Boolean, version: String?, onOpen: (String) -> Unit) {
@@ -281,8 +297,8 @@ private fun AppRow(platform: AppPlatform, thisDevice: Boolean, version: String?,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            thisDevice -> DebouncedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
-            else -> DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_download)) }
+            thisDevice -> DebouncedButton(onClick = { onOpen(url) }) { ButtonText(platform.buttonText()) }
+            else -> DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(platform.buttonText()) }
         }
     }
 }
