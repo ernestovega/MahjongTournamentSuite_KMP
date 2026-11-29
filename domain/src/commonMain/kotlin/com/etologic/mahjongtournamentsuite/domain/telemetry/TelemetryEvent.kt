@@ -251,6 +251,18 @@ object TelemetryAction {
     const val REGISTRATION_UPDATED = "registration_updated"
     const val REGISTRATION_REMOVED = "registration_removed"
     const val REGISTRATION_SETTINGS_UPDATED = "registration_settings_updated"
+
+    /** The fee of the registration (or its currency) changed. */
+    const val REGISTRATION_FEE_UPDATED = "registration_fee_updated"
+
+    /** An extra option of the form (the lunch, the dinner...) was added, changed, moved or removed. */
+    const val REGISTRATION_EXTRA_ADDED = "registration_extra_added"
+    const val REGISTRATION_EXTRA_UPDATED = "registration_extra_updated"
+    const val REGISTRATION_EXTRA_MOVED = "registration_extra_moved"
+    const val REGISTRATION_EXTRA_REMOVED = "registration_extra_removed"
+
+    /** The people already registered got an email about a new extra option. */
+    const val REGISTRATION_EXTRAS_NOTIFIED = "registration_extras_notified"
     const val REGISTRATIONS_IMPORTED = "registrations_imported"
 
     /** The list of the registrations went to a CSV file, the same format that the import reads. */
@@ -307,6 +319,12 @@ object TelemetryAction {
         REGISTRATION_UPDATED,
         REGISTRATION_REMOVED,
         REGISTRATION_SETTINGS_UPDATED,
+        REGISTRATION_FEE_UPDATED,
+        REGISTRATION_EXTRA_ADDED,
+        REGISTRATION_EXTRA_UPDATED,
+        REGISTRATION_EXTRA_MOVED,
+        REGISTRATION_EXTRA_REMOVED,
+        REGISTRATION_EXTRAS_NOTIFIED,
         REGISTRATIONS_IMPORTED,
         REGISTRATIONS_EXPORTED,
         DRAW_MADE,
@@ -323,6 +341,9 @@ object TelemetryRegistrationAction {
     const val CONFIRMED = "confirmed"
     const val CANCELLED = "cancelled"
     const val FOOD_UPDATED = "food_updated"
+
+    /** The person changed its answers to the extra options (the lunch, the dinner...). */
+    const val EXTRAS_UPDATED = "extras_updated"
     const val TEAM_CREATED = "team_created"
     const val TEAM_RENAMED = "team_renamed"
     const val TEAM_LEFT = "team_left"
@@ -338,6 +359,7 @@ object TelemetryRegistrationAction {
         CONFIRMED,
         CANCELLED,
         FOOD_UPDATED,
+        EXTRAS_UPDATED,
         TEAM_CREATED,
         TEAM_RENAMED,
         TEAM_LEFT,

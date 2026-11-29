@@ -795,4 +795,18 @@ La première qui marche gagne</string>
     <string name="consent_change">Dans votre profil, à tout moment.</string>
     <string name="consent_accept">Accepter</string>
     <string name="consent_decline">Refuser</string>
+    <string name="registration_error_extras_changed">Les options de l'inscription ont changé. Rouvrez-la et vérifiez vos réponses.</string>
+    <string name="registration_error_extras_locked">Il n'est plus possible de modifier cette réponse. Écrivez à l'organisation.</string>
+    <string name="registration_error_extras_required">Répondez à toutes les questions obligatoires.</string>
+    <string name="registration_error_invalid_extras">Une option n'est pas valide. Vérifiez sa question, ses choix et ses prix.</string>
+    <string name="registration_error_invalid_fee">Le montant doit être de 0 ou plus.</string>
+    <string name="registration_error_invalid_currency">La devise n'est pas valide.</string>
+    <string name="extras_yes">Oui</string>
+    <string name="extras_no">Non</string>
+    <string name="extras_total">Total</string>
+    <string name="extras_fee">Inscription</string>
+    <string name="extras_answer">Réponse</string>
+    <string name="extras_required">Obligatoire</string>
+    <string name="extras_locked">Elle ne peut plus être modifiée.</string>
+    <string name="extras_change_until">Vous pouvez la modifier jusqu'au %1$s.</string>
 </resources>

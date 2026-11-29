@@ -17,6 +17,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
@@ -102,6 +104,7 @@ class AdminActionTrackingTest {
                 when (method.name) {
                     "adminAdd", "adminUpdate" -> AdminRegistration("1234", "Ann Lee", "ES", RegistrationStatus.CONFIRMED, 1)
                     "updateSettings" -> RegistrationSettings()
+                    "updateOptions" -> RegistrationOptionsResult(RegistrationSettings(), 0)
                     "applyImport" -> RegistrationImport(emptyList(), 0)
                     "makeDraw" -> RegistrationFakes.DRAW_TOURNAMENT
                     else -> Unit
@@ -200,13 +203,19 @@ class AdminActionTrackingTest {
         Case(TelemetryAction.REGISTRATION_UPDATED) { it.registrationsPresenter.update("t1", "1234", RegistrationUpdate(paid = true)) },
         Case(TelemetryAction.REGISTRATION_REMOVED) { it.registrationsPresenter.remove("t1", "1234", notify = false) },
         Case(TelemetryAction.REGISTRATION_SETTINGS_UPDATED) { it.registrationsPresenter.saveSettings("t1", RegistrationSettings()) },
+        Case(TelemetryAction.REGISTRATION_FEE_UPDATED) { it.registrationsPresenter.saveOptions("t1", RegistrationOptions(feeCents = 6000), TelemetryAction.REGISTRATION_FEE_UPDATED) },
+        Case(TelemetryAction.REGISTRATION_EXTRA_ADDED) { it.registrationsPresenter.saveOptions("t1", RegistrationOptions(), TelemetryAction.REGISTRATION_EXTRA_ADDED) },
+        Case(TelemetryAction.REGISTRATION_EXTRA_UPDATED) { it.registrationsPresenter.saveOptions("t1", RegistrationOptions(), TelemetryAction.REGISTRATION_EXTRA_UPDATED) },
+        Case(TelemetryAction.REGISTRATION_EXTRA_MOVED) { it.registrationsPresenter.saveOptions("t1", RegistrationOptions(), TelemetryAction.REGISTRATION_EXTRA_MOVED) },
+        Case(TelemetryAction.REGISTRATION_EXTRA_REMOVED) { it.registrationsPresenter.saveOptions("t1", RegistrationOptions(), TelemetryAction.REGISTRATION_EXTRA_REMOVED) },
         Case(TelemetryAction.REGISTRATIONS_IMPORTED) { it.registrationsPresenter.applyImport("t1", "form.csv", ByteArray(1)) },
         Case(TelemetryAction.REGISTRATIONS_EXPORTED) {
             it.registrationsPresenter.exportCsv("Open", RegistrationFakes.CONFIRMED, emptyList()) { _, _ -> if (!it.works) error("Disk full") }
         },
         Case(TelemetryAction.DRAW_MADE) { it.registrationsPresenter.makeDraw(RegistrationFakes.DRAW_TOURNAMENT, RegistrationFakes.CONFIRMED) {} },
         Case(TelemetryAction.PLAYER_COUNT_CHANGED) {
-            it.playerCountPresenter.change(Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 16, numRounds = 1),
+            it.playerCountPresenter.change(
+                Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 16, numRounds = 1),
                 (1..16).map { id -> PlayerCountSlot(id, "Player $id", null, 0) },
                 20,
                 emptyList(),
@@ -238,8 +247,10 @@ class AdminActionTrackingTest {
     @Test
     fun theCasesCoverEveryActionWord() {
         // A new word in TelemetryAction needs a case here, so its write is tracked and tested.
+        // REGISTRATION_EXTRAS_NOTIFIED is not a write of its own: it follows a saved option that emailed the people
+        // (RegistrationOptionsTrackingTest).
         val covered = cases.map { it.action }.toSet()
-        assertEquals(TELEMETRY_ACTION_WORDS, covered)
+        assertEquals(TELEMETRY_ACTION_WORDS, covered + TelemetryAction.REGISTRATION_EXTRAS_NOTIFIED)
         assertEquals(cases.size, covered.size)
     }
 

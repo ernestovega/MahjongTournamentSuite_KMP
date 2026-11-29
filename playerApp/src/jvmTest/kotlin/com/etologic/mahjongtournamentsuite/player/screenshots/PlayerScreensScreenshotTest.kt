@@ -403,11 +403,54 @@ class PlayerScreensScreenshotTest {
             playerModules(
                 tournaments = RegistrationTournamentRepository(),
                 registrations = ScreenshotRegistrationRepository(
-                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red"),
+                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red", extras = ScreenshotData.registrationAnswers(0)),
                 ),
             )
         },
-        ready = { waitForText("04010002", substring = true) },
+        // The own registration with its options is tall: the people of the list start below it.
+        ready = { waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-own-extras").fetchSemanticsNodes().isNotEmpty() } },
+    ) { nav -> TournamentScreen(nav, UPCOMING) }
+
+    /** The own registration being changed: the extra options with their prices, the food restrictions and the total. */
+    @Test
+    fun tournamentRegistrationsManage() = playerScreenshots(
+        "tournament-registrations-manage",
+        modules = {
+            playerModules(
+                tournaments = RegistrationTournamentRepository(),
+                registrations = ScreenshotRegistrationRepository(
+                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red", extras = ScreenshotData.registrationAnswers(0)),
+                ),
+            )
+        },
+        ready = {
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-manage").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("registration-manage").performClick()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("extra-dinner").fetchSemanticsNodes().isNotEmpty() }
+        },
+    ) { nav -> TournamentScreen(nav, UPCOMING) }
+
+    /** After the draw, the Info tab keeps the own registration: what the person pays and its options, with Edit. */
+    @Test
+    fun tournamentInfoRegistration() = playerScreenshots(
+        "tournament-info-registration",
+        modules = {
+            playerModules(
+                tournaments = ScreenshotTournamentRepository(
+                    tournaments = ScreenshotData.tournaments.map { if (it.id == UPCOMING) it.copy(registration = ScreenshotData.registrationSettings) else it },
+                ),
+                registrations = ScreenshotRegistrationRepository(
+                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, extras = ScreenshotData.registrationAnswers(0)),
+                ),
+            )
+        },
+        ready = {
+            waitForText("Berlin Spring 2099", substring = true)
+            val info = playerText(MainTab.title(MainTab.INFO).key)
+            waitForText(info)
+            onAllNodesWithText(info).onFirst().performClick()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-own-info").fetchSemanticsNodes().isNotEmpty() }
+        },
     ) { nav -> TournamentScreen(nav, UPCOMING) }
 
     /** The same list for a person with a place and no team yet: the big warning of the missing team is on top. */

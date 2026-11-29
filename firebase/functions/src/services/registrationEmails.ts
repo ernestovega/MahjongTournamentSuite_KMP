@@ -47,6 +47,9 @@ type Texts = {
   noEmaMessage: string;
   /** Another registration of the tournament has the same email: fine, but one email has only one account. */
   sharedEmailNote: string;
+  extrasSubject: (t: string) => string;
+  extrasBody: (t: string) => string;
+  extrasAction: string;
 };
 
 const en: Texts = {
@@ -87,6 +90,9 @@ const en: Texts = {
   noEmaHint: "Add the person in the EMA players of the management app, and then add the registration in Registrations. Reply to this email to write to the person.",
   noEmaMessage: "Message:",
   sharedEmailNote: "Another registration of this tournament has this same email. That is fine: one email can register several people, for example a parent and a child. But one email can have only one account in the app: whoever wants their own account needs their own email. Many providers, such as Gmail, take an alias with +, for example name+child@gmail.com: it reaches the same inbox and counts as another email.",
+  extrasSubject: (t) => `New options in your registration in ${t}`,
+  extrasBody: (t) => `The organization of ${t} added options to the registration. Choose yours with the link below:`,
+  extrasAction: "Choose my options",
 };
 
 const es: Texts = {
@@ -127,6 +133,9 @@ const es: Texts = {
   noEmaHint: "Da de alta a la persona en Jugadores EMA de la app de gestión y añade después su inscripción en Inscripciones. Responde a este correo para escribir a la persona.",
   noEmaMessage: "Mensaje:",
   sharedEmailNote: "Otra inscripción de este torneo tiene este mismo email. No pasa nada: un email puede inscribir a varias personas, por ejemplo a un padre y a su hijo. Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuenta necesita su propio email. Muchos proveedores, como Gmail, aceptan un alias con +, por ejemplo nombre+hijo@gmail.com: llega al mismo buzón y cuenta como otro email.",
+  extrasSubject: (t) => `Nuevas opciones en tu inscripción en ${t}`,
+  extrasBody: (t) => `La organización de ${t} ha añadido opciones a la inscripción. Elige las tuyas con el enlace de abajo:`,
+  extrasAction: "Elegir mis opciones",
 };
 
 const fr: Texts = {
@@ -167,6 +176,9 @@ const fr: Texts = {
   noEmaHint: "Ajoutez la personne dans les joueurs EMA de l'app de gestion, puis ajoutez son inscription dans Inscriptions. Répondez à cet e-mail pour écrire à la personne.",
   noEmaMessage: "Message :",
   sharedEmailNote: "Une autre inscription à ce tournoi a ce même email. Ce n'est pas un problème : un email peut inscrire plusieurs personnes, par exemple un parent et son enfant. Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre compte a besoin de son propre email. Beaucoup de fournisseurs, comme Gmail, acceptent un alias avec +, par exemple nom+enfant@gmail.com : il arrive dans la même boîte et compte comme un autre email.",
+  extrasSubject: (t) => `Nouvelles options dans votre inscription à ${t}`,
+  extrasBody: (t) => `L'organisation de ${t} a ajouté des options à l'inscription. Choisissez les vôtres avec le lien ci-dessous :`,
+  extrasAction: "Choisir mes options",
 };
 
 const it: Texts = {
@@ -207,6 +219,9 @@ const it: Texts = {
   noEmaHint: "Aggiungi la persona nei giocatori EMA dell'app di gestione e poi aggiungi la sua iscrizione in Iscrizioni. Rispondi a questa email per scrivere alla persona.",
   noEmaMessage: "Messaggio:",
   sharedEmailNote: "Un'altra iscrizione a questo torneo ha questa stessa email. Va bene: un'email può iscrivere più persone, per esempio un genitore e un figlio. Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha bisogno di una propria email. Molti provider, come Gmail, accettano un alias con +, per esempio nome+figlio@gmail.com: arriva nella stessa casella e conta come un'altra email.",
+  extrasSubject: (t) => `Nuove opzioni nella tua iscrizione a ${t}`,
+  extrasBody: (t) => `L'organizzazione di ${t} ha aggiunto opzioni all'iscrizione. Scegli le tue con il link qui sotto:`,
+  extrasAction: "Scegliere le mie opzioni",
 };
 
 const de: Texts = {
@@ -247,6 +262,9 @@ const de: Texts = {
   noEmaHint: "Lege die Person in den EMA-Spielern der Verwaltungs-App an und füge dann ihre Anmeldung unter Anmeldungen hinzu. Antworte auf diese E-Mail, um der Person zu schreiben.",
   noEmaMessage: "Nachricht:",
   sharedEmailNote: "Eine andere Anmeldung für dieses Turnier hat dieselbe E-Mail. Das ist in Ordnung: Mit einer E-Mail kann man mehrere Personen anmelden, zum Beispiel ein Elternteil und ein Kind. Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möchte, braucht eine eigene E-Mail. Viele Anbieter wie Gmail nehmen einen Alias mit +, zum Beispiel name+kind@gmail.com: Er landet im selben Postfach und zählt als andere E-Mail.",
+  extrasSubject: (t) => `Neue Optionen in deiner Anmeldung für ${t}`,
+  extrasBody: (t) => `Die Organisation von ${t} hat der Anmeldung Optionen hinzugefügt. Wähle deine mit dem Link unten:`,
+  extrasAction: "Meine Optionen wählen",
 };
 
 const sv: Texts = {
@@ -287,6 +305,9 @@ const sv: Texts = {
   noEmaHint: "Lägg till personen bland EMA-spelarna i administrationsappen och lägg sedan till anmälan under Anmälningar. Svara på det här mejlet för att skriva till personen.",
   noEmaMessage: "Meddelande:",
   sharedEmailNote: "En annan anmälan till den här turneringen har samma e-post. Det går bra: en e-post kan anmäla flera personer, till exempel en förälder och ett barn. Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto behöver en egen e-post. Många leverantörer, som Gmail, tar ett alias med +, till exempel namn+barn@gmail.com: det kommer till samma inkorg och räknas som en annan e-post.",
+  extrasSubject: (t) => `Nya val i din anmälan till ${t}`,
+  extrasBody: (t) => `Arrangörerna av ${t} har lagt till val i anmälan. Välj dina med länken nedan:`,
+  extrasAction: "Välj mina val",
 };
 
 const nl: Texts = {
@@ -327,6 +348,9 @@ const nl: Texts = {
   noEmaHint: "Voeg de persoon toe bij de EMA-spelers van de beheerapp en voeg daarna de inschrijving toe bij Inschrijvingen. Beantwoord deze e-mail om de persoon te schrijven.",
   noEmaMessage: "Bericht:",
   sharedEmailNote: "Een andere inschrijving voor dit toernooi heeft hetzelfde e-mailadres. Dat is geen probleem: met één e-mailadres kun je meerdere mensen inschrijven, bijvoorbeeld een ouder en een kind. Maar één e-mailadres kan maar één account in de app hebben: wie een eigen account wil, heeft een eigen e-mailadres nodig. Veel providers, zoals Gmail, accepteren een alias met +, bijvoorbeeld naam+kind@gmail.com: die komt in dezelfde inbox en telt als een ander e-mailadres.",
+  extrasSubject: (t) => `Nieuwe opties in je inschrijving voor ${t}`,
+  extrasBody: (t) => `De organisatie van ${t} heeft opties aan de inschrijving toegevoegd. Kies de jouwe met de link hieronder:`,
+  extrasAction: "Mijn opties kiezen",
 };
 
 const ru: Texts = {
@@ -367,6 +391,9 @@ const ru: Texts = {
   noEmaHint: "Добавьте человека в игроков EMA в приложении управления, а затем добавьте его регистрацию в разделе «Регистрация». Ответьте на это письмо, чтобы написать человеку.",
   noEmaMessage: "Сообщение:",
   sharedEmailNote: "У другой регистрации на этот турнир тот же email. Это нормально: с одного email можно зарегистрировать нескольких человек, например родителя и ребёнка. Но у одного email может быть только один аккаунт в приложении: кому нужен свой аккаунт, нужен свой email. Многие почтовые сервисы, например Gmail, принимают адрес с +, например name+child@gmail.com: письма приходят в тот же ящик, а адрес считается другим.",
+  extrasSubject: (t) => `Новые опции в вашей регистрации на ${t}`,
+  extrasBody: (t) => `Организаторы ${t} добавили опции в регистрацию. Выберите свои по ссылке ниже:`,
+  extrasAction: "Выбрать мои опции",
 };
 
 const TEXTS: Record<Language, Texts> = { en, es, fr, it, de, sv, nl, ru };
@@ -416,6 +443,16 @@ export function registeredEmail(
       t.manageIntro,
     ],
     action: { label: t.manageAction, link: p.link },
+  });
+}
+
+/** The organization added extra options: the person chooses its own. [titles] are the questions, one per line. */
+export function extrasAddedEmail(language: Language, p: { tournament: string; titles: string[]; link: string }): BuiltRegistrationEmail {
+  const t = TEXTS[language];
+  return build({
+    subject: t.extrasSubject(p.tournament),
+    paragraphs: [t.extrasBody(p.tournament), p.titles.map((title) => `· ${title}`).join("\n")],
+    action: { label: t.extrasAction, link: p.link },
   });
 }
 

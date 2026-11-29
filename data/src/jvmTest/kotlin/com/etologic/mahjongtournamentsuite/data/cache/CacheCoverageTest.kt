@@ -159,7 +159,7 @@ class CacheCoverageTest {
         "register" to Write(),
         "confirmRegistration" to Write(),
         "cancelOwnRegistration" to Write(),
-        "updateOwnRegistration" to Uncached("Food restrictions and consent: no cached data shows them."),
+        "updateOwnRegistration" to Uncached("Food restrictions, consent and extra options: no cached data shows them."),
         "createOwnTeam" to Uncached("The teams of the registrations are not cached."),
         "renameOwnTeam" to Uncached("The teams of the registrations are not cached."),
         "leaveOwnTeam" to Uncached("The teams of the registrations are not cached."),
@@ -170,6 +170,7 @@ class CacheCoverageTest {
         "adminUpdateRegistration" to Write(),
         "adminRemoveRegistration" to Write(),
         "updateRegistrationSettings" to Write(),
+        "updateRegistrationOptions" to Write(),
         "importRegistrations" to Write(),
         "makeDraw" to Write(),
     )
