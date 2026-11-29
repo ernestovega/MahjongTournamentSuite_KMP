@@ -16,8 +16,10 @@ import {
   adminRemoveRegistration,
   adminUpdateRegistration,
   importRegistrations,
+  updateRegistrationOptions,
   updateRegistrationSettings,
 } from "../../services/registrationsService";
+import { parseCurrency, parseExtraFields, parseFee } from "../../services/registrationExtras";
 import { makeDrawFromRegistrations } from "../../services/registrationDraw";
 import { changePlayerCount } from "../../services/playerCountChange";
 import { parseClosesOn, parseMaxPlayers, parsePhase, parseSlug } from "../../services/registrationSettings";
@@ -172,6 +174,7 @@ export function registerRegistrationRoutes(router: Router): void {
         paid: body.paid,
         foodRestrictions: body.foodRestrictions,
         teamName: body.teamName,
+        extras: body.extras,
         notify: body.notify !== false,
         language: parseAcceptLanguage(req.header("accept-language")),
       });
@@ -211,9 +214,11 @@ export function registerRegistrationRoutes(router: Router): void {
         teamName: body.teamName,
         foodRestrictions: body.foodRestrictions,
         newEmaId: body.newEmaId,
+        extras: body.extras,
       });
       await registrationActivity(res, tournamentId, `registration ${result.emaId}`, {
         status: body.status, paid: body.paid, teamName: body.teamName, emailChanged: body.email !== undefined,
+        extrasChanged: body.extras !== undefined,
         ...(body.newEmaId != null ? { from: pathParam(req, "emaId") } : {}),
       });
       res.status(200).json(result);
@@ -249,6 +254,29 @@ export function registerRegistrationRoutes(router: Router): void {
       });
       await registrationActivity(res, tournamentId, "registration settings", { ...settings });
       res.status(200).json(settings);
+    }),
+  );
+
+  // The fee and the extra options of the form. They change at any time, also after the draw.
+  router.put(
+    "/:tournamentId/registration-options",
+    requireAuth,
+    requireTournamentPermission("tournament.configure"),
+    registrationRoute(async (req, res) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const tournamentId = pathParam(req, "tournamentId");
+      const result = await updateRegistrationOptions({
+        tournamentId,
+        feeCents: parseFee(body.feeCents),
+        currency: parseCurrency(body.currency),
+        extras: parseExtraFields(body.extras),
+        notify: body.notify === true,
+      });
+      await registrationActivity(res, tournamentId, "registration options", {
+        feeCents: result.settings.feeCents, currency: result.settings.currency,
+        extras: result.settings.extras.map((field) => field.title), notified: result.notified,
+      });
+      res.status(200).json(result);
     }),
   );
 

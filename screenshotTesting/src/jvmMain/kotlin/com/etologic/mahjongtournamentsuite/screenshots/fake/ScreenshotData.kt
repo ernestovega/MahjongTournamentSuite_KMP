@@ -10,6 +10,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.PermissionChange
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RolesCatalog
@@ -286,7 +290,50 @@ object ScreenshotData {
 
     fun tournament(id: String): Tournament = tournaments.first { it.id == id }
 
-    /** The registrations of [registrationTournament]: open, 16 places, the last day in March. */
+    /**
+     * The extra options of [registrationTournament]: the lunch (without it the fee is 15 less), the gala dinner (35
+     * more), its menu, and a text. See docs/registrations.md, "Fee and extra options".
+     */
+    val registrationExtras = listOf(
+        RegistrationExtra(
+            id = "lunch",
+            title = "Lunch on Saturday and Sunday",
+            description = "At the venue, with the other players.",
+            type = RegistrationExtraType.YES_NO,
+            options = RegistrationExtra.yesNoOptions(noCents = -1500),
+            defaultOptionIds = listOf(RegistrationExtra.YES),
+        ),
+        RegistrationExtra(
+            id = "dinner",
+            title = "Gala dinner on Saturday",
+            description = "Restaurant El Dragón, 21:30. Drinks included.",
+            type = RegistrationExtraType.YES_NO,
+            options = RegistrationExtra.yesNoOptions(yesCents = 3500),
+            changeUntil = "2099-04-20",
+        ),
+        RegistrationExtra(
+            id = "menu",
+            title = "Dinner menu",
+            type = RegistrationExtraType.ONE,
+            options = listOf(RegistrationExtraOption("meat", "Meat"), RegistrationExtraOption("fish", "Fish"), RegistrationExtraOption("veggie", "Vegetarian")),
+            required = true,
+            dependsOn = "dinner",
+        ),
+        RegistrationExtra(id = "arrival", title = "When do you arrive on Friday?", type = RegistrationExtraType.TEXT),
+    )
+
+    /** The answers of the person number [index] of the registrations: a mix of lunches, dinners and menus. */
+    fun registrationAnswers(index: Int): Map<String, RegistrationExtraAnswer> {
+        val dinner = index % 3 != 2
+        return buildMap {
+            put("lunch", RegistrationExtraAnswer(listOf(if (index % 4 == 3) RegistrationExtra.NO else RegistrationExtra.YES)))
+            put("dinner", RegistrationExtraAnswer(listOf(if (dinner) RegistrationExtra.YES else RegistrationExtra.NO)))
+            if (dinner) put("menu", RegistrationExtraAnswer(listOf(listOf("meat", "fish", "veggie")[index % 3])))
+            if (index % 5 == 0) put("arrival", RegistrationExtraAnswer(text = "Around 19:00"))
+        }
+    }
+
+    /** The registrations of [registrationTournament]: open, 16 places, the last day in March, 60 € and extra options. */
     val registrationSettings = RegistrationSettings(
         status = RegistrationPhase.OPEN,
         maxPlayers = 16,
@@ -294,6 +341,8 @@ object ScreenshotData {
         slug = "bs99",
         confirmed = 14,
         waiting = 2,
+        feeCents = 6000,
+        extras = registrationExtras,
     )
 
     /** [UPCOMING] before its draw, with teams, taking registrations. Its screens show [ScreenshotRegistrationRepository]. */

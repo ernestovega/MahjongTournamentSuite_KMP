@@ -289,79 +289,84 @@ internal fun TimerContent(
         "${"8".repeat(digits)}:88:88"
     }
 
-    when (val open = dialog) {
-        TimerDialog.SetTime -> MinutesDialog(
-            name = "SetRemainingTime",
-            title = stringResource(Res.string.remaining_time),
-            message = stringResource(Res.string.enter_remaining_time_in_minutes),
-            initialMinutes = ((timeLeftSeconds + 59) / 60).coerceAtLeast(1),
-            allowZero = false,
-            onApply = { minutes ->
-                dialog = null
-                scope.launch { controller.setRemainingMinutes(minutes) }
-            },
-            onDismiss = { dialog = null },
-        )
-        TimerDialog.StartedAgo -> MinutesDialog(
-            name = "RoundStartedAgo",
-            title = stringResource(Res.string.timer_started_ago_title),
-            message = stringResource(Res.string.timer_started_ago_message),
-            initialMinutes = 0,
-            allowZero = true,
-            onApply = { minutes ->
-                dialog = null
-                scope.launch { controller.startedMinutesAgo(minutes.toInt()) }
-            },
-            onDismiss = { dialog = null },
-        )
-        TimerDialog.ConfirmStop -> TrackedDialog("ConfirmRoundStop") {
-            AlertDialog(
-                modifier = Modifier.appFocusGroup(),
-                onDismissRequest = { dialog = null },
-                title = { MtsDialogTitle(stringResource(Res.string.timer_stop_confirm_title)) },
-                text = { MtsDialogText(stringResource(Res.string.timer_stop_confirm_message)) },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(
-                            onClick = {
-                                dialog = null
-                                scope.launch { controller.stop() }
-                            },
-                        ) {
-                            ButtonText(stringResource(Res.string.timer_stop_confirm))
-                        }
-
-                        Button(onClick = { dialog = null }) {
-                            ButtonText(stringResource(Res.string.cancel))
-                        }
-                    }
+    // The dialogs are tools of the organizer: the purple of the admin app, not the color of the organizer.
+    AdminDialogTheme {
+        when (val open = dialog) {
+            TimerDialog.SetTime -> MinutesDialog(
+                name = "SetRemainingTime",
+                title = stringResource(Res.string.remaining_time),
+                message = stringResource(Res.string.enter_remaining_time_in_minutes),
+                initialMinutes = ((timeLeftSeconds + 59) / 60).coerceAtLeast(1),
+                allowZero = false,
+                onApply = { minutes ->
+                    dialog = null
+                    scope.launch { controller.setRemainingMinutes(minutes) }
                 },
+                onDismiss = { dialog = null },
             )
+            TimerDialog.StartedAgo -> MinutesDialog(
+                name = "RoundStartedAgo",
+                title = stringResource(Res.string.timer_started_ago_title),
+                message = stringResource(Res.string.timer_started_ago_message),
+                initialMinutes = 0,
+                allowZero = true,
+                onApply = { minutes ->
+                    dialog = null
+                    scope.launch { controller.startedMinutesAgo(minutes.toInt()) }
+                },
+                onDismiss = { dialog = null },
+            )
+            TimerDialog.ConfirmStop -> TrackedDialog("ConfirmRoundStop") {
+                AlertDialog(
+                    modifier = Modifier.appFocusGroup(),
+                    onDismissRequest = { dialog = null },
+                    title = { MtsDialogTitle(stringResource(Res.string.timer_stop_confirm_title)) },
+                    text = { MtsDialogText(stringResource(Res.string.timer_stop_confirm_message)) },
+                    confirmButton = {
+                        // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
+                        MtsDialogButtons(stacked = true) {
+                            Button(
+                                onClick = {
+                                    dialog = null
+                                    scope.launch { controller.stop() }
+                                },
+                            ) {
+                                ButtonText(stringResource(Res.string.timer_stop_confirm))
+                            }
+
+                            FocusedTextButton(onClick = { dialog = null }) {
+                                ButtonText(stringResource(Res.string.cancel))
+                            }
+                        }
+                    },
+                )
+            }
+            null -> Unit
         }
-        null -> Unit
-    }
 
-    PreviousRoundDialogs(state, controller)
+        PreviousRoundDialogs(state, controller)
 
-    if (state.confirmReset) {
-        TrackedDialog("ConfirmRoundReset") {
-            AlertDialog(
-                modifier = Modifier.appFocusGroup(),
-                onDismissRequest = { controller.dismissResetConfirmation() },
-                title = { MtsDialogTitle(stringResource(Res.string.timer_reset_confirm_title)) },
-                text = { MtsDialogText(stringResource(Res.string.timer_reset_confirm_message)) },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(onClick = { scope.launch { controller.reset(force = true) } }) {
-                            ButtonText(stringResource(Res.string.timer_reset_confirm))
+        if (state.confirmReset) {
+            TrackedDialog("ConfirmRoundReset") {
+                AlertDialog(
+                    modifier = Modifier.appFocusGroup(),
+                    onDismissRequest = { controller.dismissResetConfirmation() },
+                    title = { MtsDialogTitle(stringResource(Res.string.timer_reset_confirm_title)) },
+                    text = { MtsDialogText(stringResource(Res.string.timer_reset_confirm_message)) },
+                    confirmButton = {
+                        // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
+                        MtsDialogButtons(stacked = true) {
+                            Button(onClick = { scope.launch { controller.reset(force = true) } }) {
+                                ButtonText(stringResource(Res.string.timer_reset_confirm))
+                            }
+
+                            FocusedTextButton(onClick = { controller.dismissResetConfirmation() }) {
+                                ButtonText(stringResource(Res.string.cancel))
+                            }
                         }
-
-                        Button(onClick = { controller.dismissResetConfirmation() }) {
-                            ButtonText(stringResource(Res.string.cancel))
-                        }
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
     }
 
@@ -723,7 +728,8 @@ internal fun MinutesDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             confirmButton = {
-                MtsDialogButtons {
+                // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
+                MtsDialogButtons(stacked = true) {
                     Button(
                         focusRequester = setFocusRequester,
                         buttonModifier = Modifier.focusLoop(
@@ -735,7 +741,7 @@ internal fun MinutesDialog(
                         ButtonText(stringResource(Res.string.set))
                     }
 
-                    Button(
+                    FocusedTextButton(
                         onClick = onDismiss,
                         focusRequester = cancelFocusRequester,
                         buttonModifier = Modifier.focusLoop(

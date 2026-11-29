@@ -794,4 +794,18 @@ Den första som fungerar vinner</string>
     <string name="consent_change">I din profil, när du vill.</string>
     <string name="consent_accept">Godkänn</string>
     <string name="consent_decline">Avböj</string>
+    <string name="registration_error_extras_changed">Valen i anmälan har ändrats. Öppna den igen och kontrollera dina svar.</string>
+    <string name="registration_error_extras_locked">Det går inte längre att ändra det här svaret. Skriv till arrangörerna.</string>
+    <string name="registration_error_extras_required">Svara på alla obligatoriska frågor.</string>
+    <string name="registration_error_invalid_extras">Ett extraval är ogiltigt. Kontrollera frågan, alternativen och priserna.</string>
+    <string name="registration_error_invalid_fee">Avgiften måste vara 0 eller mer.</string>
+    <string name="registration_error_invalid_currency">Valutan är ogiltig.</string>
+    <string name="extras_yes">Ja</string>
+    <string name="extras_no">Nej</string>
+    <string name="extras_total">Totalt</string>
+    <string name="extras_fee">Anmälan</string>
+    <string name="extras_answer">Svar</string>
+    <string name="extras_required">Obligatorisk</string>
+    <string name="extras_locked">Kan inte längre ändras.</string>
+    <string name="extras_change_until">Du kan ändra det till och med %1$s.</string>
 </resources>

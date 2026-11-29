@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -54,7 +54,7 @@ class RegistrationsProblemsUiTest {
     private fun ComposeUiTest.shown(emaId: String) = onAllNodesWithText(emaId, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     @Test
-    fun theRowsWithProblemsSayWhatIsWrong() = runComposeUiTest {
+    fun theRowsWithProblemsSayWhatIsWrong() = runDesktopComposeUiTest(1024, 1300) {
         show()
 
         onNodeWithText("With problems (2)").assertExists()
@@ -66,7 +66,7 @@ class RegistrationsProblemsUiTest {
     }
 
     @Test
-    fun theFilterShowsOnlyTheRowsWithProblemsAndAllShowsEveryoneAgain() = runComposeUiTest {
+    fun theFilterShowsOnlyTheRowsWithProblemsAndAllShowsEveryoneAgain() = runDesktopComposeUiTest(1024, 1300) {
         show()
         check(shown(people[0].emaId)) { "The first person is not on the screen before the filter." }
 
@@ -85,7 +85,7 @@ class RegistrationsProblemsUiTest {
     }
 
     @Test
-    fun removingAPersonWithAPlaceSaysWhoOfTheWaitingListGetsIt() = runComposeUiTest {
+    fun removingAPersonWithAPlaceSaysWhoOfTheWaitingListGetsIt() = runDesktopComposeUiTest(1024, 1300) {
         show()
         // The fake list has 14 people with a place of 16 and two on the waiting list, the 15th person first.
         val leaving = people[0]

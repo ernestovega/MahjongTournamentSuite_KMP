@@ -6,6 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
@@ -47,12 +48,13 @@ internal fun PreviousRoundDialogs(state: RoundTimerState, controller: RoundTimer
                     )
                 },
                 confirmButton = {
-                    MtsDialogButtons {
+                    // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
+                    MtsDialogButtons(stacked = true) {
                         // It closes tables of the players: a destructive action, in red.
                         Button(onClick = { scope.launch { controller.startClosingPrevious() } }, colors = MtsButtons.destructiveColors()) {
                             ButtonText(stringResource(Res.string.round_close_previous_confirm))
                         }
-                        Button(onClick = { controller.dismissClosePrevious() }) { ButtonText(stringResource(Res.string.cancel)) }
+                        FocusedTextButton(onClick = { controller.dismissClosePrevious() }) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 },
             )

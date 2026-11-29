@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +32,6 @@ import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -72,6 +70,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.REGISTRATION_TEAM_SIZE
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
@@ -87,8 +87,10 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRegistrationAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.track
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
@@ -97,7 +99,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
+import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -109,6 +115,9 @@ import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member
@@ -133,6 +142,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_empty
+import mahjongtournamentsuite.playerapp.generated.resources.preg_extras_until
+import mahjongtournamentsuite.playerapp.generated.resources.preg_fee_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_join_detail
@@ -155,6 +166,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_matches
 import mahjongtournamentsuite.playerapp.generated.resources.preg_open
 import mahjongtournamentsuite.playerapp.generated.resources.preg_open_detail
+import mahjongtournamentsuite.playerapp.generated.resources.preg_own_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_pick_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_places
 import mahjongtournamentsuite.playerapp.generated.resources.preg_places_label
@@ -294,7 +306,12 @@ class PlayerRegistrationPresenter(
 
     suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> = repository.register(tournamentId, request).counted(TelemetryRegistrationAction.REGISTERED)
 
-    suspend fun saveFood(tournamentId: String, food: String, consent: Boolean): AppResult<OwnRegistration> = repository.updateOwn(tournamentId, food, consent).counted(TelemetryRegistrationAction.FOOD_UPDATED)
+    /**
+     * Saves the food restrictions and, when they come, the answers to the extra options. A save that changes the
+     * answers counts as [TelemetryRegistrationAction.EXTRAS_UPDATED], one with only the food as FOOD_UPDATED.
+     */
+    suspend fun saveOwn(tournamentId: String, food: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>? = null): AppResult<OwnRegistration> = repository.updateOwn(tournamentId, food, consent, extras)
+        .counted(if (extras != null) TelemetryRegistrationAction.EXTRAS_UPDATED else TelemetryRegistrationAction.FOOD_UPDATED)
 
     suspend fun cancel(tournamentId: String): AppResult<Unit> = repository.cancelOwn(tournamentId).counted(TelemetryRegistrationAction.CANCELLED)
 
@@ -379,6 +396,8 @@ internal fun RegistrationsTab(tournament: Tournament) {
                 if (mine != null || settings?.isOpen == true) {
                     OwnRegistrationCard(
                         own = mine,
+                        tournament = tournament,
+                        settings = settings,
                         onManage = { managing = true },
                         onRegister = { registering = true },
                         onNoEma = { noEma = true },
@@ -428,6 +447,7 @@ internal fun RegistrationsTab(tournament: Tournament) {
     if (registering) {
         RegisterDialog(
             tournament = tournament,
+            settings = settings,
             onDone = { result ->
                 registering = false
                 done = when (result.status) {
@@ -443,7 +463,8 @@ internal fun RegistrationsTab(tournament: Tournament) {
     if (managing) {
         own?.let { mine ->
             ManageRegistrationDialog(
-                tournamentId = tournament.id,
+                tournament = tournament,
+                settings = settings,
                 own = mine,
                 list = current,
                 onChanged = { changed ->
@@ -541,6 +562,13 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                             Text(stringResource(Res.string.preg_closes_until, formatLocalizedDate(closesOn)), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
+                    // The fee is only information: the person pays it to the organization (Ernesto, 29-nov).
+                    settings.feeCents?.let { fee ->
+                        HorizontalDivider()
+                        SummaryRow(stringResource(Res.string.preg_fee_label), compact) {
+                            Text(money(fee, settings.currency), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("registration-fee"))
+                        }
+                    }
                 }
             }
         }
@@ -577,7 +605,14 @@ private fun SummaryDetail(text: String) {
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun OwnRegistrationCard(own: OwnRegistration?, onManage: () -> Unit, onRegister: () -> Unit, onNoEma: () -> Unit) {
+private fun OwnRegistrationCard(
+    own: OwnRegistration?,
+    tournament: Tournament,
+    settings: RegistrationSettings?,
+    onManage: () -> Unit,
+    onRegister: () -> Unit,
+    onNoEma: () -> Unit,
+) {
     // The color of the state: green with a place, amber on the waiting list.
     val accent = if (own?.status == RegistrationStatus.WAITING) MtsTheme.colors.warning else MtsTheme.colors.link
     Card(
@@ -627,6 +662,7 @@ private fun OwnRegistrationCard(own: OwnRegistration?, onManage: () -> Unit, onR
                     RegistrationStatus.PENDING -> stringResource(Res.string.preg_status_pending)
                     null -> stringResource(Res.string.preg_join_detail)
                 }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                if (own != null && own.status != RegistrationStatus.PENDING) OwnExtrasLines(own, tournament, settings)
                 if (own == null) {
                     FlowRow(
                         modifier = Modifier.padding(top = 4.dp),
@@ -736,7 +772,7 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
  * person picks its EMA number and writes an email, which gets a link to confirm.
  */
 @Composable
-private fun RegisterDialog(tournament: Tournament, onDone: (RegisterResult) -> Unit, onDismiss: () -> Unit) {
+private fun RegisterDialog(tournament: Tournament, settings: RegistrationSettings?, onDone: (RegisterResult) -> Unit, onDismiss: () -> Unit) {
     val presenter = koinInject<PlayerRegistrationPresenter>()
     val scope = rememberCoroutineScope()
     var registry by remember { mutableStateOf<List<Player>>(emptyList()) }
@@ -747,6 +783,8 @@ private fun RegisterDialog(tournament: Tournament, onDone: (RegisterResult) -> U
     var email by remember { mutableStateOf("") }
     var food by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
+    val fields = settings?.extras.orEmpty()
+    var extras by remember { mutableStateOf(RegistrationExtras.defaults(fields)) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
     LaunchedEffect(Unit) {
@@ -822,18 +860,28 @@ private fun RegisterDialog(tournament: Tournament, onDone: (RegisterResult) -> U
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                    if (loaded && fields.isNotEmpty()) {
+                        HorizontalDivider()
+                        RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
+                        HorizontalDivider()
+                    }
                     if (loaded) FoodFields(food, { food = it }, consent, { consent = it })
+                    if (loaded && settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                 }
             },
             confirmButton = {
                 MtsDialogButtons {
                     Button(
-                        enabled = !busy && person != null && (me != null || email.contains('@')) && (food.isBlank() || consent),
+                        enabled = !busy &&
+                            person != null &&
+                            (me != null || email.contains('@')) &&
+                            (food.isBlank() || consent) &&
+                            RegistrationExtras.firstMissing(fields, extras) == null,
                         onClick = {
                             val chosen = person ?: return@Button
                             busy = true
                             scope.launch {
-                                when (val result = presenter.register(tournament.id, RegisterRequest(chosen.emaId, email, food, consent))) {
+                                when (val result = presenter.register(tournament.id, RegisterRequest(chosen.emaId, email, food, consent, RegistrationExtras.clean(fields, extras)))) {
                                     is AppResult.Success -> onDone(result.value)
                                     is AppResult.Failure -> error = result.error.toUiText()
                                 }
@@ -870,20 +918,31 @@ private fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean,
     }
 }
 
-/** The own registration: the food restrictions, the team, and the cancellation. */
+/**
+ * The own registration: the extra options, the food restrictions, the team, and the cancellation. After the draw
+ * ([afterDraw]) only the extra options and the food restrictions change: there is no team to set up and no place to
+ * leave.
+ */
 @Composable
-private fun ManageRegistrationDialog(
-    tournamentId: String,
+internal fun ManageRegistrationDialog(
+    tournament: Tournament,
+    settings: RegistrationSettings?,
     own: OwnRegistration,
     list: TournamentRegistrations?,
     onChanged: (OwnRegistration) -> Unit,
     onCancelled: () -> Unit,
     onDismiss: () -> Unit,
+    afterDraw: Boolean = false,
 ) {
     val presenter = koinInject<PlayerRegistrationPresenter>()
     val scope = rememberCoroutineScope()
+    val tournamentId = tournament.id
     var food by remember(own.emaId) { mutableStateOf(own.foodRestrictions) }
     var consent by remember(own.emaId) { mutableStateOf(own.foodRestrictions.isNotBlank()) }
+    val fields = settings?.extras.orEmpty()
+    var extras by remember(own.emaId, own.extras) { mutableStateOf(own.extras) }
+    val locked = lockedExtras(tournament, settings)
+    val extrasChanged = RegistrationExtras.clean(fields, extras) != RegistrationExtras.clean(fields, own.extras)
     var teamName by remember(own.teamId) { mutableStateOf(list?.teams?.firstOrNull { it.id == own.teamId }?.name.orEmpty()) }
     var member by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -944,12 +1003,21 @@ private fun ManageRegistrationDialog(
                         )
                         HorizontalDivider()
                     }
+                    if (fields.isNotEmpty()) {
+                        RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
+                        HorizontalDivider()
+                    }
                     FoodFields(food, { food = it }, consent, { consent = it })
+                    if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     TextButton(
-                        enabled = !busy && (food.isBlank() || consent) && food != own.foodRestrictions,
-                        onClick = { run { presenter.saveFood(tournamentId, food, consent) } },
+                        enabled = !busy &&
+                            (food.isBlank() || consent) &&
+                            (food != own.foodRestrictions || extrasChanged) &&
+                            RegistrationExtras.firstMissing(fields, extras) == null,
+                        onClick = { run { presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null) } },
+                        modifier = Modifier.testTag("registration-save"),
                     ) { ButtonText(stringResource(Res.string.preg_save)) }
-                    if (list?.isTeams == true) {
+                    if (!afterDraw && list?.isTeams == true) {
                         HorizontalDivider()
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Groups, contentDescription = null)
@@ -1009,14 +1077,98 @@ private fun ManageRegistrationDialog(
             confirmButton = {
                 MtsDialogButtons {
                     TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.preg_close)) }
-                    OutlinedButton(
-                        onClick = { confirmCancel = true },
-                        colors = MtsButtons.destructiveOutlinedColors(),
-                        border = MtsButtons.destructiveBorder(),
-                        modifier = Modifier.testTag("registration-cancel"),
-                    ) { ButtonText(stringResource(Res.string.preg_cancel)) }
+                    if (!afterDraw) {
+                        OutlinedButton(
+                            onClick = { confirmCancel = true },
+                            colors = MtsButtons.destructiveOutlinedColors(),
+                            border = MtsButtons.destructiveBorder(),
+                            modifier = Modifier.testTag("registration-cancel"),
+                        ) { ButtonText(stringResource(Res.string.preg_cancel)) }
+                    }
                 }
             },
+        )
+    }
+}
+
+/** The local date of the venue today, as yyyy-MM-dd: the day that decides whether an option can still change. */
+internal fun venueToday(tournament: Tournament): String = tournament.currentVenueDateTime().date.toString()
+
+/** The extra options that the person can no longer change today. */
+internal fun lockedExtras(tournament: Tournament, settings: RegistrationSettings?): Set<String> {
+    val today = venueToday(tournament)
+    return settings?.extras.orEmpty().filter { RegistrationExtras.isLocked(it, today, tournament.eventStartDate) }.map { it.id }.toSet()
+}
+
+/**
+ * The last day on which the person can still change one of its options: the latest of their own last days, never
+ * past the day before the tournament. Null when everything is closed or there is no day to say.
+ */
+internal fun lastChangeDay(tournament: Tournament, settings: RegistrationSettings?): String? {
+    val dayBefore = tournament.eventStartDate?.let { runCatching { LocalDate.parse(it).minus(1, DateTimeUnit.DAY).toString() }.getOrNull() }
+    val locked = lockedExtras(tournament, settings)
+    val open = settings?.extras.orEmpty().filter { it.id !in locked }
+    if (open.isEmpty()) return null
+    val days = open.map { field -> listOfNotNull(field.changeUntil, dayBefore).minOrNull() }
+    // An option without any last day keeps the whole sentence out: it has no day to say.
+    if (days.any { it == null }) return null
+    return days.filterNotNull().maxOrNull()
+}
+
+/** The lines of the fee and of the answers, with the total and the last day to change them. Nothing without them. */
+@Composable
+private fun OwnExtrasLines(own: OwnRegistration, tournament: Tournament, settings: RegistrationSettings?) {
+    if (!RegistrationExtras.hasAny(settings) || settings == null) return
+    Column(Modifier.fillMaxWidth().testTag("registration-own-extras"), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+        RegistrationExtrasSummary(settings.feeCents, settings.currency, settings.extras, own.extras)
+        lastChangeDay(tournament, settings)?.let { day ->
+            Text(
+                stringResource(Res.string.preg_extras_until, formatLocalizedDate(day)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * After the draw, the own registration in the Info tab: what the person pays and its options, with Edit while an
+ * option can still change. Nothing for a tournament without fee and options, or for a person without a registration.
+ */
+@Composable
+internal fun OwnRegistrationInfoCard(tournament: Tournament) {
+    val settings = tournament.registration
+    if (!RegistrationExtras.hasAny(settings)) return
+    val presenter = koinInject<PlayerRegistrationPresenter>()
+    var own by remember(tournament.id) { mutableStateOf<OwnRegistration?>(null) }
+    var managing by remember { mutableStateOf(false) }
+    LaunchedEffect(tournament.id) {
+        (presenter.loadOwn(tournament.id) as? AppResult.Success)?.let { own = it.value }
+    }
+    val mine = own?.takeIf { it.status != RegistrationStatus.PENDING } ?: return
+    Card(Modifier.fillMaxWidth().testTag("registration-own-info"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                Icon(Icons.Default.HowToReg, contentDescription = null, tint = MtsTheme.colors.link)
+                Text(stringResource(Res.string.preg_own_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Button(onClick = { managing = true }, modifier = Modifier.testTag("registration-manage")) {
+                    Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp))
+                    ButtonText(stringResource(Res.string.preg_edit), Modifier.padding(start = MtsTheme.spacing.sm))
+                }
+            }
+            OwnExtrasLines(mine, tournament, settings)
+        }
+    }
+    if (managing) {
+        ManageRegistrationDialog(
+            tournament = tournament,
+            settings = settings,
+            own = mine,
+            list = null,
+            onChanged = { own = it },
+            onCancelled = { managing = false },
+            onDismiss = { managing = false },
+            afterDraw = true,
         )
     }
 }

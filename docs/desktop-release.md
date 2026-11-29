@@ -1,14 +1,14 @@
 # Desktop app
 
 The desktop app is the suite, like the Android and iOS apps: it opens the player part, and admins and editors switch to
-the admin part with the button of the top bar (`SuiteRoot`). It runs on macOS (Apple silicon), Windows and Linux.
+the admin part with the button of the top bar (`SuiteRoot`). It runs on macOS (Apple silicon and Intel), Windows and Linux.
 
 | | |
 |---|---|
 | Module | `:suite` (`jvmMain/DesktopMain.kt`), packaged with Compose Desktop (jpackage) |
 | Version | The admin version (`admin-versionName`), like the Android and iOS apps. See [versioning.md](versioning.md) |
 | Backend | Production only |
-| Installers | macOS `.dmg` (signed and notarized), Windows `.msi` (per user, no administrator), Linux `.deb` |
+| Installers | macOS `.dmg` for Apple silicon and for Intel (signed and notarized), Windows `.msi` (per user, no administrator), Linux `.deb` |
 | Where | GitHub releases tagged `desktop-v<version>` |
 | Updates | At start the app asks GitHub for the newest `desktop-v*` release and offers it in a dialog (`DesktopUpdates.kt`) |
 
@@ -40,6 +40,8 @@ The installer lands in `suite/build/compose/binaries/main/<format>/`.
 The page of the apps of the web (`/download`, `AppDownloads.kt`) links the three files of the latest release and shows
 the version of the newest `desktop-v*` tag, which it reads from the GitHub API in the browser. The Android row shows the
 newest `android-v*` tag, which the Google Play job of Deploy · Production creates once the version is on Google Play.
+The Intel DMG (`MTS-macos-x64.dmg`, built on the `macos-15-intel` runner) shows under the Mac once
+`AppDownloads.macIntel` is true: turn it on after the first release that has the file.
 
 ### Secrets
 

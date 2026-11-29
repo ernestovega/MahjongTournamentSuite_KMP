@@ -74,6 +74,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCom
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
@@ -1033,9 +1034,10 @@ private fun ConfirmDialog(
             title = { MtsDialogTitle(title) },
             text = { MtsDialogText(message) },
             confirmButton = {
-                MtsDialogButtons {
+                // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
+                MtsDialogButtons(stacked = true) {
                     FocusedButton(onClick = onConfirm) { ButtonText(confirm) }
-                    FocusedButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )
