@@ -74,6 +74,15 @@ class RoundControlScreenUiTest {
         seed(syncTable(tableId = 4))
     }
 
+    /**
+     * Round 1 is over (its time ran out) with tables 1, 3 and 4 open, and no round is in play, so the screen stays on
+     * round 1: a round in play would take the screen to it.
+     */
+    private fun serverWithRoundOneOver() = server(RoundClock(roundId = 1, startedAtMs = now - 200 * min)).apply {
+        seed(syncTable(tableId = 3))
+        seed(syncTable(tableId = 4))
+    }
+
     private fun ComposeUiTest.show(
         server: FakeTournamentRepository,
         round: Int = 1,
@@ -396,7 +405,7 @@ class RoundControlScreenUiTest {
 
     @Test
     fun selectOpenTablesChecksOnlyTheOpenOnesAndClosesThemAtOnce() = runComposeUiTest {
-        val server = serverWithThreeOpenTables()
+        val server = serverWithRoundOneOver()
         show(server, round = 1)
 
         onNodeWithText("Select open tables (3)").assertExists()
@@ -427,7 +436,7 @@ class RoundControlScreenUiTest {
 
     @Test
     fun closeSelectedClosesOnlyTheCheckedTables() = runComposeUiTest {
-        val server = serverWithThreeOpenTables()
+        val server = serverWithRoundOneOver()
         show(server, round = 1)
 
         onNodeWithTag("table_1_select").performScrollTo().performClick()
@@ -446,7 +455,7 @@ class RoundControlScreenUiTest {
 
     @Test
     fun unCheckingSelectOpenTablesClearsTheSelection() = runComposeUiTest {
-        show(serverWithThreeOpenTables(), round = 1)
+        show(serverWithRoundOneOver(), round = 1)
 
         onNodeWithTag("tables_select_open").performScrollTo().performClick()
         settle()
@@ -459,7 +468,7 @@ class RoundControlScreenUiTest {
 
     @Test
     fun anotherRoundStartsWithNothingChecked() = runComposeUiTest {
-        show(serverWithThreeOpenTables(), round = 1)
+        show(serverWithRoundOneOver(), round = 1)
 
         onNodeWithTag("table_1_select").performScrollTo().performClick()
         onNodeWithTag("round_chip_2").performClick()
@@ -472,7 +481,7 @@ class RoundControlScreenUiTest {
 
     @Test
     fun theListWaitsWhileTheCheckedTablesClose() = runComposeUiTest {
-        val server = serverWithThreeOpenTables()
+        val server = serverWithRoundOneOver()
         val gate = CompletableDeferred<Unit>()
         server.beforeCompleteTables = { gate.await() }
         show(server, round = 1)
