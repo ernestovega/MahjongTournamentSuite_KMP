@@ -712,8 +712,8 @@ private fun TournamentTableHeader(
         HeaderCell(text = stringResource(Res.string.logo), minWidth = cellMinWidth, weight = .5f)
         HeaderCell(text = stringResource(Res.string.country), minWidth = cellMinWidth, weight = 0f, width = CountryColumnWidth)
         HeaderCell(text = stringResource(Res.string.city), minWidth = cellMinWidth, weight = 0.7f)
-        HeaderCell(text = stringResource(Res.string.name), minWidth = cellMinWidth, weight = NameWeight)
         HeaderCell(text = stringResource(Res.string.short_name), minWidth = cellMinWidth, weight = 0f, width = ShortNameColumnWidth)
+        HeaderCell(text = stringResource(Res.string.name), minWidth = cellMinWidth, weight = NameWeight)
         HeaderCell(text = stringResource(Res.string.players), minWidth = PlayersColumnMinWidth, weight = .5f)
         HeaderCell(text = stringResource(Res.string.from_to), minWidth = cellMinWidth, weight = 1.8f)
         Row(
@@ -763,7 +763,6 @@ private fun TournamentTableRow(
             minWidth = cellMinWidth,
         )
         BodyCell(text = tournament.hostCity.ifBlank { "—" }, minWidth = cellMinWidth, weight = 0.7f, maxLines = 2)
-        BodyCell(text = tournament.name, minWidth = cellMinWidth, weight = NameWeight, maxLines = 2)
         BodyCell(
             text = tournament.shortName.ifBlank { "—" },
             minWidth = cellMinWidth,
@@ -772,6 +771,7 @@ private fun TournamentTableRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        BodyCell(text = tournament.name, minWidth = cellMinWidth, weight = NameWeight, maxLines = 2)
         BodyCell(
             text = tournament.playersLabel(),
             minWidth = PlayersColumnMinWidth,
