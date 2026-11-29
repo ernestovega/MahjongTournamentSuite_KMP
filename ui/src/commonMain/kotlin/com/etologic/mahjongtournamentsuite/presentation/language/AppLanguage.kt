@@ -133,6 +133,10 @@ internal expect object LanguagePreferenceStorage {
     fun save(value: String)
     fun loadAiNoticeSeen(): Boolean
     fun saveAiNoticeSeen()
+
+    /** Another value of the language settings of the device, such as the language of a projection. */
+    fun loadValue(key: String): String?
+    fun saveValue(key: String, value: String)
 }
 
 internal expect fun applyPlatformLanguage(tag: String)

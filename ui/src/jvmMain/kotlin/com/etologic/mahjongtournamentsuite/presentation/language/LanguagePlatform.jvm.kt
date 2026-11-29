@@ -19,6 +19,12 @@ internal actual object LanguagePreferenceStorage {
         runCatching { preferences.putBoolean(AI_NOTICE_KEY, true) }
     }
 
+    actual fun loadValue(key: String): String? = runCatching { preferences.get(key, null) }.getOrNull()
+
+    actual fun saveValue(key: String, value: String) {
+        runCatching { preferences.put(key, value) }
+    }
+
     private const val KEY = "languagePreference"
     private const val AI_NOTICE_KEY = "aiTranslationNoticeSeen"
 }

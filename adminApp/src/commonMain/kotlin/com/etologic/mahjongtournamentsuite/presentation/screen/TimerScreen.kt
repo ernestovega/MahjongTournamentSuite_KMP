@@ -236,6 +236,7 @@ internal fun TimerContent(
     val stopFocusRequester = remember { FocusRequester() }
     val setTimeFocusRequester = remember { FocusRequester() }
     val themeFocusRequester = remember { FocusRequester() }
+    val languageFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(controller) {
         while (true) {
@@ -397,7 +398,7 @@ internal fun TimerContent(
                             buttonModifier = Modifier
                                 .size(32.dp)
                                 .focusLoop(
-                                    previous = themeFocusRequester,
+                                    previous = languageFocusRequester,
                                     next = roundUpFocusRequester,
                                 ),
                         ) {
@@ -536,7 +537,7 @@ internal fun TimerContent(
                             val startPrevious = when {
                                 isRunning -> startPreviousWhenRunning
                                 showRoundButtons -> roundUpFocusRequester
-                                else -> themeFocusRequester
+                                else -> languageFocusRequester
                             }
                             val startNext = when {
                                 canStop -> stopFocusRequester
@@ -630,7 +631,7 @@ internal fun TimerContent(
                                         buttonModifier = Modifier.focusLoop(
                                             previous = when {
                                                 canStop -> stopFocusRequester
-                                                hasFinished -> if (showRoundButtons) roundUpFocusRequester else themeFocusRequester
+                                                hasFinished -> if (showRoundButtons) roundUpFocusRequester else languageFocusRequester
                                                 else -> startFocusRequester
                                             },
                                             next = setTimeFocusRequester,
@@ -662,7 +663,7 @@ internal fun TimerContent(
                                         focusRequester = themeFocusRequester,
                                         buttonModifier = Modifier.focusLoop(
                                             previous = setTimeFocusRequester,
-                                            next = if (showRoundButtons) roundDownFocusRequester else startFocusRequester,
+                                            next = languageFocusRequester,
                                         ),
                                     ) {
                                         Icon(
@@ -670,6 +671,15 @@ internal fun TimerContent(
                                             contentDescription = themePreference.contentDescription,
                                         )
                                     }
+                                    // The language that the room reads, English by default (Ernesto, 2026-11-29).
+                                    ProjectionLanguageButton(
+                                        projection = Projection.TIMER,
+                                        focusRequester = languageFocusRequester,
+                                        buttonModifier = Modifier.focusLoop(
+                                            previous = themeFocusRequester,
+                                            next = if (showRoundButtons) roundDownFocusRequester else startFocusRequester,
+                                        ),
+                                    )
                                 }
                             }
                         }

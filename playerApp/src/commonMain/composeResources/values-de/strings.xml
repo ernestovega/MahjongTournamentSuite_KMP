@@ -93,7 +93,7 @@
     <string name="table_n">Tisch %1$d</string>
     <string name="table_hands_done">%1$d/%2$d Hände</string>
     <string name="team_n">Team %1$d</string>
-    <string name="ranking_points_score">%1$s Punkte - %2$d Score</string>
+    <string name="ranking_points_score">%1$s Tischpunkte - %2$d Score</string>
     <string name="ranking_empty">Die Rangliste erscheint, sobald die erste Hand gespielt ist.</string>
     <string name="ranking_empty_title">Noch keine Rangliste</string>
     <string name="ranking_teams">Teams</string>
@@ -362,8 +362,8 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="preg_extras_until">Du kannst deine Optionen bis zum %1$s ändern.</string>
     <string name="preg_own_title">Deine Anmeldung</string>
     <string name="ranking_ties_title">Gleichstand</string>
-    <string name="ranking_tiebreak_players">Mehr Punkte, dann mehr Score.</string>
-    <string name="ranking_tiebreak_teams">Mehr Punkte aller Spieler zusammen, dann mehr Score.</string>
-    <string name="ranking_tiebreak_chicken">Mehr Handpunkte in diesen Hühnerhänden, dann mehr Punkte, dann mehr Score.</string>
-    <string name="ranking_tiebreak_best">Eine selbst gezogene Hand vor einer auf Abwurf gewonnenen, dann mehr Punkte, dann mehr Score.</string>
+    <string name="ranking_tiebreak_players">Mehr Tischpunkte, dann mehr Score.</string>
+    <string name="ranking_tiebreak_teams">Mehr Tischpunkte aller Spieler zusammen, dann mehr Score.</string>
+    <string name="ranking_tiebreak_chicken">Mehr Handpunkte in diesen Hühnerhänden, dann mehr Tischpunkte, dann mehr Score.</string>
+    <string name="ranking_tiebreak_best">Eine selbst gezogene Hand vor einer auf Abwurf gewonnenen, dann mehr Tischpunkte, dann mehr Score.</string>
 </resources>

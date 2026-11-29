@@ -93,7 +93,7 @@
     <string name="table_n">Table %1$d</string>
     <string name="table_hands_done">%1$d/%2$d mains</string>
     <string name="team_n">Équipe %1$d</string>
-    <string name="ranking_points_score">%1$s points - score %2$d</string>
+    <string name="ranking_points_score">%1$s points de table - score %2$d</string>
     <string name="ranking_empty">Le classement s'affiche dès que la première main est jouée.</string>
     <string name="ranking_empty_title">Pas encore de classement</string>
     <string name="ranking_teams">Équipes</string>
@@ -295,7 +295,7 @@
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Seule l'organisation le voit.</string>
     <string name="preg_food">Restrictions alimentaires (facultatif)</string>
-    <string name="preg_food_hint">Privé : seule l\'organisation le voit.</string>
+    <string name="preg_food_hint">Privé : seule l'organisation le voit.</string>
     <string name="preg_consent">J'accepte que l'organisation conserve cette information pour préparer les repas du tournoi.</string>
     <string name="preg_manage_title">Mon inscription</string>
     <string name="preg_shared_email_note">Une autre inscription à ce tournoi utilise aussi %1$s. Ce n'est pas un problème, par exemple pour un parent et son enfant.
@@ -362,8 +362,8 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="preg_extras_until">Tu peux modifier tes options jusqu'au %1$s.</string>
     <string name="preg_own_title">Ton inscription</string>
     <string name="ranking_ties_title">Égalités</string>
-    <string name="ranking_tiebreak_players">Plus de points, puis plus de score.</string>
-    <string name="ranking_tiebreak_teams">Plus de points de tous ses joueurs ensemble, puis plus de score.</string>
-    <string name="ranking_tiebreak_chicken">Plus de points de main dans ces mains poulet, puis plus de points, puis plus de score.</string>
-    <string name="ranking_tiebreak_best">Une main gagnée en tirant elle-même avant une main gagnée sur une défausse, puis plus de points, puis plus de score.</string>
+    <string name="ranking_tiebreak_players">Plus de points de table, puis plus de score.</string>
+    <string name="ranking_tiebreak_teams">Plus de points de table de tous ses joueurs ensemble, puis plus de score.</string>
+    <string name="ranking_tiebreak_chicken">Plus de points de main dans ces mains poulet, puis plus de points de table, puis plus de score.</string>
+    <string name="ranking_tiebreak_best">Une main gagnée en tirant elle-même avant une main gagnée sur une défausse, puis plus de points de table, puis plus de score.</string>
 </resources>

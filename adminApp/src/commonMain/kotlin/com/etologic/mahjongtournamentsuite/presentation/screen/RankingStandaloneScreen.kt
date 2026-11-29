@@ -134,7 +134,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.paging_start
 import mahjongtournamentsuite.adminapp.generated.resources.player
 import mahjongtournamentsuite.adminapp.generated.resources.player_n
 import mahjongtournamentsuite.adminapp.generated.resources.players
-import mahjongtournamentsuite.adminapp.generated.resources.points
 import mahjongtournamentsuite.adminapp.generated.resources.previous_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_title
@@ -150,6 +149,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.show_fewer_rows
 import mahjongtournamentsuite.adminapp.generated.resources.show_first_3
 import mahjongtournamentsuite.adminapp.generated.resources.show_more_rows
 import mahjongtournamentsuite.adminapp.generated.resources.show_ranking_here_anyway
+import mahjongtournamentsuite.adminapp.generated.resources.table_points
 import mahjongtournamentsuite.adminapp.generated.resources.team
 import mahjongtournamentsuite.adminapp.generated.resources.team_n
 import mahjongtournamentsuite.adminapp.generated.resources.teams
@@ -532,7 +532,7 @@ private fun RankingStandaloneContent(
                                 }
                                 currentPage?.key?.let(::rankingTiebreak)?.let { tiebreak ->
                                     Text(
-                                        text = stringResource(Res.string.ranking_ties_title) + " · " + stringResource(tiebreak),
+                                        text = stringResource(Res.string.ranking_ties_title) + ": " + stringResource(tiebreak),
                                         style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                                         textAlign = TextAlign.Center,
@@ -999,7 +999,7 @@ private fun RankingPage(
                                 if (page.extraHeader != null) {
                                     RankingCell(page.extraHeader, widths.extra, TextAlign.Center, headerStyle)
                                 }
-                                if (page.showPoints) RankingCell(stringResource(Res.string.points), widths.points, TextAlign.Center, headerStyle)
+                                if (page.showPoints) RankingCell(stringResource(Res.string.table_points), widths.points, TextAlign.Center, headerStyle)
                                 if (page.showScore) RankingCell(stringResource(Res.string.score), widths.score, TextAlign.Center, headerStyle)
                                 if (widths.showTeam && page.teamHeader != null) RankingCell(page.teamHeader, widths.team, TextAlign.Center, headerStyle)
                             }
@@ -1207,7 +1207,7 @@ private fun rememberRankingColumnWidths(
     val textMeasurer = rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val countryHeader = stringResource(Res.string.country)
-    val pointsHeader = stringResource(Res.string.points)
+    val pointsHeader = stringResource(Res.string.table_points)
     val scoreHeader = stringResource(Res.string.score)
     return remember(page, textStyle, headerStyle, teamStyle, countryHeader, pointsHeader, scoreHeader) {
         fun widthFor(values: List<String>, minimum: Dp = 0.dp, style: TextStyle = textStyle, margin: Dp = 14.dp): Dp {

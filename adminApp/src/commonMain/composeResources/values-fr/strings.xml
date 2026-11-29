@@ -1349,8 +1349,9 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="regx_money">%1$s attendus · %2$s payés</string>
     <string name="ranking_round_of">Tour %1$d sur %2$d</string>
     <string name="ranking_ties_title">Égalités</string>
-    <string name="ranking_tiebreak_players">Plus de points, puis plus de score.</string>
-    <string name="ranking_tiebreak_teams">Plus de points de tous ses joueurs ensemble, puis plus de score.</string>
-    <string name="ranking_tiebreak_chicken">Plus de points de main dans ces mains poulet, puis plus de points, puis plus de score.</string>
-    <string name="ranking_tiebreak_best">Une main gagnée en tirant elle-même avant une main gagnée sur une défausse, puis plus de points, puis plus de score.</string>
+    <string name="ranking_tiebreak_players">Plus de points de table, puis plus de score.</string>
+    <string name="ranking_tiebreak_teams">Plus de points de table de tous ses joueurs ensemble, puis plus de score.</string>
+    <string name="ranking_tiebreak_chicken">Plus de points de main dans ces mains poulet, puis plus de points de table, puis plus de score.</string>
+    <string name="ranking_tiebreak_best">Une main gagnée en tirant elle-même avant une main gagnée sur une défausse, puis plus de points de table, puis plus de score.</string>
+    <string name="projection_language">Langue à l'écran</string>
 </resources>

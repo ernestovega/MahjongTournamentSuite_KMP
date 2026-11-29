@@ -93,7 +93,7 @@
     <string name="table_n">Tavolo %1$d</string>
     <string name="table_hands_done">%1$d/%2$d mani</string>
     <string name="team_n">Squadra %1$d</string>
-    <string name="ranking_points_score">%1$s punti - punteggio %2$d</string>
+    <string name="ranking_points_score">%1$s punti tavolo - punteggio %2$d</string>
     <string name="ranking_empty">La classifica compare quando si gioca la prima mano.</string>
     <string name="ranking_empty_title">Ancora nessuna classifica</string>
     <string name="ranking_teams">Squadre</string>
@@ -295,7 +295,7 @@
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">La vede solo l'organizzazione.</string>
     <string name="preg_food">Restrizioni alimentari (facoltativo)</string>
-    <string name="preg_food_hint">Privato: lo vede solo l\'organizzazione.</string>
+    <string name="preg_food_hint">Privato: lo vede solo l'organizzazione.</string>
     <string name="preg_consent">Accetto che l'organizzazione conservi questa informazione per preparare i pasti del torneo.</string>
     <string name="preg_manage_title">La mia iscrizione</string>
     <string name="preg_shared_email_note">Un'altra iscrizione a questo torneo usa anche %1$s. Va bene, per esempio per un genitore e un figlio.
@@ -362,8 +362,8 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="preg_extras_until">Puoi cambiare le tue opzioni fino al %1$s.</string>
     <string name="preg_own_title">La tua iscrizione</string>
     <string name="ranking_ties_title">Pareggi</string>
-    <string name="ranking_tiebreak_players">Più punti, poi più punteggio.</string>
-    <string name="ranking_tiebreak_teams">Più punti di tutti i suoi giocatori insieme, poi più punteggio.</string>
-    <string name="ranking_tiebreak_chicken">Più punti mano in quelle mani pollo, poi più punti, poi più punteggio.</string>
-    <string name="ranking_tiebreak_best">Una mano vinta pescando da sé prima di una vinta su scarto, poi più punti, poi più punteggio.</string>
+    <string name="ranking_tiebreak_players">Più punti tavolo, poi più punteggio.</string>
+    <string name="ranking_tiebreak_teams">Più punti tavolo di tutti i suoi giocatori insieme, poi più punteggio.</string>
+    <string name="ranking_tiebreak_chicken">Più punti mano in quelle mani pollo, poi più punti tavolo, poi più punteggio.</string>
+    <string name="ranking_tiebreak_best">Una mano vinta pescando da sé prima di una vinta su scarto, poi più punti tavolo, poi più punteggio.</string>
 </resources>

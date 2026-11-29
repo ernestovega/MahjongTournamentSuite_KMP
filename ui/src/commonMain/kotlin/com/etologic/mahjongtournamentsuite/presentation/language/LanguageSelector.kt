@@ -22,6 +22,22 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun LanguageSelector(modifier: Modifier = Modifier) {
     val controller = LocalLanguageController.current
+    LanguageSelector(
+        selected = controller.language,
+        onSelect = controller.onChange,
+        label = stringResource(Res.string.language_label),
+        modifier = modifier,
+    )
+}
+
+/** The same dropdown for another language than the one of the app, such as the language of a projection. */
+@Composable
+fun LanguageSelector(
+    selected: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
     // Each name in a font that has its letters: Gang of Three has no Cyrillic, so "Русский" would be empty.
     val fonts = AppLanguage.entries.associateWith { TitleFontFamily(it.tag) }
     val options = remember(fonts) {
@@ -30,10 +46,10 @@ fun LanguageSelector(modifier: Modifier = Modifier) {
         }
     }
     SelectField(
-        label = stringResource(Res.string.language_label),
+        label = label,
         options = options,
-        selected = controller.language,
-        onSelect = controller.onChange,
+        selected = selected,
+        onSelect = onSelect,
         modifier = modifier,
     )
 }

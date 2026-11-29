@@ -33,6 +33,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRankingCont
 import com.etologic.mahjongtournamentsuite.domain.usecase.CalculateTournamentRankingsUseCase
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.RecordingTelemetry
@@ -129,7 +130,7 @@ class RankingScreenUiTest {
                         RankingControlScreen(tournamentId = "t1", onOpenProjection = {}, onBack = {})
                     } else if (withControl) {
                         Row {
-                            Box(Modifier.weight(1f)) { RankingStandaloneScreen(tournamentId = "t1", separateControls = true) }
+                            Box(Modifier.weight(1f)) { ProvideProjectionLanguage(Projection.RANKING) { RankingStandaloneScreen(tournamentId = "t1", separateControls = true) } }
                             Box(Modifier.weight(1f)) { RankingControlScreen(tournamentId = "t1", onOpenProjection = {}, onBack = {}) }
                         }
                     } else {
@@ -138,6 +139,23 @@ class RankingScreenUiTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun theProjectionHasItsOwnLanguageAndTheControlKeepsTheOneOfTheApp() = runComposeUiTest {
+        RankingDisplayLink.reset()
+        ProjectionLanguages.reset()
+        show(playedToday(), withControl = true)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+
+        // English by default; the organizer chooses Spanish for the room (Ernesto, 2026-11-29).
+        ProjectionLanguages.set(Projection.RANKING, AppLanguage.Spanish)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Puntos de mesa").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodesWithText("Show first 3").fetchSemanticsNodes().isNotEmpty(), "the control stays in the language of the app")
+
+        // The choice is saved on the device: back to English, so other runs start from the default.
+        ProjectionLanguages.set(Projection.RANKING, AppLanguage.English)
+        RankingDisplayLink.reset()
     }
 
     @Test
@@ -229,7 +247,7 @@ class RankingScreenUiTest {
     fun aRankingWithResultsPagesByItself() = runComposeUiTest {
         val server = playedToday()
         show(server)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
 
         press("Start automatic paging")
         repeat(4) {
@@ -245,7 +263,7 @@ class RankingScreenUiTest {
     @Test
     fun thePrizeGivingRevealsTheTopThreeOneByOneFromTheThird() = runComposeUiTest {
         show(playedToday())
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
         fun shown(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
         // The winner and the next two hide behind "???" until the organizer reveals them.
@@ -270,7 +288,7 @@ class RankingScreenUiTest {
     fun theControlScreenRunsTheProjectedRankingThatHasNoButtons() = runComposeUiTest {
         RankingDisplayLink.reset()
         show(playedToday(), withControl = true)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
         fun shown(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         fun click(text: String) {
             onAllNodesWithText(text).onFirst().performClick()
@@ -327,7 +345,7 @@ class RankingScreenUiTest {
     @Test
     fun onAPhoneTheSettingsOpenInASheet() = runComposeUiTest {
         show(playedToday(), compact = true)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
 
         press("Settings")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Show first 3").fetchSemanticsNodes().isNotEmpty() }
@@ -344,7 +362,7 @@ class RankingScreenUiTest {
     fun onTheDayOfTheTournamentTheRankingChecksForNewHandsEvery15Seconds() = runComposeUiTest {
         val server = playedToday()
         show(server)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, server.checks())
 
         pass(14)
@@ -359,7 +377,7 @@ class RankingScreenUiTest {
     fun aHiddenRankingDoesNotCheckAndChecksAtOnceWhenItShowsAgain() = runComposeUiTest {
         val server = playedToday()
         show(server)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
 
         runOnIdle { screen.shown(false) }
         pass(60)
@@ -387,10 +405,10 @@ class RankingScreenUiTest {
         val server = playedToday().apply { tournaments = tournaments.map { it.copy(hideResultsFromRound = 1, resultsHiddenFromRound = 1) } }
         show(server)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("The results are hidden from the public").fetchSemanticsNodes().isNotEmpty() }
-        onAllNodesWithText("Points").assertCountEquals(0)
+        onAllNodesWithText("Table points").assertCountEquals(0)
 
         onNodeWithText("Show here anyway").performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

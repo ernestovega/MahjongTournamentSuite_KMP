@@ -17,6 +17,12 @@ internal actual object LanguagePreferenceStorage {
         NSUserDefaults.standardUserDefaults.setBool(true, AI_NOTICE_KEY)
     }
 
+    actual fun loadValue(key: String): String? = NSUserDefaults.standardUserDefaults.stringForKey(key)
+
+    actual fun saveValue(key: String, value: String) {
+        NSUserDefaults.standardUserDefaults.setObject(value, key)
+    }
+
     private const val KEY = "languagePreference"
     private const val AI_NOTICE_KEY = "aiTranslationNoticeSeen"
 }

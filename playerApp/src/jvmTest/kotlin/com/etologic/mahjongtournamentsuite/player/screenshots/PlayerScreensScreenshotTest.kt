@@ -11,8 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -311,6 +313,26 @@ class PlayerScreensScreenshotTest {
             waitForText(tab)
             onAllNodesWithText(tab).onFirst().performClick()
             waitForIdle()
+        },
+    ) { nav -> TournamentScreen(nav, ONGOING) }
+
+    /** The end of the chicken hands on a phone: "Ties" at the bottom left, beside "My results" (Ernesto, 2026-11-29). */
+    @Test
+    fun tournamentRankingChickenEnd() = playerScreenshots(
+        "tournament-ranking-chicken-end",
+        variants = listOf(Variant(ScreenSize.Phone, false)),
+        ready = {
+            openTab(MainTab.RANKING)
+            val tab = playerText("ranking_chicken_short")
+            waitForText(tab)
+            onAllNodesWithText(tab).onFirst().performClick()
+            waitForIdle()
+            // To the very end of the list, where the button sits beside "My results".
+            val list = onAllNodes(hasScrollAction() and hasAnyDescendant(hasText("GIULIA ROSSI"))).onFirst()
+            repeat(8) {
+                list.performTouchInput { swipeUp() }
+                waitForIdle()
+            }
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 

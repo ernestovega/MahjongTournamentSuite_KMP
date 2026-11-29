@@ -18,6 +18,12 @@ internal actual object LanguagePreferenceStorage {
         runCatching { preferences().edit().putBoolean(AI_NOTICE_KEY, true).apply() }
     }
 
+    actual fun loadValue(key: String): String? = runCatching { preferences().getString(key, null) }.getOrNull()
+
+    actual fun saveValue(key: String, value: String) {
+        runCatching { preferences().edit().putString(key, value).apply() }
+    }
+
     private fun preferences() = AndroidPlatformContext.requireContext().getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
 
     private const val FILE_NAME = "mahjong_tournament_suite_preferences"
