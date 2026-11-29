@@ -33,9 +33,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -52,7 +49,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitl
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
-import com.etologic.mahjongtournamentsuite.presentation.components.buttonCaps
 import com.etologic.mahjongtournamentsuite.presentation.language.LocalLanguageController
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
@@ -404,24 +400,20 @@ private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
 }
 
 /**
- * One of the other apps: its icon, the system, where it comes from, and its button (a disabled "Coming soon" while it is not out). The button goes
- * at the right when its text leaves [AppTextMinWidth] for the name of the system, and under the name when it does not:
- * a long button ("HERUNTERLADEN", "ALLER SUR GOOGLE PLAY") cut "Android" and "Windows" in pieces on a phone (29-nov).
+ * One of the other apps: its icon, the system, where it comes from, and its button (a disabled "Coming soon" while it
+ * is not out). On a phone every button goes under its name, on a tablet or a computer every one at the right: a long
+ * button ("HERUNTERLADEN", "ALLER SUR GOOGLE PLAY") cut the names in pieces, and mixing both looked untidy (Ernesto, 29-nov).
  */
 @Composable
 private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
     val buttonText = platform.buttonText()
-    val measurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-    val density = LocalDensity.current
     val action: @Composable () -> Unit = {
         if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(buttonText) }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val actionText = buttonCaps(if (url == null) stringResource(Res.string.apps_soon) else buttonText)
-        val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } + AppButtonPadding
-        val besideTheName = maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
+        // Every row the same way: the button under the name on a phone, beside it on a tablet or a computer.
+        val besideTheName = maxWidth >= AppButtonBesideMinWidth
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
@@ -448,11 +440,8 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
 /** The icon of a system in its row of the list of apps. */
 private val AppIconSize = 32.dp
 
-/** The padding of an outlined button around its text, both sides together, with a little more for safety. */
-private val AppButtonPadding = 56.dp
-
-/** The least width that the name of a system and the line under it need, so that no word is cut in pieces. */
-private val AppTextMinWidth = 120.dp
+/** The least width of the list for the buttons to go beside the names: wider than a phone, as a tablet or a computer. */
+private val AppButtonBesideMinWidth = 480.dp
 
 /**
  * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
