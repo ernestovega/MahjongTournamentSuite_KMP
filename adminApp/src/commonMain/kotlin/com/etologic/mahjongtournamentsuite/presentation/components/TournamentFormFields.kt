@@ -111,7 +111,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.match_duration_minute
 import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.rrggbb
 import mahjongtournamentsuite.adminapp.generated.resources.select_time
-import mahjongtournamentsuite.adminapp.generated.resources.show_info_for
 import mahjongtournamentsuite.adminapp.generated.resources.time_zone_hint
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_color
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_logo_preview
@@ -877,7 +876,7 @@ private fun normalizeHue(value: Float): Float = ((value % 360f) + 360f) % 360f
 private val DefaultTournamentColor = Color(red = 2 / 255f, green = 177 / 255f, blue = 107 / 255f)
 private val DefaultTournamentHsv = RgbColor(2, 177, 107).toHsvColor()
 
-/** Switch for a tournament option, with a label and an information tooltip. */
+/** Switch for a tournament option, with its label and, below it, a short description of what it does. */
 @Composable
 fun TournamentOptionSwitch(
     label: String,
@@ -891,22 +890,26 @@ fun TournamentOptionSwitch(
         modifier = Modifier.fillMaxWidth(),
         interactionSource = interactionSource,
     ) {
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            MtsSwitchRow(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                enabled = enabled,
-                switchFirst = true,
-                gap = 12.dp,
-                interactionSource = interactionSource,
-                modifier = Modifier.weight(1f, fill = false),
+        MtsSwitchRow(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            switchFirst = true,
+            gap = 12.dp,
+            interactionSource = interactionSource,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f).padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(text = label, modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp))
+                Text(text = label)
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            InfoTooltipIcon(
-                description = description,
-                contentDescription = stringResource(Res.string.show_info_for, label),
-            )
         }
     }
 }

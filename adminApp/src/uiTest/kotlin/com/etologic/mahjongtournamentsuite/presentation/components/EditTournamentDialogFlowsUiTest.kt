@@ -254,8 +254,8 @@ class EditTournamentDialogFlowsUiTest {
     fun aRoundOutsideTheDatesOfTheTournamentStopsTheSave() = runComposeUiTest {
         val world = show(valid.copy(roundSchedules = listOf(TournamentRoundSchedule(roundId = 1, date = "2026-11-30", startTime = "10:00"))))
         save()
-        // The schedule tab opens with the error under the tabs.
-        onNodeWithText("From", substring = true).assertExists()
+        // The error dialog says which round is outside the dates.
+        onNodeWithText("Round 1 must be inside the tournament date range.").assertExists()
         assertEquals(0, world.dismissed)
         assertNull(world.server.savedIsPublic)
     }
