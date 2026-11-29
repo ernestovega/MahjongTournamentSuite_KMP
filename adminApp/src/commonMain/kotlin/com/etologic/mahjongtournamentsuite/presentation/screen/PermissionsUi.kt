@@ -54,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -516,32 +517,31 @@ internal fun RoleEditorDialog(
                             onToggle = { permission -> checked[permission] = checked[permission] != true },
                         )
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    if (draft.readOnly) {
-                        FocusedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
-                    } else {
-                        FocusedButton(
-                            onClick = { onSave(trimmed, base, selected + catalog.required) },
-                            enabled = !saving && trimmed.isNotEmpty() && !taken,
-                        ) { ButtonText(stringResource(Res.string.save)) }
-                        if (draft.id != null) {
-                            FocusedOutlinedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
-                            FocusedOutlinedButton(
-                                onClick = onDelete,
-                                enabled = !saving,
-                                colors = MtsButtons.destructiveOutlinedColors(),
-                                border = MtsButtons.destructiveBorder(!saving),
-                            ) { ButtonText(stringResource(Res.string.role_delete)) }
+                    MtsDialogScrollButtons {
+                        if (draft.readOnly) {
+                            FocusedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
+                        } else {
+                            FocusedButton(
+                                onClick = { onSave(trimmed, base, selected + catalog.required) },
+                                enabled = !saving && trimmed.isNotEmpty() && !taken,
+                            ) { ButtonText(stringResource(Res.string.save)) }
+                            if (draft.id != null) {
+                                FocusedOutlinedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
+                                FocusedOutlinedButton(
+                                    onClick = onDelete,
+                                    enabled = !saving,
+                                    colors = MtsButtons.destructiveOutlinedColors(),
+                                    border = MtsButtons.destructiveBorder(!saving),
+                                ) { ButtonText(stringResource(Res.string.role_delete)) }
+                            }
+                        }
+                        FocusedTextButton(onClick = onDismiss, enabled = !saving) {
+                            ButtonText(stringResource(if (draft.readOnly) Res.string.close else Res.string.cancel))
                         }
                     }
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) {
-                        ButtonText(stringResource(if (draft.readOnly) Res.string.close else Res.string.cancel))
-                    }
                 }
             },
+            confirmButton = {},
         )
     }
 }
@@ -655,19 +655,18 @@ internal fun AccountPermissionsDialog(
                             }
                         }
                     }
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = {
+                                onSave(levels.associateWith { level -> LevelPermissions(roleIds[level], if (managesPermissions) permissions[level] else null) })
+                            },
+                            enabled = !saving && choosesRole,
+                        ) { ButtonText(stringResource(Res.string.save)) }
+                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = {
-                            onSave(levels.associateWith { level -> LevelPermissions(roleIds[level], if (managesPermissions) permissions[level] else null) })
-                        },
-                        enabled = !saving && choosesRole,
-                    ) { ButtonText(stringResource(Res.string.save)) }
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
+            confirmButton = {},
         )
     }
 }

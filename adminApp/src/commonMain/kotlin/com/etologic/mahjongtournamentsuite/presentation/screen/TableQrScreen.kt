@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppButtonsEnabled
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.theme.label
 import mahjongtournamentsuite.adminapp.generated.resources.open_another_window
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
@@ -73,7 +74,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackgroundExports
@@ -226,20 +226,19 @@ internal fun TablesIdsDialogContent(
                             ),
                         )
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        enabled = tableCount > 0,
-                        onClick = { onDownload(perSheet) },
-                        modifier = Modifier.testTag("table_qr_download"),
-                    ) {
-                        ButtonText(stringResource(Res.string.create_pdf))
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            enabled = tableCount > 0,
+                            onClick = { onDownload(perSheet) },
+                            modifier = Modifier.testTag("table_qr_download"),
+                        ) {
+                            ButtonText(stringResource(Res.string.create_pdf))
+                        }
+                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
+            confirmButton = {},
         )
     }
 }

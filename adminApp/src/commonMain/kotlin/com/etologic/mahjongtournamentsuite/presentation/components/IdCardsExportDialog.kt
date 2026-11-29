@@ -396,20 +396,19 @@ fun IdCardsExportDialog(
                         staffCandidates = staffCandidates,
                         onLayoutChange = { layout = it },
                     )
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        enabled = !widthInvalid && !heightInvalid && !staffNamesInvalid,
-                        onClick = { onExport(exported) },
-                    ) {
-                        ButtonText(stringResource(Res.string.create_pdf))
-                    }
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            enabled = !widthInvalid && !heightInvalid && !staffNamesInvalid,
+                            onClick = { onExport(exported) },
+                        ) {
+                            ButtonText(stringResource(Res.string.create_pdf))
+                        }
 
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
                 }
             },
+            confirmButton = {},
         )
     }
 }

@@ -85,6 +85,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.EmaCountryDro
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FullBleedRow
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
@@ -670,16 +671,15 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                            MtsDialogScrollButtons {
+                                Button(enabled = !saving, onClick = ::createPlayer) { ButtonText(stringResource(Res.string.add_player)) }
+
+                                TextButton(enabled = !saving, onClick = { showNewPlayerDialog = false }) { ButtonText(stringResource(Res.string.cancel)) }
+                            }
                         }
                     }
                 },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(enabled = !saving, onClick = ::createPlayer) { ButtonText(stringResource(Res.string.add_player)) }
-
-                        TextButton(enabled = !saving, onClick = { showNewPlayerDialog = false }) { ButtonText(stringResource(Res.string.cancel)) }
-                    }
-                },
+                confirmButton = {},
             )
         }
     }

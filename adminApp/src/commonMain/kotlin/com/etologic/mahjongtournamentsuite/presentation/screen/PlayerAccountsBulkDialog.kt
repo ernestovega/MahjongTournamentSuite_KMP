@@ -284,39 +284,49 @@ fun PlayerAccountsBulkDialog(
                                     ResultCell(slot, result, resultWidth)
                                 }
                             }
+                            if (shown.isEmpty()) {
+                                item(key = "empty") {
+                                    Text(
+                                        stringResource(Res.string.no_players_in_this_group),
+                                        Modifier.padding(horizontal = MtsDialogPadding),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            // The buttons go at the end of the list, inside its scroll (Ernesto, 29-nov-2026). The summary of
+                            // the selection is at the left of them. When both do not fit, it goes on a line above them.
+                            item(key = "buttons") {
+                                DialogButtonRow(
+                                    start = {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            InfoTooltipIcon(stringResource(Res.string.bulk_info))
+                                            Text(
+                                                stringResource(Res.string.send_summary, chosen.count { !it.hasAccount }, chosen.count { it.hasAccount }),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(start = MtsDialogPadding, top = 16.dp, end = MtsDialogPadding),
+                                ) {
+                                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.close)) }
+                                    Button(
+                                        enabled = chosen.isNotEmpty() && !busy,
+                                        onClick = { if (missingEmail.isNotEmpty()) askingEmails = true else onSend(chosen.map { it.id }, emptyMap()) },
+                                    ) {
+                                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, Modifier.size(18.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        ButtonText(stringResource(Res.string.send_count, chosen.size))
+                                    }
+                                }
+                            }
                         }
-                        if (shown.isEmpty()) Text(stringResource(Res.string.no_players_in_this_group), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         var errorSeen by remember(errorMessage) { mutableStateOf(false) }
                         errorMessage?.takeUnless { errorSeen }?.let { AppErrorDialog(it, onDismiss = { errorSeen = true }) }
                     }
                 }
             },
-            // The summary of the selection is at the left of the buttons. When both do not fit, it goes on a line above them.
-            confirmButton = {
-                DialogButtonRow(
-                    start = {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            InfoTooltipIcon(stringResource(Res.string.bulk_info))
-                            Text(
-                                stringResource(Res.string.send_summary, chosen.count { !it.hasAccount }, chosen.count { it.hasAccount }),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.close)) }
-                    Button(
-                        enabled = chosen.isNotEmpty() && !busy,
-                        onClick = { if (missingEmail.isNotEmpty()) askingEmails = true else onSend(chosen.map { it.id }, emptyMap()) },
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        ButtonText(stringResource(Res.string.send_count, chosen.size))
-                    }
-                }
-            },
+            confirmButton = {},
         )
     }
     // These dialogs come after the main dialog, so they are drawn above it.

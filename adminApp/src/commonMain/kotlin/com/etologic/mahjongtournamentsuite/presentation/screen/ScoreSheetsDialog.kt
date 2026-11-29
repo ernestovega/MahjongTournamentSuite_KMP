@@ -53,7 +53,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.GongIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -187,16 +187,15 @@ internal fun ScoreSheetsDialogContent(
                             .align(Alignment.CenterHorizontally)
                             .width(if (LocalCompactLayout.current) 230.dp else 300.dp),
                     )
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(onClick = { onDownload(perTable, emaLogo) }, modifier = Modifier.testTag("score_sheets_download")) {
-                        ButtonText(stringResource(Res.string.create_pdf))
+                    MtsDialogScrollButtons {
+                        FocusedButton(onClick = { onDownload(perTable, emaLogo) }, modifier = Modifier.testTag("score_sheets_download")) {
+                            ButtonText(stringResource(Res.string.create_pdf))
+                        }
+                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
+            confirmButton = {},
         )
     }
 }

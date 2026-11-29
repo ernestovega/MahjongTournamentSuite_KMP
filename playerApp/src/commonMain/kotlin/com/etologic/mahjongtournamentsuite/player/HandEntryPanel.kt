@@ -82,6 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutl
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlagAndNumber
@@ -527,27 +528,26 @@ fun HandEntryPanel(
                             }
                         }
                         message?.let { AppErrorDialog(it, onDismiss = { message = null }) }
-                    }
-                },
-                confirmButton = {
-                    MtsDialogButtons {
-                        if (winStep == WinStep.SCORE) {
-                            Button(enabled = valid && !busy, onClick = { requestPreview() }) { ButtonText(stringResource(Res.string.entry_review)) }
-                        }
-                        when (winStep) {
-                            WinStep.WINNER -> cancelButton()
-                            // Back goes one step back, and Cancel below it ends the whole entry (Ernesto, 2026-11-25).
-                            WinStep.LOSER -> {
-                                backButton(WinStep.WINNER)()
-                                cancelButton()
+                        MtsDialogScrollButtons {
+                            if (winStep == WinStep.SCORE) {
+                                Button(enabled = valid && !busy, onClick = { requestPreview() }) { ButtonText(stringResource(Res.string.entry_review)) }
                             }
-                            WinStep.SCORE -> {
-                                backButton(WinStep.LOSER)()
-                                cancelButton()
+                            when (winStep) {
+                                WinStep.WINNER -> cancelButton()
+                                // Back goes one step back, and Cancel below it ends the whole entry (Ernesto, 2026-11-25).
+                                WinStep.LOSER -> {
+                                    backButton(WinStep.WINNER)()
+                                    cancelButton()
+                                }
+                                WinStep.SCORE -> {
+                                    backButton(WinStep.LOSER)()
+                                    cancelButton()
+                                }
                             }
                         }
                     }
                 },
+                confirmButton = {},
             )
         }
     }
@@ -579,45 +579,44 @@ fun HandEntryPanel(
                         ReviewHand(review, view, isDraw, selfDraw, winner, loser, parsed ?: 0, chicken, extraTime)
                         if (saving) SavingRow(waitingForTable = awaitingKey != null, text = stringResource(Res.string.entry_saving_hand))
                         message?.let { AppErrorDialog(it, onDismiss = { message = null }) }
+                        MtsDialogScrollButtons(stacked = true) {
+                            Button(
+                                enabled = !saving,
+                                onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        message = null
+                                        when (val result = presenter.record(tournamentId, roundId, tableId, proposal(), review.tableVersion)) {
+                                            is AppResult.Success -> {
+                                                awaitingKey = progressKey
+                                                onSaved()
+                                            }
+                                            is AppResult.Failure ->
+                                                if (result.error is AppError.Conflict) {
+                                                    tableChanged(result.error.toUiText())
+                                                } else {
+                                                    message = result.error.toUiText()
+                                                    preview = null
+                                                }
+                                        }
+                                        busy = false
+                                    }
+                                },
+                            ) { ButtonText(stringResource(Res.string.entry_confirm_save)) }
+                            // Edit goes back to the score of a win. A draw has nothing to edit. Cancel ends the entry.
+                            if (!isDraw) {
+                                TextButton(enabled = !saving, onClick = {
+                                    preview = null
+                                    message = null
+                                }) { ButtonText(stringResource(Res.string.entry_edit)) }
+                            }
+                            TextButton(enabled = !saving, onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
+                        }
                     }
                 },
                 // Hand 16 and a hand in the extra time end the table on their own. No other hand is the last one.
                 // The buttons centered, one under the other: Confirm, and below it Edit (Cancel for a draw) (Ernesto, 2026-11-25).
-                confirmButton = {
-                    MtsDialogButtons(stacked = true) {
-                        Button(
-                            enabled = !saving,
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    message = null
-                                    when (val result = presenter.record(tournamentId, roundId, tableId, proposal(), review.tableVersion)) {
-                                        is AppResult.Success -> {
-                                            awaitingKey = progressKey
-                                            onSaved()
-                                        }
-                                        is AppResult.Failure ->
-                                            if (result.error is AppError.Conflict) {
-                                                tableChanged(result.error.toUiText())
-                                            } else {
-                                                message = result.error.toUiText()
-                                                preview = null
-                                            }
-                                    }
-                                    busy = false
-                                }
-                            },
-                        ) { ButtonText(stringResource(Res.string.entry_confirm_save)) }
-                        // Edit goes back to the score of a win. A draw has nothing to edit. Cancel ends the entry.
-                        if (!isDraw) {
-                            TextButton(enabled = !saving, onClick = {
-                                preview = null
-                                message = null
-                            }) { ButtonText(stringResource(Res.string.entry_edit)) }
-                        }
-                        TextButton(enabled = !saving, onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
-                    }
-                },
+                confirmButton = {},
             )
         }
     }
@@ -632,17 +631,16 @@ fun HandEntryPanel(
                         penaltyDrafts.firstOrNull()?.let { draft ->
                             PenaltyForm(draft = draft, seats = seats, view = view, onChange = { penaltyDrafts[0] = it })
                         }
+                        MtsDialogScrollButtons {
+                            Button(
+                                enabled = penaltyEntries.isNotEmpty() && penaltyEntries.all { it.isValid },
+                                onClick = { penaltyReview = true },
+                            ) { ButtonText(stringResource(Res.string.entry_review)) }
+                            TextButton(onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
+                        }
                     }
                 },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(
-                            enabled = penaltyEntries.isNotEmpty() && penaltyEntries.all { it.isValid },
-                            onClick = { penaltyReview = true },
-                        ) { ButtonText(stringResource(Res.string.entry_review)) }
-                        TextButton(onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
-                    }
-                },
+                confirmButton = {},
             )
         }
     }
@@ -661,39 +659,38 @@ fun HandEntryPanel(
                         ReviewPenalty(penaltyEntries, view, table, seats, handInPlay)
                         if (saving) SavingRow(waitingForTable = awaitingKey != null, text = stringResource(Res.string.entry_saving_penalty))
                         message?.let { AppErrorDialog(it, onDismiss = { message = null }) }
-                    }
-                },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(
-                            enabled = !saving,
-                            onClick = {
-                                scope.launch {
-                                    busy = true
-                                    message = null
-                                    when (val result = presenter.addPenalties(tournamentId, roundId, tableId, penaltyEntries, table.table.version)) {
-                                        is AppResult.Success -> {
-                                            awaitingKey = progressKey
-                                            onSaved()
-                                        }
-                                        is AppResult.Failure ->
-                                            if (result.error is AppError.Conflict) {
-                                                tableChanged(result.error.toUiText())
-                                            } else {
-                                                message = result.error.toUiText()
+                        MtsDialogScrollButtons {
+                            Button(
+                                enabled = !saving,
+                                onClick = {
+                                    scope.launch {
+                                        busy = true
+                                        message = null
+                                        when (val result = presenter.addPenalties(tournamentId, roundId, tableId, penaltyEntries, table.table.version)) {
+                                            is AppResult.Success -> {
+                                                awaitingKey = progressKey
+                                                onSaved()
                                             }
+                                            is AppResult.Failure ->
+                                                if (result.error is AppError.Conflict) {
+                                                    tableChanged(result.error.toUiText())
+                                                } else {
+                                                    message = result.error.toUiText()
+                                                }
+                                        }
+                                        busy = false
                                     }
-                                    busy = false
-                                }
-                            },
-                        ) { ButtonText(stringResource(Res.string.entry_confirm_save)) }
-                        TextButton(enabled = !saving, onClick = {
-                            penaltyReview = false
-                            message = null
-                        }) { ButtonText(stringResource(Res.string.entry_edit)) }
-                        TextButton(enabled = !saving, onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
+                                },
+                            ) { ButtonText(stringResource(Res.string.entry_confirm_save)) }
+                            TextButton(enabled = !saving, onClick = {
+                                penaltyReview = false
+                                message = null
+                            }) { ButtonText(stringResource(Res.string.entry_edit)) }
+                            TextButton(enabled = !saving, onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
+                        }
                     }
                 },
+                confirmButton = {},
             )
         }
     }

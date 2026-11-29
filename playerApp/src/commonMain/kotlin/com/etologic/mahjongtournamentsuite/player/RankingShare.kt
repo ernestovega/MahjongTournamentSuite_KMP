@@ -47,7 +47,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -187,18 +187,17 @@ internal fun RankingShareDialog(
                     ) {
                         SharedRankingCard(tournament, subtitle, lines)
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(onClick = share) {
-                        Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(MtsTheme.spacing.sm))
-                        ButtonText(title)
+                    MtsDialogScrollButtons {
+                        FocusedButton(onClick = share) {
+                            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(MtsTheme.spacing.sm))
+                            ButtonText(title)
+                        }
+                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.ranking_close)) }
                     }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.ranking_close)) }
                 }
             },
+            confirmButton = {},
         )
     }
 }

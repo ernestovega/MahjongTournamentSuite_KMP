@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsWindowWidth
@@ -22,7 +24,9 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsWindowWidth
  * - the title, the text and the buttons are centered;
  * - on a phone the buttons go one under the other, the main one on top; on a bigger window they share a line, the
  *   main one on the right;
- * - a destructive action is red: filled when it is the main button, outlined when it is a secondary one.
+ * - a destructive action is red: filled when it is the main button, outlined when it is a secondary one;
+ * - when the content scrolls and there is more than one button, the buttons go at the end of the content, inside its
+ *   scroll, and not fixed under it (Ernesto, 2026-11-29): [MtsDialogScrollButtons], with an empty confirm slot.
  */
 
 /** The colors of the buttons of the suite that are not in the Material defaults. */
@@ -119,4 +123,20 @@ fun MtsDialogButtons(modifier: Modifier = Modifier, stacked: Boolean? = null, co
             }
         }
     }
+}
+
+/**
+ * The buttons of a dialog whose content scrolls, at the end of that content and inside its scroll (Ernesto,
+ * 2026-11-29): the last item of the scrolling column, or of the lazy list, of the text slot. The confirm slot of the
+ * AlertDialog stays empty (`confirmButton = {}`). A dialog with only one button keeps it in the confirm slot.
+ * [top] is the space over the buttons, added to the spacing of the column.
+ */
+@Composable
+fun MtsDialogScrollButtons(
+    modifier: Modifier = Modifier,
+    stacked: Boolean? = null,
+    top: Dp = MtsTheme.spacing.sm,
+    content: @Composable () -> Unit,
+) {
+    MtsDialogButtons(modifier.padding(top = top), stacked = stacked, content = content)
 }

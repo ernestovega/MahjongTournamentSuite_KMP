@@ -887,37 +887,37 @@ fun CreateTournamentDialog(
                                 )
                             }
                         }
-                    }
-                }
-            },
-            confirmButton = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    // How the tables of the rounds are drawn, with a flowchart. Centered just above Cancel and Create.
-                    // With registrations open there is no draw now: the button shows in the draw dialog of Registrations.
-                    if (!withRegistration) {
-                        DrawExplanationButton(onClick = { showDrawExplanation = true })
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    MtsDialogButtons {
-                        Button(onClick = ::startCreate, enabled = !isLoading) {
-                            ButtonText(stringResource(Res.string.create))
-                        }
-                        if (!isLoading) {
-                            AppTextButton(
-                                onClick = {
-                                    cancelCreation()
-                                    onDismiss()
-                                },
-                            ) {
-                                ButtonText(stringResource(Res.string.cancel))
+                        // The buttons go at the end of the form, inside its scroll (Ernesto, 29-nov-2026).
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            // How the tables of the rounds are drawn, with a flowchart. Centered just above Cancel and Create.
+                            // With registrations open there is no draw now: the button shows in the draw dialog of Registrations.
+                            if (!withRegistration) {
+                                DrawExplanationButton(onClick = { showDrawExplanation = true })
+                                Spacer(Modifier.height(8.dp))
+                            }
+                            MtsDialogButtons {
+                                Button(onClick = ::startCreate, enabled = !isLoading) {
+                                    ButtonText(stringResource(Res.string.create))
+                                }
+                                if (!isLoading) {
+                                    AppTextButton(
+                                        onClick = {
+                                            cancelCreation()
+                                            onDismiss()
+                                        },
+                                    ) {
+                                        ButtonText(stringResource(Res.string.cancel))
+                                    }
+                                }
                             }
                         }
                     }
                 }
             },
+            confirmButton = {},
         )
     }
 

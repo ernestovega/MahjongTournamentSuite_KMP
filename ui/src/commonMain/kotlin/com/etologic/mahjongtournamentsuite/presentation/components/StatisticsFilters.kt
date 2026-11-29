@@ -458,14 +458,13 @@ internal fun StatisticsFiltersDialog(
                             Modifier.weight(1f),
                         )
                     }
+                    MtsDialogScrollButtons {
+                        DebouncedButton(onClick = { onApply(draft) }) { ButtonText(stringResource(Res.string.stats_filter_apply)) }
+                        DebouncedTextButton(onClick = { draft = StatisticsFilters() }) { ButtonText(stringResource(Res.string.stats_filter_clear)) }
+                    }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    DebouncedButton(onClick = { onApply(draft) }) { ButtonText(stringResource(Res.string.stats_filter_apply)) }
-                    DebouncedTextButton(onClick = { draft = StatisticsFilters() }) { ButtonText(stringResource(Res.string.stats_filter_clear)) }
-                }
-            },
+            confirmButton = {},
         )
     }
 }

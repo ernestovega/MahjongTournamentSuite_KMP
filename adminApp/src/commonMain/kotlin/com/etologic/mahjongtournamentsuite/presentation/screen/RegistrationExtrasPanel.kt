@@ -66,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
@@ -525,16 +526,15 @@ internal fun RegistrationExtraDialog(
                             Text(stringResource(Res.string.regx_notify), modifier = Modifier.weight(1f))
                         }
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(enabled = valid, onClick = { onSave(build(), notify) }, buttonModifier = Modifier.testTag("registration-extra-save")) {
-                        ButtonText(stringResource(Res.string.regx_save))
+                    MtsDialogScrollButtons {
+                        FocusedButton(enabled = valid, onClick = { onSave(build(), notify) }, buttonModifier = Modifier.testTag("registration-extra-save")) {
+                            ButtonText(stringResource(Res.string.regx_save))
+                        }
+                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
+            confirmButton = {},
         )
     }
 }

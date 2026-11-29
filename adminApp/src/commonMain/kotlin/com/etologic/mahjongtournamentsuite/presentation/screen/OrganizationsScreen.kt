@@ -77,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollA
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
@@ -618,41 +619,40 @@ internal fun OrganizationEditorDialog(
                             }
                         }
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = {
-                            triedSave = true
-                            if (!nameError && !countryError && !colorError && !placeError) {
-                                onSave(
-                                    OrganizationDraft(
-                                        name = trimmedName,
-                                        type = type,
-                                        country = country,
-                                        primaryColor = normalizedColor,
-                                        place = place,
-                                        logoContentType = newLogo?.contentType,
-                                        logoBytes = newLogo?.bytes,
-                                        removeLogo = removeLogo && newLogo == null,
-                                    ),
-                                )
-                            }
-                        },
-                        enabled = !saving,
-                    ) { ButtonText(stringResource(Res.string.save)) }
-                    if (onDelete != null) {
-                        FocusedOutlinedButton(
-                            onClick = onDelete,
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = {
+                                triedSave = true
+                                if (!nameError && !countryError && !colorError && !placeError) {
+                                    onSave(
+                                        OrganizationDraft(
+                                            name = trimmedName,
+                                            type = type,
+                                            country = country,
+                                            primaryColor = normalizedColor,
+                                            place = place,
+                                            logoContentType = newLogo?.contentType,
+                                            logoBytes = newLogo?.bytes,
+                                            removeLogo = removeLogo && newLogo == null,
+                                        ),
+                                    )
+                                }
+                            },
                             enabled = !saving,
-                            colors = MtsButtons.destructiveOutlinedColors(),
-                            border = MtsButtons.destructiveBorder(!saving),
-                        ) { ButtonText(stringResource(Res.string.delete)) }
+                        ) { ButtonText(stringResource(Res.string.save)) }
+                        if (onDelete != null) {
+                            FocusedOutlinedButton(
+                                onClick = onDelete,
+                                enabled = !saving,
+                                colors = MtsButtons.destructiveOutlinedColors(),
+                                border = MtsButtons.destructiveBorder(!saving),
+                            ) { ButtonText(stringResource(Res.string.delete)) }
+                        }
+                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                     }
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
+            confirmButton = {},
         )
     }
 

@@ -10,10 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.key
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -51,13 +52,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighligh
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PhotoEditor
+import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
@@ -443,81 +445,80 @@ internal fun ManageUserDialog(
                             )
                         }
                     }
+                    // Save on top. The account actions under it, outlined, the destructive ones in red. Cancel last.
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = {
+                                val selectedAssignments = selectedEditorTournaments
+                                    .map { TournamentAssignment(it.id, it.name, it.organizerIds) }
+                                onSave(
+                                    AccountEdit(
+                                        // A hidden email goes as empty: the account keeps it.
+                                        email = if (emailHidden) "" else normalizedEmail,
+                                        alias = alias.trim(),
+                                        role = role,
+                                        assignments = selectedAssignments,
+                                        emaId = emaId.trim().ifBlank { null },
+                                        adminOrganizations = if (role == GlobalUserRole.CLUB_ADMIN) adminOrganizations else emptySet(),
+                                    ),
+                                )
+                            },
+                            enabled = valid && !saving,
+                            focusRequester = saveFocus,
+                            buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
+                        ) { ButtonText(stringResource(if (original == null) Res.string.save_and_send_password_reset else Res.string.save)) }
+                        if (original != null && !isSelf && access.canSendPasswordResets && !emailHidden) {
+                            FocusedOutlinedButton(
+                                onClick = { onResetPassword(original.email) },
+                                enabled = !saving,
+                            ) { ButtonText(stringResource(Res.string.send_password_reset_email)) }
+                        }
+                        // The role of an editor or a club admin can be a custom one, with single permissions changed.
+                        val customizable = original != null &&
+                            GlobalUserRole.SUPER_ADMIN !in original.roles &&
+                            (GlobalUserRole.EDITOR in original.roles || GlobalUserRole.CLUB_ADMIN in original.roles)
+                        if (original != null && !isSelf && customizable && access.canManageStaff && (original.canManage || access.isSuperAdmin)) {
+                            FocusedOutlinedButton(
+                                onClick = { onEditPermissions(original) },
+                                enabled = !saving,
+                            ) { ButtonText(stringResource(Res.string.account_permissions)) }
+                        }
+                        // A club admin takes the account out of its organizations. A super admin disables or deletes it.
+                        if (original != null && !isSelf && access.canRequestRemoval && GlobalUserRole.SUPER_ADMIN !in original.roles) {
+                            FocusedOutlinedButton(
+                                onClick = { onRemoveFromMyOrganizations(original) },
+                                enabled = !saving,
+                                colors = MtsButtons.destructiveOutlinedColors(),
+                                border = MtsButtons.destructiveBorder(!saving),
+                            ) { ButtonText(stringResource(Res.string.remove_from_my_organizations)) }
+                        }
+                        if (original != null && !isSelf && canDisable) {
+                            // Enabling an account again is not destructive: only Disable is red.
+                            FocusedOutlinedButton(
+                                onClick = { onChangeDisabled(original) },
+                                enabled = !saving,
+                                colors = if (original.disabled) ButtonDefaults.outlinedButtonColors() else MtsButtons.destructiveOutlinedColors(),
+                                border = if (original.disabled) ButtonDefaults.outlinedButtonBorder(!saving) else MtsButtons.destructiveBorder(!saving),
+                            ) { ButtonText(stringResource(if (original.disabled) Res.string.enable_account else Res.string.disable_account_action)) }
+                        }
+                        if (original != null && !isSelf && canDelete) {
+                            FocusedOutlinedButton(
+                                onClick = { onDelete(original) },
+                                enabled = !saving,
+                                colors = MtsButtons.destructiveOutlinedColors(),
+                                border = MtsButtons.destructiveBorder(!saving),
+                            ) { ButtonText(stringResource(Res.string.delete_account_action)) }
+                        }
+                        FocusedTextButton(
+                            onClick = onDismiss,
+                            enabled = !saving,
+                            focusRequester = cancelFocus,
+                            buttonModifier = Modifier.focusLoop(saveFocus, saveFocus),
+                        ) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
                 }
             },
-            confirmButton = {
-                // Save on top. The account actions under it, outlined, the destructive ones in red. Cancel last.
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = {
-                            val selectedAssignments = selectedEditorTournaments
-                                .map { TournamentAssignment(it.id, it.name, it.organizerIds) }
-                            onSave(
-                                AccountEdit(
-                                    // A hidden email goes as empty: the account keeps it.
-                                    email = if (emailHidden) "" else normalizedEmail,
-                                    alias = alias.trim(),
-                                    role = role,
-                                    assignments = selectedAssignments,
-                                    emaId = emaId.trim().ifBlank { null },
-                                    adminOrganizations = if (role == GlobalUserRole.CLUB_ADMIN) adminOrganizations else emptySet(),
-                                ),
-                            )
-                        },
-                        enabled = valid && !saving,
-                        focusRequester = saveFocus,
-                        buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
-                    ) { ButtonText(stringResource(if (original == null) Res.string.save_and_send_password_reset else Res.string.save)) }
-                    if (original != null && !isSelf && access.canSendPasswordResets && !emailHidden) {
-                        FocusedOutlinedButton(
-                            onClick = { onResetPassword(original.email) },
-                            enabled = !saving,
-                        ) { ButtonText(stringResource(Res.string.send_password_reset_email)) }
-                    }
-                    // The role of an editor or a club admin can be a custom one, with single permissions changed.
-                    val customizable = original != null &&
-                        GlobalUserRole.SUPER_ADMIN !in original.roles &&
-                        (GlobalUserRole.EDITOR in original.roles || GlobalUserRole.CLUB_ADMIN in original.roles)
-                    if (original != null && !isSelf && customizable && access.canManageStaff && (original.canManage || access.isSuperAdmin)) {
-                        FocusedOutlinedButton(
-                            onClick = { onEditPermissions(original) },
-                            enabled = !saving,
-                        ) { ButtonText(stringResource(Res.string.account_permissions)) }
-                    }
-                    // A club admin takes the account out of its organizations. A super admin disables or deletes it.
-                    if (original != null && !isSelf && access.canRequestRemoval && GlobalUserRole.SUPER_ADMIN !in original.roles) {
-                        FocusedOutlinedButton(
-                            onClick = { onRemoveFromMyOrganizations(original) },
-                            enabled = !saving,
-                            colors = MtsButtons.destructiveOutlinedColors(),
-                            border = MtsButtons.destructiveBorder(!saving),
-                        ) { ButtonText(stringResource(Res.string.remove_from_my_organizations)) }
-                    }
-                    if (original != null && !isSelf && canDisable) {
-                        // Enabling an account again is not destructive: only Disable is red.
-                        FocusedOutlinedButton(
-                            onClick = { onChangeDisabled(original) },
-                            enabled = !saving,
-                            colors = if (original.disabled) ButtonDefaults.outlinedButtonColors() else MtsButtons.destructiveOutlinedColors(),
-                            border = if (original.disabled) ButtonDefaults.outlinedButtonBorder(!saving) else MtsButtons.destructiveBorder(!saving),
-                        ) { ButtonText(stringResource(if (original.disabled) Res.string.enable_account else Res.string.disable_account_action)) }
-                    }
-                    if (original != null && !isSelf && canDelete) {
-                        FocusedOutlinedButton(
-                            onClick = { onDelete(original) },
-                            enabled = !saving,
-                            colors = MtsButtons.destructiveOutlinedColors(),
-                            border = MtsButtons.destructiveBorder(!saving),
-                        ) { ButtonText(stringResource(Res.string.delete_account_action)) }
-                    }
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        enabled = !saving,
-                        focusRequester = cancelFocus,
-                        buttonModifier = Modifier.focusLoop(saveFocus, saveFocus),
-                    ) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
+            confirmButton = {},
         )
     }
     if (showEmaPicker) {
@@ -560,7 +561,7 @@ private fun TournamentAssignmentsDialog(
 ) {
     var searchText by remember { mutableStateOf("") }
     var showSelectedOnly by remember { mutableStateOf(false) }
-    val listState = rememberLazyListState()
+    val listState = rememberScrollState()
     val searchFocus = remember { FocusRequester() }
     val closeFocus = remember { FocusRequester() }
     val filteredTournaments = tournaments.filter { tournament ->
@@ -571,7 +572,7 @@ private fun TournamentAssignmentsDialog(
 
     LaunchedEffect(Unit) { searchFocus.requestFocus() }
     LaunchedEffect(searchText, showSelectedOnly) {
-        if (filteredTournaments.isNotEmpty()) listState.scrollToItem(0)
+        if (filteredTournaments.isNotEmpty()) listState.scrollTo(0)
     }
 
     TrackedDialog("AssignTournaments") {
@@ -580,6 +581,32 @@ private fun TournamentAssignmentsDialog(
             modifier = Modifier.appFocusGroup(),
             title = { MtsDialogTitle(stringResource(Res.string.assign_tournaments)) },
             text = {
+                // The buttons go at the end of the list, inside its scroll (Ernesto, 29-nov-2026).
+                val buttons: @Composable () -> Unit = {
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = onDismiss,
+                            enabled = enabled,
+                            focusRequester = closeFocus,
+                            buttonModifier = Modifier.focusProperties { next = searchFocus },
+                        ) { ButtonText(stringResource(Res.string.close)) }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            FocusedTextButton(
+                                onClick = {
+                                    filteredTournaments.forEach { onAssignmentChange(it.id, true) }
+                                },
+                                enabled = enabled && filteredTournaments.isNotEmpty(),
+                            ) { ButtonText(stringResource(Res.string.select_results)) }
+                            FocusedTextButton(
+                                onClick = {
+                                    tournaments.forEach { onAssignmentChange(it.id, false) }
+                                },
+                                enabled = enabled && selectedCount > 0,
+                            ) { ButtonText(stringResource(Res.string.clear_all)) }
+                        }
+                    }
+                }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = searchText,
@@ -617,55 +644,32 @@ private fun TournamentAssignmentsDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.height(240.dp).padding(top = 16.dp),
                         )
+                        buttons()
                     } else {
-                        LazyColumnWithScrollbar(
+                        // Not a lazy list: the buttons at its end are always composed, so the focus loop finds them.
+                        ScrollableColumnWithScrollbar(
                             state = listState,
-                            modifier = Modifier.fillMaxWidth().height(240.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
                             inDialog = true,
                         ) {
-                            items(
-                                count = filteredTournaments.size,
-                                key = { filteredTournaments[it].id },
-                            ) { index ->
-                                val tournament = filteredTournaments[index]
-                                TournamentSelectionRow(
-                                    tournament = tournament,
-                                    selected = assignments[tournament.id] == true,
-                                    enabled = enabled,
-                                    onToggle = {
-                                        onAssignmentChange(tournament.id, assignments[tournament.id] != true)
-                                    },
-                                )
+                            filteredTournaments.forEach { tournament ->
+                                key(tournament.id) {
+                                    TournamentSelectionRow(
+                                        tournament = tournament,
+                                        selected = assignments[tournament.id] == true,
+                                        enabled = enabled,
+                                        onToggle = {
+                                            onAssignmentChange(tournament.id, assignments[tournament.id] != true)
+                                        },
+                                    )
+                                }
                             }
+                            buttons()
                         }
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = onDismiss,
-                        enabled = enabled,
-                        focusRequester = closeFocus,
-                        buttonModifier = Modifier.focusProperties { next = searchFocus },
-                    ) { ButtonText(stringResource(Res.string.close)) }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        FocusedTextButton(
-                            onClick = {
-                                filteredTournaments.forEach { onAssignmentChange(it.id, true) }
-                            },
-                            enabled = enabled && filteredTournaments.isNotEmpty(),
-                        ) { ButtonText(stringResource(Res.string.select_results)) }
-                        FocusedTextButton(
-                            onClick = {
-                                tournaments.forEach { onAssignmentChange(it.id, false) }
-                            },
-                            enabled = enabled && selectedCount > 0,
-                        ) { ButtonText(stringResource(Res.string.clear_all)) }
-                    }
-                }
-            },
+            confirmButton = {},
         )
     }
 }

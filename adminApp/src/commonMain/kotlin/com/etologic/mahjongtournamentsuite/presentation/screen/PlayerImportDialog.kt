@@ -254,14 +254,18 @@ fun PlayerImportDialog(
                     ) {
                         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Text(stringResource(Res.string.import_players_title), style = MaterialTheme.typography.headlineSmall)
-                            Box(Modifier.weight(1f)) { ImportPreviewContent(preview = preview, playerNameOf = playerNameOf) }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
-                                TextButton(onClick = picker::launch) { ButtonText(stringResource(Res.string.import_choose_other_file)) }
-                                Button(
-                                    enabled = preview.canApply,
-                                    onClick = { if (preview.existingPlayers > 0) confirming = true else apply(current) },
-                                ) { ButtonText(stringResource(Res.string.import_apply_count, preview.importedPlayers)) }
+                            // The buttons go at the end of the table, inside its scroll (Ernesto, 29-nov-2026).
+                            Box(Modifier.weight(1f)) {
+                                ImportPreviewContent(preview = preview, playerNameOf = playerNameOf) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                                        TextButton(onClick = picker::launch) { ButtonText(stringResource(Res.string.import_choose_other_file)) }
+                                        Button(
+                                            enabled = preview.canApply,
+                                            onClick = { if (preview.existingPlayers > 0) confirming = true else apply(current) },
+                                        ) { ButtonText(stringResource(Res.string.import_apply_count, preview.importedPlayers)) }
+                                    }
+                                }
                             }
                         }
                     }
@@ -334,6 +338,8 @@ private val IdColumnWidth = 44.dp
 internal fun ImportPreviewContent(
     preview: PlayerImportPreview,
     playerNameOf: (String) -> String?,
+    /** The buttons of the dialog, at the end of the table and inside its scroll. */
+    buttons: (@Composable () -> Unit)? = null,
 ) {
     val rows = remember(preview) { preview.rows.sortedWith(compareBy({ !it.hasError }, { it.row })) }
     val changedRows = preview.rows.count { it.changes.isNotEmpty() }
@@ -377,6 +383,11 @@ internal fun ImportPreviewContent(
             items(preview.removed, key = { "removed-${it.slotId}" }) { removed ->
                 Box(Modifier.padding(horizontal = MtsDialogPadding)) {
                     ImportRemovedLine(removed, showTeam = preview.isTeams && preview.hasTeamColumn, playerNameOf = playerNameOf)
+                }
+            }
+            if (buttons != null) {
+                item(key = "buttons") {
+                    Box(Modifier.padding(start = MtsDialogPadding, top = 16.dp, end = MtsDialogPadding)) { buttons() }
                 }
             }
         }

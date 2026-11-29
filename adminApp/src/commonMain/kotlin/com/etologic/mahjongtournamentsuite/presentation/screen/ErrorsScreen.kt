@@ -60,7 +60,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollA
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -621,26 +621,25 @@ private fun ErrorGroupDialog(
                             }
                         }
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = onDismiss,
-                        focusRequester = closeFocus,
-                        buttonModifier = Modifier.focusLoop(previous = copyFocus, next = copyFocus),
-                    ) { ButtonText(stringResource(Res.string.close)) }
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = onDismiss,
+                            focusRequester = closeFocus,
+                            buttonModifier = Modifier.focusLoop(previous = copyFocus, next = copyFocus),
+                        ) { ButtonText(stringResource(Res.string.close)) }
 
-                    FocusedTextButton(
-                        onClick = {
-                            clipboard.setText(AnnotatedString(detail?.stackTrace.orEmpty()))
-                        },
-                        enabled = detail?.stackTrace?.isNotBlank() == true,
-                        focusRequester = copyFocus,
-                        buttonModifier = Modifier.focusLoop(previous = closeFocus, next = closeFocus),
-                    ) { ButtonText(stringResource(Res.string.errors_copy_stack)) }
+                        FocusedTextButton(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(detail?.stackTrace.orEmpty()))
+                            },
+                            enabled = detail?.stackTrace?.isNotBlank() == true,
+                            focusRequester = copyFocus,
+                            buttonModifier = Modifier.focusLoop(previous = closeFocus, next = closeFocus),
+                        ) { ButtonText(stringResource(Res.string.errors_copy_stack)) }
+                    }
                 }
             },
+            confirmButton = {},
         )
     }
 }

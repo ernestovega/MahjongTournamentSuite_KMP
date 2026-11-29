@@ -32,7 +32,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
@@ -199,25 +199,24 @@ internal fun RemoveFromOrganizationsDialog(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = { onConfirm(kind, reason.trim()) },
+                            enabled = !saving,
+                            focusRequester = confirmFocus,
+                            buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
+                            colors = MtsButtons.destructiveColors(),
+                        ) { ButtonText(stringResource(Res.string.remove_from_organizations_action)) }
+                        FocusedTextButton(
+                            onClick = onDismiss,
+                            enabled = !saving,
+                            focusRequester = cancelFocus,
+                            buttonModifier = Modifier.focusLoop(confirmFocus, confirmFocus),
+                        ) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = { onConfirm(kind, reason.trim()) },
-                        enabled = !saving,
-                        focusRequester = confirmFocus,
-                        buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
-                        colors = MtsButtons.destructiveColors(),
-                    ) { ButtonText(stringResource(Res.string.remove_from_organizations_action)) }
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        enabled = !saving,
-                        focusRequester = cancelFocus,
-                        buttonModifier = Modifier.focusLoop(confirmFocus, confirmFocus),
-                    ) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
+            confirmButton = {},
         )
     }
 }

@@ -82,7 +82,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/StatisticsFilters.kt">
-        <error line="474" column="60" source="standard:function-signature" />
+        <error line="473" column="60" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/StatisticsViews.kt">
         <error line="45" column="1" source="standard:no-unused-imports" />

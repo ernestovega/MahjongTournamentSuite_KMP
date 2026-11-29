@@ -72,6 +72,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusIfAttached
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
@@ -725,6 +726,17 @@ private fun PlayerPickerDialog(
             modifier = Modifier.appFocusGroup(),
             title = { MtsDialogTitle(stringResource(Res.string.select_player_n, slot.id)) },
             text = {
+                // The buttons go at the end of the list, inside its scroll (Ernesto, 29-nov-2026).
+                val buttons: @Composable () -> Unit = {
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = onClear,
+                            enabled = !saving && selectedEmaId != null,
+                        ) { ButtonText(stringResource(Res.string.clear_slot)) }
+
+                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
+                }
                 Column(
                     modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -741,8 +753,9 @@ private fun PlayerPickerDialog(
                             text = stringResource(Res.string.no_players_match_the_search),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        buttons()
                     } else {
-                        Box(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                        Box(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                             LazyColumnWithScrollbar(state = listState, inDialog = true) {
                                 itemsIndexed(filteredPlayers, key = { _, player -> player.emaId }) { _, player ->
                                     val assignedSlot = slotsByEma[player.emaId]
@@ -770,21 +783,13 @@ private fun PlayerPickerDialog(
                                     }
                                     DataTableDivider()
                                 }
+                                item { buttons() }
                             }
                         }
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = onClear,
-                        enabled = !saving && selectedEmaId != null,
-                    ) { ButtonText(stringResource(Res.string.clear_slot)) }
-
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
+            confirmButton = {},
         )
     }
 }

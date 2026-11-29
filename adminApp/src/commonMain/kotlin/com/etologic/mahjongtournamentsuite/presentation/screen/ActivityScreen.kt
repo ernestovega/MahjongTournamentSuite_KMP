@@ -65,7 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollA
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -741,25 +741,24 @@ private fun ActivityEntryDialog(
                             }
                         }
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = onDismiss,
-                        focusRequester = closeFocus,
-                        buttonModifier = if (canFilterByPerson) Modifier.focusLoop(previous = personFocus, next = personFocus) else Modifier,
-                    ) { ButtonText(stringResource(Res.string.close)) }
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = onDismiss,
+                            focusRequester = closeFocus,
+                            buttonModifier = if (canFilterByPerson) Modifier.focusLoop(previous = personFocus, next = personFocus) else Modifier,
+                        ) { ButtonText(stringResource(Res.string.close)) }
 
-                    if (canFilterByPerson) {
-                        FocusedTextButton(
-                            onClick = onFilterByPerson,
-                            focusRequester = personFocus,
-                            buttonModifier = Modifier.focusLoop(previous = closeFocus, next = closeFocus),
-                        ) { ButtonText(stringResource(Res.string.activity_only_person)) }
+                        if (canFilterByPerson) {
+                            FocusedTextButton(
+                                onClick = onFilterByPerson,
+                                focusRequester = personFocus,
+                                buttonModifier = Modifier.focusLoop(previous = closeFocus, next = closeFocus),
+                            ) { ButtonText(stringResource(Res.string.activity_only_person)) }
+                        }
                     }
                 }
             },
+            confirmButton = {},
         )
     }
 }

@@ -25,7 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -153,25 +153,24 @@ fun PlayerSubstitutionDialog(
                             textAlign = TextAlign.Center,
                         )
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(
-                        enabled = !busy,
-                        onClick = { onSave(PlayerSubstitution(reason, fromRound, duringSession, excluded)) },
-                    ) { ButtonText(stringResource(if (current == null) Res.string.substitute else Res.string.save)) }
-                    if (current != null) {
-                        OutlinedButton(
+                    MtsDialogScrollButtons {
+                        Button(
                             enabled = !busy,
-                            onClick = onRemove,
-                            colors = MtsButtons.destructiveOutlinedColors(),
-                            border = MtsButtons.destructiveBorder(!busy),
-                        ) { ButtonText(stringResource(Res.string.remove_substitution)) }
+                            onClick = { onSave(PlayerSubstitution(reason, fromRound, duringSession, excluded)) },
+                        ) { ButtonText(stringResource(if (current == null) Res.string.substitute else Res.string.save)) }
+                        if (current != null) {
+                            OutlinedButton(
+                                enabled = !busy,
+                                onClick = onRemove,
+                                colors = MtsButtons.destructiveOutlinedColors(),
+                                border = MtsButtons.destructiveBorder(!busy),
+                            ) { ButtonText(stringResource(Res.string.remove_substitution)) }
+                        }
+                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
+            confirmButton = {},
         )
     }
 }

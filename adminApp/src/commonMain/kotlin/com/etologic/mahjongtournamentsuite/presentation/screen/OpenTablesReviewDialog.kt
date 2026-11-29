@@ -40,7 +40,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -134,33 +134,32 @@ internal fun OpenTablesReviewDialog(
                                 }
                             }
                         }
-                    }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    // Closes the checked tables and keeps the dialog open, with a spinner while they close.
-                    FocusedButton(
-                        onClick = { onCloseSelected(selected.sortedWith(compareBy(TableKey::roundId, TableKey::tableId))) },
-                        enabled = !busy && selected.isNotEmpty(),
-                        buttonModifier = Modifier.testTag("open_tables_close_selected"),
-                    ) {
-                        if (busy) {
-                            CircularProgressIndicator(
-                                strokeWidth = 2.dp,
-                                color = LocalContentColor.current,
-                                modifier = Modifier.size(16.dp).testTag("open_tables_closing"),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        ButtonText(stringResource(Res.string.round_control_finished_close_selected))
-                    }
+                        MtsDialogScrollButtons(top = 16.dp) {
+                            // Closes the checked tables and keeps the dialog open, with a spinner while they close.
+                            FocusedButton(
+                                onClick = { onCloseSelected(selected.sortedWith(compareBy(TableKey::roundId, TableKey::tableId))) },
+                                enabled = !busy && selected.isNotEmpty(),
+                                buttonModifier = Modifier.testTag("open_tables_close_selected"),
+                            ) {
+                                if (busy) {
+                                    CircularProgressIndicator(
+                                        strokeWidth = 2.dp,
+                                        color = LocalContentColor.current,
+                                        modifier = Modifier.size(16.dp).testTag("open_tables_closing"),
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                ButtonText(stringResource(Res.string.round_control_finished_close_selected))
+                            }
 
-                    FocusedTextButton(onClick = onDismiss, buttonModifier = Modifier.testTag("open_tables_dismiss")) {
-                        ButtonText(stringResource(Res.string.cancel))
+                            FocusedTextButton(onClick = onDismiss, buttonModifier = Modifier.testTag("open_tables_dismiss")) {
+                                ButtonText(stringResource(Res.string.cancel))
+                            }
+                        }
                     }
                 }
             },
+            confirmButton = {},
         )
     }
 }

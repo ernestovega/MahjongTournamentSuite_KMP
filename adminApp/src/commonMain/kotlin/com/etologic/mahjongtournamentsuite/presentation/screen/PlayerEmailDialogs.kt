@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogListPadding
@@ -167,18 +168,19 @@ internal fun MissingEmailsDialog(
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             )
                         }
-                    }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(enabled = filled.isNotEmpty() && allValid && !busy, onClick = { onConfirm(filled) }) {
-                        ButtonText("$confirmLabel (${filled.size})")
-                    }
+                        item {
+                            MtsDialogScrollButtons {
+                                Button(enabled = filled.isNotEmpty() && allValid && !busy, onClick = { onConfirm(filled) }) {
+                                    ButtonText("$confirmLabel (${filled.size})")
+                                }
 
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                                TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                            }
+                        }
+                    }
                 }
             },
+            confirmButton = {},
         )
     }
 }

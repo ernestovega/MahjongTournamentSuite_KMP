@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -39,9 +37,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
@@ -181,17 +178,16 @@ internal fun RegistrationEditDialog(
                     if (registration == null) {
                         MtsCheckboxRow(text = stringResource(Res.string.reg_notify), checked = notify, onCheckedChange = { notify = it })
                     }
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            enabled = person != null,
+                            onClick = { person?.let { onSave(it.emaId, email, team, food, paid, notify, RegistrationExtras.clean(settings.extras, extras)) } },
+                        ) { ButtonText(stringResource(Res.string.reg_save)) }
+                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        enabled = person != null,
-                        onClick = { person?.let { onSave(it.emaId, email, team, food, paid, notify, RegistrationExtras.clean(settings.extras, extras)) } },
-                    ) { ButtonText(stringResource(Res.string.reg_save)) }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
+            confirmButton = {},
         )
     }
 }
@@ -232,7 +228,8 @@ internal fun RegistrationImportDialog(
             onDismissRequest = { if (!busy) onDone(null) },
             title = { MtsDialogTitle(stringResource(Res.string.reg_import_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The rows and the buttons scroll together (Ernesto, 29-nov-2026).
+                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     result?.let { read ->
                         if (read.replaced > 0) {
@@ -245,9 +242,8 @@ internal fun RegistrationImportDialog(
                         }
                         Text(pluralStringResource(Res.plurals.reg_import_ready, read.rows.size, read.rows.size), fontWeight = FontWeight.SemiBold)
                         if (read.rows.any { it.problems.isNotEmpty() }) MtsDialogText(stringResource(Res.string.reg_import_with_problems))
-                        val state = rememberLazyListState()
-                        LazyColumnWithScrollbar(state = state, modifier = Modifier.heightIn(max = 320.dp), inDialog = true) {
-                            items(read.rows, key = { it.line }) { row ->
+                        Column {
+                            read.rows.forEach { row ->
                                 Column(Modifier.padding(vertical = 4.dp)) {
                                     Text(
                                         "${row.line}. ${row.registryName ?: "${row.firstName} ${row.lastName}".trim()} · ${row.emaId}" +
@@ -265,30 +261,29 @@ internal fun RegistrationImportDialog(
                             }
                         }
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    val chosen = file
-                    val ready = result?.rows?.size ?: 0
-                    if (ready > 0) {
-                        FocusedButton(
-                            enabled = !busy,
-                            onClick = {
-                                busy = true
-                                scope.launch {
-                                    when (val done = apply(chosen.first, chosen.second)) {
-                                        is AppResult.Success -> onDone(done.value.imported)
-                                        is AppResult.Failure -> error = done.error.toUiText()
+                    MtsDialogScrollButtons {
+                        val chosen = file
+                        val ready = result?.rows?.size ?: 0
+                        if (ready > 0) {
+                            FocusedButton(
+                                enabled = !busy,
+                                onClick = {
+                                    busy = true
+                                    scope.launch {
+                                        when (val done = apply(chosen.first, chosen.second)) {
+                                            is AppResult.Success -> onDone(done.value.imported)
+                                            is AppResult.Failure -> error = done.error.toUiText()
+                                        }
+                                        busy = false
                                     }
-                                    busy = false
-                                }
-                            },
-                        ) { ButtonText(stringResource(Res.string.reg_import_apply, ready)) }
+                                },
+                            ) { ButtonText(stringResource(Res.string.reg_import_apply, ready)) }
+                        }
+                        FocusedTextButton(enabled = !busy, onClick = { onDone(null) }) { ButtonText(stringResource(Res.string.cancel)) }
                     }
-                    FocusedTextButton(enabled = !busy, onClick = { onDone(null) }) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
+            confirmButton = {},
         )
     }
 }

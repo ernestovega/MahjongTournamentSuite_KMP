@@ -96,6 +96,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClear
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -863,32 +864,31 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
                     }
                     if (loaded) FoodFields(food, { food = it }, consent, { consent = it })
                     if (loaded && settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(
-                        enabled = !busy &&
-                            person != null &&
-                            (me != null || email.contains('@')) &&
-                            (food.isBlank() || consent) &&
-                            RegistrationExtras.firstMissing(fields, extras) == null,
-                        onClick = {
-                            val chosen = person ?: return@Button
-                            busy = true
-                            scope.launch {
-                                when (val result = presenter.register(tournament.id, RegisterRequest(chosen.emaId, email, food, consent, RegistrationExtras.clean(fields, extras)))) {
-                                    is AppResult.Success -> onDone(result.value)
-                                    is AppResult.Failure -> error = result.error.toUiText()
+                    MtsDialogScrollButtons {
+                        Button(
+                            enabled = !busy &&
+                                person != null &&
+                                (me != null || email.contains('@')) &&
+                                (food.isBlank() || consent) &&
+                                RegistrationExtras.firstMissing(fields, extras) == null,
+                            onClick = {
+                                val chosen = person ?: return@Button
+                                busy = true
+                                scope.launch {
+                                    when (val result = presenter.register(tournament.id, RegisterRequest(chosen.emaId, email, food, consent, RegistrationExtras.clean(fields, extras)))) {
+                                        is AppResult.Success -> onDone(result.value)
+                                        is AppResult.Failure -> error = result.error.toUiText()
+                                    }
+                                    busy = false
                                 }
-                                busy = false
-                            }
-                        },
-                        modifier = Modifier.testTag("registration-submit"),
-                    ) { ButtonText(stringResource(Res.string.preg_register)) }
-                    TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
+                            },
+                            modifier = Modifier.testTag("registration-submit"),
+                        ) { ButtonText(stringResource(Res.string.preg_register)) }
+                        TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
+                    }
                 }
             },
+            confirmButton = {},
         )
     }
 }
@@ -1060,7 +1060,7 @@ internal fun ManageRegistrationDialog(
                         }
                     }
                     // The buttons go at the end of the form, inside its scroll (Ernesto, 29-nov).
-                    MtsDialogButtons(Modifier.padding(top = MtsTheme.spacing.sm)) {
+                    MtsDialogScrollButtons {
                         Button(
                             enabled = !busy &&
                                 (food.isBlank() || consent) &&
@@ -1186,17 +1186,16 @@ private fun NoEmaNumberDialog(onSend: (NoEmaNumberRequest) -> Unit, onDismiss: (
                     OutlinedTextField(country, { country = it.take(60) }, label = { Text(stringResource(Res.string.preg_no_ema_country)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(email, { email = it.trim() }, label = { Text(stringResource(Res.string.preg_email)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(message, { message = it.take(1000) }, label = { Text(stringResource(Res.string.preg_message)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp))
+                    MtsDialogScrollButtons {
+                        Button(
+                            enabled = name.trim().length >= 2 && email.contains('@'),
+                            onClick = { onSend(NoEmaNumberRequest(name, country, email, message)) },
+                        ) { ButtonText(stringResource(Res.string.preg_send)) }
+                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.action_cancel)) }
+                    }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(
-                        enabled = name.trim().length >= 2 && email.contains('@'),
-                        onClick = { onSend(NoEmaNumberRequest(name, country, email, message)) },
-                    ) { ButtonText(stringResource(Res.string.preg_send)) }
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.action_cancel)) }
-                }
-            },
+            confirmButton = {},
         )
     }
 }
