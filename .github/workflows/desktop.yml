@@ -37,6 +37,8 @@ env:
   MSSTORE_IDENTITY_NAME: ErnestoVega.MTS-MahjongTournamentSuite
   MSSTORE_PUBLISHER: CN=575FF333-1943-41C3-9B4B-1B449E5BB28E
   MSSTORE_PUBLISHER_DISPLAY_NAME: Ernesto Vega
+  # The Store ID of the app, which the upload to Partner Center needs.
+  MSSTORE_PRODUCT_ID: 9PKVM3JB0105
 
 jobs:
   version:
@@ -294,13 +296,13 @@ jobs:
           CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
           CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
           SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
-          PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+          PRODUCT_ID: ${{ env.MSSTORE_PRODUCT_ID }}
           MODE: ${{ inputs.microsoft_store }}
         run: |
           for name in TENANT_ID CLIENT_ID CLIENT_SECRET SELLER_ID; do
             if [ -z "${!name}" ]; then echo "::error::The secret MSSTORE_$name is missing (docs/desktop-release.md)."; exit 1; fi
           done
-          if [ -z "$PRODUCT_ID" ]; then echo "::error::The variable MSSTORE_PRODUCT_ID (the Store ID, 9N...) is missing."; exit 1; fi
+          if [ -z "$PRODUCT_ID" ]; then echo "::error::MSSTORE_PRODUCT_ID (the Store ID) is missing in the env of the workflow."; exit 1; fi
           msstore reconfigure --tenantId "$TENANT_ID" --sellerId "$SELLER_ID" --clientId "$CLIENT_ID" --clientSecret "$CLIENT_SECRET"
           ARGS=()
           if [ "$MODE" = "draft" ]; then ARGS+=(--noCommit); fi

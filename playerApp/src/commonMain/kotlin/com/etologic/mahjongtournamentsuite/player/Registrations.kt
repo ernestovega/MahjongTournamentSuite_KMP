@@ -860,7 +860,6 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
                     if (loaded && fields.isNotEmpty()) {
                         HorizontalDivider()
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
-                        HorizontalDivider()
                     }
                     if (loaded) FoodFields(food, { food = it }, consent, { consent = it })
                     if (loaded && settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
@@ -1002,7 +1001,6 @@ internal fun ManageRegistrationDialog(
                     }
                     if (fields.isNotEmpty()) {
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
-                        HorizontalDivider()
                     }
                     FoodFields(food, { food = it }, consent, { consent = it })
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
@@ -1061,31 +1059,29 @@ internal fun ManageRegistrationDialog(
                             TextButton(enabled = !busy, onClick = { run { presenter.leaveTeam(tournamentId) } }) { ButtonText(stringResource(Res.string.preg_leave_team)) }
                         }
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    // Save with the buttons of the dialog, always in sight (Ernesto, 29-nov): it was at the end of the
-                    // form, under the fold on a phone.
-                    Button(
-                        enabled = !busy &&
-                            (food.isBlank() || consent) &&
-                            (food != own.foodRestrictions || extrasChanged) &&
-                            RegistrationExtras.firstMissing(fields, extras) == null,
-                        onClick = { run { presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null) } },
-                        modifier = Modifier.testTag("registration-save"),
-                    ) { ButtonText(stringResource(Res.string.preg_save)) }
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.preg_close)) }
-                    if (!afterDraw) {
-                        OutlinedButton(
-                            onClick = { confirmCancel = true },
-                            colors = MtsButtons.destructiveOutlinedColors(),
-                            border = MtsButtons.destructiveBorder(),
-                            modifier = Modifier.testTag("registration-cancel"),
-                        ) { ButtonText(stringResource(Res.string.preg_cancel)) }
+                    // The buttons go at the end of the form, inside its scroll (Ernesto, 29-nov).
+                    MtsDialogButtons(Modifier.padding(top = MtsTheme.spacing.sm)) {
+                        Button(
+                            enabled = !busy &&
+                                (food.isBlank() || consent) &&
+                                (food != own.foodRestrictions || extrasChanged) &&
+                                RegistrationExtras.firstMissing(fields, extras) == null,
+                            onClick = { run { presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null) } },
+                            modifier = Modifier.testTag("registration-save"),
+                        ) { ButtonText(stringResource(Res.string.preg_save)) }
+                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.preg_close)) }
+                        if (!afterDraw) {
+                            OutlinedButton(
+                                onClick = { confirmCancel = true },
+                                colors = MtsButtons.destructiveOutlinedColors(),
+                                border = MtsButtons.destructiveBorder(),
+                                modifier = Modifier.testTag("registration-cancel"),
+                            ) { ButtonText(stringResource(Res.string.preg_cancel)) }
+                        }
                     }
                 }
             },
+            confirmButton = {},
         )
     }
 }

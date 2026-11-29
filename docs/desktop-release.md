@@ -83,8 +83,7 @@ From `main`, the input **microsoft_store** of Publish · Desktop sends it to Par
 2. Apps and games > New product > **MSIX or PWA app** > reserve the name (MTS, or a longer one if it is taken).
 3. The app > Product management > **Product identity**. Name, Publisher and PublisherDisplayName are in the `env` of
    `.github/workflows/desktop.yml` (`MSSTORE_IDENTITY_NAME`, `MSSTORE_PUBLISHER`, `MSSTORE_PUBLISHER_DISPLAY_NAME`); they
-   are not secret. The Store ID (`9N…`) goes in the repository variable `MSSTORE_PRODUCT_ID` (Settings > Secrets and
-   variables > Actions > Variables), which only the upload needs.
+   are not secret. So is the Store ID (`MSSTORE_PRODUCT_ID`, 9PKVM3JB0105), which only the upload needs.
 4. The first submission is made by hand, because the API only updates an app that already has one: run Publish ·
    Desktop (any branch), download the artifact `msstore-msix`, and in Partner Center fill
    Pricing (free, all markets), Properties (category Productivity or Sports), Age ratings, the Store listing (English
