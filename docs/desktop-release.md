@@ -37,6 +37,10 @@ The installer lands in `suite/build/compose/binaries/main/<format>/`.
 3. The workflow builds the three installers on macOS, Windows and Linux runners, signs and notarizes the DMG, and
    creates the release `desktop-v<version>` with the three files. A version that already has a release stops the run.
 
+The page of the apps of the web (`/download`, `AppDownloads.kt`) links the three files of the latest release and shows
+the version of the newest `desktop-v*` tag, which it reads from the GitHub API in the browser. The Android row shows the
+newest `android-v*` tag, which the Google Play job of Deploy · Production creates once the version is on Google Play.
+
 ### Secrets
 
 | Secret | What |

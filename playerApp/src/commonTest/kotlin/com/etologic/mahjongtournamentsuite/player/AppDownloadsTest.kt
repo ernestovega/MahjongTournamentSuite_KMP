@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -35,7 +36,9 @@ class AppDownloadsTest {
 
     @Test
     fun theDesktopLinksPointToTheFixedNamesOfTheLatestRelease() {
-        AppDownloads.url(AppPlatform.MACOS)?.let { assertEquals(true, it.endsWith("/releases/latest/download/MTS-macos-arm64.dmg")) }
+        assertTrue(AppDownloads.url(AppPlatform.MACOS)!!.endsWith("/releases/latest/download/MTS-macos-arm64.dmg"))
+        assertTrue(AppDownloads.url(AppPlatform.WINDOWS)!!.endsWith("/releases/latest/download/MTS-windows-x64.msi"))
+        assertTrue(AppDownloads.url(AppPlatform.LINUX)!!.endsWith("/releases/latest/download/mts_amd64.deb"))
     }
 
     @Test
@@ -70,5 +73,65 @@ class AppDownloadsTest {
         again.closeNotice(forever = true)
         assertEquals(1, hides)
         assertFalse(WebApps(device = null, noticeHidden = { hidden }, hideNotice = {}).showsNotice, "a hidden notice stays hidden")
+    }
+
+    @Test
+    fun theNewestTagGivesTheVersion() {
+        val json = """[
+            {"ref": "refs/tags/desktop-v1.0.99", "object": {"sha": "a"}},
+            {"ref": "refs/tags/desktop-v1.0.535"},
+            {"ref": "refs/tags/desktop-v1.0.415"},
+            {"ref": "refs/tags/desktop-vtest"},
+            {"ref": "refs/tags/desktop-v1..2"},
+            {"ref": "refs/tags/android-v2.0.0"},
+            {"other": 1},
+            "text"
+        ]"""
+        assertEquals("1.0.535", newestTagVersion(json, "desktop-v"))
+        assertEquals("2.0.0", newestTagVersion(json, "android-v"))
+        assertEquals("1.1", newestTagVersion("""[{"ref":"refs/tags/x1.0.9"},{"ref":"refs/tags/x1.1"}]""", "x"))
+        assertEquals("1.0.1", newestTagVersion("""[{"ref":"refs/tags/x1.0"},{"ref":"refs/tags/x1.0.1"}]""", "x"))
+        assertNull(newestTagVersion("[]", "desktop-v"))
+        assertNull(newestTagVersion("""{"message": "Not Found"}""", "desktop-v"), "an error of GitHub")
+        assertNull(newestTagVersion("not json", "desktop-v"))
+        assertNull(newestTagVersion(null, "desktop-v"), "a failed request")
+    }
+
+    @Test
+    fun theDesktopVersionGoesToTheThreeComputers() {
+        val versions = publishedVersions(
+            androidTags = """[{"ref": "refs/tags/android-v1.0.540"}]""",
+            desktopTags = """[{"ref": "refs/tags/desktop-v1.0.535"}]""",
+        )
+        assertEquals(
+            mapOf(
+                AppPlatform.ANDROID to "1.0.540",
+                AppPlatform.MACOS to "1.0.535",
+                AppPlatform.WINDOWS to "1.0.535",
+                AppPlatform.LINUX to "1.0.535",
+            ),
+            versions,
+        )
+        assertEquals(mapOf(AppPlatform.ANDROID to "1.0.540"), publishedVersions("""[{"ref": "refs/tags/android-v1.0.540"}]""", null))
+        assertEquals(emptyMap(), publishedVersions(null, null))
+    }
+
+    @Test
+    fun theVersionsLoadOnceAndAFailureLeavesThemOut() = runTest {
+        var loads = 0
+        val apps = WebApps(AppPlatform.ANDROID, { false }, {}, loadVersions = {
+            loads++
+            mapOf(AppPlatform.ANDROID to "1.0.540")
+        })
+        assertEquals(emptyMap(), apps.versions)
+        apps.loadVersionsOnce()
+        apps.loadVersionsOnce()
+        assertEquals(1, loads)
+        assertEquals(mapOf(AppPlatform.ANDROID to "1.0.540"), apps.versions)
+
+        val failing = WebApps(null, { false }, {}, loadVersions = { error("offline") })
+        failing.loadVersionsOnce()
+        assertEquals(emptyMap(), failing.versions)
+        assertEquals(emptyMap(), WebApps(null, { false }, {}).also { it.loadVersionsOnce() }.versions, "no loader, no versions")
     }
 }

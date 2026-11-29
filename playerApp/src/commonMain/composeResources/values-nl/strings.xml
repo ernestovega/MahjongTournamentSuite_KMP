@@ -341,6 +341,7 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="apps_mac_detail">Mac met Apple silicon</string>
     <string name="apps_windows_detail">Installatieprogramma voor Windows 10 en 11</string>
     <string name="apps_linux_detail">Debian en Ubuntu</string>
+    <string name="apps_detail_version">%1$s · versie %2$s</string>
     <string name="apps_download">Downloaden</string>
     <string name="apps_soon">Binnenkort</string>
     <string name="apps_this_device">Voor dit apparaat</string>

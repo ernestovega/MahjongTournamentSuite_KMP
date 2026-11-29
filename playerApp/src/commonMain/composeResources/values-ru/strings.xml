@@ -349,6 +349,7 @@
     <string name="apps_mac_detail">Mac с Apple silicon</string>
     <string name="apps_windows_detail">Установщик для Windows 10 и 11</string>
     <string name="apps_linux_detail">Debian и Ubuntu</string>
+    <string name="apps_detail_version">%1$s · версия %2$s</string>
     <string name="apps_download">Скачать</string>
     <string name="apps_soon">Скоро</string>
     <string name="apps_this_device">Для этого устройства</string>
