@@ -13,20 +13,20 @@ untested, in order of priority. The last part lists the test tournaments of the 
 
 | Part | Code lines | Unit | UI (JVM) | Screenshot | Integration | Android E2E | Web E2E | Lines run | Branches run |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `domain`: business rules, use cases | 5,833 | 271 | – | – | – | – | – | 100 % | 95 % |
-| `data`: repositories, network, telemetry | 8,054 | 523 | – | – | – | – | – | 99 % | 90 % |
+| `domain`: business rules, use cases | 6,057 | 282 | – | – | – | – | – | 100 % | 95 % |
+| `data`: repositories, network, telemetry | 8,151 | 527 | – | – | – | – | – | 99 % | 90 % |
 | `designsystem`: theme, base components | 2,313 | – | 38 | 4 | – | – | – | 94 % | 61 % |
-| `ui`: shared Compose components | 18,565 | 114 | 363 | 27 | – | – | – | 97 % | 72 % |
-| `adminApp`: admin screens | 34,526 | 384 | 706 | 104 | – | 175 | 5 | 93 % | 72 % |
-| `playerApp`: player screens | 12,169 | 211 | 212 | 58 | – | 74 | 8 | 95 % | 69 % |
-| `androidApp`: Android entry point | 184 | – | – | – | – | – | – | – | – |
-| Backend: API routes and middleware | 4,098 | 68 | – | – | 380 | – | – | 93 % | 86 % |
-| Backend: services | 16,656 | 454 | – | – | 303 | – | – | 96 % | 88 % |
+| `ui`: shared Compose components | 18,769 | 114 | 367 | 27 | – | – | – | 97 % | 72 % |
+| `adminApp`: admin screens | 35,713 | 389 | 716 | 108 | – | 175 | 5 | 93 % | 72 % |
+| `playerApp`: player screens | 12,479 | 217 | 220 | 60 | – | 74 | 8 | 95 % | 69 % |
+| `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
+| Backend: API routes and middleware | 4,128 | 68 | – | – | 385 | – | – | 93 % | 86 % |
+| Backend: services | 17,061 | 468 | – | – | 303 | – | – | 96 % | 88 % |
 | Backend: models, clients, setup | 320 | 37 | – | – | – | – | – | 96 % | 83 % |
 | Backend: maintenance and seed scripts | 2,837 | 6 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
-| Repository scripts (Game day, smoke, versions) | 7,388 | 124 | – | – | – | – | – | – | – |
-| **Total** | **112,959** | **2,195** | **1,319** | **193** | **683** | **249** | **13** | **95 %** | **76 %** |
+| Repository scripts (Game day, smoke, versions) | 7,435 | 128 | – | – | – | – | – | – | – |
+| **Total** | **115,465** | **2,239** | **1,341** | **199** | **688** | **249** | **13** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.

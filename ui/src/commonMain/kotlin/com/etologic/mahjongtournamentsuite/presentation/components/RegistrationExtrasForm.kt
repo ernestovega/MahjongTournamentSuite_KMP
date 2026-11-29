@@ -1,0 +1,200 @@
+package com.etologic.mahjongtournamentsuite.presentation.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
+import com.etologic.mahjongtournamentsuite.domain.model.formatMoney
+import com.etologic.mahjongtournamentsuite.domain.model.formatPriceChange
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
+import mahjongtournamentsuite.ui.generated.resources.Res
+import mahjongtournamentsuite.ui.generated.resources.extras_answer
+import mahjongtournamentsuite.ui.generated.resources.extras_change_until
+import mahjongtournamentsuite.ui.generated.resources.extras_fee
+import mahjongtournamentsuite.ui.generated.resources.extras_locked
+import mahjongtournamentsuite.ui.generated.resources.extras_no
+import mahjongtournamentsuite.ui.generated.resources.extras_required
+import mahjongtournamentsuite.ui.generated.resources.extras_total
+import mahjongtournamentsuite.ui.generated.resources.extras_yes
+import org.jetbrains.compose.resources.stringResource
+
+/** The decimal separator of the language of the app: a point in English, a comma in the other languages. */
+fun moneyDecimalSeparator(): Char = if (Locale.current.language == "en") '.' else ','
+
+/** An amount in the currency of the tournament, as the people read it: "60 €", "£60". */
+fun money(cents: Long, currency: String): String = formatMoney(cents, currency, moneyDecimalSeparator())
+
+/** A price that adds or takes: "+ 35 €", "− 15 €", or empty for zero. */
+fun priceChange(cents: Long, currency: String): String = formatPriceChange(cents, currency, moneyDecimalSeparator())
+
+/** The text of an option: its label, or yes and no for a YES_NO question. */
+@Composable
+fun extraOptionLabel(field: RegistrationExtra, optionId: String): String = when {
+    field.type == RegistrationExtraType.YES_NO && optionId == RegistrationExtra.YES -> stringResource(Res.string.extras_yes)
+    field.type == RegistrationExtraType.YES_NO && optionId == RegistrationExtra.NO -> stringResource(Res.string.extras_no)
+    else -> field.option(optionId)?.label ?: optionId
+}
+
+/** The answer in a few words: "Yes", "Fish", "Sat, Sun", the text. Empty without an answer. */
+@Composable
+fun extraAnswerText(field: RegistrationExtra, answer: RegistrationExtraAnswer?): String {
+    if (answer == null) return ""
+    if (field.type == RegistrationExtraType.TEXT) return answer.text
+    return answer.optionIds.map { extraOptionLabel(field, it) }.joinToString(", ")
+}
+
+/**
+ * The extra options of the registration, as the person or an organizer answers them: yes or no, one option, several
+ * options or a text, each option with what it adds to the fee. A question that depends on a "no" is hidden. The
+ * questions of [lockedIds] show their answer without a change (the time to change it is over).
+ */
+@Composable
+fun RegistrationExtrasForm(
+    fields: List<RegistrationExtra>,
+    answers: Map<String, RegistrationExtraAnswer>,
+    onAnswers: (Map<String, RegistrationExtraAnswer>) -> Unit,
+    currency: String,
+    modifier: Modifier = Modifier,
+    lockedIds: Set<String> = emptySet(),
+    enabled: Boolean = true,
+    showChangeUntil: Boolean = true,
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+        RegistrationExtras.visible(fields, answers).forEach { field ->
+            val locked = field.id in lockedIds
+            val canChange = enabled && !locked
+            val answer = answers[field.id] ?: RegistrationExtraAnswer()
+            fun set(value: RegistrationExtraAnswer) = onAnswers(answers + (field.id to value))
+            Column(Modifier.fillMaxWidth().testTag("extra-${field.id}")) {
+                Text(field.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                if (field.required) {
+                    Text(stringResource(Res.string.extras_required), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (field.description.isNotBlank()) {
+                    Text(field.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                when (field.type) {
+                    RegistrationExtraType.YES_NO, RegistrationExtraType.ONE -> field.options.forEach { option ->
+                        MtsRadioRow(
+                            selected = option.id in answer.optionIds,
+                            onClick = { set(RegistrationExtraAnswer(optionIds = listOf(option.id))) },
+                            enabled = canChange,
+                            modifier = Modifier.fillMaxWidth().testTag("extra-${field.id}-${option.id}"),
+                        ) {
+                            OptionText(extraOptionLabel(field, option.id), priceChange(option.priceCents, currency))
+                        }
+                    }
+                    RegistrationExtraType.MANY -> field.options.forEach { option ->
+                        MtsCheckboxRow(
+                            checked = option.id in answer.optionIds,
+                            onCheckedChange = { checked ->
+                                val marked = if (checked) answer.optionIds + option.id else answer.optionIds - option.id
+                                set(RegistrationExtraAnswer(optionIds = field.options.map { it.id }.filter { it in marked }))
+                            },
+                            enabled = canChange,
+                            modifier = Modifier.fillMaxWidth().testTag("extra-${field.id}-${option.id}"),
+                        ) {
+                            OptionText(option.label, priceChange(option.priceCents, currency))
+                        }
+                    }
+                    RegistrationExtraType.TEXT -> OutlinedTextField(
+                        value = answer.text,
+                        onValueChange = { set(RegistrationExtraAnswer(text = it.take(RegistrationExtra.MAX_TEXT_LENGTH))) },
+                        label = { Text(stringResource(Res.string.extras_answer)) },
+                        enabled = canChange,
+                        modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xs).testTag("extra-${field.id}-text"),
+                    )
+                }
+                val until = field.changeUntil
+                when {
+                    locked -> Text(stringResource(Res.string.extras_locked), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    showChangeUntil && until != null -> Text(
+                        stringResource(Res.string.extras_change_until, formatLocalizedDate(until)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.OptionText(label: String, price: String) {
+    Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    if (price.isNotEmpty()) {
+        Text(price, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = MtsTheme.spacing.sm))
+    }
+}
+
+/**
+ * What the person pays and why, as lines of label and value: the fee, each answered question with its price or its
+ * answer, and the total. Nothing when the tournament has no fee and no answered question.
+ */
+@Composable
+fun RegistrationExtrasSummary(
+    feeCents: Long?,
+    currency: String,
+    fields: List<RegistrationExtra>,
+    answers: Map<String, RegistrationExtraAnswer>,
+    modifier: Modifier = Modifier,
+) {
+    val visible = RegistrationExtras.visible(fields, answers).filter { answers[it.id]?.isEmpty == false }
+    val total = RegistrationExtras.totalCents(feeCents, fields, answers)
+    if (feeCents == null && visible.isEmpty()) return
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+        if (feeCents != null) SummaryLine(stringResource(Res.string.extras_fee), money(feeCents, currency))
+        visible.forEach { field ->
+            val answer = answers[field.id]!!
+            val price = field.options.filter { it.id in answer.optionIds }.sumOf { it.priceCents }
+            val words = extraAnswerText(field, answer)
+            if (price != 0L) {
+                val label = if (field.type == RegistrationExtraType.YES_NO) field.title else "${field.title} · $words"
+                SummaryLine(label, priceChange(price, currency))
+            } else {
+                SummaryLine(field.title, words)
+            }
+        }
+        if (total != null) {
+            HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+            SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-total"))
+        }
+    }
+}
+
+@Composable
+private fun SummaryLine(label: String, value: String, bold: Boolean = false, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (bold) FontWeight.Bold else null,
+            modifier = Modifier.weight(1f).padding(end = MtsTheme.spacing.sm),
+        )
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = if (bold) FontWeight.Bold else null)
+    }
+}
+
+/** The total of the answers in one line, under the form: "Total: 95 €". Nothing without a fee and without prices. */
+@Composable
+fun RegistrationExtrasTotal(feeCents: Long?, currency: String, fields: List<RegistrationExtra>, answers: Map<String, RegistrationExtraAnswer>) {
+    val total = RegistrationExtras.totalCents(feeCents, fields, answers) ?: return
+    HorizontalDivider()
+    SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-form-total"))
+}

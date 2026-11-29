@@ -104,4 +104,21 @@ class WebAppsUiTest {
         // The iPhone app is not out yet: no version beside "Coming soon".
         onNodeWithText("App Store").assertExists()
     }
+
+    @Test
+    fun theMacOffersTheIntelDmgOnceAReleaseHasIt() = runComposeUiTest {
+        var device: AppPlatform? by mutableStateOf(AppPlatform.MACOS)
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                CompositionLocalProvider(LocalWebApps provides WebApps(device, { false }, {})) {
+                    AppList(device, macIntelUrl = "https://example.com/intel.dmg")
+                }
+            }
+        }
+        onNodeWithText("Download for Intel Macs").assertExists()
+        // The Mac as one of the other systems also offers it.
+        device = AppPlatform.WINDOWS
+        waitForIdle()
+        onNodeWithText("Download for Intel Macs").assertExists()
+    }
 }

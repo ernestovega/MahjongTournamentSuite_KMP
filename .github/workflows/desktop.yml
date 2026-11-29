@@ -8,14 +8,23 @@
 # macOS: signed with the Developer ID certificate and notarized with the App Store Connect API key, so it opens
 # without warnings. Secrets: MAC_DEVELOPER_ID_P12 (the .p12 in base64), MAC_DEVELOPER_ID_P12_PASSWORD and
 # APP_STORE_CONNECT_API_KEY. Without the certificate the DMG is built unsigned and the run says so.
-# Windows: an MSI without signature (SmartScreen warns the first time). Linux: a DEB.
+# Windows: an MSI without signature (SmartScreen warns the first time) for the release, and an MSIX for the Microsoft
+# Store, which signs it (scripts/msix.sh). From main, the input microsoft_store sends the MSIX to Partner Center: as a
+# draft that is finished there by hand, or straight to certification. Linux: a DEB.
 name: Publish · Desktop
 
 on:
   workflow_dispatch:
+    inputs:
+      microsoft_store:
+        description: "Microsoft Store (only from main): no, draft (upload and stop) or submit (send to certification)"
+        type: choice
+        default: "no"
+        options: ["no", "draft", "submit"]
 
+# One run per branch: a release from main never overlaps another, and a try on a branch does not wait for them.
 concurrency:
-  group: desktop-release
+  group: desktop-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -58,16 +67,26 @@ jobs:
         include:
           - name: macOS (Apple silicon)
             os: macos-26
-            task: packageDmg
+            task: :suite:packageDmg
             dir: dmg
+            file: MTS-macos-arm64.dmg
+          # jpackage builds for the processor of the runner, so the Intel DMG needs an Intel runner.
+          - name: macOS (Intel)
+            os: macos-15-intel
+            task: :suite:packageDmg
+            dir: dmg
+            file: MTS-macos-x64.dmg
           - name: Windows
             os: windows-latest
-            task: packageMsi
+            # The MSI, and the app as it is for the MSIX.
+            task: :suite:packageMsi :suite:createDistributable
             dir: msi
+            file: MTS-windows-x64.msi
           - name: Linux
             os: ubuntu-latest
-            task: packageDeb
+            task: :suite:packageDeb :suite:createDistributable
             dir: deb
+            file: mts_amd64.deb
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -115,7 +134,64 @@ jobs:
         env:
           # The analytics of the desktop app (data/build.gradle.kts).
           MTS_GA4_API_SECRET: ${{ secrets.MTS_GA4_API_SECRET }}
-        run: ./gradlew :suite:${{ matrix.task }} --no-configuration-cache
+        run: ./gradlew ${{ matrix.task }} --no-configuration-cache
+
+      # The package of the Microsoft Store, from the same app that the MSI installs. The identity is in the variables
+      # of the repository (Settings > Secrets and variables > Actions > Variables): it is not secret.
+      - name: MSIX for the Microsoft Store
+        if: runner.os == 'Windows'
+        env:
+          MSSTORE_IDENTITY_NAME: ${{ vars.MSSTORE_IDENTITY_NAME }}
+          MSSTORE_PUBLISHER: ${{ vars.MSSTORE_PUBLISHER }}
+          MSSTORE_PUBLISHER_DISPLAY_NAME: ${{ vars.MSSTORE_PUBLISHER_DISPLAY_NAME }}
+        run: scripts/msix.sh "${{ needs.version.outputs.version }}" msix/MTS-windows-x64.msix
+
+      # The Linux app as it is, which Flathub repackages (packaging/flatpak, docs/flathub.md).
+      - name: Tarball for Flathub
+        if: runner.os == 'Linux'
+        run: scripts/linux-tarball.sh "${{ needs.version.outputs.version }}" out/mts-linux-x64.tar.gz
+
+      # Builds the Flatpak from that tarball, as Flathub will, and runs the Flathub linter, so a broken recipe shows
+      # here before the Flathub bot takes the release. The bundle stays in the artifacts, to try it:
+      # flatpak install --user MTS.flatpak
+      - name: Flatpak
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install -y --user --noninteractive flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 org.flatpak.Builder
+          # The recipe with the local tarball in place of the release, under the name of the app id, as on Flathub.
+          mkdir -p flatpak/local
+          cp out/mts-linux-x64.tar.gz flatpak/local/
+          sed -E -e 's|^( *)url: https://github.com/.*/mts-linux-x64.tar.gz$|\1path: mts-linux-x64.tar.gz|' \
+            -e "/sha256: '@SHA256@'/d" \
+            packaging/flatpak/io.github.ernestovega.MahjongTournamentSuite_KMP.yml > flatpak/local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml
+          grep -q 'path: mts-linux-x64.tar.gz' flatpak/local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml
+          cd flatpak
+          # As Flathub builds it: flatpak-builder puts the screenshots into the repo (screenshots/x86_64), where the linter looks.
+          flatpak-builder --user --force-clean --repo=repo --mirror-screenshots-url=https://dl.flathub.org/media/ build local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml
+          flatpak build-bundle repo MTS.flatpak io.github.ernestovega.MahjongTournamentSuite_KMP
+          echo "Screenshots in the catalogue:"
+          zcat build/files/share/app-info/xmls/*.xml.gz 2>/dev/null | grep -iE '<image|<icon' || echo "(none)"
+          echo "Flathub linter (manifest, then the built repo):"
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml || echo "::warning::flatpak-builder-lint manifest has remarks (see above)."
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo || echo "::warning::flatpak-builder-lint repo has remarks (see above)."
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: flatpak-bundle
+          path: flatpak/MTS.flatpak
+          if-no-files-found: error
+
+      # Not in the release: an unsigned MSIX does not install by a double click. Only the Store job takes it.
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: msstore-msix
+          path: msix/*.msix
+          if-no-files-found: error
 
       - name: Notarize
         if: runner.os == 'macOS' && env.SIGNED == 'true'
@@ -145,16 +221,12 @@ jobs:
         run: |
           mkdir -p out
           FILE=$(ls suite/build/compose/binaries/main/${{ matrix.dir }}/* | head -1)
-          case "${{ matrix.dir }}" in
-            dmg) cp "$FILE" out/MTS-macos-arm64.dmg ;;
-            msi) cp "$FILE" out/MTS-windows-x64.msi ;;
-            deb) cp "$FILE" out/mts_amd64.deb ;;
-          esac
+          cp "$FILE" "out/${{ matrix.file }}"
           ls -la out
 
       - uses: actions/upload-artifact@v7
         with:
-          name: desktop-${{ matrix.dir }}
+          name: desktop-${{ matrix.file }}
           path: out/*
           if-no-files-found: error
 
@@ -183,9 +255,9 @@ jobs:
           cat > notes.md <<EOF
           MTS $VERSION for the desktop: the player part and the admin part, like the Android and iOS apps.
 
-          - **macOS** (Apple silicon): open the .dmg and drag MTS to Applications.
+          - **macOS**: open the .dmg and drag MTS to Applications. MTS-macos-arm64.dmg for Apple silicon (M1 and later), MTS-macos-x64.dmg for Intel.
           - **Windows**: run the .msi. Windows may warn the first time: More info > Run anyway.
-          - **Linux** (Debian, Ubuntu): \`sudo apt install ./mts_amd64.deb\`
+          - **Linux** (Debian, Ubuntu): \`sudo apt install ./mts_amd64.deb\`. Other systems: \`mts-linux-x64.tar.gz\` and run \`MTS/bin/MTS\`.
 
           The app tells you when a new version is out.
           EOF
@@ -195,3 +267,47 @@ jobs:
             --title "MTS Desktop $VERSION" \
             --notes-file notes.md
           echo "https://github.com/$GITHUB_REPOSITORY/releases/tag/desktop-v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+
+  # Sends the MSIX to the app in Partner Center. Only from main and only when asked: the first submission of the app is
+  # made by hand in Partner Center (docs/desktop-release.md, "Microsoft Store"); this one replaces the package of the
+  # next ones. "draft" leaves the submission open in Partner Center; "submit" sends it to certification, and the
+  # Store publishes it when it passes.
+  microsoft-store:
+    name: Microsoft Store
+    if: github.ref == 'refs/heads/main' && inputs.microsoft_store != 'no'
+    needs: [version, build]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: msstore-msix
+          path: msix
+
+      - uses: microsoft/setup-msstore-cli@v1
+
+      - name: Upload to Partner Center
+        env:
+          TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          PRODUCT_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+          MODE: ${{ inputs.microsoft_store }}
+        run: |
+          for name in TENANT_ID CLIENT_ID CLIENT_SECRET SELLER_ID; do
+            if [ -z "${!name}" ]; then echo "::error::The secret MSSTORE_$name is missing (docs/desktop-release.md)."; exit 1; fi
+          done
+          if [ -z "$PRODUCT_ID" ]; then echo "::error::The variable MSSTORE_PRODUCT_ID (the Store ID, 9N...) is missing."; exit 1; fi
+          msstore reconfigure --tenantId "$TENANT_ID" --sellerId "$SELLER_ID" --clientId "$CLIENT_ID" --clientSecret "$CLIENT_SECRET"
+          ARGS=()
+          if [ "$MODE" = "draft" ]; then ARGS+=(--noCommit); fi
+          msstore publish msix/MTS-windows-x64.msix --appId "$PRODUCT_ID" "${ARGS[@]}" --verbose
+          if [ "$MODE" = "draft" ]; then
+            echo "Microsoft Store: the MSIX is in a draft submission. Finish it in Partner Center." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Microsoft Store: the submission went to certification." >> "$GITHUB_STEP_SUMMARY"
+          fi

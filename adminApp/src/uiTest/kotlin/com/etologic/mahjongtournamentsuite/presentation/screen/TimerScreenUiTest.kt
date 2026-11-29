@@ -1,11 +1,16 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsBrandTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import kotlin.test.Test
@@ -240,6 +246,35 @@ class TimerScreenUiTest {
         onNodeWithText("Stop the round?").assertDoesNotExist()
         assertTrue(server.clockActions.isEmpty())
         onNodeWithText("1:30:00").assertExists()
+    }
+
+    @Test
+    fun theDialogsKeepThePurpleOfTheAdminAppOnTheColorOfTheOrganizer() = runComposeUiTest {
+        // Ernesto, 2026-11-29: on the Timer of a tournament in blue, the buttons of "Stop the round?" came out blue.
+        val server = server(RoundClock(roundId = 1, startedAtMs = now - 30 * min))
+        val controller = RoundTimerController(server, "t1", 1, deviceNowMs = { now })
+        setContent {
+            MtsTheme(useDarkTheme = true) {
+                MtsBrandTheme(Color(0xFF1565C0)) {
+                    TimerContent(controller = controller, themePreference = ThemePreference.Dark, onToggleTheme = {}, deviceNowMs = { now })
+                }
+            }
+        }
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+
+        onNodeWithContentDescription("Stop the round").performClick()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+
+        // The main button is filled with the purple of the admin app.
+        val stop = onNode(hasText("Stop") and hasClickAction()).captureToImage().toPixelMap()
+        val fill = stop[stop.width / 5, stop.height / 2]
+        assertEquals(Color(0xFF8E5CD9), fill.copy(alpha = 1f), "fill of Stop")
+        // Cancel is a text button, like in the other dialogs: no fill, only the purple text.
+        val cancel = onNode(hasText("Cancel") and hasClickAction()).captureToImage().toPixelMap()
+        val cancelBackground = cancel[2, cancel.height / 2]
+        assertTrue(cancelBackground.blue < 0.5f && cancelBackground.red < 0.5f, "Cancel has no fill: $cancelBackground")
     }
 
     @Test

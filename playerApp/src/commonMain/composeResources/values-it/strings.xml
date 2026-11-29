@@ -338,6 +338,7 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Mac con Apple silicon</string>
+    <string name="apps_mac_intel">Scarica per Mac con Intel</string>
     <string name="apps_windows_detail">Programma di installazione per Windows 10 e 11</string>
     <string name="apps_linux_detail">Debian e Ubuntu</string>
     <string name="apps_detail_version">%1$s · versione %2$s</string>
@@ -356,4 +357,9 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="ranking_frozen_notice">Classifica bloccata dopo il turno %1$d. I risultati finali arriveranno alla premiazione.</string>
     <string name="table_results_hidden_title">Risultati nascosti fino alla premiazione</string>
     <string name="table_results_hidden_message">Solo i giocatori di questo tavolo vedono le sue mani finché l'organizzazione non rivela i risultati.</string>
+    <string name="ranking_tiebreak_chicken">Pareggi: più punti mano in quelle mani pollo, poi più punti, poi più punteggio.</string>
+    <string name="ranking_tiebreak_best">Pareggi: una mano vinta pescando da sé prima di una vinta su scarto, poi più punti, poi più punteggio.</string>
+    <string name="preg_fee_label">Quota</string>
+    <string name="preg_extras_until">Puoi cambiare le tue opzioni fino al %1$s.</string>
+    <string name="preg_own_title">La tua iscrizione</string>
 </resources>

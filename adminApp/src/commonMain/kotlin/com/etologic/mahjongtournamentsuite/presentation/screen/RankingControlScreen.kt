@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Info
@@ -41,6 +42,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,6 +57,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -71,7 +75,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.open_projected_rankin
 import mahjongtournamentsuite.adminapp.generated.resources.organizer_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
 import mahjongtournamentsuite.adminapp.generated.resources.paging_start
-import mahjongtournamentsuite.adminapp.generated.resources.podium_revealed
+import mahjongtournamentsuite.adminapp.generated.resources.podium_place_1
+import mahjongtournamentsuite.adminapp.generated.resources.podium_place_2
+import mahjongtournamentsuite.adminapp.generated.resources.podium_place_3
+import mahjongtournamentsuite.adminapp.generated.resources.podium_place_revealed
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_display
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_hidden_message
@@ -86,9 +93,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playb
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
-import mahjongtournamentsuite.adminapp.generated.resources.reveal_first_place
-import mahjongtournamentsuite.adminapp.generated.resources.reveal_second_place
-import mahjongtournamentsuite.adminapp.generated.resources.reveal_third_place
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_best
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_tiebreak_chicken
+import mahjongtournamentsuite.adminapp.generated.resources.reveal_place
 import mahjongtournamentsuite.adminapp.generated.resources.seconds_short
 import mahjongtournamentsuite.adminapp.generated.resources.show_first_3
 import org.jetbrains.compose.resources.stringResource
@@ -317,29 +324,71 @@ private fun ListsCard(
                         }
                     }
                 }
+                // One button per place, in the order of the reveal: 3rd, 2nd, 1st. A revealed place shows a check, the
+                // next one is the button to press, and the ones after it wait (Ernesto, 2026-11-29).
                 val nextReveal = control.nextReveal(page, status.podiumSecret)
-                when {
-                    nextReveal != null -> FocusedButton(
-                        onClick = { change { it.reveal(page.key, page.podium) } },
-                        buttonModifier = Modifier.testTag("ranking_control_reveal_${page.key}"),
-                    ) {
-                        ButtonText(
-                            stringResource(
-                                when (nextReveal) {
-                                    3 -> Res.string.reveal_third_place
-                                    2 -> Res.string.reveal_second_place
-                                    else -> Res.string.reveal_first_place
-                                },
-                            ),
+                val shown = (control.revealed[page.key] ?: 0).coerceIn(0, 3)
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+                    for (place in 3 downTo 1) {
+                        if (place > page.podium) continue
+                        PodiumPlaceButton(
+                            place = place,
+                            revealed = place > 3 - shown,
+                            next = place == nextReveal,
+                            onReveal = { change { it.reveal(page.key, page.podium) } },
+                            modifier = Modifier.testTag(if (place == nextReveal) "ranking_control_reveal_${page.key}" else "ranking_control_place_${page.key}_$place"),
                         )
                     }
-                    !control.showsTopThree(status.podiumSecret) && page.podium > 0 -> Text(
-                        stringResource(Res.string.podium_revealed),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
             }
+        }
+        // How the ties of the special lists go (Ernesto, 2026-11-29).
+        val tiebreaks = listOfNotNull(
+            stringResource(Res.string.ranking_tiebreak_chicken).takeIf { status.pages.any { it.key == "chicken-hands" } },
+            stringResource(Res.string.ranking_tiebreak_best).takeIf { status.pages.any { it.key == "best-hands" } },
+        )
+        tiebreaks.forEach { text ->
+            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A place of the podium of a list: revealed (a check), the next to reveal (a button), or later (off). */
+@Composable
+private fun PodiumPlaceButton(place: Int, revealed: Boolean, next: Boolean, onReveal: () -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(
+        when (place) {
+            3 -> Res.string.podium_place_3
+            2 -> Res.string.podium_place_2
+            else -> Res.string.podium_place_1
+        },
+    )
+    val padding = PaddingValues(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.xs)
+    when {
+        revealed -> {
+            val description = stringResource(Res.string.podium_place_revealed, label)
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = MtsTheme.shapes.pill,
+                modifier = modifier.height(40.dp).semantics(mergeDescendants = true) { contentDescription = description },
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
+                    modifier = Modifier.padding(padding),
+                ) {
+                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    // In capitals, like the buttons beside it.
+                    Text(label.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+            }
+        }
+        next -> FocusedButton(onClick = onReveal, buttonModifier = modifier, contentPadding = padding) {
+            ButtonText(stringResource(Res.string.reveal_place, label))
+        }
+        else -> FocusedOutlinedButton(onClick = {}, enabled = false, buttonModifier = modifier, contentPadding = padding) {
+            ButtonText(label)
         }
     }
 }

@@ -83,29 +83,34 @@ class CalculateTournamentRankingsUseCase {
             }
         }
 
+        // Chicken hands: the most, then the most hand points in them, then table points, then score (Ernesto, 2026-11-29).
         val chickenRankings = playedHands
             .filter { it.isDone && it.isChickenHand }
-            .mapNotNull { it.playerWinnerId.toIntOrNull() }
-            .groupingBy { it }
-            .eachCount()
-            .mapNotNull { (playerId, count) ->
+            .mapNotNull { hand -> hand.playerWinnerId.toIntOrNull()?.let { it to (hand.handScore.toIntOrNull() ?: 0) } }
+            .groupBy({ it.first }, { it.second })
+            .mapNotNull { (playerId, handPoints) ->
                 byPlayerId[playerId]?.let { player ->
                     ChickenHandRanking(
                         position = 0,
                         playerId = playerId,
-                        chickenHands = count,
+                        chickenHands = handPoints.size,
                         points = player.points,
                         score = player.score,
+                        chickenHandPoints = handPoints.sum(),
                     )
                 }
             }
             .sortedWith(
                 compareByDescending<ChickenHandRanking> { it.chickenHands }
+                    .thenByDescending { it.chickenHandPoints }
                     .thenByDescending { it.points }
                     .thenByDescending { it.score },
             )
+            // The ten best, like the best hands (Ernesto, 2026-11-29).
+            .take(MAX_CHICKEN_HANDS)
             .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
 
+        // Best hands: the highest, then a self-draw before a discard, then table points, then score (Ernesto, 2026-11-29).
         val bestHands = playedHands
             .filter { it.isDone }
             .mapNotNull { hand ->
@@ -118,9 +123,15 @@ class CalculateTournamentRankingsUseCase {
                     handScore = handScore,
                     points = player.points,
                     score = player.score,
+                    selfDrawn = hand.playerLooserId.trim().let { it.isEmpty() || it == "-" },
                 )
             }
-            .sortedByDescending { it.handScore }
+            .sortedWith(
+                compareByDescending<BestHandRanking> { it.handScore }
+                    .thenByDescending { it.selfDrawn }
+                    .thenByDescending { it.points }
+                    .thenByDescending { it.score },
+            )
             .take(MAX_BEST_HANDS)
             .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
 
@@ -150,5 +161,6 @@ class CalculateTournamentRankingsUseCase {
 
     private companion object {
         const val MAX_BEST_HANDS = 10
+        const val MAX_CHICKEN_HANDS = 10
     }
 }

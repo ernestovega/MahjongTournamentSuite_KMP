@@ -36,7 +36,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptionsResult
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSource
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
@@ -352,7 +355,7 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> = noWrite()
     override suspend fun confirm(tournamentId: String, token: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = ok(own)
-    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean): AppResult<OwnRegistration> = noWrite()
+    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?): AppResult<OwnRegistration> = noWrite()
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> = noWrite()
     override suspend fun createTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun renameTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = noWrite()
@@ -381,6 +384,7 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
                     source = if (index < 8) RegistrationSource.IMPORT else RegistrationSource.SELF,
                     registeredAt = "2099-01-%02dT10:00:00Z".format(index + 1),
                     hasAccount = index == 0,
+                    extras = ScreenshotData.registrationAnswers(index),
                     // Two rows of the import with problems, marked for the organizer to fix them.
                     problems = when (index) {
                         1 -> listOf("INVALID_EMAIL")
@@ -397,6 +401,7 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
     override suspend fun adminUpdate(tournamentId: String, emaId: String, update: RegistrationUpdate): AppResult<AdminRegistration> = noWrite()
     override suspend fun adminRemove(tournamentId: String, emaId: String, notify: Boolean): AppResult<Unit> = noWrite()
     override suspend fun updateSettings(tournamentId: String, settings: RegistrationSettings): AppResult<RegistrationSettings> = noWrite()
+    override suspend fun updateOptions(tournamentId: String, options: RegistrationOptions): AppResult<RegistrationOptionsResult> = noWrite()
     override suspend fun previewImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> = noWrite()
     override suspend fun applyImport(tournamentId: String, fileName: String, bytes: ByteArray): AppResult<RegistrationImport> = noWrite()
     override suspend fun makeDraw(

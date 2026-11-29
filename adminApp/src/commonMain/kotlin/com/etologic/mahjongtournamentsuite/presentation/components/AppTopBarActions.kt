@@ -10,10 +10,10 @@ import androidx.compose.material.icons.filled.Exposure
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.outlined.Assessment
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -36,6 +37,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_button
 import mahjongtournamentsuite.adminapp.generated.resources.pc_top_bar
 import mahjongtournamentsuite.adminapp.generated.resources.players
+import mahjongtournamentsuite.adminapp.generated.resources.reg_title
 import mahjongtournamentsuite.adminapp.generated.resources.roles_open
 import mahjongtournamentsuite.adminapp.generated.resources.statistics
 import mahjongtournamentsuite.adminapp.generated.resources.teams
@@ -53,6 +55,8 @@ fun AppTopBarActions(
     onIdCards: (() -> Unit)? = null,
     onIdList: (() -> Unit)? = null,
     onPlayerAccounts: (() -> Unit)? = null,
+    /** The registrations after the draw: payments and extra options (the lunch, the dinner...). */
+    onRegistrations: (() -> Unit)? = null,
     onImportPlayers: (() -> Unit)? = null,
     /** True when the tournament has data. The import button then looks disabled and explains why it cannot run. */
     importLocked: Boolean = false,
@@ -100,6 +104,7 @@ fun AppTopBarActions(
         }
         onTeams?.let { AppTopBarButton(stringResource(Res.string.teams), Icons.Default.Groups, it, teamsFocusRequester) }
         onPlayerAccounts?.let { AppTopBarButton(stringResource(Res.string.top_bar_invitations), Icons.Default.Email, it) }
+        onRegistrations?.let { AppTopBarButton(stringResource(Res.string.reg_title), Icons.Default.HowToReg, it) }
         onImportPlayers?.let {
             AppTopBarButton(
                 stringResource(Res.string.import_players),

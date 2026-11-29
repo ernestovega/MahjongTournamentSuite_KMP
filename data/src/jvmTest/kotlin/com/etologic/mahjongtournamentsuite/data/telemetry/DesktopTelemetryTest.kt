@@ -98,6 +98,38 @@ class DesktopTelemetryTest {
     }
 
     @Test
+    fun everyEventSaysTheSystemOfTheComputer() {
+        val telemetry = telemetry()
+        telemetry.setConsent(true)
+
+        telemetry.event("login")
+
+        val device = nextHit().body.getValue("device").jsonObject
+        val expected = desktopDevice()
+        assertEquals("desktop", device.getValue("category").jsonPrimitive.content)
+        assertEquals(expected.operatingSystem, device.getValue("operating_system").jsonPrimitive.content)
+        assertEquals(expected.operatingSystemVersion, device.getValue("operating_system_version").jsonPrimitive.content)
+        assertEquals(expected.language, device.getValue("language").jsonPrimitive.content)
+    }
+
+    @Test
+    fun theSystemHasTheNamesThatGa4ShowsForTheWeb() {
+        assertEquals(DesktopDevice("Windows", "11", "es-ES"), desktopDevice("Windows 11", "10.0", "es-ES"))
+        assertEquals(DesktopDevice("Windows", "10", "en"), desktopDevice("Windows 10", "10.0", "en"))
+        assertEquals(DesktopDevice("Windows", "10.0", "en"), desktopDevice("Windows", "10.0", "en"))
+        assertEquals(DesktopDevice("Macintosh", "15.1", "es"), desktopDevice("Mac OS X", "15.1", "es"))
+        assertEquals(DesktopDevice("Linux", "6.8.0", "fr"), desktopDevice("Linux", " 6.8.0 ", "fr"))
+        assertEquals(DesktopDevice("FreeBSD", "14.0", "en"), desktopDevice("FreeBSD", "14.0", "en"))
+        assertEquals(DesktopDevice("(not set)", "", "en"), desktopDevice("", "", "en"))
+    }
+
+    @Test
+    fun aBodyWithoutADeviceHasNoDeviceField() {
+        val body = Json.parseToJsonElement(measurementBody("c", emptyMap(), 1, "login", emptyMap())).jsonObject
+        assertNull(body["device"])
+    }
+
+    @Test
     fun aScreenIsAScreenViewEvent() {
         val telemetry = telemetry()
         telemetry.setConsent(true)

@@ -95,6 +95,7 @@ export function registrationsRouter(): Router {
       email: input.email,
       foodRestrictions: input.foodRestrictions,
       consent: input.consent === true,
+      extras: input.extras,
       language: caller.language,
     }));
   }));
@@ -110,7 +111,9 @@ export function registrationsRouter(): Router {
 
   router.put("/:tournamentId/me", handle(async (req, res, caller) => {
     const input = body(req);
-    res.status(200).json(await updateOwnRegistration({ ...caller, foodRestrictions: input.foodRestrictions, consent: input.consent === true }));
+    res.status(200).json(await updateOwnRegistration({
+      ...caller, foodRestrictions: input.foodRestrictions, consent: input.consent === true, extras: input.extras,
+    }));
   }));
 
   // Leaving sends an email to the person and one to the organization.

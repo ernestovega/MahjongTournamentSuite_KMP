@@ -70,7 +70,7 @@ A platform without Analytics settings also sends no error log and shows no conse
 | `support_sent` | The support form sent a message (sign-in of both apps) | none |
 | `link_opened` | A page, a map or an email outside the app opens (both apps) | `kind`: `privacy_policy`, `versions`, `screenshot_gallery`, `api_docs`, `architecture_docs`, `staging`, `downloads` (DEV menu), `green_book`, `app_download` (the page of the apps of the web), `venue_map`, `venue_directions`, `organizer_email`, `combinations_source`. The address is never sent |
 | `profile_updated` | The user changed the own profile (both apps). Only a change that worked | `action`: `alias`, `photo_updated`, `photo_removed`, `photo_shown`, `photo_hidden`, `account_deleted` |
-| `registration` | A person registered in a tournament or changed the own registration (player app). Only a change that worked | `action`: `registered`, `confirmed` (the link of the email), `cancelled`, `food_updated`, `team_created`, `team_renamed`, `team_left`, `team_member_added`, `team_member_removed`, `no_ema_message` (a person without an EMA number wrote to the organization) |
+| `registration` | A person registered in a tournament or changed the own registration (player app). Only a change that worked | `action`: `registered`, `confirmed` (the link of the email), `cancelled`, `food_updated`, `extras_updated` (the answers to the extra options, such as the lunch or the dinner), `team_created`, `team_renamed`, `team_left`, `team_member_added`, `team_member_removed`, `no_ema_message` (a person without an EMA number wrote to the organization) |
 | `preference_changed` | The user changed the theme or the language (profile dialog or top bar) | `kind`: `theme` or `language`. `action`: the new value, `system`, `light` or `dark`, or the language tag such as `es` |
 | `action_failed` | Any request fails | `action`, `reason` |
 | `app_error` | The app caught a bug | `report_id`, `action`, `kind`, `reason` |
@@ -89,7 +89,7 @@ A platform without Analytics settings also sends no error log and shows no conse
 | Accounts | `account_created`, `account_updated`, `account_disabled`, `account_enabled`, `account_deleted`, `account_photo_updated`, `account_photo_removed`, `account_removed_from_organizations`, `account_request_approved`, `account_request_rejected`, `account_permissions_updated` |
 | Roles | `role_created`, `role_updated`, `role_deleted` |
 | Organizations | `organization_created`, `organization_updated`, `organization_deleted` |
-| Registrations | `registration_added`, `registration_updated`, `registration_removed`, `registration_settings_updated`, `registrations_imported`, `registrations_exported` (the CSV file of the list, made in the app), `draw_made` (the draw with the confirmed people), `player_count_changed` (whole tables leave or come before the first hand, with a new draw) |
+| Registrations | `registration_added`, `registration_updated`, `registration_removed`, `registration_settings_updated`, `registration_fee_updated` (the fee or its currency), `registration_extra_added`, `registration_extra_updated`, `registration_extra_moved`, `registration_extra_removed` (the extra options of the form: lunch, dinners...), `registration_extras_notified` (the people already registered got an email about a new option), `registrations_imported`, `registrations_exported` (the CSV file of the list, made in the app), `draw_made` (the draw with the confirmed people), `player_count_changed` (whole tables leave or come before the first hand, with a new draw) |
 | EMA registry | `registry_player_created`, `registry_player_updated`, `registry_photo_updated`, `registry_players_deleted` |
 
 Other admin work has its own event: `tournament_created`, `tournament_deleted`, `table_saved`, `players_imported`, `players_exported`, `accounts_sent`, `password_reset_requested`.
@@ -178,6 +178,10 @@ If you already filled the App Check values in the manifest, keep them. App Check
    the desktop app: `mts.ga4.apiSecret=...`. The variable `MTS_GA4_API_SECRET` also works, for example on CI.
    The build of the data module puts it in the resource `mts-desktop-telemetry.properties`. A build without it sends nothing.
 5. The desktop events appear in the stream of the admin web app. The user property `platform = desktop` tells them apart.
+6. The Measurement Protocol does not read the system of the computer by itself. Each desktop request sends it in the
+   `device` field: category `desktop`, the system (`Windows`, `Macintosh` or `Linux`, the names GA4 shows for the
+   web), its version (on Windows the 10 or 11 of the name, because Java says 10.0 for both) and the language. GA4
+   shows them in Tech details under Operating system and OS version (Ernesto 2026-11-29).
 
 ### 5. Server
 
