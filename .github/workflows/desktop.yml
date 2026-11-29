@@ -152,20 +152,21 @@ jobs:
           sudo apt-get install -y -q flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install -y --user --noninteractive flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 org.flatpak.Builder
-          mkdir -p flatpak
-          cp out/mts-linux-x64.tar.gz flatpak/
-          cp packaging/flatpak/io.github.ernestovega.MahjongTournamentSuite_KMP.yml flatpak/
-          # The recipe with the local tarball in place of the release.
+          # The recipe with the local tarball in place of the release, under the name of the app id, as on Flathub.
+          mkdir -p flatpak/local
+          cp out/mts-linux-x64.tar.gz flatpak/local/
           sed -E -e 's|^( *)url: https://github.com/.*/mts-linux-x64.tar.gz$|\1path: mts-linux-x64.tar.gz|' \
             -e "/sha256: '@SHA256@'/d" \
-            packaging/flatpak/io.github.ernestovega.MahjongTournamentSuite_KMP.yml > flatpak/local.yml
-          grep -q 'path: mts-linux-x64.tar.gz' flatpak/local.yml
+            packaging/flatpak/io.github.ernestovega.MahjongTournamentSuite_KMP.yml > flatpak/local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml
+          grep -q 'path: mts-linux-x64.tar.gz' flatpak/local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml
           cd flatpak
           # As Flathub builds it: flatpak-builder puts the screenshots into the repo (screenshots/x86_64), where the linter looks.
-          flatpak-builder --user --force-clean --repo=repo --mirror-screenshots-url=https://dl.flathub.org/media/ build local.yml
+          flatpak-builder --user --force-clean --repo=repo --mirror-screenshots-url=https://dl.flathub.org/media/ build local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml
           flatpak build-bundle repo MTS.flatpak io.github.ernestovega.MahjongTournamentSuite_KMP
+          echo "Screenshots in the catalogue:"
+          zcat build/files/share/app-info/xmls/*.xml.gz 2>/dev/null | grep -iE '<image|<icon' || echo "(none)"
           echo "Flathub linter (manifest, then the built repo):"
-          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest local.yml || echo "::warning::flatpak-builder-lint manifest has remarks (see above)."
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest local/io.github.ernestovega.MahjongTournamentSuite_KMP.yml || echo "::warning::flatpak-builder-lint manifest has remarks (see above)."
           flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo || echo "::warning::flatpak-builder-lint repo has remarks (see above)."
 
       - uses: actions/upload-artifact@v7
