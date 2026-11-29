@@ -350,7 +350,7 @@ jobs:
       id-token: write
     env:
       # Repository variables can change the track or the status. See docs/android-release.md.
-      PLAY_TRACK: ${{ vars.PLAY_TRACK || 'internal' }}
+      PLAY_TRACK: ${{ vars.PLAY_TRACK || 'production' }}
       PLAY_RELEASE_STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
     steps:
       - uses: actions/checkout@v7

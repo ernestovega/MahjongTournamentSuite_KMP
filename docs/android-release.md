@@ -77,12 +77,12 @@ already has, and only builds and uploads the app when its version code in `gradl
 (see [versioning.md](versioning.md)). A merge that does not bump an app does not upload it. When the version code is
 lower than the highest one on Google Play, the job fails.
 
-The new version goes to the **internal testing** track and is rolled out to the testers at once. To change that, add
+Since 2026-11-29 the new version goes straight to the **production** track (the testing tracks are no longer used). With managed publishing on, Play reviews it and it waits in Play Console until it is published. To change that, add
 repository variables in **Settings > Secrets and variables > Actions > Variables**:
 
 | Variable | Default | Values |
 |---|---|---|
-| `PLAY_TRACK` | `internal` | `internal`, `alpha` (closed testing), `beta` (open testing), `production` |
+| `PLAY_TRACK` | `production` | `internal`, `alpha` (closed testing), `beta` (open testing), `production` |
 | `PLAY_RELEASE_STATUS` | `completed` | `completed` (roll out at once), `draft` (prepare it, roll it out by hand in Play Console) |
 
 To release the same version on more tracks (for example production after internal testing), start the workflow on
@@ -106,7 +106,7 @@ Google Play access uses the same service account and Workload Identity Federatio
 
 2. In Play Console, **Users and permissions > Invite new users**, invite
    `github-deployer@mahjong-tournament-suite.iam.gserviceaccount.com`. Under **App permissions** add the app with
-   **Release to testing tracks** (add **Release to production...** only if `PLAY_TRACK` is `production`).
+   **Release to production, exclude devices, and use Play App Signing** (and **Release to testing tracks** if `PLAY_TRACK` is a testing track).
 3. Add these secrets to the environment `production` (**Settings > Environments > production > Environment
    secrets**). From the Mac, with the GitHub CLI signed in:
 

@@ -10,7 +10,7 @@
 gradle/libs.versions.toml is not there yet. In GitHub Actions it also writes `admin=true|false` to $GITHUB_OUTPUT,
 so the workflow only builds and uploads the app when it has a new version.
 
-`upload` uploads the bundle and releases it on the track $PLAY_TRACK (default `internal`) with the status
+`upload` uploads the bundle and releases it on the track $PLAY_TRACK (default `production`) with the status
 $PLAY_RELEASE_STATUS (default `completed`, which rolls it out to the testers at once). With the mapping file of R8 it
 also uploads it as the deobfuscation file of that version, so Play shows the crashes and ANRs with their real names.
 The bundle already carries it, so this only makes sure.
@@ -107,7 +107,7 @@ def pending() -> int:
 def upload(app: str, bundle: Path, mapping: Path | None = None) -> int:
     package = PACKAGES[app]
     version = local_versions()[app]
-    track = os.environ.get("PLAY_TRACK") or "internal"
+    track = os.environ.get("PLAY_TRACK") or "production"
     status = os.environ.get("PLAY_RELEASE_STATUS") or "completed"
     service = publisher()
     edits = service.edits()
