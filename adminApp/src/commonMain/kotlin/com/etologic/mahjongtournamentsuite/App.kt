@@ -12,6 +12,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
 import com.etologic.mahjongtournamentsuite.domain.model.FeatureFlags
 import com.etologic.mahjongtournamentsuite.domain.repository.FeatureFlagsRepository
@@ -267,10 +269,14 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                     }
                     screen<RankingControlRoute> { backStackEntry ->
                         val args = backStackEntry.toRoute<RankingControlRoute>()
+                        val tournamentsPresenter = koinInject<TournamentsPresenter>()
                         RankingControlScreen(
                             tournamentId = args.tournamentId,
                             onOpenProjection = { openRankings(navController, args.tournamentId) },
                             onBack = { navController.popBackStack() },
+                            loadTournamentName = {
+                                (tournamentsPresenter.loadTournaments() as? AppResult.Success)?.value?.firstOrNull { it.id == args.tournamentId }?.name
+                            },
                         )
                     }
                     screen<ActivityRoute> { backStackEntry ->

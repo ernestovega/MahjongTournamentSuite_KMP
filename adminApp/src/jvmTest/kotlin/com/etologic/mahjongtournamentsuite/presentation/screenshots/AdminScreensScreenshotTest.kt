@@ -465,6 +465,7 @@ class AdminScreensScreenshotTest {
                     remainingSeconds = 7,
                     resultsHidden = true,
                     podiumSecret = true,
+                    tournamentName = "Madrid Open 2026",
                 ),
             )
         }
@@ -497,6 +498,7 @@ class AdminScreensScreenshotTest {
                     remainingSeconds = 5,
                     part = 1,
                     parts = 3,
+                    tournamentName = "Madrid Open 2026",
                 ),
             )
         }

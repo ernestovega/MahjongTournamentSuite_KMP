@@ -1322,7 +1322,7 @@
     <string name="reveal_third_place">Открыть 3-е место</string>
     <string name="reveal_second_place">Открыть 2-е место</string>
     <string name="reveal_first_place">Открыть 1-е место</string>
-    <string name="ranking_control">Управление рейтингом</string>
+    <string name="ranking_control">Управление проецируемым рейтингом</string>
     <string name="ranking_control_not_open_title">Проецируемый рейтинг не открыт</string>
     <string name="ranking_control_not_open_message">Откройте его и перетащите окно на проектор. Управляйте им отсюда.</string>
     <string name="open_projected_ranking">Проецировать рейтинг</string>
@@ -1341,4 +1341,5 @@
     <string name="ranking_rows_per_screen">Строк на экране</string>
     <string name="ranking_seconds_per_page">Секунд на страницу</string>
     <string name="ranking_control_part">Часть %1$d из %2$d</string>
+    <string name="ranking_round_of">Раунд %1$d из %2$d</string>
 </resources>

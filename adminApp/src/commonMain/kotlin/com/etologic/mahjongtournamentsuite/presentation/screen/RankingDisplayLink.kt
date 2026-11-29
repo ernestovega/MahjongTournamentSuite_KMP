@@ -94,6 +94,8 @@ data class RankingDisplayStatus(
     /** The screen of the list on show, from 1, when the list takes more than one ([parts]) (Ernesto, 2026-11-27). */
     val part: Int = 1,
     val parts: Int = 1,
+    /** The name of the tournament, for the subtitle of the control screen (Ernesto, 2026-11-29). */
+    val tournamentName: String? = null,
 )
 
 /**

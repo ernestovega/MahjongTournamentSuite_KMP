@@ -1268,7 +1268,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="reveal_third_place">Revelar 3.º puesto</string>
     <string name="reveal_second_place">Revelar 2.º puesto</string>
     <string name="reveal_first_place">Revelar 1.er puesto</string>
-    <string name="ranking_control">Control del ranking</string>
+    <string name="ranking_control">Control del ranking proyectado</string>
     <string name="ranking_control_not_open_title">El ranking proyectado no está abierto</string>
     <string name="ranking_control_not_open_message">Ábrelo y lleva su ventana al proyector. Lo manejas desde aquí.</string>
     <string name="open_projected_ranking">Proyectar ranking</string>
@@ -1287,4 +1287,5 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_rows_per_screen">Filas por pantalla</string>
     <string name="ranking_seconds_per_page">Segundos por página</string>
     <string name="ranking_control_part">Parte %1$d de %2$d</string>
+    <string name="ranking_round_of">Ronda %1$d de %2$d</string>
 </resources>

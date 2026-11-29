@@ -1268,7 +1268,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="reveal_third_place">3. Platz enthüllen</string>
     <string name="reveal_second_place">2. Platz enthüllen</string>
     <string name="reveal_first_place">1. Platz enthüllen</string>
-    <string name="ranking_control">Ranglisten-Steuerung</string>
+    <string name="ranking_control">Steuerung der projizierten Rangliste</string>
     <string name="ranking_control_not_open_title">Die projizierte Rangliste ist nicht geöffnet</string>
     <string name="ranking_control_not_open_message">Öffne sie und zieh ihr Fenster auf den Projektor. Du steuerst sie von hier aus.</string>
     <string name="open_projected_ranking">Rangliste projizieren</string>
@@ -1287,4 +1287,5 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_rows_per_screen">Zeilen pro Bildschirm</string>
     <string name="ranking_seconds_per_page">Sekunden pro Seite</string>
     <string name="ranking_control_part">Teil %1$d von %2$d</string>
+    <string name="ranking_round_of">Runde %1$d von %2$d</string>
 </resources>

@@ -156,6 +156,76 @@ for (const path of PATHS) {
   });
 }
 
+// The check of a new build of the site, with a fake fetch of /version.json and fake timers.
+function loadWithBuilds(path, { pageBuild = "old", search = "" } = {}) {
+  const listeners = { window: {}, document: {} };
+  const adder = (target) => (type, handler) => ((listeners[target][type] ??= []).push(handler));
+  const state = { reloads: 0, served: "old", appended: [], intervals: [] };
+  const element = () => ({ style: {}, firstChild: { style: {} }, set innerHTML(_) {}, appendChild() {}, addEventListener() {} });
+  const document = {
+    visibilityState: "visible",
+    addEventListener: adder("document"),
+    createElement: element,
+    querySelector: (selector) => (selector.includes("mts-web-build") && pageBuild ? { getAttribute: () => pageBuild } : null),
+    documentElement: { appendChild: (node) => state.appended.push(node) },
+  };
+  const window = { location: { reload: () => state.reloads++, search }, addEventListener: adder("window") };
+  const fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ web: "1.0.0", build: state.served }) });
+  const setInterval = (handler) => state.intervals.push(handler);
+  vm.runInNewContext(readFileSync(path, "utf8"), {
+    window, document, fetch, setInterval, Date, Math, String, Promise, navigator: { language: "es-ES" },
+  });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const tick = async () => { state.intervals.forEach((handler) => handler()); await settle(); };
+  const fire = (type) => (listeners.document[type] ?? []).forEach((handler) => handler({}));
+  const hideTab = () => { document.visibilityState = "hidden"; fire("visibilitychange"); };
+  const showTab = async () => { document.visibilityState = "visible"; fire("visibilitychange"); await settle(); };
+  return { state, settle, tick, hideTab, showTab };
+}
+
+for (const path of PATHS) {
+  const name = path.pathname.split("/").slice(-4).join("/");
+
+  test(`${name}: a tab of the build on the site does nothing`, async () => {
+    const page = loadWithBuilds(path);
+    await page.settle();
+    await page.tick();
+    assert.equal(page.state.reloads, 0);
+    assert.equal(page.state.appended.length, 1); // Only the pull-to-refresh indicator.
+  });
+
+  test(`${name}: a projection of an old build reloads at once`, async () => {
+    const page = loadWithBuilds(path, { search: "?standalone=rankings&tournamentId=t1" });
+    page.state.served = "new";
+    await page.settle();
+    assert.equal(page.state.reloads, 1);
+  });
+
+  test(`${name}: another tab of an old build shows a notice, and reloads when it comes back from the background`, async () => {
+    const page = loadWithBuilds(path);
+    await page.settle();
+    page.state.served = "new";
+    await page.tick();
+    assert.equal(page.state.reloads, 0);
+    assert.equal(page.state.appended.length, 2);
+    page.hideTab();
+    await page.showTab();
+    assert.equal(page.state.reloads, 1);
+  });
+
+  test(`${name}: without a build in the page, the first one read is the page's`, async () => {
+    const page = loadWithBuilds(path, { pageBuild: null });
+    await page.settle();
+    await page.tick();
+    assert.equal(page.state.reloads, 0);
+    page.state.served = "new";
+    page.hideTab();
+    await page.tick();
+    await page.showTab();
+    assert.equal(page.state.reloads, 1);
+  });
+}
+
 test("both copies of recovery.js are equal", () => {
   assert.equal(readFileSync(PATHS[0], "utf8"), readFileSync(PATHS[1], "utf8"));
 });
