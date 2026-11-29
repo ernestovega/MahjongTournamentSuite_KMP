@@ -1228,7 +1228,7 @@ Change the places in Registrations.</string>
     <string name="table_qr_save">Save the cards of the tables</string>
     <string name="table_qr_no_tables">The tournament has no tables yet.\nThe cards can be printed after the draw.</string>
     <string name="table_qr_card_size">Size of each card: %1$s</string>
-    <string name="table_qr_hint">Scan the code to go to your table.</string>
+    <string name="table_qr_hint">Scan the code\nto go to your table.</string>
     <string name="table_qr_open_app">Or just open the app:</string>
     <plurals name="player_base_players">
         <item quantity="one">%1$d player</item>
