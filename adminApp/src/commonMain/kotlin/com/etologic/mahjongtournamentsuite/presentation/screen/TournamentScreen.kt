@@ -563,7 +563,7 @@ fun TournamentScreen(
                 // The code of the tournament in a window of its own, to project it, as the Timer and the Ranking. It does not
                 // leave the table, so it opens also with changes not saved.
                 // Its menu chooses the theme of the window: light or dark.
-                TableQrTopBarButton(enabled = tournament != null) { dark ->
+                TableQrTopBarButton(link = tournament?.myTableQrLink(PublicSite.url), enabled = tournament != null) { dark ->
                     tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor, dark) }
                 }
             },
