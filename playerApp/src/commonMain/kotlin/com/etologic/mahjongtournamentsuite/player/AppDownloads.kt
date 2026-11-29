@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -313,6 +314,10 @@ private fun ComingSoon(featured: Boolean = false) {
 @Composable
 private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
     val url = AppDownloads.url(platform)
+    if (LocalCompactApps.current) {
+        CompactFeaturedApp(platform, url, version, macIntelUrl, onOpen)
+        return
+    }
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.md),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -344,6 +349,45 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
     }
 }
+
+/**
+ * [FeaturedApp] in the notice of the apps, where the height is scarce (Ernesto, 29-nov-2026): the icon beside the
+ * system and the detail, and the button centered under them.
+ */
+@Composable
+private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+            Icon(platform.icon, contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+            Column {
+                Text(
+                    stringResource(Res.string.apps_this_device),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MtsTheme.colors.link,
+                )
+                Text(platform.title(), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    platform.detailText(url != null, version),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (url == null) {
+            ComingSoon()
+        } else {
+            DebouncedButton(onClick = { onOpen(url) }, modifier = Modifier.widthIn(min = 220.dp)) { ButtonText(platform.buttonText()) }
+        }
+        if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
+    }
+}
+
+/** True inside the notice of the apps: [FeaturedApp] takes less height there. */
+private val LocalCompactApps = staticCompositionLocalOf { false }
 
 /** The DMG for Intel Macs, under the Mac. "Intel Macs: coming soon" while no release has it (Ernesto, 29-nov-2026). */
 @Composable
@@ -499,18 +543,12 @@ internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) 
                 ScrollableColumnWithScrollbar(
                     inDialog = true,
                     state = rememberScrollState(),
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp),
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
                 ) {
                     MtsDialogText(stringResource(Res.string.apps_notice_message))
-                    AppList(device)
-                }
-            },
-            confirmButton = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                ) {
+                    CompositionLocalProvider(LocalCompactApps provides true) { AppList(device) }
+                    // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
                     MtsDialogButtons {
                         DebouncedButton(onClick = { onClose(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
                         AppTextButton(onClick = { onClose(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
@@ -524,6 +562,7 @@ internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) 
                     )
                 }
             },
+            confirmButton = {},
         )
     }
 }

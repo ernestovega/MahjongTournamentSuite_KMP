@@ -455,6 +455,9 @@ fun TableQrTopBarButton(link: String?, enabled: Boolean, onOpen: (dark: Boolean)
                     modifier = Modifier.testTag(if (dark) "table_qr_show_dark" else "table_qr_show_light"),
                 )
             }
+            // The language that the room reads on the QR, English by default (Ernesto, 2026-11-29).
+            HorizontalDivider()
+            ProjectionLanguageMenuItem(Projection.QR)
             // With a window open, the choices above change its theme; this one opens one more with the same theme.
             if (link != null && TableQrDisplayLink.isOpen(link)) {
                 HorizontalDivider()

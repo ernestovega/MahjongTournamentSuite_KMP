@@ -12,9 +12,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.etologic.mahjongtournamentsuite.domain.model.AppResult
-import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.FeatureFlags
 import com.etologic.mahjongtournamentsuite.domain.repository.FeatureFlagsRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.SupportRepository
@@ -59,6 +58,7 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPosi
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
 import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
+import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.screen
 import com.etologic.mahjongtournamentsuite.presentation.screen.ActivityScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.DesignSystemScreen
@@ -68,6 +68,8 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationsScre
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerBaseScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayersScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.Projection
+import com.etologic.mahjongtournamentsuite.presentation.screen.ProvideProjectionLanguage
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationsScreen
@@ -123,7 +125,10 @@ fun RankingApp(tournamentId: String, modules: List<Module> = adminAppModules) {
             val themeController = rememberThemeController()
             CompositionLocalProvider(LocalThemeController provides themeController) {
                 MtsTheme(useDarkTheme = themeController.isDarkTheme) {
-                    TrackedScreen("Rankings") { RankingStandaloneScreen(tournamentId) }
+                    // In the language chosen for the projections, not the one of the app (Ernesto, 2026-11-29).
+                    ProvideProjectionLanguage(Projection.RANKING) {
+                        TrackedScreen("Rankings") { RankingStandaloneScreen(tournamentId) }
+                    }
                 }
             }
         }
@@ -145,7 +150,9 @@ fun TableQrApp(
     AppWithModules(modules = modules) {
         ProvideAppLanguage {
             MtsTheme(useDarkTheme = dark) {
-                TrackedScreen("TableQrProjection") { TableQrProjectionScreen(tournamentName, link, logoUrl, organizerName, organizerColor, initialDark = dark) }
+                ProvideProjectionLanguage(Projection.QR) {
+                    TrackedScreen("TableQrProjection") { TableQrProjectionScreen(tournamentName, link, logoUrl, organizerName, organizerColor, initialDark = dark) }
+                }
             }
         }
     }
@@ -181,8 +188,10 @@ private fun AppWithModules(
 fun TimerApp(tournamentId: String?, initialRound: Int = 1, modules: List<Module> = adminAppModules) {
     AppWithModules(modules = modules) {
         // The Timer without a tournament has its own name, so the reports tell the two apart.
-        TrackedScreen(if (tournamentId == null) "IndependentTimer" else "Timer") {
-            TimerStandaloneScreen(tournamentId = tournamentId, initialRound = initialRound)
+        ProvideProjectionLanguage(Projection.TIMER) {
+            TrackedScreen(if (tournamentId == null) "IndependentTimer" else "Timer") {
+                TimerStandaloneScreen(tournamentId = tournamentId, initialRound = initialRound)
+            }
         }
     }
 }

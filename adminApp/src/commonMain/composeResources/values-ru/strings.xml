@@ -1403,8 +1403,9 @@
     <string name="regx_money">Ожидается %1$s · оплачено %2$s</string>
     <string name="ranking_round_of">Раунд %1$d из %2$d</string>
     <string name="ranking_ties_title">При равенстве</string>
-    <string name="ranking_tiebreak_players">Больше очков, затем больше счёта.</string>
-    <string name="ranking_tiebreak_teams">Больше очков всех игроков команды вместе, затем больше счёта.</string>
-    <string name="ranking_tiebreak_chicken">Больше очков за эти куриные руки, затем больше очков, затем больше счёта.</string>
-    <string name="ranking_tiebreak_best">Рука с самостоятельного набора выше руки со сброса, затем больше очков, затем больше счёта.</string>
+    <string name="ranking_tiebreak_players">Больше очков стола, затем больше счёта.</string>
+    <string name="ranking_tiebreak_teams">Больше очков стола всех игроков команды вместе, затем больше счёта.</string>
+    <string name="ranking_tiebreak_chicken">Больше очков за эти куриные руки, затем больше очков стола, затем больше счёта.</string>
+    <string name="ranking_tiebreak_best">Рука с самостоятельного набора выше руки со сброса, затем больше очков стола, затем больше счёта.</string>
+    <string name="projection_language">Язык на экране</string>
 </resources>

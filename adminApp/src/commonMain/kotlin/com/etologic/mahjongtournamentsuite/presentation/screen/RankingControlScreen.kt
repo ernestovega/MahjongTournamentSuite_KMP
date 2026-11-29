@@ -493,6 +493,8 @@ private fun DisplayCard(
         ) {
             ThemeSelector()
         }
+        // The language of the projected ranking, not of this screen (Ernesto, 2026-11-29).
+        ProjectionLanguageSelector(Projection.RANKING, Modifier.fillMaxWidth())
     }
 }
 
