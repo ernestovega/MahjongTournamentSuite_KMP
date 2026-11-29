@@ -156,4 +156,18 @@ class PullToRefreshUiTest {
         waitForIdle()
         onNodeWithTag(PULL_TO_REFRESH_INDICATOR_TAG).assertDoesNotExist()
     }
+
+    @Test
+    fun aSecondPullSoonAfterOnlyShowsTheIndicator() = runComposeUiTest {
+        var pulls = 0
+        show(pullToRefresh = { PullToRefresh(false) { pulls++ } })
+
+        onNodeWithTag("list").performTouchInput { swipeDown(startY = top + 10f, endY = bottom, durationMillis = 400) }
+        waitForIdle()
+        onNodeWithTag("list").performTouchInput { swipeDown(startY = top + 10f, endY = bottom, durationMillis = 400) }
+        waitForIdle()
+
+        assertEquals(1, pulls, "The second pull came within $PULL_TO_REFRESH_PAUSE")
+        assertEquals(1, telemetry.refreshes.size)
+    }
 }

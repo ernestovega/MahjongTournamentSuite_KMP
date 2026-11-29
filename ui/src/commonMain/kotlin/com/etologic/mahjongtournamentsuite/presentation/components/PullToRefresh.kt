@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -35,7 +36,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberRefreshTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /**
  * What a list does when the person pulls it down from its top: [onRefresh] loads it again from the server, and
@@ -71,6 +76,9 @@ fun ProvidePullToRefresh(pullToRefresh: PullToRefresh) {
 internal class PullToRefreshSlot {
     val entries = mutableStateListOf<PullToRefreshEntry>()
     val inner: PullToRefresh? get() = entries.lastOrNull { it.value != null }?.value
+
+    /** When the screen last loaded with a pull, for [PULL_TO_REFRESH_PAUSE]. */
+    var lastPull: TimeSource.Monotonic.ValueTimeMark? = null
 }
 
 @Stable
@@ -127,16 +135,31 @@ internal fun PullToRefreshArea(
     val shown = (slot.inner ?: pullToRefresh)?.takeIf { LocalPullToRefreshEnabled.current }
     val state = rememberPullToRefreshState()
     val trackRefresh = rememberRefreshTracking()
-    val isRefreshing = shown?.isRefreshing == true
+    // A pull soon after the last one only shows the indicator for a moment: every pull reads everything from the
+    // server, and a room of players pulling again and again must not overload it (Ernesto, 2026-11-29).
+    var resting by remember { mutableStateOf(false) }
+    LaunchedEffect(resting) {
+        if (resting) {
+            delay(RESTING_PULL_MILLIS)
+            resting = false
+        }
+    }
+    val isRefreshing = shown?.isRefreshing == true || resting
     Box(
         modifier.pullToRefresh(
             isRefreshing = isRefreshing,
             state = state,
             enabled = enabled && shown != null,
             onRefresh = {
-                if (shown != null) {
-                    trackRefresh()
-                    shown.onRefresh()
+                val last = slot.lastPull
+                when {
+                    shown == null -> Unit
+                    last != null && last.elapsedNow() < PULL_TO_REFRESH_PAUSE -> resting = true
+                    else -> {
+                        slot.lastPull = TimeSource.Monotonic.markNow()
+                        trackRefresh()
+                        shown.onRefresh()
+                    }
                 }
             },
         ),
@@ -190,6 +213,12 @@ private fun PullToRefreshIndicator(state: PullToRefreshState, isRefreshing: Bool
 }
 
 private val IndicatorProgressSize = 20.dp
+
+/** The least time between two pulls that load a screen. A pull sooner only shows the indicator. */
+val PULL_TO_REFRESH_PAUSE: Duration = 10.seconds
+
+/** How long the indicator stays after a pull within [PULL_TO_REFRESH_PAUSE]. */
+private const val RESTING_PULL_MILLIS = 600L
 
 /** The space between the top edge of the content and the indicator while it loads. */
 private val IndicatorRestingGap = 12.dp
