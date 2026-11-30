@@ -65,6 +65,7 @@ A platform without Analytics settings also sends no error log and shows no conse
 | `seats_assigned` | A player sets the seats of the table before the first hand (player app) | |
 | `round_clock` | A button of the Timer (admin app) | `action`: `started` (the gong), `paused`, `resumed`, `started_ago` ("The round started N minutes ago"), `time_set`, `reset`, `stopped` (the round ends before its time). `kind`: `tournament` or `independent`. The confirmation of a reset of a round with hands is not counted again |
 | `ranking_control` | A control of Ranking control, the remote of the projected ranking (admin app, desktop and web) | `action`: `projection_opened` (the button that opens the projection), `played`, `paused`, `list_shown` (a list chosen to show now), `place_revealed` (one more place of the hidden top three), `place_hidden` (a revealed place hidden again), `top_three_shown`, `top_three_hidden`, `hidden_results_shown`, `hidden_results_hidden` (the room may see the ranking while the public cannot, or not). The sliders, the logos and the theme are not counted |
+| `round_control_tables` | The tables of Round control (admin app) | `action`: `reviewed` (Review, above the rounds, went to the first round that still has open tables), `all_selected` ("Select open tables" checked every open table of the round) |
 | `table_reminder` | The reminder of the own table (player app) | `action`: `shown` (once for each round), `opened` (the button to the table), `closed`, `button` (the floating "Go to my table" button while the round plays). `kind`: `starts_soon`, `awaiting_gong` or `playing` |
 | `results_shared` | The results of a player are shared as an image: Results tab of a player (My results for the own player) (player app). Android opens the share sheet, the web the share sheet of the browser or a download, the desktop a save dialog | none |
 | `ranking_shared` | A ranking is shared as an image: Share button of the Ranking tab of a tournament, from its preview dialog (player app). Same ways to share as `results_shared` | `scope`: `now` (the ranking of now) or `round` (the ranking after a past round) |
@@ -85,7 +86,7 @@ A platform without Analytics settings also sends no error log and shows no conse
 | Group | Words |
 | --- | --- |
 | Tournament | `tournament_renamed`, `tournament_settings_updated`, `results_visibility_changed`, `table_reset` |
-| Round control (Timer) | `round_control_changed` (the manual control, plan B), `tables_completed` (close the open tables of finished rounds) |
+| Round control (Timer) | `round_control_changed` (the manual control, plan B), `tables_completed` (the tables checked in the list of a round, completed at once) |
 | Players and teams | `player_assigned`, `player_unassigned`, `player_substituted`, `substitution_cleared`, `team_updated`, `emails_saved` |
 | Exports | `id_cards_exported`, `id_list_exported`, `table_qr_exported`, `id_card_proof_created`, `ema_report_exported`, `score_sheets_exported` (the printable score sheets of the tables) |
 | Accounts | `account_created`, `account_updated`, `account_disabled`, `account_enabled`, `account_deleted`, `account_photo_updated`, `account_photo_removed`, `account_removed_from_organizations`, `account_request_approved`, `account_request_rejected`, `account_permissions_updated` |

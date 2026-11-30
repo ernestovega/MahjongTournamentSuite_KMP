@@ -229,7 +229,7 @@ class RoundTimerController(
     }
 
     /**
-     * Marks as completed the open tables of the finished rounds, the button of the round control. Admins only.
+     * Marks as completed the tables checked in the list of a round, "Close selected" of the round control. Admins only.
      * The tournament is read again, since closing its last open tables completes it. Answers how many closed.
      */
     suspend fun completeTables(tables: List<TableKey>): AppResult<Int> {

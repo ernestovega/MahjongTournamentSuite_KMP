@@ -839,13 +839,10 @@
         <item quantity="other">Hay %1$d mesas abiertas en rondas finalizadas</item>
     </plurals>
     <string name="round_control_finished_review">Revisar</string>
-    <string name="round_control_finished_title">Mesas abiertas en rondas finalizadas</string>
-    <string name="round_control_finished_col_round">Ronda</string>
-    <string name="round_control_finished_col_table">Mesa</string>
-    <string name="round_control_finished_col_hands">Manos</string>
-    <string name="round_control_finished_go">Ver</string>
-    <string name="round_control_finished_close_selected">Cerrar seleccionadas</string>
     <string name="round_control_finished_badge">Mesas abiertas: %1$d</string>
+    <string name="round_control_select_open_tables">Seleccionar abiertas (%1$d)</string>
+    <string name="round_control_complete_selected">Cerrar seleccionadas (%1$d)</string>
+    <string name="round_control_select_table">Seleccionar mesa %1$d</string>
     <string name="timer_manual_warning">Control manual de ronda activo: el reloj no decide lo que pueden hacer los jugadores.\nCámbialo en Control de ronda.</string>
     <string name="activity_action_round_control">Control de ronda cambiado</string>
     <string name="round_control_round_in_play">Es la ronda en juego.</string>

@@ -859,13 +859,10 @@
         <item quantity="other">В завершённых раундах %1$d открытых стола</item>
     </plurals>
     <string name="round_control_finished_review">Проверить</string>
-    <string name="round_control_finished_title">Открытые столы в завершённых раундах</string>
-    <string name="round_control_finished_col_round">Раунд</string>
-    <string name="round_control_finished_col_table">Стол</string>
-    <string name="round_control_finished_col_hands">Раздачи</string>
-    <string name="round_control_finished_go">Посмотреть</string>
-    <string name="round_control_finished_close_selected">Закрыть выбранные</string>
     <string name="round_control_finished_badge">Открытых столов: %1$d</string>
+    <string name="round_control_select_open_tables">Выбрать открытые столы (%1$d)</string>
+    <string name="round_control_complete_selected">Закрыть выбранные (%1$d)</string>
+    <string name="round_control_select_table">Выбрать стол %1$d</string>
     <string name="timer_manual_warning">Включено ручное управление раундом: часы не решают, что могут делать игроки.\nИзмените это в Управлении раундом.</string>
     <string name="activity_action_round_control">Управление раундом изменено</string>
     <string name="round_control_round_in_play">Это текущий раунд.</string>

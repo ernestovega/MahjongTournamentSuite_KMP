@@ -19,6 +19,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -51,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -62,9 +67,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ControlMode
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
 import com.etologic.mahjongtournamentsuite.domain.model.TABLE_HAS_ALL_HANDS
-import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
-import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
@@ -81,6 +84,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -89,6 +93,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRoundTablesAction
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -113,6 +120,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.round_control_auto
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_clock
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_clock_help
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_closed
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_complete_selected
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_completed_notice
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_finished_badge
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_finished_notice
@@ -130,6 +138,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.round_control_round_i
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_running
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_seats
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_seats_help
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_select_open_tables
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_select_table
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_start_blocked
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_all_hands_done
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_completed
@@ -187,7 +197,6 @@ fun RoundControlScreen(
     RoundControlContent(
         controller = controller,
         loadTables = { mode -> repository.listTournamentTables(tournamentId, null, mode) },
-        loadRoundHands = { roundId -> repository.getRoundTablesWithHands(tournamentId, roundId, RefreshMode.FORCE) },
         setResultsRevealed = { revealed -> tournaments.setResultsRevealed(tournamentId, revealed) },
         onBack = onBack,
     )
@@ -206,8 +215,6 @@ internal fun RoundControlContent(
     controller: RoundTimerController,
     /** Every table of the tournament: the round strip shows the status of each round. */
     loadTables: suspend (mode: RefreshMode) -> AppResult<List<TournamentTable>>,
-    /** The tables of a round with their hands: the review of the open tables counts the hands entered. */
-    loadRoundHands: suspend (roundId: Int) -> AppResult<List<Pair<TableState, List<TableHand>>>>,
     onBack: () -> Unit,
     /** The prize giving: reveals the hidden results, or hides them again. */
     setResultsRevealed: suspend (revealed: Boolean) -> AppResult<Unit> = { AppResult.Success(Unit) },
@@ -219,10 +226,11 @@ internal fun RoundControlContent(
     var error by remember { mutableStateOf<AppError?>(null) }
     var prompt by remember { mutableStateOf<RoundControlPrompt?>(null) }
     var busy by remember { mutableStateOf(false) }
-    // The review of the open tables of the finished rounds. It follows the tables, so the closed ones leave it.
-    var reviewing by remember { mutableStateOf(false) }
-    // The table to scroll to after "Go to the round" in the review.
+    val telemetry = LocalTelemetry.current
+    // The first open table of the finished rounds, to scroll to after Review.
     var scrollToTable by remember { mutableStateOf<TableKey?>(null) }
+    // The tables of the selected round checked to complete at once. A new round starts with none.
+    var selectedTables by remember(state.roundId) { mutableStateOf(emptySet<Int>()) }
     // Bumped after a table changes its completed mark, so the tables load again at once.
     var tablesRevision by remember { mutableStateOf(0) }
 
@@ -270,7 +278,7 @@ internal fun RoundControlContent(
         }
     }
 
-    // Busy until the tables load again, so the review never shows a closed table as open.
+    // Busy until the tables load again, so the list never shows a closed table as open.
     fun closeTables(tables: List<TableKey>) {
         if (busy) return
         busy = true
@@ -371,21 +379,12 @@ internal fun RoundControlContent(
         )
         null -> Unit
     }
-    // Once every table is closed, the review has nothing left to show.
-    if (reviewing && finishedOpenTables.isEmpty() && !busy) reviewing = false
-    if (reviewing) {
-        OpenTablesReviewDialog(
-            tables = finishedOpenTables,
-            busy = busy,
-            loadRoundHands = loadRoundHands,
-            onGoTo = { table ->
-                reviewing = false
-                controller.selectRound(table.roundId)
-                scrollToTable = table
-            },
-            onCloseSelected = { selected -> closeTables(selected) },
-            onDismiss = { reviewing = false },
-        )
+    // Review goes straight to the first round that still has open tables, and to its first open table (Ernesto, 2026-11-29).
+    fun reviewOpenTables() {
+        val first = firstOpenTable(finishedOpenTables) ?: return
+        telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.REVIEWED))
+        controller.selectRound(first.roundId)
+        scrollToTable = first
     }
     PreviousRoundDialogs(state, controller)
     if (state.confirmReset) {
@@ -425,7 +424,7 @@ internal fun RoundControlContent(
                         FinishedRoundsNotice(
                             openTables = finishedOpenTables,
                             enabled = !busy,
-                            onReview = { reviewing = true },
+                            onReview = ::reviewOpenTables,
                         )
                     }
                 }
@@ -493,6 +492,12 @@ internal fun RoundControlContent(
                         control = state.control,
                         enabled = !busy,
                         onChange = ::change,
+                        selected = selectedTables,
+                        onSelectedChange = { selectedTables = it },
+                        onSelectAll = {
+                            telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.ALL_SELECTED))
+                        },
+                        onCompleteSelected = { ids -> closeTables(ids.map { TableKey(state.roundId, it) }) },
                         scrollTo = scrollToTable?.takeIf { it.roundId == state.roundId }?.tableId,
                         onScrolled = { scrollToTable = null },
                     )
@@ -724,7 +729,13 @@ private fun TablesCard(
     control: RoundControl,
     enabled: Boolean,
     onChange: (RoundControlChange) -> Unit,
-    /** A table to bring into view once, after "Go to the round" in the review of the open tables. */
+    /** The open tables checked to complete at once. Only open tables can be checked. */
+    selected: Set<Int> = emptySet(),
+    onSelectedChange: (Set<Int>) -> Unit = {},
+    /** "Select open tables" checked every open table of the round. */
+    onSelectAll: () -> Unit = {},
+    onCompleteSelected: (List<Int>) -> Unit = {},
+    /** A table to bring into view once, after Review. */
     scrollTo: Int? = null,
     onScrolled: () -> Unit = {},
 ) {
@@ -734,10 +745,25 @@ private fun TablesCard(
             tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables))
             else -> BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val wide = maxWidth >= TABLE_ROW_WIDE_MIN_WIDTH
+                val openIds = tables.filterNot { it.isCompleted }.map { it.tableId }.toSet()
+                // A table that closed (here, by another admin or by the players) leaves the selection.
+                val checked = selected intersect openIds
                 Column(Modifier.fillMaxWidth()) {
+                    if (openIds.isNotEmpty()) {
+                        SelectionBar(
+                            openCount = openIds.size,
+                            selectedCount = checked.size,
+                            enabled = enabled,
+                            onSelectAll = { all ->
+                                onSelectedChange(if (all) openIds else emptySet())
+                                if (all) onSelectAll()
+                            },
+                            onComplete = { onCompleteSelected(checked.sorted()) },
+                        )
+                    }
                     if (wide) TableRowsHeader()
                     tables.forEachIndexed { index, table ->
-                        if (index > 0 || wide) HorizontalDivider()
+                        if (index > 0 || wide || openIds.isNotEmpty()) HorizontalDivider()
                         val requester = remember { BringIntoViewRequester() }
                         if (scrollTo == table.tableId) {
                             LaunchedEffect(scrollTo) {
@@ -752,12 +778,40 @@ private fun TablesCard(
                             handsMode = control.tables[table.tableId] ?: ControlMode.AUTO,
                             enabled = enabled,
                             wide = wide,
+                            checked = table.tableId in checked,
+                            onCheckedChange = { on -> onSelectedChange(if (on) checked + table.tableId else checked - table.tableId) },
                             modifier = Modifier.fillMaxWidth().bringIntoViewRequester(requester).testTag("table_row_${table.tableId}"),
                             onChange = onChange,
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Above the tables of a round with open tables: a box that checks every open table, and the button that completes the
+ * checked ones at once (Ernesto, 2026-11-29). On a narrow card the button goes under the box.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SelectionBar(openCount: Int, selectedCount: Int, enabled: Boolean, onSelectAll: (Boolean) -> Unit, onComplete: () -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        MtsCheckboxRow(
+            text = stringResource(Res.string.round_control_select_open_tables, openCount),
+            checked = selectedCount == openCount,
+            onCheckedChange = onSelectAll,
+            enabled = enabled,
+            modifier = Modifier.testTag("tables_select_open"),
+        )
+        FocusedButton(enabled = enabled && selectedCount > 0, onClick = onComplete, buttonModifier = Modifier.testTag("tables_complete_selected")) {
+            ButtonText(stringResource(Res.string.round_control_complete_selected, selectedCount))
         }
     }
 }
@@ -775,7 +829,8 @@ private fun TableRowsHeader() {
 
 /**
  * One line per table, like a table with columns under [TableRowsHeader]. A narrow card puts the name, centered, on a first line and
- * the status and the hand entry under it, each with its label.
+ * the status and the hand entry under it, each with its label. The box before the name checks an open table, to
+ * complete it with others; a tap on the name checks it too. A completed table has its box off.
  */
 @Composable
 private fun TableRow(
@@ -783,19 +838,47 @@ private fun TableRow(
     handsMode: ControlMode,
     enabled: Boolean,
     wide: Boolean,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier,
     onChange: (RoundControlChange) -> Unit,
 ) {
     val name = "${stringResource(Res.string.table)} ${table.tableId}"
+    val selectable = enabled && !table.isCompleted
+    val selectDescription = stringResource(Res.string.round_control_select_table, table.tableId)
     if (wide) {
         Row(modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
-            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
+            MtsCheckboxRow(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = selectable,
+                modifier = Modifier.width(TABLE_NAME_WIDTH).testTag("table_${table.tableId}_select").semantics { contentDescription = selectDescription },
+            ) {
+                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, maxLines = 1)
+            }
             StatusSegments(table, enabled, Modifier.width(TABLE_STATUS_WIDTH), onChange)
             HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
         }
     } else {
         Column(modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            // The name stays centered (Ernesto, 2026-11-29) and the box sits at the start; the whole line checks it.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.small)
+                    .toggleable(value = checked, enabled = selectable, role = Role.Checkbox, onValueChange = onCheckedChange)
+                    .testTag("table_${table.tableId}_select")
+                    .semantics { contentDescription = selectDescription },
+            ) {
+                Checkbox(checked = checked, onCheckedChange = null, enabled = selectable, modifier = Modifier.align(Alignment.CenterStart).padding(12.dp))
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 48.dp),
+                    textAlign = TextAlign.Center,
+                )
+            }
             LabeledSegments(stringResource(Res.string.round_control_table_status)) { StatusSegments(table, enabled, Modifier.fillMaxWidth(), onChange) }
             LabeledSegments(stringResource(Res.string.round_control_table_hands)) { HandsSegments(table.tableId, handsMode, enabled, Modifier.fillMaxWidth(), onChange) }
         }
@@ -1060,17 +1143,17 @@ private val RADIO_GROUPS_SIDE_BY_SIDE_MIN_WIDTH = 440.dp
 private val ROUND_CONTROL_MAX_WIDTH = 1120.dp
 
 /** From this width of the card, each table is one line with columns. */
-private val TABLE_ROW_WIDE_MIN_WIDTH = 800.dp
+private val TABLE_ROW_WIDE_MIN_WIDTH = 880.dp
 
-/** The column of the table names. */
-private val TABLE_NAME_WIDTH = 80.dp
+/** The column of the table names, with the box that checks a table. */
+private val TABLE_NAME_WIDTH = 132.dp
 
 /** The columns of the status and the hand entry: narrow buttons, with wide gaps between the columns. */
 private val TABLE_STATUS_WIDTH = 240.dp
 private val TABLE_HANDS_WIDTH = 420.dp
 
 /** The columns of the tables, centered with a wide gap between them. */
-private val TABLE_COLUMNS_ARRANGEMENT = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally)
+private val TABLE_COLUMNS_ARRANGEMENT = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally)
 
 /**
  * The round in play that keeps [roundId] from starting, or null. A round starts only once the round before it is over
