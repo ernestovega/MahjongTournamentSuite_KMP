@@ -146,19 +146,9 @@ data class MtsColors(
     val onMedal: Color,
     /** The background of the first place in a ranking. */
     val firstPlaceHighlight: Color,
-    /**
-     * The fill of the header: the top bar and the tabs under it. Green in the player app and [adminHeader] in the admin
-     * app, so the app shows at a glance (Ernesto, 2026-11-27). `MtsTheme(adminApp = true)` sets it.
-     */
+    /** The fill of the header: the top bar and the tabs under it. The same green in both apps. */
     val header: Color,
-    /**
-     * The purple of the admin app: its header, and the button of the player app that opens it. The purple of the expert
-     * level, its fill in light mode and its darker rim in dark mode, like the green header.
-     */
-    val adminHeader: Color,
-    /** The green of the player app header, also the fill of the button of the admin app that opens the player app. */
-    val playerHeader: Color,
-    /** Text and icons on the header (top bar, tabs), green or purple. */
+    /** Text and icons on the header (top bar, tabs). */
     val onHeader: Color,
     val onHeaderMuted: Color,
     /**
@@ -228,8 +218,6 @@ internal val LightMtsColors = MtsColors(
     onMedal = Color.White,
     firstPlaceHighlight = MedalGold,
     header = MahjongGreenDark,
-    adminHeader = ExpertPurple,
-    playerHeader = MahjongGreenDark,
     onHeader = Color.White,
     onHeaderMuted = Color.White.copy(alpha = 0.85f),
     brandTitle = AppDarkGraySurface,
@@ -242,8 +230,6 @@ internal val DarkMtsColors = LightMtsColors.copy(
     gain = MahjongGreenLight,
     changed = MahjongGreenDarker,
     header = MahjongGreenDarker,
-    adminHeader = ExpertPurpleDark,
-    playerHeader = MahjongGreenDarker,
     info = Color(0xFF4D9BFF),
     brandTitle = Color.White,
 )

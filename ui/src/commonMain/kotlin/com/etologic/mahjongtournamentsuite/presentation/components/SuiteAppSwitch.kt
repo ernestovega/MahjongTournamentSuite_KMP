@@ -54,11 +54,6 @@ fun SuiteAppSwitchButton(target: SuiteApp) {
         text = label,
         icon = target.icon,
         onClick = { switcher(target) },
-        // Each button has the color of the top bar of the app it opens: purple for the admin app, green for the player app.
-        containerColor = when (target) {
-            SuiteApp.ADMIN -> MtsTheme.colors.adminHeader
-            SuiteApp.PLAYER -> MtsTheme.colors.playerHeader
-        },
     )
 }
 

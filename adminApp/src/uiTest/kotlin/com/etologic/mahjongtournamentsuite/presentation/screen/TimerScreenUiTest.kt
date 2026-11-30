@@ -249,7 +249,7 @@ class TimerScreenUiTest {
     }
 
     @Test
-    fun theDialogsKeepThePurpleOfTheAdminAppOnTheColorOfTheOrganizer() = runComposeUiTest {
+    fun theDialogsKeepTheGreenOfTheAdminAppOnTheColorOfTheOrganizer() = runComposeUiTest {
         // Ernesto, 2026-11-29: on the Timer of a tournament in blue, the buttons of "Stop the round?" came out blue.
         val server = server(RoundClock(roundId = 1, startedAtMs = now - 30 * min))
         val controller = RoundTimerController(server, "t1", 1, deviceNowMs = { now })
@@ -267,11 +267,11 @@ class TimerScreenUiTest {
         mainClock.advanceTimeBy(500)
         waitForIdle()
 
-        // The main button is filled with the purple of the admin app.
+        // The main button is filled with the green of the admin app.
         val stop = onNode(hasText("Stop") and hasClickAction()).captureToImage().toPixelMap()
         val fill = stop[stop.width / 5, stop.height / 2]
-        assertEquals(Color(0xFF8E5CD9), fill.copy(alpha = 1f), "fill of Stop")
-        // Cancel is a text button, like in the other dialogs: no fill, only the purple text.
+        assertEquals(Color(0xFF00B16A), fill.copy(alpha = 1f), "fill of Stop")
+        // Cancel is a text button, like in the other dialogs: no fill, only the green text.
         val cancel = onNode(hasText("Cancel") and hasClickAction()).captureToImage().toPixelMap()
         val cancelBackground = cancel[2, cancel.height / 2]
         assertTrue(cancelBackground.blue < 0.5f && cancelBackground.red < 0.5f, "Cancel has no fill: $cancelBackground")
