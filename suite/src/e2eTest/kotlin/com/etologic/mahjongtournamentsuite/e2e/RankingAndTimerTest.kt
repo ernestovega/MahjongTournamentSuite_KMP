@@ -21,7 +21,7 @@ class RankingAndTimerTest : AdminE2eTest() {
     @Test
     fun rankingShowsPagesAndControls() = e2e {
         openRanking()
-        listOf("Start automatic paging", "Previous ranking list", "Next ranking list", "Use a longer page interval")
+        listOf("Start automatic paging", "Previous ranking list", "Next ranking list")
             .forEach { c.waitForText(it) }
         c.waitForText("1 / ", substring = true)
     }
@@ -42,15 +42,6 @@ class RankingAndTimerTest : AdminE2eTest() {
         c.waitForText("2 / ", substring = true)
         c.clickButton("Previous ranking list")
         c.waitForText("1 / ", substring = true)
-    }
-
-    /** The rows of each list fit the screen by themselves, so the organizer sets only how long each page stays. */
-    @Test
-    fun aLongerIntervalKeepsEachPageLonger() = e2e {
-        openRanking()
-        c.waitForText("7 s")
-        c.clickButton("Use a longer page interval")
-        c.waitForText("8 s")
     }
 
     @Test

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isSelected
 import org.junit.rules.ExternalResource
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
@@ -320,11 +321,15 @@ fun ComposeTestRule.selectTable(number: Int) {
 
 /** Opens [round] with its tab, under the top bar. The tabs scroll sideways when they do not fit. */
 fun ComposeTestRule.goToRound(round: Int) {
-    val tab = onNode(hasTestTag("round_tab_$round"))
-    waitUntil(WAIT_MS) { onAllNodes(hasTestTag("round_tab_$round")).fetchSemanticsNodes().isNotEmpty() }
-    runCatching { tab.performScrollTo() }
-    tab.performClick()
-    Thread.sleep(700)
+    val tag = hasTestTag("round_tab_$round")
+    // A tab pressed while the tournament loads does nothing, so the press repeats until the tab is the selected one.
+    waitUntil(WAIT_MS) {
+        if (onAllNodes(tag).fetchSemanticsNodes().isEmpty()) return@waitUntil false
+        if (onAllNodes(tag and isSelected()).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
+        runCatching { onNode(tag).performScrollTo() }
+        runCatching { onNode(tag).performClick() }
+        false
+    }
 }
 
 /** Lets the app run for a while. The test clock only moves when the test moves it, so never use Thread.sleep alone. */
@@ -447,12 +452,22 @@ fun ComposeTestRule.clickLastButton(text: String) {
     onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().tap()
 }
 
-/** Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). */
+/**
+ * Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). The fold ignores
+ * a press while the tournament loads, so the press repeats until the control shows.
+ */
 fun ComposeTestRule.openRoundControl() {
-    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty() }
-    if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isEmpty()) {
-        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
-        onNode(hasTestTag("round_control_fold")).performClick()
+    val deadline = System.currentTimeMillis() + WAIT_MS
+    while (true) {
+        waitForIdle()
+        if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isNotEmpty()) return
+        check(System.currentTimeMillis() < deadline) { "Round control did not unfold" }
+        if (onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty()) {
+            runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
+            runCatching { onNode(hasTestTag("round_control_fold")).performClick() }
+            runCatching { waitForText("What the players can do", timeoutMs = 3_000) }
+        } else {
+            Thread.sleep(500)
+        }
     }
-    waitForText("What the players can do")
 }
