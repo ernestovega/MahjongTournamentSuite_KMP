@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Togli un foglio</string>
     <string name="add_a_sheet">Aggiungi un foglio</string>
     <string name="create_pdf">Crea PDF</string>
+    <string name="go_to_organizations">Vai alle organizzazioni</string>
     <string name="id_card_preview">Anteprima del cartellino</string>
     <string name="id_card_preview_generating">Creazione dell'anteprima del cartellino</string>
     <string name="id_card_preview_failed">Impossibile creare l'anteprima. Verrà riprovata alla prossima modifica.</string>

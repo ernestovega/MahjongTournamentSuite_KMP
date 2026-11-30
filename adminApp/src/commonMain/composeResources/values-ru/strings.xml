@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Убрать лист</string>
     <string name="add_a_sheet">Добавить лист</string>
     <string name="create_pdf">Создать PDF</string>
+    <string name="go_to_organizations">Перейти к организациям</string>
     <string name="id_card_preview">Предпросмотр бейджа</string>
     <string name="id_card_preview_generating">Создаётся предпросмотр бейджа</string>
     <string name="id_card_preview_failed">Не удалось создать предпросмотр. Он будет создан снова при следующем изменении.</string>

@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,14 +26,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationEditorDialog
+import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationsContent
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.go_to_organizations
 import mahjongtournamentsuite.adminapp.generated.resources.organization_new
 import mahjongtournamentsuite.adminapp.generated.resources.remove_organization_n
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_add_co_organizer
@@ -64,8 +73,25 @@ fun TournamentOrganizersField(
      * one already, and goes to [onOrganizationCreated] to join the list (Ernesto, 30-nov).
      */
     onOrganizationCreated: ((Organization) -> Unit)? = null,
+    /**
+     * Not null to show GO TO ORGANIZATIONS, which opens the Organizations screen over the form, so the form keeps what
+     * is typed. When it closes, the organizations are loaded again and go here, with the changes made there (Ernesto, 30-nov).
+     */
+    onOrganizationsReloaded: ((List<Organization>) -> Unit)? = null,
 ) {
     var creatingOrganization by remember { mutableStateOf(false) }
+    var showingOrganizations by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    if (showingOrganizations && onOrganizationsReloaded != null) {
+        OrganizationsOverFormDialog(
+            onClose = { presenter ->
+                showingOrganizations = false
+                scope.launch {
+                    (presenter.loadOrganizations() as? AppResult.Success)?.let { onOrganizationsReloaded(it.value) }
+                }
+            },
+        )
+    }
     if (creatingOrganization && onOrganizationCreated != null) {
         NewOrganizationDialog(
             onDismiss = { creatingOrganization = false },
@@ -77,10 +103,18 @@ fun TournamentOrganizersField(
         )
     }
     val newOrganizationButton: @Composable () -> Unit = {
-        if (editable && onOrganizationCreated != null) {
-            FocusedTextButton(onClick = { creatingOrganization = true }, enabled = enabled, modifier = Modifier.testTag("newOrganizationFromTournament")) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                ButtonText(stringResource(Res.string.organization_new))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            if (editable && onOrganizationCreated != null) {
+                FocusedTextButton(onClick = { creatingOrganization = true }, enabled = enabled, modifier = Modifier.testTag("newOrganizationFromTournament")) {
+                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    ButtonText(stringResource(Res.string.organization_new))
+                }
+            }
+            if (onOrganizationsReloaded != null) {
+                FocusedTextButton(onClick = { showingOrganizations = true }, enabled = enabled, modifier = Modifier.testTag("goToOrganizationsFromTournament")) {
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    ButtonText(stringResource(Res.string.go_to_organizations))
+                }
             }
         }
     }
@@ -125,6 +159,7 @@ fun TournamentOrganizersField(
                 OrganizationLogo(byId[main], size = 56.dp)
                 Text(byId[main]?.name ?: main.orEmpty(), style = MaterialTheme.typography.bodyLarge)
             }
+            newOrganizationButton()
         }
         if (editable || coOrganizers.isNotEmpty()) {
             Text(stringResource(Res.string.tournament_co_organizers), style = MaterialTheme.typography.titleSmall)
@@ -164,6 +199,24 @@ fun TournamentOrganizersField(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** The Organizations screen over the tournament form, a full-size dialog like the form, so the form keeps its state. */
+@Composable
+private fun OrganizationsOverFormDialog(onClose: (OrganizationsPresenter) -> Unit) {
+    val presenter = koinInject<OrganizationsPresenter>()
+    val close = { onClose(presenter) }
+    TrackedDialog("Organizations") {
+        DialogBackHandler(onDismiss = close)
+        Dialog(
+            onDismissRequest = close,
+            properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                OrganizationsContent(onBack = close)
+            }
+        }
     }
 }
 

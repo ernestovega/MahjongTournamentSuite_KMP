@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Ein Blatt entfernen</string>
     <string name="add_a_sheet">Ein Blatt hinzufügen</string>
     <string name="create_pdf">PDF erstellen</string>
+    <string name="go_to_organizations">Zu den Organisationen</string>
     <string name="id_card_preview">Vorschau des Ausweises</string>
     <string name="id_card_preview_generating">Vorschau des Ausweises wird erstellt</string>
     <string name="id_card_preview_failed">Die Vorschau konnte nicht erstellt werden. Sie wird bei der nächsten Änderung erneut versucht.</string>

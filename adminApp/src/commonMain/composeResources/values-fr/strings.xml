@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Retirer une feuille</string>
     <string name="add_a_sheet">Ajouter une feuille</string>
     <string name="create_pdf">Créer le PDF</string>
+    <string name="go_to_organizations">Aller aux organisations</string>
     <string name="id_card_preview">Aperçu de la carte d'identité</string>
     <string name="id_card_preview_generating">Création de l'aperçu de la carte d'identité</string>
     <string name="id_card_preview_failed">Impossible de créer l'aperçu. Il sera réessayé à la prochaine modification.</string>

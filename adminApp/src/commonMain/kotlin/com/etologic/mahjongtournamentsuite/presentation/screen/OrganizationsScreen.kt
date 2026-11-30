@@ -171,6 +171,12 @@ internal fun OrganizationType.labelRes(): StringResource = when (this) {
  */
 @Composable
 fun OrganizationsScreen(navController: NavHostController) {
+    OrganizationsContent(onBack = { navController.popBackStack() })
+}
+
+/** The content of [OrganizationsScreen]; [onBack] leaves it. The tournament form also opens it over itself. */
+@Composable
+internal fun OrganizationsContent(onBack: () -> Unit) {
     val presenter = koinInject<OrganizationsPresenter>()
     val scope = rememberCoroutineScope()
     var access by remember { mutableStateOf<AdminStatus?>(null) }
@@ -240,7 +246,7 @@ fun OrganizationsScreen(navController: NavHostController) {
         title = stringResource(Res.string.organizations_title),
         isLoading = loading || saving,
         contentLoading = loading && organizations == null,
-        onBack = { navController.popBackStack() },
+        onBack = onBack,
         // The main action of the screen is a floating button, like New tournament in the tournament list.
         floatingActionButton = if (access?.canCreateOrganizations == true) {
             {
