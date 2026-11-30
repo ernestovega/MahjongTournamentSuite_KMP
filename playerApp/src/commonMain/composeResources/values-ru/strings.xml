@@ -346,8 +346,7 @@
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Mac с Apple silicon</string>
-    <string name="apps_mac_intel">Скачать для Mac с Intel</string>
-    <string name="apps_mac_intel_soon">Mac с Intel: скоро</string>
+    <string name="apps_mac_intel_detail">Mac с Intel</string>
     <string name="apps_windows_detail">Установщик для Windows 10 и 11</string>
     <string name="apps_linux_detail">Debian и Ubuntu</string>
     <string name="apps_detail_version">%1$s · версия %2$s</string>
