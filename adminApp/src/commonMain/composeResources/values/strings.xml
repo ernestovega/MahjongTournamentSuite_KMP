@@ -1280,7 +1280,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_podium_none">No podium</string>
     <string name="ranking_control_players_app">Player app</string>
     <string name="ranking_control_hide_last_round">Hide the last round from players</string>
-    <string name="ranking_control_hide_last_round_help">Players and the public see the ranking up to the round before, and each player only their own table, until you reveal it at the prize giving.</string>
+    <string name="ranking_control_hide_last_round_help">Players and the public see the ranking up to the round before, and each player only their own table, until you reveal it at the prize giving. On by default.</string>
     <string name="ranking_control_players_wait">The players wait for the reveal at the prize giving.</string>
     <string name="ranking_control_auto_rows">Rows to fit each list</string>
     <string name="ranking_control_auto_rows_help">Each list takes as few screens as it can, with at most 30 rows each, and shares its rows evenly among them. Off, you choose the rows.</string>

@@ -1280,7 +1280,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_podium_none">Senza podio</string>
     <string name="ranking_control_players_app">App dei giocatori</string>
     <string name="ranking_control_hide_last_round">Nascondi l'ultimo turno ai giocatori</string>
-    <string name="ranking_control_hide_last_round_help">Giocatori e pubblico vedono la classifica fino al turno precedente, e ogni giocatore solo il suo tavolo, finché non la riveli alla premiazione.</string>
+    <string name="ranking_control_hide_last_round_help">Giocatori e pubblico vedono la classifica fino al turno precedente, e ogni giocatore solo il suo tavolo, finché non la riveli alla premiazione. Attivo per impostazione predefinita.</string>
     <string name="ranking_control_players_wait">I giocatori aspettano la rivelazione alla premiazione.</string>
     <string name="ranking_control_auto_rows">Righe adatte a ogni lista</string>
     <string name="ranking_control_auto_rows_help">Ogni lista occupa meno schermate possibile, con al massimo 30 righe ciascuna, e divide le sue righe in parti uguali tra loro. Se è spento, scegli tu le righe.</string>

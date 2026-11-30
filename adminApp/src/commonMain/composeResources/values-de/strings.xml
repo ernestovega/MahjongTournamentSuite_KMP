@@ -1280,7 +1280,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_podium_none">Kein Podest</string>
     <string name="ranking_control_players_app">Spieler-App</string>
     <string name="ranking_control_hide_last_round">Die letzte Runde vor den Spielern verbergen</string>
-    <string name="ranking_control_hide_last_round_help">Spieler und Öffentlichkeit sehen die Rangliste bis zur vorherigen Runde und jeder Spieler nur seinen Tisch, bis du sie bei der Siegerehrung aufdeckst.</string>
+    <string name="ranking_control_hide_last_round_help">Spieler und Öffentlichkeit sehen die Rangliste bis zur vorherigen Runde und jeder Spieler nur seinen Tisch, bis du sie bei der Siegerehrung aufdeckst. Standardmäßig an.</string>
     <string name="ranking_control_players_wait">Die Spieler warten auf die Aufdeckung bei der Siegerehrung.</string>
     <string name="ranking_control_auto_rows">Zeilen passend zu jeder Liste</string>
     <string name="ranking_control_auto_rows_help">Jede Liste nimmt so wenige Bildschirme wie möglich ein, mit höchstens 30 Zeilen pro Bildschirm, und verteilt ihre Zeilen gleichmäßig darauf. Aus: Du wählst die Zeilen.</string>

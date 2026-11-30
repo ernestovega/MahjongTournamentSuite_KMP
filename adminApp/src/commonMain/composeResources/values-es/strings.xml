@@ -1280,7 +1280,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_podium_none">Sin podio</string>
     <string name="ranking_control_players_app">App de jugadores</string>
     <string name="ranking_control_hide_last_round">Ocultar la última ronda a los jugadores</string>
-    <string name="ranking_control_hide_last_round_help">Los jugadores y el público ven el ranking hasta la ronda anterior, y cada jugador solo su mesa, hasta que lo reveles en la entrega de premios.</string>
+    <string name="ranking_control_hide_last_round_help">Los jugadores y el público ven el ranking hasta la ronda anterior, y cada jugador solo su mesa, hasta que lo reveles en la entrega de premios. Activado por defecto.</string>
     <string name="ranking_control_players_wait">Los jugadores esperan a que lo reveles en la entrega de premios.</string>
     <string name="ranking_control_auto_rows">Filas según cada lista</string>
     <string name="ranking_control_auto_rows_help">Cada lista ocupa las menos pantallas posibles, con 30 filas como mucho en cada una, y reparte sus filas por igual entre ellas. Si está apagado, eliges tú las filas.</string>
