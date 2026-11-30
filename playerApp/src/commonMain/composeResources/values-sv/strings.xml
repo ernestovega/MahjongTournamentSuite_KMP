@@ -341,7 +341,7 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="apps_mac_intel_detail">Mac med Intel</string>
     <string name="apps_windows_detail">Installationsprogram för Windows 10 och 11</string>
     <string name="apps_linux_detail">Debian och Ubuntu</string>
-    <string name="apps_detail_version">%1$s · version %2$s</string>
+    <string name="apps_version">version %1$s</string>
     <string name="apps_download">Ladda ner</string>
     <string name="apps_go_to_store">Till %1$s</string>
     <string name="apps_soon">Kommer snart</string>

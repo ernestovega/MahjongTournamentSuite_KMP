@@ -101,8 +101,11 @@ class WebAppsUiTest {
             }
         }
         waitForIdle()
-        onNodeWithText("Google Play · version 1.0.540").assertExists()
-        onNodeWithText("Installer for Windows 10 and 11 · version 1.0.535").assertExists()
+        // The version goes over the button (Ernesto, 30-nov-2026), not in the line of the detail.
+        onNodeWithText("Google Play").assertExists()
+        onNodeWithText("version 1.0.540").assertExists()
+        onNodeWithText("Installer for Windows 10 and 11").assertExists()
+        onNodeWithText("version 1.0.535").assertExists()
         onNodeWithText("Debian and Ubuntu").assertExists()
         // A store opens its page; an installer downloads.
         onNodeWithText("Go to Google Play").assertExists()
@@ -112,6 +115,7 @@ class WebAppsUiTest {
         // The iPhone and, until a release has its DMG, the Intel Mac.
         onAllNodesWithText("Coming soon").assertCountEquals(2)
         onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
+        onAllNodesWithText("version 1.0.1").assertCountEquals(0)
     }
 
     @Test
