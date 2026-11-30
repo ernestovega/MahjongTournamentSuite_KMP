@@ -159,19 +159,26 @@ internal fun rankingPartCount(rows: Int, firstRows: Int, perPart: Int): Int {
 internal const val AUTO_MAX_ROWS_PER_SCROLL = 30
 
 /**
+ * The fewest rows of a screen of the automatic rows, 3 in each column: fewer than the slider allows, so a short list
+ * shares its rows evenly and its last screen is not half empty (Ernesto, 2026-11-30). The rows never grow past their
+ * biggest size.
+ */
+internal const val AUTO_MIN_ROWS_PER_SCROLL = 6
+
+/**
  * The rows per screen of a list of [rows] when they fit the list (Ernesto, 2026-11-30): first the fewest screens that the
  * list takes with at most [AUTO_MAX_ROWS_PER_SCROLL] rows each (or [maxRows], the most that the screen holds), then the
  * fewest rows that still fill only those screens, so the rows are as big as they can and the last screen is not
  * nearly empty. With [podiumAlone] the first screen holds only the podium.
  */
 internal fun rankingAutoRows(rows: Int, podiumAlone: Boolean, maxRows: Int = MAX_ROWS_PER_SCROLL): Int {
-    val most = minOf(AUTO_MAX_ROWS_PER_SCROLL, maxRows).coerceAtLeast(MIN_ROWS_PER_SCROLL)
+    val most = minOf(AUTO_MAX_ROWS_PER_SCROLL, maxRows).coerceAtLeast(AUTO_MIN_ROWS_PER_SCROLL)
     fun parts(perScreen: Int): Int {
         val perColumn = (perScreen + 1) / 2
         return rankingPartCount(rows, firstRows = if (podiumAlone) 0 else perColumn, perPart = perColumn * 2)
     }
     val fewest = parts(most)
-    return (MIN_ROWS_PER_SCROLL..most step 2).firstOrNull { parts(it) <= fewest } ?: most
+    return (AUTO_MIN_ROWS_PER_SCROLL..most step 2).firstOrNull { parts(it) <= fewest } ?: most
 }
 
 /** The indices of the rows of a list of [rows] that [part] (from 0) shows out of the podium. See [rankingPartCount]. */
