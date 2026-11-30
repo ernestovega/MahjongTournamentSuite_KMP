@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,7 +48,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -77,12 +75,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CreateProgres
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_DURATION_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_EXTRA_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MatchTimeFields
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RequiredLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDateRangePickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentIdCardPreviewButton
@@ -274,8 +269,6 @@ fun CreateTournamentDialog(
     var progress by remember { mutableStateOf<CreateTournamentPresenter.Progress?>(null) }
     var createJob by remember { mutableStateOf<Job?>(null) }
     var calcStartMark by remember { mutableStateOf<TimeMark?>(null) }
-    val teamsToggleInteractionSource = remember { MutableInteractionSource() }
-    val computeToggleInteractionSource = remember { MutableInteractionSource() }
 
     fun setTeamsChecked(checked: Boolean) {
         if (isLoading) return
@@ -678,55 +671,22 @@ fun CreateTournamentDialog(
                         extraMinutesError = fieldErrors[CreateField.EXTRA_TIME],
                     )
 
-                    FocusHighlightContainer(
-                        modifier = Modifier.fillMaxWidth(),
-                        interactionSource = teamsToggleInteractionSource,
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            MtsSwitchRow(
-                                checked = isTeams,
-                                onCheckedChange = ::setTeamsChecked,
-                                enabled = !isLoading,
-                                switchFirst = true,
-                                gap = 12.dp,
-                                interactionSource = teamsToggleInteractionSource,
-                                modifier = Modifier.weight(1f, fill = false),
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.teams),
-                                    modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp),
-                                )
-                            }
-                            InfoTooltipIcon(
-                                stringResource(Res.string.create_teams_info),
-                            )
-                        }
-                    }
+                    TournamentOptionSwitch(
+                        label = stringResource(Res.string.teams),
+                        description = stringResource(Res.string.create_teams_info),
+                        checked = isTeams,
+                        enabled = !isLoading,
+                        onCheckedChange = ::setTeamsChecked,
+                    )
 
                     if (!withRegistration) {
-                        FocusHighlightContainer(
-                            modifier = Modifier.fillMaxWidth(),
-                            interactionSource = computeToggleInteractionSource,
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                val isHeavy = computeMode == CreateTournamentPresenter.ComputeMode.HEAVY
-                                MtsSwitchRow(
-                                    checked = isHeavy,
-                                    onCheckedChange = ::setHeavyCompute,
-                                    enabled = !isLoading,
-                                    switchFirst = true,
-                                    gap = 12.dp,
-                                    interactionSource = computeToggleInteractionSource,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                ) {
-                                    Text(
-                                        text = stringResource(Res.string.heavy_computing),
-                                        modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp),
-                                    )
-                                }
-                                InfoTooltipIcon(stringResource(Res.string.create_heavy_info))
-                            }
-                        }
+                        TournamentOptionSwitch(
+                            label = stringResource(Res.string.heavy_computing),
+                            description = stringResource(Res.string.create_heavy_info),
+                            checked = computeMode == CreateTournamentPresenter.ComputeMode.HEAVY,
+                            enabled = !isLoading,
+                            onCheckedChange = ::setHeavyCompute,
+                        )
                     }
                 },
                 TournamentFormSection(

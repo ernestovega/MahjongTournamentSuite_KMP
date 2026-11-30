@@ -839,13 +839,10 @@
         <item quantity="other">There are %1$d open tables in ended rounds</item>
     </plurals>
     <string name="round_control_finished_review">Review</string>
-    <string name="round_control_finished_title">Open tables in ended rounds</string>
-    <string name="round_control_finished_col_round">Round</string>
-    <string name="round_control_finished_col_table">Table</string>
-    <string name="round_control_finished_col_hands">Hands</string>
-    <string name="round_control_finished_go">See</string>
-    <string name="round_control_finished_close_selected">Close selected</string>
     <string name="round_control_finished_badge">Open tables: %1$d</string>
+    <string name="round_control_select_open_tables">Select open tables (%1$d)</string>
+    <string name="round_control_complete_selected">Close selected (%1$d)</string>
+    <string name="round_control_select_table">Select table %1$d</string>
     <string name="timer_manual_warning">Manual round control is on: the clock does not decide what the players can do.\nChange it in Round control.</string>
     <string name="activity_action_round_control">Round control changed</string>
     <string name="round_control_round_in_play">This is the round in play.</string>

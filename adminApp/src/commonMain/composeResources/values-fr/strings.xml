@@ -839,13 +839,10 @@
         <item quantity="other">Il y a %1$d tables ouvertes dans des tours terminés</item>
     </plurals>
     <string name="round_control_finished_review">Vérifier</string>
-    <string name="round_control_finished_title">Tables ouvertes dans des tours terminés</string>
-    <string name="round_control_finished_col_round">Tour</string>
-    <string name="round_control_finished_col_table">Table</string>
-    <string name="round_control_finished_col_hands">Mains</string>
-    <string name="round_control_finished_go">Voir</string>
-    <string name="round_control_finished_close_selected">Fermer la sélection</string>
     <string name="round_control_finished_badge">Tables ouvertes : %1$d</string>
+    <string name="round_control_select_open_tables">Sélectionner les tables ouvertes (%1$d)</string>
+    <string name="round_control_complete_selected">Fermer la sélection (%1$d)</string>
+    <string name="round_control_select_table">Sélectionner la table %1$d</string>
     <string name="timer_manual_warning">Contrôle manuel du tour actif : l'horloge ne décide pas de ce que les joueurs peuvent faire.\nChangez-le dans Contrôle du tour.</string>
     <string name="activity_action_round_control">Contrôle du tour modifié</string>
     <string name="round_control_round_in_play">C'est le tour en jeu.</string>

@@ -37,3 +37,6 @@ internal fun openTablesOf(finished: Set<Int>, tables: List<TournamentTable>): Li
     .filter { it.roundId in finished && !it.isCompleted }
     .map { TableKey(it.roundId, it.tableId) }
     .sortedWith(compareBy(TableKey::roundId, TableKey::tableId))
+
+/** The first open table of the finished rounds, by round and then by table: where Review goes. Null when none is left. */
+internal fun firstOpenTable(openTables: List<TableKey>): TableKey? = openTables.minWithOrNull(compareBy<TableKey>({ it.roundId }, { it.tableId }))

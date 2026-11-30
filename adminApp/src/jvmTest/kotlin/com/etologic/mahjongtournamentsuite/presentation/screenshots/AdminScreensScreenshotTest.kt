@@ -173,7 +173,6 @@ class AdminScreensScreenshotTest {
         RoundControlContent(
             controller = controller,
             loadTables = { AppResult.Success(tables) },
-            loadRoundHands = { roundId -> AppResult.Success(ScreenshotData.tables(ONGOING).filter { it.roundId == roundId }.map { ScreenshotData.table(ONGOING, roundId, it.tableId) }) },
             onBack = {},
         )
     }

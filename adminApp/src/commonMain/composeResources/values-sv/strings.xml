@@ -839,13 +839,10 @@
         <item quantity="other">Det finns %1$d öppna bord i avslutade omgångar</item>
     </plurals>
     <string name="round_control_finished_review">Granska</string>
-    <string name="round_control_finished_title">Öppna bord i avslutade omgångar</string>
-    <string name="round_control_finished_col_round">Omgång</string>
-    <string name="round_control_finished_col_table">Bord</string>
-    <string name="round_control_finished_col_hands">Händer</string>
-    <string name="round_control_finished_go">Visa</string>
-    <string name="round_control_finished_close_selected">Stäng valda</string>
     <string name="round_control_finished_badge">Öppna bord: %1$d</string>
+    <string name="round_control_select_open_tables">Välj öppna bord (%1$d)</string>
+    <string name="round_control_complete_selected">Stäng valda (%1$d)</string>
+    <string name="round_control_select_table">Välj bord %1$d</string>
     <string name="timer_manual_warning">Manuell omgångskontroll är på: klockan bestämmer inte vad spelarna kan göra.\nÄndra det i Omgångskontroll.</string>
     <string name="activity_action_round_control">Omgångskontroll ändrad</string>
     <string name="round_control_round_in_play">Det här är omgången som spelas.</string>
