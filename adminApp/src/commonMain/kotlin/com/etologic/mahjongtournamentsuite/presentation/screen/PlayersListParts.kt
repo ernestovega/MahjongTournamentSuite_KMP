@@ -1,6 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -32,9 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,13 +46,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.edit_team_n
-import mahjongtournamentsuite.adminapp.generated.resources.next_round
 import mahjongtournamentsuite.adminapp.generated.resources.players_clear_selection
 import mahjongtournamentsuite.adminapp.generated.resources.players_mark_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_confirm
@@ -62,7 +62,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_send_need_ema
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_reminders
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_skipped
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_title
-import mahjongtournamentsuite.adminapp.generated.resources.previous_round
+import mahjongtournamentsuite.adminapp.generated.resources.round
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_in_play
 import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.selected_count
@@ -227,48 +227,47 @@ internal fun PlayersGroupHeader(
 }
 
 /**
- * The round whose tables the groups by table show, with an arrow to each side to go to the round before or after.
- * The round in play says so.
+ * The round whose tables the groups by table show: the title and one item per round side by side, the chosen one
+ * filled. The round in play has a dot. With many rounds the items scroll sideways.
  */
 @Composable
-internal fun TablesRoundStepper(
+internal fun TablesRoundSelector(
     round: Int,
     rounds: List<Int>,
-    inPlay: Boolean,
+    inPlayRound: Int?,
     onRoundChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val index = rounds.indexOf(round)
-    Surface(
-        shape = CircleShape,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        color = Color.Transparent,
-        modifier = modifier.testTag(TablesRoundStepperTag),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { onRoundChange(rounds[index - 1]) }, enabled = index > 0) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(Res.string.previous_round))
-            }
-            Text(
-                stringResource(Res.string.round_n, round).uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-            )
-            if (inPlay) {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp)) {
-                    Text(
-                        stringResource(Res.string.round_control_table_in_play),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        maxLines = 1,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                    )
-                }
-            }
-            IconButton(onClick = { onRoundChange(rounds[index + 1]) }, enabled = index in 0 until rounds.lastIndex) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(Res.string.next_round))
+    val scrollState = rememberScrollState()
+    Row(modifier.testTag(TablesRoundStepperTag), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(Res.string.round),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Row(Modifier.horizontalScrollWithIndicators(scrollState), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            rounds.forEach { item ->
+                val selected = item == round
+                val description = stringResource(Res.string.round_n, item) +
+                    if (item == inPlayRound) " · " + stringResource(Res.string.round_control_table_in_play) else ""
+                MtsFilterChip(
+                    selected = selected,
+                    onClick = { onRoundChange(item) },
+                    label = { Text(item.toString(), fontWeight = FontWeight.Bold) },
+                    leadingIcon = if (item == inPlayRound) {
+                        {
+                            Box(
+                                Modifier
+                                    .size(8.dp)
+                                    .background(if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary, CircleShape),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.semantics { contentDescription = description },
+                )
             }
         }
     }

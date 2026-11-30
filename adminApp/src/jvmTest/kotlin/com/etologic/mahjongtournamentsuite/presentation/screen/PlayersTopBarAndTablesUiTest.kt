@@ -91,7 +91,7 @@ class PlayersTopBarAndTablesUiTest {
     }
 
     @Test
-    fun theGroupsByTableShowTheTablesOfOneRoundAndTheArrowsChangeIt() = runComposeUiTest {
+    fun theGroupsByTableShowTheTablesOfOneRoundChosenAmongItsItems() = runComposeUiTest {
         show { PlayersScreen(it, ScreenshotData.ONGOING) }
         waitForText("04010001")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesTag).fetchSemanticsNodes().isNotEmpty() }
@@ -100,14 +100,10 @@ class PlayersTopBarAndTablesUiTest {
         waitForIdle()
         waitForText("Table 1")
         onAllNodesWithTag(TablesRoundStepperTag).assertCountEquals(1)
-        val before = onAllNodesWithText("Round ", substring = true, ignoreCase = true).fetchSemanticsNodes().size
-        check(before > 0) { "No round over the groups by table." }
-        val next = onAllNodesWithContentDescription("Next round")
-        if (next.fetchSemanticsNodes().isNotEmpty()) {
-            next.onFirst().performClick()
-            waitForIdle()
-            waitForText("Table 1")
-        }
+        // One item per round side by side: another round shows its own tables.
+        onAllNodesWithContentDescription("Round 1", substring = true).onFirst().performClick()
+        waitForIdle()
+        waitForText("Table 1")
     }
 
     @Test

@@ -57,8 +57,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
+import mahjongtournamentsuite.adminapp.generated.resources.account
+import mahjongtournamentsuite.adminapp.generated.resources.id
+import mahjongtournamentsuite.adminapp.generated.resources.player
+import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ColorFilter
 import org.jetbrains.compose.resources.painterResource
 import mahjongtournamentsuite.adminapp.generated.resources.players_table_n
@@ -979,16 +983,38 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         label = stringResource(Res.string.players_count_shown, orderedPlayers.size),
                                                     )
                                                 }
-                                                Spacer(Modifier.weight(1f))
                                                 // The groups by table show the tables of one round, chosen here.
-                                                if (grouping == PlayersGrouping.TABLE && tablesRound != null) {
-                                                    TablesRoundStepper(
-                                                        round = tablesRound,
-                                                        rounds = tableRounds,
-                                                        inPlay = tablesRound == currentRound,
-                                                        onRoundChange = { chosenTablesRound = it },
-                                                    )
+                                                Box(Modifier.weight(1f).padding(start = 8.dp), contentAlignment = Alignment.CenterEnd) {
+                                                    if (grouping == PlayersGrouping.TABLE && tablesRound != null) {
+                                                        TablesRoundSelector(
+                                                            round = tablesRound,
+                                                            rounds = tableRounds,
+                                                            inPlayRound = currentRound,
+                                                            onRoundChange = { chosenTablesRound = it },
+                                                        )
+                                                    }
                                                 }
+                                            }
+                                        }
+                                        // The titles of the columns stay above the list while it scrolls. A phone has no room for them.
+                                        if (!compact && orderedPlayers.isNotEmpty()) {
+                                            DataTableDivider()
+                                            Row(
+                                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Spacer(Modifier.width(40.dp))
+                                                TournamentPlayerHeader(stringResource(Res.string.id), Modifier.width(PlayersIdColumnWidth))
+                                                if (grouping == PlayersGrouping.TABLE) Spacer(Modifier.width(20.dp))
+                                                Spacer(Modifier.width(TournamentPlayerCompactLeadingWidth))
+                                                TournamentPlayerHeader(stringResource(Res.string.player), Modifier.weight(1f))
+                                                if (stripBeside) {
+                                                    TournamentPlayerHeader(stringResource(Res.string.tables), Modifier.width(playerRoundsStripWidth(tableRounds.size)))
+                                                }
+                                                TournamentPlayerHeader(stringResource(Res.string.account), Modifier.width(PlayersAccountColumnWidth))
+                                                if (showPayment) TournamentPlayerHeader(stringResource(Res.string.reg_paid), Modifier.width(PlayersPaidColumnWidth))
+                                                Spacer(Modifier.width(TournamentPlayerActionColumnWidth))
                                             }
                                         }
                                         DataTableDivider()
@@ -1118,19 +1144,26 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                 }
                                                             }
                                                         }
-                                                        if (stripBeside && roundTables.isNotEmpty()) {
-                                                            PlayerRoundsStrip(rounds = tableRounds, roundTables = roundTables, currentRound = currentRound)
+                                                        // Fixed widths, so every column lines up under its title.
+                                                        if (stripBeside) {
+                                                            Box(Modifier.width(playerRoundsStripWidth(tableRounds.size))) {
+                                                                if (roundTables.isNotEmpty()) {
+                                                                    PlayerRoundsStrip(rounds = tableRounds, roundTables = roundTables, currentRound = currentRound)
+                                                                }
+                                                            }
                                                         }
-                                                        if (state != SlotAccountState.NOT_ASSIGNED) {
-                                                            Icon(
-                                                                state.icon(),
-                                                                contentDescription = stringResource(state.label()),
-                                                                tint = state.tint(),
-                                                                modifier = Modifier.size(20.dp),
-                                                            )
+                                                        Box(Modifier.width(if (compact) 24.dp else PlayersAccountColumnWidth), contentAlignment = Alignment.Center) {
+                                                            if (state != SlotAccountState.NOT_ASSIGNED) {
+                                                                Icon(
+                                                                    state.icon(),
+                                                                    contentDescription = stringResource(state.label()),
+                                                                    tint = state.tint(),
+                                                                    modifier = Modifier.size(20.dp),
+                                                                )
+                                                            }
                                                         }
                                                         if (showPayment) {
-                                                            Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+                                                            Box(Modifier.width(if (compact) 24.dp else PlayersPaidColumnWidth), contentAlignment = Alignment.Center) {
                                                                 if (facts.paid == false) NotPaidMark(stringResource(Res.string.players_not_paid))
                                                             }
                                                         }
@@ -1301,6 +1334,8 @@ private val PlayersIdColumnWidth = 32.dp
 
 // The row keeps this width for the box, the number, the photo, the name and the icons; the strip of tables goes beside
 // the name only when the rest of the row is this wide. Without it, the strip goes under the name, from these starts.
-private val PlayersRowWithoutStripMinWidth = 560.dp
+private val PlayersRowWithoutStripMinWidth = 640.dp
 private val PlayersStripStart = 164.dp
 private val PlayersStripStartCompact = 96.dp
+private val PlayersAccountColumnWidth = 72.dp
+private val PlayersPaidColumnWidth = 56.dp
