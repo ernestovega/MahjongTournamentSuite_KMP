@@ -38,7 +38,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.form_section_venue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -78,7 +77,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanati
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_DURATION_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_EXTRA_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MatchTimeFields
-import com.etologic.mahjongtournamentsuite.presentation.components.RequiredLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDateRangePickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentIdCardPreviewButton
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOptionSwitch
@@ -168,6 +166,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
 /** The fields of the form that can be wrong. A wrong field gets a red mark and a short text. */
 private enum class CreateField {
@@ -535,7 +534,8 @@ fun CreateTournamentDialog(
                         name = it
                         clearError(CreateField.NAME)
                     },
-                    label = { RequiredLabel(stringResource(Res.string.name)) },
+                    title = stringResource(Res.string.name),
+                    required = true,
                     singleLine = true,
                     enabled = !isLoading,
                     isError = CreateField.NAME in fieldErrors,
@@ -550,7 +550,8 @@ fun CreateTournamentDialog(
                         shortName = it.take(10)
                         clearError(CreateField.SHORT_NAME)
                     },
-                    label = { RequiredLabel(stringResource(Res.string.short_name)) },
+                    title = stringResource(Res.string.short_name),
+                    required = true,
                     placeholder = { Text(stringResource(Res.string.max_10_characters)) },
                     singleLine = true,
                     enabled = !isLoading,
@@ -589,7 +590,7 @@ fun CreateTournamentDialog(
                                 maxPlayersText = it.toDigitsInput()
                                 clearError(CreateField.PLAYERS)
                             },
-                            label = { Text(stringResource(Res.string.registration_places_optional)) },
+                            title = stringResource(Res.string.registration_places_optional),
                             placeholder = { Text(stringResource(Res.string.registration_places_placeholder)) },
                             modifier = Modifier.fillMaxWidth().focusRequester(playersFocusRequester),
                             singleLine = true,
@@ -606,7 +607,8 @@ fun CreateTournamentDialog(
                                 numPlayersText = it.toDigitsInput()
                                 clearError(CreateField.PLAYERS)
                             },
-                            label = { RequiredLabel(stringResource(Res.string.players)) },
+                            title = stringResource(Res.string.players),
+                            required = true,
                             modifier = Modifier.fillMaxWidth().focusRequester(playersFocusRequester),
                             singleLine = true,
                             enabled = !isLoading,
@@ -630,7 +632,8 @@ fun CreateTournamentDialog(
                             )
                             clearError(CreateField.ROUNDS)
                         },
-                        label = { RequiredLabel(stringResource(Res.string.rounds)) },
+                        title = stringResource(Res.string.rounds),
+                        required = true,
                         modifier = Modifier.fillMaxWidth().focusRequester(roundsFocusRequester),
                         singleLine = true,
                         enabled = !isLoading,
@@ -815,7 +818,8 @@ fun CreateTournamentDialog(
                             clearError(CreateField.START_DATE, CreateField.END_DATE)
                         },
                         textStyle = compactDateTextStyle(),
-                        label = { RequiredLabel(stringResource(Res.string.from)) },
+                        title = stringResource(Res.string.from),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             IconButton(onClick = { showDateRangePicker = true }) {
@@ -842,7 +846,8 @@ fun CreateTournamentDialog(
                             clearError(CreateField.START_DATE, CreateField.END_DATE)
                         },
                         textStyle = compactDateTextStyle(),
-                        label = { RequiredLabel(stringResource(Res.string.date_to)) },
+                        title = stringResource(Res.string.date_to),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             IconButton(onClick = { showDateRangePicker = true }) {

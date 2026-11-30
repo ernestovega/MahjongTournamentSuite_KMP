@@ -12,7 +12,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +54,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.schedule_round_outsid
 import mahjongtournamentsuite.adminapp.generated.resources.start
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_schedule
 import org.jetbrains.compose.resources.stringResource
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
 data class RoundScheduleEditorRow(
     val roundId: Int,
@@ -159,7 +159,8 @@ fun TournamentScheduleEditor(
                         modifier = Modifier.weight(if (compact) 1.25f else 1f),
                         textStyle = fieldTextStyle,
                         // Every round needs a date and a start time, so both fields carry the required star.
-                        label = { RequiredLabel(stringResource(Res.string.date)) },
+                        title = stringResource(Res.string.date),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             FocusedIconButton(
@@ -192,7 +193,8 @@ fun TournamentScheduleEditor(
                         },
                         modifier = if (compact) Modifier.weight(1f) else Modifier.width(128.dp),
                         textStyle = fieldTextStyle,
-                        label = { RequiredLabel(stringResource(Res.string.start)) },
+                        title = stringResource(Res.string.start),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.hh_mm)) },
                         trailingIcon = {
                             FocusedIconButton(
@@ -247,7 +249,7 @@ fun TournamentScheduleEditor(
                             onAgendaRowsChange(agendaRows.replaceAt(index, row.copy(title = value)))
                         },
                         modifier = Modifier.weight(1f),
-                        label = { Text(stringResource(Res.string.activity)) },
+                        title = stringResource(Res.string.activity),
                         placeholder = { Text(stringResource(Res.string.registration_lunch_break_awards)) },
                         singleLine = true,
                         enabled = enabled,
@@ -276,7 +278,7 @@ fun TournamentScheduleEditor(
                             )
                         },
                         modifier = Modifier.weight(1f),
-                        label = { Text(stringResource(Res.string.date)) },
+                        title = stringResource(Res.string.date),
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             FocusedIconButton(
@@ -310,7 +312,7 @@ fun TournamentScheduleEditor(
                             )
                         },
                         modifier = Modifier.width(128.dp),
-                        label = { Text(stringResource(Res.string.start)) },
+                        title = stringResource(Res.string.start),
                         placeholder = { Text(stringResource(Res.string.hh_mm)) },
                         trailingIcon = {
                             FocusedIconButton(

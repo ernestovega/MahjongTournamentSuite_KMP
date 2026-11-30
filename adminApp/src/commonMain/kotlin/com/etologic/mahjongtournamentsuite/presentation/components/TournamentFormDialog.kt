@@ -130,45 +130,48 @@ fun TournamentFormDialog(
             properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                AppScaffold(
-                    title = title,
-                    subtitle = subtitle,
-                    isLoading = isLoading,
-                    onBack = back,
-                    autoFocusFirst = false,
-                ) {
-                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                        if (maxWidth >= WideFormMinWidth) {
-                            Row(
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .widthIn(max = FormIndexWidth + FormMaxWidth + MtsTheme.spacing.lg * 3)
-                                    .fillMaxHeight()
-                                    .padding(horizontal = MtsTheme.spacing.lg),
-                                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
-                            ) {
-                                FormIndex(
-                                    state = state,
-                                    sections = sections,
-                                    modifier = Modifier.width(FormIndexWidth).fillMaxHeight(),
-                                )
+                // Each field shows its title above it, with its help under it (Ernesto, 30-nov).
+                FieldTitlesAbove {
+                    AppScaffold(
+                        title = title,
+                        subtitle = subtitle,
+                        isLoading = isLoading,
+                        onBack = back,
+                        autoFocusFirst = false,
+                    ) {
+                        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                            if (maxWidth >= WideFormMinWidth) {
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .widthIn(max = FormIndexWidth + FormMaxWidth + MtsTheme.spacing.lg * 3)
+                                        .fillMaxHeight()
+                                        .padding(horizontal = MtsTheme.spacing.lg),
+                                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
+                                ) {
+                                    FormIndex(
+                                        state = state,
+                                        sections = sections,
+                                        modifier = Modifier.width(FormIndexWidth).fillMaxHeight(),
+                                    )
+                                    FormSections(
+                                        state = state,
+                                        sections = sections,
+                                        header = header,
+                                        buttons = buttons,
+                                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    )
+                                }
+                            } else {
                                 FormSections(
                                     state = state,
                                     sections = sections,
                                     header = header,
                                     buttons = buttons,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalPadding = MtsTheme.spacing.lg,
                                 )
                             }
-                        } else {
-                            FormSections(
-                                state = state,
-                                sections = sections,
-                                header = header,
-                                buttons = buttons,
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalPadding = MtsTheme.spacing.lg,
-                            )
                         }
                     }
                 }

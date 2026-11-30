@@ -24,7 +24,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -117,6 +116,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
 private enum class TournamentEditField {
     NAME,
@@ -310,7 +310,8 @@ fun EditTournamentDialog(
                             next = renameShortNameFocusRequester,
                             value = { renameValue },
                         ),
-                    label = { RequiredLabel(stringResource(Res.string.tournament_name)) },
+                    title = stringResource(Res.string.tournament_name),
+                    required = true,
                     singleLine = true,
                     isError = TournamentEditField.NAME in invalidEditFields,
                     supportingText = if (TournamentEditField.NAME in invalidEditFields) {
@@ -329,7 +330,8 @@ fun EditTournamentDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(renameShortNameFocusRequester),
-                    label = { RequiredLabel(stringResource(Res.string.short_name)) },
+                    title = stringResource(Res.string.short_name),
+                    required = true,
                     placeholder = { Text(stringResource(Res.string.max_10_characters)) },
                     singleLine = true,
                     isError = TournamentEditField.SHORT_NAME in invalidEditFields,
@@ -540,7 +542,8 @@ fun EditTournamentDialog(
                         },
                         modifier = Modifier.weight(1f).focusRequester(settingsStartDateFocusRequester),
                         textStyle = compactDateTextStyle(),
-                        label = { RequiredLabel(stringResource(Res.string.from)) },
+                        title = stringResource(Res.string.from),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             IconButton(onClick = { showDateRangePicker = true }) {
@@ -575,7 +578,8 @@ fun EditTournamentDialog(
                         },
                         modifier = Modifier.weight(1f).focusRequester(settingsEndDateFocusRequester),
                         textStyle = compactDateTextStyle(),
-                        label = { RequiredLabel(stringResource(Res.string.date_to)) },
+                        title = stringResource(Res.string.date_to),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             IconButton(onClick = { showDateRangePicker = true }) {
@@ -944,7 +948,7 @@ private fun TournamentReadOnlyField(
         value = value,
         onValueChange = {},
         modifier = modifier,
-        label = { Text(label) },
+        title = label,
         enabled = false,
         singleLine = true,
     )
