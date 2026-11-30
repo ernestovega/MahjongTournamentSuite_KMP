@@ -219,6 +219,19 @@ fun RankingControlScreen(
                 scrollable = true,
                 contentPadding = PaddingValues(0.dp),
             ) {
+                val playersAppCard: (@Composable () -> Unit)? = tournament?.let { current ->
+                    {
+                        PlayersAppCard(
+                            tournament = current,
+                            control = control,
+                            roomWaits = status?.resultsHidden == true,
+                            change = ::change,
+                            setHideResultsFromRound = setHideResultsFromRound,
+                            setResultsRevealed = setResultsRevealed,
+                            reload = { tournament = runCatching { loadTournament() }.getOrNull() ?: current },
+                        )
+                    }
+                }
                 ControlCardsGrid { columns ->
                     if (status == null) {
                         SectionCard(
@@ -230,29 +243,29 @@ fun RankingControlScreen(
                                 ButtonText(stringResource(Res.string.open_projection))
                             }
                         }
+                        playersAppCard?.invoke()
+                        DisplayCard(control, null, ::change)
                     } else {
-                        // Paging in the middle column when there are three, and first otherwise (Ernesto, 2026-11-30):
-                        // the first three cards fill the columns from the left.
-                        if (columns >= 3) {
-                            ListsCard(control, status, ::change)
+                        val lists: @Composable () -> Unit = { ListsCard(control, status, ::change) }
+                        val display: @Composable () -> Unit = { DisplayCard(control, status, ::change) }
+                        // Paging first with one column or an even number of them, and in the middle column with an odd
+                        // number, with Player app under it so the heights even out (Ernesto, 2026-11-30). The first
+                        // cards fill the columns from the left, and each later card goes into the shortest column.
+                        val used = minOf(columns, if (playersAppCard == null) 3 else 4)
+                        val pagingAt = if (used > 1 && used % 2 == 1) used / 2 else 0
+                        if (pagingAt == 0) {
                             PlaybackCard(control, status, ::change)
+                            lists()
+                            playersAppCard?.invoke()
+                            display()
                         } else {
-                            PlaybackCard(control, status, ::change)
-                            ListsCard(control, status, ::change)
+                            listOf(lists, display).forEachIndexed { index, card ->
+                                if (index == pagingAt) PlaybackCard(control, status, ::change)
+                                card()
+                            }
+                            playersAppCard?.invoke()
                         }
                     }
-                    tournament?.let { current ->
-                        PlayersAppCard(
-                            tournament = current,
-                            control = control,
-                            roomWaits = status?.resultsHidden == true,
-                            change = ::change,
-                            setHideResultsFromRound = setHideResultsFromRound,
-                            setResultsRevealed = setResultsRevealed,
-                            reload = { tournament = runCatching { loadTournament() }.getOrNull() ?: current },
-                        )
-                    }
-                    DisplayCard(control, status, ::change)
                 }
             }
         }
