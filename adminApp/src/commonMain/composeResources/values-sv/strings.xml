@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 tecken</string>
     <string name="use_1_to_10_characters">Använd 1 till 10 tecken.</string>
     <string name="best_hands">Bästa händer</string>
-    <string name="count_the_best_hands_and_show">Räkna de bästa händerna och visa dem i rankingen och på turneringsskärmarna.</string>
+    <string name="count_the_best_hands_and_show">Räkna de bästa händerna och visa dem i rankingen och på turneringsskärmarna.\nDu kan slå på eller av det när som helst under turneringen.</string>
     <string name="chicken_hands">Kycklinghänder</string>
-    <string name="count_the_chicken_hands_and_show">Räkna kycklinghänderna och visa dem i rankingen och på turneringsskärmarna.</string>
+    <string name="count_the_chicken_hands_and_show">Räkna kycklinghänderna och visa dem i rankingen och på turneringsskärmarna.\nDu kan slå på eller av det när som helst under turneringen.</string>
     <string name="logo">Logotyp</string>
     <string name="reuse">Återanvänd</string>
     <string name="remove">Ta bort</string>
@@ -418,7 +418,7 @@
     <string name="show_info_for">Visa information om %1$s</string>
     <string name="time_zone_hint">Spelplatsens tidszon, till exempel Europe/Madrid. Omgångarnas tider använder den.</string>
     <string name="match_duration_minutes">Matchtid (minuter)</string>
-    <string name="match_duration_hint">Normalt 90 till 120 minuter. Ett bord slutar så länge efter att dess omgång har börjat.</string>
+    <string name="match_duration_hint">Från 1 till 600 minuter, normalt 90 till 120.\nEtt bord slutar så lång tid efter att dess rond börjar.</string>
     <string name="when_the_time_is_off">När det här är av slutar bordet vid sluttiden och den pågående handen räknas inte.</string>
     <string name="extra_time_minutes">Förlängning (minuter)</string>
     <string name="extra_time_hint">Så länge efter sluttiden kan spelarna föra in den pågående handen.</string>
@@ -1026,6 +1026,9 @@ Ge det en turnering som redaktör så aktiveras det igen när du sparar.</string
     <string name="registration_open_switch_info">Turneringen börjar utan spelare.\nMan anmäler sig i spelarappen eller via den publika länken.\nDu gör lottningen när anmälan stänger, med de bekräftade personerna.</string>
     <string name="registration_places_optional">Platser (valfritt)</string>
     <string name="registration_places_placeholder">Ingen gräns</string>
+    <string name="registration_places_hint">Lämna tomt för ingen gräns.</string>
+    <string name="create_players_hint">Multipel av 4, minst %1$d.\nDu kan ändra det i Redigera turnering tills de första resultaten är inmatade.</string>
+    <string name="rounds_hint">Minst 1. Varje spelare spelar ett parti per rond.\nDet kan inte ändras när turneringen har skapats.</string>
     <string name="registration_places_error">Skriv ett tal från 4 till 1000, eller lämna tomt.</string>
     <string name="registration_closes_on_optional">Sista anmälningsdag (valfritt)</string>
     <string name="reg_title">Anmälningar</string>

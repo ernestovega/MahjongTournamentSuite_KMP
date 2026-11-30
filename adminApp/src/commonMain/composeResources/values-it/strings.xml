@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 caratteri</string>
     <string name="use_1_to_10_characters">Usa da 1 a 10 caratteri.</string>
     <string name="best_hands">Mani migliori</string>
-    <string name="count_the_best_hands_and_show">Conta le mani migliori e mostrale nella classifica e nelle schermate del torneo.</string>
+    <string name="count_the_best_hands_and_show">Conta le mani migliori e mostrale nella classifica e nelle schermate del torneo.\nPuoi attivarlo o disattivarlo in qualsiasi momento del torneo.</string>
     <string name="chicken_hands">Mani pollo</string>
-    <string name="count_the_chicken_hands_and_show">Conta le mani pollo e mostrale nella classifica e nelle schermate del torneo.</string>
+    <string name="count_the_chicken_hands_and_show">Conta le mani pollo e mostrale nella classifica e nelle schermate del torneo.\nPuoi attivarlo o disattivarlo in qualsiasi momento del torneo.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Riutilizza</string>
     <string name="remove">Rimuovi</string>
@@ -418,7 +418,7 @@
     <string name="show_info_for">Mostra le informazioni su %1$s</string>
     <string name="time_zone_hint">Fuso orario della sede, per esempio Europe/Madrid. Gli orari dei turni lo usano.</string>
     <string name="match_duration_minutes">Durata della partita (minuti)</string>
-    <string name="match_duration_hint">Normalmente da 90 a 120 minuti. Un tavolo finisce dopo questa durata dall'inizio del suo turno.</string>
+    <string name="match_duration_hint">Da 1 a 600 minuti, di solito da 90 a 120.\nUn tavolo termina dopo questo tempo dall’inizio del suo turno.</string>
     <string name="when_the_time_is_off">Se è disattivato, il tavolo finisce all'ora di fine e la mano in corso non conta.</string>
     <string name="extra_time_minutes">Tempo supplementare (minuti)</string>
     <string name="extra_time_hint">I giocatori possono registrare la mano in corso per questa durata dopo l'ora di fine.</string>
@@ -1026,6 +1026,9 @@ Assegnagli un torneo come editor e verrà riattivato al salvataggio.</string>
     <string name="registration_open_switch_info">Il torneo inizia senza giocatori.\nLe persone si iscrivono dall'app dei giocatori o dal link pubblico.\nFai il sorteggio alla chiusura, con le persone confermate.</string>
     <string name="registration_places_optional">Posti (facoltativo)</string>
     <string name="registration_places_placeholder">Senza limite</string>
+    <string name="registration_places_hint">Lascialo vuoto per non porre limiti.</string>
+    <string name="create_players_hint">Multiplo di 4, minimo %1$d.\nPuoi cambiarlo in Modifica torneo finché non si inseriscono i primi risultati.</string>
+    <string name="rounds_hint">Almeno 1. Ogni giocatore gioca una partita per turno.\nNon si può cambiare dopo aver creato il torneo.</string>
     <string name="registration_places_error">Scrivi un numero da 4 a 1000, o lascialo vuoto.</string>
     <string name="registration_closes_on_optional">Ultimo giorno di iscrizione (facoltativo)</string>
     <string name="reg_title">Iscrizioni</string>

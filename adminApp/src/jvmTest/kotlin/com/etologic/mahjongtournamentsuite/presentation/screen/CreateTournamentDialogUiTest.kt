@@ -252,8 +252,8 @@ class CreateTournamentDialogUiTest {
         /** The main organizer. */
         const val OrganizersRequiredFieldCount = 1
 
-        /** The 7 rounds of a new tournament. */
-        const val DefaultRoundCount = 7
+        /** A new tournament has no rounds until the organizer types how many. */
+        const val DefaultRoundCount = 0
 
         /** From, to, and the date and the start time of each round. */
         const val ScheduleRequiredFieldCount = 2 + 2 * DefaultRoundCount

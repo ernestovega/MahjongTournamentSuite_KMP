@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 characters</string>
     <string name="use_1_to_10_characters">Use 1 to 10 characters.</string>
     <string name="best_hands">Best hands</string>
-    <string name="count_the_best_hands_and_show">Count the best hands and show them in the ranking and the tournament screens.</string>
+    <string name="count_the_best_hands_and_show">Count the best hands and show them in the ranking and the tournament screens.\nYou can turn it on or off at any time during the tournament.</string>
     <string name="chicken_hands">Chicken hands</string>
-    <string name="count_the_chicken_hands_and_show">Count the chicken hands and show them in the ranking and the tournament screens.</string>
+    <string name="count_the_chicken_hands_and_show">Count the chicken hands and show them in the ranking and the tournament screens.\nYou can turn it on or off at any time during the tournament.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Reuse</string>
     <string name="remove">Remove</string>
@@ -418,7 +418,7 @@
     <string name="show_info_for">Show %1$s information</string>
     <string name="time_zone_hint">Time zone of the venue, for example Europe/Madrid. The round times use it.</string>
     <string name="match_duration_minutes">Match duration (minutes)</string>
-    <string name="match_duration_hint">Normally 90 to 120 minutes. A table ends this long after its round starts.</string>
+    <string name="match_duration_hint">From 1 to 600 minutes, normally 90 to 120.\nA table ends this long after its round starts.</string>
     <string name="when_the_time_is_off">When this is off, the table ends at the end time and the hand in play does not count.</string>
     <string name="extra_time_minutes">Extra time (minutes)</string>
     <string name="extra_time_hint">The players can record the hand in play for this long after the end time.</string>
@@ -1026,6 +1026,9 @@ Give it a tournament as an editor and it is enabled again when you save.</string
     <string name="registration_open_switch_info">The tournament starts without players.\nPeople register from the player app or the public link.\nYou make the draw when the registrations close, with the confirmed people.</string>
     <string name="registration_places_optional">Places (optional)</string>
     <string name="registration_places_placeholder">No limit</string>
+    <string name="registration_places_hint">Leave it empty for no limit.</string>
+    <string name="create_players_hint">Multiple of 4, minimum %1$d.\nYou can change it in Edit tournament until the first results are entered.</string>
+    <string name="rounds_hint">At least 1. Each player plays one game per round.\nIt cannot change after the tournament is created.</string>
     <string name="registration_places_error">Write a number from 4 to 1000, or leave it empty.</string>
     <string name="registration_closes_on_optional">Last day to register (optional)</string>
     <string name="reg_title">Registrations</string>

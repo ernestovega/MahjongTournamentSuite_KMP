@@ -5,9 +5,9 @@
     <string name="max_10_characters">10 caractères maximum</string>
     <string name="use_1_to_10_characters">Utilisez de 1 à 10 caractères.</string>
     <string name="best_hands">Meilleures mains</string>
-    <string name="count_the_best_hands_and_show">Compter les meilleures mains et les afficher dans le classement et dans les écrans du tournoi.</string>
+    <string name="count_the_best_hands_and_show">Compter les meilleures mains et les afficher dans le classement et dans les écrans du tournoi.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
     <string name="chicken_hands">Mains poule</string>
-    <string name="count_the_chicken_hands_and_show">Compter les mains poule et les afficher dans le classement et dans les écrans du tournoi.</string>
+    <string name="count_the_chicken_hands_and_show">Compter les mains poule et les afficher dans le classement et dans les écrans du tournoi.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Réutiliser</string>
     <string name="remove">Supprimer</string>
@@ -418,7 +418,7 @@
     <string name="show_info_for">Afficher les informations sur %1$s</string>
     <string name="time_zone_hint">Fuseau horaire du lieu, par exemple Europe/Madrid. Les heures des tours l'utilisent.</string>
     <string name="match_duration_minutes">Durée de la partie (minutes)</string>
-    <string name="match_duration_hint">Normalement de 90 à 120 minutes. Une table se termine après cette durée à partir du début de son tour.</string>
+    <string name="match_duration_hint">De 1 à 600 minutes, normalement de 90 à 120.\nUne table se termine ce temps après le début de sa manche.</string>
     <string name="when_the_time_is_off">Si cette option est désactivée, la table se termine à l'heure de fin et la main en cours ne compte pas.</string>
     <string name="extra_time_minutes">Temps additionnel (minutes)</string>
     <string name="extra_time_hint">Les joueurs peuvent enregistrer la main en cours pendant cette durée après l'heure de fin.</string>
@@ -1026,6 +1026,9 @@ Attribuez-lui un tournoi comme éditeur et il sera réactivé à l'enregistremen
     <string name="registration_open_switch_info">Le tournoi commence sans joueurs.\nLes gens s'inscrivent depuis l'app des joueurs ou le lien public.\nVous faites le tirage à la clôture, avec les personnes confirmées.</string>
     <string name="registration_places_optional">Places (facultatif)</string>
     <string name="registration_places_placeholder">Sans limite</string>
+    <string name="registration_places_hint">Laissez vide pour ne pas fixer de limite.</string>
+    <string name="create_players_hint">Multiple de 4, minimum %1$d.\nVous pouvez le modifier dans Modifier le tournoi jusqu’à la saisie des premiers résultats.</string>
+    <string name="rounds_hint">Au moins 1. Chaque joueur joue une partie par manche.\nIl ne peut plus changer une fois le tournoi créé.</string>
     <string name="registration_places_error">Écrivez un nombre de 4 à 1000, ou laissez vide.</string>
     <string name="registration_closes_on_optional">Dernier jour d'inscription (facultatif)</string>
     <string name="reg_title">Inscriptions</string>

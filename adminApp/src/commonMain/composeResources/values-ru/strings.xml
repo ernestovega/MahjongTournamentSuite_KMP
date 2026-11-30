@@ -5,9 +5,9 @@
     <string name="max_10_characters">Не более 10 символов</string>
     <string name="use_1_to_10_characters">Используйте от 1 до 10 символов.</string>
     <string name="best_hands">Лучшие раздачи</string>
-    <string name="count_the_best_hands_and_show">Считать лучшие раздачи и показывать их в рейтинге и на экранах турнира.</string>
+    <string name="count_the_best_hands_and_show">Считать лучшие раздачи и показывать их в рейтинге и на экранах турнира.\nМожно включить или выключить в любой момент турнира.</string>
     <string name="chicken_hands">Курицы</string>
-    <string name="count_the_chicken_hands_and_show">Считать курицы и показывать их в рейтинге и на экранах турнира.</string>
+    <string name="count_the_chicken_hands_and_show">Считать курицы и показывать их в рейтинге и на экранах турнира.\nМожно включить или выключить в любой момент турнира.</string>
     <string name="logo">Логотип</string>
     <string name="reuse">Использовать снова</string>
     <string name="remove">Удалить</string>
@@ -424,7 +424,7 @@
     <string name="show_info_for">Показать информацию: %1$s</string>
     <string name="time_zone_hint">Часовой пояс места проведения, например Europe/Moscow. По нему задаётся время раундов.</string>
     <string name="match_duration_minutes">Длительность игры (минуты)</string>
-    <string name="match_duration_hint">Обычно от 90 до 120 минут. Стол заканчивается через это время после начала раунда.</string>
+    <string name="match_duration_hint">От 1 до 600 минут, обычно от 90 до 120.\nСтол заканчивает игру через это время после начала своего раунда.</string>
     <string name="when_the_time_is_off">Если выключено, стол заканчивается в конечное время, и текущая раздача не учитывается.</string>
     <string name="extra_time_minutes">Дополнительное время (минуты)</string>
     <string name="extra_time_hint">Столько времени после окончания игроки могут записывать текущую раздачу.</string>
@@ -1058,6 +1058,9 @@
     <string name="registration_open_switch_info">Турнир создаётся без игроков.\nУчастники регистрируются в приложении игрока или по публичной ссылке.\nЖеребьёвка — после закрытия регистрации, по подтверждённым участникам.</string>
     <string name="registration_places_optional">Места (необязательно)</string>
     <string name="registration_places_placeholder">Без ограничения</string>
+    <string name="registration_places_hint">Оставьте пустым, чтобы не ограничивать.</string>
+    <string name="create_players_hint">Кратно 4, минимум %1$d.\nЕго можно изменить в «Редактировать турнир», пока не внесены первые результаты.</string>
+    <string name="rounds_hint">Минимум 1. Каждый игрок играет одну партию за раунд.\nПосле создания турнира изменить нельзя.</string>
     <string name="registration_places_error">Укажите число от 4 до 1000 или оставьте пустым.</string>
     <string name="registration_closes_on_optional">Последний день регистрации (необязательно)</string>
     <string name="reg_title">Регистрация</string>

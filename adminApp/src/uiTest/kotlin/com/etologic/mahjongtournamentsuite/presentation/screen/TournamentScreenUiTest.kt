@@ -910,7 +910,7 @@ class TournamentScreenUiTest {
             loadScreen()
             onNode(hasContentDescription("Edit tournament")).performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().any { true } }
-            onAllNodesWithText("Cancel").onLast().performClick()
+            onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
             waitForIdle()
         }
     }

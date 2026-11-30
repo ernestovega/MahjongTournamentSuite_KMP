@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 tekens</string>
     <string name="use_1_to_10_characters">Gebruik 1 tot 10 tekens.</string>
     <string name="best_hands">Beste handen</string>
-    <string name="count_the_best_hands_and_show">Tel de beste handen en toon ze in het klassement en de toernooischermen.</string>
+    <string name="count_the_best_hands_and_show">Tel de beste handen en toon ze in het klassement en de toernooischermen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
     <string name="chicken_hands">Kippenhanden</string>
-    <string name="count_the_chicken_hands_and_show">Tel de kippenhanden en toon ze in het klassement en de toernooischermen.</string>
+    <string name="count_the_chicken_hands_and_show">Tel de kippenhanden en toon ze in het klassement en de toernooischermen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Hergebruiken</string>
     <string name="remove">Verwijderen</string>
@@ -418,7 +418,7 @@
     <string name="show_info_for">Informatie over %1$s tonen</string>
     <string name="time_zone_hint">Tijdzone van de locatie, bijvoorbeeld Europe/Amsterdam. De rondetijden gebruiken deze.</string>
     <string name="match_duration_minutes">Speelduur (minuten)</string>
-    <string name="match_duration_hint">Normaal 90 tot 120 minuten. Een tafel eindigt zo lang na het begin van de ronde.</string>
+    <string name="match_duration_hint">Van 1 tot 600 minuten, meestal 90 tot 120.\nEen tafel eindigt zo lang na de start van zijn ronde.</string>
     <string name="when_the_time_is_off">Als dit uit staat, eindigt de tafel op de eindtijd en telt de hand in spel niet mee.</string>
     <string name="extra_time_minutes">Extra tijd (minuten)</string>
     <string name="extra_time_hint">De spelers kunnen de hand in spel nog zo lang na de eindtijd invoeren.</string>
@@ -1026,6 +1026,9 @@ Geef het een toernooi als editor en het wordt weer ingeschakeld bij het opslaan.
     <string name="registration_open_switch_info">Het toernooi begint zonder spelers.\nMensen schrijven zich in via de spelersapp of de openbare link.\nJe maakt de loting als de inschrijving sluit, met de bevestigde personen.</string>
     <string name="registration_places_optional">Plaatsen (optioneel)</string>
     <string name="registration_places_placeholder">Geen limiet</string>
+    <string name="registration_places_hint">Laat leeg voor geen limiet.</string>
+    <string name="create_players_hint">Veelvoud van 4, minimaal %1$d.\nJe kunt het wijzigen in Toernooi bewerken tot de eerste uitslagen zijn ingevoerd.</string>
+    <string name="rounds_hint">Minimaal 1. Elke speler speelt één partij per ronde.\nHet kan niet meer veranderen nadat het toernooi is aangemaakt.</string>
     <string name="registration_places_error">Vul een getal van 4 tot 1000 in, of laat het leeg.</string>
     <string name="registration_closes_on_optional">Laatste inschrijfdag (optioneel)</string>
     <string name="reg_title">Inschrijvingen</string>

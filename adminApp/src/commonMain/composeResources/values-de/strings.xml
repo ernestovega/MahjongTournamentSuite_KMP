@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 Zeichen</string>
     <string name="use_1_to_10_characters">Verwende 1 bis 10 Zeichen.</string>
     <string name="best_hands">Beste Hände</string>
-    <string name="count_the_best_hands_and_show">Die besten Hände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.</string>
+    <string name="count_the_best_hands_and_show">Die besten Hände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="chicken_hands">Hühnerhände</string>
-    <string name="count_the_chicken_hands_and_show">Die Hühnerhände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.</string>
+    <string name="count_the_chicken_hands_and_show">Die Hühnerhände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Wiederverwenden</string>
     <string name="remove">Entfernen</string>
@@ -418,7 +418,7 @@
     <string name="show_info_for">Informationen zu %1$s anzeigen</string>
     <string name="time_zone_hint">Zeitzone des Austragungsorts, zum Beispiel Europe/Madrid. Die Rundenzeiten nutzen sie.</string>
     <string name="match_duration_minutes">Spieldauer (Minuten)</string>
-    <string name="match_duration_hint">Normalerweise 90 bis 120 Minuten. Ein Tisch endet so lange nach dem Beginn seiner Runde.</string>
+    <string name="match_duration_hint">1 bis 600 Minuten, normalerweise 90 bis 120.\nEin Tisch endet so lange nach dem Beginn seiner Runde.</string>
     <string name="when_the_time_is_off">Wenn das ausgeschaltet ist, endet der Tisch zur Endzeit und die laufende Hand zählt nicht.</string>
     <string name="extra_time_minutes">Nachspielzeit (Minuten)</string>
     <string name="extra_time_hint">So lange nach der Endzeit können die Spieler die laufende Hand noch eintragen.</string>
@@ -1026,6 +1026,9 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="registration_open_switch_info">Das Turnier beginnt ohne Spieler.\nDie Leute melden sich in der Spieler-App oder über den öffentlichen Link an.\nDu machst die Auslosung nach dem Anmeldeschluss mit den bestätigten Personen.</string>
     <string name="registration_places_optional">Plätze (optional)</string>
     <string name="registration_places_placeholder">Ohne Limit</string>
+    <string name="registration_places_hint">Leer lassen für unbegrenzt.</string>
+    <string name="create_players_hint">Vielfaches von 4, mindestens %1$d.\nDu kannst es unter Turnier bearbeiten ändern, bis die ersten Ergebnisse eingetragen sind.</string>
+    <string name="rounds_hint">Mindestens 1. Jede Person spielt eine Partie pro Runde.\nNach dem Erstellen des Turniers kann es nicht mehr geändert werden.</string>
     <string name="registration_places_error">Gib eine Zahl von 4 bis 1000 ein oder lass es leer.</string>
     <string name="registration_closes_on_optional">Letzter Anmeldetag (optional)</string>
     <string name="reg_title">Anmeldungen</string>
