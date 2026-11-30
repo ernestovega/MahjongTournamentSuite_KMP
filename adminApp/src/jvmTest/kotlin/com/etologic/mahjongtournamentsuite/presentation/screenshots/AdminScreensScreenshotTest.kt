@@ -40,8 +40,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerRoundTables
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerRoundTablesToggleTag
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayersScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingControlScreen
-import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
-import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayControl
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayPage
@@ -54,6 +52,8 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlScree
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundTimerController
 import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerStandaloneScreen

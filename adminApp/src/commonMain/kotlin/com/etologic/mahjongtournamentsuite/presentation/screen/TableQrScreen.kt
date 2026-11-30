@@ -346,8 +346,7 @@ private const val DEFAULT_ORGANIZER_COLOR = "#02B16B"
 internal fun Tournament.mainOrganizerName(): String = organizers.firstOrNull()?.name ?: name
 
 /** The logo of the main organizer, or of the tournament when the organizer has none. Null without any logo. */
-internal fun Tournament.mainOrganizerLogo(): String? =
-    organizers.firstOrNull()?.logoUrl?.takeIf { it.isNotBlank() } ?: associationLogoUrl?.takeIf { it.isNotBlank() }
+internal fun Tournament.mainOrganizerLogo(): String? = organizers.firstOrNull()?.logoUrl?.takeIf { it.isNotBlank() } ?: associationLogoUrl?.takeIf { it.isNotBlank() }
 
 /** The cards of the tables are always in English, like the PDF (tableQrService.ts). */
 private const val TABLE_WORD = "TABLE"
