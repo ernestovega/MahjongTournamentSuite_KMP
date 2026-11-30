@@ -196,8 +196,7 @@ class PlayerScreensScreenshotTest {
     }
 
     /**
-     * An account that can manage tournaments: the top bar has the button to the admin app, filled with the purple of
-     * the top bar of that app. On a phone it goes into the menu with the profile.
+     * An account that can manage tournaments: the top bar has the button to the admin app. On a phone it goes into the menu with the profile.
      */
     @Test
     fun tournamentsAdminSwitch() = playerScreenshots(

@@ -1,0 +1,547 @@
+package com.etologic.mahjongtournamentsuite.presentation.screen
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
+import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.podium_place_1
+import mahjongtournamentsuite.adminapp.generated.resources.podium_place_2
+import mahjongtournamentsuite.adminapp.generated.resources.podium_place_3
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_part
+import mahjongtournamentsuite.adminapp.generated.resources.score
+import mahjongtournamentsuite.adminapp.generated.resources.table_points
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
+import kotlin.math.floor
+
+/*
+ * The look of the projected ranking (Ernesto, 2026-11-29, design 4 of the proposals): the first part of each list shows
+ * its top three on a podium of three steps, centered in height, with the next rows beside it; the other parts show the
+ * rows in two columns. On a phone the rows go under the podium, in one column. The colors are those of the app (the grey
+ * pages and white or dark grey rows); the green, or the color of the organizer, marks the countdown and the part.
+ */
+
+/** Where the rows of the parts go, once the screen knows its size: see [rankingPartCount]. */
+internal data class RankingPartLayout(val firstRows: Int, val perPart: Int)
+
+/**
+ * The body of a list of the ranking: the podium and the rows of [part]. It tells [onLayout] how many rows each part
+ * takes, and [onMaxRowsChanged] how many rows the screen holds at a readable size (for the control of the rows).
+ */
+@Composable
+internal fun RankingProjectionBody(
+    page: RankingPage,
+    part: Int,
+    /** The rows a wide screen shows in a part after the first one: half in each column. */
+    rowsPerScreen: Int,
+    compact: Boolean,
+    onLayout: (RankingPartLayout) -> Unit,
+    onMaxRowsChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier) {
+        val height = maxHeight
+        if (compact) {
+            // A phone reads the ranking in the hand: the text of a list, a little bigger on a tablet held upright.
+            val scale = (maxWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE)
+            val fontSize = 16.sp * scale
+            val rowHeight = 32.dp * scale + MtsTheme.spacing.md
+            val gap = MtsTheme.spacing.xs
+            val headerHeight = 32.dp * scale
+            val podiumHeight = minOf(height * 0.46f, 320.dp * scale)
+            val perPart = rowsThatFit(height - headerHeight, rowHeight, gap).coerceAtLeast(1)
+            val firstRows = rowsThatFit(height - podiumHeight - MtsTheme.spacing.md - headerHeight, rowHeight, gap)
+            LaunchedEffect(firstRows, perPart) {
+                onLayout(RankingPartLayout(firstRows, perPart))
+                onMaxRowsChanged(MAX_ROWS_PER_SCROLL)
+            }
+            val rows = page.rows.slice(rankingPartRows(page.rows.size, part, firstRows, perPart))
+            val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = true)
+            Column(Modifier.fillMaxSize()) {
+                if (part == 0) {
+                    RankingPodium(page, height = podiumHeight, width = this@BoxWithConstraints.maxWidth, compact = true)
+                    Spacer(Modifier.height(MtsTheme.spacing.md))
+                }
+                if (rows.isNotEmpty()) RankingRowsColumn(page, rows, sizes, Modifier.fillMaxWidth())
+            }
+        } else {
+            val gap = MtsTheme.spacing.sm
+            val headerHeight = 32.dp
+            val maxPerColumn = rowsThatFit(height - headerHeight, MIN_ROW_HEIGHT, gap).coerceAtLeast(1)
+            // The rows of a screen go half in each column (Ernesto, 2026-11-29).
+            val perColumn = ceil(rowsPerScreen / 2f).toInt().coerceIn(1, maxPerColumn)
+            LaunchedEffect(perColumn, maxPerColumn) {
+                onLayout(RankingPartLayout(firstRows = perColumn, perPart = perColumn * 2))
+                onMaxRowsChanged(maxPerColumn * 2)
+            }
+            val rowHeight = ((height - headerHeight - gap * perColumn.toFloat()) / perColumn.toFloat()).coerceIn(MIN_ROW_HEIGHT, MAX_ROW_HEIGHT)
+            val fontSize = (rowHeight.value * 0.42f).coerceIn(14f, 34f).sp
+            val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = false)
+            val rows = page.rows.slice(rankingPartRows(page.rows.size, part, perColumn, perColumn * 2))
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxxl)) {
+                if (part == 0) {
+                    Box(
+                        // The podium in the middle of the height (Ernesto, 2026-11-29).
+                        modifier = Modifier.weight(if (rows.isEmpty()) 1f else 0.47f).fillMaxHeight(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        RankingPodium(page, height = height, width = minOf(this@BoxWithConstraints.maxWidth * 0.47f, 960.dp), compact = false)
+                    }
+                    if (rows.isNotEmpty()) RankingRowsColumn(page, rows, sizes, Modifier.weight(0.53f))
+                } else {
+                    RankingRowsColumn(page, rows.take(perColumn), sizes, Modifier.weight(1f))
+                    RankingRowsColumn(page, rows.drop(perColumn), sizes, Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** The rows that fit in [height] under the header of the columns: each row with the gap above it. */
+private fun rowsThatFit(height: Dp, rowHeight: Dp, gap: Dp): Int = floor((height / (rowHeight + gap)).toDouble()).toInt().coerceAtLeast(0)
+
+private class RankingRowSizes(val rowHeight: Dp, val gap: Dp, val headerHeight: Dp, val fontSize: TextUnit, val compact: Boolean)
+
+/** A value at the end of each row, such as the table points, with its header. */
+private class RankingValueColumn(val header: String, val strong: Boolean, val value: (RankingRow) -> String)
+
+@Composable
+private fun rankingValueColumns(page: RankingPage): List<RankingValueColumn> {
+    val points = stringResource(Res.string.table_points)
+    val score = stringResource(Res.string.score)
+    return remember(page.extraHeader, page.showPoints, page.showScore, points, score) {
+        listOfNotNull(
+            page.extraHeader?.let { header -> RankingValueColumn(header, strong = true) { it.extra.orEmpty() } },
+            RankingValueColumn(points, strong = page.extraHeader == null) { formatPoints(it.points) }.takeIf { page.showPoints },
+            RankingValueColumn(score, strong = false) { it.score.toString() }.takeIf { page.showScore },
+        )
+    }
+}
+
+/** The background of a row: white on the grey page, or the dark grey of the cards in the dark theme. */
+@Composable
+private fun rankingRowColor(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (scheme.background.luminance() < 0.5f) scheme.surface else scheme.surfaceContainerLowest
+}
+
+@Composable
+private fun RankingRowsColumn(page: RankingPage, rows: List<RankingRow>, sizes: RankingRowSizes, modifier: Modifier) {
+    val values = rankingValueColumns(page)
+    val textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = sizes.fontSize, lineHeight = sizes.fontSize * 1.2f, fontWeight = FontWeight.Bold).inTextFont()
+    val headerStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (sizes.compact) 11.sp else 13.sp)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // Every part of the list has the same columns: they are measured on all its rows.
+    val positionWidth = remember(page, textStyle) {
+        with(density) { page.rows.maxOf { measurer.measure(it.position.toString(), textStyle).size.width }.toDp() } + MtsTheme.spacing.xs
+    }
+    val valueWidths = remember(page, textStyle, headerStyle, values) {
+        values.map { column ->
+            val widest = page.rows.maxOf { measurer.measure(column.value(it), textStyle).size.width }
+            // On a phone the header can take two lines, so its longest word sets the width: the names keep their room.
+            val headerText = if (sizes.compact) column.header.split(' ').maxBy { it.length } else column.header
+            val header = measurer.measure(headerText, headerStyle).size.width
+            with(density) { maxOf(widest, header).toDp() } + MtsTheme.spacing.sm
+        }
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(sizes.gap)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(sizes.headerHeight).padding(horizontal = MtsTheme.spacing.md),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(if (sizes.compact) MtsTheme.spacing.sm else MtsTheme.spacing.md, Alignment.End),
+        ) {
+            values.forEachIndexed { index, column ->
+                Text(
+                    text = column.header,
+                    style = headerStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    modifier = Modifier.width(valueWidths[index]),
+                )
+            }
+        }
+        rows.forEach { row -> RankingCardRow(page, row, sizes, textStyle, positionWidth, values, valueWidths) }
+    }
+}
+
+@Composable
+private fun RankingCardRow(
+    page: RankingPage,
+    row: RankingRow,
+    sizes: RankingRowSizes,
+    textStyle: TextStyle,
+    positionWidth: Dp,
+    values: List<RankingValueColumn>,
+    valueWidths: List<Dp>,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val fontDp = with(LocalDensity.current) { sizes.fontSize.toDp() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(sizes.rowHeight)
+            .background(rankingRowColor(), MaterialTheme.shapes.medium)
+            .padding(horizontal = MtsTheme.spacing.md)
+            .testTag("ranking_row_${row.key}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (sizes.compact) MtsTheme.spacing.sm else MtsTheme.spacing.md),
+    ) {
+        Text(row.position.toString(), style = textStyle, color = muted, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.width(positionWidth))
+        if (page.showCountry) CountryFlag(row.country, width = (fontDp * 1.4f).coerceIn(20.dp, 56.dp))
+        if (page.showPhoto) PlayerPhoto(row.photoUrl, row.name, size = sizes.rowHeight * 0.74f)
+        // The team goes after the name, smaller, on a wide screen (Ernesto, 2026-11-29).
+        val team = row.team?.takeIf { !sizes.compact && page.teamHeader != null && it.isNotBlank() }
+        Text(
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(textDecoration = if (row.isExcluded) TextDecoration.LineThrough else null)) { append(row.name) }
+                if (team != null) {
+                    withStyle(SpanStyle(fontSize = sizes.fontSize * 0.6f, fontWeight = FontWeight.Medium, color = muted)) { append("   $team") }
+                }
+            },
+            style = textStyle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        values.forEachIndexed { index, column ->
+            Text(
+                text = column.value(row),
+                style = if (column.strong) textStyle else textStyle.copy(fontWeight = FontWeight.SemiBold),
+                color = if (column.strong) MaterialTheme.colorScheme.onSurface else muted,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                modifier = Modifier.width(valueWidths[index]),
+            )
+        }
+    }
+}
+
+/** The medal color of [place]: gold, silver or bronze. */
+@Composable
+private fun medalColor(place: Int): Color = when (place) {
+    1 -> MtsTheme.colors.medalGold
+    2 -> MtsTheme.colors.medalSilver
+    else -> MtsTheme.colors.medalBronze
+}
+
+/**
+ * The top three of [page] on three steps: the second, the first and the third, each with the photo, the name and its
+ * points over a step of its medal color with its number. A place still hidden for the prize giving shows "???", the
+ * empty photo and which place it is. [height] is the room of the screen, which sets every size.
+ */
+@Composable
+internal fun RankingPodium(page: RankingPage, height: Dp, width: Dp, compact: Boolean, modifier: Modifier = Modifier) {
+    val top = page.rows.take(RANKING_PODIUM_PLACES)
+    if (top.isEmpty()) return
+    val stepWidth = minOf(width / 3f, if (compact) 240.dp else 300.dp)
+    val baseColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    Column(modifier.testTag("ranking_podium"), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            listOf(1, 0, 2).mapNotNull { index -> top.getOrNull(index)?.let { index + 1 to it } }.forEach { (place, row) ->
+                RankingPodiumStep(page, place, row, stepWidth, height, compact)
+            }
+        }
+        Box(Modifier.width(stepWidth * 3f + MtsTheme.spacing.xxl).height(8.dp).background(baseColor, MaterialTheme.shapes.extraSmall))
+    }
+}
+
+@Composable
+private fun RankingPodiumStep(page: RankingPage, place: Int, row: RankingRow, width: Dp, height: Dp, compact: Boolean) {
+    val medal = medalColor(place)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val density = LocalDensity.current
+    fun Dp.asSp(): TextUnit = with(density) { this@asSp.toSp() }
+    val blockHeight = height * when (place) {
+        1 -> if (compact) 0.36f else 0.30f
+        2 -> if (compact) 0.26f else 0.22f
+        else -> if (compact) 0.19f else 0.16f
+    }
+    val photoSize = height * if (compact) (if (place == 1) 0.24f else 0.19f) else (if (place == 1) 0.17f else 0.135f)
+    val nameSize = (height * if (compact) 0.05f else 0.034f).asSp()
+    val valueSize = (height * if (compact) 0.06f else 0.044f).asSp()
+    val labelSize = maxOf((height * if (compact) 0.028f else 0.014f).asSp().value, 9f).sp
+    val ring = (photoSize * 0.05f).coerceAtLeast(2.dp)
+    val placeLabel = stringResource(
+        when (place) {
+            1 -> Res.string.podium_place_1
+            2 -> Res.string.podium_place_2
+            else -> Res.string.podium_place_3
+        },
+    )
+    Column(
+        modifier = Modifier.width(width).testTag("ranking_podium_$place"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (page.showPhoto) {
+            Box(
+                modifier = Modifier.size(photoSize).border(ring, medal, CircleShape).padding(ring * 1.6f),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (row.isMasked) {
+                    // A hidden place shows the empty photo, so the photo does not tell the name.
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("?", style = TextStyle(fontSize = (photoSize * 0.4f).asSp(), fontWeight = FontWeight.Bold), color = muted)
+                    }
+                } else {
+                    PlayerPhoto(row.photoUrl, row.name, size = photoSize - ring * 3.2f)
+                }
+            }
+            Spacer(Modifier.height(MtsTheme.spacing.sm))
+        }
+        val nameStyle = MaterialTheme.typography.titleLarge.copy(fontSize = nameSize, lineHeight = nameSize * 1.15f, fontWeight = FontWeight.ExtraBold).inTextFont()
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs),
+        ) {
+            if (page.showCountry && !row.isMasked && !compact) CountryFlag(row.country, width = with(density) { nameSize.toDp() } * 1.3f)
+            Text(
+                text = if (row.isMasked) "???" else row.name,
+                style = nameStyle.copy(textDecoration = if (row.isExcluded) TextDecoration.LineThrough else null),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (row.isMasked) {
+            // Which place waits for the prize giving.
+            Text(
+                text = placeLabel,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = labelSize * 1.4f, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.12.em),
+                color = medal,
+                modifier = Modifier.padding(top = MtsTheme.spacing.xs),
+            )
+        } else {
+            row.team?.takeIf { !compact && page.teamHeader != null && it.isNotBlank() }?.let { team ->
+                Text(team, style = MaterialTheme.typography.bodyMedium.copy(fontSize = labelSize * 1.25f), color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            RankingPodiumValues(page, row, valueSize, labelSize)
+        }
+        Spacer(Modifier.height(MtsTheme.spacing.md))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(blockHeight)
+                .background(
+                    brush = Brush.verticalGradient(listOf(lerp(medal, Color.White, 0.22f), medal, lerp(medal, Color.Black, 0.18f))),
+                    shape = MaterialTheme.shapes.medium.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize),
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = place.toString(),
+                style = TextStyle(fontFamily = GangOfThreeFontFamily(), fontSize = (blockHeight * 0.5f).asSp()),
+                color = MtsTheme.colors.onMedal,
+            )
+        }
+    }
+}
+
+/** The numbers of a place on the podium, at most two: the hand points or chicken hands, the table points, the score. */
+@Composable
+private fun RankingPodiumValues(page: RankingPage, row: RankingRow, valueSize: TextUnit, labelSize: TextUnit) {
+    val values = rankingValueColumns(page).take(2)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterHorizontally),
+        modifier = Modifier.padding(top = MtsTheme.spacing.sm),
+    ) {
+        values.forEach { column ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = column.value(row),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontSize = valueSize, lineHeight = valueSize * 1.1f, fontWeight = FontWeight.ExtraBold).inTextFont(),
+                )
+                Text(
+                    text = column.header,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = labelSize, lineHeight = labelSize * 1.2f, fontWeight = FontWeight.Bold, letterSpacing = 0.06.em),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    modifier = Modifier.widthIn(max = 120.dp),
+                )
+            }
+        }
+    }
+}
+
+/** The tournament and its round over the title of the list, at the top of a wide screen. */
+@Composable
+internal fun RankingProjectionHeader(title: String, tournamentLine: String?, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        if (!tournamentLine.isNullOrBlank()) {
+            Text(
+                text = tournamentLine,
+                style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 0.08.em),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("ranking_tournament_line"),
+            )
+        }
+        RankingTitle(title, compact = false, maxLines = 1, scale = 1.3f)
+    }
+}
+
+/**
+ * Under the list, centered: "Part 1 of 3" with a mark for each part, when the list takes more than one, and the lists of
+ * the ranking as text, the one on screen in bold (Ernesto, 2026-11-29: not like buttons).
+ */
+@Composable
+internal fun RankingProjectionFooter(
+    part: Int,
+    parts: Int,
+    lists: List<Pair<String, String>>,
+    currentKey: String?,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier = modifier.testTag("ranking_footer"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (compact) MtsTheme.spacing.xs else MtsTheme.spacing.sm),
+    ) {
+        if (parts > 1) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                Text(
+                    text = stringResource(Res.string.ranking_control_part, part, parts),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = if (compact) 12.sp else 17.sp, letterSpacing = 0.06.em),
+                    color = muted,
+                    modifier = Modifier.padding(end = MtsTheme.spacing.xs),
+                )
+                repeat(parts) { index ->
+                    Box(
+                        Modifier
+                            .size(width = if (compact) 20.dp else 32.dp, height = 5.dp)
+                            .background(
+                                if (index + 1 == part) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f),
+                                MtsTheme.shapes.pill,
+                            ),
+                    )
+                }
+            }
+        }
+        if (lists.size > 1) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) MtsTheme.spacing.xs else MtsTheme.spacing.md)) {
+                lists.forEachIndexed { index, (key, title) ->
+                    if (index > 0) Box(Modifier.size(if (compact) 3.dp else 5.dp).background(muted.copy(alpha = 0.45f), CircleShape))
+                    val current = key == currentKey
+                    Text(
+                        text = title.uppercase(),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontSize = if (compact) 10.sp else 15.sp,
+                            letterSpacing = 0.08.em,
+                            fontWeight = if (current) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        ),
+                        color = if (current) MaterialTheme.colorScheme.onSurface else muted.copy(alpha = 0.6f),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The seconds to the next part or list, in a ring that empties, at the top left of a wide screen. */
+@Composable
+internal fun RankingCountdownRing(remaining: Int, total: Int, modifier: Modifier = Modifier) {
+    val size = 60.dp
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(
+            progress = { (remaining.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+            strokeWidth = 5.dp,
+            strokeCap = StrokeCap.Round,
+            gapSize = 0.dp,
+        )
+        Text(remaining.toString(), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold).inTextFont())
+    }
+}
+
+/** The same countdown on a phone: a thin bar under the title. */
+@Composable
+internal fun RankingCountdownBar(remaining: Int, total: Int, modifier: Modifier = Modifier) {
+    LinearProgressIndicator(
+        progress = { (remaining.toFloat() / total.coerceAtLeast(1)).coerceIn(0f, 1f) },
+        modifier = modifier.fillMaxWidth().height(4.dp),
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+        strokeCap = StrokeCap.Round,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+    )
+}
+
+/** The smallest and the biggest row of a wide screen: the rows grow to fill the column, up to a size that still looks good. */
+private val MIN_ROW_HEIGHT = 40.dp
+private val MAX_ROW_HEIGHT = 76.dp
+
+/**
+ * The projected ranking sizes its text to the screen, not to the font size of the device: a bigger font of the system
+ * would push the rows out of their parts.
+ */
+@Composable
+internal fun RankingFixedFontScale(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f), content = content)
+}

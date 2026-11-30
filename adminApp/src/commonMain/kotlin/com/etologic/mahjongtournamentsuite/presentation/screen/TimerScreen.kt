@@ -290,7 +290,7 @@ internal fun TimerContent(
         "${"8".repeat(digits)}:88:88"
     }
 
-    // The dialogs are tools of the organizer: the purple of the admin app, not the color of the organizer.
+    // The dialogs are tools of the organizer: the colors of the admin app, not the color of the organizer.
     AdminDialogTheme {
         when (val open = dialog) {
             TimerDialog.SetTime -> MinutesDialog(
