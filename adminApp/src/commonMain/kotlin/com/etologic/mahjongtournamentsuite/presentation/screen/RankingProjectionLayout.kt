@@ -496,6 +496,9 @@ private fun RankingPodiumStep(
     }
 }
 
+/** The size of the countdown ring of a wide screen. */
+internal val RANKING_COUNTDOWN_RING_SIZE = 60.dp
+
 /** How much bigger the photos and the text of a podium on a screen of its own are. */
 private const val PODIUM_ALONE_SCALE = 1.4f
 
@@ -677,7 +680,7 @@ internal fun RankingProjectionFooter(
 /** The seconds to the next part or list, in a ring that empties, at the top left of a wide screen. */
 @Composable
 internal fun RankingCountdownRing(remaining: Int, total: Int, modifier: Modifier = Modifier) {
-    val size = 60.dp
+    val size = RANKING_COUNTDOWN_RING_SIZE
     val progress = rememberSmoothCountdown(remaining, total)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(

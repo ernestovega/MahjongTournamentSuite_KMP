@@ -27,7 +27,7 @@ data class RankingDisplayControl(
     val rowsPerScroll: Int = DEFAULT_ROWS_PER_SCROLL,
     val intervalSeconds: Int = DEFAULT_INTERVAL_SECONDS,
     /**
-     * Null: automatic, the top three shows until the round that decides the prize giving has results
+     * Null: automatic, the top three shows until the last round has results
      * ([RankingDisplayStatus.podiumSecret]). True or false: the organizer chose.
      */
     val showTopThree: Boolean? = null,
@@ -112,8 +112,8 @@ data class RankingDisplayStatus(
     val resultsHidden: Boolean = false,
     val loading: Boolean = false,
     /**
-     * The round that decides the prize giving has results: the last round, or the first round that the tournament hides
-     * from the public. From then on the top three hides by default, for the reveal (Ernesto, 2026-11-27).
+     * The last round of the tournament has results. From then on the top three hides by default, for the reveal, and
+     * the podium has a screen of its own (Ernesto, 2026-11-27 and 2026-11-30).
      */
     val podiumSecret: Boolean = false,
     /** Which data the projection shows and when it loaded it, such as "Results r164 · loaded 10:00". */

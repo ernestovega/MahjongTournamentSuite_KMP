@@ -555,14 +555,14 @@ private fun RankingStandaloneContent(
                                 }
                             }
                             if (playing && !compact && showsPage) {
-                                // The seconds to the next part, at the top left of a wide screen, where nothing else is
-                                // (Ernesto, 2026-11-29).
+                                // The seconds to the next part, at the left of a wide screen, in line with the title of the
+                                // list and under the name of the tournament (Ernesto, 2026-11-30).
                                 RankingCountdownRing(
                                     remaining = remainingSeconds,
                                     total = intervalSeconds,
                                     modifier = Modifier
                                         .align(Alignment.TopStart)
-                                        .padding(start = MtsTheme.spacing.xxxl, top = if (separateControls) MtsTheme.spacing.xxxl else MtsTheme.spacing.xxxl + MtsTheme.spacing.md)
+                                        .padding(start = MtsTheme.spacing.xxxl, top = MtsTheme.spacing.xl + RANKING_HEADER_HEIGHT - RANKING_COUNTDOWN_RING_SIZE)
                                         .testTag("ranking_countdown"),
                                 )
                             }

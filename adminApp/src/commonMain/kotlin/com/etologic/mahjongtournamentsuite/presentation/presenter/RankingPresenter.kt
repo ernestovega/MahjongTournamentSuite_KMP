@@ -31,19 +31,19 @@ data class RankingSnapshot(
     /** The data revision of the tables behind these rankings. See [tournamentDataRevision]. */
     val dataRevision: Long get() = tournamentDataRevision(rankingTables.map { it.table.version })
 
-    /**
-     * The round that decides the prize giving has results: the last round, or the first round that the tournament
-     * hides from the public. The projected ranking then hides its top three by default, for the reveal.
-     */
     /** The last round with a result, the one the tournament is in for the room, or null before the first result. */
     val roundInPlay: Int? get() = rankingTables.filter { it.hasResult }.maxOfOrNull { it.table.roundId }
 
     /** The rounds that have any result, the ones a ranking can be shown up to. */
     val roundsWithResults: List<Int> get() = rankingTables.filter { it.hasResult }.map { it.table.roundId }.distinct().sorted()
 
+    /**
+     * The last round of the tournament has results. The projected ranking then hides its top three by default, for the
+     * reveal, and shows its podium on a screen of its own (Ernesto, 2026-11-30); in the other rounds only if asked.
+     */
     val podiumSecret: Boolean get() {
-        val decisiveRound = tournament.hideResultsFromRound?.takeIf { it in 1..tournament.numRounds } ?: tournament.numRounds
-        return rankingTables.any { it.table.roundId >= decisiveRound && it.hasResult }
+        // Only the last round, whatever round the tournament hides its results from (Ernesto, 2026-11-30).
+        return rankingTables.any { it.table.roundId >= tournament.numRounds && it.hasResult }
     }
 }
 
