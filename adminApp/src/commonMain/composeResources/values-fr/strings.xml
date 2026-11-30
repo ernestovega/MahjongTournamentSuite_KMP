@@ -111,7 +111,8 @@
     <string name="next_ranking_list">Liste de classement suivante</string>
     <string name="ranking_control_previous_step">Écran précédent</string>
     <string name="ranking_control_next_step">Écran suivant</string>
-    <string name="ranking_control_projection_hidden">La projection n’est pas visible : son onglet est en arrière-plan ou sa fenêtre est réduite. Elle affichera vos changements quand elle sera de nouveau visible, et son compte à rebours attend jusque-là.</string>
+    <string name="ranking_control_projection_hidden_title">La projection n’est pas visible</string>
+    <string name="ranking_control_projection_hidden">Son onglet est en arrière-plan ou sa fenêtre est réduite. Vos changements et son compte à rebours attendent qu’elle soit de nouveau visible.</string>
     <string name="show_fewer_rows">Afficher moins de lignes</string>
     <string name="show_more_rows">Afficher plus de lignes</string>
     <string name="use_a_shorter_page_interval">Utiliser un intervalle de page plus court</string>
@@ -1274,7 +1275,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous le pilotez d'ici.</string>
     <string name="open_projection">Ouvrir la projection</string>
     <string name="open_another_projection">Ouvrir une autre projection</string>
-    <string name="ranking_control_on_screen">À l'écran : %1$s</string>
+    <string name="ranking_control_on_screen">À l'écran</string>
     <string name="ranking_control_next_in">Suivant dans %1$d s</string>
     <string name="ranking_control_paused">En pause</string>
     <string name="ranking_control_playback">Défilement</string>

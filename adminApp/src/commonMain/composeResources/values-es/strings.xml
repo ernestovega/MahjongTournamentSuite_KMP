@@ -111,7 +111,8 @@
     <string name="next_ranking_list">Lista de clasificación siguiente</string>
     <string name="ranking_control_previous_step">Pantalla anterior</string>
     <string name="ranking_control_next_step">Pantalla siguiente</string>
-    <string name="ranking_control_projection_hidden">La proyección no se ve: su pestaña está en segundo plano o su ventana minimizada. Mostrará tus cambios cuando vuelva a verse, y su cuenta atrás espera hasta entonces.</string>
+    <string name="ranking_control_projection_hidden_title">La proyección no se ve</string>
+    <string name="ranking_control_projection_hidden">Su pestaña está en segundo plano o su ventana minimizada. Tus cambios y su cuenta atrás esperan a que vuelva a verse.</string>
     <string name="show_fewer_rows">Mostrar menos filas</string>
     <string name="show_more_rows">Mostrar más filas</string>
     <string name="use_a_shorter_page_interval">Usar un intervalo de página más corto</string>
@@ -1274,7 +1275,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_control_not_open_message">Ábrelo y lleva su ventana al proyector. Lo manejas desde aquí.</string>
     <string name="open_projection">Abrir proyección</string>
     <string name="open_another_projection">Abrir otra proyección</string>
-    <string name="ranking_control_on_screen">En pantalla: %1$s</string>
+    <string name="ranking_control_on_screen">En pantalla</string>
     <string name="ranking_control_next_in">Siguiente en %1$d s</string>
     <string name="ranking_control_paused">En pausa</string>
     <string name="ranking_control_playback">Paso de páginas</string>

@@ -107,7 +107,7 @@ class SupportAndTopBarUiTest {
                         onActivity = { events += "activity" },
                         onAppUsers = { events += "users" },
                     )
-                    AppTopBarTimerAction { events += "timer2" }
+                    AppTopBarTimerAction(onTimer = { events += "timer2" })
                   }
                 }
             }

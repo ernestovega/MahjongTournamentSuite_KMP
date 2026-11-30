@@ -673,6 +673,45 @@ class AdminScreensScreenshotTest {
         RankingControlScreen(ONGOING, onOpenProjection = {}, onBack = {})
     }
 
+    /** The control while the projection is out of sight: paused, with the warning of why nothing moves. */
+    @Test
+    fun rankingControlHidden() = adminScreenshots(
+        "ranking-control-hidden",
+        ready = {
+            waitForText(adminText("ranking_control_projection_hidden_title"))
+            waitForIdle()
+        },
+    ) {
+        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands).map { stringResource(it) }
+        remember {
+            RankingDisplayLink.reset()
+            RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = true))
+            RankingDisplayLink.setStatus(
+                ONGOING,
+                RankingDisplayStatus(
+                    pages = listOf(
+                        RankingDisplayPage("players", titles[0], 3),
+                        RankingDisplayPage("teams", titles[1], 3),
+                        RankingDisplayPage("chicken-hands", titles[2], 3),
+                        RankingDisplayPage("best-hands", titles[3], 3),
+                    ),
+                    pageIndex = 1,
+                    remainingSeconds = 5,
+                    hidden = true,
+                    part = 1,
+                    parts = 3,
+                    tournamentName = "Madrid Open 2026",
+                    dataStatus = "Results r164 · loaded 10:00:00",
+                    // The rounds: 3 of 4 have results, and the ranking of the third shows.
+                    numRounds = 4,
+                    roundsWithResults = listOf(1, 2, 3),
+                    round = 3,
+                ),
+            )
+        }
+        RankingControlScreen(ONGOING, onOpenProjection = {}, onBack = {})
+    }
+
     @Test
     fun rankingStandalone() = adminScreenshots(
         "ranking-standalone",

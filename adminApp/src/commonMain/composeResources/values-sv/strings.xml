@@ -111,7 +111,8 @@
     <string name="next_ranking_list">Nästa rankingsida</string>
     <string name="ranking_control_previous_step">Föregående skärm</string>
     <string name="ranking_control_next_step">Nästa skärm</string>
-    <string name="ranking_control_projection_hidden">Projektionen syns inte: dess flik ligger i bakgrunden eller dess fönster är minimerat. Dina ändringar visas när den syns igen, och nedräkningen väntar tills dess.</string>
+    <string name="ranking_control_projection_hidden_title">Projektionen syns inte</string>
+    <string name="ranking_control_projection_hidden">Dess flik ligger i bakgrunden eller dess fönster är minimerat. Dina ändringar och nedräkningen väntar tills den syns igen.</string>
     <string name="show_fewer_rows">Visa färre rader</string>
     <string name="show_more_rows">Visa fler rader</string>
     <string name="use_a_shorter_page_interval">Använd kortare sidintervall</string>
@@ -1274,7 +1275,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_control_not_open_message">Öppna den och dra fönstret till projektorn. Du styr den härifrån.</string>
     <string name="open_projection">Öppna projektionen</string>
     <string name="open_another_projection">Öppna en projektion till</string>
-    <string name="ranking_control_on_screen">På skärmen: %1$s</string>
+    <string name="ranking_control_on_screen">På skärmen</string>
     <string name="ranking_control_next_in">Nästa om %1$d s</string>
     <string name="ranking_control_paused">Pausad</string>
     <string name="ranking_control_playback">Bläddring</string>

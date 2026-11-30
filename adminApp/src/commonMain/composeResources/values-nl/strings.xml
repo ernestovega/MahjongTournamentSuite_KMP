@@ -111,7 +111,8 @@
     <string name="next_ranking_list">Volgende klassementslijst</string>
     <string name="ranking_control_previous_step">Vorig scherm</string>
     <string name="ranking_control_next_step">Volgend scherm</string>
-    <string name="ranking_control_projection_hidden">De projectie is niet zichtbaar: het tabblad staat op de achtergrond of het venster is geminimaliseerd. Je wijzigingen verschijnen zodra ze weer zichtbaar is, en het aftellen wacht tot dan.</string>
+    <string name="ranking_control_projection_hidden_title">De projectie is niet zichtbaar</string>
+    <string name="ranking_control_projection_hidden">Het tabblad staat op de achtergrond of het venster is geminimaliseerd. Je wijzigingen en het aftellen wachten tot ze weer zichtbaar is.</string>
     <string name="show_fewer_rows">Minder rijen tonen</string>
     <string name="show_more_rows">Meer rijen tonen</string>
     <string name="use_a_shorter_page_interval">Korter pagina-interval gebruiken</string>
@@ -1274,7 +1275,7 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="ranking_control_not_open_message">Open hem en sleep het venster naar de projector. Je bedient hem van hieruit.</string>
     <string name="open_projection">Projectie openen</string>
     <string name="open_another_projection">Nog een projectie openen</string>
-    <string name="ranking_control_on_screen">Op het scherm: %1$s</string>
+    <string name="ranking_control_on_screen">Op het scherm</string>
     <string name="ranking_control_next_in">Volgende over %1$d s</string>
     <string name="ranking_control_paused">Gepauzeerd</string>
     <string name="ranking_control_playback">Bladeren</string>
