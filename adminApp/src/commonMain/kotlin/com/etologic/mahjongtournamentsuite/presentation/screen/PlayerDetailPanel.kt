@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
@@ -210,27 +212,37 @@ internal fun PlayerDetailContent(
                 }
             }
             if (onClose != null) {
-                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.Top)) {
+                // The drawn X sits as far from the corner as the photo: its right edge on the edge of the cards and its top on
+                // the top of the photo (Ernesto, 30-nov-2026). The touch area keeps its size around it.
+                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.Top).offset(x = CloseGlyphInset, y = -CloseGlyphInset)) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.close))
                 }
             }
         }
-        // The buttons of the account go at the end of the line of the player buttons, and wrap under them when they do not fit.
+        // The buttons of the account on the left; the ones that change or clear the player on the right, in red, because
+        // they undo the assignment (Ernesto, 30-nov-2026). They wrap to a new line when they do not fit.
         FlowRow2 {
-            if (slot.isAssignedSlot()) {
-                OutlinedButton(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.player_detail_change_player)) }
-                actions.onClear?.let { TextButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.clear)) } }
-            } else {
-                Button(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.assign)) }
-            }
-            if (state != SlotAccountState.NOT_ASSIGNED && (actions.onSend != null || actions.onEditAccount != null)) {
-                Spacer(Modifier.weight(1f))
-                actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
+            if (state != SlotAccountState.NOT_ASSIGNED) {
                 actions.onSend?.let {
                     Button(onClick = it, enabled = enabled) {
                         ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
                     }
                 }
+                actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
+            }
+            if (slot.isAssignedSlot()) {
+                Spacer(Modifier.weight(1f))
+                OutlinedButton(
+                    onClick = actions.onAssign,
+                    enabled = enabled,
+                    colors = MtsButtons.destructiveOutlinedColors(),
+                    border = MtsButtons.destructiveBorder(enabled),
+                ) { ButtonText(stringResource(Res.string.player_detail_change_player)) }
+                actions.onClear?.let {
+                    TextButton(onClick = it, enabled = enabled, colors = MtsButtons.destructiveTextColors()) { ButtonText(stringResource(Res.string.clear)) }
+                }
+            } else {
+                Button(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.assign)) }
             }
         }
 
@@ -320,10 +332,12 @@ private val DetailPhotoSize = 88.dp
 private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals: Map<Int, Pair<String, String>>) {
     val colors = MaterialTheme.colorScheme
     val pending = !now && roundTable.state == RoundTableState.PENDING
+    // The round in play is a green line with every text in white, and its table chip stays white (Ernesto, 30-nov-2026).
+    val textColor = if (now) colors.onPrimary else colors.onSurfaceVariant
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (now) colors.primaryContainer.copy(alpha = 0.5f) else Color.Transparent, MaterialTheme.shapes.small)
+            .background(if (now) colors.primary else Color.Transparent, MaterialTheme.shapes.small)
             .padding(vertical = 8.dp, horizontal = 4.dp)
             .testTag(PlayerRoundHistoryTag),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -333,18 +347,18 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             "R${roundTable.roundId}",
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = colors.onSurfaceVariant,
+            color = textColor,
             modifier = Modifier.width(32.dp),
             textAlign = TextAlign.Center,
         )
         Surface(
             shape = MaterialTheme.shapes.small,
             color = when {
-                now -> colors.primary
+                now -> Color.White
                 pending -> Color.Transparent
                 else -> colors.surfaceContainerHighest
             },
-            contentColor = if (now) colors.onPrimary else colors.onSurface,
+            contentColor = if (now) Color.Black else colors.onSurface,
             border = if (pending) BorderStroke(1.dp, colors.outlineVariant) else null,
             modifier = Modifier.size(56.dp, 40.dp),
         ) {
@@ -358,7 +372,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
                 painter = painterResource(wind),
                 contentDescription = stringResource(SeatWindNames[roundTable.seat]),
                 modifier = Modifier.size(20.dp),
-                colorFilter = ColorFilter.tint(colors.onSurfaceVariant),
+                colorFilter = ColorFilter.tint(textColor),
             )
         }
         FlowRow(
@@ -370,7 +384,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
                 val (name, country) = rivals[id] ?: (stringResource(Res.string.player_n, id) to "")
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     CountryFlag(code = country, width = 16.dp, tooltip = false)
-                    Text(name, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(name, style = MaterialTheme.typography.bodySmall, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -384,11 +398,14 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             ),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (now) FontWeight.Bold else FontWeight.Normal,
-            color = if (now) colors.primary else colors.onSurfaceVariant,
+            color = textColor,
             maxLines = 1,
         )
     }
 }
+
+// The Close icon draws its X 5 dp inside its 24 dp box, in a 48 dp touch area: 12 + 5 dp from the edge of the button.
+private val CloseGlyphInset = 17.dp
 
 internal const val PlayerRoundHistoryTag = "playerRoundHistory"
 private val SeatWindNames = listOf(Res.string.wind_east, Res.string.wind_south, Res.string.wind_west, Res.string.wind_north)

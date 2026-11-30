@@ -313,6 +313,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.clickLastButton("Organizers")
         // A club admin of one organization has it as main organizer already.
         c.waitForText(ORGANIZATION, timeoutMs = 30_000)
+        // The field to add a co-organizer shows after its button.
+        c.clickButton("Add a co-organizer")
         c.selectField("Add a co-organizer").tap()
         val choice = hasText(CO_ORGANIZATION) and hasClickAction() and !hasSetTextAction() and !isDropdownList()
         c.waitUntil(10_000) { c.onAllNodes(choice).fetchSemanticsNodes().isNotEmpty() }
@@ -1064,10 +1066,9 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     }
 
     private fun openRoundControl(round: Int) {
-        c.clickButton("Round control")
-        c.waitForText("Round control", timeoutMs = 60_000)
-        c.waitUntil(60_000) { c.onAllNodes(hasTestTag("round_chip_$round")).fetchSemanticsNodes().isNotEmpty() }
-        c.onNodeWithTag("round_chip_$round").tap()
+        // The tab of the round, then the fold of Round control under it (Ernesto, 2026-11-30).
+        c.goToRound(round)
+        c.openRoundControl()
         c.waitForText("Set time", timeoutMs = 60_000)
     }
 
@@ -1109,14 +1110,14 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         if (overlap != null) {
             waitForPlayTime(tournamentId, round, overlap.getDouble("atMinutes"))
             // The next round cannot start while this one plays: the server refuses, and the screen says why.
-            c.onNodeWithTag("round_chip_${round + 1}").tap()
+            c.goToRound(round + 1)
             c.waitForText("Start", timeoutMs = 30_000)
             c.clickButton("Start")
             c.waitForText("Round $round is still in play. Stop it before starting the next round.", timeoutMs = 30_000)
             c.clickButton("OK")
             check(clockOf(tournamentId, round + 1) == null) { "Round ${round + 1} started while round $round played" }
             log("round ${round + 1}: Start refused while round $round plays")
-            c.onNodeWithTag("round_chip_$round").tap()
+            c.goToRound(round)
             c.waitForText("Set time", timeoutMs = 30_000)
         }
         if (stop != null) {
@@ -1409,21 +1410,10 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         return (0 until hands.length()).map { hands.getJSONObject(it) }.firstOrNull { it.getInt("handId") == handId }
     }
 
-    /** The table editor of the tournament screen: the round with Previous and Next, then the chip of the table. */
+    /** The table editor of the tournament screen: the tab of the round, then the chip of the table. */
     private fun openTable(round: Int, table: Int) {
-        // The round chooser shows "Round N" between Previous round and Next round.
-        val header = Regex("""^Round (\d+)$""")
-        for (attempt in 1..20) {
-            val current = c.onAllNodes(SemanticsMatcher("round header") { node ->
-                node.config.getOrNull(SemanticsProperties.Text)?.any { header.containsMatchIn(it.text) } == true
-            }).fetchSemanticsNodes().firstNotNullOfOrNull { node ->
-                node.config.getOrNull(SemanticsProperties.Text)?.firstNotNullOfOrNull { header.find(it.text)?.groupValues?.get(1)?.toInt() }
-            }
-            if (current == round) break
-            c.clickButton(if (current != null && current > round) "Previous round" else "Next round")
-            // The button ignores a second press within 500 ms.
-            idle(1_000)
-        }
+        // Each round has its tab under the top bar.
+        c.goToRound(round)
         c.selectTable(table)
         c.waitForText("hands done.", substring = true, timeoutMs = 60_000)
     }
@@ -1726,8 +1716,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
 
     /** Round control warns of open tables in ended rounds. The review closes them all, as the organizer at the end. */
     private fun closeOpenTablesOfEndedRounds() {
-        c.clickButton("Round control")
-        c.waitForText("Round control", timeoutMs = 60_000)
+        c.openRoundControl()
         idle(5_000)
         if (c.isOnScreen("Review")) {
             c.clickButton("Review")

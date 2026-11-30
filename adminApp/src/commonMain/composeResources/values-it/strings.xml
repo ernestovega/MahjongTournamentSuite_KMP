@@ -111,8 +111,7 @@
     <string name="next_ranking_list">Elenco di classifica successivo</string>
     <string name="ranking_control_previous_step">Schermata precedente</string>
     <string name="ranking_control_next_step">Schermata successiva</string>
-    <string name="ranking_control_projection_hidden_title">La proiezione non è visibile</string>
-    <string name="ranking_control_projection_hidden">La sua scheda è in secondo piano o la sua finestra è ridotta a icona. Le tue modifiche e il suo conto alla rovescia aspettano che torni visibile.</string>
+    <string name="ranking_control_projection_hidden">La proiezione non è visibile; riprenderà automaticamente quando tornerà visibile</string>
     <string name="show_fewer_rows">Mostra meno righe</string>
     <string name="show_more_rows">Mostra più righe</string>
     <string name="use_a_shorter_page_interval">Usa un intervallo di pagina più breve</string>
@@ -533,6 +532,7 @@
     <string name="timer_gong_start">Avvia</string>
     <string name="timer_gong_resume">Riprendi</string>
     <string name="round_table_header">Turno %1$d • Tavolo %2$d</string>
+    <string name="table_header">Tavolo %1$d</string>
     <string name="used_by">Usato da %1$s</string>
     <string name="showing_first_of">Visualizzati i primi %1$d su %2$d. Scrivi di più per restringere l'elenco.</string>
     <string name="paging_pause">Metti in pausa lo scorrimento automatico</string>
@@ -827,6 +827,7 @@
     <string name="round_control_closed">Chiuso</string>
     <string name="round_control_manual_warning">Questo turno è in modalità manuale: l'orologio non decide più cosa possono fare i giocatori.\nResta così finché non rimetti tutto su Secondo l'orologio.</string>
     <string name="round_control_tables">Tavoli</string>
+    <string name="round_control_tables_completed">%1$d di %2$d tavoli completati</string>
     <string name="round_control_tables_help">Stato (In gioco / Completato)\nLo stesso segno dell'interruttore Completed dell'editor dei tavoli. Un tavolo completato non accetta mani.\n\nInserimento mani\n• Come il turno: usa la modalità del turno.\n• Aperto o Chiuso: vale più del turno.</string>
     <string name="round_control_table_completed">Completato</string>
     <string name="round_control_table_all_hands_done">Questo tavolo ha tutte le mani fatte, quindi resta completato.\n\nPer riaprirlo, modifica una delle sue mani nell'editor dei tavoli.</string>
@@ -1270,7 +1271,11 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="reveal_first_place">Svela il 1º posto</string>
     <string name="ranking_control">Controllo della classifica proiettata</string>
     <string name="ranking_control_button">Controllo classifica</string>
-    <string name="ranking_control_podium_page">Podio su una schermata a sé</string>
+    <string name="ranking_control_podium_page">Podio su una schermata a parte</string>
+    <string name="ranking_control_podium_page_help">La prima schermata di ogni lista mostra solo i suoi primi tre, più grandi. Il resto della lista inizia nella schermata successiva. Se è spento, il podio condivide la prima schermata con i posti successivi.</string>
+    <string name="ranking_control_show_first_3_help">Se è spento, i primi tre di ogni lista restano nascosti e li riveli uno alla volta: terzo, secondo e primo.</string>
+    <string name="ranking_control_auto_rows">Righe adatte a ogni lista</string>
+    <string name="ranking_control_auto_rows_help">Ogni lista occupa meno schermate possibile, con al massimo 30 righe ciascuna, e divide le sue righe in parti uguali tra loro. Se è spento, scegli tu le righe.</string>
     <string name="ranking_control_not_open_title">La classifica proiettata non è aperta</string>
     <string name="ranking_control_not_open_message">Aprila e porta la sua finestra sul proiettore. La controlli da qui.</string>
     <string name="open_projection">Apri la proiezione</string>

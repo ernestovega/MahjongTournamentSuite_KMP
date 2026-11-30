@@ -43,6 +43,8 @@ fun SectionCard(
      * section is the only list of the screen: a big card around the whole screen adds nothing.
      */
     container: Boolean = true,
+    /** Content above the title, inside the card: the tables of the round above the table open, for example. */
+    header: @Composable (ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val compact = LocalCompactLayout.current
@@ -51,6 +53,7 @@ fun SectionCard(
             modifier = columnModifier,
             verticalArrangement = Arrangement.spacedBy(verticalSpacing),
         ) {
+            header?.invoke(this)
             if (compact && centerTitle && (title != null || subtitle != null || titleAction != null || actions != null || startContent != null)) {
                 // A phone has no room for the side controls next to a centred title. They go in a row under it.
                 CompactCenteredHeader(title, subtitle, titleStyle, titleAction, titleActionAtStart, startContent, actions)

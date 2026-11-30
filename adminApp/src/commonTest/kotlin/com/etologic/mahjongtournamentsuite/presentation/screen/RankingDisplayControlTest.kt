@@ -184,4 +184,18 @@ class RankingDisplayControlTest {
         RankingDisplayLink.receive(Json.encodeToString(RankingDisplayMessage("t1", closed = true, projectionId = "b")))
         assertFalse(RankingDisplayLink.projectionOpen("t1"))
     }
+
+    @Test
+    fun theAutomaticRowsTakeTheFewestScreensWithTheBiggestRows() {
+        // A short list fits on one screen: 7 rows beside the podium.
+        assertEquals(14, rankingAutoRows(rows = 10, podiumAlone = false))
+        // 20 players take two screens: 6 rows beside the podium, then 11 of 12, not a second screen half empty.
+        assertEquals(12, rankingAutoRows(rows = 20, podiumAlone = false))
+        // 100 players take four screens with 30 rows; 28 rows still fill only four: 14, 28, 28 and 27.
+        assertEquals(28, rankingAutoRows(rows = 100, podiumAlone = false))
+        // With the podium alone the first screen holds no rows: 17 rows go on one more screen of 18.
+        assertEquals(18, rankingAutoRows(rows = 20, podiumAlone = true))
+        // A small screen caps the rows.
+        assertEquals(10, rankingAutoRows(rows = 100, podiumAlone = false, maxRows = 10))
+    }
 }

@@ -978,6 +978,14 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                         tableRounds.isNotEmpty() &&
                                         maxWidth - playerRoundsStripWidth(tableRounds.size) - accountColumnWidth -
                                         (if (showPayment) paidColumnWidth + 12.dp else 0.dp) - actionColumnWidth >= PlayersRowWithoutStripMinWidth
+                                    // With room to spare, Player and Tables share it in halves, so the gaps on both sides
+                                    // of the tables look alike (Ernesto, 30-nov-2026).
+                                    val byTable = grouping == PlayersGrouping.TABLE
+                                    val columnCount = 7 + (if (byTable) 1 else 0) + (if (showPayment) 1 else 0)
+                                    val fixedWidth = 24.dp + 40.dp + PlayersIdColumnWidth + (if (byTable) 20.dp else 0.dp) +
+                                        TournamentPlayerCompactLeadingWidth + accountColumnWidth + (if (showPayment) paidColumnWidth else 0.dp) +
+                                        actionColumnWidth + 12.dp * (columnCount - 1)
+                                    val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size), (maxWidth - fixedWidth) / 2)
                                     Column(Modifier.fillMaxWidth()) {
                                         if (orderedPlayers.isNotEmpty() || (grouping == PlayersGrouping.TABLE && tablesRound != null)) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1017,9 +1025,9 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                 TournamentPlayerHeader(stringResource(Res.string.id), Modifier.width(PlayersIdColumnWidth))
                                                 if (grouping == PlayersGrouping.TABLE) Spacer(Modifier.width(20.dp))
                                                 Spacer(Modifier.width(TournamentPlayerCompactLeadingWidth))
-                                                TournamentPlayerHeader(stringResource(Res.string.player), Modifier.weight(1f))
+                                                TournamentPlayerHeader(stringResource(Res.string.player), Modifier.weight(1f), TextAlign.Start)
                                                 if (stripBeside) {
-                                                    TournamentPlayerHeader(stringResource(Res.string.tables), Modifier.width(playerRoundsStripWidth(tableRounds.size)))
+                                                    TournamentPlayerHeader(stringResource(Res.string.tables), Modifier.width(tablesColumnWidth), TextAlign.Start)
                                                 }
                                                 TournamentPlayerHeader(stringResource(Res.string.account), Modifier.width(accountColumnWidth))
                                                 if (showPayment) TournamentPlayerHeader(stringResource(Res.string.reg_paid), Modifier.width(paidColumnWidth))
@@ -1155,7 +1163,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         }
                                                         // Fixed widths, so every column lines up under its title.
                                                         if (stripBeside) {
-                                                            Box(Modifier.width(playerRoundsStripWidth(tableRounds.size))) {
+                                                            Box(Modifier.width(tablesColumnWidth)) {
                                                                 if (roundTables.isNotEmpty()) {
                                                                     PlayerRoundsStrip(rounds = tableRounds, roundTables = roundTables, currentRound = currentRound)
                                                                 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +70,10 @@ internal fun TableResultsCard(
     playerNamesById: Map<Int, String>,
     scoreFocusRequester: FocusRequester?,
     otherTablesBestHandScores: List<Int>,
+    /** The title of the card. By default "Players & results". */
+    title: String? = null,
+    /** Content above the title, inside the card. */
+    header: @Composable (ColumnScope.() -> Unit)? = null,
 ) {
     var editingSeats by remember(editor.roundId, editor.tableId) { mutableStateOf(false) }
     val showSeatSelectors = !editor.hasCompleteSeatPositions || editingSeats
@@ -95,7 +100,8 @@ internal fun TableResultsCard(
     // On a phone the summary (chicken hands, best hands) goes under the table, not above it.
     val compactCard = LocalCompactLayout.current
     SectionCard(
-        title = stringResource(Res.string.players_results),
+        title = title ?: stringResource(Res.string.players_results),
+        header = header,
         titleStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
         subtitle = if (!editor.hasCompleteSeatPositions) stringResource(Res.string.seat_positions_first) else null,
         verticalSpacing = MtsTheme.spacing.md,

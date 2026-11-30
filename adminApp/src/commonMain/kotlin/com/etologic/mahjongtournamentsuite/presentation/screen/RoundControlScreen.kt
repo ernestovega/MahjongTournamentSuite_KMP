@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,10 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -31,10 +28,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Badge
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -72,6 +72,9 @@ import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRoundTablesAction
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
@@ -82,10 +85,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -94,9 +97,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
-import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
-import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
-import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRoundTablesAction
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -227,7 +227,7 @@ internal fun RoundControlContent(
     /** The buttons of the top bar, such as "Open projection" of the Timer control. */
     actions: @Composable (() -> Unit)? = null,
     /** Cards over the clock, such as the notice of a Timer control without a projection open. */
-    topContent: @Composable ColumnScope.() -> Unit = {},
+    topContent: @Composable () -> Unit = {},
     /** The card beside the clock when the screen does not show the players: the Timer control puts its display there. */
     sideCard: (@Composable (Modifier) -> Unit)? = null,
     /**
@@ -428,7 +428,43 @@ internal fun RoundControlContent(
 
     val compact = LocalCompactLayout.current
     val loading = !state.independent && state.tournament == null
-    val body: @Composable () -> Unit = {
+    // Timer control (Ernesto, 2026-11-30): the rounds are tabs joined to the top bar, like Ranking control, and the cards
+    // go in one column: with so few, a grid does not pay.
+    val clockColumn: @Composable () -> Unit = {
+        Column(Modifier.fillMaxSize()) {
+            ControlRoundTabs(
+                numRounds = state.numRounds,
+                selected = state.roundId,
+                onSelect = controller::selectRound,
+                leading = { roundId ->
+                    if (roundId == runningRound) {
+                        Icon(
+                            Icons.Default.PlayArrow,
+                            contentDescription = stringResource(Res.string.round_control_round_in_play),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                },
+                trailing = { roundId ->
+                    allTables?.let { tables -> StatusIconWithTooltip(roundCompletionStatus(tables.filter { it.roundId == roundId })) }
+                },
+            )
+            ScreenColumn(
+                modifier = Modifier.weight(1f),
+                maxWidth = 760.dp,
+                contentPadding = PaddingValues(MtsTheme.spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                scrollable = true,
+            ) {
+                if (state.tournamentCompleted) Notice(stringResource(Res.string.round_control_completed_notice), warning = false)
+                if (state.control.isManual) Notice(stringResource(Res.string.round_control_manual_warning), warning = true)
+                topContent()
+                ClockCard(state, now, remaining, finished, startBlockedBy, Modifier.fillMaxWidth(), onPrompt = { prompt = it }, scope = scope, controller = controller)
+                sideCard?.invoke(Modifier.fillMaxWidth())
+            }
+        }
+    }
+    val roundBody: @Composable () -> Unit = {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val gutter = MtsTheme.layout.screenGutter
             // The notice and the round strip line up with the cards. The strip scrolls up to the edges of the screen.
@@ -531,6 +567,7 @@ internal fun RoundControlContent(
             }
         }
     }
+    val body = if (parts == RoundControlParts.CLOCK) clockColumn else roundBody
     if (embedded) {
         body()
         return

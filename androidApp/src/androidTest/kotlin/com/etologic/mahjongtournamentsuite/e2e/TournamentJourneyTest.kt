@@ -109,7 +109,7 @@ class TournamentJourneyTest : AdminE2eTest() {
             c.waitForNoText("Stop the round?")
             c.waitForNoText("Stop the round")
         }
-        c.clickButton("Round $round")
+        c.goToRound(round)
         c.waitForText("Not started")
         c.clickButton("Start")
         // The tables of the round before are all completed, so no question about open tables comes.
@@ -209,8 +209,7 @@ class TournamentJourneyTest : AdminE2eTest() {
         // Round 2: the same, and the last hand of the organizer finishes the tournament.
         startRoundOnTheTimer(tournamentId, 2)
         val lastTable = phonesPlayTheRound(tournamentId, tables, 2)
-        c.clickButton("Next round")
-        c.waitForText("Round 2")
+        c.goToRound(2)
         c.selectTable(lastTable.tableId)
         c.waitForText("15 of 16 hands done.", timeoutMs = 60_000)
         writeTheLastHandInTheEditor(winner = 1, loser = lastTable.playerIds.first { it != 1 })

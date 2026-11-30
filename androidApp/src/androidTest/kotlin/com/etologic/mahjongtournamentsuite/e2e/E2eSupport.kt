@@ -299,12 +299,14 @@ fun ComposeTestRule.openTournament(name: String) {
  */
 fun ComposeTestRule.selectTable(number: Int) {
     val chip = hasTestTag("table-chip-$number")
-    // The header over the table, "Round 3 • Table 6". "Table 1" must not match "Table 12".
+    // The title of the table card, "Table 6". "Table 1" must not match "Table 12".
     val header = SemanticsMatcher("header of table $number") { node ->
-        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text.endsWith("• Table $number") } == true
+        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Table $number" } == true
     }
     waitUntil(WAIT_MS) {
         if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
+        // The chips are at the top of the card of the table, which scrolls with the screen.
+        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
         onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
             runCatching { onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(chip) }
         }
@@ -316,14 +318,13 @@ fun ComposeTestRule.selectTable(number: Int) {
     }
 }
 
-/** Goes from the first round to [round] with the Next round button, one round at a time. */
+/** Opens [round] with its tab, under the top bar. The tabs scroll sideways when they do not fit. */
 fun ComposeTestRule.goToRound(round: Int) {
-    for (next in 2..round) {
-        clickButton("Next round")
-        waitForText("Round $next")
-        // The button ignores a second press within 500 ms.
-        Thread.sleep(700)
-    }
+    val tab = onNode(hasTestTag("round_tab_$round"))
+    waitUntil(WAIT_MS) { onAllNodes(hasTestTag("round_tab_$round")).fetchSemanticsNodes().isNotEmpty() }
+    runCatching { tab.performScrollTo() }
+    tab.performClick()
+    Thread.sleep(700)
 }
 
 /** Lets the app run for a while. The test clock only moves when the test moves it, so never use Thread.sleep alone. */
@@ -426,4 +427,14 @@ fun ComposeTestRule.pickSeat(wind: String, which: Int) {
 /** Presses the last button with this text. A dialog is the last one in the tree, so this reaches its button, not the page's. */
 fun ComposeTestRule.clickLastButton(text: String) {
     onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().tap()
+}
+
+/** Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). */
+fun ComposeTestRule.openRoundControl() {
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty() }
+    if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isEmpty()) {
+        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
+        onNode(hasTestTag("round_control_fold")).performClick()
+    }
+    waitForText("What the players can do")
 }

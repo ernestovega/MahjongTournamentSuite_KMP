@@ -561,6 +561,7 @@
     <string name="dev_versions">Версии</string>
     <string name="dev_downloads">Загрузки</string>
     <string name="dev_api_docs">API (Swagger)</string>
+    <string name="dev_api_health">API health</string>
     <string name="dev_architecture_docs">Архитектура (GitHub)</string>
     <string name="dev_privacy_policy">Политика конфиденциальности</string>
     <string name="dev_staging">Staging (тестовый сайт)</string>
