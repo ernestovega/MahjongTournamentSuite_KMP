@@ -6,6 +6,11 @@ import SwiftUI
 @main
 struct IOSApp: App {
     init() {
+        // The interface tests (iosAppUITests) ask for a first start this way, so that a retried test sees the analytics
+        // question again: the app forgets its saved settings. The app itself never has this variable.
+        if ProcessInfo.processInfo.environment["MTS_UI_TEST_FRESH"] == "1", let id = Bundle.main.bundleIdentifier {
+            UserDefaults.standard.removePersistentDomain(forName: id)
+        }
         FirebaseSetup.configure()
     }
 

@@ -156,6 +156,8 @@ class CreateTournamentDialogFlowsUiTest {
         field("Short name").performTextInput("OPEN")
         field("Players").performTextReplacement(players)
         field("Rounds").performTextReplacement(rounds)
+        // The form has no default match duration.
+        field("Match duration (minutes)").performScrollTo().performTextReplacement("120")
         waitForIdle()
     }
 
@@ -262,7 +264,8 @@ class CreateTournamentDialogFlowsUiTest {
         waitForIdle()
         onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
         waitForIdle()
-        assertEquals(1, onAllNodes(hasClickAction() and hasText("Cancel")).fetchSemanticsNodes().size)
+        // Only the date picker had a Cancel: the form closes with the back arrow.
+        assertEquals(0, onAllNodes(hasClickAction() and hasText("Cancel")).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -354,9 +357,10 @@ class CreateTournamentDialogFlowsUiTest {
     }
 
     @Test
-    fun cancelClosesTheForm() = runComposeUiTest {
+    fun theBackArrowClosesTheForm() = runComposeUiTest {
         val world = show()
-        click("Cancel")
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
+        waitForIdle()
         assertEquals(1, world.dismissed)
     }
 

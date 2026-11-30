@@ -47,7 +47,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The menu of each player. Invitations and reminders go out from the Invitations dialog only, so the menu offers the edit
+ * The menu of each player. Invitations and reminders go out from the selection bar and the details, so the menu offers the edit
  * of the email when there is no account, and the edit of the account (admins) when there is one.
  */
 @OptIn(ExperimentalTestApi::class)

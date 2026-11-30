@@ -316,7 +316,8 @@ class EditTournamentDialogFlowsUiTest {
         waitForIdle()
         onAllNodes(hasClickAction() and hasText("Cancel")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
         waitForIdle()
-        assertEquals(1, onAllNodes(hasClickAction() and hasText("Cancel")).fetchSemanticsNodes().size)
+        // Only the date picker had a Cancel: the form closes with the back arrow.
+        assertEquals(0, onAllNodes(hasClickAction() and hasText("Cancel")).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -339,9 +340,10 @@ class EditTournamentDialogFlowsUiTest {
     }
 
     @Test
-    fun cancelClosesTheDialog() = runComposeUiTest {
+    fun theBackArrowClosesTheDialog() = runComposeUiTest {
         val world = show()
-        click("Cancel")
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
+        waitForIdle()
         assertEquals(1, world.dismissed)
     }
 

@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 Zeichen</string>
     <string name="use_1_to_10_characters">Verwende 1 bis 10 Zeichen.</string>
     <string name="best_hands">Beste Hände</string>
-    <string name="count_the_best_hands_and_show">Die besten Hände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.</string>
+    <string name="count_the_best_hands_and_show">Die besten Hände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="chicken_hands">Hühnerhände</string>
-    <string name="count_the_chicken_hands_and_show">Die Hühnerhände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.</string>
+    <string name="count_the_chicken_hands_and_show">Die Hühnerhände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Wiederverwenden</string>
     <string name="remove">Entfernen</string>
@@ -106,6 +106,8 @@
     <string name="show_first_3">Erste 3 anzeigen</string>
     <string name="previous_ranking_list">Vorherige Ranglistenseite</string>
     <string name="next_ranking_list">Nächste Ranglistenseite</string>
+    <string name="ranking_control_previous_step">Vorheriger Bildschirm</string>
+    <string name="ranking_control_next_step">Nächster Bildschirm</string>
     <string name="show_fewer_rows">Weniger Zeilen anzeigen</string>
     <string name="show_more_rows">Mehr Zeilen anzeigen</string>
     <string name="use_a_shorter_page_interval">Kürzeres Seitenintervall verwenden</string>
@@ -220,7 +222,6 @@
     <string name="tables">Tische</string>
     <string name="round">Runde</string>
     <string name="table">Tisch</string>
-    <string name="no_players_in_this_group">Keine Spieler in dieser Gruppe.</string>
     <string name="reason">Grund</string>
     <string name="first_round_of_the_substitute">Erste Runde des Ersatzspielers</string>
     <string name="the_player_leaves_after_the_session">Der Spieler geht, nachdem die Sitzung begonnen hat. Der Ersatzspieler erhält in dieser Runde 0 Tischpunkte.</string>
@@ -418,14 +419,11 @@
     <string name="show_info_for">Informationen zu %1$s anzeigen</string>
     <string name="time_zone_hint">Zeitzone des Austragungsorts, zum Beispiel Europe/Madrid. Die Rundenzeiten nutzen sie.</string>
     <string name="match_duration_minutes">Spieldauer (Minuten)</string>
-    <string name="match_duration_hint">Normalerweise 90 bis 120 Minuten. Ein Tisch endet so lange nach dem Beginn seiner Runde.</string>
+    <string name="match_duration_hint">1 bis 600 Minuten, normalerweise 90 bis 120.\nEin Tisch endet so lange nach dem Beginn seiner Runde.</string>
     <string name="when_the_time_is_off">Wenn das ausgeschaltet ist, endet der Tisch zur Endzeit und die laufende Hand zählt nicht.</string>
     <string name="extra_time_minutes">Nachspielzeit (Minuten)</string>
     <string name="extra_time_hint">So lange nach der Endzeit können die Spieler die laufende Hand noch eintragen.</string>
-    <string name="filter_all">Alle</string>
     <string name="select_all_shown">Alle angezeigten auswählen (%1$d)</string>
-    <string name="bulk_info">• Ein Spieler ohne Konto erhält ein Konto mit der E-Mail des Imports und eine E-Mail zum Festlegen eines Passworts.\n• Ein Spieler mit Konto erhält eine Erinnerung: eine E-Mail mit einem Link zum Turnier.\n• Die App wählt die Aktion für jeden Spieler, du kannst also beide Gruppen zusammen auswählen.\n• Um vielen Konten ein Zurücksetzen des Passworts zu senden, nutze Benutzer.</string>
-    <string name="outcome_label_invited">Eingeladen</string>
     <string name="edit_tournament_named">%1$s bearbeiten</string>
     <string name="no_logo_for">Kein Logo für %1$s</string>
     <string name="open_profile">Profil öffnen</string>
@@ -470,7 +468,6 @@
     <string name="score_matches_penalties">Die Ergebnisse ergeben zusammen %1$s statt 0, aber das passt zu den Strafen.\n%2$s.</string>
     <string name="top_bar_id_cards">Ausweise</string>
     <string name="top_bar_id_list">ID-Liste</string>
-    <string name="top_bar_invitations">Einladungen</string>
     <string name="top_bar_ema_players">EMA-Spieler</string>
     <string name="top_bar_new_user">Neuer Benutzer</string>
     <string name="field_is_completed">Ist abgeschlossen</string>
@@ -585,13 +582,11 @@
     <string name="import_result_players">Gespeicherte Spieler: %1$d</string>
     <string name="import_result_changed">Geänderte Plätze: %1$d</string>
     <string name="import_result_emptied">Leer gelassene Plätze: %1$d</string>
-    <string name="import_result_no_accounts">Der Import erstellt keine Konten. Öffne Einladungen, um die Konten zu erstellen.</string>
+    <string name="import_result_no_accounts">Der Import erstellt keine Konten. Wähle die Spieler in der Liste aus und tippe auf Einladen, um die Konten zu erstellen.</string>
     <string name="import_issue_duplicate_email">Die E-Mail-Adresse %1$s kommt in mehr als einer Zeile vor. Eine E-Mail-Adresse gehört zu einem Konto.</string>
     <string name="import_issue_email_owned">Ein Konto mit einer anderen oder ohne EMA-Nummer verwendet die E-Mail-Adresse %1$s bereits.</string>
     <string name="account_has">Hat Konto</string>
     <string name="account_none">Kein Konto</string>
-    <string name="send_count">Senden (%1$d)</string>
-    <string name="send_summary">Neue Konten: %1$d · Erinnerungen: %2$d</string>
     <string name="no_email_warning">Keine E-Mail</string>
     <string name="failure_no_ema_id">Der Spieler hat keine EMA-Nummer.</string>
     <string name="failure_no_email">Der Spieler hat keine E-Mail-Adresse. Füge eine hinzu und versuche es erneut.</string>
@@ -608,9 +603,7 @@
     <string name="edit_email">E-Mail bearbeiten</string>
     <string name="send_count_label">Senden</string>
     <string name="failure_invalid_email">Die E-Mail-Adresse ist ungültig.</string>
-    <string name="invitations_and_reminders">Einladungen und Erinnerungen</string>
     <string name="outcome_reminded">Die Erinnerung wurde gesendet.</string>
-    <string name="outcome_label_reminded">Erinnerung gesendet</string>
     <string name="send_reminder">Erinnern</string>
     <string name="send_password_reset_count">Passwort-Zurücksetzung senden (%1$d)</string>
     <string name="password_resets_confirm_title">E-Mails zum Zurücksetzen des Passworts senden?</string>
@@ -696,7 +689,6 @@
     <string name="errors_no_reports">Berichte, die älter als 30 Tage sind, werden gelöscht.</string>
     <string name="errors_report_id">Berichts-ID: %1$s</string>
     <string name="errors_report_reason">Grund: %1$s</string>
-    <string name="filter_chip_count">%1$s (%2$d)</string>
     <plurals name="errors_loading_count">
         <item quantity="one">Wird geladen… bisher %1$d Problem</item>
         <item quantity="other">Wird geladen… bisher %1$d Probleme</item>
@@ -1026,6 +1018,9 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="registration_open_switch_info">Das Turnier beginnt ohne Spieler.\nDie Leute melden sich in der Spieler-App oder über den öffentlichen Link an.\nDu machst die Auslosung nach dem Anmeldeschluss mit den bestätigten Personen.</string>
     <string name="registration_places_optional">Plätze (optional)</string>
     <string name="registration_places_placeholder">Ohne Limit</string>
+    <string name="registration_places_hint">Leer lassen für unbegrenzt.</string>
+    <string name="create_players_hint">Vielfaches von 4, mindestens %1$d.\nDu kannst es unter Turnier bearbeiten ändern, bis die ersten Ergebnisse eingetragen sind.</string>
+    <string name="rounds_hint">Mindestens 1. Jede Person spielt eine Partie pro Runde.\nNach dem Erstellen des Turniers kann es nicht mehr geändert werden.</string>
     <string name="registration_places_error">Gib eine Zahl von 4 bis 1000 ein oder lass es leer.</string>
     <string name="registration_closes_on_optional">Letzter Anmeldetag (optional)</string>
     <string name="reg_title">Anmeldungen</string>
@@ -1382,7 +1377,8 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="players_send_title">E-Mails senden</string>
     <string name="players_send_invitations">Einladung zum Erstellen des Kontos</string>
     <string name="players_send_reminders">Erinnerung, sie haben schon ein Konto</string>
-    <string name="players_send_skipped">Nicht gesendet: keine E-Mail</string>
+    <string name="players_send_need_email">Einladung, die E-Mail gibst du als Nächstes ein</string>
+    <string name="players_send_skipped">Nicht gesendet: Platz ohne Spieler</string>
     <string name="players_send_confirm">%1$d E-Mails senden</string>
     <string name="player_detail_registration">Anmeldung</string>
     <string name="player_detail_tables">Tische pro Runde</string>

@@ -56,7 +56,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.NewRoleNameDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationEditorDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PasswordResetsConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PasswordResetsResultDialog
-import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerAccountsBulkDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountForm
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountFrame
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountSummary
@@ -438,20 +437,6 @@ class AdminDialogsScreenshotTest {
     @Test
     fun accountOutcome() = dialog("account-outcome") {
         AccountOutcomeDialog(AccountOutcome(UiText.Plain("The invitation went to lucia@example.test."), isError = false), onDismiss = {})
-    }
-
-    @Test
-    fun accountsBulk() = dialog("accounts-bulk") {
-        PlayerAccountsBulkDialog(
-            players = players,
-            nameOf = { nameOf(it.id) },
-            countryOf = { it.country },
-            results = emptyList(),
-            busy = false,
-            errorMessage = null,
-            onSend = { _, _ -> },
-            onDismiss = {},
-        )
     }
 
     @Test

@@ -5,7 +5,6 @@ import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Exposure
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
@@ -44,7 +43,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.teams
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_ema_players
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_id_cards
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_id_list
-import mahjongtournamentsuite.adminapp.generated.resources.top_bar_invitations
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
@@ -54,7 +52,6 @@ fun AppTopBarActions(
     onPlayers: (() -> Unit)? = null,
     onIdCards: (() -> Unit)? = null,
     onIdList: (() -> Unit)? = null,
-    onPlayerAccounts: (() -> Unit)? = null,
     /** The registrations after the draw: payments and extra options (the lunch, the dinner...). */
     onRegistrations: (() -> Unit)? = null,
     onImportPlayers: (() -> Unit)? = null,
@@ -103,7 +100,6 @@ fun AppTopBarActions(
             AppTopBarButton(stringResource(Res.string.top_bar_id_list), Icons.AutoMirrored.Filled.FormatListBulleted, it, idListFocusRequester)
         }
         onTeams?.let { AppTopBarButton(stringResource(Res.string.teams), Icons.Default.Groups, it, teamsFocusRequester) }
-        onPlayerAccounts?.let { AppTopBarButton(stringResource(Res.string.top_bar_invitations), Icons.Default.Email, it) }
         onRegistrations?.let { AppTopBarButton(stringResource(Res.string.reg_title), Icons.Default.HowToReg, it) }
         onImportPlayers?.let {
             AppTopBarButton(

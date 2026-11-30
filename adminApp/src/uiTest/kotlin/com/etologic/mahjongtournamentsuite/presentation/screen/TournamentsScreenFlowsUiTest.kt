@@ -255,22 +255,22 @@ class TournamentsScreenFlowsUiTest {
     }
 
     @Test
-    fun theEditDialogClosesWithCancel() = runComposeUiTest {
+    fun theEditDialogClosesWithTheBackArrow() = runComposeUiTest {
         show(World(listOf(open)))
         awaitText("Open Madrid")
         click("Edit Open Madrid")
-        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
         waitForIdle()
         assertEquals(0, count("Edit tournament"))
     }
 
     @Test
-    fun newTournamentOpensTheFormAndCancelClosesIt() = runComposeUiTest {
+    fun newTournamentOpensTheFormAndTheBackArrowClosesIt() = runComposeUiTest {
         show(World(listOf(open)))
         awaitText("Open Madrid")
         click("New tournament")
         onNodeWithText("Fields marked with * are required.").assertExists()
-        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
         waitForIdle()
         assertEquals(0, count("Fields marked with * are required."))
     }
@@ -340,7 +340,7 @@ class TournamentsScreenFlowsUiTest {
 
         click("Edit Open Madrid")
         onNodeWithText("Edit tournament").assertExists()
-        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
         waitForIdle()
 
         openTheTournament()
@@ -385,6 +385,7 @@ class TournamentsScreenFlowsUiTest {
         field("Short name").performTextInput("SPRING")
         field("Players").performTextReplacement("16")
         field("Rounds").performTextReplacement("1")
+        field("Match duration (minutes)").performScrollTo().performTextReplacement("120")
         if (registrations) onNode(isToggleable() and hasText("Open registrations")).performScrollTo().performClick()
         waitForIdle()
         field("Venue name").performScrollTo().performTextInput("Club")
@@ -397,7 +398,9 @@ class TournamentsScreenFlowsUiTest {
         field("Start").performScrollTo().performTextInput("10:00")
         waitForIdle()
         pressClock += 1.seconds
-        click("Create")
+        // Create is at the end of the form.
+        onNode(hasClickAction() and hasText("Create")).performScrollTo().performClick()
+        waitForIdle()
     }
 
     @Test

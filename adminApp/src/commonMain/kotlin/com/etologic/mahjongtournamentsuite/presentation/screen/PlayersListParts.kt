@@ -52,6 +52,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_clear_selecti
 import mahjongtournamentsuite.adminapp.generated.resources.players_mark_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_confirm
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_invitations
+import mahjongtournamentsuite.adminapp.generated.resources.players_send_need_email
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_reminders
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_skipped
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_title
@@ -98,9 +99,9 @@ internal fun PlayersSelectionBar(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(end = 8.dp),
             )
-            Button(onClick = onInvite, enabled = !busy && plan.invitations.isNotEmpty()) {
+            Button(onClick = onInvite, enabled = !busy && plan.invitationCount > 0) {
                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
-                ButtonText("${stringResource(Res.string.send_invitation)} (${plan.invitations.size})", Modifier.padding(start = 8.dp))
+                ButtonText("${stringResource(Res.string.send_invitation)} (${plan.invitationCount})", Modifier.padding(start = 8.dp))
             }
             Button(onClick = onRemind, enabled = !busy && plan.reminders.isNotEmpty()) {
                 Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -120,7 +121,7 @@ internal fun PlayersSelectionBar(
     }
 }
 
-/** Asks before the emails go out: how many invitations, how many reminders, and who gets none for want of an email. */
+/** Asks before the emails go out: how many invitations, how many reminders, and how many need an email typed first. */
 @Composable
 internal fun PlayersSendConfirmDialog(
     plan: SendPlan,
@@ -128,7 +129,7 @@ internal fun PlayersSendConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val total = plan.invitations.size + plan.reminders.size
+    val total = plan.total
     TrackedDialog("PlayersSendConfirm") {
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
@@ -141,6 +142,9 @@ internal fun PlayersSendConfirmDialog(
                     }
                     if (plan.reminders.isNotEmpty()) {
                         SendLine(Icons.Filled.Email, stringResource(Res.string.players_send_reminders), plan.reminders.size)
+                    }
+                    if (plan.needEmail.isNotEmpty()) {
+                        SendLine(Icons.Filled.Edit, stringResource(Res.string.players_send_need_email), plan.needEmail.size)
                     }
                     if (plan.skipped.isNotEmpty()) {
                         SendLine(Icons.Filled.WarningAmber, stringResource(Res.string.players_send_skipped), plan.skipped.size, error = true)

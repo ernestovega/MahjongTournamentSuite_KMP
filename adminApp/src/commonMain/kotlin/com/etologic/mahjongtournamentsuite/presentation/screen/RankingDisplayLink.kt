@@ -42,7 +42,13 @@ data class RankingDisplayControl(
     /** The list the organizer asked to show: the projection goes to it each time [pageRequest] grows. */
     val pageKey: String? = null,
     val pageRequest: Int = 0,
+    /** A step the organizer asked for, one screen back (-1) or on (1): the projection takes it each time [stepRequest] grows. */
+    val stepBy: Int = 0,
+    val stepRequest: Int = 0,
 ) {
+    /** One screen of the projection back or on, from list to list (Ernesto, 2026-11-30). */
+    fun step(by: Int): RankingDisplayControl = copy(stepBy = by, stepRequest = stepRequest + 1)
+
     /** The place (3, 2 or 1) that the next reveal of [page] shows, or null when its top three shows. */
     /** Whether the room sees the top three, by the choice of the organizer or, by default, by [podiumSecret]. */
     fun showsTopThree(podiumSecret: Boolean): Boolean = showTopThree ?: !podiumSecret

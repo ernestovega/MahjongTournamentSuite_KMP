@@ -6,6 +6,8 @@ import XCTest
 /// iPhone and an iPad. The tests run in the order of their names.
 final class AppLaunchUITests: XCTestCase {
     private let wait: TimeInterval = 60
+    /// The first start of a debug build on a cold simulator of the runner can take a couple of minutes.
+    private let firstStart: TimeInterval = 180
 
     override func setUp() {
         continueAfterFailure = false
@@ -20,8 +22,10 @@ final class AppLaunchUITests: XCTestCase {
     /// shared code. Decline opens the app, which then shows its tournaments.
     func test1TheAppStartsWithFirebaseAndAsksForTheAnalytics() {
         let app = XCUIApplication()
+        // A first start, even when the test is tried again: the app forgets the answer to the question.
+        app.launchEnvironment["MTS_UI_TEST_FRESH"] = "1"
         app.launch()
-        XCTAssertTrue(element(app, "Anonymous analytics").waitForExistence(timeout: wait), "No analytics question: Firebase is not set up")
+        XCTAssertTrue(element(app, "Anonymous analytics").waitForExistence(timeout: firstStart), "No analytics question: Firebase is not set up")
         element(app, "Decline").tap()
         XCTAssertTrue(element(app, "Tournaments").waitForExistence(timeout: wait), "The start of the app did not show")
         XCTAssertEqual(app.state, .runningForeground)

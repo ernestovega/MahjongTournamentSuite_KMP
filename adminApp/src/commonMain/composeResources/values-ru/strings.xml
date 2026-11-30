@@ -5,9 +5,9 @@
     <string name="max_10_characters">Не более 10 символов</string>
     <string name="use_1_to_10_characters">Используйте от 1 до 10 символов.</string>
     <string name="best_hands">Лучшие раздачи</string>
-    <string name="count_the_best_hands_and_show">Считать лучшие раздачи и показывать их в рейтинге и на экранах турнира.</string>
+    <string name="count_the_best_hands_and_show">Считать лучшие раздачи и показывать их в рейтинге и на экранах турнира.\nМожно включить или выключить в любой момент турнира.</string>
     <string name="chicken_hands">Курицы</string>
-    <string name="count_the_chicken_hands_and_show">Считать курицы и показывать их в рейтинге и на экранах турнира.</string>
+    <string name="count_the_chicken_hands_and_show">Считать курицы и показывать их в рейтинге и на экранах турнира.\nМожно включить или выключить в любой момент турнира.</string>
     <string name="logo">Логотип</string>
     <string name="reuse">Использовать снова</string>
     <string name="remove">Удалить</string>
@@ -106,6 +106,8 @@
     <string name="show_first_3">Показать первых 3</string>
     <string name="previous_ranking_list">Предыдущий список рейтинга</string>
     <string name="next_ranking_list">Следующий список рейтинга</string>
+    <string name="ranking_control_previous_step">Предыдущий экран</string>
+    <string name="ranking_control_next_step">Следующий экран</string>
     <string name="show_fewer_rows">Показать меньше строк</string>
     <string name="show_more_rows">Показать больше строк</string>
     <string name="use_a_shorter_page_interval">Сократить интервал смены страниц</string>
@@ -220,7 +222,6 @@
     <string name="tables">Столы</string>
     <string name="round">Раунд</string>
     <string name="table">Стол</string>
-    <string name="no_players_in_this_group">В этой группе нет игроков.</string>
     <string name="reason">Причина</string>
     <string name="first_round_of_the_substitute">Первый раунд замены</string>
     <string name="the_player_leaves_after_the_session">Игрок уходит после начала сессии. Замена получает 0 очков стола в этом раунде.</string>
@@ -424,14 +425,11 @@
     <string name="show_info_for">Показать информацию: %1$s</string>
     <string name="time_zone_hint">Часовой пояс места проведения, например Europe/Moscow. По нему задаётся время раундов.</string>
     <string name="match_duration_minutes">Длительность игры (минуты)</string>
-    <string name="match_duration_hint">Обычно от 90 до 120 минут. Стол заканчивается через это время после начала раунда.</string>
+    <string name="match_duration_hint">От 1 до 600 минут, обычно от 90 до 120.\nСтол заканчивает игру через это время после начала своего раунда.</string>
     <string name="when_the_time_is_off">Если выключено, стол заканчивается в конечное время, и текущая раздача не учитывается.</string>
     <string name="extra_time_minutes">Дополнительное время (минуты)</string>
     <string name="extra_time_hint">Столько времени после окончания игроки могут записывать текущую раздачу.</string>
-    <string name="filter_all">Все</string>
     <string name="select_all_shown">Выбрать все показанные (%1$d)</string>
-    <string name="bulk_info">• Игрок без аккаунта получает аккаунт с адресом эл. почты из импорта и письмо для выбора пароля.\n• Игрок с аккаунтом получает напоминание: письмо со ссылкой на турнир.\n• Приложение выбирает действие для каждого игрока, поэтому можно выбрать обе группы вместе.\n• Чтобы отправить сброс пароля многим аккаунтам, используйте раздел «Пользователи».</string>
-    <string name="outcome_label_invited">Приглашён</string>
     <string name="edit_tournament_named">Редактировать %1$s</string>
     <string name="no_logo_for">Нет логотипа для %1$s</string>
     <string name="open_profile">Открыть профиль</string>
@@ -476,7 +474,6 @@
     <string name="score_matches_penalties">Сумма счетов равна %1$s, а не 0, но это совпадает со штрафами.\n%2$s.</string>
     <string name="top_bar_id_cards">Бейджи</string>
     <string name="top_bar_id_list">Список ID</string>
-    <string name="top_bar_invitations">Приглашения</string>
     <string name="top_bar_ema_players">Игроки EMA</string>
     <string name="top_bar_new_user">Новый пользователь</string>
     <string name="field_is_completed">Завершён</string>
@@ -593,13 +590,11 @@
     <string name="import_result_players">Сохранено игроков: %1$d</string>
     <string name="import_result_changed">Изменено мест: %1$d</string>
     <string name="import_result_emptied">Оставлено пустых мест: %1$d</string>
-    <string name="import_result_no_accounts">Импорт не создаёт аккаунты. Откройте «Приглашения», чтобы создать аккаунты.</string>
+    <string name="import_result_no_accounts">Импорт не создаёт аккаунты. Выберите игроков в списке и нажмите «Пригласить», чтобы создать аккаунты.</string>
     <string name="import_issue_duplicate_email">Адрес эл. почты %1$s встречается больше чем в одной строке. Один адрес принадлежит одному аккаунту.</string>
     <string name="import_issue_email_owned">Адрес эл. почты %1$s уже использует аккаунт с другим номером EMA или без него.</string>
     <string name="account_has">Есть аккаунт</string>
     <string name="account_none">Нет аккаунта</string>
-    <string name="send_count">Отправить (%1$d)</string>
-    <string name="send_summary">Новых аккаунтов: %1$d · Напоминаний: %2$d</string>
     <string name="no_email_warning">Нет эл. почты</string>
     <string name="failure_no_ema_id">У игрока нет номера EMA.</string>
     <string name="failure_no_email">У игрока нет адреса эл. почты. Добавьте адрес и попробуйте снова.</string>
@@ -616,9 +611,7 @@
     <string name="edit_email">Изменить адрес</string>
     <string name="send_count_label">Отправить</string>
     <string name="failure_invalid_email">Адрес эл. почты неправильный.</string>
-    <string name="invitations_and_reminders">Приглашения и напоминания</string>
     <string name="outcome_reminded">Напоминание отправлено.</string>
-    <string name="outcome_label_reminded">Напоминание отправлено</string>
     <string name="send_reminder">Напомнить</string>
     <string name="send_password_reset_count">Отправить сброс пароля (%1$d)</string>
     <string name="password_resets_confirm_title">Отправить письма для сброса пароля?</string>
@@ -708,7 +701,6 @@
     <string name="errors_no_reports">Отчёты старше 30 дней удаляются.</string>
     <string name="errors_report_id">ID отчёта: %1$s</string>
     <string name="errors_report_reason">Причина: %1$s</string>
-    <string name="filter_chip_count">%1$s (%2$d)</string>
     <plurals name="errors_loading_count">
         <item quantity="one">Загрузка… пока %1$d проблема</item>
         <item quantity="few">Загрузка… пока %1$d проблемы</item>
@@ -1058,6 +1050,9 @@
     <string name="registration_open_switch_info">Турнир создаётся без игроков.\nУчастники регистрируются в приложении игрока или по публичной ссылке.\nЖеребьёвка — после закрытия регистрации, по подтверждённым участникам.</string>
     <string name="registration_places_optional">Места (необязательно)</string>
     <string name="registration_places_placeholder">Без ограничения</string>
+    <string name="registration_places_hint">Оставьте пустым, чтобы не ограничивать.</string>
+    <string name="create_players_hint">Кратно 4, минимум %1$d.\nЕго можно изменить в «Редактировать турнир», пока не внесены первые результаты.</string>
+    <string name="rounds_hint">Минимум 1. Каждый игрок играет одну партию за раунд.\nПосле создания турнира изменить нельзя.</string>
     <string name="registration_places_error">Укажите число от 4 до 1000 или оставьте пустым.</string>
     <string name="registration_closes_on_optional">Последний день регистрации (необязательно)</string>
     <string name="reg_title">Регистрация</string>
@@ -1436,7 +1431,8 @@
     <string name="players_send_title">Отправить письма</string>
     <string name="players_send_invitations">Приглашение создать аккаунт</string>
     <string name="players_send_reminders">Напоминание, аккаунт уже есть</string>
-    <string name="players_send_skipped">Не отправлено: нет email</string>
+    <string name="players_send_need_email">Приглашение, email введёте далее</string>
+    <string name="players_send_skipped">Не отправлено: место без игрока</string>
     <string name="players_send_confirm">Отправить писем: %1$d</string>
     <string name="player_detail_registration">Регистрация</string>
     <string name="player_detail_tables">Столы по раундам</string>

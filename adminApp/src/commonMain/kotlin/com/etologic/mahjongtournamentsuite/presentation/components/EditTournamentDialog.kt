@@ -227,7 +227,6 @@ fun EditTournamentDialog(
     val settingsStartDateFocusRequester = remember { FocusRequester() }
     val settingsEndDateFocusRequester = remember { FocusRequester() }
     val renameConfirmFocusRequester = remember { FocusRequester() }
-    val renameCancelFocusRequester = remember { FocusRequester() }
 
     suspend fun refreshTournaments() {
         when (val result = presenter.loadTournaments(force = true)) {
@@ -493,6 +492,11 @@ fun EditTournamentDialog(
                     enabled = !isLoading,
                     editable = canChangeOrganizers,
                     mainChoices = ownOrganizations,
+                    onOrganizationCreated = if (adminStatus?.canCreateOrganizations == true) {
+                        { organization -> organizations = organizations + organization }
+                    } else {
+                        null
+                    },
                     error = when {
                         TournamentEditField.ORGANIZERS !in invalidEditFields -> null
                         settingsOrganizerIds.isEmpty() -> stringResource(Res.string.tournament_main_organizer_needed)
@@ -815,22 +819,9 @@ fun EditTournamentDialog(
                     }
                 },
                 focusRequester = renameConfirmFocusRequester,
-                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth).focusLoop(
-                    previous = renameCancelFocusRequester,
-                    next = renameFieldFocusRequester,
-                ),
+                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
             ) {
                 ButtonText(stringResource(Res.string.save))
-            }
-            FocusedTextButton(
-                enabled = !isLoading,
-                onClick = {
-                    showDateRangePicker = false
-                    onDismiss()
-                },
-                focusRequester = renameCancelFocusRequester,
-            ) {
-                ButtonText(stringResource(Res.string.cancel))
             }
         },
     )

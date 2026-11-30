@@ -187,7 +187,7 @@ jobs:
           done
           if xcrun simctl spawn "$DEVICE" launchctl list | grep -q com.etologic.mahjongtournamentsuite; then echo "App running"; else echo "::error::The app is not running on the iPad"; exit 1; fi
 
-      # The interface tests in Swift (iosApp/iosAppUITests) on an iPhone and an iPad at the same time: the start of the
+      # The interface tests in Swift (iosApp/iosAppUITests) on an iPhone and then an iPad: the start of the
       # app with Firebase, a link of the site and the way back from the background. Both devices must pass.
       - name: Interface tests on an iPhone and an iPad
         run: |
@@ -195,24 +195,49 @@ jobs:
           IPAD=$(xcrun simctl list devices available | grep -E "^\s+iPad Pro 13-inch" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
           [ -n "$IPAD" ] || IPAD=$(xcrun simctl list devices available | grep -E "^\s+iPad" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
           echo "iPhone $IPHONE, iPad $IPAD"
+          # The runner has 3 cores: the iPhone and the iPad take turns, each booted and settled first, and a fresh
+          # install asks the analytics question again. The first start of a debug build of Compose on a cold
+          # simulator is slow, so a failed test gets two more tries and a runner that never got the accessibility
+          # of the simulator ("Timed out while loading Accessibility") gets one more whole run.
+          xcrun simctl shutdown all || true
+          for d in "$IPHONE" "$IPAD"; do
+            xcrun simctl boot "$d" || true
+            xcrun simctl bootstatus "$d" -b
+            xcrun simctl uninstall "$d" com.etologic.mahjongtournamentsuite || true
+          done
           xcrun simctl ui "$IPAD" appearance light || true
+          xcrun simctl ui "$IPHONE" appearance light || true
+          sleep 20
           set -o pipefail
-          xcodebuild \
-            -project iosApp/iosApp.xcodeproj \
-            -scheme iosApp \
-            -configuration Debug \
-            -derivedDataPath build/ios \
-            -destination "platform=iOS Simulator,id=$IPHONE" \
-            -destination "platform=iOS Simulator,id=$IPAD" \
-            -resultBundlePath build/ios-screens/ui-tests.xcresult \
-            ARCHS=arm64 \
-            CODE_SIGNING_ALLOWED=NO \
-            test > build/xcodebuild-ui-tests.log 2>&1 || {
-              grep -nE "\.swift:[0-9]+: error|Test case .*failed|XCTAssert" build/xcodebuild-ui-tests.log | head -120 || true
-              echo "--- end of the log ---"
-              tail -80 build/xcodebuild-ui-tests.log
-              exit 1
-            }
+          for attempt in 1 2; do
+            rm -rf build/ios-screens/ui-tests.xcresult
+            if xcodebuild \
+              -project iosApp/iosApp.xcodeproj \
+              -scheme iosApp \
+              -configuration Debug \
+              -derivedDataPath build/ios \
+              -destination "platform=iOS Simulator,id=$IPHONE" \
+              -destination "platform=iOS Simulator,id=$IPAD" \
+              -disable-concurrent-destination-testing \
+              -retry-tests-on-failure \
+              -test-iterations 3 \
+              -resultBundlePath build/ios-screens/ui-tests.xcresult \
+              ARCHS=arm64 \
+              CODE_SIGNING_ALLOWED=NO \
+              test > build/xcodebuild-ui-tests.log 2>&1; then
+              break
+            fi
+            grep -nE "\.swift:[0-9]+: error|Test case .*failed|XCTAssert|encountered an error" build/xcodebuild-ui-tests.log | head -120 || true
+            if [ "$attempt" = 1 ] && grep -qE "failed to initialize for UI testing|Timed out (while loading Accessibility|waiting for AX)" build/xcodebuild-ui-tests.log \
+              && ! grep -qE "Test case .*failed" build/xcodebuild-ui-tests.log; then
+              echo "::warning::The test runner did not start on the simulator, one more run"
+              cp build/xcodebuild-ui-tests.log build/xcodebuild-ui-tests-1.log
+              continue
+            fi
+            echo "--- end of the log ---"
+            tail -80 build/xcodebuild-ui-tests.log
+            exit 1
+          done
           grep -iE "Test case .*(passed|failed)|Executed [0-9]+ test|TEST SUCCEEDED" build/xcodebuild-ui-tests.log | tail -20 || true
 
       - name: Keep the build log

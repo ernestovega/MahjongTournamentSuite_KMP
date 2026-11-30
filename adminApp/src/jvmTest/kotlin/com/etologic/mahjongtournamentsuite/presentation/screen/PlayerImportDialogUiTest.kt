@@ -178,7 +178,7 @@ class PlayerImportDialogUiTest {
         onNodeWithText("Players saved: 2").assertExists()
         onNodeWithText("Slots that changed: 2").assertExists()
         onNodeWithText("Slots left empty: 3").assertExists()
-        onNodeWithText("The import creates no accounts. Open Invitations to create the accounts.").assertExists()
+        onNodeWithText("The import creates no accounts. Select the players in the list and press Invite to create the accounts.").assertExists()
         onAllNodesWithText("Replace all players?").assertCountEquals(0)
         assertTrue(changed)
         assertEquals(1, repository.applyCalls)
