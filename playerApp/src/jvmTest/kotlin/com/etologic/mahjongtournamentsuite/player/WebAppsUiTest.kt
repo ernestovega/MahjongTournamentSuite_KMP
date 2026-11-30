@@ -109,7 +109,9 @@ class WebAppsUiTest {
         onAllNodesWithText("Download").assertCountEquals(3)
         // The iPhone app is not out yet: no version beside "Coming soon", a disabled button.
         onNodeWithText("App Store").assertExists()
-        onNodeWithText("Coming soon").assertIsNotEnabled()
+        // The iPhone and, until a release has its DMG, the Intel Mac.
+        onAllNodesWithText("Coming soon").assertCountEquals(2)
+        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
     }
 
     @Test
@@ -143,7 +145,9 @@ class WebAppsUiTest {
             }
         }
         onNodeWithText("Macs with Intel").assertExists()
-        onNodeWithText("Coming soon").assertIsNotEnabled()
+        // The Intel Mac and the iPhone.
+        onAllNodesWithText("Coming soon").assertCountEquals(2)
+        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
     }
 
     @Test

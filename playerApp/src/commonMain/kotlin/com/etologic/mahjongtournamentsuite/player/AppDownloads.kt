@@ -645,14 +645,16 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
                             AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
                         }
                     }
-                    if (!requested) Text(
-                        stringResource(Res.string.apps_notice_later),
-                        // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
-                        modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
+                    if (!requested) {
+                        Text(
+                            stringResource(Res.string.apps_notice_later),
+                            // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
+                            modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             },
             confirmButton = ButtonsInContent,
