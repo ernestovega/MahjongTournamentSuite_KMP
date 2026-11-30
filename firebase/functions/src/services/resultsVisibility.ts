@@ -112,6 +112,26 @@ export async function setResultsRevealed(tournamentId: string, revealed: boolean
 }
 
 /**
+ * Hides the results from [round] on, or shows them all with 0, from the control of the projected ranking (Ernesto,
+ * 2026-11-30). Hiding them anew waits for a new reveal. The apps drop the tables they hold and read them again.
+ */
+export async function setHideResultsFromRound(tournamentId: string, round: unknown): Promise<void> {
+  const ref = db.collection("tournaments").doc(tournamentId);
+  const before = await ref.get();
+  if (!before.exists) throw notFound("Tournament not found");
+  const fromRound = parseHideResultsFromRound(round, Number(before.get("numRounds") ?? 0));
+  const stored = readStoredHideResultsFromRound(before.get("hideResultsFromRound"));
+  if (stored === fromRound) return;
+  await ref.update({
+    hideResultsFromRound: fromRound,
+    ...(stored == null && fromRound != null ? { resultsRevealed: false } : {}),
+    updatedAt: FieldValue.serverTimestamp(),
+    ...tournamentVersionUpdate("draw"),
+  });
+  await bumpGlobalDataVersion("tournaments");
+}
+
+/**
  * The tables of the hidden rounds where the slot [playerId] plays, with their results. A player keeps seeing and
  * checking the own table while the public does not. Empty when the tournament hides nothing now.
  */

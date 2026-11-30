@@ -172,6 +172,15 @@ fun formatMoney(cents: Long, currency: String, decimalSeparator: Char = ','): St
     }
 }
 
+/** The symbol of a currency for a small mark: "€", "£", "$", "¥", or the code itself ("CHF"). */
+fun currencySymbol(currency: String): String = when (currency) {
+    "EUR" -> "€"
+    "GBP" -> "£"
+    "USD" -> "$"
+    "JPY", "CNY" -> "¥"
+    else -> currency
+}
+
 /** A price that adds or takes: "+ 35 €", "− 15 €". Empty for zero. */
 fun formatPriceChange(cents: Long, currency: String, decimalSeparator: Char = ','): String = when {
     cents > 0 -> "+ ${formatMoney(cents, currency, decimalSeparator)}"

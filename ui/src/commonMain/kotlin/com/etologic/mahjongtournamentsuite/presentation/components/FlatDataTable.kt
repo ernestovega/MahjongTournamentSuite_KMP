@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -101,6 +102,8 @@ fun DataTableRow(
     backgroundColor: Color = Color.Transparent,
     contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
     horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(12.dp),
+    /** A second line under the row, inside its hover, highlight and click, like the tables of a player. */
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -137,16 +140,33 @@ fun DataTableRow(
             )
     }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(resolvedBackgroundColor)
-            .then(interactiveModifier)
-            .padding(contentPadding),
-        horizontalArrangement = horizontalArrangement,
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
+    if (footer == null) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(resolvedBackgroundColor)
+                .then(interactiveModifier)
+                .padding(contentPadding),
+            horizontalArrangement = horizontalArrangement,
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    } else {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .background(resolvedBackgroundColor)
+                .then(interactiveModifier),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(contentPadding),
+                horizontalArrangement = horizontalArrangement,
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
+            footer()
+        }
+    }
 }
 
 @Composable

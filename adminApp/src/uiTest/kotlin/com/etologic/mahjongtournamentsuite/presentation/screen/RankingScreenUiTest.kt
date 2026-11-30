@@ -155,7 +155,7 @@ class RankingScreenUiTest {
         // English by default; the organizer chooses Spanish for the room (Ernesto, 2026-11-29).
         ProjectionLanguages.set(Projection.RANKING, AppLanguage.Spanish)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Puntos de mesa").fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(onAllNodesWithText("Show first 3").fetchSemanticsNodes().isNotEmpty(), "the control stays in the language of the app")
+        assertTrue(onAllNodesWithText("Hide the top 3").fetchSemanticsNodes().isNotEmpty(), "the control stays in the language of the app")
 
         // The choice is saved on the device: back to English, so other runs start from the default.
         ProjectionLanguages.set(Projection.RANKING, AppLanguage.English)
@@ -303,7 +303,7 @@ class RankingScreenUiTest {
         }
 
         // The projection has no buttons: the control screen holds them, and it starts playing.
-        assertEquals(1, onAllNodesWithText("Show first 3").fetchSemanticsNodes().size)
+        onNodeWithTag("ranking_control_hide_top_players").assertExists()
         assertTrue(onAllNodesWithContentDescription("Pause automatic paging").fetchSemanticsNodes().size == 1)
         assertTrue(!shown("PLAYER 1"))
 

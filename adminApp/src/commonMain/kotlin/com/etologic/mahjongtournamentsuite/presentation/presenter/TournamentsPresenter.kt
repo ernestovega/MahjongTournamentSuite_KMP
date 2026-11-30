@@ -118,6 +118,9 @@ class TournamentsPresenter(
     suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean): AppResult<Unit> =
         tournamentRepository.setResultsRevealed(tournamentId, revealed).trackAction(telemetry, TelemetryAction.RESULTS_VISIBILITY_CHANGED)
 
+    /** Hides the results from [round] on in the player app, or shows them all with 0 (Ernesto, 2026-11-30). */
+    suspend fun setHideResultsFromRound(tournamentId: String, round: Int): AppResult<Unit> = tournamentRepository.setHideResultsFromRound(tournamentId, round).trackAction(telemetry, TelemetryAction.RESULTS_VISIBILITY_CHANGED)
+
     suspend fun signOut() {
         authRepository.signOut()
         preventBrowserAutoSignIn()

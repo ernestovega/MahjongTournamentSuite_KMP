@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.MoneyOff
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Country
+import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
@@ -105,6 +105,8 @@ internal fun PlayersFilterPanel(
     teams: List<TournamentTeam>,
     showTeams: Boolean,
     showPayment: Boolean,
+    /** The currency of the registrations, for the marks of the payment. */
+    currency: String = DEFAULT_REGISTRATION_CURRENCY,
     countries: List<Country>,
     modifier: Modifier = Modifier,
     showTables: Boolean = false,
@@ -153,14 +155,14 @@ internal fun PlayersFilterPanel(
                 checked = true in filters.paid,
                 onCheckedChange = { onFiltersChange(filters.copy(paid = filters.paid.toggle(true, it))) },
                 count = counts.paid[true] ?: 0,
-                leading = { Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MtsTheme.colors.scoreOk, modifier = Modifier.size(18.dp)) },
+                leading = { CurrencyMark(currency = currency, paid = true, size = 18.dp) },
                 text = stringResource(Res.string.reg_paid),
             )
             FilterLine(
                 checked = false in filters.paid,
                 onCheckedChange = { onFiltersChange(filters.copy(paid = filters.paid.toggle(false, it))) },
                 count = counts.paid[false] ?: 0,
-                leading = { Icon(Icons.Filled.MoneyOff, contentDescription = null, tint = notPaidColor(), modifier = Modifier.size(18.dp)) },
+                leading = { CurrencyMark(currency = currency, paid = false, size = 18.dp) },
                 text = stringResource(Res.string.players_not_paid),
             )
         }

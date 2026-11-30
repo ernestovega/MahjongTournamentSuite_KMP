@@ -307,9 +307,11 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                             tournamentId = args.tournamentId,
                             onOpenProjection = { openRankings(navController, args.tournamentId) },
                             onBack = { navController.popBackStack() },
-                            loadTournamentName = {
-                                (tournamentsPresenter.loadTournaments() as? AppResult.Success)?.value?.firstOrNull { it.id == args.tournamentId }?.name
+                            loadTournament = {
+                                (tournamentsPresenter.loadTournaments() as? AppResult.Success)?.value?.firstOrNull { it.id == args.tournamentId }
                             },
+                            setHideResultsFromRound = { round -> tournamentsPresenter.setHideResultsFromRound(args.tournamentId, round) },
+                            setResultsRevealed = { revealed -> tournamentsPresenter.setResultsRevealed(args.tournamentId, revealed) },
                         )
                     }
                     screen<TableQrControlRoute> { backStackEntry ->

@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneIphone
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppPlatform
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsSpot
@@ -49,7 +49,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -69,26 +68,24 @@ import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_iphone
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_linux
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_windows
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
 import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel
-import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_soon
+import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
-import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_message
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
-import mahjongtournamentsuite.playerapp.generated.resources.apps_this_device
+import mahjongtournamentsuite.playerapp.generated.resources.apps_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
 import org.jetbrains.compose.resources.DrawableResource
@@ -223,6 +220,21 @@ class WebApps(
 
     val showsNotice: Boolean get() = !closedThisLoad && AppDownloads.anyAvailable && !noticeHidden()
 
+    /**
+     * True while the dialog of the apps that "Get the app" opens shows (Ernesto, 30-nov-2026): the button of the More
+     * menu and of the sign-in opens the dialog, never the page, which only `/download` opens.
+     */
+    var dialogOpen: Boolean by mutableStateOf(false)
+        private set
+
+    fun openDialog() {
+        dialogOpen = true
+    }
+
+    fun closeDialog() {
+        dialogOpen = false
+    }
+
     fun closeNotice(forever: Boolean) {
         closedThisLoad = true
         if (forever) hideNotice()
@@ -265,11 +277,12 @@ fun appPlatformOfUserAgent(userAgent: String, touchPoints: Int = 0): AppPlatform
     }
 }
 
-/** The logo of each system (Ernesto, 29-nov-2026): Apple for iPhone, iPad and Mac, Tux for Linux. */
+/** The logo of each system (Ernesto, 29-nov-2026): an iPhone for iPhone and iPad (30-nov), Apple for Mac, Tux for Linux. */
 private val AppPlatform.icon: DrawableResource
     get() = when (this) {
         AppPlatform.ANDROID -> Res.drawable.ic_platform_android
-        AppPlatform.IOS, AppPlatform.MACOS -> Res.drawable.ic_platform_apple
+        AppPlatform.IOS -> Res.drawable.ic_platform_iphone
+        AppPlatform.MACOS -> Res.drawable.ic_platform_apple
         AppPlatform.WINDOWS -> Res.drawable.ic_platform_windows
         AppPlatform.LINUX -> Res.drawable.ic_platform_linux
     }
@@ -308,11 +321,51 @@ internal val AppPlatform.store: String?
 @Composable
 private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.string.apps_go_to_store, it) } ?: stringResource(Res.string.apps_download)
 
-/** The detail of an app (its store or installer) and, once it is out, its published version. */
+/**
+ * One download of an app: the line that says which one it is, where its button goes (null: "Coming soon") and, once
+ * it is out, its published version, which goes over the button (Ernesto, 30-nov-2026).
+ */
+private class AppOption(val detail: String, url: String?, val buttonText: String, version: String?) {
+    val url: String? = url
+    val version: String? = version?.takeIf { url != null }
+}
+
+/**
+ * The downloads of an app. The Mac has two in its block, each on its own line with its own button (Ernesto,
+ * 30-nov-2026): Apple silicon and Intel.
+ */
 @Composable
-private fun AppPlatform.detailText(available: Boolean, version: String?): String {
-    val detail = stringResource(detail)
-    return if (available && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail
+private fun AppPlatform.options(version: String?, macIntelUrl: String?): List<AppOption> {
+    val url = AppDownloads.url(this)
+    val main = AppOption(stringResource(detail), url, buttonText(), version)
+    if (this != AppPlatform.MACOS) return listOf(main)
+    return listOf(main, AppOption(stringResource(Res.string.apps_mac_intel_detail), macIntelUrl, buttonText(), version))
+}
+
+/** The big button of an app at the top: filled, or a disabled "Coming soon". */
+@Composable
+private fun FeaturedButton(option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp)) {
+    val url = option.url
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        AppVersion(option)
+        if (url == null) {
+            ComingSoon(featured = true)
+        } else {
+            DebouncedButton(onClick = { onOpen(url) }, modifier = modifier) { ButtonText(option.buttonText) }
+        }
+    }
+}
+
+/** The published version of a download, small, over its button. Nothing while it is not known. */
+@Composable
+private fun AppVersion(option: AppOption) {
+    val version = option.version ?: return
+    Text(
+        stringResource(Res.string.apps_version, version),
+        modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** "Coming soon": the button of an app that is not out yet, disabled (Ernesto, 29-nov-2026). */
@@ -326,7 +379,10 @@ private fun ComingSoon(featured: Boolean = false) {
             modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
         ) { ButtonText(text) }
     } else {
-        DebouncedOutlinedButton(onClick = {}, enabled = false) { ButtonText(text) }
+        // Disabled, but with the border of the other buttons, so it reads as a button (Ernesto, 30-nov-2026).
+        DebouncedOutlinedButton(onClick = {}, enabled = false, border = ButtonDefaults.outlinedButtonBorder(enabled = true)) {
+            ButtonText(text)
+        }
     }
 }
 
@@ -336,9 +392,8 @@ private fun ComingSoon(featured: Boolean = false) {
  */
 @Composable
 private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    val url = AppDownloads.url(platform)
     if (LocalCompactApps.current) {
-        CompactFeaturedApp(platform, url, version, macIntelUrl, onOpen)
+        CompactFeaturedApp(platform, version, macIntelUrl, onOpen)
         return
     }
     Column(
@@ -346,30 +401,18 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
-        Text(
-            stringResource(Res.string.apps_this_device),
-            style = MaterialTheme.typography.labelLarge,
-            color = MtsTheme.colors.link,
-        )
         Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text(
-            platform.detailText(url != null, version),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Box(Modifier.padding(top = MtsTheme.spacing.sm)) {
-            if (url == null) {
-                ComingSoon(featured = true)
-            } else {
-                DebouncedButton(
-                    onClick = { onOpen(url) },
-                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
-                ) { ButtonText(platform.buttonText()) }
-            }
+        platform.options(version, macIntelUrl).forEachIndexed { index, option ->
+            Text(
+                option.detail,
+                modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.md else 0.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Box(Modifier.padding(top = MtsTheme.spacing.sm)) { FeaturedButton(option, onOpen) }
         }
-        if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
     }
 }
 
@@ -378,7 +421,8 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
  * system and the detail, and the button centered under them.
  */
 @Composable
-private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
+private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
+    val options = platform.options(version, macIntelUrl)
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -387,44 +431,24 @@ private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: Str
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
             Column {
-                Text(
-                    stringResource(Res.string.apps_this_device),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MtsTheme.colors.link,
-                )
                 Text(platform.title(), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    platform.detailText(url != null, version),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // One download: its line beside the icon. More (the Mac): each line over its own button.
+                if (options.size == 1) {
+                    Text(options[0].detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
-        if (url == null) {
-            ComingSoon(featured = true)
-        } else {
-            DebouncedButton(onClick = { onOpen(url) }, modifier = Modifier.widthIn(min = 220.dp)) { ButtonText(platform.buttonText()) }
+        options.forEach { option ->
+            if (options.size > 1) {
+                Text(option.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
+            FeaturedButton(option, onOpen, Modifier.widthIn(min = 220.dp))
         }
-        if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
     }
 }
 
 /** True inside the notice of the apps: [FeaturedApp] takes less height there. */
 private val LocalCompactApps = staticCompositionLocalOf { false }
-
-/** The DMG for Intel Macs, under the Mac. "Intel Macs: coming soon" while no release has it (Ernesto, 29-nov-2026). */
-@Composable
-private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
-    if (url == null) {
-        Text(
-            stringResource(Res.string.apps_mac_intel_soon),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    } else {
-        AppTextButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_mac_intel)) }
-    }
-}
 
 /**
  * One of the other apps: its icon, the system, where it comes from, and its button (a disabled "Coming soon" while it is not out). The button goes
@@ -433,40 +457,64 @@ private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
  */
 @Composable
 private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    val url = AppDownloads.url(platform)
-    val buttonText = platform.buttonText()
+    val options = platform.options(version, macIntelUrl)
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
     val density = LocalDensity.current
-    val action: @Composable () -> Unit = {
-        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(buttonText) }
-    }
+    val soon = stringResource(Res.string.apps_soon)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val actionText = buttonCaps(if (url == null) stringResource(Res.string.apps_soon) else buttonText)
-        val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } + AppButtonPadding
+        val actionWidth = options.maxOf { option ->
+            val actionText = buttonCaps(if (option.url == null) soon else option.buttonText)
+            with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() }
+        } + AppButtonPadding
         // On a phone every button goes under its text, all alike (Ernesto, 29-nov-2026); on wider windows beside it,
         // unless a long text leaves no room.
         val besideTheName = !MtsTheme.windowWidth.isCompact &&
             maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
+        val single = options.size == 1
+        // The version over the button: at the right with the button beside the name, at the left with it under.
+        val action: @Composable (AppOption) -> Unit = { option ->
+            val url = option.url
+            Column(horizontalAlignment = if (besideTheName) Alignment.End else Alignment.Start) {
+                AppVersion(option)
+                if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(option.buttonText) }
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
         ) {
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    platform.detailText(url != null, version),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
-                if (!besideTheName) {
-                    Box(Modifier.padding(top = MtsTheme.spacing.sm)) { action() }
+                options.forEachIndexed { index, option ->
+                    val detail: @Composable (Modifier) -> Unit = { modifier ->
+                        Text(
+                            option.detail,
+                            modifier = modifier,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    when {
+                        // The Mac on a wide window: each download on its own line, its button at the right.
+                        !single && besideTheName -> Row(
+                            modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.sm else 0.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                        ) {
+                            detail(Modifier.weight(1f))
+                            action(option)
+                        }
+                        else -> {
+                            detail(Modifier.padding(top = if (index > 0) MtsTheme.spacing.sm else 0.dp))
+                            if (!besideTheName) Box(Modifier.padding(top = MtsTheme.spacing.sm)) { action(option) }
+                        }
+                    }
                 }
             }
-            if (besideTheName) action()
+            if (single && besideTheName) action(options[0])
         }
     }
 }
@@ -526,7 +574,8 @@ internal fun AppList(
 }
 
 /**
- * The page of the apps: `/download`, the More menu and the sign-in open it. It has no back arrow (Ernesto,
+ * The page of the apps: only the address `/download` opens it (the admin app links to it). "Get the app" of the More
+ * menu and of the sign-in opens the dialog of the apps instead (Ernesto, 30-nov-2026). It has no back arrow (Ernesto,
  * 29-nov-2026): the back of the browser or of the system leaves it.
  */
 @Composable
@@ -549,15 +598,23 @@ fun AppsScreen() {
     }
 }
 
-/** The option of the More menu that opens the page of the apps. Only the web shows it. */
+/** The option of the More menu that opens the dialog of the apps. Only the web shows it. */
 @Composable
-fun AppsTopBarButton(navController: NavHostController) {
-    if (LocalWebApps.current == null) return
+fun AppsTopBarButton() {
+    val apps = LocalWebApps.current ?: return
     AppTopBarButton(
         text = stringResource(Res.string.apps_title),
         icon = Icons.Default.PhoneIphone,
-        onClick = { navController.navigate(AppsRoute) },
+        onClick = apps::openDialog,
     )
+}
+
+/** The dialog of the apps that "Get the app" opens, over every screen. Close closes it; it has no "Don't show again". */
+@Composable
+fun AppsDialog() {
+    val apps = LocalWebApps.current ?: return
+    if (!apps.dialogOpen) return
+    AppsNoticeDialog(device = apps.device, requested = true, onClose = { apps.closeDialog() })
 }
 
 /**
@@ -571,16 +628,21 @@ fun AppsNotice() {
     AppsNoticeDialog(device = apps.device, onClose = apps::closeNotice)
 }
 
-/** The dialog of [AppsNotice]. [onClose] gets true for "Don't show again". */
+/**
+ * The dialog of [AppsNotice] and of [AppsDialog]. [onClose] gets true for "Don't show again". [requested] is true when
+ * "Get the app" opened it: then it has only Close, without "Don't show again" or where to find the apps later.
+ */
 @Composable
-internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) -> Unit) {
+internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, onClose: (forever: Boolean) -> Unit) {
     val telemetry = LocalTelemetry.current
     val close = { forever: Boolean ->
-        val action = if (forever) TelemetryAppsAction.NOTICE_HIDDEN else TelemetryAppsAction.NOTICE_CLOSED
-        telemetry.event(TelemetryEvent.APPS, mapOf(TelemetryParam.ACTION to action))
+        if (!requested) {
+            val action = if (forever) TelemetryAppsAction.NOTICE_HIDDEN else TelemetryAppsAction.NOTICE_CLOSED
+            telemetry.event(TelemetryEvent.APPS, mapOf(TelemetryParam.ACTION to action))
+        }
         onClose(forever)
     }
-    TrackedDialog("AppsNotice") {
+    TrackedDialog(if (requested) "Apps" else "AppsNotice") {
         AlertDialog(
             onDismissRequest = { close(false) },
             title = { MtsDialogTitle(stringResource(Res.string.apps_notice_title)) },
@@ -591,21 +653,24 @@ internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) 
                     modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp),
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
                 ) {
-                    MtsDialogText(stringResource(Res.string.apps_notice_message))
                     CompositionLocalProvider(LocalCompactApps provides true) { AppList(device) }
                     // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
                     MtsDialogButtons {
                         DebouncedButton(onClick = { close(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
-                        AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
+                        if (!requested) {
+                            AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
+                        }
                     }
-                    Text(
-                        stringResource(Res.string.apps_notice_later),
-                        // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
-                        modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
+                    if (!requested) {
+                        Text(
+                            stringResource(Res.string.apps_notice_later),
+                            // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
+                            modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             },
             confirmButton = ButtonsInContent,

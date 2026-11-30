@@ -159,6 +159,8 @@ fun RegistrationsScreen(
     // Only who configures the tournament (super admins and club admins of its organizers, or a custom permission)
     // changes the settings and makes the draw. An editor manages the people. The API checks the same permission.
     val canConfigure = tournament != null && adminStatus?.can(Permission.TOURNAMENT_CONFIGURE, tournament.permissions) == true
+    // Once the tournament has started, only an admin changes the payment and the answers of a registration.
+    val valuesEditable = tournament == null || adminStatus?.canChangeRegistrationValues(tournament) != false
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val compact = LocalCompactLayout.current
@@ -423,6 +425,7 @@ fun RegistrationsScreen(
                                             },
                                             onRemove = { removing = registration },
                                             settings = current.settings,
+                                            valuesLocked = !valuesEditable,
                                             afterDraw = !current.drawPending,
                                         )
                                         DataTableDivider()

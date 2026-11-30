@@ -19,7 +19,6 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.MoneyOff
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.ButtonDefaults
@@ -30,15 +29,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.etologic.mahjongtournamentsuite.domain.model.currencySymbol
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
@@ -51,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableCol
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.edit_team_n
@@ -277,8 +282,39 @@ internal const val TablesRoundStepperTag = "tablesRoundStepper"
 
 /** The mark of a player who has not paid, at the end of its row. */
 @Composable
-internal fun NotPaidMark(description: String) {
-    Icon(Icons.Filled.MoneyOff, contentDescription = description, tint = notPaidColor(), modifier = Modifier.size(20.dp))
+internal fun NotPaidMark(description: String, currency: String) {
+    CurrencyMark(currency = currency, paid = false, size = 20.dp, modifier = Modifier.semantics { contentDescription = description })
+}
+
+/**
+ * The symbol of the currency of the tournament (€ by default): green when paid, red and crossed out when not
+ * (Ernesto, 30-nov-2026).
+ */
+@Composable
+internal fun CurrencyMark(currency: String, paid: Boolean, size: Dp, modifier: Modifier = Modifier) {
+    val color = if (paid) MtsTheme.colors.scoreOk else notPaidColor()
+    val symbol = currencySymbol(currency)
+    Box(
+        modifier
+            .size(size)
+            .drawWithContent {
+                drawContent()
+                if (!paid) {
+                    val inset = this.size.minDimension * 0.12f
+                    drawLine(color, Offset(inset, inset), Offset(this.size.width - inset, this.size.height - inset), strokeWidth = this.size.minDimension * 0.1f)
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            symbol,
+            color = color,
+            fontWeight = FontWeight.Bold,
+            fontSize = with(LocalDensity.current) { (size * if (symbol.length > 1) 0.42f else 0.8f).toSp() },
+            lineHeight = with(LocalDensity.current) { size.toSp() },
+            maxLines = 1,
+        )
+    }
 }
 
 /**

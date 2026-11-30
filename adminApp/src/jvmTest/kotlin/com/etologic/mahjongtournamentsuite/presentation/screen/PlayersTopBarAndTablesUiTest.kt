@@ -12,8 +12,10 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -88,6 +90,31 @@ class PlayersTopBarAndTablesUiTest {
         // No button to open them: every row with tables shows its strip, with one cell per round.
         check(onAllNodesWithContentDescription("Round 1 · Table", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) { "No cell of round 1." }
         onAllNodesWithTag(TablesRoundStepperTag).assertCountEquals(0)
+    }
+
+    @Test
+    fun theTablesOnASecondLineFoldWhileTheDetailsAreOpenAndTheButtonUnfoldsThem() = runDesktopComposeUiTest(1440, 900) {
+        show { PlayersScreen(it, ScreenshotData.ONGOING) }
+        waitForText("04010001")
+        fun strips() = onAllNodesWithTag(PlayerRoundTablesTag, useUnmergedTree = true).fetchSemanticsNodes().size
+        waitUntil(timeoutMillis = 5_000) { strips() > 0 }
+
+        // Opening the details beside the list puts the tables on a second line, folded.
+        onAllNodesWithText("Lucía Martín", useUnmergedTree = true).onFirst().performClick()
+        waitUntil(timeoutMillis = 5_000) { strips() == 0 }
+        onNodeWithTag(PlayersFoldTablesTag).assertExists()
+
+        // The button unfolds them, and folds them again.
+        onNodeWithTag(PlayersFoldTablesTag).performClick()
+        waitUntil(timeoutMillis = 5_000) { strips() > 0 }
+        // Every button ignores a second press within half a second.
+        Thread.sleep(600)
+        onNodeWithTag(PlayersFoldTablesTag).performClick()
+        waitUntil(timeoutMillis = 5_000) { strips() == 0 }
+
+        // Closing the details unfolds them.
+        onAllNodesWithContentDescription("Close").onFirst().performClick()
+        waitUntil(timeoutMillis = 5_000) { strips() > 0 }
     }
 
     @Test

@@ -1,10 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
@@ -68,7 +69,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.not_assigned
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_change_player
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_edit_team
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_no_email
-import mahjongtournamentsuite.adminapp.generated.resources.player_detail_plays_all
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_registration
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_tables
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_with_team
@@ -85,17 +85,11 @@ import mahjongtournamentsuite.adminapp.generated.resources.substitution
 import mahjongtournamentsuite.adminapp.generated.resources.table
 import mahjongtournamentsuite.adminapp.generated.resources.table_done
 import mahjongtournamentsuite.adminapp.generated.resources.team
-import mahjongtournamentsuite.adminapp.generated.resources.wind_east
-import mahjongtournamentsuite.adminapp.generated.resources.wind_north
-import mahjongtournamentsuite.adminapp.generated.resources.wind_south
-import mahjongtournamentsuite.adminapp.generated.resources.wind_west
 import mahjongtournamentsuite.adminapp.generated.resources.yes
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton as OutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 
 internal const val PlayerDetailTag = "player-detail"
 
@@ -110,6 +104,8 @@ internal data class PlayerDetailData(
     /** Null when the person has no registration. */
     val registration: AdminRegistration? = null,
     val extras: List<RegistrationExtra> = emptyList(),
+    /** The currency of the registrations, for the mark of the payment. */
+    val currency: String = DEFAULT_REGISTRATION_CURRENCY,
     val roundTables: List<PlayerRoundTable> = emptyList(),
     /** The round in play, marked among the tables. */
     val currentRound: Int? = null,
@@ -189,7 +185,11 @@ internal fun PlayerDetailContent(
                 }
                 // The account goes here, under who the player is, with no card of its own (Ernesto, 30-nov-2026).
                 if (state != SlotAccountState.NOT_ASSIGNED) {
-                    Box(Modifier.padding(top = 4.dp)) { AccountPill(state) }
+                    // The payment beside the account, when the tournament took registrations (Ernesto, 30-nov-2026).
+                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AccountPill(state)
+                        data.registration?.let { PaidPill(it.paid, data.currency) }
+                    }
                     if (!slot.hasAccount || !slot.email.isNullOrBlank()) {
                         // The email that waits for the invitation, or the warning that there is none.
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -220,26 +220,39 @@ internal fun PlayerDetailContent(
             }
         }
         // The buttons of the account on the left; the ones that change or clear the player on the right, in red, because
-        // they undo the assignment (Ernesto, 30-nov-2026). They wrap to a new line when they do not fit.
+        // they undo the assignment: Clear filled (Ernesto, 30-nov-2026). They wrap to a new line when they do not fit.
         FlowRow2 {
             if (state != SlotAccountState.NOT_ASSIGNED) {
                 actions.onSend?.let {
-                    Button(onClick = it, enabled = enabled) {
+                    Button(onClick = it, enabled = enabled, contentPadding = DetailButtonPadding) {
                         ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
                     }
                 }
                 actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
             }
-            if (slot.isAssignedSlot()) {
+            val onSubstitute = actions.onSubstitute
+            if (slot.isAssignedSlot() && onSubstitute != null) {
+                // Once the tournament has started, a player is substituted instead of changed or cleared (Ernesto, 30-nov-2026).
+                Spacer(Modifier.weight(1f))
+                OutlinedButton(onClick = onSubstitute, enabled = enabled, contentPadding = DetailButtonPadding) {
+                    ButtonText(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution))
+                }
+            } else if (slot.isAssignedSlot()) {
                 Spacer(Modifier.weight(1f))
                 OutlinedButton(
                     onClick = actions.onAssign,
                     enabled = enabled,
                     colors = MtsButtons.destructiveOutlinedColors(),
                     border = MtsButtons.destructiveBorder(enabled),
+                    contentPadding = DetailButtonPadding,
                 ) { ButtonText(stringResource(Res.string.player_detail_change_player)) }
                 actions.onClear?.let {
-                    TextButton(onClick = it, enabled = enabled, colors = MtsButtons.destructiveTextColors()) { ButtonText(stringResource(Res.string.clear)) }
+                    Button(
+                        onClick = it,
+                        enabled = enabled,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                        contentPadding = DetailButtonPadding,
+                    ) { ButtonText(stringResource(Res.string.clear)) }
                 }
             } else {
                 Button(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.assign)) }
@@ -249,16 +262,25 @@ internal fun PlayerDetailContent(
         data.registration?.let { registration ->
             DetailCard(
                 title = stringResource(Res.string.player_detail_registration),
-                trailing = { PaidPill(registration.paid) },
             ) {
-                MtsCheckboxRow(
-                    checked = registration.paid,
-                    onCheckedChange = actions.onPaidChange,
-                    enabled = enabled && actions.onPaidChange != null,
-                    modifier = Modifier.fillMaxWidth(),
-                    boxLast = true,
-                ) {
-                    Text(stringResource(Res.string.reg_paid), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // The box lines up with the answers below it: the name takes the same share of the line as theirs.
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val nameWidth = maxWidth * DetailNameShare
+                    MtsCheckboxRow(
+                        checked = registration.paid,
+                        onCheckedChange = actions.onPaidChange,
+                        enabled = enabled && actions.onPaidChange != null,
+                        modifier = Modifier.fillMaxWidth(),
+                        controlPadding = 0.dp,
+                        boxLast = true,
+                    ) {
+                        Text(
+                            stringResource(Res.string.reg_paid),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.width(nameWidth).padding(vertical = 8.dp),
+                        )
+                    }
                 }
                 RegistrationExtras.visible(data.extras, registration.extras).forEach { field ->
                     val answer = registration.extras[field.id]
@@ -304,16 +326,14 @@ internal fun PlayerDetailContent(
             }
         }
 
-        actions.onSubstitute?.let { onSubstitute ->
+        // The button is beside the player, at the top; the card only tells of a substitution that exists.
+        slot.substitution?.let { substitution ->
             DetailCard(title = stringResource(Res.string.substitution)) {
                 Text(
-                    slot.substitution?.label() ?: stringResource(Res.string.player_detail_plays_all),
+                    substitution.label(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = onSubstitute, enabled = enabled) {
-                    ButtonText(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution))
-                }
             }
         }
     }
@@ -367,14 +387,6 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
                 Text(roundTable.tableId.toString(), style = MaterialTheme.typography.bodyLarge, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
-        SeatWindIcons.getOrNull(roundTable.seat)?.let { wind ->
-            Image(
-                painter = painterResource(wind),
-                contentDescription = stringResource(SeatWindNames[roundTable.seat]),
-                modifier = Modifier.size(20.dp),
-                colorFilter = ColorFilter.tint(textColor),
-            )
-        }
         FlowRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -404,11 +416,18 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
     }
 }
 
+// Narrower buttons, so Remind, Change player and Clear fit on one line of the details.
+private val DetailButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+
+// The name of a detail line takes this share of the line and its value the rest.
+private const val DetailNameWeight = 1f
+private const val DetailValueWeight = 1.4f
+private const val DetailNameShare = DetailNameWeight / (DetailNameWeight + DetailValueWeight)
+
 // The Close icon draws its X 5 dp inside its 24 dp box, in a 48 dp touch area: 12 + 5 dp from the edge of the button.
 private val CloseGlyphInset = 17.dp
 
 internal const val PlayerRoundHistoryTag = "playerRoundHistory"
-private val SeatWindNames = listOf(Res.string.wind_east, Res.string.wind_south, Res.string.wind_west, Res.string.wind_north)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -449,8 +468,8 @@ private fun DetailLine(name: String, value: @Composable () -> Unit) {
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 12.dp))
-            Box(Modifier.weight(1.4f, fill = false), contentAlignment = Alignment.CenterEnd) { value() }
+            Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(DetailNameWeight).padding(end = 12.dp))
+            Box(Modifier.weight(DetailValueWeight, fill = false), contentAlignment = Alignment.CenterEnd) { value() }
         }
     }
 }
@@ -470,11 +489,11 @@ internal fun AccountPill(state: SlotAccountState) {
 }
 
 @Composable
-private fun PaidPill(paid: Boolean) {
+private fun PaidPill(paid: Boolean, currency: String) {
+    // Like the account: the mark in its color, the text in the color of the text (Ernesto, 30-nov-2026).
     Pill(
-        icon = null,
+        icon = { CurrencyMark(currency = currency, paid = paid, size = 16.dp) },
         text = stringResource(if (paid) Res.string.reg_paid else Res.string.players_not_paid),
-        color = if (paid) MtsTheme.colors.scoreOk else notPaidColor(),
     )
 }
 

@@ -5,7 +5,7 @@ import { requireAuth } from "../middleware/requireAuth";
 import { accessOf, requireTournamentPermission } from "../middleware/requirePermission";
 import { runAccountAction, savePendingEmails } from "../../services/playerAccountsService";
 import { badRequest } from "../httpError";
-import { canInTournament } from "../../services/accessService";
+import { canInTournament, rolesInTournament } from "../../services/accessService";
 import { validateEmaId } from "../../services/playersService";
 import { actorFromToken } from "../../services/changeLog";
 import { pathParam } from "../pathParam";
@@ -215,6 +215,7 @@ export function registerRegistrationRoutes(router: Router): void {
         foodRestrictions: body.foodRestrictions,
         newEmaId: body.newEmaId,
         extras: body.extras,
+        callerIsAdmin: (await rolesInTournament(accessOf(res), tournamentId)).some((role) => role === "SUPER_ADMIN" || role === "CLUB_ADMIN"),
       });
       await registrationActivity(res, tournamentId, `registration ${result.emaId}`, {
         status: body.status, paid: body.paid, teamName: body.teamName, emailChanged: body.email !== undefined,

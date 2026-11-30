@@ -1023,8 +1023,16 @@ export async function adminUpdateRegistration(params: {
   /** Another EMA number for the person, to fix a row of an import. */
   newEmaId?: unknown;
   extras?: unknown;
+  /** True when the caller is a super admin or a club admin of an organizer, not only an editor. */
+  callerIsAdmin?: boolean;
 }): Promise<AdminRegistration> {
   const tournament = await loadTournament(params.tournamentId);
+  // Once the tournament has started, only an admin changes what a registration says: payment, extras and food
+  // (Ernesto, 2026-11-30). Before that an editor with the permission changes them too.
+  const changesTheValues = params.paid !== undefined || params.extras !== undefined || params.foodRestrictions !== undefined;
+  if (changesTheValues && params.callerIsAdmin !== true && Number(tournament.data.tablesWithProgress ?? 0) > 0) {
+    throw new HttpError(403, "forbidden", "Only an admin changes a registration once the tournament has started", { code: "ADMIN_ONLY_AFTER_START" });
+  }
   const changesTheDraw = params.email !== undefined || params.status !== undefined || params.teamName !== undefined
     || (params.newEmaId != null && String(params.newEmaId).trim() !== "");
   if (changesTheDraw) assertBeforeDraw(tournament);

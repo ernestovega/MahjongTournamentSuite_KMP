@@ -282,6 +282,8 @@ export async function createTournament(params: {
     countChickenHands: params.countChickenHands ?? true,
     numPlayers: withRegistration ? 0 : params.numPlayers,
     numRounds: params.numRounds,
+    // The players do not see the last round until the prize giving, by default (Ernesto, 2026-11-30).
+    hideResultsFromRound: params.numRounds,
     ...(withRegistration ? { drawPending: true, registration: params.registration } : {}),
     roundSchedules,
     agendaItems,

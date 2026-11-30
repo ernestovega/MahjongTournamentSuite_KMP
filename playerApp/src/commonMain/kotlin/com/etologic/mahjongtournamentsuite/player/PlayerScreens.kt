@@ -242,11 +242,7 @@ fun SignInScreen(navController: NavHostController, openTournamentId: String?) {
         onForgotPassword = ::requestPasswordReset,
         onErrorDismiss = { errorMessage = null },
         onNeedHelp = { navController.navigate(SupportRoute(email = email.trim())) },
-        onGetTheApp = if (LocalWebApps.current != null) {
-            { navController.navigate(AppsRoute) }
-        } else {
-            null
-        },
+        onGetTheApp = LocalWebApps.current?.let { apps -> apps::openDialog },
         onBack = { if (!navController.popBackStack()) navController.reopen(emptyList()) },
     )
 }
@@ -272,7 +268,7 @@ fun InfoTopBarButtons(
         // The same explanation of the draw as in the admin app, with its flowchart: public for every player.
         DrawExplanationTopBarButton(onClick = drawExplanation::open)
         ContactTopBarButton(navController)
-        AppsTopBarButton(navController)
+        AppsTopBarButton()
         AppTopBarButton(
             text = stringResource(Res.string.menu_privacy),
             icon = Icons.Default.Policy,

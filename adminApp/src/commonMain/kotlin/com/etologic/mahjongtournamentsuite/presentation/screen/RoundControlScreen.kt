@@ -1219,7 +1219,7 @@ private fun Notice(text: String, warning: Boolean) {
 }
 
 @Composable
-private fun ConfirmDialog(
+internal fun ConfirmDialog(
     name: String,
     title: String,
     message: String,
