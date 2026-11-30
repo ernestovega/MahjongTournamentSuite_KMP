@@ -224,6 +224,8 @@
     <string name="no_players_match_the_search">Ningún jugador coincide con la búsqueda.</string>
     <string name="clear_slot">Vaciar el puesto</string>
     <string name="tables">Mesas</string>
+    <string name="players_hide_tables">Ocultar mesas</string>
+    <string name="players_show_tables">Mostrar mesas</string>
     <string name="round">Ronda</string>
     <string name="table">Mesa</string>
     <string name="reason">Motivo</string>
@@ -1407,7 +1409,6 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="player_detail_tables">Mesas por ronda</string>
     <string name="player_detail_change_player">Cambiar jugador</string>
     <string name="player_detail_edit_team">Editar equipo</string>
-    <string name="player_detail_plays_all">Juega todas las rondas.</string>
     <string name="player_detail_no_email">Aún sin correo</string>
     <string name="player_detail_open">Abrir la ficha de %1$s</string>
     <string name="player_detail_with_team">Con %1$s</string>

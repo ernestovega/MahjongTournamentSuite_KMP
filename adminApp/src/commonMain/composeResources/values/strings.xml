@@ -224,6 +224,8 @@
     <string name="no_players_match_the_search">No players match the search.</string>
     <string name="clear_slot">Clear slot</string>
     <string name="tables">Tables</string>
+    <string name="players_hide_tables">Hide tables</string>
+    <string name="players_show_tables">Show tables</string>
     <string name="round">Round</string>
     <string name="table">Table</string>
     <string name="reason">Reason</string>
@@ -1407,7 +1409,6 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="player_detail_tables">Tables by round</string>
     <string name="player_detail_change_player">Change player</string>
     <string name="player_detail_edit_team">Edit team</string>
-    <string name="player_detail_plays_all">Plays every round.</string>
     <string name="player_detail_no_email">No email yet</string>
     <string name="player_detail_open">Open the details of %1$s</string>
     <string name="player_detail_with_team">With %1$s</string>

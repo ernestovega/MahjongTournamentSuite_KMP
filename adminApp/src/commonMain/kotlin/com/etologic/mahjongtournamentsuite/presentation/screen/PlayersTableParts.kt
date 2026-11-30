@@ -232,3 +232,4 @@ internal fun TournamentPlayerPhoto(
         }
     }
 }
+internal const val PlayersFoldTablesTag = "players-fold-tables"

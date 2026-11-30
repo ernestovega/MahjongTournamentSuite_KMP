@@ -69,7 +69,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.not_assigned
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_change_player
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_edit_team
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_no_email
-import mahjongtournamentsuite.adminapp.generated.resources.player_detail_plays_all
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_registration
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_tables
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_with_team
@@ -231,7 +230,14 @@ internal fun PlayerDetailContent(
                 }
                 actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
             }
-            if (slot.isAssignedSlot()) {
+            val onSubstitute = actions.onSubstitute
+            if (slot.isAssignedSlot() && onSubstitute != null) {
+                // Once the tournament has started, a player is substituted instead of changed or cleared (Ernesto, 30-nov-2026).
+                Spacer(Modifier.weight(1f))
+                OutlinedButton(onClick = onSubstitute, enabled = enabled, contentPadding = DetailButtonPadding) {
+                    ButtonText(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution))
+                }
+            } else if (slot.isAssignedSlot()) {
                 Spacer(Modifier.weight(1f))
                 OutlinedButton(
                     onClick = actions.onAssign,
@@ -320,16 +326,14 @@ internal fun PlayerDetailContent(
             }
         }
 
-        actions.onSubstitute?.let { onSubstitute ->
+        // The button is beside the player, at the top; the card only tells of a substitution that exists.
+        slot.substitution?.let { substitution ->
             DetailCard(title = stringResource(Res.string.substitution)) {
                 Text(
-                    slot.substitution?.label() ?: stringResource(Res.string.player_detail_plays_all),
+                    substitution.label(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = onSubstitute, enabled = enabled) {
-                    ButtonText(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution))
-                }
             }
         }
     }

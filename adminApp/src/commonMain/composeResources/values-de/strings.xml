@@ -224,6 +224,8 @@
     <string name="no_players_match_the_search">Kein Spieler passt zur Suche.</string>
     <string name="clear_slot">Platz leeren</string>
     <string name="tables">Tische</string>
+    <string name="players_hide_tables">Tische ausblenden</string>
+    <string name="players_show_tables">Tische anzeigen</string>
     <string name="round">Runde</string>
     <string name="table">Tisch</string>
     <string name="reason">Grund</string>
@@ -1407,7 +1409,6 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="player_detail_tables">Tische pro Runde</string>
     <string name="player_detail_change_player">Spieler ändern</string>
     <string name="player_detail_edit_team">Team bearbeiten</string>
-    <string name="player_detail_plays_all">Spielt jede Runde.</string>
     <string name="player_detail_no_email">Noch keine E-Mail</string>
     <string name="player_detail_open">Details von %1$s öffnen</string>
     <string name="player_detail_with_team">Mit %1$s</string>

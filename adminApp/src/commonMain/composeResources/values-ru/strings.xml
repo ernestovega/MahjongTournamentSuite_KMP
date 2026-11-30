@@ -224,6 +224,8 @@
     <string name="no_players_match_the_search">Нет игроков, соответствующих поиску.</string>
     <string name="clear_slot">Очистить место</string>
     <string name="tables">Столы</string>
+    <string name="players_hide_tables">Скрыть столы</string>
+    <string name="players_show_tables">Показать столы</string>
     <string name="round">Раунд</string>
     <string name="table">Стол</string>
     <string name="reason">Причина</string>
@@ -1461,7 +1463,6 @@
     <string name="player_detail_tables">Столы по раундам</string>
     <string name="player_detail_change_player">Сменить игрока</string>
     <string name="player_detail_edit_team">Изменить команду</string>
-    <string name="player_detail_plays_all">Играет все раунды.</string>
     <string name="player_detail_no_email">Email ещё нет</string>
     <string name="player_detail_open">Открыть карточку: %1$s</string>
     <string name="player_detail_with_team">Вместе с: %1$s</string>

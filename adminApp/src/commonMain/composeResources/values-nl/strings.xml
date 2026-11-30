@@ -224,6 +224,8 @@
     <string name="no_players_match_the_search">Geen spelers komen overeen met de zoekopdracht.</string>
     <string name="clear_slot">Plaats wissen</string>
     <string name="tables">Tafels</string>
+    <string name="players_hide_tables">Tafels verbergen</string>
+    <string name="players_show_tables">Tafels tonen</string>
     <string name="round">Ronde</string>
     <string name="table">Tafel</string>
     <string name="reason">Reden</string>
@@ -1407,7 +1409,6 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="player_detail_tables">Tafels per ronde</string>
     <string name="player_detail_change_player">Speler wijzigen</string>
     <string name="player_detail_edit_team">Team bewerken</string>
-    <string name="player_detail_plays_all">Speelt elke ronde.</string>
     <string name="player_detail_no_email">Nog geen e-mail</string>
     <string name="player_detail_open">Gegevens van %1$s openen</string>
     <string name="player_detail_with_team">Met %1$s</string>

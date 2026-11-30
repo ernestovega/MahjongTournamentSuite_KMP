@@ -224,6 +224,8 @@
     <string name="no_players_match_the_search">Nessun giocatore corrisponde alla ricerca.</string>
     <string name="clear_slot">Svuota il posto</string>
     <string name="tables">Tavoli</string>
+    <string name="players_hide_tables">Nascondi tavoli</string>
+    <string name="players_show_tables">Mostra tavoli</string>
     <string name="round">Turno</string>
     <string name="table">Tavolo</string>
     <string name="reason">Motivo</string>
@@ -1407,7 +1409,6 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="player_detail_tables">Tavoli per turno</string>
     <string name="player_detail_change_player">Cambia giocatore</string>
     <string name="player_detail_edit_team">Modifica squadra</string>
-    <string name="player_detail_plays_all">Gioca tutti i turni.</string>
     <string name="player_detail_no_email">Ancora nessuna email</string>
     <string name="player_detail_open">Apri la scheda di %1$s</string>
     <string name="player_detail_with_team">Con %1$s</string>

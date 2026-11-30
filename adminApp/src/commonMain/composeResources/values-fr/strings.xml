@@ -224,6 +224,8 @@
     <string name="no_players_match_the_search">Aucun joueur ne correspond à la recherche.</string>
     <string name="clear_slot">Vider la place</string>
     <string name="tables">Tables</string>
+    <string name="players_hide_tables">Masquer les tables</string>
+    <string name="players_show_tables">Afficher les tables</string>
     <string name="round">Tour</string>
     <string name="table">Table</string>
     <string name="reason">Motif</string>
@@ -1407,7 +1409,6 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="player_detail_tables">Tables par manche</string>
     <string name="player_detail_change_player">Changer de joueur</string>
     <string name="player_detail_edit_team">Modifier l'équipe</string>
-    <string name="player_detail_plays_all">Joue toutes les manches.</string>
     <string name="player_detail_no_email">Pas encore d'e-mail</string>
     <string name="player_detail_open">Ouvrir la fiche de %1$s</string>
     <string name="player_detail_with_team">Avec %1$s</string>

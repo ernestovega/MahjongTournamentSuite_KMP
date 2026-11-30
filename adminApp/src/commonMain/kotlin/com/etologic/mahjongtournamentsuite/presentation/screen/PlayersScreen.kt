@@ -41,6 +41,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
@@ -169,6 +171,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.substitute
 import mahjongtournamentsuite.adminapp.generated.resources.substitution
 import mahjongtournamentsuite.adminapp.generated.resources.tables
+import mahjongtournamentsuite.adminapp.generated.resources.players_show_tables
+import mahjongtournamentsuite.adminapp.generated.resources.players_hide_tables
+import androidx.compose.ui.platform.testTag
 import mahjongtournamentsuite.adminapp.generated.resources.team
 import mahjongtournamentsuite.adminapp.generated.resources.team_n
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_id_cards
@@ -179,6 +184,7 @@ import org.koin.compose.koinInject
 import kotlin.time.Clock
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 
 /** Links generated tournament slots to players in the shared base. */
 @Composable
@@ -706,7 +712,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         val emaId = slot.assignedEmaId
         return PlayerDetailActions(
             onAssign = { openAssignment(slot.id) },
-            onClear = if (slot.isAssigned) ({ openClearAssignment(slot.id) }) else null,
+            onClear = if (slot.isAssigned && !tournamentStarted) ({ openClearAssignment(slot.id) }) else null,
             onEditEmail = if (slot.isAssigned && !slot.hasAccount) ({ emailSlotId = slot.id }) else null,
             onEditAccount = if (canEditAccounts && slot.hasAccount && accountUid != null) ({ navController.navigate(UsersRoute(editUid = accountUid)) }) else null,
             onSend = if (state != SlotAccountState.NOT_ASSIGNED) ({ sendPlan = planSend(listOf(slot)) }) else null,
@@ -865,6 +871,11 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             val showPanel = !compactLayout && maxWidth >= PlayersPanelMinWidth
             val detailBeside = !compactLayout && maxWidth >= PlayersDetailBesideMinWidth
             val detailSlot = detailSlotId?.let { id -> players.firstOrNull { it.id == id } }
+            // The tables on the second line of each row fold away while the details are open beside the list, and come back
+            // when they close; the button above the list folds or unfolds them by hand (Ernesto, 30-nov-2026).
+            val detailOpenBeside = detailSlot != null && detailBeside
+            var tablesFolded by remember(tournamentId) { mutableStateOf(detailOpenBeside) }
+            LaunchedEffect(detailOpenBeside) { tablesFolded = detailOpenBeside }
             if (detailSlot != null && !detailBeside) {
                 PlayersFullPage(
                     name = "PlayerDetail",
@@ -998,6 +1009,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                         TournamentPlayerCompactLeadingWidth + accountColumnWidth + (if (showPayment) paidColumnWidth else 0.dp) +
                                         actionColumnWidth + 12.dp * (columnCount - 1)
                                     val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size), (maxWidth - fixedWidth) / 2)
+                                    // Only the tables on a second line fold: beside the name they take no room of their own.
+                                    val tablesOnSecondLine = !stripBeside && tableRounds.isNotEmpty() && orderedPlayers.isNotEmpty()
                                     Column(Modifier.fillMaxWidth()) {
                                         if (orderedPlayers.isNotEmpty() || (grouping == PlayersGrouping.TABLE && tablesRound != null)) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1021,6 +1034,20 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             inPlayRound = currentRound,
                                                             onRoundChange = { chosenTablesRound = it },
                                                         )
+                                                    }
+                                                }
+                                                if (tablesOnSecondLine) {
+                                                    TextButton(
+                                                        onClick = { tablesFolded = !tablesFolded },
+                                                        modifier = Modifier.testTag(PlayersFoldTablesTag),
+                                                    ) {
+                                                        Icon(
+                                                            if (tablesFolded) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(18.dp),
+                                                        )
+                                                        Spacer(Modifier.width(4.dp))
+                                                        ButtonText(stringResource(if (tablesFolded) Res.string.players_show_tables else Res.string.players_hide_tables))
                                                     }
                                                 }
                                             }
@@ -1100,7 +1127,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         // Without room beside the name, the tables of every round go on a second line, under the name,
                                                         // inside the row: its hover, its highlight and its click cover them too (Ernesto, 30-nov-2026).
                                                         // The word Tables before them says what the numbers are.
-                                                        footer = if (roundTables.isNotEmpty() && !stripBeside) {
+                                                        footer = if (roundTables.isNotEmpty() && !stripBeside && !tablesFolded) {
                                                             {
                                                                 val stripStart = if (compact) PlayersStripStartCompact else PlayersStripStart
                                                                 Row(
@@ -1289,13 +1316,16 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                         expanded = actionsMenuOpen,
                                                                         onDismissRequest = { actionsMenuOpen = false },
                                                                     ) {
-                                                                        DropdownMenuItem(
-                                                                            text = { Text(stringResource(Res.string.clear)) },
-                                                                            onClick = {
-                                                                                actionsMenuOpen = false
-                                                                                openClearAssignment(slot.id)
-                                                                            },
-                                                                        )
+                                                                        // Once the tournament has started, a player is substituted, not cleared (Ernesto, 30-nov-2026).
+                                                                        if (!tournamentStarted) {
+                                                                            DropdownMenuItem(
+                                                                                text = { Text(stringResource(Res.string.clear)) },
+                                                                                onClick = {
+                                                                                    actionsMenuOpen = false
+                                                                                    openClearAssignment(slot.id)
+                                                                                },
+                                                                            )
+                                                                        }
                                                                         val accountActionsEnabled = !accountBusy && !loading && savingId == null
                                                                         // Invitations and reminders go out from the Invitations dialog only. The menu keeps the edit
                                                                         // of the email, because that dialog asks only for the emails that are missing.
