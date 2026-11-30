@@ -10,8 +10,9 @@ import org.junit.After
 import org.junit.Test
 
 /**
- * Round control, the plan B of the Timer: an admin runs the clock of a round from a screen opened from the tournament,
- * decides by hand what the players can do, and marks tables as completed or in play.
+ * Round control, the plan B of the Timer: in the card of the rounds of the tournament (30-nov, folded by default) an
+ * admin decides by hand what the players can do and marks tables as completed or in play. The clock of a round runs
+ * from Timer Control.
  */
 class RoundControlTest : AdminE2eTest() {
     private fun openRoundControl(tournament: String = LIVE) {
@@ -22,18 +23,15 @@ class RoundControlTest : AdminE2eTest() {
         c.waitForText("What the players can do")
     }
 
-    private fun controls(tournamentId: String): JSONArray =
-        E2eApi.call("GET", "/public/tournaments/$tournamentId/round-clocks", null).json().getJSONArray("roundControls")
+    private fun controls(tournamentId: String): JSONArray = E2eApi.call("GET", "/public/tournaments/$tournamentId/round-clocks", null).json().getJSONArray("roundControls")
 
-    private fun clocks(tournamentId: String): JSONArray =
-        E2eApi.call("GET", "/public/tournaments/$tournamentId/round-clocks", null).json().getJSONArray("roundClocks")
+    private fun clocks(tournamentId: String): JSONArray = E2eApi.call("GET", "/public/tournaments/$tournamentId/round-clocks", null).json().getJSONArray("roundClocks")
 
     // One sign-in for the whole test: the polls below would pass the limit of sign-ins per minute.
     private val adminToken by lazy { E2eApi.signIn(E2eAccounts.ADMIN) }
 
-    private fun isCompleted(round: Int, table: Int): Boolean =
-        E2eApi.call("GET", "/tournaments/$LIVE_ID/tables/$round/$table", adminToken).json()
-            .getJSONObject("table").getBoolean("isCompleted")
+    private fun isCompleted(round: Int, table: Int): Boolean = E2eApi.call("GET", "/tournaments/$LIVE_ID/tables/$round/$table", adminToken).json()
+        .getJSONObject("table").getBoolean("isCompleted")
 
     private fun click(tag: String) {
         c.onNodeWithTag(tag).performScrollTo().performClick()
@@ -45,11 +43,11 @@ class RoundControlTest : AdminE2eTest() {
     }
 
     @Test
-    fun theDialogOpensOnTheRoundInPlayWithItsTables() {
+    fun roundControlOpensOnTheRoundInPlayWithItsTables() {
         openRoundControl()
-        // Round 4 of the live tournament runs, so the dialog opens on it and its chip is on screen.
+        // Round 4 of the live tournament runs, so the tournament opens on it, and Round control shows its tables.
+        c.waitForText("Round 4")
         c.waitForText("Table 1")
-        c.onNodeWithTag("round_chip_4").assertIsSelected()
         c.onNodeWithTag("hands_auto").assertIsSelected()
         c.onNodeWithTag("seats_auto").assertIsSelected()
     }
@@ -110,9 +108,18 @@ class RoundControlTest : AdminE2eTest() {
         check(isCompleted(4, 1)) { "Table 1 of round 4 opened" }
     }
 
+    /** Timer Control runs the clock of the rounds. Its round chips say "Round N". */
+    private fun openTimerControl(tournament: String = LIVE) {
+        start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
+        c.openTournament(tournament)
+        c.waitForText("Players & results")
+        c.clickButton("Timer Control")
+        c.waitForText("Timer control")
+    }
+
     @Test
-    fun startRunsTheClockOfARoundWithoutTheTimer() {
-        openRoundControl(UPCOMING)
+    fun startRunsTheClockOfARound() {
+        openTimerControl(UPCOMING)
         c.waitForText("Not started")
         c.waitForText("2:00:00")
         c.clickButton("Start")
@@ -126,15 +133,16 @@ class RoundControlTest : AdminE2eTest() {
         return (0 until list.length()).any { list.getJSONObject(it).getInt("roundId") == round }
     }
 
-    /** One round at a time: round 5 cannot start while round 4 is in play, and the screen says to stop it first. */
+    /** One round at a time: round 5 cannot start while round 4 is in play, and the screen says to stop round 4 first. */
     @Test
     fun aStartWhileTheRoundBeforePlaysIsRefusedAndSaysWhy() {
-        openRoundControl()
-        c.onNodeWithTag("round_chip_5").performScrollTo().performClick()
+        openTimerControl()
+        c.waitForText("Running")
+        c.clickButton("Round 5")
         c.waitForText("Not started")
-        c.clickButton("Start")
-        c.waitForText("Round 4 is still in play. Stop it before starting the next round.")
-        c.clickButton("OK")
+        // The screen says it before the Start: the round before plays.
+        c.waitForText("Round 4 is in play.", substring = true)
+        c.waitForText("Stop it before starting this one.", substring = true)
         check(!hasClock(5)) { "Round 5 started while round 4 played" }
     }
 
@@ -144,7 +152,7 @@ class RoundControlTest : AdminE2eTest() {
      */
     @Test
     fun afterAStopTheStartOfTheNextRoundClosesTheOpenTablesFirst() {
-        openRoundControl()
+        openTimerControl()
         c.waitForText("Stop the round")
         c.clickButton("Stop the round")
         c.waitForText("Stop the round?")
@@ -152,7 +160,7 @@ class RoundControlTest : AdminE2eTest() {
         c.waitUntil(SERVER_WAIT_MS) { isCompleted(4, 5) }
         check(!isCompleted(4, 9)) { "Table 9 of round 4 has no hands and should stay open after the Stop" }
 
-        c.onNodeWithTag("round_chip_5").performScrollTo().performClick()
+        c.clickButton("Round 5")
         c.waitForText("Not started")
         c.clickButton("Start")
         c.waitForText("Start round 5?")
@@ -169,13 +177,13 @@ class RoundControlTest : AdminE2eTest() {
         start(E2eAccounts.EDITOR)
         c.openTournament(LIVE)
         c.waitForText("Players & results")
-        c.waitForText("Timer")
+        c.waitForText("Timer Control")
         c.clickButton("Round control")
         c.waitForText("What the players can do")
     }
 
     @After
-    fun restoreData() = E2eApi.reset(LIVE_ID, UPCOMING_ID)
+    fun restoreData() { E2eApi.reset(LIVE_ID, UPCOMING_ID) }
 
     private companion object {
         const val LIVE = "Test - Live ongoing tournament"

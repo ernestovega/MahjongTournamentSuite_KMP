@@ -1,10 +1,16 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import org.junit.After
 import org.junit.Before
@@ -18,7 +24,7 @@ class InvitationsTest : AdminE2eTest() {
     private val rowCheckbox = SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState) and hasClickAction()
 
     @Before
-    fun emptyMailBox() = E2eApi.clearEmails()
+    fun emptyMailBox() { E2eApi.clearEmails() }
 
     @After
     fun restoreData() {
@@ -26,15 +32,22 @@ class InvitationsTest : AdminE2eTest() {
         E2eApi.clearEmails()
     }
 
-    /** Opens the players and selects the last player of the list, a player without account. */
-    private fun openPlayersWithOnePlayerSelected() {
+    /**
+     * Opens the players and selects the first player whose account is in [state]: "No email" (no account and no email)
+     * or "No account" (an email but no account yet). An invitation that went out in another test leaves an account
+     * behind, so the test picks the row by its state and not by its place in the list.
+     */
+    private fun openPlayersWithOnePlayerSelected(state: String = "No email") {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Players & results")
         c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
         c.waitForText("Select all shown (", substring = true)
-        c.onAllNodes(rowCheckbox).onLast().performClick()
+        // The check box of a row that shows the state. The row shows it as the description of its badge.
+        val box = rowCheckbox and hasParent(hasClickAction() and hasAnyDescendant(hasText(state) or hasContentDescription(state)))
+        c.waitUntil(30_000) { c.onAllNodes(box, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(box, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("1 selected")
         c.clickButton("Invite (1)")
     }
@@ -51,23 +64,25 @@ class InvitationsTest : AdminE2eTest() {
 
     @Test
     fun theTypedEmailIsSavedAndTheInvitationGoesOut() {
+        // The account stays after the test, so a run again of the test needs another email.
+        val email = "typed.guest.${kotlin.random.Random.nextInt(1_000_000)}@example.test"
         openPlayersWithOnePlayerSelected()
         c.clickButton("Send 1 emails")
         c.waitForText("Emails are missing")
         c.onAllNodes(androidx.compose.ui.test.hasSetTextAction() and androidx.compose.ui.test.hasText("")).onLast()
-            .performTextInput("typed.guest@example.test")
+            .performTextInput(email)
         c.clickLastButton("Send (1)")
         // When the send ends, a summary counts what happened.
         c.waitForText("Done")
         c.waitForText("Invited")
         val mails = E2eApi.sentEmails()
-        check(mails.size == 1 && mails[0].getString("to") == "typed.guest@example.test") { "Unexpected emails: $mails" }
+        check(mails.size == 1 && mails[0].getString("to") == email) { "Unexpected emails: $mails" }
     }
 
     @Test
     fun aPlayerWithAnEmailGetsTheAccountAndTheResetEmail() {
         E2eApi.setSlotEmails("test-live-ongoing")
-        openPlayersWithOnePlayerSelected()
+        openPlayersWithOnePlayerSelected("No account")
         c.waitForText("Invitation to create the account")
         c.clickButton("Send 1 emails")
         // When the send ends, a summary counts what happened.
@@ -82,7 +97,7 @@ class InvitationsTest : AdminE2eTest() {
     @Test
     fun anEmailThatTheMailboxRefusesShowsTheFailureAndKeepsTheAccount() {
         E2eApi.setSlotEmails("test-live-ongoing", prefix = "fail.")
-        openPlayersWithOnePlayerSelected()
+        openPlayersWithOnePlayerSelected("No account")
         c.clickButton("Send 1 emails")
         // The summary lists the player that got no email, with the reason.
         // The section "Not sent" has the count in a badge beside its title.
