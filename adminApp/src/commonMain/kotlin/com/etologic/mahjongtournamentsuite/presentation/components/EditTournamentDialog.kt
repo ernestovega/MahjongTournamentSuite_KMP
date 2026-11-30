@@ -494,11 +494,6 @@ fun EditTournamentDialog(
                     enabled = !isLoading,
                     editable = canChangeOrganizers,
                     mainChoices = ownOrganizations,
-                    onOrganizationCreated = if (adminStatus?.canCreateOrganizations == true) {
-                        { organization -> organizations = organizations + organization }
-                    } else {
-                        null
-                    },
                     onOrganizationsReloaded = { organizations = it },
                     error = when {
                         TournamentEditField.ORGANIZERS !in invalidEditFields -> null
