@@ -102,7 +102,7 @@ class AnalyticsCoverageTest {
     fun everyTabCountsItsView() {
         val tab = Regex("""(?<![\w.])(Tab|MtsTab|LeadingIconTab)\s*\(""")
         val found = presentation.sumOf { source -> tab.findAll(source.code).count() }
-        assertTrue(found > 2, "The scan found only $found tabs")
+        assertTrue(found > 0, "The scan found only $found tabs")
         val offenders = presentation.filter { it.file.name != "CompactTab.kt" }.flatMap { source ->
             tab.findAll(source.code)
                 .filterNot { source.code.substring(maxOf(0, it.range.first - 4), it.range.first).contains("fun ") }

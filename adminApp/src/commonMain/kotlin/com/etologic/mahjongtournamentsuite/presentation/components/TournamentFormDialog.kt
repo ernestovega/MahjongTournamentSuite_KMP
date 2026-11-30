@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -48,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -109,7 +109,9 @@ private val FormMaxWidth = 820.dp
  * the end of the form, inside its scroll. The back of the top bar and of the system close it, like [onBack].
  */
 @Composable
-fun TournamentFormScreen(
+fun TournamentFormDialog(
+    /** The name of the view for the analytics (dialog_view). */
+    trackingName: String,
     title: String,
     subtitle: String?,
     onBack: () -> Unit,
@@ -123,52 +125,54 @@ fun TournamentFormScreen(
     val back = { if (!isLoading) onBack() }
     // A screen over the current one. It is a full-size dialog, so it keeps the state of the screen below and the
     // callbacks of the dialogs it replaces.
-    DialogBackHandler(onDismiss = back)
-    Dialog(
-        onDismissRequest = back,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
-    ) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            AppScaffold(
-                title = title,
-                subtitle = subtitle,
-                isLoading = isLoading,
-                onBack = back,
-                autoFocusFirst = false,
-            ) {
-                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    if (maxWidth >= WideFormMinWidth) {
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .widthIn(max = FormIndexWidth + FormMaxWidth + MtsTheme.spacing.lg * 3)
-                                .fillMaxHeight()
-                                .padding(horizontal = MtsTheme.spacing.lg),
-                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
-                        ) {
-                            FormIndex(
-                                state = state,
-                                sections = sections,
-                                buttons = buttons,
-                                modifier = Modifier.width(FormIndexWidth).fillMaxHeight(),
-                            )
+    TrackedDialog(trackingName) {
+        DialogBackHandler(onDismiss = back)
+        Dialog(
+            onDismissRequest = back,
+            properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                AppScaffold(
+                    title = title,
+                    subtitle = subtitle,
+                    isLoading = isLoading,
+                    onBack = back,
+                    autoFocusFirst = false,
+                ) {
+                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                        if (maxWidth >= WideFormMinWidth) {
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .widthIn(max = FormIndexWidth + FormMaxWidth + MtsTheme.spacing.lg * 3)
+                                    .fillMaxHeight()
+                                    .padding(horizontal = MtsTheme.spacing.lg),
+                                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
+                            ) {
+                                FormIndex(
+                                    state = state,
+                                    sections = sections,
+                                    buttons = buttons,
+                                    modifier = Modifier.width(FormIndexWidth).fillMaxHeight(),
+                                )
+                                FormSections(
+                                    state = state,
+                                    sections = sections,
+                                    header = header,
+                                    buttons = null,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                )
+                            }
+                        } else {
                             FormSections(
                                 state = state,
                                 sections = sections,
                                 header = header,
-                                buttons = null,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                buttons = buttons,
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalPadding = MtsTheme.spacing.lg,
                             )
                         }
-                    } else {
-                        FormSections(
-                            state = state,
-                            sections = sections,
-                            header = header,
-                            buttons = buttons,
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalPadding = MtsTheme.spacing.lg,
-                        )
                     }
                 }
             }
@@ -271,7 +275,7 @@ private fun FormIndex(
 
 @Composable
 private fun FormIndexItem(section: TournamentFormSection, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
+    val shape = MtsTheme.shapes.pill
     var focused by remember { mutableStateOf(false) }
     Surface(
         onClick = onClick,

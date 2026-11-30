@@ -24,7 +24,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_SCORI
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_TOURNAMENT
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_VENUE
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormButtonMinWidth
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormScreen
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
@@ -104,7 +104,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.tournamentSch
 import com.etologic.mahjongtournamentsuite.presentation.components.venueRequiredError
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -503,394 +502,393 @@ fun CreateTournamentDialog(
             isTimeZoneIdShape(timeZoneText)
     val datesComplete = eventStartDate.toIsoTournamentDateOrNull() != null && eventEndDate.toIsoTournamentDateOrNull() != null
 
-    TrackedDialog("NewTournament") {
-        TournamentFormScreen(
-            title = stringResource(Res.string.new_tournament),
-            subtitle = null,
-            onBack = {
-                cancelCreation()
-                onDismiss()
-            },
-            isLoading = isLoading,
-            state = formState,
-            header = {
-                listOf(Res.string.create_intro, Res.string.create_required_note).forEach { note ->
-                    Text(
-                        stringResource(note),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs),
-                    )
-                }
-            },
-            sections = listOf(
-                TournamentFormSection(
-                    key = SECTION_TOURNAMENT,
-                    title = stringResource(Res.string.form_section_tournament),
-                    icon = Icons.Default.EmojiEvents,
-                    status = status(SECTION_TOURNAMENT, name.isNotBlank() && shortName.isNotBlank()),
-                ) {
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = {
-                            name = it
-                            clearError(CreateField.NAME)
-                        },
-                        label = { RequiredLabel(stringResource(Res.string.name)) },
-                        singleLine = true,
-                        enabled = !isLoading,
-                        isError = CreateField.NAME in fieldErrors,
-                        supportingText = fieldErrors[CreateField.NAME]?.let { message -> { Text(message) } },
-                        modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                        keyboardActions = KeyboardActions(onNext = { shortNameFocusRequester.requestFocus() }),
-                    )
-                    OutlinedTextField(
-                        value = shortName,
-                        onValueChange = {
-                            shortName = it.take(10)
-                            clearError(CreateField.SHORT_NAME)
-                        },
-                        label = { RequiredLabel(stringResource(Res.string.short_name)) },
-                        placeholder = { Text(stringResource(Res.string.max_10_characters)) },
-                        singleLine = true,
-                        enabled = !isLoading,
-                        isError = CreateField.SHORT_NAME in fieldErrors,
-                        supportingText = fieldErrors[CreateField.SHORT_NAME]?.let { message -> { Text(message) } },
-                        modifier = Modifier.fillMaxWidth().focusRequester(shortNameFocusRequester),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                        keyboardActions = KeyboardActions(onNext = { playersFocusRequester.requestFocus() }),
-                    )
-                },
-                TournamentFormSection(
-                    key = SECTION_FORMAT,
-                    title = stringResource(Res.string.form_section_format),
-                    icon = Icons.Default.GridView,
-                    status = status(SECTION_FORMAT, formatComplete),
-                ) {
-                    TournamentOptionSwitch(
-                        label = stringResource(Res.string.registration_open_switch),
-                        description = stringResource(Res.string.registration_open_switch_info),
-                        checked = withRegistration,
-                        enabled = !isLoading,
-                        onCheckedChange = {
-                            withRegistration = it
-                            clearError(CreateField.PLAYERS)
-                        },
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (withRegistration) {
-                            OutlinedTextField(
-                                value = maxPlayersText,
-                                onValueChange = {
-                                    maxPlayersText = it.toDigitsInput()
-                                    clearError(CreateField.PLAYERS)
-                                },
-                                label = { Text(stringResource(Res.string.registration_places_optional)) },
-                                placeholder = { Text(stringResource(Res.string.registration_places_placeholder)) },
-                                modifier = Modifier.weight(1f).focusRequester(playersFocusRequester),
-                                singleLine = true,
-                                enabled = !isLoading,
-                                isError = CreateField.PLAYERS in fieldErrors,
-                                supportingText = fieldErrors[CreateField.PLAYERS]?.let { message -> { Text(message) } },
-                            )
-                        } else {
-                            OutlinedTextField(
-                                value = numPlayersText,
-                                onValueChange = {
-                                    numPlayersText = it.toDigitsInput()
-                                    clearError(CreateField.PLAYERS)
-                                },
-                                label = { RequiredLabel(stringResource(Res.string.players)) },
-                                placeholder = { Text(stringResource(Res.string.create_players_placeholder, TournamentPlayerCountValidator.MIN_PLAYERS)) },
-                                modifier = Modifier.weight(1f).focusRequester(playersFocusRequester),
-                                singleLine = true,
-                                enabled = !isLoading,
-                                isError = CreateField.PLAYERS in fieldErrors,
-                                supportingText = fieldErrors[CreateField.PLAYERS]?.let { message -> { Text(message) } },
-                            )
-                        }
-                        OutlinedTextField(
-                            value = numRoundsText,
-                            onValueChange = { typed ->
-                                val value = typed.toDigitsInput()
-                                numRoundsText = value
-                                roundScheduleRows = synchronizeRoundScheduleRows(
-                                    rows = roundScheduleRows,
-                                    roundCount = value.trim().toIntOrNull() ?: 0,
-                                )
-                                clearError(CreateField.ROUNDS)
-                            },
-                            label = { RequiredLabel(stringResource(Res.string.rounds)) },
-                            modifier = Modifier.weight(1f).focusRequester(roundsFocusRequester),
-                            singleLine = true,
-                            enabled = !isLoading,
-                            isError = CreateField.ROUNDS in fieldErrors,
-                            supportingText = fieldErrors[CreateField.ROUNDS]?.let { message -> { Text(message) } },
-                        )
-                    }
-
-                    if (!withRegistration) {
-                        RepeatRoundsNotice(
-                            players = numPlayersText.trim().toIntOrNull(),
-                            rounds = numRoundsText.trim().toIntOrNull(),
-                            isTeams = isTeams,
-                        )
-                    }
-                    if (withRegistration) {
-                        DateField(
-                            label = stringResource(Res.string.registration_closes_on_optional),
-                            value = closesOn,
-                            onChange = { closesOn = it },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-
-                    MatchTimeFields(
-                        durationText = matchDurationText,
-                        onDurationChange = {
-                            matchDurationText = it
-                            clearError(CreateField.MATCH_DURATION)
-                        },
-                        finishHand = finishHandInPlay,
-                        onFinishHandChange = {
-                            finishHandInPlay = it
-                            clearError(CreateField.EXTRA_TIME)
-                        },
-                        extraMinutesText = matchExtraText,
-                        onExtraMinutesChange = {
-                            matchExtraText = it
-                            clearError(CreateField.EXTRA_TIME)
-                        },
-                        enabled = !isLoading,
-                        durationFocusRequester = matchDurationFocusRequester,
-                        durationError = fieldErrors[CreateField.MATCH_DURATION],
-                        extraMinutesError = fieldErrors[CreateField.EXTRA_TIME],
-                    )
-
-                    TournamentOptionSwitch(
-                        label = stringResource(Res.string.teams),
-                        description = stringResource(Res.string.create_teams_info),
-                        checked = isTeams,
-                        enabled = !isLoading,
-                        onCheckedChange = ::setTeamsChecked,
-                    )
-
-                    if (!withRegistration) {
-                        TournamentOptionSwitch(
-                            label = stringResource(Res.string.heavy_computing),
-                            description = stringResource(Res.string.create_heavy_info),
-                            checked = computeMode == CreateTournamentPresenter.ComputeMode.HEAVY,
-                            enabled = !isLoading,
-                            onCheckedChange = ::setHeavyCompute,
-                        )
-                    }
-                },
-                TournamentFormSection(
-                    key = SECTION_SCORING,
-                    title = stringResource(Res.string.form_section_scoring),
-                    icon = Icons.Default.Star,
-                ) {
-                    TournamentOptionSwitch(
-                        label = stringResource(Res.string.best_hands),
-                        description = stringResource(Res.string.count_the_best_hands_and_show),
-                        checked = countBestHands,
-                        enabled = !isLoading,
-                        onCheckedChange = { countBestHands = it },
-                    )
-
-                    TournamentOptionSwitch(
-                        label = stringResource(Res.string.chicken_hands),
-                        description = stringResource(Res.string.count_the_chicken_hands_and_show),
-                        checked = countChickenHands,
-                        enabled = !isLoading,
-                        onCheckedChange = { countChickenHands = it },
-                    )
-                },
-                TournamentFormSection(
-                    key = SECTION_VENUE,
-                    title = stringResource(Res.string.form_section_venue),
-                    icon = Icons.Default.Place,
-                    status = status(SECTION_VENUE, venueComplete),
-                ) {
-                    TournamentPlaceFields(
-                        venue = venue,
-                        onVenueChange = {
-                            venue = it
-                            clearError(CreateField.VENUE, CreateField.CONTACT_EMAIL)
-                        },
-                        hostCountry = hostCountry,
-                        onHostCountryChange = {
-                            hostCountry = it
-                            clearError(CreateField.COUNTRY)
-                        },
-                        hostCity = hostCity,
-                        onHostCityChange = {
-                            hostCity = it
-                            clearError(CreateField.CITY)
-                        },
-                        countries = countries,
-                        resolveLink = presenter::resolveVenueLink,
-                        onTimeZoneFound = {
-                            timeZoneText = it
-                            clearError(CreateField.TIME_ZONE)
-                        },
-                        enabled = !isLoading,
-                        countryError = fieldErrors[CreateField.COUNTRY],
-                        cityError = fieldErrors[CreateField.CITY],
-                        countryFocusRequester = hostCountryFocusRequester,
-                        cityFocusRequester = hostCityFocusRequester,
-                        venueError = fieldErrors[CreateField.VENUE],
-                        contactEmailError = fieldErrors[CreateField.CONTACT_EMAIL],
-                        mapUrlFocusRequester = mapUrlFocusRequester,
-                        contactEmailFocusRequester = contactEmailFocusRequester,
-                    )
-                    VenueTimeZoneField(
-                        timeZoneText = timeZoneText,
-                        onTimeZoneChange = {
-                            timeZoneText = it
-                            clearError(CreateField.TIME_ZONE)
-                        },
-                        enabled = !isLoading,
-                        timeZoneError = fieldErrors[CreateField.TIME_ZONE],
-                    )
-                },
-                TournamentFormSection(
-                    key = SECTION_ORGANIZERS,
-                    title = stringResource(Res.string.form_section_organizers),
-                    icon = Icons.Default.Groups,
-                    status = status(SECTION_ORGANIZERS, organizerIds.isNotEmpty()),
-                ) {
-                    TournamentOrganizersField(
-                        organizations = organizations,
-                        selected = organizerIds,
-                        onChange = {
-                            organizerIds = it
-                            clearError(CreateField.ORGANIZERS)
-                        },
-                        enabled = !isLoading,
-                        mainChoices = ownOrganizations,
-                        error = fieldErrors[CreateField.ORGANIZERS],
-                    )
-                    TournamentIdCardPreviewButton(
-                        shortName = shortName,
-                        primaryColor = mainOrganizer?.primaryColor ?: DEFAULT_ORGANIZATION_COLOR,
-                        year = eventStartDate.toIsoTournamentDateOrNull()?.take(4).orEmpty(),
-                        associationLogoContentType = null,
-                        associationLogoBytes = null,
-                        associationLogoUrl = mainOrganizer?.logoUrl,
-                        roundSchedules = roundScheduleRows.toTournamentRoundSchedules(),
-                        onError = { errorMessage = it },
-                    )
-                },
-                TournamentFormSection(
-                    key = SECTION_DATES,
-                    title = stringResource(Res.string.form_section_dates),
-                    icon = Icons.Default.CalendarMonth,
-                    status = status(SECTION_DATES, datesComplete),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        OutlinedTextField(
-                            value = eventStartDate,
-                            onValueChange = {
-                                eventStartDate = it.toDateInput()
-                                eventEndDate = adjustedEndDate(eventStartDate, eventEndDate)
-                                clearError(CreateField.START_DATE, CreateField.END_DATE)
-                            },
-                            textStyle = compactDateTextStyle(),
-                            label = { RequiredLabel(stringResource(Res.string.from)) },
-                            placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
-                            trailingIcon = {
-                                IconButton(onClick = { showDateRangePicker = true }) {
-                                    androidx.compose.material3.Icon(
-                                        Icons.Default.DateRange,
-                                        contentDescription = stringResource(Res.string.choose_start_date),
-                                    )
-                                }
-                            },
-                            modifier = Modifier.weight(1f).focusRequester(eventStartDateFocusRequester),
-                            singleLine = true,
-                            enabled = !isLoading,
-                            isError = CreateField.START_DATE in fieldErrors,
-                            supportingText = fieldErrors[CreateField.START_DATE]?.let { message -> { Text(message) } },
-                        )
-                        OutlinedTextField(
-                            value = eventEndDate,
-                            onValueChange = {
-                                val newValue = it.toDateInput()
-                                eventEndDate = when {
-                                    newValue.isEmpty() && eventStartDate.toIsoTournamentDateOrNull() != null -> eventStartDate
-                                    else -> adjustedEndDate(eventStartDate, newValue)
-                                }
-                                clearError(CreateField.START_DATE, CreateField.END_DATE)
-                            },
-                            textStyle = compactDateTextStyle(),
-                            label = { RequiredLabel(stringResource(Res.string.date_to)) },
-                            placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
-                            trailingIcon = {
-                                IconButton(onClick = { showDateRangePicker = true }) {
-                                    androidx.compose.material3.Icon(
-                                        Icons.Default.DateRange,
-                                        contentDescription = stringResource(Res.string.choose_end_date),
-                                    )
-                                }
-                            },
-                            modifier = Modifier.weight(1f).focusRequester(eventEndDateFocusRequester),
-                            singleLine = true,
-                            enabled = !isLoading,
-                            isError = CreateField.END_DATE in fieldErrors,
-                            supportingText = fieldErrors[CreateField.END_DATE]?.let { message -> { Text(message) } },
-                        )
-                    }
-                    TournamentScheduleEditor(
-                        roundRows = roundScheduleRows,
-                        onRoundRowsChange = { roundScheduleRows = it },
-                        agendaRows = agendaRows,
-                        onAgendaRowsChange = { agendaRows = it },
-                        enabled = !isLoading,
-                        minimumDisplayDate = eventStartDate,
-                        maximumDisplayDate = eventEndDate,
-                    )
-                },
-            ),
-            buttons = {
-                // How the tables of the rounds are drawn, with a flowchart, just above Create.
-                // With registrations open there is no draw now: the button shows in the draw dialog of Registrations.
-                if (!withRegistration) {
-                    DrawExplanationButton(onClick = { showDrawExplanation = true })
-                    Spacer(Modifier.height(MtsTheme.spacing.sm))
-                }
-                Button(
-                    onClick = ::startCreate,
+    TournamentFormDialog(
+        trackingName = "NewTournament",
+        title = stringResource(Res.string.new_tournament),
+        subtitle = null,
+        onBack = {
+            cancelCreation()
+            onDismiss()
+        },
+        isLoading = isLoading,
+        state = formState,
+        header = {
+            listOf(Res.string.create_intro, Res.string.create_required_note).forEach { note ->
+                Text(
+                    stringResource(note),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs),
+                )
+            }
+        },
+        sections = listOf(
+            TournamentFormSection(
+                key = SECTION_TOURNAMENT,
+                title = stringResource(Res.string.form_section_tournament),
+                icon = Icons.Default.EmojiEvents,
+                status = status(SECTION_TOURNAMENT, name.isNotBlank() && shortName.isNotBlank()),
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        clearError(CreateField.NAME)
+                    },
+                    label = { RequiredLabel(stringResource(Res.string.name)) },
+                    singleLine = true,
                     enabled = !isLoading,
-                    buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
+                    isError = CreateField.NAME in fieldErrors,
+                    supportingText = fieldErrors[CreateField.NAME]?.let { message -> { Text(message) } },
+                    modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { shortNameFocusRequester.requestFocus() }),
+                )
+                OutlinedTextField(
+                    value = shortName,
+                    onValueChange = {
+                        shortName = it.take(10)
+                        clearError(CreateField.SHORT_NAME)
+                    },
+                    label = { RequiredLabel(stringResource(Res.string.short_name)) },
+                    placeholder = { Text(stringResource(Res.string.max_10_characters)) },
+                    singleLine = true,
+                    enabled = !isLoading,
+                    isError = CreateField.SHORT_NAME in fieldErrors,
+                    supportingText = fieldErrors[CreateField.SHORT_NAME]?.let { message -> { Text(message) } },
+                    modifier = Modifier.fillMaxWidth().focusRequester(shortNameFocusRequester),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { playersFocusRequester.requestFocus() }),
+                )
+            },
+            TournamentFormSection(
+                key = SECTION_FORMAT,
+                title = stringResource(Res.string.form_section_format),
+                icon = Icons.Default.GridView,
+                status = status(SECTION_FORMAT, formatComplete),
+            ) {
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.registration_open_switch),
+                    description = stringResource(Res.string.registration_open_switch_info),
+                    checked = withRegistration,
+                    enabled = !isLoading,
+                    onCheckedChange = {
+                        withRegistration = it
+                        clearError(CreateField.PLAYERS)
+                    },
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ButtonText(stringResource(Res.string.create))
-                }
-                if (!isLoading) {
-                    AppTextButton(
-                        onClick = {
-                            cancelCreation()
-                            onDismiss()
-                        },
-                    ) {
-                        ButtonText(stringResource(Res.string.cancel))
+                    if (withRegistration) {
+                        OutlinedTextField(
+                            value = maxPlayersText,
+                            onValueChange = {
+                                maxPlayersText = it.toDigitsInput()
+                                clearError(CreateField.PLAYERS)
+                            },
+                            label = { Text(stringResource(Res.string.registration_places_optional)) },
+                            placeholder = { Text(stringResource(Res.string.registration_places_placeholder)) },
+                            modifier = Modifier.weight(1f).focusRequester(playersFocusRequester),
+                            singleLine = true,
+                            enabled = !isLoading,
+                            isError = CreateField.PLAYERS in fieldErrors,
+                            supportingText = fieldErrors[CreateField.PLAYERS]?.let { message -> { Text(message) } },
+                        )
+                    } else {
+                        OutlinedTextField(
+                            value = numPlayersText,
+                            onValueChange = {
+                                numPlayersText = it.toDigitsInput()
+                                clearError(CreateField.PLAYERS)
+                            },
+                            label = { RequiredLabel(stringResource(Res.string.players)) },
+                            placeholder = { Text(stringResource(Res.string.create_players_placeholder, TournamentPlayerCountValidator.MIN_PLAYERS)) },
+                            modifier = Modifier.weight(1f).focusRequester(playersFocusRequester),
+                            singleLine = true,
+                            enabled = !isLoading,
+                            isError = CreateField.PLAYERS in fieldErrors,
+                            supportingText = fieldErrors[CreateField.PLAYERS]?.let { message -> { Text(message) } },
+                        )
                     }
+                    OutlinedTextField(
+                        value = numRoundsText,
+                        onValueChange = { typed ->
+                            val value = typed.toDigitsInput()
+                            numRoundsText = value
+                            roundScheduleRows = synchronizeRoundScheduleRows(
+                                rows = roundScheduleRows,
+                                roundCount = value.trim().toIntOrNull() ?: 0,
+                            )
+                            clearError(CreateField.ROUNDS)
+                        },
+                        label = { RequiredLabel(stringResource(Res.string.rounds)) },
+                        modifier = Modifier.weight(1f).focusRequester(roundsFocusRequester),
+                        singleLine = true,
+                        enabled = !isLoading,
+                        isError = CreateField.ROUNDS in fieldErrors,
+                        supportingText = fieldErrors[CreateField.ROUNDS]?.let { message -> { Text(message) } },
+                    )
+                }
+
+                if (!withRegistration) {
+                    RepeatRoundsNotice(
+                        players = numPlayersText.trim().toIntOrNull(),
+                        rounds = numRoundsText.trim().toIntOrNull(),
+                        isTeams = isTeams,
+                    )
+                }
+                if (withRegistration) {
+                    DateField(
+                        label = stringResource(Res.string.registration_closes_on_optional),
+                        value = closesOn,
+                        onChange = { closesOn = it },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                MatchTimeFields(
+                    durationText = matchDurationText,
+                    onDurationChange = {
+                        matchDurationText = it
+                        clearError(CreateField.MATCH_DURATION)
+                    },
+                    finishHand = finishHandInPlay,
+                    onFinishHandChange = {
+                        finishHandInPlay = it
+                        clearError(CreateField.EXTRA_TIME)
+                    },
+                    extraMinutesText = matchExtraText,
+                    onExtraMinutesChange = {
+                        matchExtraText = it
+                        clearError(CreateField.EXTRA_TIME)
+                    },
+                    enabled = !isLoading,
+                    durationFocusRequester = matchDurationFocusRequester,
+                    durationError = fieldErrors[CreateField.MATCH_DURATION],
+                    extraMinutesError = fieldErrors[CreateField.EXTRA_TIME],
+                )
+
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.teams),
+                    description = stringResource(Res.string.create_teams_info),
+                    checked = isTeams,
+                    enabled = !isLoading,
+                    onCheckedChange = ::setTeamsChecked,
+                )
+
+                if (!withRegistration) {
+                    TournamentOptionSwitch(
+                        label = stringResource(Res.string.heavy_computing),
+                        description = stringResource(Res.string.create_heavy_info),
+                        checked = computeMode == CreateTournamentPresenter.ComputeMode.HEAVY,
+                        enabled = !isLoading,
+                        onCheckedChange = ::setHeavyCompute,
+                    )
                 }
             },
+            TournamentFormSection(
+                key = SECTION_SCORING,
+                title = stringResource(Res.string.form_section_scoring),
+                icon = Icons.Default.Star,
+            ) {
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.best_hands),
+                    description = stringResource(Res.string.count_the_best_hands_and_show),
+                    checked = countBestHands,
+                    enabled = !isLoading,
+                    onCheckedChange = { countBestHands = it },
+                )
+
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.chicken_hands),
+                    description = stringResource(Res.string.count_the_chicken_hands_and_show),
+                    checked = countChickenHands,
+                    enabled = !isLoading,
+                    onCheckedChange = { countChickenHands = it },
+                )
+            },
+            TournamentFormSection(
+                key = SECTION_VENUE,
+                title = stringResource(Res.string.form_section_venue),
+                icon = Icons.Default.Place,
+                status = status(SECTION_VENUE, venueComplete),
+            ) {
+                TournamentPlaceFields(
+                    venue = venue,
+                    onVenueChange = {
+                        venue = it
+                        clearError(CreateField.VENUE, CreateField.CONTACT_EMAIL)
+                    },
+                    hostCountry = hostCountry,
+                    onHostCountryChange = {
+                        hostCountry = it
+                        clearError(CreateField.COUNTRY)
+                    },
+                    hostCity = hostCity,
+                    onHostCityChange = {
+                        hostCity = it
+                        clearError(CreateField.CITY)
+                    },
+                    countries = countries,
+                    resolveLink = presenter::resolveVenueLink,
+                    onTimeZoneFound = {
+                        timeZoneText = it
+                        clearError(CreateField.TIME_ZONE)
+                    },
+                    enabled = !isLoading,
+                    countryError = fieldErrors[CreateField.COUNTRY],
+                    cityError = fieldErrors[CreateField.CITY],
+                    countryFocusRequester = hostCountryFocusRequester,
+                    cityFocusRequester = hostCityFocusRequester,
+                    venueError = fieldErrors[CreateField.VENUE],
+                    contactEmailError = fieldErrors[CreateField.CONTACT_EMAIL],
+                    mapUrlFocusRequester = mapUrlFocusRequester,
+                    contactEmailFocusRequester = contactEmailFocusRequester,
+                )
+                VenueTimeZoneField(
+                    timeZoneText = timeZoneText,
+                    onTimeZoneChange = {
+                        timeZoneText = it
+                        clearError(CreateField.TIME_ZONE)
+                    },
+                    enabled = !isLoading,
+                    timeZoneError = fieldErrors[CreateField.TIME_ZONE],
+                )
+            },
+            TournamentFormSection(
+                key = SECTION_ORGANIZERS,
+                title = stringResource(Res.string.form_section_organizers),
+                icon = Icons.Default.Groups,
+                status = status(SECTION_ORGANIZERS, organizerIds.isNotEmpty()),
+            ) {
+                TournamentOrganizersField(
+                    organizations = organizations,
+                    selected = organizerIds,
+                    onChange = {
+                        organizerIds = it
+                        clearError(CreateField.ORGANIZERS)
+                    },
+                    enabled = !isLoading,
+                    mainChoices = ownOrganizations,
+                    error = fieldErrors[CreateField.ORGANIZERS],
+                )
+                TournamentIdCardPreviewButton(
+                    shortName = shortName,
+                    primaryColor = mainOrganizer?.primaryColor ?: DEFAULT_ORGANIZATION_COLOR,
+                    year = eventStartDate.toIsoTournamentDateOrNull()?.take(4).orEmpty(),
+                    associationLogoContentType = null,
+                    associationLogoBytes = null,
+                    associationLogoUrl = mainOrganizer?.logoUrl,
+                    roundSchedules = roundScheduleRows.toTournamentRoundSchedules(),
+                    onError = { errorMessage = it },
+                )
+            },
+            TournamentFormSection(
+                key = SECTION_DATES,
+                title = stringResource(Res.string.form_section_dates),
+                icon = Icons.Default.CalendarMonth,
+                status = status(SECTION_DATES, datesComplete),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedTextField(
+                        value = eventStartDate,
+                        onValueChange = {
+                            eventStartDate = it.toDateInput()
+                            eventEndDate = adjustedEndDate(eventStartDate, eventEndDate)
+                            clearError(CreateField.START_DATE, CreateField.END_DATE)
+                        },
+                        textStyle = compactDateTextStyle(),
+                        label = { RequiredLabel(stringResource(Res.string.from)) },
+                        placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
+                        trailingIcon = {
+                            IconButton(onClick = { showDateRangePicker = true }) {
+                                androidx.compose.material3.Icon(
+                                    Icons.Default.DateRange,
+                                    contentDescription = stringResource(Res.string.choose_start_date),
+                                )
+                            }
+                        },
+                        modifier = Modifier.weight(1f).focusRequester(eventStartDateFocusRequester),
+                        singleLine = true,
+                        enabled = !isLoading,
+                        isError = CreateField.START_DATE in fieldErrors,
+                        supportingText = fieldErrors[CreateField.START_DATE]?.let { message -> { Text(message) } },
+                    )
+                    OutlinedTextField(
+                        value = eventEndDate,
+                        onValueChange = {
+                            val newValue = it.toDateInput()
+                            eventEndDate = when {
+                                newValue.isEmpty() && eventStartDate.toIsoTournamentDateOrNull() != null -> eventStartDate
+                                else -> adjustedEndDate(eventStartDate, newValue)
+                            }
+                            clearError(CreateField.START_DATE, CreateField.END_DATE)
+                        },
+                        textStyle = compactDateTextStyle(),
+                        label = { RequiredLabel(stringResource(Res.string.date_to)) },
+                        placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
+                        trailingIcon = {
+                            IconButton(onClick = { showDateRangePicker = true }) {
+                                androidx.compose.material3.Icon(
+                                    Icons.Default.DateRange,
+                                    contentDescription = stringResource(Res.string.choose_end_date),
+                                )
+                            }
+                        },
+                        modifier = Modifier.weight(1f).focusRequester(eventEndDateFocusRequester),
+                        singleLine = true,
+                        enabled = !isLoading,
+                        isError = CreateField.END_DATE in fieldErrors,
+                        supportingText = fieldErrors[CreateField.END_DATE]?.let { message -> { Text(message) } },
+                    )
+                }
+                TournamentScheduleEditor(
+                    roundRows = roundScheduleRows,
+                    onRoundRowsChange = { roundScheduleRows = it },
+                    agendaRows = agendaRows,
+                    onAgendaRowsChange = { agendaRows = it },
+                    enabled = !isLoading,
+                    minimumDisplayDate = eventStartDate,
+                    maximumDisplayDate = eventEndDate,
+                )
+            },
+        ),
+        buttons = {
+            // How the tables of the rounds are drawn, with a flowchart, just above Create.
+            // With registrations open there is no draw now: the button shows in the draw dialog of Registrations.
+            if (!withRegistration) {
+                DrawExplanationButton(onClick = { showDrawExplanation = true })
+                Spacer(Modifier.height(MtsTheme.spacing.sm))
+            }
+            Button(
+                onClick = ::startCreate,
+                enabled = !isLoading,
+                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
+            ) {
+                ButtonText(stringResource(Res.string.create))
+            }
+            if (!isLoading) {
+                AppTextButton(
+                    onClick = {
+                        cancelCreation()
+                        onDismiss()
+                    },
+                ) {
+                    ButtonText(stringResource(Res.string.cancel))
+                }
+            }
+        },
+    )
+    errorMessage?.let {
+        AppErrorDialog(
+            message = it,
+            onDismiss = { errorMessage = null },
         )
-        errorMessage?.let {
-            AppErrorDialog(
-                message = it,
-                onDismiss = { errorMessage = null },
-            )
-        }
     }
 
     if (isLoading) {
