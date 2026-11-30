@@ -279,6 +279,8 @@ internal fun RegistrationRow(
     settings: RegistrationSettings = RegistrationSettings(),
     /** After the draw the person keeps its place: no moves and no removal. */
     afterDraw: Boolean = false,
+    /** Once the tournament has started, only an admin changes the payment and the answers: the row only shows them. */
+    valuesLocked: Boolean = false,
 ) {
     val compact = LocalCompactLayout.current
     val total = RegistrationExtras.totalCents(settings.feeCents, settings.extras, registration.extras)
@@ -286,7 +288,7 @@ internal fun RegistrationRow(
     val team = if (isTeams) teamName ?: "—" else null
     DataTableRow(
         modifier = Modifier.testTag("registration-${registration.emaId}"),
-        onClick = if (enabled) onEdit else null,
+        onClick = if (enabled && !valuesLocked) onEdit else null,
         contentPadding = PaddingValues(horizontal = if (compact) 0.dp else 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.md),
     ) {
@@ -317,7 +319,7 @@ internal fun RegistrationRow(
                 }
                 ProblemLines(registration.problems)
             }
-            PaidBox(registration, enabled, onPaidChange, compact = true)
+            PaidBox(registration, enabled && !valuesLocked, onPaidChange, compact = true)
         } else {
             Column(Modifier.weight(0.34f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 NameLine(displayName, registration.country)
@@ -358,9 +360,9 @@ internal fun RegistrationRow(
                     modifier = Modifier.width(TotalColumnWidth).testTag("registration-total-${registration.emaId}"),
                 )
             }
-            PaidBox(registration, enabled, onPaidChange, compact = false)
+            PaidBox(registration, enabled && !valuesLocked, onPaidChange, compact = false)
         }
-        RegistrationMenu(registration, displayName, enabled, onEdit, onMove, onRemove, afterDraw)
+        RegistrationMenu(registration, displayName, enabled, onEdit.takeUnless { valuesLocked }, onMove, onRemove, afterDraw)
     }
 }
 
@@ -493,7 +495,7 @@ private fun RegistrationMenu(
     registration: AdminRegistration,
     displayName: String,
     enabled: Boolean,
-    onEdit: () -> Unit,
+    onEdit: (() -> Unit)?,
     onMove: (RegistrationStatus) -> Unit,
     onRemove: () -> Unit,
     afterDraw: Boolean = false,
@@ -507,9 +509,10 @@ private fun RegistrationMenu(
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.reg_edit)) },
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                enabled = onEdit != null,
                 onClick = {
                     menu = false
-                    onEdit()
+                    onEdit?.invoke()
                 },
             )
             if (afterDraw) return@DropdownMenu

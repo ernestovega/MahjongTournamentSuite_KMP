@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -664,7 +665,15 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     }
 
     val showPayment = registrations != null
-    val canMarkPaid = showPayment && currentTournament?.let { adminStatus?.can(Permission.TOURNAMENT_PLAYER_EMAILS, it.permissions) } == true
+    val currency = registrations?.settings?.currency ?: DEFAULT_REGISTRATION_CURRENCY
+    // Once the tournament has started, only an admin changes a payment.
+    val statusNow = adminStatus
+    val mayChangePayments = when {
+        currentTournament == null || statusNow == null -> false
+        tournamentStarted && !statusNow.isAdminOf(currentTournament.organizerIds) -> false
+        else -> statusNow.can(Permission.TOURNAMENT_PLAYER_EMAILS, currentTournament.permissions)
+    }
+    val canMarkPaid = showPayment && mayChangePayments
     val nameOfSlot: (TournamentPlayer) -> String = { slot ->
         slot.assignedEmaId?.let(playersByEma::get)?.displayName ?: playerLabel(slot.id)
     }
@@ -681,6 +690,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             teammates = if (isTeamsTournament) players.filter { it.team == slot.team && it.id != slot.id && it.isAssigned }.map(nameOfSlot) else emptyList(),
             registration = assigned?.emaId?.let { emaId -> registrations?.registrations?.firstOrNull { it.emaId == emaId } },
             extras = registrations?.settings?.extras.orEmpty(),
+            currency = currency,
             roundTables = roundTablesByPlayerId[slot.id].orEmpty(),
             currentRound = currentRound,
             rivals = roundTablesByPlayerId[slot.id].orEmpty().flatMap { it.rivalIds }.distinct().associateWith { id ->
@@ -804,6 +814,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                 teams = teams,
                 showTeams = isTeamsTournament,
                 showPayment = showPayment,
+                currency = currency,
                 countries = countries,
                 modifier = Modifier.padding(bottom = 16.dp),
                 showTables = tableRounds.isNotEmpty(),
@@ -881,6 +892,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                             teams = teams,
                             showTeams = isTeamsTournament,
                             showPayment = showPayment,
+                            currency = currency,
                             countries = countries,
                             showTables = tableRounds.isNotEmpty(),
                         )
@@ -1085,6 +1097,38 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         // A phone keeps the room for the name.
                                                         horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 12.dp),
                                                         contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 12.dp, vertical = 8.dp),
+                                                        // Without room beside the name, the tables of every round go on a second line, under the name,
+                                                        // inside the row: its hover, its highlight and its click cover them too (Ernesto, 30-nov-2026).
+                                                        // The word Tables before them says what the numbers are.
+                                                        footer = if (roundTables.isNotEmpty() && !stripBeside) {
+                                                            {
+                                                                val stripStart = if (compact) PlayersStripStartCompact else PlayersStripStart
+                                                                Row(
+                                                                    Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.sm),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                ) {
+                                                                    Text(
+                                                                        stringResource(Res.string.tables),
+                                                                        style = MaterialTheme.typography.labelMedium,
+                                                                        fontWeight = FontWeight.Bold,
+                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                        textAlign = TextAlign.End,
+                                                                        maxLines = 1,
+                                                                        overflow = TextOverflow.Ellipsis,
+                                                                        modifier = Modifier.width(stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
+                                                                    )
+                                                                    Spacer(Modifier.width(8.dp))
+                                                                    PlayerRoundsStrip(
+                                                                        rounds = tableRounds,
+                                                                        roundTables = roundTables,
+                                                                        currentRound = currentRound,
+                                                                        modifier = Modifier.weight(1f),
+                                                                    )
+                                                                }
+                                                            }
+                                                        } else {
+                                                            null
+                                                        },
                                                     ) {
                                                         val selectDescription = stringResource(Res.string.players_select_player, playerName ?: playerLabel(slot.id))
                                                         Box(
@@ -1181,7 +1225,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         }
                                                         if (showPayment) {
                                                             Box(Modifier.width(if (compact) 24.dp else paidColumnWidth), contentAlignment = Alignment.Center) {
-                                                                if (facts.paid == false) NotPaidMark(stringResource(Res.string.players_not_paid))
+                                                                if (facts.paid == false) NotPaidMark(stringResource(Res.string.players_not_paid), currency)
                                                             }
                                                         }
                                                         Box(
@@ -1289,33 +1333,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                     }
                                                                 }
                                                             }
-                                                        }
-                                                    }
-                                                    // Without room beside the name, the tables of every round go on a second line, under the name.
-                                                    // The word Tables before them says what the numbers are (Ernesto, 30-nov-2026).
-                                                    if (roundTables.isNotEmpty() && !stripBeside) {
-                                                        val stripStart = if (compact) PlayersStripStartCompact else PlayersStripStart
-                                                        Row(
-                                                            Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.sm),
-                                                            verticalAlignment = Alignment.CenterVertically,
-                                                        ) {
-                                                            Text(
-                                                                stringResource(Res.string.tables),
-                                                                style = MaterialTheme.typography.labelMedium,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                textAlign = TextAlign.End,
-                                                                maxLines = 1,
-                                                                overflow = TextOverflow.Ellipsis,
-                                                                modifier = Modifier.width(stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
-                                                            )
-                                                            Spacer(Modifier.width(8.dp))
-                                                            PlayerRoundsStrip(
-                                                                rounds = tableRounds,
-                                                                roundTables = roundTables,
-                                                                currentRound = currentRound,
-                                                                modifier = Modifier.weight(1f),
-                                                            )
                                                         }
                                                     }
                                                     DataTableDivider()
