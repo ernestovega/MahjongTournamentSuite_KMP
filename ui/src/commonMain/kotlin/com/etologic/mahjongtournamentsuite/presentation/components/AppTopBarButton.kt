@@ -52,7 +52,7 @@ fun AppTopBarButton(
     looksDisabled: Boolean = false,
     /**
      * A fill behind the button, the button's own, so its hover still lights up one area. Unspecified (the default)
-     * keeps the button flat on the top bar. The switch to the admin app fills it with the purple of that app.
+     * keeps the button flat on the top bar.
      */
     containerColor: Color = Color.Unspecified,
 ) {

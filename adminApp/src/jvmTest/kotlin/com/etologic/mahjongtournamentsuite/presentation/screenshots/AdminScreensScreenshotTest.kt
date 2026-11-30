@@ -84,7 +84,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournaments() = adminScreenshots("tournaments", ready = { waitForText("Madrid Open 2026") }) { nav -> TournamentsScreen(nav) }
 
-    /** Where the platform can switch apps: the button to the player app, filled with the green of its top bar. */
+    /** Where the platform can switch apps: the button to the player app. */
     @Test
     fun tournamentsPlayerSwitch() = adminScreenshots(
         "tournaments-player-switch",

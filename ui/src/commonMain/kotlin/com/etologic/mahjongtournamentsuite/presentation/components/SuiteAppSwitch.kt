@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.currentAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.app_chooser_hint
 import mahjongtournamentsuite.ui.generated.resources.app_chooser_title
@@ -54,11 +53,6 @@ fun SuiteAppSwitchButton(target: SuiteApp) {
         text = label,
         icon = target.icon,
         onClick = { switcher(target) },
-        // Each button has the color of the top bar of the app it opens: purple for the admin app, green for the player app.
-        containerColor = when (target) {
-            SuiteApp.ADMIN -> MtsTheme.colors.adminHeader
-            SuiteApp.PLAYER -> MtsTheme.colors.playerHeader
-        },
     )
 }
 

@@ -50,10 +50,9 @@ class MtsContrastTest {
         "error text on card" to Triple(s.error, s.surfaceContainerHighest, 4.5),
         "outline on surface" to Triple(s.outline, s.surface, 3.0),
         "outline on card" to Triple(s.outline, s.surfaceContainerHighest, 3.0),
-        // The title of the top bar is large text and its icons are graphics: 3:1 on the green and the purple header.
-        "onHeader on player header" to Triple(c.onHeader, c.header, 3.0),
-        "onHeader on admin header" to Triple(c.onHeader, c.adminHeader, 3.0),
-        "muted icons on admin header" to Triple(c.onHeaderMuted.compositeOver(c.adminHeader), c.adminHeader, 3.0),
+        // The title of the top bar is large text and its icons are graphics: 3:1 on the green header.
+        "onHeader on header" to Triple(c.onHeader, c.header, 3.0),
+        "muted icons on header" to Triple(c.onHeaderMuted.compositeOver(c.header), c.header, 3.0),
     )
 
     private fun gaps(dark: Boolean, adminApp: Boolean = false): Map<String, Double> = themeOf(dark, adminApp).let { (scheme, colors) -> pairs(scheme, colors) }
@@ -70,10 +69,11 @@ class MtsContrastTest {
         assertEquals(emptyMap(), gaps(dark = true))
     }
 
-    /** The admin app is purple where the player app is green (Ernesto, 2026-11-27): the same contrast holds. */
+    /** The admin app has the green of the player app again (Ernesto, 2026-11-29), not the purple it had for two days. */
     @Test
-    fun thePurpleThemesOfTheAdminAppHaveNoGaps() {
-        assertEquals(emptyMap(), gaps(dark = false, adminApp = true))
-        assertEquals(emptyMap(), gaps(dark = true, adminApp = true))
+    fun theAdminAppHasTheColorsOfThePlayerApp() {
+        for (dark in listOf(false, true)) {
+            assertEquals(themeOf(dark), themeOf(dark, adminApp = true))
+        }
     }
 }

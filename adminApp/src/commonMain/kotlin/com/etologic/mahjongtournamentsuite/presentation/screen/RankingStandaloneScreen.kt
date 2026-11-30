@@ -784,7 +784,7 @@ private fun RankingControls(
         }
         if (settingsOpen) {
             TrackedDialog("RankingsSettings") {
-                // A tool of the organizer: the purple of the admin app, not the color of the organizer.
+                // A tool of the organizer: the colors of the admin app, not the color of the organizer.
                 DialogBackHandler(onDismiss = { settingsOpen = false })
                 AdminDialogTheme {
                     ModalBottomSheet(onDismissRequest = { settingsOpen = false }) {
