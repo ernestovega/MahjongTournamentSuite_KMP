@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -102,19 +103,18 @@ class WebAppsUiTest {
         }
         waitForIdle()
         // The version goes over the button (Ernesto, 30-nov-2026), not in the line of the detail.
-        onNodeWithText("Google Play").assertExists()
-        onNodeWithText("version 1.0.540").assertExists()
         onNodeWithText("Installer for Windows 10 and 11").assertExists()
+        onNodeWithText("version 1.0.540").assertExists()
         onNodeWithText("version 1.0.535").assertExists()
-        onNodeWithText("Debian and Ubuntu").assertExists()
-        // A store opens its page; an installer downloads.
-        onNodeWithText("Go to Google Play").assertExists()
-        onAllNodesWithText("Download").assertCountEquals(3)
-        // The iPhone app is not out yet: no version beside "Coming soon", a disabled button.
-        onNodeWithText("App Store").assertExists()
+        // The device has its big button; each other app is a card that is the button itself.
+        onAllNodesWithText("Download").assertCountEquals(1)
+        onNodeWithText("Google Play").assertIsEnabled()
+        onNodeWithText("Debian and Ubuntu").assertIsEnabled()
+        // The iPhone app is not out yet: no version, its card disabled and "Coming soon" under it.
+        onNodeWithText("App Store").assertIsNotEnabled()
         // The iPhone and, until a release has its DMG, the Intel Mac.
         onAllNodesWithText("Coming soon").assertCountEquals(2)
-        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
+        onNodeWithText("Macs with Intel").assertIsNotEnabled()
         onAllNodesWithText("version 1.0.1").assertCountEquals(0)
     }
 
@@ -128,15 +128,15 @@ class WebAppsUiTest {
                 }
             }
         }
-        // Apple silicon and Intel on their own lines, each with its own button (Ernesto, 30-nov-2026).
+        // Apple silicon and Intel, each with its own button (Ernesto, 30-nov-2026).
         onNodeWithText("Macs with Apple silicon").assertExists()
         onNodeWithText("Macs with Intel").assertExists()
-        onAllNodesWithText("Download").assertCountEquals(4)
-        // The Mac as one of the other systems also offers it.
+        onAllNodesWithText("Download").assertCountEquals(2)
+        // The Mac as one of the other systems also offers it: a card for each.
         device = AppPlatform.WINDOWS
         waitForIdle()
-        onNodeWithText("Macs with Intel").assertExists()
-        onAllNodesWithText("Download").assertCountEquals(4)
+        onNodeWithText("Macs with Apple silicon").assertIsEnabled()
+        onNodeWithText("Macs with Intel").assertIsEnabled()
     }
 
     @Test
@@ -149,9 +149,9 @@ class WebAppsUiTest {
             }
         }
         onNodeWithText("Macs with Intel").assertExists()
-        // The Intel Mac and the iPhone.
+        // The Intel Mac (a disabled big button) and the iPhone (a disabled card with the words under it).
         onAllNodesWithText("Coming soon").assertCountEquals(2)
-        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
+        onNodeWithText("App Store").assertIsNotEnabled()
     }
 
     @Test
@@ -172,9 +172,8 @@ class WebAppsUiTest {
             }
         }
         onAllNodesWithText("Download")[0].performClick()
-        onNodeWithText("Go to Google Play").performClick()
-        // Windows, then Apple silicon and Intel in the block of the Mac.
-        onAllNodesWithText("Download")[2].performClick()
+        onNodeWithText("Google Play").performClick()
+        onNodeWithText("Macs with Intel").performClick()
         waitForIdle()
         assertEquals(
             listOf(
