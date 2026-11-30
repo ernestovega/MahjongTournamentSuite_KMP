@@ -2,11 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneIphone
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -443,42 +440,41 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
 private val LocalCompactApps = staticCompositionLocalOf { false }
 
 /**
- * One download of the other apps as a button (Ernesto, 30-nov-2026): the icon, the system (and the kind of Mac) and
- * where it comes from, all centered in a card that the whole of it presses. Its version goes over it; an app that is
- * not out yet has the card disabled and "Coming soon" under it.
+ * One download of the other apps as a long button across the row (Ernesto, 30-nov-2026): the icon at a side of the
+ * system (and the kind of Mac) and where it comes from, centered in it. Its version goes over it; an app that is not
+ * out yet has the button disabled and "Coming soon" under it.
  */
 @Composable
-private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit) {
     val url = option.url
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        // Always the line of the version, empty without one, so the cards of a row start at the same height.
-        Text(
-            option.version?.let { stringResource(Res.string.apps_version, it) }.orEmpty(),
-            modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        option.version?.let {
+            Text(
+                stringResource(Res.string.apps_version, it),
+                modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         OutlinedCard(
             onClick = { url?.let(onOpen) },
             enabled = url != null,
-            modifier = Modifier.fillMaxWidth().heightIn(min = AppTileMinHeight),
+            modifier = Modifier.fillMaxWidth(),
+            shape = ButtonDefaults.outlinedShape,
             // Like an outlined button: no fill, only the border, fainter while the app is not out.
             colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent),
             border = CardDefaults.outlinedCardBorder(enabled = url != null),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().heightIn(min = AppTileMinHeight).padding(MtsTheme.spacing.md),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs, Alignment.CenterVertically),
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
-                Text(platform.title(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                Text(
-                    option.detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+                Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                Column {
+                    Text(platform.title(), style = MaterialTheme.typography.titleMedium)
+                    Text(option.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         if (url == null) {
@@ -493,30 +489,18 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
     }
 }
 
-/** The other apps as cards, as many per row as fit (three at most), the last row centered. */
-@OptIn(ExperimentalLayoutApi::class)
+/** The other apps, one button per row. */
 @Composable
 private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    val options = platforms.flatMap { platform -> platform.options(versions[platform], macIntelUrl).map { platform to it } }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val gap = MtsTheme.spacing.md
-        val columns = ((maxWidth + gap) / (AppTileMinWidth + gap)).toInt().coerceIn(1, 3)
-        val width = (maxWidth - gap * (columns - 1)) / columns
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            options.forEach { (platform, option) -> AppTile(platform, option, onOpen, Modifier.width(width)) }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+    ) {
+        platforms.forEach { platform ->
+            platform.options(versions[platform], macIntelUrl).forEach { option -> AppTile(platform, option, onOpen) }
         }
     }
 }
-
-/** The narrowest card of an app: two fit side by side in the notice on a phone. */
-private val AppTileMinWidth = 128.dp
-
-/** The least height of the card of an app, so a row of them looks even. */
-private val AppTileMinHeight = 132.dp
 
 /**
  * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
