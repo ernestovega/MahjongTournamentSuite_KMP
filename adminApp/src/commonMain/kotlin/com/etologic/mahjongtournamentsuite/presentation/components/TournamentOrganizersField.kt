@@ -31,16 +31,12 @@ import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
-import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationEditorDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationsContent
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.util.UiText
-import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.go_to_organizations
-import mahjongtournamentsuite.adminapp.generated.resources.organization_new
 import mahjongtournamentsuite.adminapp.generated.resources.remove_organization_n
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_add_co_organizer
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_co_organizers
@@ -68,18 +64,12 @@ fun TournamentOrganizersField(
     mainChoices: Set<String>? = null,
     error: String? = null,
     /**
-     * Not null when the viewer may create organizations: a NEW ORGANIZATION button opens the editor of Organizations
-     * here, so the form keeps what is typed. The new one becomes the main organizer, or a co-organizer when there is
-     * one already, and goes to [onOrganizationCreated] to join the list (Ernesto, 30-nov).
-     */
-    onOrganizationCreated: ((Organization) -> Unit)? = null,
-    /**
      * Not null to show GO TO ORGANIZATIONS, which opens the Organizations screen over the form, so the form keeps what
-     * is typed. When it closes, the organizations are loaded again and go here, with the changes made there (Ernesto, 30-nov).
+     * is typed. When it closes, the organizations are loaded again and go here, with the changes made there. A form
+     * without a main organizer takes the one organization created there (Ernesto, 30-nov: no NEW ORGANIZATION here).
      */
     onOrganizationsReloaded: ((List<Organization>) -> Unit)? = null,
 ) {
-    var creatingOrganization by remember { mutableStateOf(false) }
     var showingOrganizations by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     if (showingOrganizations && onOrganizationsReloaded != null) {
@@ -87,27 +77,24 @@ fun TournamentOrganizersField(
             onClose = { presenter ->
                 showingOrganizations = false
                 scope.launch {
-                    (presenter.loadOrganizations() as? AppResult.Success)?.let { onOrganizationsReloaded(it.value) }
+                    val reloaded = (presenter.loadOrganizations() as? AppResult.Success)?.value ?: return@launch
+                    onOrganizationsReloaded(reloaded)
+                    val created = reloaded.filter { organization -> organizations.none { it.id == organization.id } }
+                    if (selected.isEmpty() && created.size == 1) onChange(listOf(created.single().id))
                 }
             },
         )
     }
-    if (creatingOrganization && onOrganizationCreated != null) {
-        NewOrganizationDialog(
-            onDismiss = { creatingOrganization = false },
-            onCreated = { organization ->
-                creatingOrganization = false
-                onOrganizationCreated(organization)
-                onChange(if (selected.isEmpty()) listOf(organization.id) else selected + organization.id)
-            },
-        )
-    }
-    val newOrganizationButton: @Composable () -> Unit = {
+    var addingCoOrganizer by remember { mutableStateOf(false) }
+    val addable = organizations.filter { it.id !in selected }
+    val canAddCoOrganizer = editable && selected.isNotEmpty() && addable.isNotEmpty()
+    // The co-organizers are rare: a button shows the field to add one, instead of a field always there (Ernesto, 30-nov).
+    val organizationsButton: @Composable () -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            if (editable && onOrganizationCreated != null) {
-                FocusedTextButton(onClick = { creatingOrganization = true }, enabled = enabled, modifier = Modifier.testTag("newOrganizationFromTournament")) {
+            if (canAddCoOrganizer && !addingCoOrganizer) {
+                FocusedTextButton(onClick = { addingCoOrganizer = true }, enabled = enabled, modifier = Modifier.testTag("addCoOrganizer")) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                    ButtonText(stringResource(Res.string.organization_new))
+                    ButtonText(stringResource(Res.string.tournament_add_co_organizer))
                 }
             }
             if (onOrganizationsReloaded != null) {
@@ -134,12 +121,13 @@ fun TournamentOrganizersField(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
-            newOrganizationButton()
+            organizationsButton()
             return@Column
         }
         if (editable) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                OrganizationLogo(byId[main], size = 56.dp)
+            // The logo is as tall as the title and the field of the main organizer together (Ernesto, 30-nov).
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                OrganizationLogo(byId[main], size = MainOrganizerLogoSize)
                 SelectField(
                     label = stringResource(Res.string.tournament_main_organizer),
                     options = organizations.filter { mainChoices == null || it.id in mainChoices || it.id == main }.map(::option),
@@ -152,16 +140,14 @@ fun TournamentOrganizersField(
                     modifier = Modifier.weight(1f),
                 )
             }
-            newOrganizationButton()
         } else {
             Text(stringResource(Res.string.tournament_main_organizer), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OrganizationLogo(byId[main], size = 56.dp)
                 Text(byId[main]?.name ?: main.orEmpty(), style = MaterialTheme.typography.bodyLarge)
             }
-            newOrganizationButton()
         }
-        if (editable || coOrganizers.isNotEmpty()) {
+        if (coOrganizers.isNotEmpty()) {
             Text(stringResource(Res.string.tournament_co_organizers), style = MaterialTheme.typography.titleSmall)
         }
         if (coOrganizers.isNotEmpty()) {
@@ -183,17 +169,20 @@ fun TournamentOrganizersField(
                 }
             }
         }
-        val addable = organizations.filter { it.id !in selected }
-        if (editable && main != null && addable.isNotEmpty()) {
+        if (canAddCoOrganizer && addingCoOrganizer) {
             SelectField(
                 label = stringResource(Res.string.tournament_add_co_organizer),
                 options = addable.map(::option),
                 selected = null,
-                onSelect = { id -> onChange(selected + id) },
+                onSelect = { id ->
+                    addingCoOrganizer = false
+                    onChange(selected + id)
+                },
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        organizationsButton()
         Text(
             stringResource(if (editable) Res.string.tournament_organizers_branding else Res.string.tournament_organizers_locked),
             style = MaterialTheme.typography.bodySmall,
@@ -220,30 +209,5 @@ private fun OrganizationsOverFormDialog(onClose: (OrganizationsPresenter) -> Uni
     }
 }
 
-/** The editor of Organizations, to create one without leaving the tournament form. */
-@Composable
-private fun NewOrganizationDialog(onDismiss: () -> Unit, onCreated: (Organization) -> Unit) {
-    val presenter = koinInject<OrganizationsPresenter>()
-    val scope = rememberCoroutineScope()
-    var saving by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<UiText?>(null) }
-    OrganizationEditorDialog(
-        organization = null,
-        saving = saving,
-        onDismiss = { if (!saving) onDismiss() },
-        onSave = { draft ->
-            scope.launch {
-                saving = true
-                when (val result = presenter.createOrganization(draft)) {
-                    is AppResult.Success -> onCreated(result.value)
-                    is AppResult.Failure -> error = result.error.toUiText()
-                }
-                saving = false
-            }
-        },
-        onDelete = null,
-        onError = { error = it },
-        resolvePlaceLink = presenter::resolvePlaceLink,
-    )
-    error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }
-}
+/** The title above the field of the main organizer (32 dp) and the field (56 dp). */
+private val MainOrganizerLogoSize = 88.dp

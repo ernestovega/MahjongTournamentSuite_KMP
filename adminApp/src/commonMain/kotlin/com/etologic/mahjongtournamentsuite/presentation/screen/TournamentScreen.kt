@@ -108,7 +108,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.round_control_hands
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_open
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_seats
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables_completed
-import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.save_ema_report
 import mahjongtournamentsuite.adminapp.generated.resources.scope_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.score_sheets_title
@@ -755,4 +754,3 @@ private fun ControlMode.label() = when (this) {
     ControlMode.OPEN -> Res.string.round_control_open
     ControlMode.CLOSED -> Res.string.round_control_closed
 }
-
