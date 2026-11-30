@@ -61,7 +61,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -96,7 +95,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitles
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
-import com.etologic.mahjongtournamentsuite.presentation.components.screenLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
@@ -430,9 +428,9 @@ internal fun RoundControlContent(
 
     val compact = LocalCompactLayout.current
     val loading = !state.independent && state.tournament == null
-    // Timer control, like Ranking control (Ernesto, 2026-11-30): the rounds are tabs joined to the top bar, and the
-    // cards fill the width of the screen in columns, one under the other on a narrow screen.
-    val clockGrid: @Composable () -> Unit = {
+    // Timer control (Ernesto, 2026-11-30): the rounds are tabs joined to the top bar, like Ranking control, and the cards
+    // go in one column: with so few, a grid does not pay.
+    val clockColumn: @Composable () -> Unit = {
         Column(Modifier.fillMaxSize()) {
             ControlRoundTabs(
                 numRounds = state.numRounds,
@@ -453,25 +451,16 @@ internal fun RoundControlContent(
             )
             ScreenColumn(
                 modifier = Modifier.weight(1f),
-                maxWidth = Dp.Infinity,
-                contentPadding = PaddingValues(0.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
+                maxWidth = 760.dp,
+                contentPadding = PaddingValues(MtsTheme.spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
                 scrollable = true,
             ) {
-                if (state.tournamentCompleted || state.control.isManual) {
-                    Column(
-                        Modifier.padding(start = screenLayout.screenGutter, end = screenLayout.screenGutter, top = screenLayout.sectionGap),
-                        verticalArrangement = Arrangement.spacedBy(screenLayout.sectionGap),
-                    ) {
-                        if (state.tournamentCompleted) Notice(stringResource(Res.string.round_control_completed_notice), warning = false)
-                        if (state.control.isManual) Notice(stringResource(Res.string.round_control_manual_warning), warning = true)
-                    }
-                }
-                ControlCardsGrid {
-                    topContent()
-                    ClockCard(state, now, remaining, finished, startBlockedBy, Modifier.fillMaxWidth(), onPrompt = { prompt = it }, scope = scope, controller = controller)
-                    sideCard?.invoke(Modifier.fillMaxWidth())
-                }
+                if (state.tournamentCompleted) Notice(stringResource(Res.string.round_control_completed_notice), warning = false)
+                if (state.control.isManual) Notice(stringResource(Res.string.round_control_manual_warning), warning = true)
+                topContent()
+                ClockCard(state, now, remaining, finished, startBlockedBy, Modifier.fillMaxWidth(), onPrompt = { prompt = it }, scope = scope, controller = controller)
+                sideCard?.invoke(Modifier.fillMaxWidth())
             }
         }
     }
@@ -578,7 +567,7 @@ internal fun RoundControlContent(
             }
         }
     }
-    val body = if (parts == RoundControlParts.CLOCK) clockGrid else roundBody
+    val body = if (parts == RoundControlParts.CLOCK) clockColumn else roundBody
     if (embedded) {
         body()
         return
