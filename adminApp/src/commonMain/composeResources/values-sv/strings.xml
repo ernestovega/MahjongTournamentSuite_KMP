@@ -1421,4 +1421,5 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_control_change_round_message">Den projicerade rankingen visar då resultaten i slutet av omgång %1$d och stannar på den omgången tills du väljer en annan.</string>
     <string name="ranking_control_change_round_latest">Den projicerade rankingen visar då resultaten till och med omgång %1$d och följer de nya resultaten när de kommer in.</string>
     <string name="ranking_control_change_round_confirm">Byt omgång</string>
+    <string name="co_organizer_logo_on_screen">Medarrangörens logotyp</string>
 </resources>

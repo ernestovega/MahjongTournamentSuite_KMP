@@ -1421,4 +1421,5 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="ranking_control_change_round_message">De geprojecteerde ranglijst toont dan de uitslagen aan het eind van ronde %1$d en blijft bij die ronde tot je een andere kiest.</string>
     <string name="ranking_control_change_round_latest">De geprojecteerde ranglijst toont dan de uitslagen tot en met ronde %1$d en volgt de nieuwe uitslagen zodra ze binnenkomen.</string>
     <string name="ranking_control_change_round_confirm">Ronde wisselen</string>
+    <string name="co_organizer_logo_on_screen">Logo van de mede-organisator</string>
 </resources>

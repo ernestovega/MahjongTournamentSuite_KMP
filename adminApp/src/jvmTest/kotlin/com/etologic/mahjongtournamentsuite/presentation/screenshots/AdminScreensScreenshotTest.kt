@@ -665,7 +665,7 @@ class AdminScreensScreenshotTest {
             onOpenProjection = {},
             onBack = {},
             // The last round hidden from the players by default (Ernesto, 2026-11-30).
-            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+            loadTournament = { controlTournament() },
         )
     }
 
@@ -709,7 +709,7 @@ class AdminScreensScreenshotTest {
             onOpenProjection = {},
             onBack = {},
             // The last round hidden from the players by default (Ernesto, 2026-11-30).
-            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+            loadTournament = { controlTournament() },
         )
     }
 
@@ -754,7 +754,7 @@ class AdminScreensScreenshotTest {
             onOpenProjection = {},
             onBack = {},
             // The last round hidden from the players by default (Ernesto, 2026-11-30).
-            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+            loadTournament = { controlTournament() },
         )
     }
 
@@ -784,7 +784,8 @@ private class BrandedTournamentRepository(
 ) : ScreenshotTournamentRepository(
     ScreenshotData.tournaments.map { tournament ->
         if (tournament.id != ONGOING) return@map tournament
-        val organizers = tournament.organizers.mapIndexed { index, organizer -> if (index == 0) organizer.copy(primaryColor = hex, logoUrl = logoUrl) else organizer }
+        // The co-organizer with a logo too, so its logo shows beside the one of the EMA (Ernesto, 2026-11-30).
+        val organizers = tournament.organizers.mapIndexed { index, organizer -> if (index == 0) organizer.copy(primaryColor = hex, logoUrl = logoUrl) else organizer.copy(logoUrl = logoUrl) }
         tournament.copy(primaryColor = hex, organizers = organizers)
     },
 ) {
@@ -796,6 +797,17 @@ private class HiddenResultsTournamentRepository :
     ScreenshotTournamentRepository(
         ScreenshotData.tournaments.map { if (it.id == ONGOING) it.copy(hideResultsFromRound = 3, resultsHiddenFromRound = 3) else it },
     )
+
+/** The tournament of the ranking control: the last round hidden by default, and an organizer and a co-organizer with logos. */
+private fun controlTournament() = Tournament(
+    id = ONGOING,
+    name = "Madrid Open 2026",
+    isTeams = true,
+    numPlayers = 16,
+    numRounds = 4,
+    hideResultsFromRound = 4,
+    organizers = ScreenshotData.tournaments.first { it.id == ONGOING }.organizers.map { it.copy(logoUrl = fakeClubLogo) },
+)
 
 /** A club logo on disk, so the screenshot needs no network. */
 private val fakeClubLogo: String = checkNotNull(BrandedTournamentRepository::class.java.getResource("/fake-club-logo.png")).toString()

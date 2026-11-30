@@ -86,6 +86,7 @@ import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.co_organizer_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ema_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
@@ -818,6 +819,20 @@ private fun DisplayCard(
                     modifier = Modifier.testTag("ranking_control_organizer_logo_thumbnail"),
                 )
                 Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            }
+        }
+        // One switch for each co-organizer with a logo (Ernesto, 2026-11-30).
+        tournament?.coOrganizersWithLogo()?.forEach { organizer ->
+            MtsSwitchRow(
+                checked = organizer.id !in control.hiddenCoOrganizerLogos,
+                onCheckedChange = { show -> change { it.withCoOrganizerLogo(organizer.id, show) } },
+                modifier = Modifier.testTag("ranking_control_co_organizer_logo_${organizer.id}"),
+            ) {
+                OrganizationLogo(organizer, size = LOGO_THUMBNAIL_SIZE)
+                Column(Modifier.weight(1f)) {
+                    Text(organizer.name, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(Res.string.co_organizer_logo_on_screen), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {

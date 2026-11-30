@@ -225,4 +225,17 @@ class RankingDisplayControlTest {
         // A small screen caps the rows.
         assertEquals(10, rankingAutoRows(rows = 100, RankingPodiumMode.WITH_LIST, maxRows = 10))
     }
+
+    @Test
+    fun theCoOrganizersGoByTurnsBesideTheOrganizerAndBesideTheEma() {
+        assertEquals(listOf("a", "c", "e") to listOf("b", "d"), listOf("a", "b", "c", "d", "e").splitBySides())
+        assertEquals(emptyList<String>() to emptyList(), emptyList<String>().splitBySides())
+    }
+
+    @Test
+    fun eachCoOrganizerLogoHasItsOwnSwitch() {
+        val hidden = RankingDisplayControl().withCoOrganizerLogo("fed", show = false)
+        assertEquals(setOf("fed"), hidden.hiddenCoOrganizerLogos)
+        assertEquals(emptySet(), hidden.withCoOrganizerLogo("fed", show = true).hiddenCoOrganizerLogos)
+    }
 }

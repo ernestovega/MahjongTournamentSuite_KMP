@@ -49,6 +49,8 @@ data class RankingDisplayControl(
     val showHiddenResults: Boolean = false,
     val showOrganizerLogo: Boolean = true,
     val showEmaLogo: Boolean = true,
+    /** The co-organizers whose logo the organizer switched off, by organization id (Ernesto, 2026-11-30). */
+    val hiddenCoOrganizerLogos: Set<String> = emptySet(),
     /** Null: the theme of the computer. */
     val dark: Boolean? = null,
     /** The list the organizer asked to show: the projection goes to it each time [pageRequest] grows. */
@@ -58,6 +60,9 @@ data class RankingDisplayControl(
     val stepBy: Int = 0,
     val stepRequest: Int = 0,
 ) {
+    /** Shows or hides the logo of the co-organizer [organizationId] on the projection. */
+    fun withCoOrganizerLogo(organizationId: String, show: Boolean): RankingDisplayControl = copy(hiddenCoOrganizerLogos = if (show) hiddenCoOrganizerLogos - organizationId else hiddenCoOrganizerLogos + organizationId)
+
     /** One screen of the projection back or on, from list to list (Ernesto, 2026-11-30). */
     fun step(by: Int): RankingDisplayControl = copy(stepBy = by, stepRequest = stepRequest + 1)
 

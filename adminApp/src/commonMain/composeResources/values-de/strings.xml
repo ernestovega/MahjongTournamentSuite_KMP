@@ -1421,4 +1421,5 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_control_change_round_message">Die projizierte Rangliste zeigt dann die Ergebnisse am Ende von Runde %1$d und bleibt bei dieser Runde, bis du eine andere wählst.</string>
     <string name="ranking_control_change_round_latest">Die projizierte Rangliste zeigt dann die Ergebnisse bis Runde %1$d und folgt den neuen Ergebnissen, sobald sie eintreffen.</string>
     <string name="ranking_control_change_round_confirm">Runde wechseln</string>
+    <string name="co_organizer_logo_on_screen">Logo des Mitveranstalters</string>
 </resources>

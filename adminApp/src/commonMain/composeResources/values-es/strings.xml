@@ -1421,4 +1421,5 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_control_change_round_message">El ranking proyectado cambiará para mostrar los resultados al final de la ronda %1$d, y se quedará en esa ronda hasta que elijas otra.</string>
     <string name="ranking_control_change_round_latest">El ranking proyectado cambiará para mostrar los resultados hasta la ronda %1$d, y seguirá los nuevos resultados según lleguen.</string>
     <string name="ranking_control_change_round_confirm">Cambiar de ronda</string>
+    <string name="co_organizer_logo_on_screen">Logo del coorganizador</string>
 </resources>
