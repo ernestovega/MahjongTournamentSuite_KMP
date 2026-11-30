@@ -1372,6 +1372,8 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="players_send_title">Enviar correos</string>
     <string name="players_send_invitations">Invitación para crear la cuenta</string>
     <string name="players_send_reminders">Recordatorio, ya tienen cuenta</string>
+    <string name="players_table_n">Mesa %1$d</string>
+    <string name="players_without_table">Sin mesa</string>
     <string name="players_send_need_email">Invitación, escribes el correo a continuación</string>
     <string name="players_send_skipped">No se envía: puesto sin jugador</string>
     <string name="players_send_confirm">Enviar %1$d correos</string>

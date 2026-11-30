@@ -186,7 +186,9 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 
 ### 5.4 Players, teams and accounts
 
-- **Tournament players**: slots with a fixed number «#N», EMA number, import, substitutions, and each player's tables per round, folded until a «Tables» button opens them.
+- **Tournament players**: slots with a fixed number «#N», EMA number, import, substitutions, and each player's tables per round in a strip of its row (R1…Rn, the round in play filled; beside the name when it fits, under it when not, and sideways scroll with many rounds).
+  - The details of a player list every round: table, wind of the seat, the other three players and whether the table is done, in play or not started.
+  - The list also groups by **Table**: the tables of one round (the one in play by default, arrows to change it), each with its four players by seat and its state.
   - The top bar has **Teams**, **ID cards** and **ID list** at the left, and Import and Export at the right. There is no Invitations dialog since 30-nov: the invitations go out from the selection.
   - A panel at the left (the **Filters** button on a phone) groups the list by team, country or nothing, and filters it by account (ready, no account, no email), payment, substitute, team and country, each value with its count.
   - Each team header has a pencil to edit the team. The box of each row (or of the whole list) selects players for a bar with **Invite**, **Remind** and **Mark as paid**; a dialog says how many invitations and reminders go out before sending, and then asks for the emails of the players without account nor email (a player left blank gets nothing).

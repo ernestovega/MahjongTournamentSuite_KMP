@@ -1426,6 +1426,8 @@
     <string name="players_send_title">Отправить письма</string>
     <string name="players_send_invitations">Приглашение создать аккаунт</string>
     <string name="players_send_reminders">Напоминание, аккаунт уже есть</string>
+    <string name="players_table_n">Стол %1$d</string>
+    <string name="players_without_table">Без стола</string>
     <string name="players_send_need_email">Приглашение, email введёте далее</string>
     <string name="players_send_skipped">Не отправлено: место без игрока</string>
     <string name="players_send_confirm">Отправить писем: %1$d</string>

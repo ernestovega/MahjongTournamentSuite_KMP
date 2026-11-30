@@ -1372,6 +1372,8 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="players_send_title">E-Mails senden</string>
     <string name="players_send_invitations">Einladung zum Erstellen des Kontos</string>
     <string name="players_send_reminders">Erinnerung, sie haben schon ein Konto</string>
+    <string name="players_table_n">Tisch %1$d</string>
+    <string name="players_without_table">Ohne Tisch</string>
     <string name="players_send_need_email">Einladung, die E-Mail gibst du als Nächstes ein</string>
     <string name="players_send_skipped">Nicht gesendet: Platz ohne Spieler</string>
     <string name="players_send_confirm">%1$d E-Mails senden</string>

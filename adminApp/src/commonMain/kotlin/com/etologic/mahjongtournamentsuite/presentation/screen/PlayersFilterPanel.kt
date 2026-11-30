@@ -55,6 +55,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_group_none
 import mahjongtournamentsuite.adminapp.generated.resources.players_not_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_with_substitute
 import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
+import mahjongtournamentsuite.adminapp.generated.resources.table
 import mahjongtournamentsuite.adminapp.generated.resources.team
 import mahjongtournamentsuite.adminapp.generated.resources.team_n
 import org.jetbrains.compose.resources.StringResource
@@ -105,6 +106,7 @@ internal fun PlayersFilterPanel(
     showPayment: Boolean,
     countries: List<Country>,
     modifier: Modifier = Modifier,
+    showTables: Boolean = false,
 ) {
     val teamLabel = rememberTemplate(Res.string.team_n)
     Column(modifier) {
@@ -112,6 +114,7 @@ internal fun PlayersFilterPanel(
         val options = buildList {
             if (showTeams) add(PlayersGrouping.TEAM to Res.string.team)
             add(PlayersGrouping.COUNTRY to Res.string.country)
+            if (showTables) add(PlayersGrouping.TABLE to Res.string.table)
             add(PlayersGrouping.NONE to Res.string.players_group_none)
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PanelPadding)) {
@@ -122,7 +125,15 @@ internal fun PlayersFilterPanel(
                     shape = SegmentedButtonDefaults.itemShape(index, options.size),
                     icon = {},
                     contentPadding = PaddingValues(horizontal = 4.dp),
-                ) { ButtonText(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) }
+                ) {
+                    ButtonText(
+                        stringResource(label),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        // Four options get smaller letters, so "Country" still fits.
+                        style = if (options.size > 3) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+                    )
+                }
             }
         }
 

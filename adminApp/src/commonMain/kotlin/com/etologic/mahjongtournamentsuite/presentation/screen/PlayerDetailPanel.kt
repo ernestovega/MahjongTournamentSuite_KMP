@@ -1,6 +1,8 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -71,12 +74,21 @@ import mahjongtournamentsuite.adminapp.generated.resources.player_n
 import mahjongtournamentsuite.adminapp.generated.resources.players_not_paid
 import mahjongtournamentsuite.adminapp.generated.resources.reg_food
 import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_not_started
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_in_play
 import mahjongtournamentsuite.adminapp.generated.resources.send_invitation
 import mahjongtournamentsuite.adminapp.generated.resources.send_reminder
 import mahjongtournamentsuite.adminapp.generated.resources.substitute
 import mahjongtournamentsuite.adminapp.generated.resources.substitution
+import mahjongtournamentsuite.adminapp.generated.resources.table
+import mahjongtournamentsuite.adminapp.generated.resources.table_done
 import mahjongtournamentsuite.adminapp.generated.resources.team
+import mahjongtournamentsuite.adminapp.generated.resources.wind_east
+import mahjongtournamentsuite.adminapp.generated.resources.wind_north
+import mahjongtournamentsuite.adminapp.generated.resources.wind_south
+import mahjongtournamentsuite.adminapp.generated.resources.wind_west
 import mahjongtournamentsuite.adminapp.generated.resources.yes
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
@@ -99,6 +111,8 @@ internal data class PlayerDetailData(
     val roundTables: List<PlayerRoundTable> = emptyList(),
     /** The round in play, marked among the tables. */
     val currentRound: Int? = null,
+    /** The name and the country code of each other player of the tables, by slot. */
+    val rivals: Map<Int, Pair<String, String>> = emptyMap(),
 )
 
 /** What the user can do from the details. A null action has no button. */
@@ -256,20 +270,10 @@ internal fun PlayerDetailContent(
 
         if (data.roundTables.isNotEmpty()) {
             DetailCard(title = stringResource(Res.string.player_detail_tables)) {
-                FlowRow2(spacing = 6.dp) {
-                    data.roundTables.forEach { roundTable ->
-                        val now = roundTable.roundId == data.currentRound
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            border = if (now) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-                            modifier = Modifier.width(48.dp),
-                        ) {
-                            Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("R${roundTable.roundId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(roundTable.tableId.toString(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                            }
-                        }
+                Column(Modifier.fillMaxWidth()) {
+                    data.roundTables.forEachIndexed { index, roundTable ->
+                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        RoundHistoryLine(roundTable, now = roundTable.roundId == data.currentRound, rivals = data.rivals)
                     }
                 }
             }
@@ -310,6 +314,88 @@ internal fun PlayerDetailContent(
 private fun TournamentPlayer.isAssignedSlot() = assignedEmaId != null
 
 private val DetailPhotoSize = 88.dp
+
+/**
+ * One round of a player: the round, the table, the wind of the seat, the other three players of the table and how far
+ * the table has gone. The round in play stands out.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals: Map<Int, Pair<String, String>>) {
+    val colors = MaterialTheme.colorScheme
+    val pending = !now && roundTable.state == RoundTableState.PENDING
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(if (now) colors.primaryContainer.copy(alpha = 0.5f) else Color.Transparent, MaterialTheme.shapes.small)
+            .padding(vertical = 8.dp, horizontal = 4.dp)
+            .testTag(PlayerRoundHistoryTag),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "R${roundTable.roundId}",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.width(32.dp),
+            textAlign = TextAlign.Center,
+        )
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = when {
+                now -> colors.primary
+                pending -> Color.Transparent
+                else -> colors.surfaceContainerHighest
+            },
+            contentColor = if (now) colors.onPrimary else colors.onSurface,
+            border = if (pending) BorderStroke(1.dp, colors.outlineVariant) else null,
+            modifier = Modifier.size(56.dp, 40.dp),
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Text(stringResource(Res.string.table).uppercase(), style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1)
+                Text(roundTable.tableId.toString(), style = MaterialTheme.typography.bodyLarge, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+        }
+        SeatWindIcons.getOrNull(roundTable.seat)?.let { wind ->
+            Image(
+                painter = painterResource(wind),
+                contentDescription = stringResource(SeatWindNames[roundTable.seat]),
+                modifier = Modifier.size(20.dp),
+                colorFilter = ColorFilter.tint(colors.onSurfaceVariant),
+            )
+        }
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            roundTable.rivalIds.forEach { id ->
+                val (name, country) = rivals[id] ?: (stringResource(Res.string.player_n, id) to "")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CountryFlag(code = country, width = 16.dp, tooltip = false)
+                    Text(name, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        Text(
+            stringResource(
+                when {
+                    now || roundTable.state == RoundTableState.IN_PLAY -> Res.string.round_control_table_in_play
+                    roundTable.state == RoundTableState.DONE -> Res.string.table_done
+                    else -> Res.string.round_control_not_started
+                },
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (now) FontWeight.Bold else FontWeight.Normal,
+            color = if (now) colors.primary else colors.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+}
+
+internal const val PlayerRoundHistoryTag = "playerRoundHistory"
+private val SeatWindNames = listOf(Res.string.wind_east, Res.string.wind_south, Res.string.wind_west, Res.string.wind_north)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

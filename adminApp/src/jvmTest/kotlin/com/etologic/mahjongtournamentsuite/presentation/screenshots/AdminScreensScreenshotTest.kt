@@ -37,7 +37,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.GlobalUsersScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerBaseScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerRoundTablesTag
-import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerRoundTablesToggleTag
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayersScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayControl
@@ -226,14 +225,26 @@ class AdminScreensScreenshotTest {
         },
     ) { nav -> PlayersScreen(nav, ONGOING) }
 
-    /** A long tournament: the round and table strip under each player scrolls sideways when the rounds do not fit. */
+    /** Grouped by table: the tables of the round in play, each with its four players by seat, and the arrows of the round. */
+    @Test
+    fun playersByTable() = adminScreenshots(
+        "players-by-table",
+        // The panel with the groups shows on a wide window only; a phone opens it with Filters.
+        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Desktop, dark = true)),
+        ready = {
+            waitForText("04010001", substring = true)
+            onAllNodes(hasClickAction() and hasText(adminText("table"), ignoreCase = true)).onFirst().performClick()
+            waitForText(adminText("players_table_n", 1))
+        },
+    ) { nav -> PlayersScreen(nav, ONGOING) }
+
+    /** A long tournament: the round and table strip of each player scrolls sideways when the rounds do not fit. */
     @Test
     fun playersManyRounds() = adminScreenshots(
         "players-many-rounds",
         modules = { adminModules(tournaments = ManyRoundsTournamentRepository()) },
         ready = {
             waitForText("04010001", substring = true)
-            openRoundTables()
         },
     ) { nav -> PlayersScreen(nav, ONGOING) }
 
@@ -244,7 +255,6 @@ class AdminScreensScreenshotTest {
         modules = { adminModules(tournaments = ManyRoundsTournamentRepository()) },
         ready = {
             waitForText("04010001", substring = true)
-            openRoundTables()
             onAllNodesWithTag(PlayerRoundTablesTag).fetchSemanticsNodes().indices.forEach { index ->
                 // A slow swipe, so it does not fling to the end.
                 onAllNodesWithTag(PlayerRoundTablesTag)[index].performTouchInput {
@@ -262,7 +272,6 @@ class AdminScreensScreenshotTest {
         modules = { adminModules(tournaments = ManyRoundsTournamentRepository(rounds = 7)) },
         ready = {
             waitForText("04010001", substring = true)
-            openRoundTables()
         },
     ) { nav -> PlayersScreen(nav, ONGOING) }
 
@@ -638,17 +647,6 @@ private class ManyRoundsTournamentRepository(private val rounds: Int = 24) : Scr
             }
         }
         return AppResult.Success(tables.filter { roundId == null || it.roundId == roundId })
-    }
-}
-
-/** The tables per round start closed under each player. The captures that show them open every visible one. */
-@OptIn(ExperimentalTestApi::class)
-private fun androidx.compose.ui.test.ComposeUiTest.openRoundTables() {
-    // An open strip pushes the rows below it out of the screen, so the count is read again after each click.
-    var index = 0
-    while (index < onAllNodesWithTag(PlayerRoundTablesToggleTag).fetchSemanticsNodes().size) {
-        onAllNodesWithTag(PlayerRoundTablesToggleTag)[index++].performClick()
-        waitForIdle()
     }
 }
 

@@ -1372,6 +1372,8 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="players_send_title">Send emails</string>
     <string name="players_send_invitations">Invitation to create the account</string>
     <string name="players_send_reminders">Reminder, they already have an account</string>
+    <string name="players_table_n">Table %1$d</string>
+    <string name="players_without_table">Without table</string>
     <string name="players_send_need_email">Invitation, you type the email next</string>
     <string name="players_send_skipped">Not sent: no player in the slot</string>
     <string name="players_send_confirm">Send %1$d emails</string>

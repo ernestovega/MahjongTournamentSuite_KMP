@@ -1372,6 +1372,8 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="players_send_title">Skicka e-post</string>
     <string name="players_send_invitations">Inbjudan att skapa kontot</string>
     <string name="players_send_reminders">Påminnelse, de har redan ett konto</string>
+    <string name="players_table_n">Bord %1$d</string>
+    <string name="players_without_table">Utan bord</string>
     <string name="players_send_need_email">Inbjudan, du skriver e-posten härnäst</string>
     <string name="players_send_skipped">Skickas inte: platsen saknar spelare</string>
     <string name="players_send_confirm">Skicka %1$d e-post</string>

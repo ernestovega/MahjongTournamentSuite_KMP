@@ -1372,6 +1372,8 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="players_send_title">E-mails versturen</string>
     <string name="players_send_invitations">Uitnodiging om het account te maken</string>
     <string name="players_send_reminders">Herinnering, ze hebben al een account</string>
+    <string name="players_table_n">Tafel %1$d</string>
+    <string name="players_without_table">Zonder tafel</string>
     <string name="players_send_need_email">Uitnodiging, je typt het e-mailadres hierna</string>
     <string name="players_send_skipped">Niet verstuurd: plek zonder speler</string>
     <string name="players_send_confirm">%1$d e-mails versturen</string>

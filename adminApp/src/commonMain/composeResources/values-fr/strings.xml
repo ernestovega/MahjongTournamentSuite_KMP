@@ -1372,6 +1372,8 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="players_send_title">Envoyer les e-mails</string>
     <string name="players_send_invitations">Invitation à créer le compte</string>
     <string name="players_send_reminders">Rappel, ils ont déjà un compte</string>
+    <string name="players_table_n">Table %1$d</string>
+    <string name="players_without_table">Sans table</string>
     <string name="players_send_need_email">Invitation, tu saisis l'e-mail ensuite</string>
     <string name="players_send_skipped">Non envoyé : place sans joueur</string>
     <string name="players_send_confirm">Envoyer %1$d e-mails</string>

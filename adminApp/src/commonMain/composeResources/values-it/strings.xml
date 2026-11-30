@@ -1372,6 +1372,8 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="players_send_title">Invia email</string>
     <string name="players_send_invitations">Invito a creare l'account</string>
     <string name="players_send_reminders">Promemoria, hanno già un account</string>
+    <string name="players_table_n">Tavolo %1$d</string>
+    <string name="players_without_table">Senza tavolo</string>
     <string name="players_send_need_email">Invito, scrivi l'email subito dopo</string>
     <string name="players_send_skipped">Non inviato: posto senza giocatore</string>
     <string name="players_send_confirm">Invia %1$d email</string>

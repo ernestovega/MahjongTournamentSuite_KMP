@@ -1,10 +1,11 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.isAssigned
 
 /** How the list of the tournament players is split in groups, under a header each. */
-enum class PlayersGrouping { TEAM, COUNTRY, NONE }
+enum class PlayersGrouping { TEAM, COUNTRY, TABLE, NONE }
 
 /** What a slot needs before its player can sign in. */
 enum class SlotAccountState { READY, NO_ACCOUNT, NO_EMAIL, NOT_ASSIGNED }
@@ -61,16 +62,23 @@ data class PlayersGroup(
     val key: String,
     val teamId: Int? = null,
     val country: String? = null,
+    /** The table of the round chosen for the groups by table; 0 for the players without a table in that round. */
+    val tableId: Int? = null,
     val players: List<PlayerFacts>,
 )
 
+/** Where a slot sits in one round: its table and its seat (0 East, 1 South, 2 West, 3 North). */
+data class SlotSeat(val tableId: Int, val seat: Int)
+
 /**
  * Splits [players] (already filtered) in groups. Teams go by their id; countries by the name that [countryName] gives,
- * with the players without a country at the end. Inside a group the slots keep their order.
+ * with the players without a country at the end; tables by their number in one round, from [seats], each table in the
+ * order of its seats and the players without a table at the end. Inside a team or a country the slots keep their order.
  */
 fun groupPlayers(
     players: List<PlayerFacts>,
     grouping: PlayersGrouping,
+    seats: Map<Int, SlotSeat> = emptyMap(),
     countryName: (String) -> String = { it },
 ): List<PlayersGroup> = when (grouping) {
     PlayersGrouping.NONE -> if (players.isEmpty()) emptyList() else listOf(PlayersGroup(key = "all", players = players))
@@ -82,7 +90,24 @@ fun groupPlayers(
         .toList()
         .sortedWith(compareBy<Pair<String, List<PlayerFacts>>> { it.first.isEmpty() }.thenBy { countryName(it.first).lowercase() })
         .map { (country, rows) -> PlayersGroup(key = "country-$country", country = country, players = rows) }
+    PlayersGrouping.TABLE -> players.groupBy { seats[it.slot.id]?.tableId ?: 0 }
+        .toList()
+        .sortedWith(compareBy<Pair<Int, List<PlayerFacts>>> { it.first == 0 }.thenBy { it.first })
+        .map { (table, rows) ->
+            PlayersGroup(key = "table-$table", tableId = table, players = rows.sortedBy { seats[it.slot.id]?.seat ?: 0 })
+        }
 }
+
+/** The round that the groups by table show first: the one in play, else the first with an open table, else the last. */
+fun defaultTablesRound(tables: List<TournamentTable>): Int? = tables.filter { it.hasProgress && !it.isCompleted }.maxOfOrNull { it.roundId }
+    ?: tables.filter { !it.isCompleted }.minOfOrNull { it.roundId }
+    ?: tables.maxOfOrNull { it.roundId }
+
+/** Where each slot sits in [round]: its table and its seat, the order of the players of the table. */
+fun seatsOfRound(tables: List<TournamentTable>, round: Int?): Map<Int, SlotSeat> = tables
+    .filter { it.roundId == round }
+    .flatMap { table -> table.playerIds.mapIndexed { seat, id -> id to SlotSeat(table.tableId, seat) } }
+    .toMap()
 
 /** How many slots have each value, over the whole tournament, for the numbers of the panel. */
 data class PlayersCounts(

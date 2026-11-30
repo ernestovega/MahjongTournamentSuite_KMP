@@ -4,6 +4,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Country
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -87,6 +88,39 @@ class PlayersListModelTest {
         val groups = groupPlayers(facts, PlayersGrouping.COUNTRY) { names[it] ?: it }
         assertEquals(listOf("FR", "ES", ""), groups.map { it.country })
         assertEquals(listOf("country-FR", "country-ES", "country-"), groups.map { it.key })
+    }
+
+    @Test
+    fun tablesGoByTheirNumberWithTheirPlayersBySeatAndThoseWithoutATableLast() {
+        val seats = mapOf(1 to SlotSeat(2, 3), 2 to SlotSeat(1, 0), 3 to SlotSeat(2, 1))
+        val groups = groupPlayers(facts, PlayersGrouping.TABLE, seats)
+        assertEquals(listOf("table-1", "table-2", "table-0"), groups.map { it.key })
+        assertEquals(listOf(1, 2, 0), groups.map { it.tableId })
+        assertEquals(listOf(listOf(2), listOf(3, 1), listOf(4)), groups.map { group -> group.players.map { it.slot.id } })
+    }
+
+    private fun table(round: Int, id: Int, done: Boolean = false, progress: Boolean = false, players: List<Int> = emptyList()) = TournamentTable(
+        roundId = round,
+        tableId = id,
+        playerIds = players,
+        isCompleted = done,
+        useTotalsOnly = false,
+        hasProgress = progress,
+    )
+
+    @Test
+    fun theGroupsByTableStartOnTheRoundInPlayElseTheFirstOpenElseTheLast() {
+        assertEquals(2, defaultTablesRound(listOf(table(1, 1, done = true), table(2, 1, progress = true), table(3, 1))))
+        assertEquals(2, defaultTablesRound(listOf(table(1, 1, done = true), table(2, 1), table(3, 1))))
+        assertEquals(3, defaultTablesRound(listOf(table(1, 1, done = true), table(3, 1, done = true))))
+        assertEquals(null, defaultTablesRound(emptyList()))
+    }
+
+    @Test
+    fun theSeatsOfARoundComeFromTheOrderOfTheTable() {
+        val tables = listOf(table(1, 4, players = listOf(7, 8, 9, 10)), table(2, 1, players = listOf(10, 9, 8, 7)))
+        assertEquals(mapOf(7 to SlotSeat(4, 0), 8 to SlotSeat(4, 1), 9 to SlotSeat(4, 2), 10 to SlotSeat(4, 3)), seatsOfRound(tables, 1))
+        assertEquals(emptyMap(), seatsOfRound(tables, null))
     }
 
     @Test
