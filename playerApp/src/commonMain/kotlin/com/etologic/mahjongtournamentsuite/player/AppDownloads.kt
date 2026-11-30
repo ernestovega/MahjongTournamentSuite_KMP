@@ -79,8 +79,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel
-import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_soon
+import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
@@ -329,6 +328,34 @@ private fun AppPlatform.detailText(available: Boolean, version: String?): String
     return if (available && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail
 }
 
+/** One download of an app: the line that says which one it is, and where its button goes (null: "Coming soon"). */
+private class AppOption(val detail: String, val url: String?, val buttonText: String)
+
+/**
+ * The downloads of an app. The Mac has two in its block, each on its own line with its own button (Ernesto,
+ * 30-nov-2026): Apple silicon and Intel.
+ */
+@Composable
+private fun AppPlatform.options(version: String?, macIntelUrl: String?): List<AppOption> {
+    val url = AppDownloads.url(this)
+    val main = AppOption(detailText(url != null, version), url, buttonText())
+    if (this != AppPlatform.MACOS) return listOf(main)
+    val intel = stringResource(Res.string.apps_mac_intel_detail)
+    val intelDetail = if (macIntelUrl != null && version != null) stringResource(Res.string.apps_detail_version, intel, version) else intel
+    return listOf(main, AppOption(intelDetail, macIntelUrl, buttonText()))
+}
+
+/** The big button of an app at the top: filled, or a disabled "Coming soon". */
+@Composable
+private fun FeaturedButton(option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp)) {
+    val url = option.url
+    if (url == null) {
+        ComingSoon(featured = true)
+    } else {
+        DebouncedButton(onClick = { onOpen(url) }, modifier = modifier) { ButtonText(option.buttonText) }
+    }
+}
+
 /** "Coming soon": the button of an app that is not out yet, disabled (Ernesto, 29-nov-2026). */
 @Composable
 private fun ComingSoon(featured: Boolean = false) {
@@ -353,9 +380,8 @@ private fun ComingSoon(featured: Boolean = false) {
  */
 @Composable
 private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    val url = AppDownloads.url(platform)
     if (LocalCompactApps.current) {
-        CompactFeaturedApp(platform, url, version, macIntelUrl, onOpen)
+        CompactFeaturedApp(platform, version, macIntelUrl, onOpen)
         return
     }
     Column(
@@ -365,23 +391,16 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
     ) {
         Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Text(
-            platform.detailText(url != null, version),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Box(Modifier.padding(top = MtsTheme.spacing.sm)) {
-            if (url == null) {
-                ComingSoon(featured = true)
-            } else {
-                DebouncedButton(
-                    onClick = { onOpen(url) },
-                    modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
-                ) { ButtonText(platform.buttonText()) }
-            }
+        platform.options(version, macIntelUrl).forEachIndexed { index, option ->
+            Text(
+                option.detail,
+                modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.md else 0.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Box(Modifier.padding(top = MtsTheme.spacing.sm)) { FeaturedButton(option, onOpen) }
         }
-        if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
     }
 }
 
@@ -390,7 +409,8 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
  * system and the detail, and the button centered under them.
  */
 @Composable
-private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
+private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
+    val options = platform.options(version, macIntelUrl)
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -400,38 +420,23 @@ private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: Str
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
             Column {
                 Text(platform.title(), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    platform.detailText(url != null, version),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // One download: its line beside the icon. More (the Mac): each line over its own button.
+                if (options.size == 1) {
+                    Text(options[0].detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
-        if (url == null) {
-            ComingSoon(featured = true)
-        } else {
-            DebouncedButton(onClick = { onOpen(url) }, modifier = Modifier.widthIn(min = 220.dp)) { ButtonText(platform.buttonText()) }
+        options.forEach { option ->
+            if (options.size > 1) {
+                Text(option.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
+            FeaturedButton(option, onOpen, Modifier.widthIn(min = 220.dp))
         }
-        if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
     }
 }
 
 /** True inside the notice of the apps: [FeaturedApp] takes less height there. */
 private val LocalCompactApps = staticCompositionLocalOf { false }
-
-/** The DMG for Intel Macs, under the Mac. "Intel Macs: coming soon" while no release has it (Ernesto, 29-nov-2026). */
-@Composable
-private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
-    if (url == null) {
-        Text(
-            stringResource(Res.string.apps_mac_intel_soon),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    } else {
-        AppTextButton(onClick = { onOpen(url) }) { ButtonText(stringResource(Res.string.apps_mac_intel)) }
-    }
-}
 
 /**
  * One of the other apps: its icon, the system, where it comes from, and its button (a disabled "Coming soon" while it is not out). The button goes
@@ -440,40 +445,60 @@ private fun MacIntelLink(url: String?, onOpen: (String) -> Unit) {
  */
 @Composable
 private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    val url = AppDownloads.url(platform)
-    val buttonText = platform.buttonText()
+    val options = platform.options(version, macIntelUrl)
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
     val density = LocalDensity.current
-    val action: @Composable () -> Unit = {
-        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(buttonText) }
+    val soon = stringResource(Res.string.apps_soon)
+    val action: @Composable (AppOption) -> Unit = { option ->
+        val url = option.url
+        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(option.buttonText) }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val actionText = buttonCaps(if (url == null) stringResource(Res.string.apps_soon) else buttonText)
-        val actionWidth = with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() } + AppButtonPadding
+        val actionWidth = options.maxOf { option ->
+            val actionText = buttonCaps(if (option.url == null) soon else option.buttonText)
+            with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() }
+        } + AppButtonPadding
         // On a phone every button goes under its text, all alike (Ernesto, 29-nov-2026); on wider windows beside it,
         // unless a long text leaves no room.
         val besideTheName = !MtsTheme.windowWidth.isCompact &&
             maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
+        val single = options.size == 1
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
         ) {
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f)) {
                 Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    platform.detailText(url != null, version),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (platform == AppPlatform.MACOS) MacIntelLink(macIntelUrl, onOpen)
-                if (!besideTheName) {
-                    Box(Modifier.padding(top = MtsTheme.spacing.sm)) { action() }
+                options.forEachIndexed { index, option ->
+                    val detail: @Composable (Modifier) -> Unit = { modifier ->
+                        Text(
+                            option.detail,
+                            modifier = modifier,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    when {
+                        // The Mac on a wide window: each download on its own line, its button at the right.
+                        !single && besideTheName -> Row(
+                            modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.sm else 0.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                        ) {
+                            detail(Modifier.weight(1f))
+                            action(option)
+                        }
+                        else -> {
+                            detail(Modifier.padding(top = if (index > 0) MtsTheme.spacing.sm else 0.dp))
+                            if (!besideTheName) Box(Modifier.padding(top = MtsTheme.spacing.sm)) { action(option) }
+                        }
+                    }
                 }
             }
-            if (besideTheName) action()
+            if (single && besideTheName) action(options[0])
         }
     }
 }
