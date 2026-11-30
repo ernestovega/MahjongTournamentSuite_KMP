@@ -1,5 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -26,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
@@ -35,6 +38,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.open_another_projecti
 import mahjongtournamentsuite.adminapp.generated.resources.open_projection
 import mahjongtournamentsuite.adminapp.generated.resources.organizer_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_display
+import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_best_hand
+import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_chicken_hand
+import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_message
+import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_title
 import mahjongtournamentsuite.adminapp.generated.resources.timer_control
 import mahjongtournamentsuite.adminapp.generated.resources.timer_control_not_open_message
 import mahjongtournamentsuite.adminapp.generated.resources.timer_control_not_open_title
@@ -129,8 +136,52 @@ internal fun TimerControlContent(
                 }
             }
         },
-        sideCard = { modifier -> TimerDisplayCard(display, showOrganizerLogo = state.tournament?.mainOrganizerLogo() != null, independent = state.independent, modifier = modifier, change = ::change) },
+        sideCard = { modifier ->
+            Column(modifier, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                TimerDisplayCard(display, showOrganizerLogo = state.tournament?.mainOrganizerLogo() != null, independent = state.independent, modifier = Modifier.fillMaxWidth(), change = ::change)
+                // The alerts of the hands: only the kinds that the tournament counts (Ernesto, 2026-11-30).
+                state.tournament?.let { tournament ->
+                    val kinds = buildList {
+                        if (tournament.countBestHands) add(TimerAlertKind.BEST_HAND)
+                        if (tournament.countChickenHands) add(TimerAlertKind.CHICKEN_HAND)
+                    }
+                    if (!state.independent && kinds.isNotEmpty()) TimerAlertsCard(kinds, Modifier.fillMaxWidth())
+                }
+            }
+        },
     )
+}
+
+/** The switches of the alerts that the projections show over the clock, on by default and saved on this device. */
+@Composable
+private fun TimerAlertsCard(kinds: List<TimerAlertKind>, modifier: Modifier) {
+    val switches by TimerAlertSettings.all.collectAsState()
+    SectionCard(
+        modifier = modifier.testTag("timer_alerts_card"),
+        title = stringResource(Res.string.timer_alerts_title),
+        titleStyle = MaterialTheme.typography.titleLarge,
+        centerTitle = true,
+        verticalSpacing = 12.dp,
+    ) {
+        Text(stringResource(Res.string.timer_alerts_message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        kinds.forEach { kind ->
+            MtsSwitchRow(
+                checked = switches[kind] ?: true,
+                onCheckedChange = { on -> TimerAlertSettings.set(kind, on) },
+                modifier = Modifier.testTag("timer_alert_switch_${kind.key}"),
+            ) {
+                Text(
+                    stringResource(
+                        when (kind) {
+                            TimerAlertKind.BEST_HAND -> Res.string.timer_alerts_best_hand
+                            TimerAlertKind.CHICKEN_HAND -> Res.string.timer_alerts_chicken_hand
+                        },
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
 }
 
 /** How the projections look: the logos, the theme and the language. */

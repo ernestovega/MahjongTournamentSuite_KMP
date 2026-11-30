@@ -240,6 +240,14 @@
     <string name="timer_control_button">Timer-Steuerung</string>
     <string name="timer_control_not_open_title">Der Timer wird nicht projiziert</string>
     <string name="timer_control_not_open_message">Öffne ihn und zieh sein Fenster auf den Projektor. Die Uhr steuerst du von hier aus.</string>
+    <string name="timer_alert_best_hand_title">Neue beste Hand</string>
+    <string name="timer_alert_chicken_hand_title">Hühnerhand</string>
+    <string name="timer_alert_points">%1$d Punkte</string>
+    <string name="timer_alert_table">Tisch %1$d</string>
+    <string name="timer_alerts_title">Hinweise auf dem Bildschirm</string>
+    <string name="timer_alerts_message">Sie erscheinen ein paar Sekunden lang groß über der Uhr.</string>
+    <string name="timer_alerts_best_hand">Neue beste Hand des Turniers</string>
+    <string name="timer_alerts_chicken_hand">Jede Hühnerhand</string>
     <string name="rankings">Ranglisten</string>
     <string name="schedule_round_invalid_date">Runde %1$d hat ein ungültiges Datum.</string>
     <string name="schedule_round_outside_range">Runde %1$d muss im Zeitraum des Turniers liegen.</string>

@@ -240,6 +240,14 @@
     <string name="timer_control_button">Timer Control</string>
     <string name="timer_control_not_open_title">The Timer is not projected</string>
     <string name="timer_control_not_open_message">Open it and move its window to the projector. You run the clock from here.</string>
+    <string name="timer_alert_best_hand_title">New best hand</string>
+    <string name="timer_alert_chicken_hand_title">Chicken hand</string>
+    <string name="timer_alert_points">%1$d points</string>
+    <string name="timer_alert_table">Table %1$d</string>
+    <string name="timer_alerts_title">Alerts on screen</string>
+    <string name="timer_alerts_message">They show big over the clock for a few seconds.</string>
+    <string name="timer_alerts_best_hand">New best hand of the tournament</string>
+    <string name="timer_alerts_chicken_hand">Every chicken hand</string>
     <string name="rankings">Rankings</string>
     <string name="schedule_round_invalid_date">Round %1$d has an invalid date.</string>
     <string name="schedule_round_outside_range">Round %1$d must be inside the tournament date range.</string>

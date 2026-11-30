@@ -61,3 +61,12 @@ object ProjectionLanguageStorage {
 
     private fun key(kind: String) = "projectionLanguage.$kind"
 }
+
+/** A setting of the projections of this device that stays after the app closes, such as the alerts of the Timer. */
+object ProjectionSettingStorage {
+    fun loadFlag(key: String): Boolean? = LanguagePreferenceStorage.loadValue(key(key))?.toBooleanStrictOrNull()
+
+    fun saveFlag(key: String, value: Boolean) = LanguagePreferenceStorage.saveValue(key(key), value.toString())
+
+    private fun key(key: String) = "projectionSetting.$key"
+}

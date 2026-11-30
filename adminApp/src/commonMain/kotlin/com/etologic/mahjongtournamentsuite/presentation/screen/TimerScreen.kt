@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.GongIcon
@@ -142,6 +143,10 @@ fun TimerStandaloneScreen(
      * 2026-11-30). False: the buttons are on the Timer itself, as on Android and iOS.
      */
     separateControls: Boolean = timerControlsInSeparateScreen,
+    /** Alerts on screen from the start, held there. The screenshots set them. */
+    initialAlerts: List<ShownTimerAlert> = emptyList(),
+    /** False plays the [initialAlerts] in and out, one after the other, as the room sees them. */
+    holdInitialAlerts: Boolean = true,
 ) {
     val themeController = rememberScreenThemeController()
     val repository = koinInject<TournamentRepository>()
@@ -213,6 +218,16 @@ fun TimerStandaloneScreen(
                         ) {
                             EmaLogo(size = logoSize)
                         }
+                    }
+                    // A new best hand of the tournament and every chicken hand, big over the clock for a few seconds
+                    // (Ernesto, 2026-11-30). A Timer without a tournament has no hands.
+                    if (tournamentId != null) {
+                        TimerHandAlerts(
+                            tournamentId = tournamentId,
+                            presenter = if (initialAlerts.isEmpty()) koinInject<RankingPresenter>() else null,
+                            initialAlerts = initialAlerts,
+                            holdForever = initialAlerts.isNotEmpty() && holdInitialAlerts,
+                        )
                     }
                 }
             }

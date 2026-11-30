@@ -240,6 +240,14 @@
     <string name="timer_control_button">Timerstyrning</string>
     <string name="timer_control_not_open_title">Timern visas inte på projektorn</string>
     <string name="timer_control_not_open_message">Öppna den och dra fönstret till projektorn. Klockan styr du härifrån.</string>
+    <string name="timer_alert_best_hand_title">Ny bästa hand</string>
+    <string name="timer_alert_chicken_hand_title">Kycklinghand</string>
+    <string name="timer_alert_points">%1$d poäng</string>
+    <string name="timer_alert_table">Bord %1$d</string>
+    <string name="timer_alerts_title">Meddelanden på skärmen</string>
+    <string name="timer_alerts_message">De visas stort över klockan i några sekunder.</string>
+    <string name="timer_alerts_best_hand">Ny bästa hand i turneringen</string>
+    <string name="timer_alerts_chicken_hand">Varje kycklinghand</string>
     <string name="rankings">Rankingar</string>
     <string name="schedule_round_invalid_date">Omgång %1$d har ett ogiltigt datum.</string>
     <string name="schedule_round_outside_range">Omgång %1$d måste ligga inom turneringens datum.</string>

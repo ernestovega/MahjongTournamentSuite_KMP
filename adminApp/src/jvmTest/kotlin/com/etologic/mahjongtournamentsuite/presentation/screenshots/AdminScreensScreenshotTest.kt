@@ -51,15 +51,18 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.RolesScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundTimerController
+import com.etologic.mahjongtournamentsuite.presentation.screen.ShownTimerAlert
 import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerAlertSettings
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerDisplayLink
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerHandAlert
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentsScreen
@@ -197,6 +200,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun timerControl() = adminScreenshots("timer-control", ready = { waitForText("2:00:00") }) {
         TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
         TimerControlScreen(ONGOING, initialRound = 3, onOpenProjection = {}, onBack = {})
     }
 
@@ -205,6 +209,7 @@ class AdminScreensScreenshotTest {
     fun timerControlRunning() = adminScreenshots("timer-control-running", ready = { waitForText("1:30:00") }) {
         val controller = remember {
             TimerDisplayLink.reset()
+            TimerAlertSettings.reset()
             TimerDisplayLink.opened(ONGOING, "screenshot")
             RoundTimerController(RunningClockTournamentRepository(), ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS })
         }
@@ -222,6 +227,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun timerControlIndependent() = adminScreenshots("timer-control-independent", ready = { waitForText("2:00:00") }) {
         TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
         TimerControlScreen(null, initialRound = 1, onOpenProjection = {}, onBack = {})
     }
 
@@ -237,7 +243,55 @@ class AdminScreensScreenshotTest {
         },
     ) {
         TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
         TimerStandaloneScreen(ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS }, separateControls = true)
+    }
+
+    /**
+     * A new best hand of the tournament, big over the projected Timer for a few seconds (Ernesto, 2026-11-30): the
+     * player with the photo and the flag, the round and the table, and the points.
+     */
+    @Test
+    fun timerProjectionBestHandAlert() = adminScreenshots(
+        "timer-projection-alert-best-hand",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
+        TimerStandaloneScreen(
+            ONGOING,
+            initialRound = 3,
+            deviceNowMs = { RUNNING_NOW_MS },
+            separateControls = true,
+            initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.BestHand(playerId = 12, roundId = 3, tableId = 4, handId = 7, handScore = 88), name = "Ana María Fernández", country = "ES", photoUrl = null)),
+        )
+    }
+
+    /** A chicken hand over the projected Timer. A player without an EMA player shows as "Player N". */
+    @Test
+    fun timerProjectionChickenHandAlert() = adminScreenshots(
+        "timer-projection-alert-chicken-hand",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
+        TimerStandaloneScreen(
+            ONGOING,
+            initialRound = 3,
+            deviceNowMs = { RUNNING_NOW_MS },
+            separateControls = true,
+            initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.ChickenHand(playerId = 23, roundId = 3, tableId = 6, handId = 2), name = null, country = "", photoUrl = null)),
+        )
     }
 
     @Test
