@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppPlatform
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsSpot
@@ -49,7 +48,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -83,12 +81,10 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
-import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_message
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
-import mahjongtournamentsuite.playerapp.generated.resources.apps_this_device
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
 import org.jetbrains.compose.resources.DrawableResource
@@ -223,6 +219,21 @@ class WebApps(
 
     val showsNotice: Boolean get() = !closedThisLoad && AppDownloads.anyAvailable && !noticeHidden()
 
+    /**
+     * True while the dialog of the apps that "Get the app" opens shows (Ernesto, 30-nov-2026): the button of the More
+     * menu and of the sign-in opens the dialog, never the page, which only `/download` opens.
+     */
+    var dialogOpen: Boolean by mutableStateOf(false)
+        private set
+
+    fun openDialog() {
+        dialogOpen = true
+    }
+
+    fun closeDialog() {
+        dialogOpen = false
+    }
+
     fun closeNotice(forever: Boolean) {
         closedThisLoad = true
         if (forever) hideNotice()
@@ -346,11 +357,6 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
-        Text(
-            stringResource(Res.string.apps_this_device),
-            style = MaterialTheme.typography.labelLarge,
-            color = MtsTheme.colors.link,
-        )
         Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
@@ -387,11 +393,6 @@ private fun CompactFeaturedApp(platform: AppPlatform, url: String?, version: Str
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
             Column {
-                Text(
-                    stringResource(Res.string.apps_this_device),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MtsTheme.colors.link,
-                )
                 Text(platform.title(), style = MaterialTheme.typography.titleLarge)
                 Text(
                     platform.detailText(url != null, version),
@@ -526,7 +527,8 @@ internal fun AppList(
 }
 
 /**
- * The page of the apps: `/download`, the More menu and the sign-in open it. It has no back arrow (Ernesto,
+ * The page of the apps: only the address `/download` opens it (the admin app links to it). "Get the app" of the More
+ * menu and of the sign-in opens the dialog of the apps instead (Ernesto, 30-nov-2026). It has no back arrow (Ernesto,
  * 29-nov-2026): the back of the browser or of the system leaves it.
  */
 @Composable
@@ -549,15 +551,23 @@ fun AppsScreen() {
     }
 }
 
-/** The option of the More menu that opens the page of the apps. Only the web shows it. */
+/** The option of the More menu that opens the dialog of the apps. Only the web shows it. */
 @Composable
-fun AppsTopBarButton(navController: NavHostController) {
-    if (LocalWebApps.current == null) return
+fun AppsTopBarButton() {
+    val apps = LocalWebApps.current ?: return
     AppTopBarButton(
         text = stringResource(Res.string.apps_title),
         icon = Icons.Default.PhoneIphone,
-        onClick = { navController.navigate(AppsRoute) },
+        onClick = apps::openDialog,
     )
+}
+
+/** The dialog of the apps that "Get the app" opens, over every screen. Close closes it; it has no "Don't show again". */
+@Composable
+fun AppsDialog() {
+    val apps = LocalWebApps.current ?: return
+    if (!apps.dialogOpen) return
+    AppsNoticeDialog(device = apps.device, requested = true, onClose = { apps.closeDialog() })
 }
 
 /**
@@ -571,16 +581,21 @@ fun AppsNotice() {
     AppsNoticeDialog(device = apps.device, onClose = apps::closeNotice)
 }
 
-/** The dialog of [AppsNotice]. [onClose] gets true for "Don't show again". */
+/**
+ * The dialog of [AppsNotice] and of [AppsDialog]. [onClose] gets true for "Don't show again". [requested] is true when
+ * "Get the app" opened it: then it has only Close, without "Don't show again" or where to find the apps later.
+ */
 @Composable
-internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) -> Unit) {
+internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, onClose: (forever: Boolean) -> Unit) {
     val telemetry = LocalTelemetry.current
     val close = { forever: Boolean ->
-        val action = if (forever) TelemetryAppsAction.NOTICE_HIDDEN else TelemetryAppsAction.NOTICE_CLOSED
-        telemetry.event(TelemetryEvent.APPS, mapOf(TelemetryParam.ACTION to action))
+        if (!requested) {
+            val action = if (forever) TelemetryAppsAction.NOTICE_HIDDEN else TelemetryAppsAction.NOTICE_CLOSED
+            telemetry.event(TelemetryEvent.APPS, mapOf(TelemetryParam.ACTION to action))
+        }
         onClose(forever)
     }
-    TrackedDialog("AppsNotice") {
+    TrackedDialog(if (requested) "Apps" else "AppsNotice") {
         AlertDialog(
             onDismissRequest = { close(false) },
             title = { MtsDialogTitle(stringResource(Res.string.apps_notice_title)) },
@@ -591,14 +606,15 @@ internal fun AppsNoticeDialog(device: AppPlatform?, onClose: (forever: Boolean) 
                     modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp),
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
                 ) {
-                    MtsDialogText(stringResource(Res.string.apps_notice_message))
                     CompositionLocalProvider(LocalCompactApps provides true) { AppList(device) }
                     // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
                     MtsDialogButtons {
                         DebouncedButton(onClick = { close(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
-                        AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
+                        if (!requested) {
+                            AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
+                        }
                     }
-                    Text(
+                    if (!requested) Text(
                         stringResource(Res.string.apps_notice_later),
                         // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
                         modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
