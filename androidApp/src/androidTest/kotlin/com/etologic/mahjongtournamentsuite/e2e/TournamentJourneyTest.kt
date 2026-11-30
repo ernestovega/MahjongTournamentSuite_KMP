@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -51,13 +50,13 @@ class TournamentJourneyTest : AdminE2eTest() {
         c.field("Short name").performTextInputText("JOURNEY")
         c.field("Players").performTextReplacementText("16")
         c.field("Rounds").performTextReplacementText("2")
-        c.clickLastButton("Venue")
+        // The form has no default duration. All its sections are on one page, so no tab opens.
+        c.field("Match duration (minutes)").performTextReplacementText("120")
         c.chooseInSelectField("Country", "Spain")
         c.field("City").performTextInputText("Madrid")
         c.field("Venue name").performTextInputText("E2E club")
         c.field("Address").performTextInputText("Calle Mayor 1, Madrid")
         c.field("Contact email").performTextInputText("e2e@example.com")
-        c.clickLastButton("Schedule")
         c.waitForText("Round 2")
         val today = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
         val dates = c.onAllNodes(hasSetTextAction() and hasText("Date"))
@@ -67,9 +66,7 @@ class TournamentJourneyTest : AdminE2eTest() {
             times[index].performTextReplacement("${10 + index}:00")
         }
         // A tournament needs a main organizer: the test club of the seed.
-        c.clickLastButton("Organizers")
         c.chooseInSelectField("Main organizer", "Test Mahjong Club")
-        c.clickLastButton("General")
         c.clickButton("Create")
         // The app draws the seating, and then it opens the players of the new tournament.
         c.waitForText("Tournament players", timeoutMs = 90_000)
@@ -97,33 +94,28 @@ class TournamentJourneyTest : AdminE2eTest() {
         c.waitForText("Players & results")
     }
 
-    /** Play on the Timer of the tournament. The Timer opens in its own window, which the test closes again. */
+    /**
+     * Start on Timer Control, the screen that runs the clock of the tournament. One round plays at a time, so the
+     * organizer stops the round before first, then picks the next round and starts it.
+     */
     private fun startRoundOnTheTimer(tournamentId: String, round: Int) {
-        c.clickButton("Timer")
-        c.waitForAnyText("Start timer", "Pause timer")
-        // The Timer opens on the round in play, and it hides the round arrows while its clock runs.
-        // The organizer pauses the previous round first, and then moves to the next round.
-        val deadline = System.currentTimeMillis() + 30_000
-        while (true) {
-            c.settle()
-            if (c.isOnScreen("Round $round") && c.isOnScreen("Start timer")) break
-            check(System.currentTimeMillis() < deadline) { "The Timer did not reach round $round" }
-            when {
-                c.isOnScreen("Pause timer") -> {
-                    c.clickButton("Pause timer")
-                    c.waitForText("Start timer")
-                }
-                c.isOnScreen("Increase round") -> c.clickButton("Increase round")
-            }
+        c.clickButton("Timer Control")
+        c.waitForText("Timer control")
+        c.waitForAnyText("Start", "Pause timer")
+        if (c.isOnScreen("Stop the round")) {
+            c.clickButton("Stop the round")
+            c.waitForText("Stop the round?")
+            c.clickButton("Stop")
+            c.waitForNoText("Stop the round?")
+            c.waitForNoText("Stop the round")
         }
-        // The rounds are planned for 10:00 and 11:00 today. After that time the Timer says that the round should have
-        // started ("Press Start when the gong sounds"), before it "Press Start when the starting gong sounds".
-        c.waitForText("Press Start when the", substring = true)
-        c.clickButton("Start timer")
-        c.waitForText("Pause timer")
+        c.clickButton("Round $round")
+        c.waitForText("Not started")
+        c.clickButton("Start")
+        // The tables of the round before are all completed, so no question about open tables comes.
+        c.waitForText("Running")
         check(JourneyApi.hasClock(tournamentId, round)) { "Round $round has no clock on the server" }
-        shell("input keyevent KEYCODE_BACK")
-        c.waitForNoText("Pause timer")
+        c.clickButton("Back")
         c.waitForText("Players & results")
     }
 
@@ -224,15 +216,10 @@ class TournamentJourneyTest : AdminE2eTest() {
         writeTheLastHandInTheEditor(winner = 1, loser = lastTable.playerIds.first { it != 1 })
         waitForTournamentCompleted(tournamentId, tables, completed = true)
 
-        // The ranking hides the first three places until the organizer shows them. Slot 1 won every hand of its tables.
-        c.clickButton("Ranking")
-        c.waitForText("Start automatic paging")
-        c.waitForText("???")
-        c.assertNoText(players[0].lastName, substring = true)
-        // The box and its text are one control (MtsCheckboxRow). After the Timer window the system can refuse a touch.
-        c.onAllNodes(isToggleable() and hasText("Show first 3")).onLast().tap()
-        c.waitForText(players[0].lastName, substring = true)
+        // Slot 1 won every hand of its tables. Ranking Control opens on the finished tournament.
         check(JourneyApi.finalRank(tournamentId, players[0].emaId) == 1) { "Slot 1 is not first in the final ranking" }
+        c.clickButton("Ranking Control")
+        c.waitForText("Projected ranking control")
     }
 
     private companion object {
