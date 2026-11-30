@@ -48,17 +48,21 @@ browser. The staging app does not take the links.
 
 Two buttons of the top bar of the tournament screen:
 
-- "QR" (next to Timer and Ranking) opens a window of its own (a browser tab on the web, a window on the desktop, an activity on
-  Android) with the code as big as it fits, black on white. On a wide screen, beside the code: the logo of the main organizer (or
+- "QR" (next to Timer and Ranking) always opens the screen "QR Control" (`TableQrControlScreen`, route
+  `TableQrControlRoute`), like the Ranking opens its control (Ernesto, 2026-11-30). The projection opens from there:
+  "Open projection" in the top bar (and in the card shown while none is open), and with one open "Open another
+  projection", so the room can have several screens. The control chooses the theme of the projection, Light, black on
+  white, or Dark, with the code white on dark too (iOS and Android cameras read it; an old scanner app may not, then
+  use light), and its language; every open window follows them at once (`TableQrDisplayLink`, over the
+  BroadcastChannel of the ranking on the web).
+  The projection is a window of its own (a browser tab on the web, a window on the desktop, an activity on Android, a
+  sheet on iOS) with the code as big as it fits. On a wide screen, beside the code: the logo of the main organizer (or
   its initial on its color when it has no logo) and the name of the tournament at the top, the sentence to scan in big
   in the middle (on two lines), and "Or just open the app:" over the main site (only the host, `mts.mahjongmadrid.com`,
-  not the full link) at the bottom, all centred, to project it. The "QR" button opens a menu
-  to choose the theme of the window (`TableQrTopBarButton`): Light, black on white, or Dark, with the code white on
-  dark too (iOS and Android cameras read it; an old scanner app may not, then open it in light). With the window
-  already open, the menu marks its theme and a choice changes it at once, without opening another window; "Open
-  another window" opens one more, and every window of the QR follows the same theme
-  (`TableQrDisplayLink`, over the BroadcastChannel of the ranking on the web) (`TableQrProjectionScreen`, screen `TableQrProjection`). The window gets the name, the link, the logo address and
-  the name and color of the organizer, so it loads nothing and needs no session;
+  not the full link) at the bottom, all centred. A margin of 8 % of the shorter side of the window (at least 24 dp)
+  keeps the code and the texts clear of its edges (`TableQrProjectionScreen`, screen `TableQrProjection`). The window
+  gets the name, the link, the logo address and the name and color of the organizer, so it loads nothing and needs no
+  session;
 - "Tables IDs" (in the "More" menu) opens a dialog like the one of the ID cards (`TablesIdsDialog`, dialog
   `CreateTablesIds`): 1, 2, 4, 6 or 8 cards per A4 sheet, the size of each card, a preview of the first sheet, and
   "Create PDF", which makes `GET /tournaments/{id}/table-qr-codes?perSheet=1|2|4|6|8` (permission `tournament.view`). Each card
@@ -74,5 +78,5 @@ Two buttons of the top bar of the tournament screen:
 - Backend: `tableQrService.test.ts` (link, texts, cards per sheet, landscape cards, pages, a logo that cannot be read).
 - App: `TableQrLinkPresenterTest` and `RegistrationLinkTest` (the links), `SitePagesLinkTest` (every folder and file of
   the site goes to the browser in the Android app, and the backend refuses their names as link names),
-  `TableQrTextsTest` (main site, name for the initial), `TournamentScreenUiTest` (QR in the bar, Tables IDs in More),
+  `TableQrTextsTest` (main site, name for the initial), `TournamentScreenUiTest` (QR in the bar opens QR Control, Tables IDs in More), `TableQrControlScreenUiTest`,
   and the screenshots `table-qr-projection` and the dialogs `tables-ids`, `tables-ids-6`, `tables-ids-8` (admin).

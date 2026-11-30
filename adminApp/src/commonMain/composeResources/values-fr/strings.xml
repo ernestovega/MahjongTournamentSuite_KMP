@@ -1208,6 +1208,11 @@ Change les places dans Inscriptions.</string>
     <string name="table_qr_top_bar">IDs de table</string>
     <string name="table_qr_button">IDs de table</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Contrôle du QR</string>
+    <string name="table_qr_open_projection">Ouvrir la projection</string>
+    <string name="table_qr_open_another_projection">Ouvrir une autre projection</string>
+    <string name="table_qr_control_not_open_title">Le QR n'est pas projeté</string>
+    <string name="table_qr_control_not_open_message">Choisissez son thème et sa langue, ouvrez-le et placez sa fenêtre sur le projecteur. Vous pouvez en ouvrir plusieurs.</string>
     <string name="open_another_window">Ouvrir une autre fenêtre</string>
     <string name="table_qr_print_title">Imprimer les cartes des tables</string>
     <string name="table_qr_per_sheet">Cartes par feuille</string>

@@ -1208,6 +1208,11 @@ Change the places in Registrations.</string>
     <string name="table_qr_top_bar">Tables IDs</string>
     <string name="table_qr_button">Tables IDs</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR Control</string>
+    <string name="table_qr_open_projection">Open projection</string>
+    <string name="table_qr_open_another_projection">Open another projection</string>
+    <string name="table_qr_control_not_open_title">The QR is not projected</string>
+    <string name="table_qr_control_not_open_message">Choose its theme and language, open it and move its window to the projector. You can open several.</string>
     <string name="open_another_window">Open another window</string>
     <string name="table_qr_print_title">Print the cards of the tables</string>
     <string name="table_qr_per_sheet">Cards per sheet</string>

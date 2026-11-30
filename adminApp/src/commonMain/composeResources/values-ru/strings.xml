@@ -1258,6 +1258,11 @@
     <string name="table_qr_top_bar">ID столов</string>
     <string name="table_qr_button">ID столов</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Управление QR</string>
+    <string name="table_qr_open_projection">Открыть проекцию</string>
+    <string name="table_qr_open_another_projection">Открыть ещё одну проекцию</string>
+    <string name="table_qr_control_not_open_title">QR-код не проецируется</string>
+    <string name="table_qr_control_not_open_message">Выберите тему и язык, откройте его и перенесите окно на проектор. Можно открыть несколько.</string>
     <string name="open_another_window">Открыть ещё одно окно</string>
     <string name="table_qr_print_title">Печать карточек столов</string>
     <string name="table_qr_per_sheet">Карточек на лист</string>

@@ -102,6 +102,10 @@ data class RoundControlRoute(val tournamentId: String, val round: Int = 1)
 @Serializable
 data class RankingControlRoute(val tournamentId: String)
 
+/** Runs the projected QR of a tournament: its theme, its language and its windows (Ernesto, 2026-11-30). */
+@Serializable
+data class TableQrControlRoute(val tournamentId: String)
+
 @Serializable
 data class ActivityRoute(val tournamentId: String? = null)
 

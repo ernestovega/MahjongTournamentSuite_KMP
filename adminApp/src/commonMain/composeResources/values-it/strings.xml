@@ -1208,6 +1208,11 @@ Cambia i posti in Iscrizioni.</string>
     <string name="table_qr_top_bar">ID dei tavoli</string>
     <string name="table_qr_button">ID dei tavoli</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Controllo del QR</string>
+    <string name="table_qr_open_projection">Apri proiezione</string>
+    <string name="table_qr_open_another_projection">Apri un'altra proiezione</string>
+    <string name="table_qr_control_not_open_title">Il QR non è proiettato</string>
+    <string name="table_qr_control_not_open_message">Scegli tema e lingua, aprilo e porta la sua finestra sul proiettore. Puoi aprirne più di una.</string>
     <string name="open_another_window">Apri un'altra finestra</string>
     <string name="table_qr_print_title">Stampa le schede dei tavoli</string>
     <string name="table_qr_per_sheet">Schede per foglio</string>

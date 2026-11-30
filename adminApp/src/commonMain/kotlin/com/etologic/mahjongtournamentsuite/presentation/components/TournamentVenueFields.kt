@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +48,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.place_field_name
 import mahjongtournamentsuite.adminapp.generated.resources.venue_error_required
 import mahjongtournamentsuite.adminapp.generated.resources.venue_name
 import org.jetbrains.compose.resources.stringResource
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
 /** The fields that a Google Maps link can fill. A field that the link filled is locked. */
 private enum class PlaceField { NAME, ADDRESS, COUNTRY, CITY }
@@ -205,9 +205,8 @@ fun TournamentPlaceFields(
         OutlinedTextField(
             value = venue.mapUrl,
             onValueChange = { onVenueChange(venue.copy(mapUrl = it.take(VENUE_MAP_URL_MAX_LENGTH))) },
-            label = {
-                if (placeRequired) RequiredLabel(stringResource(Res.string.google_maps_link)) else Text(stringResource(Res.string.google_maps_link))
-            },
+            title = stringResource(Res.string.google_maps_link),
+            required = placeRequired,
             placeholder = { Text(stringResource(Res.string.https_maps_app_goo_gl)) },
             supportingText = {
                 Text(
@@ -227,7 +226,7 @@ fun TournamentPlaceFields(
         OutlinedTextField(
             value = venue.name,
             onValueChange = { onVenueChange(venue.copy(name = it.take(VENUE_NAME_MAX_LENGTH))) },
-            label = { Text(nameLabel ?: stringResource(Res.string.venue_name)) },
+            title = nameLabel ?: stringResource(Res.string.venue_name),
             isError = venueError != null,
             singleLine = true,
             enabled = enabled && PlaceField.NAME !in locked,
@@ -236,7 +235,7 @@ fun TournamentPlaceFields(
         OutlinedTextField(
             value = venue.address,
             onValueChange = { onVenueChange(venue.copy(address = it.take(VENUE_ADDRESS_MAX_LENGTH))) },
-            label = { Text(stringResource(Res.string.address)) },
+            title = stringResource(Res.string.address),
             isError = venueError != null,
             enabled = enabled && PlaceField.ADDRESS !in locked,
             modifier = Modifier.fillMaxWidth(),
@@ -264,7 +263,8 @@ fun TournamentPlaceFields(
             OutlinedTextField(
                 value = hostCity,
                 onValueChange = onHostCityChange,
-                label = { if (placeRequired) RequiredLabel(stringResource(Res.string.city)) else Text(stringResource(Res.string.city)) },
+                title = stringResource(Res.string.city),
+                required = placeRequired,
                 singleLine = true,
                 isError = cityError != null,
                 supportingText = cityError?.let { message -> { Text(message) } },
@@ -278,7 +278,8 @@ fun TournamentPlaceFields(
             OutlinedTextField(
                 value = venue.contactEmail,
                 onValueChange = { onVenueChange(venue.copy(contactEmail = it.take(CONTACT_EMAIL_MAX_LENGTH))) },
-                label = { RequiredLabel(stringResource(Res.string.contact_email)) },
+                title = stringResource(Res.string.contact_email),
+                required = true,
                 placeholder = { Text(stringResource(Res.string.organizers_example_com)) },
                 isError = contactEmailError != null,
                 supportingText = contactEmailError?.let { message -> { Text(message) } },
@@ -290,16 +291,14 @@ fun TournamentPlaceFields(
     }
 }
 
-private fun Modifier.optionalFocusRequester(focusRequester: FocusRequester?): Modifier =
-    if (focusRequester != null) focusRequester(focusRequester) else this
+private fun Modifier.optionalFocusRequester(focusRequester: FocusRequester?): Modifier = if (focusRequester != null) focusRequester(focusRequester) else this
 
 /** A venue needs a Google Maps link, or a name and an address that the user types. Returns null when it is valid. */
-fun venueRequiredError(venue: TournamentVenue): UiText? =
-    if (venue.mapUrl.isBlank() && (venue.name.isBlank() || venue.address.isBlank())) {
-        UiText.of(Res.string.venue_error_required)
-    } else {
-        null
-    }
+fun venueRequiredError(venue: TournamentVenue): UiText? = if (venue.mapUrl.isBlank() && (venue.name.isBlank() || venue.address.isBlank())) {
+    UiText.of(Res.string.venue_error_required)
+} else {
+    null
+}
 
 /** The contact email is required and must look like an email address. Returns null when it is valid. */
 fun contactEmailRequiredError(email: String): UiText? = when {

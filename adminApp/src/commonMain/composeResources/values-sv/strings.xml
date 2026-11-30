@@ -1208,6 +1208,11 @@ Antalet spelare kan bara ändras före den första given.</string>
     <string name="table_qr_top_bar">Bord-ID</string>
     <string name="table_qr_button">Bord-ID</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-styrning</string>
+    <string name="table_qr_open_projection">Öppna projektion</string>
+    <string name="table_qr_open_another_projection">Öppna en projektion till</string>
+    <string name="table_qr_control_not_open_title">QR-koden projiceras inte</string>
+    <string name="table_qr_control_not_open_message">Välj tema och språk, öppna den och flytta fönstret till projektorn. Du kan öppna flera.</string>
     <string name="open_another_window">Öppna ett fönster till</string>
     <string name="table_qr_print_title">Skriv ut bordens kort</string>
     <string name="table_qr_per_sheet">Kort per ark</string>
