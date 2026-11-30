@@ -1207,6 +1207,11 @@ Die Spielerzahl kann sich nur vor der ersten Hand ändern.</string>
     <string name="table_qr_top_bar">Tisch-IDs</string>
     <string name="table_qr_button">Tisch-IDs</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-Steuerung</string>
+    <string name="table_qr_open_projection">Projektion öffnen</string>
+    <string name="table_qr_open_another_projection">Weitere Projektion öffnen</string>
+    <string name="table_qr_control_not_open_title">Der QR-Code wird nicht projiziert</string>
+    <string name="table_qr_control_not_open_message">Wähle Design und Sprache, öffne ihn und zieh sein Fenster auf den Projektor. Du kannst mehrere öffnen.</string>
     <string name="open_another_window">Weiteres Fenster öffnen</string>
     <string name="table_qr_print_title">Karten der Tische drucken</string>
     <string name="table_qr_per_sheet">Karten pro Blatt</string>
