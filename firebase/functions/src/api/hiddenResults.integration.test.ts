@@ -107,6 +107,24 @@ describe("hidden results", () => {
     assert.equal(tableOf((await get(`/public/tournaments/${tournamentId}/tables-with-hands`)).body.tables, 2).table.resultsHidden, true);
   });
 
+  it("lets the staff hide the results from a round on, or show them all with 0", async () => {
+    const other = await seedTournament({ tables: [{ roundId: 1, tableId: 1 }] });
+    await db.doc(`tournaments/${other}`).update({ numRounds: 3, resultsRevealed: true });
+    const url = `/tournaments/${other}/results-visibility`;
+    assert.equal((await server.request("POST", url, { token: seated.token, body: { hideResultsFromRound: 3 } })).status, 403);
+    assert.equal((await server.request("POST", url, { token: admin.token, body: { hideResultsFromRound: 4 } })).status, 400);
+
+    assert.equal((await server.request("POST", url, { token: admin.token, body: { hideResultsFromRound: 3 } })).status, 200);
+    let tournament = (await get(`/public/tournaments/${other}`)).body;
+    assert.equal(tournament.hideResultsFromRound, 3);
+    // Hiding anew waits for a new reveal.
+    assert.equal(tournament.resultsRevealed, false);
+
+    assert.equal((await server.request("POST", url, { token: admin.token, body: { hideResultsFromRound: 0 } })).status, 200);
+    tournament = (await get(`/public/tournaments/${other}`)).body;
+    assert.equal(tournament.hideResultsFromRound, null);
+  });
+
   it("refuses a reveal in a tournament that hides nothing", async () => {
     const open = await seedTournament({ tables: [{ roundId: 1, tableId: 1 }] });
     const answer = await server.request("POST", `/tournaments/${open}/results-visibility`, { token: admin.token, body: { revealed: true } });

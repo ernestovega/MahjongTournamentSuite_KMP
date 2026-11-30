@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 
 import { db } from "../firebase";
 import { setRoundCloseEnqueuer } from "../services/matchTimeTaskService";
+import { setResultsRevealed } from "../services/resultsVisibility";
 import { createTournament } from "../services/tournamentsService";
 import { createAccount, giveEmaIdToAccount, requireAuthEmulator, startServer, type TestAccount, type TestServer } from "../testing/authFixtures";
 import { validDrawTables } from "../testing/draw";
@@ -109,6 +110,8 @@ describe("a tournament from its creation to the final ranking", () => {
 
     const stored = await db.doc(`tournaments/${tournamentId}`).get();
     assert.equal(stored.get("isCompleted"), false);
+    // A new tournament hides the last round from the players until the prize giving (Ernesto, 2026-11-30).
+    assert.equal(stored.get("hideResultsFromRound"), ROUNDS);
     const reply = await api("GET", `/public/tournaments/${tournamentId}/round-clocks`, null);
     assert.equal(reply.status, 200);
     assert.deepEqual((reply.body as { roundClocks: unknown[] }).roundClocks, []);
@@ -173,6 +176,9 @@ describe("a tournament from its creation to the final ranking", () => {
 
   it("shows the final ranking: the player who won every hand is first", async () => {
     const winner = accounts.get(1)!;
+    const hidden = await api("GET", `/public/statistics/persons/${winner.emaId}/standings?tournaments=${tournamentId}`, null);
+    assert.deepEqual((hidden.body as { standings: unknown[] }).standings, [], "hidden until the prize giving");
+    await setResultsRevealed(tournamentId, true);
     const reply = await api("GET", `/public/statistics/persons/${winner.emaId}/standings?tournaments=${tournamentId}`, null);
     assert.equal(reply.status, 200, JSON.stringify(reply.body));
     const [standing] = (reply.body as { standings: Array<{ rank: number; of: number; points: number }> }).standings;

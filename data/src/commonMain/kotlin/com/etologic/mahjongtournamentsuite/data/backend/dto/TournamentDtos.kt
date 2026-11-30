@@ -523,6 +523,8 @@ data class RoundTablesWithHandsResponseDto(
 data class ResultsVisibilityDto(
     val revealed: Boolean? = null,
     val resultsRevealed: Boolean? = null,
+    /** The round from which the players do not see the results; 0 shows them all (Ernesto, 2026-11-30). */
+    val hideResultsFromRound: Int? = null,
 )
 
 @Serializable

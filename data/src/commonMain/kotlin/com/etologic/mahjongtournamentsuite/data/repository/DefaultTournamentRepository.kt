@@ -268,6 +268,17 @@ class DefaultTournamentRepository(
         },
     )
 
+    override suspend fun setHideResultsFromRound(tournamentId: String, round: Int): AppResult<Unit> = runCatching {
+        withFreshIdToken { idToken -> backendApi.setHideResultsFromRound(idToken, tournamentId, round) }
+        cache.markStale(GLOBAL_TOURNAMENTS_CACHE_KEY)
+    }.fold(
+        onSuccess = { AppResult.Success(Unit) },
+        onFailure = { throwable ->
+            logger.w(throwable) { "Changing the hidden results failed." }
+            AppResult.Failure(throwable.toTournamentAppError())
+        },
+    )
+
     override suspend fun getOwnHiddenTables(tournamentId: String): AppResult<List<Pair<TableState, List<TableHand>>>> = runCatching {
         withFreshIdToken { idToken -> backendApi.getOwnHiddenTables(idToken, tournamentId).tables.map { it.toDomain() } }
     }.fold(
