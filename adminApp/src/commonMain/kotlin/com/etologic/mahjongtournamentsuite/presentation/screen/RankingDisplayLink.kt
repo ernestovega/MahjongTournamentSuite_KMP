@@ -109,23 +109,26 @@ data class RankingDisplayStatus(
     val tournamentName: String? = null,
 )
 
+/** The places of a list on its podium: the first three. The other rows go in the columns of the parts. */
+internal const val RANKING_PODIUM_PLACES = 3
+
 /**
- * Which screen of a list of [rows] the room sees, and how many it takes, as the paging goes: [firstScreenRows] rows on
- * the first screen (under the title), [screenRows] on the others, [perScroll] rows further each time. [firstItem] is
- * the first item on screen; item 0 is the head of the list, row i is item i + 1.
+ * How many parts (screens) a list of [rows] takes on the projection (Ernesto, 2026-11-30): the first part shows the
+ * podium and [firstRows] rows beside it (under it on a phone), and each other part [perPart] rows.
  */
-internal fun rankingScrollPart(rows: Int, perScroll: Int, firstScreenRows: Int, screenRows: Int, firstItem: Int): Pair<Int, Int> {
-    val step = perScroll.coerceAtLeast(1)
-    val starts = mutableListOf(0)
-    while (starts.size <= rows) {
-        val start = starts.last()
-        val lastVisibleItem = if (start == 0) firstScreenRows else start + screenRows - 1
-        val next = start + step + if (start == 0) 1 else 0
-        if (lastVisibleItem >= rows || next > rows) break
-        starts += next
-    }
-    val current = starts.indexOfLast { it <= firstItem }.coerceAtLeast(0) + 1
-    return current to starts.size
+internal fun rankingPartCount(rows: Int, firstRows: Int, perPart: Int): Int {
+    val left = rows - RANKING_PODIUM_PLACES - firstRows.coerceAtLeast(0)
+    if (left <= 0) return 1
+    val step = perPart.coerceAtLeast(1)
+    return 1 + (left + step - 1) / step
+}
+
+/** The indices of the rows of a list of [rows] that [part] (from 0) shows out of the podium. See [rankingPartCount]. */
+internal fun rankingPartRows(rows: Int, part: Int, firstRows: Int, perPart: Int): IntRange {
+    val first = firstRows.coerceAtLeast(0)
+    val start = if (part <= 0) RANKING_PODIUM_PLACES else RANKING_PODIUM_PLACES + first + (part - 1) * perPart.coerceAtLeast(1)
+    val count = if (part <= 0) first else perPart.coerceAtLeast(1)
+    return start until minOf(rows, start + count)
 }
 
 @Serializable
