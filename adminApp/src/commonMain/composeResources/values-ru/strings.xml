@@ -106,6 +106,8 @@
     <string name="show_first_3">Показать первых 3</string>
     <string name="previous_ranking_list">Предыдущий список рейтинга</string>
     <string name="next_ranking_list">Следующий список рейтинга</string>
+    <string name="ranking_control_previous_step">Предыдущий экран</string>
+    <string name="ranking_control_next_step">Следующий экран</string>
     <string name="show_fewer_rows">Показать меньше строк</string>
     <string name="show_more_rows">Показать больше строк</string>
     <string name="use_a_shorter_page_interval">Сократить интервал смены страниц</string>

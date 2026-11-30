@@ -106,6 +106,8 @@
     <string name="show_first_3">Eerste 3 tonen</string>
     <string name="previous_ranking_list">Vorige klassementslijst</string>
     <string name="next_ranking_list">Volgende klassementslijst</string>
+    <string name="ranking_control_previous_step">Vorig scherm</string>
+    <string name="ranking_control_next_step">Volgend scherm</string>
     <string name="show_fewer_rows">Minder rijen tonen</string>
     <string name="show_more_rows">Meer rijen tonen</string>
     <string name="use_a_shorter_page_interval">Korter pagina-interval gebruiken</string>
