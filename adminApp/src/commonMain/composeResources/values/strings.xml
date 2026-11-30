@@ -110,7 +110,8 @@
     <string name="next_ranking_list">Next ranking list</string>
     <string name="ranking_control_previous_step">Previous screen</string>
     <string name="ranking_control_next_step">Next screen</string>
-    <string name="ranking_control_projection_hidden">The projection is not on screen: its tab is in the background or its window is minimized. It shows your changes when it is visible again, and its countdown waits until then.</string>
+    <string name="ranking_control_projection_hidden_title">The projection is not on screen</string>
+    <string name="ranking_control_projection_hidden">Its tab is in the background or its window is minimized. Your changes and its countdown wait until it shows again.</string>
     <string name="show_fewer_rows">Show fewer rows</string>
     <string name="show_more_rows">Show more rows</string>
     <string name="use_a_shorter_page_interval">Use a shorter page interval</string>
@@ -1273,7 +1274,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_control_not_open_message">Open it and move its window to the projector. You run it from here.</string>
     <string name="open_projection">Open projection</string>
     <string name="open_another_projection">Open another projection</string>
-    <string name="ranking_control_on_screen">On screen: %1$s</string>
+    <string name="ranking_control_on_screen">On screen</string>
     <string name="ranking_control_next_in">Next in %1$d s</string>
     <string name="ranking_control_paused">Paused</string>
     <string name="ranking_control_playback">Paging</string>

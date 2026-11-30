@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -340,7 +341,7 @@ class RankingScreenUiTest {
         onNodeWithTag("ranking_control_page_chicken-hands").performScrollTo().performClick()
         mainClock.advanceTimeBy(600)
         waitForIdle()
-        onAllNodesWithText("On screen: Chicken hands").onFirst().assertExists()
+        onNodeWithTag("ranking_control_on_screen").assertTextEquals("Chicken hands")
         // Back and on, one screen at a time: each list here takes one, so the steps go from list to list.
         fun step(tag: String) {
             pressClock += 1.seconds
@@ -349,9 +350,9 @@ class RankingScreenUiTest {
             waitForIdle()
         }
         step("ranking_control_previous")
-        onAllNodesWithText("On screen: Players").onFirst().assertExists()
+        onNodeWithTag("ranking_control_on_screen").assertTextEquals("Players")
         step("ranking_control_next")
-        onAllNodesWithText("On screen: Chicken hands").onFirst().assertExists()
+        onNodeWithTag("ranking_control_on_screen").assertTextEquals("Chicken hands")
         // Each control counts once in the analytics; the theme does not count.
         assertEquals(
             listOf(

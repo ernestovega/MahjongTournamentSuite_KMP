@@ -110,7 +110,8 @@
     <string name="next_ranking_list">Elenco di classifica successivo</string>
     <string name="ranking_control_previous_step">Schermata precedente</string>
     <string name="ranking_control_next_step">Schermata successiva</string>
-    <string name="ranking_control_projection_hidden">La proiezione non è visibile: la sua scheda è in secondo piano o la sua finestra è ridotta a icona. Mostrerà le tue modifiche quando tornerà visibile, e il suo conto alla rovescia aspetta fino ad allora.</string>
+    <string name="ranking_control_projection_hidden_title">La proiezione non è visibile</string>
+    <string name="ranking_control_projection_hidden">La sua scheda è in secondo piano o la sua finestra è ridotta a icona. Le tue modifiche e il suo conto alla rovescia aspettano che torni visibile.</string>
     <string name="show_fewer_rows">Mostra meno righe</string>
     <string name="show_more_rows">Mostra più righe</string>
     <string name="use_a_shorter_page_interval">Usa un intervallo di pagina più breve</string>
@@ -1273,7 +1274,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_control_not_open_message">Aprila e porta la sua finestra sul proiettore. La controlli da qui.</string>
     <string name="open_projection">Apri la proiezione</string>
     <string name="open_another_projection">Apri un'altra proiezione</string>
-    <string name="ranking_control_on_screen">Sullo schermo: %1$s</string>
+    <string name="ranking_control_on_screen">Sullo schermo</string>
     <string name="ranking_control_next_in">Successivo tra %1$d s</string>
     <string name="ranking_control_paused">In pausa</string>
     <string name="ranking_control_playback">Scorrimento</string>

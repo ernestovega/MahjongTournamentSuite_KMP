@@ -110,7 +110,8 @@
     <string name="next_ranking_list">Следующий список рейтинга</string>
     <string name="ranking_control_previous_step">Предыдущий экран</string>
     <string name="ranking_control_next_step">Следующий экран</string>
-    <string name="ranking_control_projection_hidden">Проекция не видна: её вкладка в фоне или окно свёрнуто. Твои изменения появятся, когда она снова станет видна, а обратный отсчёт до тех пор ждёт.</string>
+    <string name="ranking_control_projection_hidden_title">Проекция не видна</string>
+    <string name="ranking_control_projection_hidden">Её вкладка в фоне или окно свёрнуто. Твои изменения и обратный отсчёт ждут, пока она снова станет видна.</string>
     <string name="show_fewer_rows">Показать меньше строк</string>
     <string name="show_more_rows">Показать больше строк</string>
     <string name="use_a_shorter_page_interval">Сократить интервал смены страниц</string>
@@ -1327,7 +1328,7 @@
     <string name="ranking_control_not_open_message">Откройте его и перетащите окно на проектор. Управляйте им отсюда.</string>
     <string name="open_projection">Открыть проекцию</string>
     <string name="open_another_projection">Открыть ещё одну проекцию</string>
-    <string name="ranking_control_on_screen">На экране: %1$s</string>
+    <string name="ranking_control_on_screen">На экране</string>
     <string name="ranking_control_next_in">Далее через %1$d с</string>
     <string name="ranking_control_paused">Пауза</string>
     <string name="ranking_control_playback">Пролистывание</string>

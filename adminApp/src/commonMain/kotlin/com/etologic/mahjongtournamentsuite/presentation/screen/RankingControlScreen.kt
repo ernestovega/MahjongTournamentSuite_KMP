@@ -10,19 +10,21 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.NavigateBefore
-import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
@@ -60,7 +62,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
@@ -100,6 +101,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playb
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_podium_page
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_previous_step
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_projection_hidden
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_projection_hidden_title
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
@@ -223,71 +225,32 @@ private fun PlaybackCard(
     // While the room cannot see the projection it waits, so this screen shows it paused and its button waits too; it
     // goes on by itself when it shows again (Ernesto, 2026-11-30).
     val running = control.playing && !status.hidden
-    SectionCard(title = stringResource(Res.string.ranking_control_playback)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            // Back and on one screen, part by part and list by list (Ernesto, 2026-11-30).
-            FocusedIconButton(
-                onClick = { change { it.step(-1) } },
-                buttonModifier = Modifier.size(48.dp).testTag("ranking_control_previous"),
-            ) {
-                Icon(Icons.AutoMirrored.Filled.NavigateBefore, contentDescription = stringResource(Res.string.ranking_control_previous_step), modifier = Modifier.size(32.dp))
-            }
-            FocusedIconButton(
-                onClick = { change { it.copy(playing = !it.playing) } },
-                enabled = !status.hidden,
-                buttonModifier = Modifier.size(56.dp).testTag("ranking_control_play"),
-            ) {
-                Icon(
-                    imageVector = if (running) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = stringResource(if (running) Res.string.paging_pause else Res.string.paging_start),
-                    modifier = Modifier.size(40.dp),
-                )
-            }
-            FocusedIconButton(
-                onClick = { change { it.step(1) } },
-                buttonModifier = Modifier.size(48.dp).testTag("ranking_control_next"),
-            ) {
-                Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = stringResource(Res.string.ranking_control_next_step), modifier = Modifier.size(32.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                current?.let {
-                    Text(
-                        stringResource(Res.string.ranking_control_on_screen, it.title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
-                // The screen of a long list that the room sees, as "Part 1 of 3" (Ernesto, 2026-11-27).
-                val part = if (status.parts > 1) stringResource(Res.string.ranking_control_part, status.part, status.parts) + " · " else ""
+    // Each thing on its own line, with room around it: what the room sees, the buttons that move it, and when it moves
+    // by itself (Ernesto, 2026-11-30).
+    SectionCard(title = stringResource(Res.string.ranking_control_playback), verticalSpacing = MtsTheme.spacing.lg) {
+        current?.let { OnScreenHeader(it.title, status) }
+        PlaybackButtons(control, status, running, change)
+        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+            RankingCountdownBar(remaining = status.remainingSeconds, total = control.intervalSeconds)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 Text(
-                    part + if (running) {
+                    if (running) {
                         stringResource(Res.string.ranking_control_next_in, status.remainingSeconds)
                     } else {
                         stringResource(Res.string.ranking_control_paused)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                 )
                 status.dataStatus?.let {
-                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
                 }
             }
         }
         // The projection does not show: what is pressed here waits for it, so the screen says why nothing moves
         // (Ernesto, 2026-11-30).
-        if (status.hidden) {
-            Row(
-                modifier = Modifier.fillMaxWidth().testTag("ranking_control_projection_hidden"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-            ) {
-                Icon(Icons.Default.VisibilityOff, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                Text(
-                    stringResource(Res.string.ranking_control_projection_hidden),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
+        if (status.hidden) ProjectionHiddenWarning()
         // One button for each list, like steps: the one on screen is selected (Ernesto, 2026-11-27).
         if (pages.size > 1) {
             // All the steps as tall as the tallest, when a name takes two lines (Ernesto, 2026-11-27).
@@ -305,6 +268,106 @@ private fun PlaybackCard(
                         },
                     )
                 }
+            }
+        }
+    }
+}
+
+/** The list that the room sees, big, with its part right under it (Ernesto, 2026-11-30). */
+@Composable
+private fun OnScreenHeader(title: String, status: RankingDisplayStatus) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            stringResource(Res.string.ranking_control_on_screen).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("ranking_control_on_screen"),
+        )
+        // The screen of a long list that the room sees, as "Part 1 of 3" (Ernesto, 2026-11-27).
+        if (status.parts > 1) {
+            Text(
+                stringResource(Res.string.ranking_control_part, status.part, status.parts),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+/**
+ * Back, play and on, like a player: the screen before and the next one with their names, and the big round play in the
+ * middle (Ernesto, 2026-11-30). On a phone the two sides keep only their icons.
+ */
+@Composable
+private fun PlaybackButtons(
+    control: RankingDisplayControl,
+    status: RankingDisplayStatus,
+    running: Boolean,
+    change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
+) {
+    val compact = LocalCompactLayout.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterHorizontally),
+    ) {
+        val previous = stringResource(Res.string.ranking_control_previous_step)
+        val next = stringResource(Res.string.ranking_control_next_step)
+        FocusedOutlinedButton(
+            onClick = { change { it.step(-1) } },
+            buttonModifier = Modifier.testTag("ranking_control_previous"),
+        ) {
+            Icon(Icons.Default.SkipPrevious, contentDescription = if (compact) previous else null)
+            if (!compact) {
+                Spacer(Modifier.width(MtsTheme.spacing.sm))
+                ButtonText(previous)
+            }
+        }
+        FocusedButton(
+            onClick = { change { it.copy(playing = !it.playing) } },
+            enabled = !status.hidden,
+            shape = CircleShape,
+            contentPadding = PaddingValues(0.dp),
+            buttonModifier = Modifier.size(64.dp).testTag("ranking_control_play"),
+        ) {
+            Icon(
+                imageVector = if (running) Icons.Default.Pause else Icons.Default.PlayArrow,
+                contentDescription = stringResource(if (running) Res.string.paging_pause else Res.string.paging_start),
+                modifier = Modifier.size(36.dp),
+            )
+        }
+        FocusedOutlinedButton(
+            onClick = { change { it.step(1) } },
+            buttonModifier = Modifier.testTag("ranking_control_next"),
+        ) {
+            if (!compact) {
+                ButtonText(next)
+                Spacer(Modifier.width(MtsTheme.spacing.sm))
+            }
+            Icon(Icons.Default.SkipNext, contentDescription = if (compact) next else null)
+        }
+    }
+}
+
+/** Why nothing moves: the projection is out of sight, in a box of its own (Ernesto, 2026-11-30). */
+@Composable
+private fun ProjectionHiddenWarning() {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().testTag("ranking_control_projection_hidden"),
+    ) {
+        Row(Modifier.padding(MtsTheme.spacing.md), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+            Icon(Icons.Default.VisibilityOff, contentDescription = null)
+            Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+                Text(stringResource(Res.string.ranking_control_projection_hidden_title), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.ranking_control_projection_hidden), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

@@ -110,7 +110,8 @@
     <string name="next_ranking_list">Nächste Ranglistenseite</string>
     <string name="ranking_control_previous_step">Vorheriger Bildschirm</string>
     <string name="ranking_control_next_step">Nächster Bildschirm</string>
-    <string name="ranking_control_projection_hidden">Die Projektion ist nicht zu sehen: ihr Tab ist im Hintergrund oder ihr Fenster minimiert. Sie zeigt deine Änderungen, sobald sie wieder sichtbar ist, und ihr Countdown wartet bis dahin.</string>
+    <string name="ranking_control_projection_hidden_title">Die Projektion ist nicht zu sehen</string>
+    <string name="ranking_control_projection_hidden">Ihr Tab ist im Hintergrund oder ihr Fenster minimiert. Deine Änderungen und ihr Countdown warten, bis sie wieder sichtbar ist.</string>
     <string name="show_fewer_rows">Weniger Zeilen anzeigen</string>
     <string name="show_more_rows">Mehr Zeilen anzeigen</string>
     <string name="use_a_shorter_page_interval">Kürzeres Seitenintervall verwenden</string>
@@ -1273,7 +1274,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_control_not_open_message">Öffne sie und zieh ihr Fenster auf den Projektor. Du steuerst sie von hier aus.</string>
     <string name="open_projection">Projektion öffnen</string>
     <string name="open_another_projection">Weitere Projektion öffnen</string>
-    <string name="ranking_control_on_screen">Auf dem Bildschirm: %1$s</string>
+    <string name="ranking_control_on_screen">Auf dem Bildschirm</string>
     <string name="ranking_control_next_in">Weiter in %1$d s</string>
     <string name="ranking_control_paused">Pausiert</string>
     <string name="ranking_control_playback">Blättern</string>
