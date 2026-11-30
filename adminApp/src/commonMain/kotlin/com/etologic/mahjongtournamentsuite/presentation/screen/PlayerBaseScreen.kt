@@ -1,11 +1,15 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,26 +18,41 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PersonSearch
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,6 +71,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -60,6 +81,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
@@ -74,44 +96,34 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
-import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaCountryDropdown
 import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
-import com.etologic.mahjongtournamentsuite.presentation.components.FullBleedRow
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
-import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOptionSwitch
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
-import com.etologic.mahjongtournamentsuite.presentation.components.cardFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusIfAttached
-import com.etologic.mahjongtournamentsuite.presentation.components.screenLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.toDigitsInput
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
@@ -119,25 +131,35 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.rememberImagePi
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.add_player
+import mahjongtournamentsuite.adminapp.generated.resources.all_countries
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.choose_a_player_in_the_list
+import mahjongtournamentsuite.adminapp.generated.resources.clear
 import mahjongtournamentsuite.adminapp.generated.resources.clear_search
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.country
-import mahjongtournamentsuite.adminapp.generated.resources.country_players_count
+import mahjongtournamentsuite.adminapp.generated.resources.done
+import mahjongtournamentsuite.adminapp.generated.resources.edit
+import mahjongtournamentsuite.adminapp.generated.resources.edit_player
 import mahjongtournamentsuite.adminapp.generated.resources.ema_number
 import mahjongtournamentsuite.adminapp.generated.resources.filter_by_code
+import mahjongtournamentsuite.adminapp.generated.resources.filter_deactivated
+import mahjongtournamentsuite.adminapp.generated.resources.filter_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.filter_with_photo
+import mahjongtournamentsuite.adminapp.generated.resources.filters
 import mahjongtournamentsuite.adminapp.generated.resources.first_name
+import mahjongtournamentsuite.adminapp.generated.resources.hide_player
 import mahjongtournamentsuite.adminapp.generated.resources.last_name
 import mahjongtournamentsuite.adminapp.generated.resources.name
 import mahjongtournamentsuite.adminapp.generated.resources.new_player
+import mahjongtournamentsuite.adminapp.generated.resources.no_country
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_selected
 import mahjongtournamentsuite.adminapp.generated.resources.only_admins_can_edit_the_player
@@ -147,10 +169,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.photo_choose_new
 import mahjongtournamentsuite.adminapp.generated.resources.photo_error_size
 import mahjongtournamentsuite.adminapp.generated.resources.photo_error_type
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
-import mahjongtournamentsuite.adminapp.generated.resources.player_base
+import mahjongtournamentsuite.adminapp.generated.resources.player_active
 import mahjongtournamentsuite.adminapp.generated.resources.player_base_countries
 import mahjongtournamentsuite.adminapp.generated.resources.player_base_players
-import mahjongtournamentsuite.adminapp.generated.resources.player_details
 import mahjongtournamentsuite.adminapp.generated.resources.player_disabled
 import mahjongtournamentsuite.adminapp.generated.resources.player_disabled_description
 import mahjongtournamentsuite.adminapp.generated.resources.player_error_country
@@ -160,15 +181,19 @@ import mahjongtournamentsuite.adminapp.generated.resources.player_error_ema_requ
 import mahjongtournamentsuite.adminapp.generated.resources.player_error_first_name
 import mahjongtournamentsuite.adminapp.generated.resources.player_error_last_name
 import mahjongtournamentsuite.adminapp.generated.resources.player_error_required_fields
+import mahjongtournamentsuite.adminapp.generated.resources.player_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.player_hidden_from_public
 import mahjongtournamentsuite.adminapp.generated.resources.player_hidden_from_public_description
+import mahjongtournamentsuite.adminapp.generated.resources.player_public
+import mahjongtournamentsuite.adminapp.generated.resources.player_visible
 import mahjongtournamentsuite.adminapp.generated.resources.players
+import mahjongtournamentsuite.adminapp.generated.resources.reactivate_player
 import mahjongtournamentsuite.adminapp.generated.resources.remove_country_filter
 import mahjongtournamentsuite.adminapp.generated.resources.save
-import mahjongtournamentsuite.adminapp.generated.resources.save_changes_to
-import mahjongtournamentsuite.adminapp.generated.resources.save_player_changes
 import mahjongtournamentsuite.adminapp.generated.resources.search
-import mahjongtournamentsuite.adminapp.generated.resources.this_player
+import mahjongtournamentsuite.adminapp.generated.resources.search_country
+import mahjongtournamentsuite.adminapp.generated.resources.show_player
+import mahjongtournamentsuite.adminapp.generated.resources.status
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_ema_players
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -176,12 +201,13 @@ import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 /** Shared player base. All signed-in users can read it. Only admins can change it. */
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 fun PlayerBaseScreen(navController: NavHostController) {
     val countryNameOf = rememberCountryNames()
     val presenter = koinInject<PlayerBasePresenter>()
@@ -211,9 +237,10 @@ fun PlayerBaseScreen(navController: NavHostController) {
     var hiddenFromPublic by remember { mutableStateOf(false) }
     var disabled by remember { mutableStateOf(false) }
     var pendingPhoto by remember { mutableStateOf<SelectedImage?>(null) }
+    var photoUploadRequested by remember { mutableStateOf(false) }
     var showNewPlayerDialog by remember { mutableStateOf(false) }
-    var showSaveConfirmation by remember { mutableStateOf(false) }
-    var restoreSaveFocus by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var showFiltersDialog by remember { mutableStateOf(false) }
     var newEmaId by remember { mutableStateOf("") }
     var newFirstName by remember { mutableStateOf("") }
     var newLastName by remember { mutableStateOf("") }
@@ -225,8 +252,11 @@ fun PlayerBaseScreen(navController: NavHostController) {
     var selectedCountryCodes by remember { mutableStateOf<Set<String>>(emptySet()) }
     // Only the players with a photo, so an admin reviews the photos quickly.
     var withPhotoOnly by remember { mutableStateOf(false) }
+    // Only the players hidden from the public, or the deactivated ones. Both on show either.
+    var hiddenOnly by remember { mutableStateOf(false) }
+    var disabledOnly by remember { mutableStateOf(false) }
+    var countryQuery by remember { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
-    val saveFocusRequester = remember { FocusRequester() }
     var loading by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
@@ -252,7 +282,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 )
             }
     }
-    val filteredPlayers = remember(players, searchQuery, selectedCountryCodes, withPhotoOnly) {
+    val filteredPlayers = remember(players, searchQuery, selectedCountryCodes, withPhotoOnly, hiddenOnly, disabledOnly) {
         val query = normalizeSearchText(searchQuery.trim())
         players.filter {
             val matchesSearch = query.isEmpty() ||
@@ -260,9 +290,27 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 normalizeSearchText(it.displayName).contains(query)
             val matchesCountry = selectedCountryCodes.isEmpty() ||
                 it.country.trim().uppercase() in selectedCountryCodes
-            matchesSearch && matchesCountry && (!withPhotoOnly || !it.photoUrl.isNullOrBlank())
+            val matchesStatus = (!hiddenOnly && !disabledOnly) || (hiddenOnly && it.hiddenFromPublic) || (disabledOnly && it.disabled)
+            matchesSearch && matchesCountry && matchesStatus && (!withPhotoOnly || !it.photoUrl.isNullOrBlank())
         }
     }
+    val noCountryName = stringResource(Res.string.no_country)
+    fun countryLabel(code: String): String = if (code.isEmpty()) {
+        noCountryName
+    } else {
+        countryNameOf(code, countries.firstOrNull { it.code.equals(code, ignoreCase = true) }?.name ?: code)
+    }
+    // The list goes by country: a title for each country, in the order of their names, and its players under it.
+    // The players with no country go last.
+    val groupedEntries = filteredPlayers
+        .groupBy { it.country.trim().uppercase() }
+        .entries
+        .sortedWith(compareBy({ it.key.isEmpty() }, { normalizeSearchText(countryLabel(it.key)) }))
+        .flatMap { (code, group) ->
+            listOf<PlayerBaseEntry>(PlayerBaseEntry.Header(code, group.size)) +
+                group.mapIndexed { index, player -> PlayerBaseEntry.Item(player, index == 0, index == group.lastIndex) }
+        }
+    val orderedPlayers = groupedEntries.filterIsInstance<PlayerBaseEntry.Item>().map { it.player }
     // Only the players that the list shows count. A checked player that a filter hides stays out.
     val chosenEmaIds = filteredPlayers.map { it.emaId }.filter { it in checkedEmaIds }
     val filteredCountryCount = remember(filteredPlayers) {
@@ -272,8 +320,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
             .distinct()
             .size
     }
-    val playerFocusRequesters = remember(filteredPlayers.map { it.emaId }) {
-        filteredPlayers.map { FocusRequester() }
+    val playerFocusRequesters = remember(orderedPlayers.map { it.emaId }) {
+        orderedPlayers.map { FocusRequester() }
     }
     var playerFocusApplied by remember { mutableStateOf(false) }
     var lastFocusedPlayerEmaId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -305,6 +353,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
             val validationError = validatePlayerPhoto(image)
             if (validationError == null) {
                 pendingPhoto = image
+                photoUploadRequested = true
                 error = null
             } else {
                 error = validationError
@@ -396,7 +445,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 is AppResult.Failure -> {
                     upsertPlayerLocally(currentPlayer.emaId, savedPlayer)
                     select(savedPlayer)
-                    pendingPhoto = photo
                     error = result.error.toUiText()
                     saving = false
                     return@launch
@@ -405,6 +453,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
         } ?: savedPlayer
         upsertPlayerLocally(currentPlayer.emaId, finalPlayer)
         pendingPhoto = null
+        showEditDialog = false
         select(finalPlayer)
         scrollToEmaId = finalPlayer.emaId
         when (val result = presenter.loadPlayers(force = true)) {
@@ -456,7 +505,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                     showNewPlayerDialog = false
                     select(createdPlayer)
                     scrollToEmaId = createdPlayer.emaId
-                    pendingPhoto = photo
                     error = result.error.toUiText()
                     saving = false
                     return@launch
@@ -472,17 +520,17 @@ fun PlayerBaseScreen(navController: NavHostController) {
     LaunchedEffect(Unit) { refresh() }
     // A search or a filter that hides the selected player selects the first player of the list (a phone, with no
     // details beside the list, selects nobody). Unsaved changes keep the player, so they are not lost.
-    LaunchedEffect(filteredPlayers.map { it.emaId }, loading) {
+    LaunchedEffect(orderedPlayers.map { it.emaId }, loading) {
         val current = selectedEmaId ?: return@LaunchedEffect
-        if (loading || scrollToEmaId != null || hasPlayerChanges) return@LaunchedEffect
-        if (filteredPlayers.none { it.emaId == current }) {
-            select(filteredPlayers.firstOrNull()?.takeIf { autoSelect })
+        if (loading || scrollToEmaId != null || hasPlayerChanges || showEditDialog) return@LaunchedEffect
+        if (orderedPlayers.none { it.emaId == current }) {
+            select(orderedPlayers.firstOrNull()?.takeIf { autoSelect })
         }
     }
     // The store gives the new list a frame later, so this runs again when the player arrives.
-    LaunchedEffect(scrollToEmaId, filteredPlayers) {
+    LaunchedEffect(scrollToEmaId, groupedEntries) {
         val target = scrollToEmaId ?: return@LaunchedEffect
-        val index = filteredPlayers.indexOfFirst { it.emaId == target }
+        val index = groupedEntries.indexOfFirst { it is PlayerBaseEntry.Item && it.player.emaId == target }
         when {
             index >= 0 -> {
                 val visible = playersListState.layoutInfo.visibleItemsInfo
@@ -495,6 +543,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 searchQuery = ""
                 selectedCountryCodes = emptySet()
                 withPhotoOnly = false
+                hiddenOnly = false
+                disabledOnly = false
             }
         }
     }
@@ -505,13 +555,13 @@ fun PlayerBaseScreen(navController: NavHostController) {
             selectedCountryCodes = availableSelection
         }
     }
-    LaunchedEffect(loading, filteredPlayers.map { it.emaId }) {
+    LaunchedEffect(loading, orderedPlayers.map { it.emaId }) {
         if (!playerFocusApplied && !loading) {
-            val index = filteredPlayers.indexOfFirst { it.emaId == lastFocusedPlayerEmaId }
+            val index = orderedPlayers.indexOfFirst { it.emaId == lastFocusedPlayerEmaId }
                 .takeIf { it >= 0 }
                 ?: 0
             if (index in playerFocusRequesters.indices) {
-                if (selected == null && autoSelect) select(filteredPlayers[index])
+                if (selected == null && autoSelect) select(orderedPlayers[index])
                 playerFocusRequesters[index].requestFocus()
             } else {
                 if (selected == null && autoSelect && players.isNotEmpty()) select(players.first())
@@ -526,70 +576,104 @@ fun PlayerBaseScreen(navController: NavHostController) {
             is AppResult.Failure -> error = result.error.toUiText()
         }
     }
-    LaunchedEffect(showSaveConfirmation, restoreSaveFocus) {
-        if (!showSaveConfirmation && restoreSaveFocus && hasPlayerChanges) {
-            saveFocusRequester.requestFocus()
-            restoreSaveFocus = false
+    // A photo chosen in the details is saved at once. One that does not upload is dropped: the admin chooses it again.
+    LaunchedEffect(photoUploadRequested) {
+        if (photoUploadRequested) {
+            photoUploadRequested = false
+            save()
         }
     }
 
-    if (showSaveConfirmation) {
-        val confirmFocusRequester = remember { FocusRequester() }
-        val cancelFocusRequester = remember { FocusRequester() }
+    if (showEditDialog && selected != null) {
+        val editFocusRequester = remember { FocusRequester() }
 
         LaunchedEffect(Unit) {
             withFrameNanos { }
-            confirmFocusRequester.requestFocus()
+            editFocusRequester.requestFocusIfAttached()
         }
 
-        TrackedDialog("SavePlayerChanges") {
+        fun closeEdit() {
+            if (saving) return
+            showEditDialog = false
+            // The fields go back to the saved player, so the details never show a change that was not saved.
+            select(selected)
+        }
+
+        TrackedDialog("EditPlayer") {
             AlertDialog(
                 modifier = Modifier.appFocusGroup(),
-                onDismissRequest = {
-                    if (!saving) {
-                        showSaveConfirmation = false
-                        restoreSaveFocus = true
-                    }
-                },
-                title = { MtsDialogTitle(stringResource(Res.string.save_player_changes)) },
-                text = { MtsDialogText(stringResource(Res.string.save_changes_to, selected?.displayName ?: stringResource(Res.string.this_player))) },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(
-                            enabled = !saving,
-                            onClick = {
-                                showSaveConfirmation = false
-                                save()
-                            },
-                            focusRequester = confirmFocusRequester,
-                            buttonModifier = Modifier.focusLoop(
-                                previous = cancelFocusRequester,
-                                next = cancelFocusRequester,
-                            ),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.tertiary,
-                                contentColor = MaterialTheme.colorScheme.onTertiary,
-                            ),
+                onDismissRequest = ::closeEdit,
+                title = { MtsDialogTitle(stringResource(Res.string.edit_player)) },
+                text = {
+                    val editScrollState = rememberScrollState()
+                    Box(modifier = Modifier.heightIn(max = 620.dp)) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .dialogVerticalScroll(editScrollState),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            ButtonText(stringResource(Res.string.save))
-                        }
+                            OutlinedTextField(
+                                value = emaId,
+                                onValueChange = { emaId = it.toDigitsInput(8) },
+                                label = { Text(stringResource(Res.string.ema_number)) },
+                                enabled = canEditEmaNumber && !saving,
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().focusRequester(editFocusRequester),
+                            )
+                            OutlinedTextField(
+                                value = firstName,
+                                onValueChange = { firstName = it },
+                                label = { Text(stringResource(Res.string.first_name)) },
+                                enabled = !saving,
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            OutlinedTextField(
+                                value = lastName,
+                                onValueChange = { lastName = it },
+                                label = { Text(stringResource(Res.string.last_name)) },
+                                enabled = !saving,
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            EmaCountryDropdown(
+                                selectedCode = country,
+                                onCountrySelected = { country = it },
+                                enabled = !saving,
+                                label = stringResource(Res.string.country),
+                                allowNoCountry = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            TournamentOptionSwitch(
+                                label = stringResource(Res.string.player_hidden_from_public),
+                                description = stringResource(Res.string.player_hidden_from_public_description),
+                                checked = hiddenFromPublic,
+                                enabled = !saving,
+                                onCheckedChange = { hiddenFromPublic = it },
+                            )
+                            // Only a deactivated player shows it. Turning it off reactivates the player.
+                            if (selected.disabled) {
+                                TournamentOptionSwitch(
+                                    label = stringResource(Res.string.player_disabled),
+                                    description = stringResource(Res.string.player_disabled_description),
+                                    checked = disabled,
+                                    enabled = canDelete && !saving,
+                                    onCheckedChange = { disabled = it },
+                                )
+                            }
+                            MtsDialogScrollButtons {
+                                Button(
+                                    enabled = !saving && hasPlayerChanges,
+                                    onClick = { save() },
+                                ) { ButtonText(stringResource(Res.string.save)) }
 
-                        TextButton(
-                            enabled = !saving,
-                            onClick = {
-                                showSaveConfirmation = false
-                                restoreSaveFocus = true
-                            },
-                            focusRequester = cancelFocusRequester,
-                            buttonModifier = Modifier.focusLoop(
-                                previous = confirmFocusRequester,
-                                next = confirmFocusRequester,
-                            ),
-                        ) {
-                            ButtonText(stringResource(Res.string.cancel))
+                                TextButton(enabled = !saving, onClick = ::closeEdit) { ButtonText(stringResource(Res.string.cancel)) }
+                            }
                         }
                     }
                 },
+                confirmButton = ButtonsInContent,
             )
         }
     }
@@ -726,6 +810,121 @@ fun PlayerBaseScreen(navController: NavHostController) {
     }
     deleteResults?.let { EmaPlayerDeletesResultDialog(it, deleteResultPlayers, onDismiss = { deleteResults = null }) }
 
+    // The filters: the photo, the status and the countries. A wide screen shows them in a panel at the left of the list,
+    // a phone in a dialog that its Filters button opens.
+    val countryOptions = existingPlayerCountryCodes.map { code ->
+        CountryOption(code, countryLabel(code), players.count { it.country.trim().equals(code, ignoreCase = true) })
+    }
+    val shownCountryOptions = normalizeSearchText(countryQuery.trim()).let { query ->
+        if (query.isEmpty()) {
+            countryOptions
+        } else {
+            countryOptions.filter { normalizeSearchText(it.name).contains(query) || normalizeSearchText(it.code).contains(query) }
+        }
+    }
+    val photoCount = players.count { !it.photoUrl.isNullOrBlank() }
+    val hiddenCount = players.count { it.hiddenFromPublic }
+    val disabledCount = players.count { it.disabled }
+    val statusChips: @Composable () -> Unit = {
+        FilterGroup(stringResource(Res.string.photo)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = withPhotoOnly,
+                    onClick = { withPhotoOnly = !withPhotoOnly },
+                    label = { Text(stringResource(Res.string.filter_with_photo) + " ($photoCount)") },
+                )
+            }
+        }
+        FilterGroup(stringResource(Res.string.status)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = hiddenOnly,
+                    onClick = { hiddenOnly = !hiddenOnly },
+                    label = { Text(stringResource(Res.string.filter_hidden) + " ($hiddenCount)") },
+                    leadingIcon = { Icon(Icons.Default.VisibilityOff, contentDescription = null, Modifier.size(18.dp)) },
+                )
+                FilterChip(
+                    selected = disabledOnly,
+                    onClick = { disabledOnly = !disabledOnly },
+                    label = { Text(stringResource(Res.string.filter_deactivated) + " ($disabledCount)") },
+                    leadingIcon = { Icon(Icons.Default.Block, contentDescription = null, Modifier.size(18.dp)) },
+                )
+            }
+        }
+    }
+    val countrySearch: @Composable () -> Unit = {
+        FilterGroup(stringResource(Res.string.country)) {
+            OutlinedTextField(
+                value = countryQuery,
+                onValueChange = { countryQuery = it },
+                placeholder = { Text(stringResource(Res.string.search_country)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+    val allCountriesRow: @Composable () -> Unit = {
+        CountryFilterRow(
+            code = null,
+            name = stringResource(Res.string.all_countries),
+            count = players.size,
+            selected = selectedCountryCodes.isEmpty(),
+            description = stringResource(Res.string.all_countries),
+            onClick = { selectedCountryCodes = emptySet() },
+        )
+    }
+    val countryRow: @Composable (CountryOption) -> Unit = { option ->
+        val isSelected = option.code in selectedCountryCodes
+        CountryFilterRow(
+            code = option.code,
+            name = option.name,
+            count = option.count,
+            selected = isSelected,
+            description = stringResource(if (isSelected) Res.string.remove_country_filter else Res.string.filter_by_code, option.name),
+            onClick = {
+                selectedCountryCodes = if (isSelected) selectedCountryCodes - option.code else selectedCountryCodes + option.code
+            },
+        )
+    }
+
+    if (showFiltersDialog) {
+        TrackedDialog("PlayerBaseFilters") {
+            AlertDialog(
+                modifier = Modifier.appFocusGroup(),
+                onDismissRequest = { showFiltersDialog = false },
+                title = { MtsDialogTitle(stringResource(Res.string.filters)) },
+                text = {
+                    val filtersScrollState = rememberScrollState()
+                    Column(
+                        modifier = Modifier.fillMaxWidth().dialogVerticalScroll(filtersScrollState),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        statusChips()
+                        countrySearch()
+                        Column {
+                            allCountriesRow()
+                            shownCountryOptions.forEach { countryRow(it) }
+                        }
+                        MtsDialogScrollButtons {
+                            Button(onClick = { showFiltersDialog = false }) { ButtonText(stringResource(Res.string.done)) }
+                            TextButton(
+                                onClick = {
+                                    selectedCountryCodes = emptySet()
+                                    withPhotoOnly = false
+                                    hiddenOnly = false
+                                    disabledOnly = false
+                                    countryQuery = ""
+                                },
+                            ) { ButtonText(stringResource(Res.string.clear)) }
+                        }
+                    }
+                },
+                confirmButton = ButtonsInContent,
+            )
+        }
+    }
+
     AppScaffold(
         // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
         pullToRefresh = rememberPullToRefresh { refresh(force = true).join() },
@@ -747,23 +946,22 @@ fun PlayerBaseScreen(navController: NavHostController) {
             null
         },
     ) {
-        // A phone keeps about the same visible space (16 dp) above the search field, between the field, the country chips
-        // and the card, and under the card. The field has 8 dp for its label above the border, and the chips some touch area.
-        val compactScreen = LocalCompactLayout.current
-        // The search, the country filter and the selection bar hide when the list scrolls down and show when it scrolls up.
-        // Only the list moves them: the details beside it scroll on their own.
+        val compact = LocalCompactLayout.current
+        // The search and the selection bar hide when the list scrolls down and show when it scrolls up.
+        // Only the list moves them: the filters and the details beside it scroll on their own.
         val hideOnScroll = rememberHideOnScrollState()
+        val summary = pluralStringResource(Res.plurals.player_base_players, filteredPlayers.size, filteredPlayers.size) + " · " +
+            pluralStringResource(Res.plurals.player_base_countries, filteredCountryCount, filteredCountryCount)
         CompositionLocalProvider(LocalHideOnScroll provides hideOnScroll) {
             ScreenColumn(
-                maxWidth = 1200.dp,
-                // With the New player floating button the list and the details end above it, so it covers no row
-                // and not the Save button at the bottom right of the details.
-                contentPadding = if (compactScreen) {
-                    PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = if (canCreate) FabClearance else 16.dp)
+                maxWidth = 1440.dp,
+                // With the New player floating button the panels end above it, so it covers no row.
+                contentPadding = if (compact) {
+                    PaddingValues(start = 12.dp, top = 8.dp, end = 12.dp, bottom = if (canCreate && selected == null) FabClearance else 16.dp)
                 } else {
-                    PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp, bottom = if (canCreate) FabClearance else 24.dp)
+                    PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (canCreate) FabClearance else 24.dp)
                 },
-                verticalArrangement = Arrangement.spacedBy(if (compactScreen) 8.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ShowTabsAtTop(playersListState)
                 error?.let {
@@ -772,328 +970,562 @@ fun PlayerBaseScreen(navController: NavHostController) {
                         onDismiss = { error = null },
                     )
                 }
-                HideOnScrollTabs {
-                    Column(verticalArrangement = Arrangement.spacedBy(if (compactScreen) 8.dp else 16.dp)) {
-                        OutlinedTextField(
-                                        value = searchQuery,
-                                        onValueChange = { searchQuery = it },
-                                        label = { Text(stringResource(Res.string.search)) },
-                                        singleLine = true,
-                                        trailingIcon = if (searchQuery.isNotEmpty()) {
-                                            {
-                                                IconButton(
-                                                    onClick = {
-                                                        searchQuery = ""
-                                                        searchFocusRequester.requestFocus()
-                                                    },
-                                                ) {
-                                                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search))
-                                                }
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                        modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
-                                    )
-                                    if (players.isNotEmpty()) {
-                                        // Two titled groups, one under the other: the countries, which scroll sideways and reach the edges
-                                        // of the screen, and the photo filter.
-                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            FilterGroup(stringResource(Res.string.country), Modifier.fillMaxWidth()) {
-                                                FullBleedRow(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                ) {
-                                                    existingPlayerCountryCodes.forEach { code ->
-                                                        val countryName = countryNameOf(
-                                                            code,
-                                                            countries.firstOrNull { it.code.equals(code, ignoreCase = true) }?.name ?: code,
-                                                        )
-                                                        val countryPlayerCount = players.count {
-                                                            it.country.trim().equals(code, ignoreCase = true)
-                                                        }
-                                                        val isSelected = code in selectedCountryCodes
-                                                        val filterDescription = stringResource(
-                                                            if (isSelected) Res.string.remove_country_filter else Res.string.filter_by_code,
-                                                            countryName,
-                                                        )
-                                                        AppTooltipBox(pluralStringResource(Res.plurals.country_players_count, countryPlayerCount, countryName, countryPlayerCount)) {
-                                                            FilterChip(
-                                                                selected = isSelected,
-                                                                onClick = {
-                                                                    selectedCountryCodes = if (isSelected) {
-                                                                        selectedCountryCodes - code
-                                                                    } else {
-                                                                        selectedCountryCodes + code
-                                                                    }
-                                                                },
-                                                                label = { Text("$code ($countryPlayerCount)") },
-                                                                modifier = Modifier.semantics { contentDescription = filterDescription },
-                                                                leadingIcon = { CountryFlag(code = code) },
-                                                            )
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            FilterGroup(stringResource(Res.string.photo)) {
-                                                val photoCount = players.count { !it.photoUrl.isNullOrBlank() }
-                                                FilterChip(
-                                                    selected = withPhotoOnly,
-                                                    onClick = { withPhotoOnly = !withPhotoOnly },
-                                                    label = { Text(stringResource(Res.string.filter_with_photo) + " ($photoCount)") },
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                    }
-                // A phone has no room for the list and the details side by side. It shows the list, and the details
-                // instead of the list once a player is chosen. The close button of the details goes back to the list.
-                val compact = LocalCompactLayout.current
-                val showList = !compact || selected == null
-                val showDetails = !compact || selected != null
-                Row(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    if (showList) {
-                        SectionCard(
-                            modifier = Modifier.weight(1.7f).fillMaxHeight(),
-                            title = stringResource(Res.string.player_base),
-                            subtitle = pluralStringResource(Res.plurals.player_base_players, filteredPlayers.size, filteredPlayers.size) + " · " +
-                                pluralStringResource(Res.plurals.player_base_countries, filteredCountryCount, filteredCountryCount),
-                        ) {
-                            Column(Modifier.fillMaxWidth().weight(1f)) {
-                                if (canDelete) {
-                                    HideOnScrollTabs {
-                                        Column {
-                                            PlayerSelectionBar(
-                                                shownCount = filteredPlayers.size,
-                                                selectedCount = chosenEmaIds.size,
-                                                busy = saving || loading,
-                                                onSelectAllShown = { checkedEmaIds = filteredPlayers.map { it.emaId }.toSet() },
-                                                onClear = { checkedEmaIds = emptySet() },
-                                                onDelete = { openDeleteConfirmation() },
-                                                compact = compact,
-                                            )
-                                                            // On a phone the bar takes two rows. The space under it matches the space above it.
-                                                            if (compact) Spacer(Modifier.height(16.dp))
-                                                        }
-                                        }
-                                    }
-                                if (!compact) {
-                                    DataTableHeaderRow {
-                                        if (canDelete) {
-                                            SelectShownCheckbox(
-                                                shownCount = filteredPlayers.size,
-                                                selectedCount = chosenEmaIds.size,
-                                                enabled = !saving && !loading,
-                                                onSelectAllShown = { checkedEmaIds = filteredPlayers.map { it.emaId }.toSet() },
-                                                onClear = { checkedEmaIds = emptySet() },
-                                                modifier = Modifier.width(PlayerCheckboxColumnWidth),
-                                            )
-                                        }
-                                        PlayerTableHeader(stringResource(Res.string.photo), Modifier.width(PlayerPhotoColumnWidth))
-                                        PlayerTableHeader(stringResource(Res.string.country), Modifier.width(PlayerCountryColumnWidth))
-                                        PlayerTableHeader(stringResource(Res.string.name), Modifier.weight(1f))
-                                        PlayerTableHeader(stringResource(Res.string.ema_number), Modifier.width(PlayerEmaColumnWidth))
-                                    }
-                                }
-                                DataTableDivider()
-                                // The list reaches the sides and the bottom of the card, so its shadows take the whole width and
-                                // the rows go out of sight at the edge; the margins of the card go inside the list.
-                                val cardPadding = screenLayout.cardPadding
-                                LazyColumnWithScrollbar(
-                                    state = playersListState,
-                                    modifier = Modifier.weight(1f).cardFullBleed(cardPadding).hideOnScroll(hideOnScroll),
-                                    contentPadding = PaddingValues(start = cardPadding, end = cardPadding, bottom = cardPadding),
-                                    scrollbar = MtsScrollbar.Overlay,
+                val searchField: @Composable (Modifier) -> Unit = { modifier ->
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        label = { Text(stringResource(Res.string.search)) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        singleLine = true,
+                        trailingIcon = if (searchQuery.isNotEmpty()) {
+                            {
+                                IconButton(
+                                    onClick = {
+                                        searchQuery = ""
+                                        searchFocusRequester.requestFocusIfAttached()
+                                    },
                                 ) {
-                                    itemsIndexed(filteredPlayers, key = { _, player -> player.emaId }) { index, player ->
-                                        DataTableRow(
-                                            modifier = Modifier
-                                                .focusRequester(playerFocusRequesters[index])
-                                                .onFocusChanged {
-                                                    if (it.isFocused) lastFocusedPlayerEmaId = player.emaId
-                                                },
-                                            onClick = { select(player) },
-                                            highlighted = selectedEmaId == player.emaId,
-                                        ) {
-                                            if (canDelete) {
-                                                val checkDescription = "${player.displayName} ${player.emaId}"
-                                                Checkbox(
-                                                    checked = player.emaId in checkedEmaIds,
-                                                    onCheckedChange = {
-                                                        checkedEmaIds = if (player.emaId in checkedEmaIds) checkedEmaIds - player.emaId else checkedEmaIds + player.emaId
-                                                    },
-                                                    enabled = !saving && !loading,
-                                                    modifier = Modifier.width(PlayerCheckboxColumnWidth).semantics { contentDescription = checkDescription },
-                                                )
-                                            }
-                                            Box(
-                                                modifier = Modifier
-                                                    .width(PlayerPhotoColumnWidth)
-                                                    .height(PlayerPhotoSize),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                if (player.photoUrl.isNullOrBlank()) {
-                                                    PlayerPhotoPlaceholder(PlayerPhotoSize)
-                                                } else {
-                                                    AsyncImage(
-                                                        model = player.photoUrl,
-                                                        contentDescription = stringResource(Res.string.photo_of, player.displayName),
-                                                        contentScale = ContentScale.Crop,
-                                                        modifier = Modifier.width(PlayerPhotoSize).height(PlayerPhotoSize),
-                                                    )
-                                                }
-                                            }
-                                            Box(
-                                                modifier = if (compact) Modifier else Modifier.width(PlayerCountryColumnWidth),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                CountryFlag(code = player.country)
-                                            }
-                                            if (compact) {
-                                                Column(Modifier.weight(1f)) {
-                                                    Text(player.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = player.rowTextStyle())
-                                                    Text(
-                                                        "EMA ${player.emaId}",
-                                                        style = MaterialTheme.typography.bodySmall.merge(player.rowTextStyle()),
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    )
-                                                }
-                                            } else {
-                                                Text(player.displayName, modifier = Modifier.weight(1f), style = player.rowTextStyle())
-                                                Text(
-                                                    player.emaId,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    style = player.rowTextStyle(),
-                                                    modifier = Modifier.width(PlayerEmaColumnWidth),
-                                                )
-                                            }
-                                        }
-                                        DataTableDivider()
-                                    }
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search))
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        modifier = modifier.focusRequester(searchFocusRequester),
+                    )
+                }
+                val selectionBar: @Composable () -> Unit = {
+                    if (canDelete) {
+                        PlayerSelectionBar(
+                            shownCount = filteredPlayers.size,
+                            selectedCount = chosenEmaIds.size,
+                            busy = saving || loading,
+                            onSelectAllShown = { checkedEmaIds = filteredPlayers.map { it.emaId }.toSet() },
+                            onClear = { checkedEmaIds = emptySet() },
+                            onDelete = { openDeleteConfirmation() },
+                            compact = true,
+                        )
+                    }
+                }
+                val list: @Composable (Modifier) -> Unit = { modifier ->
+                    LazyColumnWithScrollbar(
+                        state = playersListState,
+                        modifier = modifier.hideOnScroll(hideOnScroll),
+                        scrollbar = MtsScrollbar.Overlay,
+                    ) {
+                        groupedEntries.forEach { entry ->
+                            when (entry) {
+                                is PlayerBaseEntry.Header -> stickyHeader(key = "country:${entry.code}") {
+                                    CountryGroupHeader(entry.code, countryLabel(entry.code), entry.count)
+                                }
+                                is PlayerBaseEntry.Item -> item(key = entry.player.emaId) {
+                                    val player = entry.player
+                                    val index = orderedPlayers.indexOf(player)
+                                    PlayerGroupRow(
+                                        player = player,
+                                        first = entry.first,
+                                        last = entry.last,
+                                        compact = compact,
+                                        selected = selectedEmaId == player.emaId && !compact,
+                                        checkable = canDelete,
+                                        checked = player.emaId in checkedEmaIds,
+                                        checkEnabled = !saving && !loading,
+                                        onCheckedChange = {
+                                            checkedEmaIds = if (player.emaId in checkedEmaIds) checkedEmaIds - player.emaId else checkedEmaIds + player.emaId
+                                        },
+                                        onClick = { select(player) },
+                                        modifier = Modifier
+                                            .then(if (index in playerFocusRequesters.indices) Modifier.focusRequester(playerFocusRequesters[index]) else Modifier)
+                                            .onFocusChanged { if (it.isFocused) lastFocusedPlayerEmaId = player.emaId },
+                                    )
                                 }
                             }
                         }
                     }
-                    if (showDetails) {
-                        SectionCard(
-                            modifier = Modifier.weight(0.8f).fillMaxHeight(),
-                            title = stringResource(Res.string.player_details),
-                            actions = if (compact) {
-                                {
-                                    IconButton(onClick = { select(null) }) {
-                                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.close))
-                                    }
-                                }
+                }
+                val details: @Composable (Modifier) -> Unit = { modifier ->
+                    val player = selected
+                    if (player == null) {
+                        Surface(modifier, shape = MaterialTheme.shapes.large, color = panelColor(), shadowElevation = 2.dp) {
+                            AppEmptyState(
+                                icon = Icons.Default.PersonSearch,
+                                title = stringResource(Res.string.no_player_selected),
+                                message = stringResource(Res.string.choose_a_player_in_the_list),
+                                compact = true,
+                            )
+                        }
+                    } else {
+                        EmaPlayerProfile(
+                            player = player,
+                            countryName = countryLabel(player.country.trim().uppercase()),
+                            canEdit = canEdit,
+                            canReactivate = canDelete,
+                            busy = saving,
+                            onEdit = {
+                                select(player)
+                                showEditDialog = true
+                            },
+                            onChoosePhoto = imagePicker::launch,
+                            onToggleHidden = {
+                                select(player)
+                                hiddenFromPublic = !player.hiddenFromPublic
+                                save()
+                            },
+                            onReactivate = {
+                                select(player)
+                                disabled = false
+                                save()
+                            },
+                            onClose = if (compact) {
+                                { select(null) }
                             } else {
                                 null
                             },
-                        ) {
-                            if (selected == null) {
-                                AppEmptyState(
-                                    icon = Icons.Default.PersonSearch,
-                                    title = stringResource(Res.string.no_player_selected),
-                                    message = stringResource(Res.string.choose_a_player_in_the_list),
-                                    compact = true,
+                            modifier = modifier,
+                        )
+                    }
+                }
+
+                if (compact) {
+                    // A phone shows the list, and the details instead of the list once a player is chosen.
+                    if (selected != null) {
+                        details(Modifier.fillMaxWidth().weight(1f))
+                    } else {
+                        HideOnScrollTabs {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                searchField(Modifier.fillMaxWidth())
+                                FiltersButton(
+                                    countries = selectedCountryCodes.map { countryLabel(it) }.sorted(),
+                                    otherFilters = listOf(withPhotoOnly, hiddenOnly, disabledOnly).count { it },
+                                    onClick = { showFiltersDialog = true },
                                 )
-                            } else {
-                                val detailsScrollState = rememberScrollState()
-                                // The details reach the sides and the bottom edge of the card, so their shadows take the whole
-                                // width and the content goes out of sight at the edge; the margins of the card go inside the scroll.
-                                val detailsPadding = screenLayout.cardPadding
-                                Box(modifier = Modifier.weight(1f).fillMaxWidth().cardFullBleed(detailsPadding)) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .verticalScrollWithIndicators(detailsScrollState, MtsScrollbar.Overlay)
-                                            .padding(start = detailsPadding, end = detailsPadding, bottom = detailsPadding),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    ) {
-                                        OutlinedTextField(
-                                            value = emaId,
-                                            onValueChange = { emaId = it.toDigitsInput(8) },
-                                            label = { Text(stringResource(Res.string.ema_number)) },
-                                            enabled = canEditEmaNumber && !saving,
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                        OutlinedTextField(firstName, { firstName = it }, label = { Text(stringResource(Res.string.first_name)) }, enabled = canEdit, modifier = Modifier.fillMaxWidth())
-                                        OutlinedTextField(lastName, { lastName = it }, label = { Text(stringResource(Res.string.last_name)) }, enabled = canEdit, modifier = Modifier.fillMaxWidth())
-                                        EmaCountryDropdown(
-                                            selectedCode = country,
-                                            onCountrySelected = { country = it },
-                                            enabled = canEdit,
-                                            label = stringResource(Res.string.country),
-                                            allowNoCountry = true,
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                        // Only a deactivated player shows it. Turning it off reactivates the player.
-                                        if (selected.disabled) {
-                                            TournamentOptionSwitch(
-                                                label = stringResource(Res.string.player_disabled),
-                                                description = stringResource(Res.string.player_disabled_description),
-                                                checked = disabled,
-                                                enabled = canDelete && !saving,
-                                                onCheckedChange = { disabled = it },
-                                            )
-                                        }
-                                        TournamentOptionSwitch(
-                                            label = stringResource(Res.string.player_hidden_from_public),
-                                            description = stringResource(Res.string.player_hidden_from_public_description),
-                                            checked = hiddenFromPublic,
-                                            enabled = canEdit && !saving,
-                                            onCheckedChange = { hiddenFromPublic = it },
-                                        )
-                                        val photoModel = pendingPhoto?.dataUrl ?: photoUrl.takeIf { it.isNotBlank() }
-                                        PlayerPhotoPreview(
-                                            model = photoModel,
-                                            playerName = "$firstName $lastName".trim(),
-                                            maxWidth = 280.dp,
-                                            maxHeight = 340.dp,
-                                            enabled = canEdit && !saving,
-                                            onClick = imagePicker::launch,
-                                        )
-                                        if (canEdit) {
-                                            pendingPhoto?.let {
-                                                Text(
-                                                    text = it.fileName,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        }
-                                        if (canEdit && hasPlayerChanges) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                                            ) {
-                                                Button(
-                                                    enabled = !saving,
-                                                    onClick = { showSaveConfirmation = true },
-                                                    focusRequester = saveFocusRequester,
-                                                    colors = ButtonDefaults.buttonColors(
-                                                        containerColor = MaterialTheme.colorScheme.tertiary,
-                                                        contentColor = MaterialTheme.colorScheme.onTertiary,
-                                                    ),
-                                                ) {
-                                                    ButtonText(stringResource(Res.string.save))
-                                                }
-                                            }
-                                        } else if (!canEdit) {
-                                            Text(stringResource(Res.string.only_admins_can_edit_the_player), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        }
-                                    }
+                                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                selectionBar()
+                            }
+                        }
+                        list(Modifier.fillMaxWidth().weight(1f))
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        // The filters: photo and status at the top, then the countries, which scroll on their own.
+                        Surface(
+                            modifier = Modifier.width(FiltersPanelWidth).fillMaxHeight(),
+                            shape = MaterialTheme.shapes.large,
+                            color = panelColor(),
+                            shadowElevation = 2.dp,
+                        ) {
+                            Column {
+                                Column(
+                                    modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    statusChips()
+                                    countrySearch()
+                                }
+                                val countriesListState = rememberLazyListState()
+                                LazyColumnWithScrollbar(
+                                    state = countriesListState,
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(bottom = 8.dp),
+                                    scrollbar = MtsScrollbar.Overlay,
+                                ) {
+                                    item(key = "all") { allCountriesRow() }
+                                    items(shownCountryOptions, key = { it.code }) { countryRow(it) }
                                 }
                             }
                         }
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            HideOnScrollTabs {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                        searchField(Modifier.weight(1f))
+                                        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    selectionBar()
+                                }
+                            }
+                            list(Modifier.fillMaxWidth().weight(1f))
+                        }
+                        details(Modifier.width(DetailsPanelWidth).fillMaxHeight())
                     }
                 }
             }
         }
     }
 }
+
+/** A row of the grouped list: the country of a group, or one of its players. */
+private sealed interface PlayerBaseEntry {
+    data class Header(val code: String, val count: Int) : PlayerBaseEntry
+
+    data class Item(val player: Player, val first: Boolean, val last: Boolean) : PlayerBaseEntry
+}
+
+/** A country of the filters panel: its code, its name in the language of the app, and its players in the base. */
+private data class CountryOption(val code: String, val name: String, val count: Int)
+
+private val FiltersPanelWidth = 288.dp
+private val DetailsPanelWidth = 360.dp
+
+/** A country of the filters panel. A tap selects it or takes it out; "All countries" ([code] null) clears them. */
+@Composable
+private fun CountryFilterRow(code: String?, name: String, count: Int, selected: Boolean, description: String, onClick: () -> Unit) {
+    DataTableRow(
+        modifier = Modifier.semantics { contentDescription = description },
+        onClick = onClick,
+        highlighted = selected,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+            if (code == null) {
+                Icon(Icons.Default.Public, contentDescription = null, Modifier.size(20.dp))
+            } else {
+                CountryFlag(code = code, tooltip = false)
+            }
+        }
+        Text(
+            name,
+            modifier = Modifier.weight(1f),
+            fontWeight = if (selected) FontWeight.SemiBold else null,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(count.toString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The button of a phone that opens the filters: the chosen countries, or All countries, and how many other filters are on. */
+@Composable
+private fun FiltersButton(countries: List<String>, otherFilters: Int, onClick: () -> Unit) {
+    val countriesText = if (countries.isEmpty()) stringResource(Res.string.all_countries) else countries.joinToString(", ")
+    // Not a button with a capital text: it reads like a field that shows the chosen countries.
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        color = panelColor(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(
+                countriesText,
+                modifier = Modifier.weight(1f).padding(start = 12.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (otherFilters > 0) {
+                Text(
+                    "+$otherFilters",
+                    modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary).padding(horizontal = 8.dp, vertical = 2.dp),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** The title of a country in the list. It stays at the top while the list scrolls through its players. */
+@Composable
+private fun CountryGroupHeader(code: String, name: String, count: Int) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CountryFlag(code = code, tooltip = false)
+        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text("· $count", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** A player of a country group. The rows of a group make one card: the first rounds its top, the last its bottom. */
+@Composable
+private fun PlayerGroupRow(
+    player: Player,
+    first: Boolean,
+    last: Boolean,
+    compact: Boolean,
+    selected: Boolean,
+    checkable: Boolean,
+    checked: Boolean,
+    checkEnabled: Boolean,
+    onCheckedChange: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val cardShape = MaterialTheme.shapes.medium
+    val none = CornerSize(0.dp)
+    val shape = cardShape.copy(
+        topStart = if (first) cardShape.topStart else none,
+        topEnd = if (first) cardShape.topEnd else none,
+        bottomStart = if (last) cardShape.bottomStart else none,
+        bottomEnd = if (last) cardShape.bottomEnd else none,
+    )
+    Column(Modifier.padding(bottom = if (last) 8.dp else 0.dp).clip(shape).background(panelColor())) {
+        DataTableRow(
+            modifier = modifier,
+            onClick = onClick,
+            highlighted = selected,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        ) {
+            if (checkable) {
+                val checkDescription = "${player.displayName} ${player.emaId}"
+                Checkbox(
+                    checked = checked,
+                    onCheckedChange = { onCheckedChange() },
+                    enabled = checkEnabled,
+                    modifier = Modifier.semantics { contentDescription = checkDescription },
+                )
+            }
+            PlayerPhoto(player, PlayerPhotoSize)
+            if (compact) {
+                Column(Modifier.weight(1f)) {
+                    Text(player.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = player.rowTextStyle(), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "EMA ${player.emaId}",
+                        style = MaterialTheme.typography.bodySmall.merge(player.rowTextStyle()),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                PlayerStatusTags(player, iconsOnly = true)
+            } else {
+                Text(
+                    player.displayName,
+                    modifier = Modifier.weight(1f),
+                    style = player.rowTextStyle(),
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                PlayerStatusTags(player, iconsOnly = false)
+                Text(
+                    player.emaId,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = player.rowTextStyle(),
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.width(PlayerEmaColumnWidth),
+                )
+            }
+        }
+        if (!last) DataTableDivider()
+    }
+}
+
+@Composable
+private fun PlayerPhoto(player: Player, size: Dp) {
+    if (player.photoUrl.isNullOrBlank()) {
+        PlayerPhotoPlaceholder(size)
+    } else {
+        AsyncImage(
+            model = player.photoUrl,
+            contentDescription = stringResource(Res.string.photo_of, player.displayName),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size).clip(CircleShape),
+        )
+    }
+}
+
+/** Hidden from the public and Deactivated, as small tags. A phone shows only their icons. */
+@Composable
+private fun PlayerStatusTags(player: Player, iconsOnly: Boolean) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (player.hiddenFromPublic) {
+            StatusTag(Icons.Default.VisibilityOff, stringResource(Res.string.player_hidden), iconsOnly, MtsTheme.colors.warningContainer, MtsTheme.colors.onWarningContainer)
+        }
+        if (player.disabled) {
+            StatusTag(
+                Icons.Default.Block,
+                stringResource(Res.string.player_disabled),
+                iconsOnly,
+                MaterialTheme.colorScheme.surfaceVariant,
+                MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatusTag(icon: ImageVector, text: String, iconOnly: Boolean, container: Color, content: Color) {
+    Row(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(container)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .then(if (iconOnly) Modifier.semantics { contentDescription = text } else Modifier),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
+        if (!iconOnly) Text(text, style = MaterialTheme.typography.labelMedium, color = content)
+    }
+}
+
+/**
+ * The details of a player, to read: the photo on a band of the header color, the name and the country, and the EMA
+ * number, the public visibility and the status. Edit opens the fields in a dialog. Hide/Show and Reactivate save at once.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EmaPlayerProfile(
+    player: Player,
+    countryName: String,
+    canEdit: Boolean,
+    canReactivate: Boolean,
+    busy: Boolean,
+    onEdit: () -> Unit,
+    onChoosePhoto: () -> Unit,
+    onToggleHidden: () -> Unit,
+    onReactivate: () -> Unit,
+    onClose: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Surface(modifier, shape = MaterialTheme.shapes.large, color = panelColor(), shadowElevation = 2.dp) {
+        val scrollState = rememberScrollState()
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScrollWithIndicators(scrollState, MtsScrollbar.Overlay),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(Modifier.fillMaxWidth().height(ProfileBandHeight).background(MtsTheme.colors.header)) {
+                if (onClose != null) {
+                    IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(4.dp)) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.close), tint = MtsTheme.colors.onHeader)
+                    }
+                }
+                if (canEdit) {
+                    TextButton(
+                        onClick = onEdit,
+                        enabled = !busy,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                        colors = ButtonDefaults.textButtonColors(contentColor = MtsTheme.colors.onHeader),
+                    ) {
+                        Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp))
+                        ButtonText(stringResource(Res.string.edit), Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+            Box(Modifier.offset(y = -(ProfilePhotoSize / 2))) {
+                Box(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(panelColor())
+                        .padding(4.dp),
+                ) {
+                    PlayerPhoto(player, ProfilePhotoSize)
+                }
+                if (canEdit) {
+                    IconButton(
+                        onClick = onChoosePhoto,
+                        enabled = !busy,
+                        modifier = Modifier.align(Alignment.BottomEnd),
+                        buttonModifier = Modifier.size(40.dp),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Icon(
+                            Icons.Default.PhotoCamera,
+                            contentDescription = stringResource(if (player.photoUrl.isNullOrBlank()) Res.string.photo_choose else Res.string.photo_choose_new),
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth().offset(y = -(ProfilePhotoSize / 2)).padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    player.displayName,
+                    style = MaterialTheme.typography.titleLarge.merge(player.rowTextStyle()),
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CountryFlag(code = player.country, tooltip = false)
+                    Text(countryName, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(12.dp))
+                ProfileFact(stringResource(Res.string.ema_number)) { Text(player.emaId, fontWeight = FontWeight.Medium) }
+                ProfileFact(stringResource(Res.string.player_public)) {
+                    Text(
+                        stringResource(if (player.hiddenFromPublic) Res.string.player_hidden else Res.string.player_visible),
+                        fontWeight = FontWeight.Medium,
+                        color = if (player.hiddenFromPublic) MtsTheme.colors.warning else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                ProfileFact(stringResource(Res.string.status)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(
+                            Modifier.size(8.dp).clip(CircleShape)
+                                .background(if (player.disabled) MaterialTheme.colorScheme.onSurfaceVariant else MtsTheme.colors.gain),
+                        )
+                        Text(stringResource(if (player.disabled) Res.string.player_disabled else Res.string.player_active), fontWeight = FontWeight.Medium)
+                    }
+                }
+                if (canEdit) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(onClick = onToggleHidden, enabled = !busy) {
+                            Icon(if (player.hiddenFromPublic) Icons.Default.Visibility else Icons.Default.VisibilityOff, contentDescription = null, Modifier.size(18.dp))
+                            ButtonText(
+                                stringResource(if (player.hiddenFromPublic) Res.string.show_player else Res.string.hide_player),
+                                Modifier.padding(start = 8.dp),
+                            )
+                        }
+                        if (player.disabled && canReactivate) {
+                            OutlinedButton(onClick = onReactivate, enabled = !busy) {
+                                Icon(Icons.Default.Restore, contentDescription = null, Modifier.size(18.dp))
+                                ButtonText(stringResource(Res.string.reactivate_player), Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
+                } else {
+                    Text(
+                        stringResource(Res.string.only_admins_can_edit_the_player),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileFact(label: String, value: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, modifier = Modifier.width(120.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            value()
+        }
+        DataTableDivider()
+    }
+}
+
+/** The color of the cards of the app, for the panels and the rows of the groups. */
+@Composable
+private fun panelColor(): Color = CardDefaults.cardColors().containerColor
+
+private val ProfileBandHeight = 112.dp
+private val ProfilePhotoSize = 120.dp
 
 /** A deactivated player is grey and crossed out in the list. */
 @Composable
@@ -1106,28 +1538,11 @@ private fun Player.rowTextStyle(): TextStyle = if (disabled) {
     LocalTextStyle.current
 }
 
-private val PlayerCheckboxColumnWidth = 48.dp
 internal val PlayerPhotoSize = 40.dp
 internal val PlayerPhotoColumnWidth = 48.dp
-private val PlayerCountryColumnWidth = 64.dp
 private val PlayerEmaColumnWidth = 96.dp
 private const val MaxPlayerPhotoBytes = 5 * 1024 * 1024
 private val SupportedPlayerPhotoTypes = setOf("image/jpeg", "image/png", "image/webp", "image/gif")
-
-@Composable
-private fun PlayerTableHeader(
-    text: String,
-    modifier: Modifier,
-) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}
 
 @Composable
 internal fun PlayerPhotoPlaceholder(size: androidx.compose.ui.unit.Dp) {
