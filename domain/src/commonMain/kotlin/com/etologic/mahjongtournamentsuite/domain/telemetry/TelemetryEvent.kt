@@ -546,6 +546,9 @@ object TelemetryLink {
     const val SCREENSHOT_GALLERY = "screenshot_gallery"
     const val API_DOCS = "api_docs"
 
+    /** The health check of the backend API (DEV menu). */
+    const val API_HEALTH = "api_health"
+
     /** The documentation of the architecture on GitHub (DEV menu). */
     const val ARCHITECTURE_DOCS = "architecture_docs"
     const val STAGING = "staging"
@@ -575,6 +578,7 @@ object TelemetryLink {
         VERSIONS,
         SCREENSHOT_GALLERY,
         API_DOCS,
+        API_HEALTH,
         ARCHITECTURE_DOCS,
         STAGING,
         DOWNLOADS,
