@@ -18,7 +18,7 @@ class EditTournamentTest : AdminE2eTest() {
     private fun openDialog(name: String = "Test - Live ongoing tournament") {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(name)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickButton("Edit tournament")
         c.waitForText(DIALOG_TAB)
     }
@@ -92,7 +92,7 @@ class EditTournamentTest : AdminE2eTest() {
     fun editorSaveIsRefusedByTheServer() {
         start(E2eAccounts.EDITOR, ready = PROFILE_BUTTON)
         c.openTournament("Test - Live ongoing tournament")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickButton("Edit tournament")
         c.waitForText(DIALOG_TAB)
         c.field("Tournament name").performTextReplacementText("Renamed by an editor")

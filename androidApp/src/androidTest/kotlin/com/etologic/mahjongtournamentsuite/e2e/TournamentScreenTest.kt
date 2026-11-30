@@ -12,7 +12,7 @@ class TournamentScreenTest : AdminE2eTest() {
     private fun open(name: String, signedInAs: String = E2eAccounts.ADMIN, ready: String = name) {
         start(signedInAs, ready = PROFILE_BUTTON)
         c.openTournament(name)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
     }
 
     @Test

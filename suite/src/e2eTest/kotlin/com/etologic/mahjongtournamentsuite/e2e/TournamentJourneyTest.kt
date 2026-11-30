@@ -91,34 +91,39 @@ class TournamentJourneyTest : AdminE2eTest() {
     /** Back from the players to the tournament. */
     private fun backToTheTournament() {
         c.clickButton("Back")
-        c.waitForAnyText("Players & results", PROFILE_BUTTON)
-        if (!c.isOnScreen("Players & results")) c.openTournament(NAME)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreenOr(PROFILE_BUTTON)
+        if (!c.isTournamentScreen()) c.openTournament(NAME)
+        c.waitForTournamentScreen()
     }
 
-    /**
-     * Start on Timer Control, the screen that runs the clock of the tournament. One round plays at a time, so the
-     * organizer stops the round before first, then picks the next round and starts it.
-     */
+    /** Play on the Timer of the tournament. The Timer opens in its own window, which the test closes again. */
     private fun startRoundOnTheTimer(tournamentId: String, round: Int) {
-        c.clickButton("Timer Control")
-        c.waitForText("Timer control")
-        c.waitForAnyText("Start", "Pause timer")
-        if (c.isOnScreen("Stop the round")) {
-            c.clickButton("Stop the round")
-            c.waitForText("Stop the round?")
-            c.clickButton("Stop")
-            c.waitForNoText("Stop the round?")
-            c.waitForNoText("Stop the round")
+        c.clickButton("Timer")
+        c.waitForAnyText("Start timer", "Pause timer")
+        // The Timer opens on the round in play, and it hides the round arrows while its clock runs.
+        // The organizer pauses the previous round first, and then moves to the next round.
+        val deadline = currentTimeMillis() + 30_000
+        while (true) {
+            c.settle()
+            if (c.isOnScreen("Round $round") && c.isOnScreen("Start timer")) break
+            check(currentTimeMillis() < deadline) { "The Timer did not reach round $round" }
+            when {
+                c.isOnScreen("Pause timer") -> {
+                    c.clickButton("Pause timer")
+                    c.waitForText("Start timer")
+                }
+                c.isOnScreen("Increase round") -> c.clickButton("Increase round")
+            }
         }
-        c.goToRound(round)
-        c.waitForText("Not started")
-        c.clickButton("Start")
-        // The tables of the round before are all completed, so no question about open tables comes.
-        c.waitForText("Running")
+        // The rounds are planned for 10:00 and 11:00 today. After that time the Timer says that the round should have
+        // started ("Press Start when the gong sounds"), before it "Press Start when the starting gong sounds".
+        c.waitForText("Press Start when the", substring = true)
+        c.clickButton("Start timer")
+        c.waitForText("Pause timer")
         check(JourneyApi.hasClock(tournamentId, round)) { "Round $round has no clock on the server" }
-        c.clickButton("Back")
-        c.waitForText("Players & results")
+        c.pressBack()
+        c.waitForNoText("Pause timer")
+        c.waitForTournamentScreen()
     }
 
     /** Writes the last hand of the table in the editor: [winner] wins with 8 from the discard of [loser]. */
@@ -217,10 +222,10 @@ class TournamentJourneyTest : AdminE2eTest() {
         writeTheLastHandInTheEditor(winner = 1, loser = lastTable.playerIds.first { it != 1 })
         waitForTournamentCompleted(tournamentId, tables, completed = true)
 
-        // Slot 1 won every hand of its tables. Ranking Control opens on the finished tournament.
+        // Slot 1 won every hand of its tables. The ranking of the finished tournament opens, with its podium hidden.
         check(JourneyApi.finalRank(tournamentId, players[0].emaId) == 1) { "Slot 1 is not first in the final ranking" }
-        c.clickButton("Ranking Control")
-        c.waitForText("Projected ranking control")
+        c.clickButton("Ranking")
+        c.waitForText("Start automatic paging")
     }
 
     private companion object {

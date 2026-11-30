@@ -8,7 +8,7 @@ class TeamsScreenTest : AdminE2eTest() {
     private fun openTeams(tournament: String = "Test - Live ongoing tournament") {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
-        c.waitForAnyText("Players & results", "Tournament players")
+        c.waitForTournamentScreenOr("Tournament players")
         // A tournament with open slots opens on the players screen. Teams opens from its top bar.
         if (!c.isOnScreen("Tournament players")) {
             c.clickMoreMenuButton("Players")
@@ -67,7 +67,7 @@ class TeamsScreenTest : AdminE2eTest() {
         c.clickButton("Back")
         c.waitForText("Tournament players")
         c.clickButton("Back")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
     }
 
     @Test

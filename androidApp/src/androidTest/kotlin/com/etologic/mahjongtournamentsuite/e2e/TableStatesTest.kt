@@ -7,8 +7,8 @@ class TableStatesTest : AdminE2eTest() {
     private fun open(name: String) {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(name)
-        c.waitForAnyText("Players & results", "Tournament players")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreenOr("Tournament players")
+        c.waitForTournamentScreen()
     }
 
     @Test

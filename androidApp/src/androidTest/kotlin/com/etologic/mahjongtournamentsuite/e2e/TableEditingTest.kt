@@ -25,7 +25,7 @@ class TableEditingTest : AdminE2eTest() {
     private fun openLastTable(account: String = E2eAccounts.ADMIN) {
         start(account, ready = PROFILE_BUTTON)
         c.openTournament("Test - One table left, broken logo, chicken hands off")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.goToRound(3)
         c.selectTable(6)
         c.waitForText("15 of 16 hands done.")
@@ -235,7 +235,7 @@ class TableEditingTest : AdminE2eTest() {
         val players = E2eApi.tableSeats("test-live-ongoing", 4, 8)
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament("Test - Live ongoing tournament")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.selectTable(8)
         c.waitForText("0 of 16 hands done.")
         chooseWinner(players[0], hand = 1)

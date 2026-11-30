@@ -677,7 +677,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.waitForText("Make the draw?", timeoutMs = 30_000)
         c.clickLastButton("Make the draw")
         // The app computes the draw, the server writes it, and the tournament opens on its players.
-        c.waitForAnyText("Tournament players", "Players & results", timeoutMs = 300_000)
+        c.waitForTournamentScreenOr("Tournament players", timeoutMs = 300_000)
         log("registrations closed and draw made by the club admin")
     }
 
@@ -1001,7 +1001,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         if (c.isOnScreen("What do you want to open?")) c.clickButton("Manager app")
         val name = plan.getString("name")
         c.openTournament(name)
-        c.waitForText("Players & results", timeoutMs = 60_000)
+        c.waitForTournamentScreen(timeoutMs = 60_000)
         val tournamentId = tournamentIdOf(name)
         val rounds = plan.getInt("rounds")
         val minutes = plan.getInt("matchDurationMinutes") + plan.getInt("matchExtraMinutes")
@@ -1539,7 +1539,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
 
     private fun closeTheEditor() {
         dismissTableUpdated()
-        c.waitForText("Players & results", timeoutMs = 60_000)
+        c.waitForTournamentScreen(timeoutMs = 60_000)
     }
 
     private fun tournamentIdOf(name: String): String {
@@ -1630,15 +1630,15 @@ class ScenarioOrganizerTest : AdminE2eTest() {
      */
     private fun backToTheTournament() {
         repeat(4) {
-            if (c.isOnScreen("Players & results") && mainActivityResumed()) return
+            if (c.isTournamentScreen() && mainActivityResumed()) return
             // The tree of a window in the background is still readable, but its back keys go to the window in front.
             bringTheAppToTheFront()
-            if (c.isOnScreen("Players & results")) return
+            if (c.isTournamentScreen()) return
             val focus = shell("dumpsys window").lines().firstOrNull { line -> "mCurrentFocus" in line }?.trim()?.take(120)
             log("back to the tournament, attempt ${it + 1}: resumed ${resumedActivities()}, ${timerActivities().size} timers, focus $focus")
             shell("input keyevent KEYCODE_BACK")
-            runCatching { c.waitForText("Players & results", timeoutMs = 5_000) }
-            if (c.isOnScreen("Players & results")) return
+            runCatching { c.waitForTournamentScreen(timeoutMs = 5_000) }
+            if (c.isTournamentScreen()) return
             // The Timer window has no Back of its own: the Back under it would leave the tournament.
             // When its back key is lost, the test closes the Timer as its back key would.
             if (timerActivities().isNotEmpty()) {
@@ -1655,9 +1655,9 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 }
                 if (clicked.isFailure) log("the Back of the top bar did not answer: ${clicked.exceptionOrNull()?.message?.take(80)}")
             }
-            runCatching { c.waitForText("Players & results", timeoutMs = 15_000) }
+            runCatching { c.waitForTournamentScreen(timeoutMs = 15_000) }
         }
-        c.waitForText("Players & results", timeoutMs = 60_000)
+        c.waitForTournamentScreen(timeoutMs = 60_000)
     }
 
     private fun resumedActivities(): List<String> {

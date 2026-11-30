@@ -17,7 +17,7 @@ class RoundControlTest : AdminE2eTest() {
     private fun openRoundControl(tournament: String = LIVE) {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.openRoundControl()
     }
 
@@ -167,7 +167,7 @@ class RoundControlTest : AdminE2eTest() {
         // The editors of a tournament also open and close its rounds (tournament.roundControl, docs/user-roles-matrix.md).
         start(E2eAccounts.EDITOR)
         c.openTournament(LIVE)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.waitForText("Timer")
         c.openRoundControl()
     }

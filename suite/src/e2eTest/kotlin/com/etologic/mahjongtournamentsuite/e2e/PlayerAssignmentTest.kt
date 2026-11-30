@@ -13,7 +13,7 @@ class PlayerAssignmentTest : AdminE2eTest() {
     private fun openPlayers() {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament("Test - Live ongoing tournament")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
     }
@@ -27,7 +27,7 @@ class PlayerAssignmentTest : AdminE2eTest() {
     private fun openTeams() {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament("Test - Live ongoing tournament")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         // Teams opens from the top bar of the players screen.
         c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")

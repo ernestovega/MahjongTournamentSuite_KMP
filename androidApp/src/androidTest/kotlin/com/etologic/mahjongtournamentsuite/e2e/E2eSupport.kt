@@ -398,6 +398,24 @@ fun ComposeTestRule.waitForAnyText(vararg texts: String, timeoutMs: Long = WAIT_
     waitUntil(timeoutMs) { texts.any { isOnScreen(it) } }
 }
 
+/**
+ * True when the screen of a tournament is open. Its table card is titled "Table N" since 2026-11-30, so the screen has
+ * no fixed title to wait for: the scrolling column of the screen marks it.
+ */
+fun ComposeTestRule.isTournamentScreen(): Boolean = onAllNodes(hasTestTag("tournament_scroll")).fetchSemanticsNodes().isNotEmpty()
+
+/** Waits until the screen of a tournament is open. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeTestRule.waitForTournamentScreen(timeoutMs: Long = WAIT_MS) {
+    waitUntil(timeoutMs) { isTournamentScreen() }
+}
+
+/** Waits until the screen of a tournament is open, or one of the texts is on the screen. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeTestRule.waitForTournamentScreenOr(vararg texts: String, timeoutMs: Long = WAIT_MS) {
+    waitUntil(timeoutMs) { isTournamentScreen() || texts.any { isOnScreen(it) } }
+}
+
 /** Scrolls the lazy list of the screen until a text or an icon description is composed. */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeTestRule.scrollListTo(text: String, substring: Boolean = false) {

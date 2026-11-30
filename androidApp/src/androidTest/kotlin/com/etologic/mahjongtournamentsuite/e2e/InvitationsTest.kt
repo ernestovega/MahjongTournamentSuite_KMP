@@ -40,7 +40,7 @@ class InvitationsTest : AdminE2eTest() {
     private fun openPlayersWithOnePlayerSelected(state: String = "No email") {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament("Test - Live ongoing tournament")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
         c.waitForText("Select all shown (", substring = true)
