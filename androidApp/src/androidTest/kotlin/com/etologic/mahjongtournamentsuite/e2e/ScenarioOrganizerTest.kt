@@ -932,52 +932,62 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     }
 
     // The invitations: one email to every player. The players without an account get one, the others a reminder.
+    // They go out from the selection of the players list: Invite first, then Remind.
 
-    private fun sendTheInvitations() {
-        c.clickButton("Invitations")
-        c.waitForText("Invitations and reminders", timeoutMs = 60_000)
-        // The dialog opens on the players without an account. The players with one get a reminder, so all are shown.
-        c.clickButton("All (${slots.size})")
-        c.waitForText("Select all shown (${slots.size})")
+    private fun selectEveryPlayer() {
+        c.waitForText("Select all shown (${slots.size})", timeoutMs = 60_000)
         c.clickButton("Select all shown (${slots.size})")
         c.waitForText("${slots.size} selected")
-        c.clickButton("Send (${slots.size})")
-        // The slots assigned by hand have no email yet, unless the person had an account before.
-        val manual = slots.filter { it.via == "manual" && !it.accountBefore }
-        if (manual.isNotEmpty()) {
-            c.waitForText("Emails are missing", timeoutMs = 60_000)
-            manual.forEach { slot ->
-                val field = hasSetTextAction() and hasText("${slot.slot} · ", substring = true)
-                // The list of the dialog is lazy: a field further down exists once the list scrolls to it, and a scroll
-                // can compose it again as a new node. The editor looks for it again and types the whole email again.
-                var typed: Result<Unit> = Result.failure(IllegalStateException("not typed"))
-                for (attempt in 1..5) {
-                    if (c.onAllNodes(field).fetchSemanticsNodes().isEmpty()) {
-                        runCatching { c.onAllNodes(hasScrollToNodeAction()).onLast().performScrollToNode(field) }
-                        c.waitForIdle()
-                    }
-                    typed = runCatching {
-                        c.onAllNodes(field).onLast().apply { runCatching { performScrollTo() } }
-                        c.waitForIdle()
-                        c.onAllNodes(field).onLast().performTextReplacement(slot.email)
-                    }
-                    if (typed.isSuccess) break
-                    log("the email field of slot ${slot.slot} moved while typing, attempt $attempt")
-                }
-                typed.getOrThrow()
-            }
-            c.clickLastButton("Send (${manual.size})")
-        }
-        c.waitForText("Done", timeoutMs = 300_000)
+    }
+
+    private fun sendTheInvitations() {
         val invited = slots.count { !it.accountBefore }
-        // The summary has one section for each outcome: its title, then its count.
-        // With no free EMA player, every player comes back with an account and the summary has no Invited section.
         if (invited > 0) {
+            selectEveryPlayer()
+            c.clickButton("Invite ($invited)")
+            c.clickButton("Send $invited emails")
+            // The slots assigned by hand have no email yet, unless the person had an account before.
+            val manual = slots.filter { it.via == "manual" && !it.accountBefore }
+            if (manual.isNotEmpty()) {
+                c.waitForText("Emails are missing", timeoutMs = 60_000)
+                manual.forEach { slot ->
+                    val field = hasSetTextAction() and hasText("${slot.slot} · ", substring = true)
+                    // The list of the dialog is lazy: a field further down exists once the list scrolls to it, and a scroll
+                    // can compose it again as a new node. The editor looks for it again and types the whole email again.
+                    var typed: Result<Unit> = Result.failure(IllegalStateException("not typed"))
+                    for (attempt in 1..5) {
+                        if (c.onAllNodes(field).fetchSemanticsNodes().isEmpty()) {
+                            runCatching { c.onAllNodes(hasScrollToNodeAction()).onLast().performScrollToNode(field) }
+                            c.waitForIdle()
+                        }
+                        typed = runCatching {
+                            c.onAllNodes(field).onLast().apply { runCatching { performScrollTo() } }
+                            c.waitForIdle()
+                            c.onAllNodes(field).onLast().performTextReplacement(slot.email)
+                        }
+                        if (typed.isSuccess) break
+                        log("the email field of slot ${slot.slot} moved while typing, attempt $attempt")
+                    }
+                    typed.getOrThrow()
+                }
+                c.clickLastButton("Send (${manual.size})")
+            }
+            c.waitForText("Done", timeoutMs = 300_000)
+            // The summary has one section for each outcome: its title, then its count.
             c.waitForText("Invited", timeoutMs = 60_000)
             check(c.onAllNodes(hasText("$invited")).fetchSemanticsNodes().isNotEmpty()) { "The summary does not count $invited invited players." }
+            c.clickLastButton("OK")
         }
-        if (invited < slots.size) c.waitForText("Reminded")
-        log("invitations sent: $invited new accounts, ${slots.size - invited} reminders")
+        val reminded = slots.size - invited
+        if (reminded > 0) {
+            selectEveryPlayer()
+            c.clickButton("Remind ($reminded)")
+            c.clickButton("Send $reminded emails")
+            c.waitForText("Done", timeoutMs = 300_000)
+            c.waitForText("Reminded")
+            c.clickLastButton("OK")
+        }
+        log("invitations sent: $invited new accounts, $reminded reminders")
     }
 
     // The rounds: Play on the Timer, then the tables that stay open after the time are closed by the organizer.

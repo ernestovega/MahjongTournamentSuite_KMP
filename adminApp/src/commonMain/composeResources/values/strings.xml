@@ -220,7 +220,6 @@
     <string name="tables">Tables</string>
     <string name="round">Round</string>
     <string name="table">Table</string>
-    <string name="no_players_in_this_group">No players in this group.</string>
     <string name="reason">Reason</string>
     <string name="first_round_of_the_substitute">First round of the substitute</string>
     <string name="the_player_leaves_after_the_session">The player leaves after the session has started. The substitute gets 0 table points in that round.</string>
@@ -422,10 +421,7 @@
     <string name="when_the_time_is_off">When this is off, the table ends at the end time and the hand in play does not count.</string>
     <string name="extra_time_minutes">Extra time (minutes)</string>
     <string name="extra_time_hint">The players can record the hand in play for this long after the end time.</string>
-    <string name="filter_all">All</string>
     <string name="select_all_shown">Select all shown (%1$d)</string>
-    <string name="bulk_info">• A player with no account gets an account with the email of the import, and an email to choose a password.\n• A player with an account gets a reminder: an email with a link to the tournament.\n• The app picks the action for each player, so you can select both groups together.\n• To send a password reset to many accounts, use App users.</string>
-    <string name="outcome_label_invited">Invited</string>
     <string name="edit_tournament_named">Edit %1$s</string>
     <string name="no_logo_for">No logo for %1$s</string>
     <string name="open_profile">Open profile</string>
@@ -470,7 +466,6 @@
     <string name="score_matches_penalties">The scores add up to %1$s rather than 0, but this matches the penalties.\n%2$s.</string>
     <string name="top_bar_id_cards">ID cards</string>
     <string name="top_bar_id_list">ID list</string>
-    <string name="top_bar_invitations">Invitations</string>
     <string name="top_bar_ema_players">EMA players</string>
     <string name="top_bar_new_user">New user</string>
     <string name="field_is_completed">Is completed</string>
@@ -585,13 +580,11 @@
     <string name="import_result_players">Players saved: %1$d</string>
     <string name="import_result_changed">Slots that changed: %1$d</string>
     <string name="import_result_emptied">Slots left empty: %1$d</string>
-    <string name="import_result_no_accounts">The import creates no accounts. Open Invitations to create the accounts.</string>
+    <string name="import_result_no_accounts">The import creates no accounts. Select the players in the list and press Invite to create the accounts.</string>
     <string name="import_issue_duplicate_email">The email %1$s appears in more than one row. One email belongs to one account.</string>
     <string name="import_issue_email_owned">An account with another EMA number, or with none, already uses the email %1$s.</string>
     <string name="account_has">Has account</string>
     <string name="account_none">No account</string>
-    <string name="send_count">Send (%1$d)</string>
-    <string name="send_summary">New accounts: %1$d · Reminders: %2$d</string>
     <string name="no_email_warning">No email</string>
     <string name="failure_no_ema_id">The player has no EMA number.</string>
     <string name="failure_no_email">The player has no email. Add an email and try again.</string>
@@ -608,9 +601,7 @@
     <string name="edit_email">Edit email</string>
     <string name="send_count_label">Send</string>
     <string name="failure_invalid_email">The email is not valid.</string>
-    <string name="invitations_and_reminders">Invitations and reminders</string>
     <string name="outcome_reminded">The reminder was sent.</string>
-    <string name="outcome_label_reminded">Reminder sent</string>
     <string name="send_reminder">Remind</string>
     <string name="send_password_reset_count">Send password reset (%1$d)</string>
     <string name="password_resets_confirm_title">Send password reset emails?</string>
@@ -696,7 +687,6 @@
     <string name="errors_no_reports">Reports older than 30 days are deleted.</string>
     <string name="errors_report_id">Report ID: %1$s</string>
     <string name="errors_report_reason">Reason: %1$s</string>
-    <string name="filter_chip_count">%1$s (%2$d)</string>
     <plurals name="errors_loading_count">
         <item quantity="one">Loading… %1$d problem so far</item>
         <item quantity="other">Loading… %1$d problems so far</item>
@@ -1382,7 +1372,8 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="players_send_title">Send emails</string>
     <string name="players_send_invitations">Invitation to create the account</string>
     <string name="players_send_reminders">Reminder, they already have an account</string>
-    <string name="players_send_skipped">Not sent: no email</string>
+    <string name="players_send_need_email">Invitation, you type the email next</string>
+    <string name="players_send_skipped">Not sent: no player in the slot</string>
     <string name="players_send_confirm">Send %1$d emails</string>
     <string name="player_detail_registration">Registration</string>
     <string name="player_detail_tables">Tables by round</string>

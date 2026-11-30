@@ -17,7 +17,7 @@ Tests: `firebase/functions/src/api/playerAccounts.integration.test.ts`, `firebas
 - **The EMA id is the link.** The account of a slot is the account that owns the EMA id of the slot. The server computes it on each read, so no stored link can go wrong.
 - An account sees a tournament as a player when a slot of that tournament holds the EMA id of the account.
 - The import and the assignment of a player never create an account and never send an email.
-- **A reminder is not a password reset.** The Invitations dialog sends a reminder to accounts and an invitation (new account and password reset email) to slots with no account. Password resets for many accounts live in App users.
+- **A reminder is not a password reset.** The selection of the players list (Invite, Remind) sends a reminder to accounts and an invitation (new account and password reset email) to slots with no account. Password resets for many accounts live in App users.
 - Giving an account an EMA id gives it access to **all** tournaments that hold this EMA id. Taking the EMA id away removes that access in all of them.
 - The app shows only "Has account" or "No account" for each player. There are no other states.
 - A new player account has **no password and no alias**. The person chooses a password with the password reset email and an alias in the profile.
@@ -92,8 +92,8 @@ The tests replace the call to the password API (`setPasswordResetSenderForTests`
 | `PUT …/player-emails` | "Edit email" in the menu of a row | Sets or removes the pending email. Admins see the saved email. Editors see an empty field and a note. |
 | `send` | "Remind" in the menu of a row | A slot with an account. Sends the reminder. |
 | (none) | "Edit account" in the menu of a row (admins) | Opens the edit dialog of the account. It has "Send password reset email". |
-| `send` for many players | "Send (n)" in the Invitations dialog | Invites the selected players with no account and sends a reminder to the selected players with an account. Selected players with no account and no email get a dialog that asks for their emails. A player left blank is skipped. |
+| `send` for many players | "Invite (n)" or "Remind (n)" in the bar of the selection of the players list | Invite sends to the selected players with no account, Remind to the selected players with an account. A dialog confirms how many emails go out. Selected players with no account and no email get a dialog that asks for their emails. A player left blank is skipped. |
 
 | `POST /admin/users/password-resets` | "Send password reset (n)" in App users (admins) | Select accounts with the checkboxes, confirm, and read the result. |
 
-The list of the Invitations dialog has sticky column titles. Each player shows a check (has an account) or a cross (no account) instead of text.
+Each row of the players list shows the state of its account with an icon (ready, no account, no email), and the panel filters by it.

@@ -113,7 +113,7 @@ The pull request from `develop` to `main` does not run the UI tests until the ap
 | `TableEditingTest` | 13 | Hand entry in the admin table editor, the Completed switch, an editor save, and conflicts with another editor. Each save waits until the server has it. |
 | `RoundControlTest` | 7 | Round control, the plan B of the Timer: the clock of a round, what the players can do, and an editor of the tournament who uses it. |
 | `ToolsDialogsTest` | 4 | ID card and invitation dialogs. |
-| `InvitationsTest` | 4 | Send from the invitations dialog: the dialog asks for a missing email, a typed email, a valid email, email refused by the mailbox. |
+| `InvitationsTest` | 4 | Invite from the selection of the players list: the send asks for a missing email, a typed email, a valid email, email refused by the mailbox. |
 | `GlobalScreensTest` | 11 | App users, App errors, EMA registry, statistics, theme. |
 | `StatisticsTest` | 6 | The Statistics screen of a tournament: the tournament and table filters, a table not completed, the whole tournament, back. |
 | `RankingAndTimerTest` | 13 | Ranking board paging and rows. The Timer opens from a tournament, waits for the gong, and Play and Pause change the clock of the round on the server. |

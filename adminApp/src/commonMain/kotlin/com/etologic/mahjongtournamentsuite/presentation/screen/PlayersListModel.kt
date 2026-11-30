@@ -103,14 +103,26 @@ fun countPlayers(players: List<PlayerFacts>): PlayersCounts = PlayersCounts(
 
 /**
  * The slots of a selection that can get an email: an invitation for those without an account, a reminder for those
- * with one. A slot without player or without email gets nothing.
+ * with one. Those without account nor email get an invitation once the admin types their email. A slot without player
+ * gets nothing.
  */
-data class SendPlan(val invitations: List<TournamentPlayer>, val reminders: List<TournamentPlayer>, val skipped: List<TournamentPlayer>) {
+data class SendPlan(
+    val invitations: List<TournamentPlayer>,
+    val reminders: List<TournamentPlayer>,
+    val needEmail: List<TournamentPlayer>,
+    val skipped: List<TournamentPlayer>,
+) {
+    /** The slots that go out without asking anything more. */
     val playerIds: List<Int> get() = (invitations + reminders).map { it.id }
+    val total: Int get() = invitations.size + reminders.size + needEmail.size
+    val invitationCount: Int get() = invitations.size + needEmail.size
+    fun onlyInvitations(): SendPlan = copy(reminders = emptyList())
+    fun onlyReminders(): SendPlan = copy(invitations = emptyList(), needEmail = emptyList())
 }
 
 fun planSend(selected: List<TournamentPlayer>): SendPlan = SendPlan(
     invitations = selected.filter { it.accountState() == SlotAccountState.NO_ACCOUNT },
     reminders = selected.filter { it.accountState() == SlotAccountState.READY },
-    skipped = selected.filter { it.accountState() == SlotAccountState.NO_EMAIL || it.accountState() == SlotAccountState.NOT_ASSIGNED },
+    needEmail = selected.filter { it.accountState() == SlotAccountState.NO_EMAIL },
+    skipped = selected.filter { it.accountState() == SlotAccountState.NOT_ASSIGNED },
 )

@@ -187,11 +187,11 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 ### 5.4 Players, teams and accounts
 
 - **Tournament players**: slots with a fixed number «#N», EMA number, import, substitutions, and each player's tables per round, folded until a «Tables» button opens them.
-  - The top bar has **Teams**, **ID cards**, **ID list** and **Invitations** at the left, and Import and Export at the right.
+  - The top bar has **Teams**, **ID cards** and **ID list** at the left, and Import and Export at the right. There is no Invitations dialog since 30-nov: the invitations go out from the selection.
   - A panel at the left (the **Filters** button on a phone) groups the list by team, country or nothing, and filters it by account (ready, no account, no email), payment, substitute, team and country, each value with its count.
-  - Each team header has a pencil to edit the team. The box of each row (or of the whole list) selects players for a bar with **Invite**, **Remind** and **Mark as paid**; a dialog says how many invitations and reminders go out before sending.
+  - Each team header has a pencil to edit the team. The box of each row (or of the whole list) selects players for a bar with **Invite**, **Remind** and **Mark as paid**; a dialog says how many invitations and reminders go out before sending, and then asks for the emails of the players without account nor email (a player left blank gets nothing).
   - A click on a player opens its details at the right (over the whole screen on a phone): change or clear the player, the account and its email with Invite or Remind, the registration (paid switch and extra options), the tables by round, the team and the substitution.
-- **Invitations** by email (in bulk) and reminders.
+- **Invitations** by email (in bulk) and reminders, from the selection of the list or the details of a player.
 - **Change the number of players** before the first hand: mark the people who leave or add tables, review, and a new draw. Those who stay keep their number and team, and everyone affected gets an email.
   - In a team tournament a **Teams** step completes the teams that lose people: «Complete the teams» with the proposal, or drag people between teams by hand. Every team must end with 4, and the server checks it again.
 - **Teams** (opens from Players): name and members.

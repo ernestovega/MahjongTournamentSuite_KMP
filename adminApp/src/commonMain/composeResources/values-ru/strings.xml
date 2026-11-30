@@ -220,7 +220,6 @@
     <string name="tables">Столы</string>
     <string name="round">Раунд</string>
     <string name="table">Стол</string>
-    <string name="no_players_in_this_group">В этой группе нет игроков.</string>
     <string name="reason">Причина</string>
     <string name="first_round_of_the_substitute">Первый раунд замены</string>
     <string name="the_player_leaves_after_the_session">Игрок уходит после начала сессии. Замена получает 0 очков стола в этом раунде.</string>
@@ -428,10 +427,7 @@
     <string name="when_the_time_is_off">Если выключено, стол заканчивается в конечное время, и текущая раздача не учитывается.</string>
     <string name="extra_time_minutes">Дополнительное время (минуты)</string>
     <string name="extra_time_hint">Столько времени после окончания игроки могут записывать текущую раздачу.</string>
-    <string name="filter_all">Все</string>
     <string name="select_all_shown">Выбрать все показанные (%1$d)</string>
-    <string name="bulk_info">• Игрок без аккаунта получает аккаунт с адресом эл. почты из импорта и письмо для выбора пароля.\n• Игрок с аккаунтом получает напоминание: письмо со ссылкой на турнир.\n• Приложение выбирает действие для каждого игрока, поэтому можно выбрать обе группы вместе.\n• Чтобы отправить сброс пароля многим аккаунтам, используйте раздел «Пользователи».</string>
-    <string name="outcome_label_invited">Приглашён</string>
     <string name="edit_tournament_named">Редактировать %1$s</string>
     <string name="no_logo_for">Нет логотипа для %1$s</string>
     <string name="open_profile">Открыть профиль</string>
@@ -476,7 +472,6 @@
     <string name="score_matches_penalties">Сумма счетов равна %1$s, а не 0, но это совпадает со штрафами.\n%2$s.</string>
     <string name="top_bar_id_cards">Бейджи</string>
     <string name="top_bar_id_list">Список ID</string>
-    <string name="top_bar_invitations">Приглашения</string>
     <string name="top_bar_ema_players">Игроки EMA</string>
     <string name="top_bar_new_user">Новый пользователь</string>
     <string name="field_is_completed">Завершён</string>
@@ -593,13 +588,11 @@
     <string name="import_result_players">Сохранено игроков: %1$d</string>
     <string name="import_result_changed">Изменено мест: %1$d</string>
     <string name="import_result_emptied">Оставлено пустых мест: %1$d</string>
-    <string name="import_result_no_accounts">Импорт не создаёт аккаунты. Откройте «Приглашения», чтобы создать аккаунты.</string>
+    <string name="import_result_no_accounts">Импорт не создаёт аккаунты. Выберите игроков в списке и нажмите «Пригласить», чтобы создать аккаунты.</string>
     <string name="import_issue_duplicate_email">Адрес эл. почты %1$s встречается больше чем в одной строке. Один адрес принадлежит одному аккаунту.</string>
     <string name="import_issue_email_owned">Адрес эл. почты %1$s уже использует аккаунт с другим номером EMA или без него.</string>
     <string name="account_has">Есть аккаунт</string>
     <string name="account_none">Нет аккаунта</string>
-    <string name="send_count">Отправить (%1$d)</string>
-    <string name="send_summary">Новых аккаунтов: %1$d · Напоминаний: %2$d</string>
     <string name="no_email_warning">Нет эл. почты</string>
     <string name="failure_no_ema_id">У игрока нет номера EMA.</string>
     <string name="failure_no_email">У игрока нет адреса эл. почты. Добавьте адрес и попробуйте снова.</string>
@@ -616,9 +609,7 @@
     <string name="edit_email">Изменить адрес</string>
     <string name="send_count_label">Отправить</string>
     <string name="failure_invalid_email">Адрес эл. почты неправильный.</string>
-    <string name="invitations_and_reminders">Приглашения и напоминания</string>
     <string name="outcome_reminded">Напоминание отправлено.</string>
-    <string name="outcome_label_reminded">Напоминание отправлено</string>
     <string name="send_reminder">Напомнить</string>
     <string name="send_password_reset_count">Отправить сброс пароля (%1$d)</string>
     <string name="password_resets_confirm_title">Отправить письма для сброса пароля?</string>
@@ -708,7 +699,6 @@
     <string name="errors_no_reports">Отчёты старше 30 дней удаляются.</string>
     <string name="errors_report_id">ID отчёта: %1$s</string>
     <string name="errors_report_reason">Причина: %1$s</string>
-    <string name="filter_chip_count">%1$s (%2$d)</string>
     <plurals name="errors_loading_count">
         <item quantity="one">Загрузка… пока %1$d проблема</item>
         <item quantity="few">Загрузка… пока %1$d проблемы</item>
@@ -1436,7 +1426,8 @@
     <string name="players_send_title">Отправить письма</string>
     <string name="players_send_invitations">Приглашение создать аккаунт</string>
     <string name="players_send_reminders">Напоминание, аккаунт уже есть</string>
-    <string name="players_send_skipped">Не отправлено: нет email</string>
+    <string name="players_send_need_email">Приглашение, email введёте далее</string>
+    <string name="players_send_skipped">Не отправлено: место без игрока</string>
     <string name="players_send_confirm">Отправить писем: %1$d</string>
     <string name="player_detail_registration">Регистрация</string>
     <string name="player_detail_tables">Столы по раундам</string>

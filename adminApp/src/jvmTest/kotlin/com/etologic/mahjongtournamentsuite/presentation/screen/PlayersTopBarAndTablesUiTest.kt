@@ -25,7 +25,7 @@ import org.koin.dsl.module
 import kotlin.test.Test
 
 /**
- * The Players screen of a tournament (24-nov): Teams, ID cards, ID list and Invitations at the left of the top bar,
+ * The Players screen of a tournament (24-nov): Teams, ID cards and ID list at the left of the top bar (no Invitations since 30-nov),
  * Import and Export at the right, and the tables of every round of a player folded until the organizer opens them.
  * The Teams screen opens from here and has no Import or Export of its own.
  */
@@ -56,13 +56,15 @@ class PlayersTopBarAndTablesUiTest {
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
-    fun aTeamTournamentHasTeamsIdCardsIdListAndInvitationsInTheTopBar() = runComposeUiTest {
+    fun aTeamTournamentHasTeamsIdCardsAndIdListInTheTopBar() = runComposeUiTest {
         show { PlayersScreen(it, ScreenshotData.ONGOING) }
         waitForText("04010001")
 
-        for (label in listOf("Teams", "ID cards", "ID list", "Invitations", "Import", "Export")) {
+        for (label in listOf("Teams", "ID cards", "ID list", "Import", "Export")) {
             check(count(label) >= 1) { "No $label button in the top bar of Players." }
         }
+        // The invitations go out from the selection of the list, so the top bar has no Invitations any more.
+        check(count("Invitations") == 0) { "The top bar of Players still offers Invitations." }
     }
 
     @Test
