@@ -108,6 +108,7 @@
     <string name="next_ranking_list">Liste de classement suivante</string>
     <string name="ranking_control_previous_step">Écran précédent</string>
     <string name="ranking_control_next_step">Écran suivant</string>
+    <string name="ranking_control_projection_hidden">La projection n’est pas visible : son onglet est en arrière-plan ou sa fenêtre est réduite. Elle affichera vos changements quand elle sera de nouveau visible, et son compte à rebours attend jusque-là.</string>
     <string name="show_fewer_rows">Afficher moins de lignes</string>
     <string name="show_more_rows">Afficher plus de lignes</string>
     <string name="use_a_shorter_page_interval">Utiliser un intervalle de page plus court</string>
@@ -231,10 +232,9 @@
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Minuteur</string>
     <string name="timer_control">Contrôle du minuteur</string>
+    <string name="timer_control_button">Contrôle du minuteur</string>
     <string name="timer_control_not_open_title">Le minuteur n'est pas projeté</string>
     <string name="timer_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous pilotez l'horloge d'ici.</string>
-    <string name="open_projection">Ouvrir la projection</string>
-    <string name="open_another_projection">Ouvrir une autre projection</string>
     <string name="rankings">Classements</string>
     <string name="schedule_round_invalid_date">Le tour %1$d a une date non valide.</string>
     <string name="schedule_round_outside_range">Le tour %1$d doit être dans la période du tournoi.</string>
@@ -1212,6 +1212,11 @@ Change les places dans Inscriptions.</string>
     <string name="table_qr_top_bar">IDs de table</string>
     <string name="table_qr_button">IDs de table</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Contrôle du QR</string>
+    <string name="table_qr_open_projection">Ouvrir la projection</string>
+    <string name="table_qr_open_another_projection">Ouvrir une autre projection</string>
+    <string name="table_qr_control_not_open_title">Le QR n'est pas projeté</string>
+    <string name="table_qr_control_not_open_message">Choisissez son thème et sa langue, ouvrez-le et placez sa fenêtre sur le projecteur. Vous pouvez en ouvrir plusieurs.</string>
     <string name="open_another_window">Ouvrir une autre fenêtre</string>
     <string name="table_qr_print_title">Imprimer les cartes des tables</string>
     <string name="table_qr_per_sheet">Cartes par feuille</string>
@@ -1261,9 +1266,12 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="reveal_second_place">Révéler la 2e place</string>
     <string name="reveal_first_place">Révéler la 1re place</string>
     <string name="ranking_control">Contrôle du classement projeté</string>
+    <string name="ranking_control_button">Contrôle du classement</string>
+    <string name="ranking_control_podium_page">Podium sur un écran à part</string>
     <string name="ranking_control_not_open_title">Le classement projeté n'est pas ouvert</string>
     <string name="ranking_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous le pilotez d'ici.</string>
-    <string name="open_projected_ranking">Projeter le classement</string>
+    <string name="open_projection">Ouvrir la projection</string>
+    <string name="open_another_projection">Ouvrir une autre projection</string>
     <string name="ranking_control_on_screen">À l'écran : %1$s</string>
     <string name="ranking_control_next_in">Suivant dans %1$d s</string>
     <string name="ranking_control_paused">En pause</string>

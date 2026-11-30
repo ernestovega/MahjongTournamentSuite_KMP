@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
+import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
@@ -203,6 +204,7 @@ private class ScreenHarness(
                             }
                             composable<RankingControlRoute> { Text("Ranking control of ${it.toRoute<RankingControlRoute>().tournamentId}") }
                             composable<TimerControlRoute> { Text("Timer control of ${it.toRoute<TimerControlRoute>().tournamentId}") }
+                            composable<TableQrControlRoute> { Text("QR control of ${it.toRoute<TableQrControlRoute>().tournamentId}") }
                             composable<RoundControlRoute> { entry ->
                                 val args = entry.toRoute<RoundControlRoute>()
                                 RoundControlScreen(args.tournamentId, args.round, onBack = { navController.popBackStack() })
@@ -935,14 +937,10 @@ class TournamentScreenUiTest {
         if (!rankingControlsInSeparateScreen) return@runComposeUiTest
         with(ScreenHarness()) {
             loadScreen()
-            onAllNodes((hasText("QR") or hasContentDescription("QR")) and hasClickAction()).onFirst().performClick()
-            waitForIdle()
-            // The QR button opens a menu with the theme of the window first.
-            onNodeWithTag("table_qr_show_light").performClick()
             waitForIdle()
             onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
-            // The ranking opens in a window of its own, and this window goes to its control.
-            onAllNodes((hasText("Ranking") or hasContentDescription("Ranking")) and hasClickAction()).onFirst().performClick()
+            // "Ranking Control" goes to the control of the ranking; the projection opens from there (Ernesto, 2026-11-30).
+            onAllNodes((hasText("Ranking Control") or hasContentDescription("Ranking Control")) and hasClickAction()).onFirst().performClick()
             waitForIdle()
             onNodeWithText("Ranking control of t1").assertExists()
         }
@@ -954,9 +952,20 @@ class TournamentScreenUiTest {
         if (!timerControlsInSeparateScreen) return@runComposeUiTest
         with(ScreenHarness()) {
             loadScreen()
-            onAllNodes((hasText("Timer") or hasContentDescription("Timer")) and hasClickAction()).onFirst().performClick()
+            onAllNodes((hasText("Timer Control") or hasContentDescription("Timer Control")) and hasClickAction()).onFirst().performClick()
             waitForIdle()
             onNodeWithText("Timer control of t1").assertExists()
+        }
+    }
+
+    @Test
+    fun theQrButtonAlwaysOpensItsControl() = runComposeUiTest {
+        // Like the Ranking, the QR button opens the QR control, and the projection opens from there (Ernesto, 2026-11-30).
+        with(ScreenHarness()) {
+            loadScreen()
+            onAllNodes((hasText("QR") or hasContentDescription("QR")) and hasClickAction()).onFirst().performClick()
+            waitForIdle()
+            onNodeWithText("QR control of t1").assertExists()
         }
     }
 

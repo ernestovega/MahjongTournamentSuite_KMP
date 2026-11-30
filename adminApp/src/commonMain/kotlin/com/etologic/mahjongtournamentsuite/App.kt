@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -14,6 +17,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.myTableQrLink
+import com.etologic.mahjongtournamentsuite.data.network.PublicSite
+import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
 import com.etologic.mahjongtournamentsuite.domain.model.FeatureFlags
 import com.etologic.mahjongtournamentsuite.domain.repository.FeatureFlagsRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.SupportRepository
@@ -28,6 +35,7 @@ import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RegistrationsRoute
 import com.etologic.mahjongtournamentsuite.presentation.RolesRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
@@ -73,6 +81,8 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.PlayersScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.Projection
 import com.etologic.mahjongtournamentsuite.presentation.screen.ProvideProjectionLanguage
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingControlScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.mainOrganizerName
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RolesScreen
@@ -300,6 +310,23 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                             loadTournamentName = {
                                 (tournamentsPresenter.loadTournaments() as? AppResult.Success)?.value?.firstOrNull { it.id == args.tournamentId }?.name
                             },
+                        )
+                    }
+                    screen<TableQrControlRoute> { backStackEntry ->
+                        val args = backStackEntry.toRoute<TableQrControlRoute>()
+                        val tournamentsPresenter = koinInject<TournamentsPresenter>()
+                        var tournament by remember(args.tournamentId) { mutableStateOf<Tournament?>(null) }
+                        LaunchedEffect(args.tournamentId) {
+                            tournament = (tournamentsPresenter.loadTournaments() as? AppResult.Success)?.value?.firstOrNull { it.id == args.tournamentId }
+                        }
+                        val link = tournament?.myTableQrLink(PublicSite.url)
+                        TableQrControlScreen(
+                            tournamentName = tournament?.name,
+                            link = link,
+                            onOpenProjection = { dark ->
+                                tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor, dark) }
+                            },
+                            onBack = { navController.popBackStack() },
                         )
                     }
                     screen<ActivityRoute> { backStackEntry ->

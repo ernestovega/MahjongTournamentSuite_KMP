@@ -108,6 +108,7 @@
     <string name="next_ranking_list">Next ranking list</string>
     <string name="ranking_control_previous_step">Previous screen</string>
     <string name="ranking_control_next_step">Next screen</string>
+    <string name="ranking_control_projection_hidden">The projection is not on screen: its tab is in the background or its window is minimized. It shows your changes when it is visible again, and its countdown waits until then.</string>
     <string name="show_fewer_rows">Show fewer rows</string>
     <string name="show_more_rows">Show more rows</string>
     <string name="use_a_shorter_page_interval">Use a shorter page interval</string>
@@ -231,10 +232,9 @@
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
     <string name="timer_control">Timer control</string>
+    <string name="timer_control_button">Timer Control</string>
     <string name="timer_control_not_open_title">The Timer is not projected</string>
     <string name="timer_control_not_open_message">Open it and move its window to the projector. You run the clock from here.</string>
-    <string name="open_projection">Open projection</string>
-    <string name="open_another_projection">Open another projection</string>
     <string name="rankings">Rankings</string>
     <string name="schedule_round_invalid_date">Round %1$d has an invalid date.</string>
     <string name="schedule_round_outside_range">Round %1$d must be inside the tournament date range.</string>
@@ -1212,6 +1212,11 @@ Change the places in Registrations.</string>
     <string name="table_qr_top_bar">Tables IDs</string>
     <string name="table_qr_button">Tables IDs</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR Control</string>
+    <string name="table_qr_open_projection">Open projection</string>
+    <string name="table_qr_open_another_projection">Open another projection</string>
+    <string name="table_qr_control_not_open_title">The QR is not projected</string>
+    <string name="table_qr_control_not_open_message">Choose its theme and language, open it and move its window to the projector. You can open several.</string>
     <string name="open_another_window">Open another window</string>
     <string name="table_qr_print_title">Print the cards of the tables</string>
     <string name="table_qr_per_sheet">Cards per sheet</string>
@@ -1261,9 +1266,12 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="reveal_second_place">Reveal 2nd place</string>
     <string name="reveal_first_place">Reveal 1st place</string>
     <string name="ranking_control">Projected ranking control</string>
+    <string name="ranking_control_button">Ranking Control</string>
+    <string name="ranking_control_podium_page">Podium on a screen of its own</string>
     <string name="ranking_control_not_open_title">The projected ranking is not open</string>
     <string name="ranking_control_not_open_message">Open it and move its window to the projector. You run it from here.</string>
-    <string name="open_projected_ranking">Project ranking</string>
+    <string name="open_projection">Open projection</string>
+    <string name="open_another_projection">Open another projection</string>
     <string name="ranking_control_on_screen">On screen: %1$s</string>
     <string name="ranking_control_next_in">Next in %1$d s</string>
     <string name="ranking_control_paused">Paused</string>

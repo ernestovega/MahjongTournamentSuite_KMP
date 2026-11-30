@@ -108,6 +108,7 @@
     <string name="next_ranking_list">Lista de clasificación siguiente</string>
     <string name="ranking_control_previous_step">Pantalla anterior</string>
     <string name="ranking_control_next_step">Pantalla siguiente</string>
+    <string name="ranking_control_projection_hidden">La proyección no se ve: su pestaña está en segundo plano o su ventana minimizada. Mostrará tus cambios cuando vuelva a verse, y su cuenta atrás espera hasta entonces.</string>
     <string name="show_fewer_rows">Mostrar menos filas</string>
     <string name="show_more_rows">Mostrar más filas</string>
     <string name="use_a_shorter_page_interval">Usar un intervalo de página más corto</string>
@@ -231,10 +232,9 @@
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Temporizador</string>
     <string name="timer_control">Control del temporizador</string>
+    <string name="timer_control_button">Control del temporizador</string>
     <string name="timer_control_not_open_title">El temporizador no está proyectado</string>
     <string name="timer_control_not_open_message">Ábrelo y lleva su ventana al proyector. El reloj lo manejas desde aquí.</string>
-    <string name="open_projection">Abrir proyección</string>
-    <string name="open_another_projection">Abrir otra proyección</string>
     <string name="rankings">Clasificaciones</string>
     <string name="schedule_round_invalid_date">La ronda %1$d tiene una fecha no válida.</string>
     <string name="schedule_round_outside_range">La ronda %1$d debe estar dentro del rango de fechas del torneo.</string>
@@ -1212,6 +1212,11 @@ Cambia las plazas en Inscripciones.</string>
     <string name="table_qr_top_bar">IDs de mesa</string>
     <string name="table_qr_button">IDs de mesa</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Control del QR</string>
+    <string name="table_qr_open_projection">Abrir proyección</string>
+    <string name="table_qr_open_another_projection">Abrir otra proyección</string>
+    <string name="table_qr_control_not_open_title">El QR no está proyectado</string>
+    <string name="table_qr_control_not_open_message">Elige su tema e idioma, ábrelo y lleva su ventana al proyector. Puedes abrir varias.</string>
     <string name="open_another_window">Abrir otra ventana</string>
     <string name="table_qr_print_title">Imprimir las tarjetas de las mesas</string>
     <string name="table_qr_per_sheet">Tarjetas por folio</string>
@@ -1261,9 +1266,12 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="reveal_second_place">Revelar 2.º puesto</string>
     <string name="reveal_first_place">Revelar 1.er puesto</string>
     <string name="ranking_control">Control del ranking proyectado</string>
+    <string name="ranking_control_button">Control del ranking</string>
+    <string name="ranking_control_podium_page">Podio en una pantalla propia</string>
     <string name="ranking_control_not_open_title">El ranking proyectado no está abierto</string>
     <string name="ranking_control_not_open_message">Ábrelo y lleva su ventana al proyector. Lo manejas desde aquí.</string>
-    <string name="open_projected_ranking">Proyectar ranking</string>
+    <string name="open_projection">Abrir proyección</string>
+    <string name="open_another_projection">Abrir otra proyección</string>
     <string name="ranking_control_on_screen">En pantalla: %1$s</string>
     <string name="ranking_control_next_in">Siguiente en %1$d s</string>
     <string name="ranking_control_paused">En pausa</string>

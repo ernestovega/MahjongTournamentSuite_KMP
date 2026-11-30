@@ -1,15 +1,17 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * The theme of the projected QR windows, by the link they show (Ernesto, 2026-11-29). The menu of the "QR" button sets
- * it, and an open window follows it at once, without opening another one. Like [RankingDisplayLink], nothing goes
+ * The theme of the projected QR windows, by the link they show (Ernesto, 2026-11-29). The QR control sets it
+ * ([TableQrControlScreen]), and an open window follows it at once, without opening another one. Like [RankingDisplayLink], nothing goes
  * through the server: on the desktop, Android and iOS the windows share this object, and on the web the tabs talk
  * through the BroadcastChannel of [RankingDisplayCrossWindow].
  */
@@ -28,6 +30,12 @@ object TableQrDisplayLink {
     val dark: StateFlow<Map<String, Boolean>> get() = start().let { themes.asStateFlow() }
 
     fun isOpen(link: String): Boolean = (localWindows.value[link] ?: 0) > 0 || link in remoteWindows.value
+
+    /** Whether a window of [link] is open, here or in another tab, as it changes. */
+    fun openFlow(link: String): Flow<Boolean> {
+        start()
+        return combine(localWindows, remoteWindows) { local, remote -> (local[link] ?: 0) > 0 || link in remote }
+    }
 
     fun setDark(link: String, dark: Boolean) {
         start()

@@ -108,6 +108,7 @@
     <string name="next_ranking_list">Nächste Ranglistenseite</string>
     <string name="ranking_control_previous_step">Vorheriger Bildschirm</string>
     <string name="ranking_control_next_step">Nächster Bildschirm</string>
+    <string name="ranking_control_projection_hidden">Die Projektion ist nicht zu sehen: ihr Tab ist im Hintergrund oder ihr Fenster minimiert. Sie zeigt deine Änderungen, sobald sie wieder sichtbar ist, und ihr Countdown wartet bis dahin.</string>
     <string name="show_fewer_rows">Weniger Zeilen anzeigen</string>
     <string name="show_more_rows">Mehr Zeilen anzeigen</string>
     <string name="use_a_shorter_page_interval">Kürzeres Seitenintervall verwenden</string>
@@ -231,10 +232,9 @@
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
     <string name="timer_control">Timer-Steuerung</string>
+    <string name="timer_control_button">Timer-Steuerung</string>
     <string name="timer_control_not_open_title">Der Timer wird nicht projiziert</string>
     <string name="timer_control_not_open_message">Öffne ihn und zieh sein Fenster auf den Projektor. Die Uhr steuerst du von hier aus.</string>
-    <string name="open_projection">Projektion öffnen</string>
-    <string name="open_another_projection">Weitere Projektion öffnen</string>
     <string name="rankings">Ranglisten</string>
     <string name="schedule_round_invalid_date">Runde %1$d hat ein ungültiges Datum.</string>
     <string name="schedule_round_outside_range">Runde %1$d muss im Zeitraum des Turniers liegen.</string>
@@ -1212,6 +1212,11 @@ Die Spielerzahl kann sich nur vor der ersten Hand ändern.</string>
     <string name="table_qr_top_bar">Tisch-IDs</string>
     <string name="table_qr_button">Tisch-IDs</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-Steuerung</string>
+    <string name="table_qr_open_projection">Projektion öffnen</string>
+    <string name="table_qr_open_another_projection">Weitere Projektion öffnen</string>
+    <string name="table_qr_control_not_open_title">Der QR-Code wird nicht projiziert</string>
+    <string name="table_qr_control_not_open_message">Wähle Design und Sprache, öffne ihn und zieh sein Fenster auf den Projektor. Du kannst mehrere öffnen.</string>
     <string name="open_another_window">Weiteres Fenster öffnen</string>
     <string name="table_qr_print_title">Karten der Tische drucken</string>
     <string name="table_qr_per_sheet">Karten pro Blatt</string>
@@ -1261,9 +1266,12 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="reveal_second_place">2. Platz enthüllen</string>
     <string name="reveal_first_place">1. Platz enthüllen</string>
     <string name="ranking_control">Steuerung der projizierten Rangliste</string>
+    <string name="ranking_control_button">Ranglisten-Steuerung</string>
+    <string name="ranking_control_podium_page">Podest auf einem eigenen Bildschirm</string>
     <string name="ranking_control_not_open_title">Die projizierte Rangliste ist nicht geöffnet</string>
     <string name="ranking_control_not_open_message">Öffne sie und zieh ihr Fenster auf den Projektor. Du steuerst sie von hier aus.</string>
-    <string name="open_projected_ranking">Rangliste projizieren</string>
+    <string name="open_projection">Projektion öffnen</string>
+    <string name="open_another_projection">Weitere Projektion öffnen</string>
     <string name="ranking_control_on_screen">Auf dem Bildschirm: %1$s</string>
     <string name="ranking_control_next_in">Weiter in %1$d s</string>
     <string name="ranking_control_paused">Pausiert</string>

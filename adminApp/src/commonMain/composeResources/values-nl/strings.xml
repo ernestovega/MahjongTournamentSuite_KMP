@@ -108,6 +108,7 @@
     <string name="next_ranking_list">Volgende klassementslijst</string>
     <string name="ranking_control_previous_step">Vorig scherm</string>
     <string name="ranking_control_next_step">Volgend scherm</string>
+    <string name="ranking_control_projection_hidden">De projectie is niet zichtbaar: het tabblad staat op de achtergrond of het venster is geminimaliseerd. Je wijzigingen verschijnen zodra ze weer zichtbaar is, en het aftellen wacht tot dan.</string>
     <string name="show_fewer_rows">Minder rijen tonen</string>
     <string name="show_more_rows">Meer rijen tonen</string>
     <string name="use_a_shorter_page_interval">Korter pagina-interval gebruiken</string>
@@ -231,10 +232,9 @@
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
     <string name="timer_control">Timerbediening</string>
+    <string name="timer_control_button">Timerbediening</string>
     <string name="timer_control_not_open_title">De timer wordt niet geprojecteerd</string>
     <string name="timer_control_not_open_message">Open hem en sleep het venster naar de projector. De klok bedien je van hieruit.</string>
-    <string name="open_projection">Projectie openen</string>
-    <string name="open_another_projection">Nog een projectie openen</string>
     <string name="rankings">Klassementen</string>
     <string name="schedule_round_invalid_date">Ronde %1$d heeft een ongeldige datum.</string>
     <string name="schedule_round_outside_range">Ronde %1$d moet binnen de toernooidata vallen.</string>
@@ -1212,6 +1212,11 @@ Wijzig de plaatsen bij Inschrijvingen.</string>
     <string name="table_qr_top_bar">Tafel-ID's</string>
     <string name="table_qr_button">Tafel-ID's</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-bediening</string>
+    <string name="table_qr_open_projection">Projectie openen</string>
+    <string name="table_qr_open_another_projection">Nog een projectie openen</string>
+    <string name="table_qr_control_not_open_title">De QR wordt niet geprojecteerd</string>
+    <string name="table_qr_control_not_open_message">Kies het thema en de taal, open hem en sleep het venster naar de projector. Je kunt er meerdere openen.</string>
     <string name="open_another_window">Nog een venster openen</string>
     <string name="table_qr_print_title">Kaarten van de tafels afdrukken</string>
     <string name="table_qr_per_sheet">Kaarten per vel</string>
@@ -1261,9 +1266,12 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="reveal_second_place">2e plaats onthullen</string>
     <string name="reveal_first_place">1e plaats onthullen</string>
     <string name="ranking_control">Bediening van de geprojecteerde ranglijst</string>
+    <string name="ranking_control_button">Ranglijstbediening</string>
+    <string name="ranking_control_podium_page">Podium op een eigen scherm</string>
     <string name="ranking_control_not_open_title">De geprojecteerde ranglijst is niet open</string>
     <string name="ranking_control_not_open_message">Open hem en sleep het venster naar de projector. Je bedient hem van hieruit.</string>
-    <string name="open_projected_ranking">Ranglijst projecteren</string>
+    <string name="open_projection">Projectie openen</string>
+    <string name="open_another_projection">Nog een projectie openen</string>
     <string name="ranking_control_on_screen">Op het scherm: %1$s</string>
     <string name="ranking_control_next_in">Volgende over %1$d s</string>
     <string name="ranking_control_paused">Gepauzeerd</string>

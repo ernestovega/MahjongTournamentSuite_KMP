@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material3.MaterialTheme
@@ -29,8 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.navigation.NavHostController
-import com.etologic.mahjongtournamentsuite.data.network.PublicSite
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
@@ -40,11 +41,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.isAssigned
 import com.etologic.mahjongtournamentsuite.domain.model.map
-import com.etologic.mahjongtournamentsuite.domain.model.myTableQrLink
 import com.etologic.mahjongtournamentsuite.presentation.ActivityRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
@@ -98,17 +99,20 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.assign_all_before_export
 import mahjongtournamentsuite.adminapp.generated.resources.ema_report
 import mahjongtournamentsuite.adminapp.generated.resources.players
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_button
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
 import mahjongtournamentsuite.adminapp.generated.resources.save_ema_report
 import mahjongtournamentsuite.adminapp.generated.resources.scope_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.score_sheets_title
 import mahjongtournamentsuite.adminapp.generated.resources.statistics
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_button
+import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import mahjongtournamentsuite.adminapp.generated.resources.round_n
+import mahjongtournamentsuite.adminapp.generated.resources.timer_control_button
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables
 import kotlin.time.Clock
 
@@ -127,6 +131,7 @@ private sealed class RoundEditorAction {
     data object RoundControl : RoundEditorAction()
     data object Export : RoundEditorAction()
     data object TableQr : RoundEditorAction()
+    data object TableQrControl : RoundEditorAction()
 }
 
 @Composable
@@ -421,12 +426,10 @@ fun TournamentScreen(
             )?.takeIf { it in tableEditors } ?: selectedTableId
             RoundEditorAction.Players -> navController.navigate(PlayersRoute(tournamentId))
             RoundEditorAction.TableQr -> tablesIdsOpen = true
+            RoundEditorAction.TableQrControl -> navController.navigate(TableQrControlRoute(tournamentId))
             RoundEditorAction.Rankings -> if (rankingControlsInSeparateScreen) {
-                // On the desktop and the web the ranking opens in a window of its own, and this one goes to its control.
-                // A projection that is still open keeps going: the button only goes back to its control (Ernesto,
-                // 2026-11-29).
-                // The window opens right with the press: a browser blocks it later.
-                if (!RankingDisplayLink.projectionOpen(tournamentId)) openRankings(navController, tournamentId)
+                // On the desktop and the web the button goes to the control of the ranking, and the projection opens
+                // from there, with "Open projection" (Ernesto, 2026-11-30).
                 navController.navigate(RankingControlRoute(tournamentId))
             } else {
                 openRankings(navController, tournamentId)
@@ -623,13 +626,20 @@ fun TournamentScreen(
                 // Timer, Ranking and QR at the right, between Round control and the More menu (Ernesto, 2026-11-29).
                 AppTopBarLeadingActions(
                     onTimer = { requestAction(RoundEditorAction.Timer) },
+                    timerLabel = if (timerControlsInSeparateScreen) stringResource(Res.string.timer_control_button) else null,
                     onRanking = { requestAction(RoundEditorAction.Rankings) },
+                    // On the desktop and the web it opens the control of the ranking (Ernesto, 2026-11-30).
+                    rankingLabel = if (rankingControlsInSeparateScreen) stringResource(Res.string.ranking_control_button) else null,
                 )
-                // The code of the tournament in a window of its own, to project it, as the Timer and the Ranking. It does not
-                // leave the table, so it opens also with changes not saved.
-                // Its menu chooses the theme of the window: light or dark.
-                TableQrTopBarButton(link = tournament?.myTableQrLink(PublicSite.url), enabled = tournament != null) { dark ->
-                    tournament?.let { openTableQrWindow(it.name, it.myTableQrLink(PublicSite.url), it.associationLogoUrl, it.mainOrganizerName(), it.primaryColor, dark) }
+                // The code of the tournament, to project it. Like the Ranking, the button always opens its control, and the
+                // projection, or several, open from there (Ernesto, 2026-11-30).
+                Box(Modifier.testTag("table_qr_show")) {
+                    AppTopBarButton(
+                        text = stringResource(Res.string.table_qr_show),
+                        icon = Icons.Default.QrCode2,
+                        onClick = { requestAction(RoundEditorAction.TableQrControl) },
+                        enabled = tournament != null,
+                    )
                 }
                 // The screens that are not used during the rounds, in one menu so that the top bar stays light.
                 AppTopBarMoreMenu {

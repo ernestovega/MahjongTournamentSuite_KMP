@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -75,8 +76,8 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.ema_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.on_screen_badge
-import mahjongtournamentsuite.adminapp.generated.resources.open_another_window
-import mahjongtournamentsuite.adminapp.generated.resources.open_projected_ranking
+import mahjongtournamentsuite.adminapp.generated.resources.open_another_projection
+import mahjongtournamentsuite.adminapp.generated.resources.open_projection
 import mahjongtournamentsuite.adminapp.generated.resources.organizer_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
 import mahjongtournamentsuite.adminapp.generated.resources.paging_start
@@ -96,7 +97,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_on_sc
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_part
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_paused
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playback
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_podium_page
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_previous_step
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_projection_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
@@ -154,7 +157,7 @@ fun RankingControlScreen(
         actions = {
             // With a projection open, it opens one more: the room can have several screens (Ernesto, 2026-11-29).
             AppTopBarButton(
-                text = stringResource(if (status == null) Res.string.open_projected_ranking else Res.string.open_another_window),
+                text = stringResource(if (status == null) Res.string.open_projection else Res.string.open_another_projection),
                 icon = Icons.AutoMirrored.Filled.OpenInNew,
                 onClick = openProjection,
             )
@@ -173,7 +176,7 @@ fun RankingControlScreen(
                 ) {
                     Text(stringResource(Res.string.ranking_control_not_open_message))
                     FocusedButton(onClick = openProjection) {
-                        ButtonText(stringResource(Res.string.open_projected_ranking))
+                        ButtonText(stringResource(Res.string.open_projection))
                     }
                 }
             } else {
@@ -242,6 +245,22 @@ private fun PlaybackCard(
                 }
             }
         }
+        // The projection does not show: what is pressed here waits for it, so the screen says why nothing moves
+        // (Ernesto, 2026-11-30).
+        if (status.hidden) {
+            Row(
+                modifier = Modifier.fillMaxWidth().testTag("ranking_control_projection_hidden"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            ) {
+                Icon(Icons.Default.VisibilityOff, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Text(
+                    stringResource(Res.string.ranking_control_projection_hidden),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
         // One button for each list, like steps: the one on screen is selected (Ernesto, 2026-11-27).
         if (pages.size > 1) {
             // All the steps as tall as the tallest, when a name takes two lines (Ernesto, 2026-11-27).
@@ -303,6 +322,14 @@ private fun ListsCard(
             onCheckedChange = { show -> change { it.withShowTopThree(show) } },
         ) {
             Text(stringResource(Res.string.show_first_3))
+        }
+        // By default in the round that decides the prize giving, as the hidden top three (Ernesto, 2026-11-30).
+        MtsCheckboxRow(
+            checked = control.podiumAlone(status.podiumSecret),
+            onCheckedChange = { alone -> change { it.copy(podiumPage = alone) } },
+            modifier = Modifier.testTag("ranking_control_podium_page"),
+        ) {
+            Text(stringResource(Res.string.ranking_control_podium_page))
         }
         // With the top three on screen there is nothing to reveal, so the lines of the reveal go (Ernesto, 2026-11-27).
         val revealLines = if (control.showsTopThree(status.podiumSecret)) emptyList() else status.pages

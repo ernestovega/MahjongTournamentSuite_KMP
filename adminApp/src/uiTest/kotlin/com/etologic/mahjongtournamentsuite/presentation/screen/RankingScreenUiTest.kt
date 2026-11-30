@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -268,7 +269,8 @@ class RankingScreenUiTest {
 
         // The winner and the next two hide behind "???" until the organizer reveals them.
         assertTrue(!shown("PLAYER 1"))
-        assertTrue(!shown("PLAYER 2") && shown("PLAYER 4"))
+        // In the round that decides the prize giving the podium has the first screen to itself (Ernesto, 2026-11-30).
+        assertTrue(!shown("PLAYER 2") && !shown("PLAYER 4"))
         onNodeWithText("Reveal 3rd place").performClick()
         pressClock += 1.seconds
         waitForIdle()
@@ -430,6 +432,27 @@ class RankingScreenUiTest {
 
         onNodeWithText("Show here anyway").performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun aProjectionOutOfSightWarnsTheControlAndItsCountdownWaits() = runComposeUiTest {
+        RankingDisplayLink.reset()
+        show(playedToday(), withControl = true)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithTag("ranking_control_projection_hidden").assertCountEquals(0)
+
+        runOnIdle { screen.shown(false) }
+        waitForIdle()
+        onNodeWithTag("ranking_control_projection_hidden").assertExists()
+        val left = RankingDisplayLink.status.value.getValue("t1").remainingSeconds
+        pass(30)
+        assertEquals(left, RankingDisplayLink.status.value.getValue("t1").remainingSeconds, "the countdown went on out of sight")
+
+        runOnIdle { screen.shown(true) }
+        waitForIdle()
+        onAllNodesWithTag("ranking_control_projection_hidden").assertCountEquals(0)
+        pass(2)
+        assertTrue(RankingDisplayLink.status.value.getValue("t1").remainingSeconds < left, "the countdown did not go on")
     }
 
     @Test

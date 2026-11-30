@@ -52,6 +52,8 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlScree
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundTimerController
 import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlContent
@@ -531,6 +533,26 @@ class AdminScreensScreenshotTest {
         RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = false, initialControl = RankingDisplayControl(playing = false, showTopThree = false))
     }
 
+    /** The podium on a screen of its own, bigger, with the third place revealed (Ernesto, 2026-11-30). */
+    @Test
+    fun rankingStandalonePodiumPage() = adminScreenshots(
+        "ranking-standalone-podium-page",
+        ready = {
+            waitForText(adminText("reveal_third_place"), substring = true)
+            onAllNodesWithText(adminText("reveal_third_place")).onFirst().performClick()
+            waitForIdle()
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        RankingStandaloneScreen(
+            ONGOING,
+            clock = FixedClock,
+            separateControls = false,
+            initialControl = RankingDisplayControl(playing = false, showTopThree = false, podiumPage = true),
+        )
+    }
+
     /**
      * The projected ranking run from "Ranking control" in another window: no buttons, the third place revealed. The
      * room sees it like this on the desktop and the web.
@@ -551,6 +573,13 @@ class AdminScreensScreenshotTest {
             RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false, showTopThree = false).reveal("players"))
         }
         RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = true)
+    }
+
+    /** The control of the projected QR before any projection opens: its theme and language, and "Open projection". */
+    @Test
+    fun tableQrControl() = adminScreenshots("table-qr-control") {
+        remember { TableQrDisplayLink.reset() }
+        TableQrControlScreen("Madrid Open 2026", "https://mts.mahjongmadrid.com/madridopen/my-table", onOpenProjection = {}, onBack = {})
     }
 
     /** The control of the projected ranking, while it shows the players with their third place revealed. */
