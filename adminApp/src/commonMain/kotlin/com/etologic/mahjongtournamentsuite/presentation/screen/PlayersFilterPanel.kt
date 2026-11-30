@@ -111,17 +111,18 @@ internal fun PlayersFilterPanel(
     val teamLabel = rememberTemplate(Res.string.team_n)
     Column(modifier) {
         PanelTitle(Res.string.players_group_by)
+        // None first. A tap on the chosen grouping takes it away, back to None.
         val options = buildList {
+            add(PlayersGrouping.NONE to Res.string.players_group_none)
             if (showTeams) add(PlayersGrouping.TEAM to Res.string.team)
             add(PlayersGrouping.COUNTRY to Res.string.country)
             if (showTables) add(PlayersGrouping.TABLE to Res.string.table)
-            add(PlayersGrouping.NONE to Res.string.players_group_none)
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PanelPadding)) {
             options.forEachIndexed { index, (value, label) ->
                 MtsSegmentedButton(
                     selected = grouping == value,
-                    onClick = { onGroupingChange(value) },
+                    onClick = { onGroupingChange(if (grouping == value && value != PlayersGrouping.NONE) PlayersGrouping.NONE else value) },
                     shape = SegmentedButtonDefaults.itemShape(index, options.size),
                     icon = {},
                     contentPadding = PaddingValues(horizontal = 4.dp),
