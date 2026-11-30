@@ -1,15 +1,15 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,13 +19,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -65,10 +67,10 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRankingCont
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -86,6 +88,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.ema_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_title
+import mahjongtournamentsuite.adminapp.generated.resources.icon_chicken_mono
 import mahjongtournamentsuite.adminapp.generated.resources.on_screen_badge
 import mahjongtournamentsuite.adminapp.generated.resources.open_another_projection
 import mahjongtournamentsuite.adminapp.generated.resources.open_projection
@@ -131,6 +134,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.reveal_results
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confirm_message
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confirm_title
 import mahjongtournamentsuite.adminapp.generated.resources.seconds_short
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton as SegmentedButton
@@ -526,81 +530,117 @@ private fun ListsCard(
                 modifier = Modifier.testTag("ranking_control_last_round_note"),
             )
         }
-        val compact = LocalCompactLayout.current
-        // Each list on its own (Ernesto, 2026-11-30): how it shows its podium, whether it hides its top three, and the
-        // reveal of its places.
+        // Each list in a card of its own (Ernesto, 2026-11-30): how it shows its podium, whether it hides its top three,
+        // and the reveal of its places.
         status.pages.forEachIndexed { index, page ->
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            val header: @Composable RowScope.() -> Unit = {
-                Text(
-                    page.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = if (index == status.pageIndex) FontWeight.Bold else FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                // The list that the room sees now: a mark in the middle between the name and the button (Ernesto, 2026-11-27).
-                BoxWithConstraints(Modifier.weight(1f), contentAlignment = if (compact) Alignment.CenterStart else Alignment.Center) {
-                    if (index == status.pageIndex) {
-                        // A "live" mark, a dot and a text, so it does not look like a button. The dot alone when the text
-                        // does not fit (Ernesto, 2026-11-27).
-                        val withText = maxWidth >= ON_SCREEN_TEXT_MIN_WIDTH
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs + MtsTheme.spacing.xxs),
-                            modifier = Modifier.testTag("ranking_control_on_screen_${page.key}"),
-                        ) {
-                            Box(Modifier.size(if (withText) 8.dp else 10.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                            if (withText) {
-                                Text(
-                                    stringResource(Res.string.on_screen_badge),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
+            val onScreen = index == status.pageIndex
+            ListSubCard(onScreen = onScreen, modifier = Modifier.testTag("ranking_control_list_${page.key}")) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ListKindIcon(page.key)
+                    Text(
+                        page.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    // The list that the room sees now (Ernesto, 2026-11-30).
+                    if (onScreen) OnScreenBadge(Modifier.testTag("ranking_control_on_screen_${page.key}"))
                 }
+                ListSettings(control, status, page, change)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically, content = header)
-            PodiumModeButtons(
-                pageKey = page.key,
-                selected = control.podiumMode(page.key, status.podiumSecret),
-                onSelect = { mode -> change { it.withPodiumMode(page.key, mode) } },
-            )
-            val hidden = control.hidesTopThree(page.key, status.podiumSecret)
-            MtsSwitchRow(
-                checked = hidden,
-                onCheckedChange = { hide -> change { it.withHiddenTopThree(page.key, hide) } },
-                modifier = Modifier.testTag("ranking_control_hide_top_${page.key}"),
-            ) {
-                Text(stringResource(Res.string.ranking_control_hide_top_three), modifier = Modifier.weight(1f))
-            }
-            if (!hidden) return@forEachIndexed
-            // One button per place, in the order of the reveal: 3rd, 2nd, 1st. A revealed place shows a check, the
-            // next one is the button to press, and the ones after it wait (Ernesto, 2026-11-29).
-            val nextReveal = control.nextReveal(page, status.podiumSecret)
-            val shown = (control.revealed[page.key] ?: 0).coerceIn(0, 3)
-            val buttons: @Composable () -> Unit = {
-                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-                    for (place in 3 downTo 1) {
-                        if (place > page.podium) continue
-                        PodiumPlaceButton(
-                            place = place,
-                            revealed = place > 3 - shown,
-                            next = place == nextReveal,
-                            onReveal = { change { it.reveal(page.key, page.podium) } },
-                            onHide = { change { it.hide(page.key, place) } },
-                            modifier = Modifier.testTag(if (place == nextReveal) "ranking_control_reveal_${page.key}" else "ranking_control_place_${page.key}_$place"),
-                        )
-                    }
-                }
-            }
-            // The reveal, 3rd, 2nd and 1st, under the switch that hides them.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { buttons() }
         }
     }
+}
+
+/** A list of the Lists card, in a card of its own; the one on screen has the edge in the color of the app. */
+@Composable
+private fun ListSubCard(onScreen: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(if (onScreen) 2.dp else 1.dp, if (onScreen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), content = content)
+    }
+}
+
+/** The icon of a list, as in the rankings of the player app. */
+@Composable
+private fun ListKindIcon(pageKey: String) {
+    val size = 20.dp
+    when (pageKey) {
+        "players" -> Icon(Icons.Default.People, contentDescription = null, modifier = Modifier.size(size))
+        "teams" -> Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(size))
+        "chicken-hands" -> Icon(painterResource(Res.drawable.icon_chicken_mono), contentDescription = null, modifier = Modifier.size(size))
+        "best-hands" -> BestHandIcon(size = size, contentDescription = null)
+        else -> Icon(Icons.Default.FormatListNumbered, contentDescription = null, modifier = Modifier.size(size))
+    }
+}
+
+/** "▶ ON SCREEN" beside the name of the list that the room sees now (Ernesto, 2026-11-30). */
+@Composable
+private fun OnScreenBadge(modifier: Modifier = Modifier) {
+    Surface(shape = MtsTheme.shapes.pill, color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, modifier = modifier) {
+        Row(
+            Modifier.padding(start = MtsTheme.spacing.xs, end = MtsTheme.spacing.sm, top = MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.xxs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
+        ) {
+            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(stringResource(Res.string.on_screen_badge).uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ListSettings(
+    control: RankingDisplayControl,
+    status: RankingDisplayStatus,
+    page: RankingDisplayPage,
+    change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
+) {
+    PodiumModeButtons(
+        pageKey = page.key,
+        selected = control.podiumMode(page.key, status.podiumSecret),
+        onSelect = { mode -> change { it.withPodiumMode(page.key, mode) } },
+    )
+    val hidden = control.hidesTopThree(page.key, status.podiumSecret)
+    MtsSwitchRow(
+        checked = hidden,
+        onCheckedChange = { hide -> change { it.withHiddenTopThree(page.key, hide) } },
+        modifier = Modifier.testTag("ranking_control_hide_top_${page.key}"),
+    ) {
+        Text(stringResource(Res.string.ranking_control_hide_top_three), modifier = Modifier.weight(1f))
+    }
+    if (!hidden) return
+    // One button per place, in the order of the reveal: 3rd, 2nd, 1st. A revealed place shows a check, the
+    // next one is the button to press, and the ones after it wait (Ernesto, 2026-11-29).
+    val nextReveal = control.nextReveal(page, status.podiumSecret)
+    val shown = (control.revealed[page.key] ?: 0).coerceIn(0, 3)
+    val buttons: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            for (place in 3 downTo 1) {
+                if (place > page.podium) continue
+                PodiumPlaceButton(
+                    place = place,
+                    revealed = place > 3 - shown,
+                    next = place == nextReveal,
+                    onReveal = { change { it.reveal(page.key, page.podium) } },
+                    onHide = { change { it.hide(page.key, place) } },
+                    modifier = Modifier.testTag(if (place == nextReveal) "ranking_control_reveal_${page.key}" else "ranking_control_place_${page.key}_$place"),
+                )
+            }
+        }
+    }
+    // The reveal, 3rd, 2nd and 1st, under the switch that hides them.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { buttons() }
 }
 
 /** How a list shows its podium (Ernesto, 2026-11-30): alone on its first screen, beside its rows, or not at all. */
@@ -762,8 +802,6 @@ private fun DisplayCard(
 }
 
 private const val MAX_INTERVAL_SECONDS = 60
-
-private val ON_SCREEN_TEXT_MIN_WIDTH = 104.dp
 
 /** A whole number setting: its name, and a slider with the value over its thumb and the minimum and the maximum at its ends. */
 @Composable
