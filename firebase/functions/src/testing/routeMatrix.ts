@@ -46,6 +46,7 @@ export const MATRIX: Array<[string, string, Access]> = [
   ["PUT", "/tournaments/:tournamentId/registrations/:emaId", "@tournament.playerEmails"],
   ["DELETE", "/tournaments/:tournamentId/registrations/:emaId", "@tournament.playerEmails"],
   ["PUT", "/tournaments/:tournamentId/registration-settings", "@tournament.configure"],
+  ["PUT", "/tournaments/:tournamentId/registration-options", "@tournament.configure"],
   ["POST", "/tournaments/:tournamentId/draw", "@tournament.configure"],
   ["POST", "/tournaments/:tournamentId/player-count", "@tournament.configure"],
   ["POST", "/auth/refresh", "PUBLIC"],

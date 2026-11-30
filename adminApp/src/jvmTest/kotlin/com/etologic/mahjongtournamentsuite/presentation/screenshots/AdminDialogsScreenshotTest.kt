@@ -263,9 +263,14 @@ class AdminDialogsScreenshotTest {
     fun playerCountConfirm() = playerCountScreen("player-count-confirm", step = 1) {
         ReviewContent(
             summary = PlayerCountSummary(
-                from = 20, to = 16, rounds = 7, isTeams = false, hasRegistrations = true,
+                from = 20,
+                to = 16,
+                rounds = 7,
+                isTeams = false,
+                hasRegistrations = true,
                 leaving = listOf("#5 · " + nameOf(5), "#6 · " + nameOf(6), "#11 · " + nameOf(11), "#12 · " + nameOf(12)),
-                newSlots = 0, fromWaiting = emptyList(),
+                newSlots = 0,
+                fromWaiting = emptyList(),
             ),
             onConfirm = {},
             onBack = {},
@@ -335,8 +340,9 @@ class AdminDialogsScreenshotTest {
 
     private fun qrTournament() = ScreenshotData.tournament(ONGOING).copy(numPlayers = 24, registration = RegistrationSettings(slug = "madridopen"))
 
-    private fun playerCountScreen(name: String, step: Int? = 0, withTeams: Boolean = false, content: @Composable ColumnScope.() -> Unit) =
+    private fun playerCountScreen(name: String, step: Int? = 0, withTeams: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
         adminScreenshots(name) { PlayerCountFrame(subtitle = "Madrid Open 2026", step = step, withTeams = withTeams, onBack = {}, content = content) }
+    }
 
     private fun playerCountData(count: Int) = PlayerCountData(
         slots = (1..count).map { id -> PlayerCountSlot(id, nameOf(id), "1099${id.toString().padStart(4, '0')}", 0) },
