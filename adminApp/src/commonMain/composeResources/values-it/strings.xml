@@ -529,6 +529,7 @@
     <string name="timer_gong_start">Avvia</string>
     <string name="timer_gong_resume">Riprendi</string>
     <string name="round_table_header">Turno %1$d • Tavolo %2$d</string>
+    <string name="table_header">Tavolo %1$d</string>
     <string name="used_by">Usato da %1$s</string>
     <string name="showing_first_of">Visualizzati i primi %1$d su %2$d. Scrivi di più per restringere l'elenco.</string>
     <string name="paging_pause">Metti in pausa lo scorrimento automatico</string>
@@ -824,6 +825,7 @@
     <string name="round_control_closed">Chiuso</string>
     <string name="round_control_manual_warning">Questo turno è in modalità manuale: l'orologio non decide più cosa possono fare i giocatori.\nResta così finché non rimetti tutto su Secondo l'orologio.</string>
     <string name="round_control_tables">Tavoli</string>
+    <string name="round_control_tables_completed">%1$d di %2$d tavoli completati</string>
     <string name="round_control_tables_help">Stato (In gioco / Completato)\nLo stesso segno dell'interruttore Completed dell'editor dei tavoli. Un tavolo completato non accetta mani.\n\nInserimento mani\n• Come il turno: usa la modalità del turno.\n• Aperto o Chiuso: vale più del turno.</string>
     <string name="round_control_table_completed">Completato</string>
     <string name="round_control_table_all_hands_done">Questo tavolo ha tutte le mani fatte, quindi resta completato.\n\nPer riaprirlo, modifica una delle sue mani nell'editor dei tavoli.</string>

@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,10 @@ internal fun TableEditorPanel(
     scoreFocusRequester: FocusRequester? = null,
     /** Best hand scores of every other table of the tournament. They decide which hands are tournament best hands. */
     otherTablesBestHandScores: List<Int> = emptyList(),
+    /** The title of the results card. By default "Players & results". */
+    title: String? = null,
+    /** Content above the title of the results card, inside it. */
+    header: @Composable (ColumnScope.() -> Unit)? = null,
 ) {
     val dependentSectionsEnabled = enabled && editor.hasCompleteSeatPositions
     Column(
@@ -37,6 +42,8 @@ internal fun TableEditorPanel(
             playerNamesById = playerNamesById,
             scoreFocusRequester = scoreFocusRequester,
             otherTablesBestHandScores = otherTablesBestHandScores,
+            title = title,
+            header = header,
         )
         TableHandsCard(
             editor = editor,
