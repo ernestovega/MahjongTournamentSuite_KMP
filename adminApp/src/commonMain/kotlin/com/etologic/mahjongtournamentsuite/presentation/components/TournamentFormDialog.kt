@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -97,7 +95,7 @@ fun rememberTournamentFormState(): TournamentFormState {
     return remember(scrollState) { TournamentFormState(scrollState) }
 }
 
-/** From this width the index of the sections and the buttons go in a column at the left of the form. */
+/** From this width the index of the sections goes in a column at the left of the form. */
 private val WideFormMinWidth = 840.dp
 private val FormIndexWidth = 260.dp
 private val FormMaxWidth = 820.dp
@@ -105,8 +103,8 @@ private val FormMaxWidth = 820.dp
 /**
  * The form to create or edit a tournament, as a screen over the current one (Ernesto, 29-nov-2026): its fields in
  * sections, one under the other, in place of the tabs of a dialog. In a wide window an index at the left lists the
- * sections, says which are complete and holds the buttons, so they are always in sight. On a phone the buttons go at
- * the end of the form, inside its scroll. The back of the top bar and of the system close it, like [onBack].
+ * sections and says which are complete. The buttons go at the end of the form, centered, inside its scroll; the back
+ * arrow cancels. The back of the top bar and of the system close it, like [onBack].
  */
 @Composable
 fun TournamentFormDialog(
@@ -132,46 +130,48 @@ fun TournamentFormDialog(
             properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                AppScaffold(
-                    title = title,
-                    subtitle = subtitle,
-                    isLoading = isLoading,
-                    onBack = back,
-                    autoFocusFirst = false,
-                ) {
-                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                        if (maxWidth >= WideFormMinWidth) {
-                            Row(
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .widthIn(max = FormIndexWidth + FormMaxWidth + MtsTheme.spacing.lg * 3)
-                                    .fillMaxHeight()
-                                    .padding(horizontal = MtsTheme.spacing.lg),
-                                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
-                            ) {
-                                FormIndex(
-                                    state = state,
-                                    sections = sections,
-                                    buttons = buttons,
-                                    modifier = Modifier.width(FormIndexWidth).fillMaxHeight(),
-                                )
+                // Each field shows its title above it, with its help under it (Ernesto, 30-nov).
+                FieldTitlesAbove {
+                    AppScaffold(
+                        title = title,
+                        subtitle = subtitle,
+                        isLoading = isLoading,
+                        onBack = back,
+                        autoFocusFirst = false,
+                    ) {
+                        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                            if (maxWidth >= WideFormMinWidth) {
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .widthIn(max = FormIndexWidth + FormMaxWidth + MtsTheme.spacing.lg * 3)
+                                        .fillMaxHeight()
+                                        .padding(horizontal = MtsTheme.spacing.lg),
+                                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
+                                ) {
+                                    FormIndex(
+                                        state = state,
+                                        sections = sections,
+                                        modifier = Modifier.width(FormIndexWidth).fillMaxHeight(),
+                                    )
+                                    FormSections(
+                                        state = state,
+                                        sections = sections,
+                                        header = header,
+                                        buttons = buttons,
+                                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    )
+                                }
+                            } else {
                                 FormSections(
                                     state = state,
                                     sections = sections,
                                     header = header,
-                                    buttons = null,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    buttons = buttons,
+                                    modifier = Modifier.fillMaxSize(),
+                                    horizontalPadding = MtsTheme.spacing.lg,
                                 )
                             }
-                        } else {
-                            FormSections(
-                                state = state,
-                                sections = sections,
-                                header = header,
-                                buttons = buttons,
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalPadding = MtsTheme.spacing.lg,
-                            )
                         }
                     }
                 }
@@ -185,7 +185,7 @@ private fun FormSections(
     state: TournamentFormState,
     sections: List<TournamentFormSection>,
     header: (@Composable ColumnScope.() -> Unit)?,
-    buttons: (@Composable ColumnScope.() -> Unit)?,
+    buttons: @Composable ColumnScope.() -> Unit,
     modifier: Modifier,
     horizontalPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
@@ -221,15 +221,12 @@ private fun FormSections(
                 SectionCard(verticalSpacing = MtsTheme.spacing.sm, content = section.content)
             }
         }
-        if (buttons != null) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = buttons,
-            )
-        } else {
-            Spacer(Modifier.height(MtsTheme.spacing.xl))
-        }
+        // The buttons go at the end of the form, centered, in every window (Ernesto, 30-nov).
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = buttons,
+        )
     }
 }
 
@@ -237,7 +234,6 @@ private fun FormSections(
 private fun FormIndex(
     state: TournamentFormState,
     sections: List<TournamentFormSection>,
-    buttons: @Composable ColumnScope.() -> Unit,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -265,11 +261,6 @@ private fun FormIndex(
                 onClick = { scope.launch { state.scrollTo(section.key) } },
             )
         }
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = buttons,
-        )
     }
 }
 

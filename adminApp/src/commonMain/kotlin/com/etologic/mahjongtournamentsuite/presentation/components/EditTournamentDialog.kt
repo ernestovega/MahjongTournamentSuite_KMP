@@ -24,7 +24,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -117,6 +116,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
 private enum class TournamentEditField {
     NAME,
@@ -227,7 +227,6 @@ fun EditTournamentDialog(
     val settingsStartDateFocusRequester = remember { FocusRequester() }
     val settingsEndDateFocusRequester = remember { FocusRequester() }
     val renameConfirmFocusRequester = remember { FocusRequester() }
-    val renameCancelFocusRequester = remember { FocusRequester() }
 
     suspend fun refreshTournaments() {
         when (val result = presenter.loadTournaments(force = true)) {
@@ -311,7 +310,8 @@ fun EditTournamentDialog(
                             next = renameShortNameFocusRequester,
                             value = { renameValue },
                         ),
-                    label = { RequiredLabel(stringResource(Res.string.tournament_name)) },
+                    title = stringResource(Res.string.tournament_name),
+                    required = true,
                     singleLine = true,
                     isError = TournamentEditField.NAME in invalidEditFields,
                     supportingText = if (TournamentEditField.NAME in invalidEditFields) {
@@ -330,7 +330,8 @@ fun EditTournamentDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(renameShortNameFocusRequester),
-                    label = { RequiredLabel(stringResource(Res.string.short_name)) },
+                    title = stringResource(Res.string.short_name),
+                    required = true,
                     placeholder = { Text(stringResource(Res.string.max_10_characters)) },
                     singleLine = true,
                     isError = TournamentEditField.SHORT_NAME in invalidEditFields,
@@ -493,21 +494,23 @@ fun EditTournamentDialog(
                     enabled = !isLoading,
                     editable = canChangeOrganizers,
                     mainChoices = ownOrganizations,
+                    onOrganizationCreated = if (adminStatus?.canCreateOrganizations == true) {
+                        { organization -> organizations = organizations + organization }
+                    } else {
+                        null
+                    },
                     error = when {
                         TournamentEditField.ORGANIZERS !in invalidEditFields -> null
                         settingsOrganizerIds.isEmpty() -> stringResource(Res.string.tournament_main_organizer_needed)
                         else -> stringResource(Res.string.tournament_organizers_need_yours)
                     },
                 )
-                TournamentIdCardPreviewButton(
+                TournamentIdCardPreview(
                     shortName = settingsShortName,
                     primaryColor = mainOrganizer?.primaryColor ?: tournament.primaryColor,
                     year = settingsEventStartDate.toIsoTournamentDateOrNull()?.take(4).orEmpty(),
-                    associationLogoContentType = null,
-                    associationLogoBytes = null,
                     associationLogoUrl = if (mainOrganizer != null) mainOrganizer.logoUrl else tournament.associationLogoUrl,
                     roundSchedules = settingsRoundScheduleRows.toTournamentRoundSchedules(),
-                    onError = { renameError = it },
                 )
             },
             TournamentFormSection(
@@ -536,7 +539,8 @@ fun EditTournamentDialog(
                         },
                         modifier = Modifier.weight(1f).focusRequester(settingsStartDateFocusRequester),
                         textStyle = compactDateTextStyle(),
-                        label = { RequiredLabel(stringResource(Res.string.from)) },
+                        title = stringResource(Res.string.from),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             IconButton(onClick = { showDateRangePicker = true }) {
@@ -571,7 +575,8 @@ fun EditTournamentDialog(
                         },
                         modifier = Modifier.weight(1f).focusRequester(settingsEndDateFocusRequester),
                         textStyle = compactDateTextStyle(),
-                        label = { RequiredLabel(stringResource(Res.string.date_to)) },
+                        title = stringResource(Res.string.date_to),
+                        required = true,
                         placeholder = { Text(stringResource(Res.string.dd_mm_yyyy)) },
                         trailingIcon = {
                             IconButton(onClick = { showDateRangePicker = true }) {
@@ -815,22 +820,9 @@ fun EditTournamentDialog(
                     }
                 },
                 focusRequester = renameConfirmFocusRequester,
-                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth).focusLoop(
-                    previous = renameCancelFocusRequester,
-                    next = renameFieldFocusRequester,
-                ),
+                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
             ) {
                 ButtonText(stringResource(Res.string.save))
-            }
-            FocusedTextButton(
-                enabled = !isLoading,
-                onClick = {
-                    showDateRangePicker = false
-                    onDismiss()
-                },
-                focusRequester = renameCancelFocusRequester,
-            ) {
-                ButtonText(stringResource(Res.string.cancel))
             }
         },
     )
@@ -953,7 +945,7 @@ private fun TournamentReadOnlyField(
         value = value,
         onValueChange = {},
         modifier = modifier,
-        label = { Text(label) },
+        title = label,
         enabled = false,
         singleLine = true,
     )

@@ -5,9 +5,9 @@
     <string name="max_10_characters">Не более 10 символов</string>
     <string name="use_1_to_10_characters">Используйте от 1 до 10 символов.</string>
     <string name="best_hands">Лучшие раздачи</string>
-    <string name="count_the_best_hands_and_show">Считать лучшие раздачи и показывать их в рейтинге и на экранах турнира.</string>
+    <string name="count_the_best_hands_and_show">Считать лучшие раздачи и показывать их в рейтинге и на экранах турнира.\nМожно включить или выключить в любой момент турнира.</string>
     <string name="chicken_hands">Курицы</string>
-    <string name="count_the_chicken_hands_and_show">Считать курицы и показывать их в рейтинге и на экранах турнира.</string>
+    <string name="count_the_chicken_hands_and_show">Считать курицы и показывать их в рейтинге и на экранах турнира.\nМожно включить или выключить в любой момент турнира.</string>
     <string name="logo">Логотип</string>
     <string name="reuse">Использовать снова</string>
     <string name="remove">Удалить</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Убрать лист</string>
     <string name="add_a_sheet">Добавить лист</string>
     <string name="create_pdf">Создать PDF</string>
-    <string name="generate_id_card_preview">Создать предпросмотр бейджа</string>
+    <string name="id_card_preview">Предпросмотр бейджа</string>
+    <string name="id_card_preview_generating">Создаётся предпросмотр бейджа</string>
+    <string name="id_card_preview_failed">Не удалось создать предпросмотр. Он будет создан снова при следующем изменении.</string>
     <string name="unsaved_changes">Несохранённые изменения</string>
     <string name="you_have_unsaved_changes_save_them">У вас есть несохранённые изменения. Сохранить их перед продолжением?</string>
     <string name="discard">Отменить изменения</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Показать первых 3</string>
     <string name="previous_ranking_list">Предыдущий список рейтинга</string>
     <string name="next_ranking_list">Следующий список рейтинга</string>
+    <string name="ranking_control_previous_step">Предыдущий экран</string>
+    <string name="ranking_control_next_step">Следующий экран</string>
+    <string name="ranking_control_projection_hidden">Проекция не видна: её вкладка в фоне или окно свёрнуто. Твои изменения появятся, когда она снова станет видна, а обратный отсчёт до тех пор ждёт.</string>
     <string name="show_fewer_rows">Показать меньше строк</string>
     <string name="show_more_rows">Показать больше строк</string>
     <string name="use_a_shorter_page_interval">Сократить интервал смены страниц</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Отменить замену</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Таймер</string>
+    <string name="timer_control">Управление таймером</string>
+    <string name="timer_control_button">Управление таймером</string>
+    <string name="timer_control_not_open_title">Таймер не выведен на проектор</string>
+    <string name="timer_control_not_open_message">Откройте его и перетащите окно на проектор. Часами управляйте отсюда.</string>
     <string name="rankings">Рейтинги</string>
     <string name="schedule_round_invalid_date">У раунда %1$d неправильная дата.</string>
     <string name="schedule_round_outside_range">Раунд %1$d должен быть в пределах дат турнира.</string>
@@ -423,7 +432,7 @@
     <string name="show_info_for">Показать информацию: %1$s</string>
     <string name="time_zone_hint">Часовой пояс места проведения, например Europe/Moscow. По нему задаётся время раундов.</string>
     <string name="match_duration_minutes">Длительность игры (минуты)</string>
-    <string name="match_duration_hint">Обычно от 90 до 120 минут. Стол заканчивается через это время после начала раунда.</string>
+    <string name="match_duration_hint">От 1 до 600 минут, обычно от 90 до 120.\nСтол заканчивает игру через это время после начала своего раунда.</string>
     <string name="when_the_time_is_off">Если выключено, стол заканчивается в конечное время, и текущая раздача не учитывается.</string>
     <string name="extra_time_minutes">Дополнительное время (минуты)</string>
     <string name="extra_time_hint">Столько времени после окончания игроки могут записывать текущую раздачу.</string>
@@ -559,7 +568,6 @@
     <string name="save_ema_report">Сохранить результаты EMA</string>
     <string name="save_id_cards">Сохранить бейджи</string>
     <string name="save_id_list">Сохранить список ID</string>
-    <string name="save_id_card_proof">Сохранить пробный бейдж</string>
     <string name="import_players">Импорт</string>
     <string name="import_players_title">Импорт игроков из файла</string>
     <string name="export_players">Экспорт</string>
@@ -1048,6 +1056,9 @@
     <string name="registration_open_switch_info">Турнир создаётся без игроков.\nУчастники регистрируются в приложении игрока или по публичной ссылке.\nЖеребьёвка — после закрытия регистрации, по подтверждённым участникам.</string>
     <string name="registration_places_optional">Места (необязательно)</string>
     <string name="registration_places_placeholder">Без ограничения</string>
+    <string name="registration_places_hint">Оставьте пустым, чтобы не ограничивать.</string>
+    <string name="create_players_hint">Кратно 4, минимум %1$d.\nЕго можно изменить в «Редактировать турнир», пока не внесены первые результаты.</string>
+    <string name="rounds_hint">Минимум 1. Каждый игрок играет одну партию за раунд.\nПосле создания турнира изменить нельзя.</string>
     <string name="registration_places_error">Укажите число от 4 до 1000 или оставьте пустым.</string>
     <string name="registration_closes_on_optional">Последний день регистрации (необязательно)</string>
     <string name="reg_title">Регистрация</string>
@@ -1252,6 +1263,11 @@
     <string name="table_qr_top_bar">ID столов</string>
     <string name="table_qr_button">ID столов</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Управление QR</string>
+    <string name="table_qr_open_projection">Открыть проекцию</string>
+    <string name="table_qr_open_another_projection">Открыть ещё одну проекцию</string>
+    <string name="table_qr_control_not_open_title">QR-код не проецируется</string>
+    <string name="table_qr_control_not_open_message">Выберите тему и язык, откройте его и перенесите окно на проектор. Можно открыть несколько.</string>
     <string name="open_another_window">Открыть ещё одно окно</string>
     <string name="table_qr_print_title">Печать карточек столов</string>
     <string name="table_qr_per_sheet">Карточек на лист</string>
@@ -1305,9 +1321,12 @@
     <string name="reveal_second_place">Открыть 2-е место</string>
     <string name="reveal_first_place">Открыть 1-е место</string>
     <string name="ranking_control">Управление проецируемым рейтингом</string>
+    <string name="ranking_control_button">Управление рейтингом</string>
+    <string name="ranking_control_podium_page">Пьедестал на отдельном экране</string>
     <string name="ranking_control_not_open_title">Проецируемый рейтинг не открыт</string>
     <string name="ranking_control_not_open_message">Откройте его и перетащите окно на проектор. Управляйте им отсюда.</string>
-    <string name="open_projected_ranking">Проецировать рейтинг</string>
+    <string name="open_projection">Открыть проекцию</string>
+    <string name="open_another_projection">Открыть ещё одну проекцию</string>
     <string name="ranking_control_on_screen">На экране: %1$s</string>
     <string name="ranking_control_next_in">Далее через %1$d с</string>
     <string name="ranking_control_paused">Пауза</string>

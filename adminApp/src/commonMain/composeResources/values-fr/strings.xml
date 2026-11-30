@@ -5,9 +5,9 @@
     <string name="max_10_characters">10 caractères maximum</string>
     <string name="use_1_to_10_characters">Utilisez de 1 à 10 caractères.</string>
     <string name="best_hands">Meilleures mains</string>
-    <string name="count_the_best_hands_and_show">Compter les meilleures mains et les afficher dans le classement et dans les écrans du tournoi.</string>
+    <string name="count_the_best_hands_and_show">Compter les meilleures mains et les afficher dans le classement et dans les écrans du tournoi.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
     <string name="chicken_hands">Mains poule</string>
-    <string name="count_the_chicken_hands_and_show">Compter les mains poule et les afficher dans le classement et dans les écrans du tournoi.</string>
+    <string name="count_the_chicken_hands_and_show">Compter les mains poule et les afficher dans le classement et dans les écrans du tournoi.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Réutiliser</string>
     <string name="remove">Supprimer</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Retirer une feuille</string>
     <string name="add_a_sheet">Ajouter une feuille</string>
     <string name="create_pdf">Créer le PDF</string>
-    <string name="generate_id_card_preview">Générer l'aperçu des cartes d'identité</string>
+    <string name="id_card_preview">Aperçu de la carte d'identité</string>
+    <string name="id_card_preview_generating">Création de l'aperçu de la carte d'identité</string>
+    <string name="id_card_preview_failed">Impossible de créer l'aperçu. Il sera réessayé à la prochaine modification.</string>
     <string name="unsaved_changes">Modifications non enregistrées</string>
     <string name="you_have_unsaved_changes_save_them">Vous avez des modifications non enregistrées. Les enregistrer avant de continuer ?</string>
     <string name="discard">Abandonner</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Afficher les 3 premiers</string>
     <string name="previous_ranking_list">Liste de classement précédente</string>
     <string name="next_ranking_list">Liste de classement suivante</string>
+    <string name="ranking_control_previous_step">Écran précédent</string>
+    <string name="ranking_control_next_step">Écran suivant</string>
+    <string name="ranking_control_projection_hidden">La projection n’est pas visible : son onglet est en arrière-plan ou sa fenêtre est réduite. Elle affichera vos changements quand elle sera de nouveau visible, et son compte à rebours attend jusque-là.</string>
     <string name="show_fewer_rows">Afficher moins de lignes</string>
     <string name="show_more_rows">Afficher plus de lignes</string>
     <string name="use_a_shorter_page_interval">Utiliser un intervalle de page plus court</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Supprimer le remplacement</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Minuteur</string>
+    <string name="timer_control">Contrôle du minuteur</string>
+    <string name="timer_control_button">Contrôle du minuteur</string>
+    <string name="timer_control_not_open_title">Le minuteur n'est pas projeté</string>
+    <string name="timer_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous pilotez l'horloge d'ici.</string>
     <string name="rankings">Classements</string>
     <string name="schedule_round_invalid_date">Le tour %1$d a une date non valide.</string>
     <string name="schedule_round_outside_range">Le tour %1$d doit être dans la période du tournoi.</string>
@@ -417,7 +426,7 @@
     <string name="show_info_for">Afficher les informations sur %1$s</string>
     <string name="time_zone_hint">Fuseau horaire du lieu, par exemple Europe/Madrid. Les heures des tours l'utilisent.</string>
     <string name="match_duration_minutes">Durée de la partie (minutes)</string>
-    <string name="match_duration_hint">Normalement de 90 à 120 minutes. Une table se termine après cette durée à partir du début de son tour.</string>
+    <string name="match_duration_hint">De 1 à 600 minutes, normalement de 90 à 120.\nUne table se termine ce temps après le début de sa manche.</string>
     <string name="when_the_time_is_off">Si cette option est désactivée, la table se termine à l'heure de fin et la main en cours ne compte pas.</string>
     <string name="extra_time_minutes">Temps additionnel (minutes)</string>
     <string name="extra_time_hint">Les joueurs peuvent enregistrer la main en cours pendant cette durée après l'heure de fin.</string>
@@ -572,7 +581,6 @@
     <string name="import_done_title">Import terminé</string>
     <string name="save_id_cards">Enregistrer les cartes d'identité</string>
     <string name="save_id_list">Enregistrer la liste d'identité</string>
-    <string name="save_id_card_proof">Enregistrer l'épreuve des cartes d'identité</string>
     <string name="import_started_blocked">Ce tournoi a déjà des résultats de tables, donc ses joueurs ne peuvent pas changer. Utilisez le remplacement d'un joueur.</string>
     <string name="import_confirm_title">Remplacer tous les joueurs ?</string>
     <string name="import_confirm_text">L'import remplace tous les joueurs du tournoi (maintenant : %1$d) et tous les noms d'équipe par les données du fichier (joueurs : %2$d). Vous ne pouvez pas annuler.</string>
@@ -1016,6 +1024,9 @@ Attribuez-lui un tournoi comme éditeur et il sera réactivé à l'enregistremen
     <string name="registration_open_switch_info">Le tournoi commence sans joueurs.\nLes gens s'inscrivent depuis l'app des joueurs ou le lien public.\nVous faites le tirage à la clôture, avec les personnes confirmées.</string>
     <string name="registration_places_optional">Places (facultatif)</string>
     <string name="registration_places_placeholder">Sans limite</string>
+    <string name="registration_places_hint">Laissez vide pour ne pas fixer de limite.</string>
+    <string name="create_players_hint">Multiple de 4, minimum %1$d.\nVous pouvez le modifier dans Modifier le tournoi jusqu’à la saisie des premiers résultats.</string>
+    <string name="rounds_hint">Au moins 1. Chaque joueur joue une partie par manche.\nIl ne peut plus changer une fois le tournoi créé.</string>
     <string name="registration_places_error">Écrivez un nombre de 4 à 1000, ou laissez vide.</string>
     <string name="registration_closes_on_optional">Dernier jour d'inscription (facultatif)</string>
     <string name="reg_title">Inscriptions</string>
@@ -1202,6 +1213,11 @@ Change les places dans Inscriptions.</string>
     <string name="table_qr_top_bar">IDs de table</string>
     <string name="table_qr_button">IDs de table</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Contrôle du QR</string>
+    <string name="table_qr_open_projection">Ouvrir la projection</string>
+    <string name="table_qr_open_another_projection">Ouvrir une autre projection</string>
+    <string name="table_qr_control_not_open_title">Le QR n'est pas projeté</string>
+    <string name="table_qr_control_not_open_message">Choisissez son thème et sa langue, ouvrez-le et placez sa fenêtre sur le projecteur. Vous pouvez en ouvrir plusieurs.</string>
     <string name="open_another_window">Ouvrir une autre fenêtre</string>
     <string name="table_qr_print_title">Imprimer les cartes des tables</string>
     <string name="table_qr_per_sheet">Cartes par feuille</string>
@@ -1251,9 +1267,12 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="reveal_second_place">Révéler la 2e place</string>
     <string name="reveal_first_place">Révéler la 1re place</string>
     <string name="ranking_control">Contrôle du classement projeté</string>
+    <string name="ranking_control_button">Contrôle du classement</string>
+    <string name="ranking_control_podium_page">Podium sur un écran à part</string>
     <string name="ranking_control_not_open_title">Le classement projeté n'est pas ouvert</string>
     <string name="ranking_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous le pilotez d'ici.</string>
-    <string name="open_projected_ranking">Projeter le classement</string>
+    <string name="open_projection">Ouvrir la projection</string>
+    <string name="open_another_projection">Ouvrir une autre projection</string>
     <string name="ranking_control_on_screen">À l'écran : %1$s</string>
     <string name="ranking_control_next_in">Suivant dans %1$d s</string>
     <string name="ranking_control_paused">En pause</string>

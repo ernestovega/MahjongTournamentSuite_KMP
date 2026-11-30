@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,7 +50,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -105,7 +105,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.best_hands
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.hand_score
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_round_of
 import mahjongtournamentsuite.adminapp.generated.resources.next_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.no_ranking_yet
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
@@ -116,6 +115,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.previous_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_hidden_from_public_title
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_round_of
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_first_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_second_place
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_third_place
@@ -180,7 +180,7 @@ private fun RankingStandaloneContent(
 ) {
     val presenter = koinInject<RankingPresenter>()
     val scope = rememberCoroutineScope()
-    var snapshot by remember { mutableStateOf<RankingSnapshot?>(null) }
+    var loaded by remember { mutableStateOf<RankingSnapshot?>(null) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var loadedAt by remember { mutableStateOf<Instant?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -192,11 +192,14 @@ private fun RankingStandaloneContent(
     fun change(update: (RankingDisplayControl) -> RankingDisplayControl) {
         if (separateControls) RankingDisplayLink.updateControl(tournamentId, update) else localControl = update(localControl)
     }
+    // The ranking up to the round the organizer chose, or the last one with results (Ernesto, 2026-11-30).
+    val snapshot = remember(loaded, control.round) { loaded?.let { presenter.upToRound(it, control.round) } }
     var maxRowsPerScreen by remember { mutableIntStateOf(MAX_ROWS_PER_SCROLL) }
     val rowsPerScroll = control.rowsPerScroll.coerceIn(MIN_ROWS_PER_SCROLL, maxOf(MIN_ROWS_PER_SCROLL, maxRowsPerScreen))
     val intervalSeconds = control.intervalSeconds.coerceAtLeast(MIN_INTERVAL_SECONDS)
     val podiumSecret = snapshot?.podiumSecret == true
     val showTopThree = control.showsTopThree(podiumSecret)
+    val podiumAlone = control.podiumAlone(podiumSecret)
     // The prize giving: how many of the hidden top three each page shows, from the third up (Ernesto, 2026-11-27).
     val revealedByPage = control.revealed
     // While the public cannot see the results, the room sees them only after the organizer allows it.
@@ -216,7 +219,7 @@ private fun RankingStandaloneContent(
         error = null
         when (val result = presenter.load(tournamentId, force)) {
             is AppResult.Success -> {
-                snapshot = result.value
+                loaded = result.value
                 loadedAt = clock.now()
                 pageIndex = 0
                 partIndex = 0
@@ -228,17 +231,22 @@ private fun RankingStandaloneContent(
     }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // Whether the room can see this projection (Ernesto, 2026-11-30): its browser tab in front and its app open. The
+    // browser tells the tab at once ([RankingDisplayCrossWindow.listenVisibility]); the lifecycle tells the app.
+    var pageVisible by remember { mutableStateOf(RankingDisplayCrossWindow.pageVisible()) }
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
+    val visible = pageVisible && lifecycleState.isAtLeast(Lifecycle.State.STARTED)
     LaunchedEffect(tournamentId) {
         refresh().join()
         // The ranking stays on a screen of the venue for hours, so it checks for new hands while it is open, quietly:
         // the page that shows stays. [TournamentListPoll.rankingDelay] sets how often. A hidden tab does not check.
         val isStarted = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
         while (true) {
-            waitOrUntilHidden(TournamentListPoll.rankingDelay(snapshot?.tournament), isStarted)
+            waitOrUntilHidden(TournamentListPoll.rankingDelay(loaded?.tournament), isStarted)
             isStarted.first { it }
             val result = presenter.load(tournamentId, checkChanges = true)
             if (result is AppResult.Success) {
-                if (result.value != snapshot) snapshot = result.value
+                if (result.value != loaded) loaded = result.value
                 // The label tells how current the data is, so it moves on with every good check.
                 loadedAt = clock.now()
             }
@@ -256,15 +264,17 @@ private fun RankingStandaloneContent(
     val rowCount = currentPage?.rows?.size ?: 0
     val parts = rankingPartCount(rowCount, partLayout.firstRows, partLayout.perPart)
     val part = partIndex.coerceIn(0, parts - 1)
-    // Over the title of each list: the tournament and the round it is in, as "Madrid Open · Round 5 of 7"
-    // (Ernesto, 2026-11-29).
-    val tournamentLine = snapshot?.let { rankingTournamentLine(it) }
+    // Over the title of each list on a wide screen: the tournament on the left and the round it is in on the right
+    // (Ernesto, 2026-11-30).
+    val tournamentName = snapshot?.tournament?.name?.trim()?.ifBlank { null }
+    val roundText = snapshot?.let { rankingRoundText(it) }
     // Between the logos of a phone: the tournament over its round, each on its own line.
     val tournamentLines = snapshot?.let { rankingTournamentLine(it, separator = "\n") }
 
     fun goToPage(index: Int) {
         pageIndex = index
         partIndex = 0
+        remainingSeconds = intervalSeconds
     }
 
     // The control screen asked for a list, or revealed a place of one: the room goes to that list, at its first part.
@@ -276,8 +286,36 @@ private fun RankingStandaloneContent(
         remainingSeconds = intervalSeconds
     }
 
+    // The control screen asked for the screen before or after this one: the part, or the list next to it.
+    LaunchedEffect(control.stepRequest) {
+        if (control.stepRequest == 0 || pages.isEmpty()) return@LaunchedEffect
+        if (control.stepBy > 0) {
+            if (part + 1 < parts) partIndex = part + 1 else goToPage((pageIndex + 1) % pages.size)
+        } else if (part > 0) {
+            partIndex = part - 1
+        } else {
+            val previous = (pageIndex - 1 + pages.size) % pages.size
+            pageIndex = previous
+            partIndex = rankingPartCount(pages[previous].rows.size, partLayout.firstRows, partLayout.perPart) - 1
+        }
+        remainingSeconds = intervalSeconds
+    }
+
     // Which data this screen shows. The screen stays still, so it also says when it loaded.
     val dataStatusText = snapshot?.let { dataStatus(it.dataRevision, loadedAt, loaded = true).asString() }
+
+    // Each projection has an id: with several open, the control screen follows one (Ernesto, 2026-11-29).
+    val projectionId = remember { Random.nextLong().toString(36) }
+    var lastStatus by remember { mutableStateOf<RankingDisplayStatus?>(null) }
+    DisposableEffect(tournamentId) {
+        val stop = RankingDisplayCrossWindow.listenVisibility { shown ->
+            pageVisible = shown
+            // Said right from the event: a hidden tab draws no frames, so the status of its next frame would wait until
+            // it shows again.
+            if (separateControls) lastStatus?.let { RankingDisplayLink.setStatus(tournamentId, it.copy(hidden = !shown), projectionId) }
+        }
+        onDispose { stop() }
+    }
 
     // The control screen shows what the room sees.
     if (separateControls) {
@@ -293,9 +331,12 @@ private fun RankingStandaloneContent(
             part = part + 1,
             parts = parts,
             tournamentName = snapshot?.tournament?.name,
+            hidden = !visible,
+            numRounds = loaded?.tournament?.numRounds ?: 0,
+            roundsWithResults = loaded?.roundsWithResults.orEmpty(),
+            round = snapshot?.roundInPlay,
         )
-        // Each projection has an id: with several open, the control screen follows one (Ernesto, 2026-11-29).
-        val projectionId = remember { Random.nextLong().toString(36) }
+        SideEffect { lastStatus = status }
         LaunchedEffect(status) { RankingDisplayLink.setStatus(tournamentId, status, projectionId) }
         DisposableEffect(tournamentId) {
             RankingDisplayLink.hello(tournamentId)
@@ -303,15 +344,19 @@ private fun RankingStandaloneContent(
         }
     }
 
-    LaunchedEffect(playing, pageIndex, part, parts, intervalSeconds, pages.size) {
-        if (!playing || pages.isEmpty()) return@LaunchedEffect
-        remainingSeconds = intervalSeconds
-        while (remainingSeconds > 0) {
-            delay(1_000)
-            remainingSeconds -= 1
+    // The countdown waits while the room cannot see the projection, and goes on from where it was (Ernesto, 2026-11-30).
+    LaunchedEffect(playing, visible, pageIndex, part, parts, intervalSeconds, pages.size) {
+        if (!playing || !visible || pages.isEmpty()) return@LaunchedEffect
+        remainingSeconds = remainingSeconds.coerceIn(1, intervalSeconds)
+        while (true) {
+            while (remainingSeconds > 0) {
+                delay(1_000)
+                remainingSeconds -= 1
+            }
+            // The next part of the list, or the next list after its last part.
+            if (part + 1 < parts) partIndex = part + 1 else goToPage((pageIndex + 1) % pages.size)
+            remainingSeconds = intervalSeconds
         }
-        // The next part of the list, or the next list after its last part.
-        if (part + 1 < parts) partIndex = part + 1 else goToPage((pageIndex + 1) % pages.size)
     }
 
     // The room sees the color of the main organizer of the tournament, not the green of the suite.
@@ -369,9 +414,11 @@ private fun RankingStandaloneContent(
                                 if (!compact && showsPage) {
                                     RankingFixedFontScale {
                                         RankingProjectionHeader(
-                                            title = currentPage.title,
-                                            tournamentLine = tournamentLine,
-                                            modifier = Modifier.fillMaxWidth().height(RANKING_HEADER_HEIGHT).padding(horizontal = LOGO_SIZE),
+                                            titles = pages.map { it.title },
+                                            current = pageIndex,
+                                            tournamentName = tournamentName,
+                                            roundText = roundText,
+                                            modifier = Modifier.fillMaxWidth().height(RANKING_HEADER_HEIGHT),
                                         )
                                     }
                                     Spacer(Modifier.height(MtsTheme.spacing.lg))
@@ -406,6 +453,7 @@ private fun RankingStandaloneContent(
                                             part = part,
                                             rowsPerScreen = rowsPerScroll,
                                             compact = compact,
+                                            podiumAlone = podiumAlone,
                                             onLayout = { partLayout = it },
                                             onMaxRowsChanged = { maxRowsPerScreen = it },
                                             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -415,13 +463,13 @@ private fun RankingStandaloneContent(
                                         RankingProjectionFooter(
                                             part = part + 1,
                                             parts = parts,
-                                            lists = pages.map { it.key to it.title },
-                                            currentKey = currentPage.key,
                                             compact = compact,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(top = if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.lg)
-                                                .then(if (compact) Modifier else Modifier.height(LOGO_SIZE + logoSwitchRoom).padding(horizontal = LOGO_SIZE + MtsTheme.spacing.xl)),
+                                                // On a wide screen in the middle of the row of the logos, halfway between the list and the
+                                                // bottom edge (Ernesto, 2026-11-30).
+                                                .padding(top = if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.xl)
+                                                .then(if (compact) Modifier else Modifier.padding(bottom = logoSwitchRoom).height(LOGO_SIZE).padding(horizontal = LOGO_SIZE + MtsTheme.spacing.xl)),
                                         )
                                     }
                                 }
@@ -453,7 +501,7 @@ private fun RankingStandaloneContent(
                                                     )
                                                 }
                                             }
-                                            RankingTitle(currentPage.title, compact = true, maxLines = if (tournamentLines.isNullOrBlank()) 2 else 1, scale = bandScale)
+                                            RankingTitleCarousel(pages.map { it.title }, pageIndex, compact = true, scale = bandScale, modifier = Modifier.fillMaxWidth())
                                         }
                                     }
                                 }
@@ -818,20 +866,6 @@ private fun RankingControls(
     }
 }
 
-/** The title of a page of the ranking: Players, Teams... */
-@Composable
-internal fun RankingTitle(title: String, compact: Boolean, modifier: Modifier = Modifier, maxLines: Int = 2, scale: Float = 1f) {
-    val style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
-    Text(
-        text = title,
-        style = style.copy(fontWeight = FontWeight.Bold, fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale),
-        textAlign = TextAlign.Center,
-        maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier,
-    )
-}
-
 internal data class RankingPage(
     val key: String,
     val title: String,
@@ -905,9 +939,10 @@ private fun RankingSnapshot.toPages(showTopThree: Boolean, revealed: Map<String,
             key = "players",
             title = labels.players,
             nameHeader = labels.player,
-            teamHeader = labels.team,
+            // A tournament without teams shows no team: its players are all in "team 0" (Ernesto, 2026-11-30).
+            teamHeader = labels.team.takeIf { isTeams },
             rows = rankings.players.map {
-                it.toRow(slotsById, playersByEma, teamNamesById, labels)
+                it.toRow(slotsById, playersByEma, teamNamesById, labels).let { row -> if (isTeams) row else row.copy(team = null) }
             }.maskTopThree(!showTopThree, revealed["players"] ?: 0),
         )
     }
@@ -1037,11 +1072,10 @@ private val COMPACT_LOGO_SWITCH_HEIGHT = 64.dp
 /** The room the title keeps on each side beyond the logos and their switches. */
 private val COMPACT_TITLE_GAP = 40.dp
 
-/** "Madrid Open · Round 5 of 7": the tournament, and the last round with results, when there is one. */
+/** "Round 5 of 7": the last round with results, or null before the first one. */
 @Composable
-private fun rankingTournamentLine(snapshot: RankingSnapshot, separator: String = " · "): String {
-    val name = snapshot.tournament.name.trim()
-    val round = snapshot.roundInPlay
-    val roundText = round?.let { stringResource(Res.string.ranking_round_of, it, snapshot.tournament.numRounds) }
-    return listOfNotNull(name.ifBlank { null }, roundText).joinToString(separator)
-}
+private fun rankingRoundText(snapshot: RankingSnapshot): String? = snapshot.roundInPlay?.let { stringResource(Res.string.ranking_round_of, it, snapshot.tournament.numRounds) }
+
+/** The tournament and the last round with results, when there is one, joined by [separator]. */
+@Composable
+private fun rankingTournamentLine(snapshot: RankingSnapshot, separator: String): String = listOfNotNull(snapshot.tournament.name.trim().ifBlank { null }, rankingRoundText(snapshot)).joinToString(separator)

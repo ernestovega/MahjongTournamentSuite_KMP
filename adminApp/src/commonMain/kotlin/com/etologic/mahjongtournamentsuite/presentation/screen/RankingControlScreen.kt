@@ -17,10 +17,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.NavigateBefore
+import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,8 +76,8 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.ema_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.on_screen_badge
-import mahjongtournamentsuite.adminapp.generated.resources.open_another_window
-import mahjongtournamentsuite.adminapp.generated.resources.open_projected_ranking
+import mahjongtournamentsuite.adminapp.generated.resources.open_another_projection
+import mahjongtournamentsuite.adminapp.generated.resources.open_projection
 import mahjongtournamentsuite.adminapp.generated.resources.organizer_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
 import mahjongtournamentsuite.adminapp.generated.resources.paging_start
@@ -87,12 +90,16 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_displ
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_hidden_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_lists
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_next_in
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_next_step
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_not_open_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_not_open_title
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_part
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_paused
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playback
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_podium_page
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_previous_step
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_projection_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
@@ -150,34 +157,57 @@ fun RankingControlScreen(
         actions = {
             // With a projection open, it opens one more: the room can have several screens (Ernesto, 2026-11-29).
             AppTopBarButton(
-                text = stringResource(if (status == null) Res.string.open_projected_ranking else Res.string.open_another_window),
+                text = stringResource(if (status == null) Res.string.open_projection else Res.string.open_another_projection),
                 icon = Icons.AutoMirrored.Filled.OpenInNew,
                 onClick = openProjection,
             )
         },
     ) {
-        ScreenColumn(
-            maxWidth = 760.dp,
-            scrollable = true,
-            contentPadding = PaddingValues(MtsTheme.spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-        ) {
-            if (status == null) {
-                SectionCard(
-                    modifier = Modifier.testTag("ranking_control_not_open"),
-                    title = stringResource(Res.string.ranking_control_not_open_title),
-                ) {
-                    Text(stringResource(Res.string.ranking_control_not_open_message))
-                    FocusedButton(onClick = openProjection) {
-                        ButtonText(stringResource(Res.string.open_projected_ranking))
-                    }
+        Column {
+            // The round whose ranking shows, as the round chips of the Timer control (Ernesto, 2026-11-30): the rounds with
+            // results can be chosen, and the last one follows the new results.
+            if (status != null && status.numRounds > 0 && status.roundsWithResults.isNotEmpty()) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val last = status.roundsWithResults.last()
+                    // The first chip lines up with the cards under it.
+                    val side = maxOf(MtsTheme.spacing.lg, (maxWidth - RANKING_CONTROL_MAX_WIDTH) / 2 + MtsTheme.spacing.lg)
+                    RoundStrip(
+                        numRounds = status.numRounds,
+                        selected = status.round ?: last,
+                        runningRound = null,
+                        allTables = null,
+                        openTablesByRound = emptyMap(),
+                        contentPadding = PaddingValues(horizontal = side),
+                        modifier = Modifier.padding(top = MtsTheme.spacing.md).testTag("ranking_control_rounds"),
+                        enabled = { it <= last },
+                        onSelect = { round -> change { it.copy(round = round.takeIf { r -> r < last }, revealed = emptyMap()) } },
+                    )
                 }
-            } else {
-                PlaybackCard(control, status, ::change)
-                if (status.resultsHidden) HiddenResultsCard(control, ::change)
-                ListsCard(control, status, ::change)
             }
-            DisplayCard(control, status, ::change)
+            ScreenColumn(
+                modifier = Modifier.weight(1f),
+                maxWidth = RANKING_CONTROL_MAX_WIDTH,
+                scrollable = true,
+                contentPadding = PaddingValues(MtsTheme.spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            ) {
+                if (status == null) {
+                    SectionCard(
+                        modifier = Modifier.testTag("ranking_control_not_open"),
+                        title = stringResource(Res.string.ranking_control_not_open_title),
+                    ) {
+                        Text(stringResource(Res.string.ranking_control_not_open_message))
+                        FocusedButton(onClick = openProjection) {
+                            ButtonText(stringResource(Res.string.open_projection))
+                        }
+                    }
+                } else {
+                    PlaybackCard(control, status, ::change)
+                    if (status.resultsHidden) HiddenResultsCard(control, ::change)
+                    ListsCard(control, status, ::change)
+                }
+                DisplayCard(control, status, ::change)
+            }
         }
     }
 }
@@ -192,6 +222,13 @@ private fun PlaybackCard(
     val current = pages.getOrNull(status.pageIndex)
     SectionCard(title = stringResource(Res.string.ranking_control_playback)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            // Back and on one screen, part by part and list by list (Ernesto, 2026-11-30).
+            FocusedIconButton(
+                onClick = { change { it.step(-1) } },
+                buttonModifier = Modifier.size(48.dp).testTag("ranking_control_previous"),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.NavigateBefore, contentDescription = stringResource(Res.string.ranking_control_previous_step), modifier = Modifier.size(32.dp))
+            }
             FocusedIconButton(
                 onClick = { change { it.copy(playing = !it.playing) } },
                 buttonModifier = Modifier.size(56.dp).testTag("ranking_control_play"),
@@ -201,6 +238,12 @@ private fun PlaybackCard(
                     contentDescription = stringResource(if (control.playing) Res.string.paging_pause else Res.string.paging_start),
                     modifier = Modifier.size(40.dp),
                 )
+            }
+            FocusedIconButton(
+                onClick = { change { it.step(1) } },
+                buttonModifier = Modifier.size(48.dp).testTag("ranking_control_next"),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = stringResource(Res.string.ranking_control_next_step), modifier = Modifier.size(32.dp))
             }
             Column(Modifier.weight(1f)) {
                 current?.let {
@@ -223,6 +266,22 @@ private fun PlaybackCard(
                 status.dataStatus?.let {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+        }
+        // The projection does not show: what is pressed here waits for it, so the screen says why nothing moves
+        // (Ernesto, 2026-11-30).
+        if (status.hidden) {
+            Row(
+                modifier = Modifier.fillMaxWidth().testTag("ranking_control_projection_hidden"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            ) {
+                Icon(Icons.Default.VisibilityOff, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Text(
+                    stringResource(Res.string.ranking_control_projection_hidden),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
         // One button for each list, like steps: the one on screen is selected (Ernesto, 2026-11-27).
@@ -286,6 +345,14 @@ private fun ListsCard(
             onCheckedChange = { show -> change { it.withShowTopThree(show) } },
         ) {
             Text(stringResource(Res.string.show_first_3))
+        }
+        // By default in the round that decides the prize giving, as the hidden top three (Ernesto, 2026-11-30).
+        MtsCheckboxRow(
+            checked = control.podiumAlone(status.podiumSecret),
+            onCheckedChange = { alone -> change { it.copy(podiumPage = alone) } },
+            modifier = Modifier.testTag("ranking_control_podium_page"),
+        ) {
+            Text(stringResource(Res.string.ranking_control_podium_page))
         }
         // With the top three on screen there is nothing to reveal, so the lines of the reveal go (Ernesto, 2026-11-27).
         val revealLines = if (control.showsTopThree(status.podiumSecret)) emptyList() else status.pages
@@ -565,3 +632,6 @@ internal fun rankingControlActions(before: RankingDisplayControl, after: Ranking
     }
     return actions
 }
+
+/** The width of the cards of the control screen. */
+private val RANKING_CONTROL_MAX_WIDTH = 760.dp

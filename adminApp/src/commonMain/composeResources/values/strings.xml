@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 characters</string>
     <string name="use_1_to_10_characters">Use 1 to 10 characters.</string>
     <string name="best_hands">Best hands</string>
-    <string name="count_the_best_hands_and_show">Count the best hands and show them in the ranking and the tournament screens.</string>
+    <string name="count_the_best_hands_and_show">Count the best hands and show them in the ranking and the tournament screens.\nYou can turn it on or off at any time during the tournament.</string>
     <string name="chicken_hands">Chicken hands</string>
-    <string name="count_the_chicken_hands_and_show">Count the chicken hands and show them in the ranking and the tournament screens.</string>
+    <string name="count_the_chicken_hands_and_show">Count the chicken hands and show them in the ranking and the tournament screens.\nYou can turn it on or off at any time during the tournament.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Reuse</string>
     <string name="remove">Remove</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Remove a sheet</string>
     <string name="add_a_sheet">Add a sheet</string>
     <string name="create_pdf">Create PDF</string>
-    <string name="generate_id_card_preview">Generate ID card preview</string>
+    <string name="id_card_preview">ID card preview</string>
+    <string name="id_card_preview_generating">Creating the ID card preview</string>
+    <string name="id_card_preview_failed">The preview could not be made. It will try again when you change a field.</string>
     <string name="unsaved_changes">Unsaved changes</string>
     <string name="you_have_unsaved_changes_save_them">You have unsaved changes. Save them before continuing?</string>
     <string name="discard">Discard</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Show first 3</string>
     <string name="previous_ranking_list">Previous ranking list</string>
     <string name="next_ranking_list">Next ranking list</string>
+    <string name="ranking_control_previous_step">Previous screen</string>
+    <string name="ranking_control_next_step">Next screen</string>
+    <string name="ranking_control_projection_hidden">The projection is not on screen: its tab is in the background or its window is minimized. It shows your changes when it is visible again, and its countdown waits until then.</string>
     <string name="show_fewer_rows">Show fewer rows</string>
     <string name="show_more_rows">Show more rows</string>
     <string name="use_a_shorter_page_interval">Use a shorter page interval</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Remove substitution</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Timer control</string>
+    <string name="timer_control_button">Timer Control</string>
+    <string name="timer_control_not_open_title">The Timer is not projected</string>
+    <string name="timer_control_not_open_message">Open it and move its window to the projector. You run the clock from here.</string>
     <string name="rankings">Rankings</string>
     <string name="schedule_round_invalid_date">Round %1$d has an invalid date.</string>
     <string name="schedule_round_outside_range">Round %1$d must be inside the tournament date range.</string>
@@ -417,7 +426,7 @@
     <string name="show_info_for">Show %1$s information</string>
     <string name="time_zone_hint">Time zone of the venue, for example Europe/Madrid. The round times use it.</string>
     <string name="match_duration_minutes">Match duration (minutes)</string>
-    <string name="match_duration_hint">Normally 90 to 120 minutes. A table ends this long after its round starts.</string>
+    <string name="match_duration_hint">From 1 to 600 minutes, normally 90 to 120.\nA table ends this long after its round starts.</string>
     <string name="when_the_time_is_off">When this is off, the table ends at the end time and the hand in play does not count.</string>
     <string name="extra_time_minutes">Extra time (minutes)</string>
     <string name="extra_time_hint">The players can record the hand in play for this long after the end time.</string>
@@ -551,7 +560,6 @@
     <string name="save_ema_report">Save EMA results</string>
     <string name="save_id_cards">Save ID cards</string>
     <string name="save_id_list">Save ID list</string>
-    <string name="save_id_card_proof">Save ID card proof</string>
     <string name="import_players">Import</string>
     <string name="import_players_title">Import players from a file</string>
     <string name="export_players">Export</string>
@@ -1016,6 +1024,9 @@ Give it a tournament as an editor and it is enabled again when you save.</string
     <string name="registration_open_switch_info">The tournament starts without players.\nPeople register from the player app or the public link.\nYou make the draw when the registrations close, with the confirmed people.</string>
     <string name="registration_places_optional">Places (optional)</string>
     <string name="registration_places_placeholder">No limit</string>
+    <string name="registration_places_hint">Leave it empty for no limit.</string>
+    <string name="create_players_hint">Multiple of 4, minimum %1$d.\nYou can change it in Edit tournament until the first results are entered.</string>
+    <string name="rounds_hint">At least 1. Each player plays one game per round.\nIt cannot change after the tournament is created.</string>
     <string name="registration_places_error">Write a number from 4 to 1000, or leave it empty.</string>
     <string name="registration_closes_on_optional">Last day to register (optional)</string>
     <string name="reg_title">Registrations</string>
@@ -1202,6 +1213,11 @@ Change the places in Registrations.</string>
     <string name="table_qr_top_bar">Tables IDs</string>
     <string name="table_qr_button">Tables IDs</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR Control</string>
+    <string name="table_qr_open_projection">Open projection</string>
+    <string name="table_qr_open_another_projection">Open another projection</string>
+    <string name="table_qr_control_not_open_title">The QR is not projected</string>
+    <string name="table_qr_control_not_open_message">Choose its theme and language, open it and move its window to the projector. You can open several.</string>
     <string name="open_another_window">Open another window</string>
     <string name="table_qr_print_title">Print the cards of the tables</string>
     <string name="table_qr_per_sheet">Cards per sheet</string>
@@ -1251,9 +1267,12 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="reveal_second_place">Reveal 2nd place</string>
     <string name="reveal_first_place">Reveal 1st place</string>
     <string name="ranking_control">Projected ranking control</string>
+    <string name="ranking_control_button">Ranking Control</string>
+    <string name="ranking_control_podium_page">Podium on a screen of its own</string>
     <string name="ranking_control_not_open_title">The projected ranking is not open</string>
     <string name="ranking_control_not_open_message">Open it and move its window to the projector. You run it from here.</string>
-    <string name="open_projected_ranking">Project ranking</string>
+    <string name="open_projection">Open projection</string>
+    <string name="open_another_projection">Open another projection</string>
     <string name="ranking_control_on_screen">On screen: %1$s</string>
     <string name="ranking_control_next_in">Next in %1$d s</string>
     <string name="ranking_control_paused">Paused</string>

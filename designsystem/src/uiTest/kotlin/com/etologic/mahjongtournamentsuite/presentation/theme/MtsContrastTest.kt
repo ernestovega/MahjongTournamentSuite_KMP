@@ -52,6 +52,7 @@ class MtsContrastTest {
         "outline on card" to Triple(s.outline, s.surfaceContainerHighest, 3.0),
         // The title of the top bar is large text and its icons are graphics: 3:1 on the green header.
         "onHeader on header" to Triple(c.onHeader, c.header, 3.0),
+        "ADMIN label" to Triple(c.adminLabelInk, Color.White, 4.5),
         "muted icons on header" to Triple(c.onHeaderMuted.compositeOver(c.header), c.header, 3.0),
     )
 
@@ -74,6 +75,16 @@ class MtsContrastTest {
     fun theAdminAppHasTheColorsOfThePlayerApp() {
         for (dark in listOf(false, true)) {
             assertEquals(themeOf(dark), themeOf(dark, adminApp = true))
+        }
+    }
+
+    /** The admin app tells the top bar to show its ADMIN label (Ernesto, 2026-11-30); the player app does not. */
+    @Test
+    fun onlyTheAdminAppIsMarked() {
+        for (adminApp in listOf(false, true)) {
+            var marked: Boolean? = null
+            runComposeUiTest { setContent { MtsTheme(useDarkTheme = false, adminApp = adminApp) { marked = LocalMtsAdminApp.current } } }
+            assertEquals(adminApp, marked)
         }
     }
 }

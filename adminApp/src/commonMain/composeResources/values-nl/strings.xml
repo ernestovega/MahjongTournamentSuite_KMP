@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 tekens</string>
     <string name="use_1_to_10_characters">Gebruik 1 tot 10 tekens.</string>
     <string name="best_hands">Beste handen</string>
-    <string name="count_the_best_hands_and_show">Tel de beste handen en toon ze in het klassement en de toernooischermen.</string>
+    <string name="count_the_best_hands_and_show">Tel de beste handen en toon ze in het klassement en de toernooischermen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
     <string name="chicken_hands">Kippenhanden</string>
-    <string name="count_the_chicken_hands_and_show">Tel de kippenhanden en toon ze in het klassement en de toernooischermen.</string>
+    <string name="count_the_chicken_hands_and_show">Tel de kippenhanden en toon ze in het klassement en de toernooischermen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Hergebruiken</string>
     <string name="remove">Verwijderen</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Een vel verwijderen</string>
     <string name="add_a_sheet">Een vel toevoegen</string>
     <string name="create_pdf">PDF maken</string>
-    <string name="generate_id_card_preview">Voorbeeld van de ID-kaart maken</string>
+    <string name="id_card_preview">Voorbeeld van de ID-kaart</string>
+    <string name="id_card_preview_generating">Voorbeeld van de ID-kaart wordt gemaakt</string>
+    <string name="id_card_preview_failed">Het voorbeeld kon niet worden gemaakt. Het wordt opnieuw geprobeerd bij de volgende wijziging.</string>
     <string name="unsaved_changes">Niet-opgeslagen wijzigingen</string>
     <string name="you_have_unsaved_changes_save_them">Je hebt niet-opgeslagen wijzigingen. Opslaan voordat je verdergaat?</string>
     <string name="discard">Negeren</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Eerste 3 tonen</string>
     <string name="previous_ranking_list">Vorige klassementslijst</string>
     <string name="next_ranking_list">Volgende klassementslijst</string>
+    <string name="ranking_control_previous_step">Vorig scherm</string>
+    <string name="ranking_control_next_step">Volgend scherm</string>
+    <string name="ranking_control_projection_hidden">De projectie is niet zichtbaar: het tabblad staat op de achtergrond of het venster is geminimaliseerd. Je wijzigingen verschijnen zodra ze weer zichtbaar is, en het aftellen wacht tot dan.</string>
     <string name="show_fewer_rows">Minder rijen tonen</string>
     <string name="show_more_rows">Meer rijen tonen</string>
     <string name="use_a_shorter_page_interval">Korter pagina-interval gebruiken</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Vervanging verwijderen</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Timerbediening</string>
+    <string name="timer_control_button">Timerbediening</string>
+    <string name="timer_control_not_open_title">De timer wordt niet geprojecteerd</string>
+    <string name="timer_control_not_open_message">Open hem en sleep het venster naar de projector. De klok bedien je van hieruit.</string>
     <string name="rankings">Klassementen</string>
     <string name="schedule_round_invalid_date">Ronde %1$d heeft een ongeldige datum.</string>
     <string name="schedule_round_outside_range">Ronde %1$d moet binnen de toernooidata vallen.</string>
@@ -417,7 +426,7 @@
     <string name="show_info_for">Informatie over %1$s tonen</string>
     <string name="time_zone_hint">Tijdzone van de locatie, bijvoorbeeld Europe/Amsterdam. De rondetijden gebruiken deze.</string>
     <string name="match_duration_minutes">Speelduur (minuten)</string>
-    <string name="match_duration_hint">Normaal 90 tot 120 minuten. Een tafel eindigt zo lang na het begin van de ronde.</string>
+    <string name="match_duration_hint">Van 1 tot 600 minuten, meestal 90 tot 120.\nEen tafel eindigt zo lang na de start van zijn ronde.</string>
     <string name="when_the_time_is_off">Als dit uit staat, eindigt de tafel op de eindtijd en telt de hand in spel niet mee.</string>
     <string name="extra_time_minutes">Extra tijd (minuten)</string>
     <string name="extra_time_hint">De spelers kunnen de hand in spel nog zo lang na de eindtijd invoeren.</string>
@@ -551,7 +560,6 @@
     <string name="save_ema_report">EMA-resultaten opslaan</string>
     <string name="save_id_cards">ID-kaarten opslaan</string>
     <string name="save_id_list">ID-lijst opslaan</string>
-    <string name="save_id_card_proof">Proef van de ID-kaart opslaan</string>
     <string name="import_players">Importeren</string>
     <string name="import_players_title">Spelers uit een bestand importeren</string>
     <string name="export_players">Exporteren</string>
@@ -1016,6 +1024,9 @@ Geef het een toernooi als editor en het wordt weer ingeschakeld bij het opslaan.
     <string name="registration_open_switch_info">Het toernooi begint zonder spelers.\nMensen schrijven zich in via de spelersapp of de openbare link.\nJe maakt de loting als de inschrijving sluit, met de bevestigde personen.</string>
     <string name="registration_places_optional">Plaatsen (optioneel)</string>
     <string name="registration_places_placeholder">Geen limiet</string>
+    <string name="registration_places_hint">Laat leeg voor geen limiet.</string>
+    <string name="create_players_hint">Veelvoud van 4, minimaal %1$d.\nJe kunt het wijzigen in Toernooi bewerken tot de eerste uitslagen zijn ingevoerd.</string>
+    <string name="rounds_hint">Minimaal 1. Elke speler speelt één partij per ronde.\nHet kan niet meer veranderen nadat het toernooi is aangemaakt.</string>
     <string name="registration_places_error">Vul een getal van 4 tot 1000 in, of laat het leeg.</string>
     <string name="registration_closes_on_optional">Laatste inschrijfdag (optioneel)</string>
     <string name="reg_title">Inschrijvingen</string>
@@ -1202,6 +1213,11 @@ Wijzig de plaatsen bij Inschrijvingen.</string>
     <string name="table_qr_top_bar">Tafel-ID's</string>
     <string name="table_qr_button">Tafel-ID's</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-bediening</string>
+    <string name="table_qr_open_projection">Projectie openen</string>
+    <string name="table_qr_open_another_projection">Nog een projectie openen</string>
+    <string name="table_qr_control_not_open_title">De QR wordt niet geprojecteerd</string>
+    <string name="table_qr_control_not_open_message">Kies het thema en de taal, open hem en sleep het venster naar de projector. Je kunt er meerdere openen.</string>
     <string name="open_another_window">Nog een venster openen</string>
     <string name="table_qr_print_title">Kaarten van de tafels afdrukken</string>
     <string name="table_qr_per_sheet">Kaarten per vel</string>
@@ -1251,9 +1267,12 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="reveal_second_place">2e plaats onthullen</string>
     <string name="reveal_first_place">1e plaats onthullen</string>
     <string name="ranking_control">Bediening van de geprojecteerde ranglijst</string>
+    <string name="ranking_control_button">Ranglijstbediening</string>
+    <string name="ranking_control_podium_page">Podium op een eigen scherm</string>
     <string name="ranking_control_not_open_title">De geprojecteerde ranglijst is niet open</string>
     <string name="ranking_control_not_open_message">Open hem en sleep het venster naar de projector. Je bedient hem van hieruit.</string>
-    <string name="open_projected_ranking">Ranglijst projecteren</string>
+    <string name="open_projection">Projectie openen</string>
+    <string name="open_another_projection">Nog een projectie openen</string>
     <string name="ranking_control_on_screen">Op het scherm: %1$s</string>
     <string name="ranking_control_next_in">Volgende over %1$d s</string>
     <string name="ranking_control_paused">Gepauzeerd</string>

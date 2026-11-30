@@ -5,9 +5,9 @@
     <string name="max_10_characters">Máx. 10 caracteres</string>
     <string name="use_1_to_10_characters">Usa de 1 a 10 caracteres.</string>
     <string name="best_hands">Mejores manos</string>
-    <string name="count_the_best_hands_and_show">Cuenta las mejores manos y las muestra en la clasificación y en las pantallas del torneo.</string>
+    <string name="count_the_best_hands_and_show">Cuenta las mejores manos y las muestra en la clasificación y en las pantallas del torneo.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
     <string name="chicken_hands">Manos del pollo</string>
-    <string name="count_the_chicken_hands_and_show">Cuenta las manos del pollo y las muestra en la clasificación y en las pantallas del torneo.</string>
+    <string name="count_the_chicken_hands_and_show">Cuenta las manos del pollo y las muestra en la clasificación y en las pantallas del torneo.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
     <string name="logo">Logotipo</string>
     <string name="reuse">Reutilizar</string>
     <string name="remove">Quitar</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Quitar una hoja</string>
     <string name="add_a_sheet">Añadir una hoja</string>
     <string name="create_pdf">Crear PDF</string>
-    <string name="generate_id_card_preview">Generar la vista previa de la tarjeta</string>
+    <string name="id_card_preview">Vista previa de la tarjeta</string>
+    <string name="id_card_preview_generating">Generando la vista previa de la tarjeta</string>
+    <string name="id_card_preview_failed">No se pudo generar la vista previa. Se volverá a intentar al cambiar algún campo.</string>
     <string name="unsaved_changes">Cambios sin guardar</string>
     <string name="you_have_unsaved_changes_save_them">Tienes cambios sin guardar. ¿Quieres guardarlos antes de continuar?</string>
     <string name="discard">Descartar</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Mostrar los 3 primeros</string>
     <string name="previous_ranking_list">Lista de clasificación anterior</string>
     <string name="next_ranking_list">Lista de clasificación siguiente</string>
+    <string name="ranking_control_previous_step">Pantalla anterior</string>
+    <string name="ranking_control_next_step">Pantalla siguiente</string>
+    <string name="ranking_control_projection_hidden">La proyección no se ve: su pestaña está en segundo plano o su ventana minimizada. Mostrará tus cambios cuando vuelva a verse, y su cuenta atrás espera hasta entonces.</string>
     <string name="show_fewer_rows">Mostrar menos filas</string>
     <string name="show_more_rows">Mostrar más filas</string>
     <string name="use_a_shorter_page_interval">Usar un intervalo de página más corto</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Quitar la sustitución</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Temporizador</string>
+    <string name="timer_control">Control del temporizador</string>
+    <string name="timer_control_button">Control del temporizador</string>
+    <string name="timer_control_not_open_title">El temporizador no está proyectado</string>
+    <string name="timer_control_not_open_message">Ábrelo y lleva su ventana al proyector. El reloj lo manejas desde aquí.</string>
     <string name="rankings">Clasificaciones</string>
     <string name="schedule_round_invalid_date">La ronda %1$d tiene una fecha no válida.</string>
     <string name="schedule_round_outside_range">La ronda %1$d debe estar dentro del rango de fechas del torneo.</string>
@@ -417,7 +426,7 @@
     <string name="show_info_for">Mostrar la información de %1$s</string>
     <string name="time_zone_hint">Zona horaria de la sede, por ejemplo Europe/Madrid. Los horarios de las rondas la usan.</string>
     <string name="match_duration_minutes">Duración de la partida (minutos)</string>
-    <string name="match_duration_hint">Normalmente de 90 a 120 minutos. Una mesa termina tanto tiempo después de que empiece su ronda.</string>
+    <string name="match_duration_hint">De 1 a 600 minutos, normalmente de 90 a 120.\nUna mesa termina tanto tiempo después de que empiece su ronda.</string>
     <string name="when_the_time_is_off">Si esto está desactivado, la mesa termina a la hora de fin y la mano en juego no cuenta.</string>
     <string name="extra_time_minutes">Tiempo extra (minutos)</string>
     <string name="extra_time_hint">Los jugadores pueden anotar la mano en juego durante este tiempo después de la hora de fin.</string>
@@ -551,7 +560,6 @@
     <string name="save_ema_report">Guardar los resultados EMA</string>
     <string name="save_id_cards">Guardar las tarjetas de identificación</string>
     <string name="save_id_list">Guardar la lista de identificación</string>
-    <string name="save_id_card_proof">Guardar la prueba de la tarjeta</string>
     <string name="import_players">Importar</string>
     <string name="import_players_title">Importar jugadores desde un archivo</string>
     <string name="export_players">Exportar</string>
@@ -1016,6 +1024,9 @@ Asígnale un torneo como editor y se reactivará al guardar.</string>
     <string name="registration_open_switch_info">El torneo empieza sin jugadores.\nLa gente se inscribe desde la app de jugadores o el enlace público.\nHaces el sorteo al cerrar las inscripciones, con las personas confirmadas.</string>
     <string name="registration_places_optional">Plazas (opcional)</string>
     <string name="registration_places_placeholder">Sin límite</string>
+    <string name="registration_places_hint">Déjalo vacío para no poner límite.</string>
+    <string name="create_players_hint">Múltiplo de 4, mínimo %1$d.\nPuedes cambiarlo en Editar torneo hasta que se anoten los primeros resultados.</string>
+    <string name="rounds_hint">Mínimo 1. Cada jugador juega una partida por ronda.\nNo se puede cambiar después de crear el torneo.</string>
     <string name="registration_places_error">Escribe un número de 4 a 1000, o déjalo vacío.</string>
     <string name="registration_closes_on_optional">Último día de inscripción (opcional)</string>
     <string name="reg_title">Inscripciones</string>
@@ -1202,6 +1213,11 @@ Cambia las plazas en Inscripciones.</string>
     <string name="table_qr_top_bar">IDs de mesa</string>
     <string name="table_qr_button">IDs de mesa</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Control del QR</string>
+    <string name="table_qr_open_projection">Abrir proyección</string>
+    <string name="table_qr_open_another_projection">Abrir otra proyección</string>
+    <string name="table_qr_control_not_open_title">El QR no está proyectado</string>
+    <string name="table_qr_control_not_open_message">Elige su tema e idioma, ábrelo y lleva su ventana al proyector. Puedes abrir varias.</string>
     <string name="open_another_window">Abrir otra ventana</string>
     <string name="table_qr_print_title">Imprimir las tarjetas de las mesas</string>
     <string name="table_qr_per_sheet">Tarjetas por folio</string>
@@ -1251,9 +1267,12 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="reveal_second_place">Revelar 2.º puesto</string>
     <string name="reveal_first_place">Revelar 1.er puesto</string>
     <string name="ranking_control">Control del ranking proyectado</string>
+    <string name="ranking_control_button">Control del ranking</string>
+    <string name="ranking_control_podium_page">Podio en una pantalla propia</string>
     <string name="ranking_control_not_open_title">El ranking proyectado no está abierto</string>
     <string name="ranking_control_not_open_message">Ábrelo y lleva su ventana al proyector. Lo manejas desde aquí.</string>
-    <string name="open_projected_ranking">Proyectar ranking</string>
+    <string name="open_projection">Abrir proyección</string>
+    <string name="open_another_projection">Abrir otra proyección</string>
     <string name="ranking_control_on_screen">En pantalla: %1$s</string>
     <string name="ranking_control_next_in">Siguiente en %1$d s</string>
     <string name="ranking_control_paused">En pausa</string>

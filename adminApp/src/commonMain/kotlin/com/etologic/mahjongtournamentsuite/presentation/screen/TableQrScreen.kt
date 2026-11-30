@@ -19,31 +19,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowRight
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.QrCode2
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
-import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppButtonsEnabled
-import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.theme.label
-import mahjongtournamentsuite.adminapp.generated.resources.open_another_window
-import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
-import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
-import com.etologic.mahjongtournamentsuite.presentation.theme.icon
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -366,8 +346,7 @@ private const val DEFAULT_ORGANIZER_COLOR = "#02B16B"
 internal fun Tournament.mainOrganizerName(): String = organizers.firstOrNull()?.name ?: name
 
 /** The logo of the main organizer, or of the tournament when the organizer has none. Null without any logo. */
-internal fun Tournament.mainOrganizerLogo(): String? =
-    organizers.firstOrNull()?.logoUrl?.takeIf { it.isNotBlank() } ?: associationLogoUrl?.takeIf { it.isNotBlank() }
+internal fun Tournament.mainOrganizerLogo(): String? = organizers.firstOrNull()?.logoUrl?.takeIf { it.isNotBlank() } ?: associationLogoUrl?.takeIf { it.isNotBlank() }
 
 /** The cards of the tables are always in English, like the PDF (tableQrService.ts). */
 private const val TABLE_WORD = "TABLE"
@@ -375,8 +354,8 @@ private const val HINT_TEXT = "Scan the code to go to your table."
 private const val OPEN_APP_TEXT = "Or just open the app:"
 
 /**
- * The code of the tournament as big as the window allows, to project it (docs/table-qr.md). The menu of the "QR" button
- * ([TableQrTopBarButton]) chooses the theme: black on white, which a projector shows brightest, or white on dark.
+ * The code of the tournament as big as the window allows, to project it (docs/table-qr.md). The QR control
+ * ([TableQrControlScreen]) chooses the theme: black on white, which a projector shows brightest, or white on dark.
  */
 @Composable
 fun TableQrProjectionScreen(
@@ -386,7 +365,7 @@ fun TableQrProjectionScreen(
     /** Without a logo, the circle shows the first letter of the organizer on its color, like the rest of the app. */
     organizerName: String = "",
     organizerColor: String = "",
-    /** The theme it opens with. The menu of the "QR" button changes it while it is open ([TableQrDisplayLink]). */
+    /** The theme it opens with. The QR control changes it while it is open ([TableQrDisplayLink]). */
     initialDark: Boolean = false,
 ) {
     DisposableEffect(link) {
@@ -408,74 +387,6 @@ fun TableQrProjectionScreen(
     }
 }
 
-/**
- * The "QR" button of the top bar of the tournament. It opens a menu with the theme of the window: light or dark. When
- * the window of [link] is open, the choice changes its theme at once and the menu marks the current one, and "Open
- * another window" opens one more with the same theme; otherwise it opens the window with that theme. Inside the menu of a narrow top bar it is an item that opens the same menu.
- */
-@Composable
-fun TableQrTopBarButton(link: String?, enabled: Boolean, onOpen: (dark: Boolean) -> Unit) {
-    val label = stringResource(Res.string.table_qr_show)
-    val outerMenu = LocalTopBarMenu.current
-    var open by remember { mutableStateOf(false) }
-    val themes by TableQrDisplayLink.dark.collectAsState()
-    // Asks the tabs of the browser which projections they show, so the menu knows whether to open one.
-    LaunchedEffect(open) { if (open) TableQrDisplayLink.ping() }
-    Box {
-        if (outerMenu != null) {
-            DropdownMenuItem(
-                text = { Text(label) },
-                leadingIcon = { Icon(Icons.Default.QrCode2, contentDescription = null) },
-                trailingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowRight, contentDescription = null) },
-                enabled = enabled && LocalAppButtonsEnabled.current,
-                onClick = { open = true },
-                modifier = Modifier.testTag("table_qr_show"),
-            )
-        } else {
-            Box(Modifier.testTag("table_qr_show")) {
-                AppTopBarButton(text = label, icon = Icons.Default.QrCode2, onClick = { open = true }, enabled = enabled)
-            }
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            listOf(ThemePreference.Light to false, ThemePreference.Dark to true).forEach { (theme, dark) ->
-                val current = link != null && TableQrDisplayLink.isOpen(link) && (themes[link] ?: false) == dark
-                DropdownMenuItem(
-                    text = { Text(theme.label) },
-                    leadingIcon = { Icon(theme.icon, contentDescription = null) },
-                    trailingIcon = if (current) {
-                        { Icon(Icons.Default.Check, contentDescription = null) }
-                    } else {
-                        null
-                    },
-                    onClick = {
-                        open = false
-                        outerMenu?.dismiss()
-                        if (link != null && TableQrDisplayLink.isOpen(link)) TableQrDisplayLink.setDark(link, dark) else onOpen(dark)
-                    },
-                    modifier = Modifier.testTag(if (dark) "table_qr_show_dark" else "table_qr_show_light"),
-                )
-            }
-            // The language that the room reads on the QR, English by default (Ernesto, 2026-11-29).
-            HorizontalDivider()
-            ProjectionLanguageMenuItem(Projection.QR)
-            // With a window open, the choices above change its theme; this one opens one more with the same theme.
-            if (link != null && TableQrDisplayLink.isOpen(link)) {
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.open_another_window)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null) },
-                    onClick = {
-                        open = false
-                        outerMenu?.dismiss()
-                        onOpen(themes[link] ?: false)
-                    },
-                    modifier = Modifier.testTag("open_another_window"),
-                )
-            }
-        }
-    }
-}
-
 /** The colors of the projection: pure white and black in the light theme, the colors of the dark theme otherwise. */
 private class ProjectionColors(val background: Color, val text: Color, val secondaryText: Color, val inverted: Boolean)
 
@@ -489,50 +400,58 @@ private fun TableQrProjectionContent(
     colors: ProjectionColors,
 ) {
     // Edge to edge: the background fills the whole window, the content stays clear of the system bars and the cutout.
-    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(MtsTheme.spacing.xl)) {
-        val roomWidth = maxWidth
-        val roomHeight = maxHeight
-        val wide = roomWidth > roomHeight * 1.3f
-        val titleStyle = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall
-        if (wide) {
-            val qrSize = minOf(roomHeight, roomWidth * 0.55f)
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
-                // The logo and the name at the top, the sentence big in the middle and the site at the bottom.
-                // As tall as the drawn code: the logo starts at its top edge and the site ends at its bottom edge.
-                Column(
-                    Modifier.weight(1f).height(qrSize).padding(vertical = MtsTheme.spacing.sm),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 120.dp)
-                    Spacer(Modifier.height(MtsTheme.spacing.lg))
-                    Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text(
-                            stringResource(Res.string.table_qr_hint),
-                            // In the text font, bold so it reads from the back of the room.
-                            style = MaterialTheme.typography.displayMedium.inTextFont(),
-                            fontWeight = FontWeight.Bold,
-                            color = colors.text,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().testTag("table_qr_projection_hint"),
-                        )
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+        // A generous margin that grows with the window, so on a projector neither the code nor the texts touch its edges
+        // and the code keeps a clear quiet zone around it (Ernesto, 2026-11-30).
+        val margin = maxOf(MtsTheme.spacing.xl, minOf(maxWidth, maxHeight) * PROJECTION_MARGIN)
+        BoxWithConstraints(Modifier.fillMaxSize().padding(margin)) {
+            val roomWidth = maxWidth
+            val roomHeight = maxHeight
+            val wide = roomWidth > roomHeight * 1.3f
+            val titleStyle = if (wide) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineSmall
+            if (wide) {
+                val qrSize = minOf(roomHeight, roomWidth * 0.55f)
+                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(margin)) {
+                    // The logo and the name at the top, the sentence big in the middle and the site at the bottom.
+                    // As tall as the drawn code: the logo starts at its top edge and the site ends at its bottom edge.
+                    Column(
+                        Modifier.weight(1f).height(qrSize).padding(vertical = MtsTheme.spacing.sm),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 120.dp)
+                        Spacer(Modifier.height(MtsTheme.spacing.lg))
+                        Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text(
+                                stringResource(Res.string.table_qr_hint),
+                                // In the text font, bold so it reads from the back of the room.
+                                style = MaterialTheme.typography.displayMedium.inTextFont(),
+                                fontWeight = FontWeight.Bold,
+                                color = colors.text,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth().testTag("table_qr_projection_hint"),
+                            )
+                        }
+                        ProjectionSite(link, TextAlign.Center, colors, wide = true)
                     }
-                    ProjectionSite(link, TextAlign.Center, colors, wide = true)
+                    QrCode(link, Modifier.size(qrSize).testTag("table_qr_projection_code"), colors)
                 }
-                QrCode(link, Modifier.size(qrSize).testTag("table_qr_projection_code"), colors)
-            }
-        } else {
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterVertically)) {
-                ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 96.dp)
-                Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
-                    QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"), colors)
+            } else {
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterVertically)) {
+                    ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 96.dp)
+                    Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
+                        QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"), colors)
+                    }
+                    ProjectionHint(link, TextAlign.Center, colors)
                 }
-                ProjectionHint(link, TextAlign.Center, colors)
             }
         }
     }
 }
+
+/** The outer margin of the projection, as a share of the shorter side of the window. */
+private const val PROJECTION_MARGIN = 0.08f
 
 /** The logo of the main organizer over the name, or its initial on its color when it has no logo. */
 @Composable

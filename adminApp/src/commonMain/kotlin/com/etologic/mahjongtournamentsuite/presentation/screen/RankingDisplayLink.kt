@@ -31,6 +31,13 @@ data class RankingDisplayControl(
      * ([RankingDisplayStatus.podiumSecret]). True or false: the organizer chose.
      */
     val showTopThree: Boolean? = null,
+    /**
+     * Whether the first screen of each list shows its podium alone, bigger, and the rows from the fourth go on the
+     * next screens (Ernesto, 2026-11-30). Null: automatic, as the hidden top three ([RankingDisplayStatus.podiumSecret]).
+     */
+    val podiumPage: Boolean? = null,
+    /** The ranking as it was at the end of this round (Ernesto, 2026-11-30). Null: the last round with results. */
+    val round: Int? = null,
     /** How many places of the hidden top three each list shows, from the third up, by page key. */
     val revealed: Map<String, Int> = emptyMap(),
     /** While the public cannot see the results, the room sees the ranking only after the organizer allows it. */
@@ -42,10 +49,19 @@ data class RankingDisplayControl(
     /** The list the organizer asked to show: the projection goes to it each time [pageRequest] grows. */
     val pageKey: String? = null,
     val pageRequest: Int = 0,
+    /** A step the organizer asked for, one screen back (-1) or on (1): the projection takes it each time [stepRequest] grows. */
+    val stepBy: Int = 0,
+    val stepRequest: Int = 0,
 ) {
+    /** One screen of the projection back or on, from list to list (Ernesto, 2026-11-30). */
+    fun step(by: Int): RankingDisplayControl = copy(stepBy = by, stepRequest = stepRequest + 1)
+
     /** The place (3, 2 or 1) that the next reveal of [page] shows, or null when its top three shows. */
     /** Whether the room sees the top three, by the choice of the organizer or, by default, by [podiumSecret]. */
     fun showsTopThree(podiumSecret: Boolean): Boolean = showTopThree ?: !podiumSecret
+
+    /** Whether the podium has a screen of its own, by the choice of the organizer or, by default, by [podiumSecret]. */
+    fun podiumAlone(podiumSecret: Boolean): Boolean = podiumPage ?: podiumSecret
 
     fun nextReveal(page: RankingDisplayPage, podiumSecret: Boolean): Int? {
         if (showsTopThree(podiumSecret)) return null
@@ -107,6 +123,15 @@ data class RankingDisplayStatus(
     val parts: Int = 1,
     /** The name of the tournament, for the subtitle of the control screen (Ernesto, 2026-11-29). */
     val tournamentName: String? = null,
+    /**
+     * The projection does not show: its tab is in the background or its window minimized. It takes the changes of the
+     * control when it shows again, and its countdown waits (Ernesto, 2026-11-30).
+     */
+    val hidden: Boolean = false,
+    /** The rounds of the tournament, the ones with results, and the one whose ranking shows, for the round chips. */
+    val numRounds: Int = 0,
+    val roundsWithResults: List<Int> = emptyList(),
+    val round: Int? = null,
 )
 
 /** The places of a list on its podium: the first three. The other rows go in the columns of the parts. */
@@ -151,6 +176,15 @@ internal expect object RankingDisplayCrossWindow {
 
     fun post(message: String)
     fun listen(onMessage: (String) -> Unit)
+
+    /**
+     * Whether the page of this window shows: false for a browser tab in the background or a minimized browser window,
+     * as the browser tells it (document.hidden). Elsewhere always true, and the lifecycle of the screen tells it.
+     */
+    fun pageVisible(): Boolean
+
+    /** Calls [onChange] at once when the page hides or shows, outside of any frame; the result stops listening. */
+    fun listenVisibility(onChange: (Boolean) -> Unit): () -> Unit
 }
 
 /**

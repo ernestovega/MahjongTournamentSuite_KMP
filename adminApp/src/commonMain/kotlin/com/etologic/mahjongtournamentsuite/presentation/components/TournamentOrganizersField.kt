@@ -6,18 +6,32 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
+import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
+import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationEditorDialog
+import com.etologic.mahjongtournamentsuite.presentation.util.UiText
+import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
+import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.organization_new
 import mahjongtournamentsuite.adminapp.generated.resources.remove_organization_n
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_add_co_organizer
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_co_organizers
@@ -26,6 +40,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.tournament_organizers
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_organizers_locked
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_organizers_none
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsInputChip as InputChip
 
 /**
@@ -43,7 +58,32 @@ fun TournamentOrganizersField(
     /** The organizations that the main organizer can be, for a club admin its own ones. Null: every organization. */
     mainChoices: Set<String>? = null,
     error: String? = null,
+    /**
+     * Not null when the viewer may create organizations: a NEW ORGANIZATION button opens the editor of Organizations
+     * here, so the form keeps what is typed. The new one becomes the main organizer, or a co-organizer when there is
+     * one already, and goes to [onOrganizationCreated] to join the list (Ernesto, 30-nov).
+     */
+    onOrganizationCreated: ((Organization) -> Unit)? = null,
 ) {
+    var creatingOrganization by remember { mutableStateOf(false) }
+    if (creatingOrganization && onOrganizationCreated != null) {
+        NewOrganizationDialog(
+            onDismiss = { creatingOrganization = false },
+            onCreated = { organization ->
+                creatingOrganization = false
+                onOrganizationCreated(organization)
+                onChange(if (selected.isEmpty()) listOf(organization.id) else selected + organization.id)
+            },
+        )
+    }
+    val newOrganizationButton: @Composable () -> Unit = {
+        if (editable && onOrganizationCreated != null) {
+            FocusedTextButton(onClick = { creatingOrganization = true }, enabled = enabled, modifier = Modifier.testTag("newOrganizationFromTournament")) {
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                ButtonText(stringResource(Res.string.organization_new))
+            }
+        }
+    }
     val byId = remember(organizations) { organizations.associateBy { it.id } }
     val main = selected.firstOrNull()
     val coOrganizers = selected.drop(1)
@@ -60,6 +100,7 @@ fun TournamentOrganizersField(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
+            newOrganizationButton()
             return@Column
         }
         if (editable) {
@@ -77,6 +118,7 @@ fun TournamentOrganizersField(
                     modifier = Modifier.weight(1f),
                 )
             }
+            newOrganizationButton()
         } else {
             Text(stringResource(Res.string.tournament_main_organizer), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -123,4 +165,32 @@ fun TournamentOrganizersField(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** The editor of Organizations, to create one without leaving the tournament form. */
+@Composable
+private fun NewOrganizationDialog(onDismiss: () -> Unit, onCreated: (Organization) -> Unit) {
+    val presenter = koinInject<OrganizationsPresenter>()
+    val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<UiText?>(null) }
+    OrganizationEditorDialog(
+        organization = null,
+        saving = saving,
+        onDismiss = { if (!saving) onDismiss() },
+        onSave = { draft ->
+            scope.launch {
+                saving = true
+                when (val result = presenter.createOrganization(draft)) {
+                    is AppResult.Success -> onCreated(result.value)
+                    is AppResult.Failure -> error = result.error.toUiText()
+                }
+                saving = false
+            }
+        },
+        onDelete = null,
+        onError = { error = it },
+        resolvePlaceLink = presenter::resolvePlaceLink,
+    )
+    error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }
 }

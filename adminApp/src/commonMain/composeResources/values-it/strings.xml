@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 caratteri</string>
     <string name="use_1_to_10_characters">Usa da 1 a 10 caratteri.</string>
     <string name="best_hands">Mani migliori</string>
-    <string name="count_the_best_hands_and_show">Conta le mani migliori e mostrale nella classifica e nelle schermate del torneo.</string>
+    <string name="count_the_best_hands_and_show">Conta le mani migliori e mostrale nella classifica e nelle schermate del torneo.\nPuoi attivarlo o disattivarlo in qualsiasi momento del torneo.</string>
     <string name="chicken_hands">Mani pollo</string>
-    <string name="count_the_chicken_hands_and_show">Conta le mani pollo e mostrale nella classifica e nelle schermate del torneo.</string>
+    <string name="count_the_chicken_hands_and_show">Conta le mani pollo e mostrale nella classifica e nelle schermate del torneo.\nPuoi attivarlo o disattivarlo in qualsiasi momento del torneo.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Riutilizza</string>
     <string name="remove">Rimuovi</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Togli un foglio</string>
     <string name="add_a_sheet">Aggiungi un foglio</string>
     <string name="create_pdf">Crea PDF</string>
-    <string name="generate_id_card_preview">Genera l'anteprima dei cartellini</string>
+    <string name="id_card_preview">Anteprima del cartellino</string>
+    <string name="id_card_preview_generating">Creazione dell'anteprima del cartellino</string>
+    <string name="id_card_preview_failed">Impossibile creare l'anteprima. Verrà riprovata alla prossima modifica.</string>
     <string name="unsaved_changes">Modifiche non salvate</string>
     <string name="you_have_unsaved_changes_save_them">Hai modifiche non salvate. Salvarle prima di continuare?</string>
     <string name="discard">Scarta</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Mostra i primi 3</string>
     <string name="previous_ranking_list">Elenco di classifica precedente</string>
     <string name="next_ranking_list">Elenco di classifica successivo</string>
+    <string name="ranking_control_previous_step">Schermata precedente</string>
+    <string name="ranking_control_next_step">Schermata successiva</string>
+    <string name="ranking_control_projection_hidden">La proiezione non è visibile: la sua scheda è in secondo piano o la sua finestra è ridotta a icona. Mostrerà le tue modifiche quando tornerà visibile, e il suo conto alla rovescia aspetta fino ad allora.</string>
     <string name="show_fewer_rows">Mostra meno righe</string>
     <string name="show_more_rows">Mostra più righe</string>
     <string name="use_a_shorter_page_interval">Usa un intervallo di pagina più breve</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Rimuovi la sostituzione</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Controllo del timer</string>
+    <string name="timer_control_button">Controllo timer</string>
+    <string name="timer_control_not_open_title">Il timer non è proiettato</string>
+    <string name="timer_control_not_open_message">Aprilo e porta la sua finestra sul proiettore. L'orologio lo controlli da qui.</string>
     <string name="rankings">Classifiche</string>
     <string name="schedule_round_invalid_date">Il turno %1$d ha una data non valida.</string>
     <string name="schedule_round_outside_range">Il turno %1$d deve essere nell'intervallo di date del torneo.</string>
@@ -417,7 +426,7 @@
     <string name="show_info_for">Mostra le informazioni su %1$s</string>
     <string name="time_zone_hint">Fuso orario della sede, per esempio Europe/Madrid. Gli orari dei turni lo usano.</string>
     <string name="match_duration_minutes">Durata della partita (minuti)</string>
-    <string name="match_duration_hint">Normalmente da 90 a 120 minuti. Un tavolo finisce dopo questa durata dall'inizio del suo turno.</string>
+    <string name="match_duration_hint">Da 1 a 600 minuti, di solito da 90 a 120.\nUn tavolo termina dopo questo tempo dall’inizio del suo turno.</string>
     <string name="when_the_time_is_off">Se è disattivato, il tavolo finisce all'ora di fine e la mano in corso non conta.</string>
     <string name="extra_time_minutes">Tempo supplementare (minuti)</string>
     <string name="extra_time_hint">I giocatori possono registrare la mano in corso per questa durata dopo l'ora di fine.</string>
@@ -551,7 +560,6 @@
     <string name="save_ema_report">Salva i risultati EMA</string>
     <string name="save_id_cards">Salva i cartellini</string>
     <string name="save_id_list">Salva l'elenco di identificazione</string>
-    <string name="save_id_card_proof">Salva la bozza dei cartellini</string>
     <string name="import_players">Importa</string>
     <string name="import_players_title">Importa giocatori da un file</string>
     <string name="export_players">Esporta</string>
@@ -1016,6 +1024,9 @@ Assegnagli un torneo come editor e verrà riattivato al salvataggio.</string>
     <string name="registration_open_switch_info">Il torneo inizia senza giocatori.\nLe persone si iscrivono dall'app dei giocatori o dal link pubblico.\nFai il sorteggio alla chiusura, con le persone confermate.</string>
     <string name="registration_places_optional">Posti (facoltativo)</string>
     <string name="registration_places_placeholder">Senza limite</string>
+    <string name="registration_places_hint">Lascialo vuoto per non porre limiti.</string>
+    <string name="create_players_hint">Multiplo di 4, minimo %1$d.\nPuoi cambiarlo in Modifica torneo finché non si inseriscono i primi risultati.</string>
+    <string name="rounds_hint">Almeno 1. Ogni giocatore gioca una partita per turno.\nNon si può cambiare dopo aver creato il torneo.</string>
     <string name="registration_places_error">Scrivi un numero da 4 a 1000, o lascialo vuoto.</string>
     <string name="registration_closes_on_optional">Ultimo giorno di iscrizione (facoltativo)</string>
     <string name="reg_title">Iscrizioni</string>
@@ -1202,6 +1213,11 @@ Cambia i posti in Iscrizioni.</string>
     <string name="table_qr_top_bar">ID dei tavoli</string>
     <string name="table_qr_button">ID dei tavoli</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Controllo del QR</string>
+    <string name="table_qr_open_projection">Apri proiezione</string>
+    <string name="table_qr_open_another_projection">Apri un'altra proiezione</string>
+    <string name="table_qr_control_not_open_title">Il QR non è proiettato</string>
+    <string name="table_qr_control_not_open_message">Scegli tema e lingua, aprilo e porta la sua finestra sul proiettore. Puoi aprirne più di una.</string>
     <string name="open_another_window">Apri un'altra finestra</string>
     <string name="table_qr_print_title">Stampa le schede dei tavoli</string>
     <string name="table_qr_per_sheet">Schede per foglio</string>
@@ -1251,9 +1267,12 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="reveal_second_place">Svela il 2º posto</string>
     <string name="reveal_first_place">Svela il 1º posto</string>
     <string name="ranking_control">Controllo della classifica proiettata</string>
+    <string name="ranking_control_button">Controllo classifica</string>
+    <string name="ranking_control_podium_page">Podio su una schermata a sé</string>
     <string name="ranking_control_not_open_title">La classifica proiettata non è aperta</string>
     <string name="ranking_control_not_open_message">Aprila e porta la sua finestra sul proiettore. La controlli da qui.</string>
-    <string name="open_projected_ranking">Proietta la classifica</string>
+    <string name="open_projection">Apri la proiezione</string>
+    <string name="open_another_projection">Apri un'altra proiezione</string>
     <string name="ranking_control_on_screen">Sullo schermo: %1$s</string>
     <string name="ranking_control_next_in">Successivo tra %1$d s</string>
     <string name="ranking_control_paused">In pausa</string>

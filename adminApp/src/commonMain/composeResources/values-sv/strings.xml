@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 tecken</string>
     <string name="use_1_to_10_characters">Använd 1 till 10 tecken.</string>
     <string name="best_hands">Bästa händer</string>
-    <string name="count_the_best_hands_and_show">Räkna de bästa händerna och visa dem i rankingen och på turneringsskärmarna.</string>
+    <string name="count_the_best_hands_and_show">Räkna de bästa händerna och visa dem i rankingen och på turneringsskärmarna.\nDu kan slå på eller av det när som helst under turneringen.</string>
     <string name="chicken_hands">Kycklinghänder</string>
-    <string name="count_the_chicken_hands_and_show">Räkna kycklinghänderna och visa dem i rankingen och på turneringsskärmarna.</string>
+    <string name="count_the_chicken_hands_and_show">Räkna kycklinghänderna och visa dem i rankingen och på turneringsskärmarna.\nDu kan slå på eller av det när som helst under turneringen.</string>
     <string name="logo">Logotyp</string>
     <string name="reuse">Återanvänd</string>
     <string name="remove">Ta bort</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Ta bort ett ark</string>
     <string name="add_a_sheet">Lägg till ett ark</string>
     <string name="create_pdf">Skapa PDF</string>
-    <string name="generate_id_card_preview">Skapa förhandsvisning av ID-kort</string>
+    <string name="id_card_preview">Förhandsvisning av ID-kort</string>
+    <string name="id_card_preview_generating">Förhandsvisningen av ID-kortet skapas</string>
+    <string name="id_card_preview_failed">Förhandsvisningen kunde inte skapas. Den försöker igen vid nästa ändring.</string>
     <string name="unsaved_changes">Osparade ändringar</string>
     <string name="you_have_unsaved_changes_save_them">Du har osparade ändringar. Spara dem innan du fortsätter?</string>
     <string name="discard">Släng</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Visa de 3 första</string>
     <string name="previous_ranking_list">Föregående rankingsida</string>
     <string name="next_ranking_list">Nästa rankingsida</string>
+    <string name="ranking_control_previous_step">Föregående skärm</string>
+    <string name="ranking_control_next_step">Nästa skärm</string>
+    <string name="ranking_control_projection_hidden">Projektionen syns inte: dess flik ligger i bakgrunden eller dess fönster är minimerat. Dina ändringar visas när den syns igen, och nedräkningen väntar tills dess.</string>
     <string name="show_fewer_rows">Visa färre rader</string>
     <string name="show_more_rows">Visa fler rader</string>
     <string name="use_a_shorter_page_interval">Använd kortare sidintervall</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Ta bort bytet</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Timerstyrning</string>
+    <string name="timer_control_button">Timerstyrning</string>
+    <string name="timer_control_not_open_title">Timern visas inte på projektorn</string>
+    <string name="timer_control_not_open_message">Öppna den och dra fönstret till projektorn. Klockan styr du härifrån.</string>
     <string name="rankings">Rankingar</string>
     <string name="schedule_round_invalid_date">Omgång %1$d har ett ogiltigt datum.</string>
     <string name="schedule_round_outside_range">Omgång %1$d måste ligga inom turneringens datum.</string>
@@ -417,7 +426,7 @@
     <string name="show_info_for">Visa information om %1$s</string>
     <string name="time_zone_hint">Spelplatsens tidszon, till exempel Europe/Madrid. Omgångarnas tider använder den.</string>
     <string name="match_duration_minutes">Matchtid (minuter)</string>
-    <string name="match_duration_hint">Normalt 90 till 120 minuter. Ett bord slutar så länge efter att dess omgång har börjat.</string>
+    <string name="match_duration_hint">Från 1 till 600 minuter, normalt 90 till 120.\nEtt bord slutar så lång tid efter att dess rond börjar.</string>
     <string name="when_the_time_is_off">När det här är av slutar bordet vid sluttiden och den pågående handen räknas inte.</string>
     <string name="extra_time_minutes">Förlängning (minuter)</string>
     <string name="extra_time_hint">Så länge efter sluttiden kan spelarna föra in den pågående handen.</string>
@@ -551,7 +560,6 @@
     <string name="save_ema_report">Spara EMA-resultat</string>
     <string name="save_id_cards">Spara ID-kort</string>
     <string name="save_id_list">Spara ID-lista</string>
-    <string name="save_id_card_proof">Spara provtryck av ID-kort</string>
     <string name="import_players">Importera</string>
     <string name="import_players_title">Importera spelare från en fil</string>
     <string name="export_players">Exportera</string>
@@ -1016,6 +1024,9 @@ Ge det en turnering som redaktör så aktiveras det igen när du sparar.</string
     <string name="registration_open_switch_info">Turneringen börjar utan spelare.\nMan anmäler sig i spelarappen eller via den publika länken.\nDu gör lottningen när anmälan stänger, med de bekräftade personerna.</string>
     <string name="registration_places_optional">Platser (valfritt)</string>
     <string name="registration_places_placeholder">Ingen gräns</string>
+    <string name="registration_places_hint">Lämna tomt för ingen gräns.</string>
+    <string name="create_players_hint">Multipel av 4, minst %1$d.\nDu kan ändra det i Redigera turnering tills de första resultaten är inmatade.</string>
+    <string name="rounds_hint">Minst 1. Varje spelare spelar ett parti per rond.\nDet kan inte ändras när turneringen har skapats.</string>
     <string name="registration_places_error">Skriv ett tal från 4 till 1000, eller lämna tomt.</string>
     <string name="registration_closes_on_optional">Sista anmälningsdag (valfritt)</string>
     <string name="reg_title">Anmälningar</string>
@@ -1202,6 +1213,11 @@ Antalet spelare kan bara ändras före den första given.</string>
     <string name="table_qr_top_bar">Bord-ID</string>
     <string name="table_qr_button">Bord-ID</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-styrning</string>
+    <string name="table_qr_open_projection">Öppna projektion</string>
+    <string name="table_qr_open_another_projection">Öppna en projektion till</string>
+    <string name="table_qr_control_not_open_title">QR-koden projiceras inte</string>
+    <string name="table_qr_control_not_open_message">Välj tema och språk, öppna den och flytta fönstret till projektorn. Du kan öppna flera.</string>
     <string name="open_another_window">Öppna ett fönster till</string>
     <string name="table_qr_print_title">Skriv ut bordens kort</string>
     <string name="table_qr_per_sheet">Kort per ark</string>
@@ -1251,9 +1267,12 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="reveal_second_place">Avslöja 2:a plats</string>
     <string name="reveal_first_place">Avslöja 1:a plats</string>
     <string name="ranking_control">Styrning av den projicerade rankingen</string>
+    <string name="ranking_control_button">Rankingstyrning</string>
+    <string name="ranking_control_podium_page">Pallen på en egen skärm</string>
     <string name="ranking_control_not_open_title">Den projicerade rankingen är inte öppen</string>
     <string name="ranking_control_not_open_message">Öppna den och dra fönstret till projektorn. Du styr den härifrån.</string>
-    <string name="open_projected_ranking">Projicera rankingen</string>
+    <string name="open_projection">Öppna projektionen</string>
+    <string name="open_another_projection">Öppna en projektion till</string>
     <string name="ranking_control_on_screen">På skärmen: %1$s</string>
     <string name="ranking_control_next_in">Nästa om %1$d s</string>
     <string name="ranking_control_paused">Pausad</string>

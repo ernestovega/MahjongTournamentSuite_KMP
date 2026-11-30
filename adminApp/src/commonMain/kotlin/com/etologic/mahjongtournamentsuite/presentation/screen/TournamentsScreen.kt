@@ -83,6 +83,7 @@ import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.RegistrationsRoute
 import com.etologic.mahjongtournamentsuite.presentation.SignInRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.UsersRoute
@@ -161,6 +162,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.open_profile
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.short_name
 import mahjongtournamentsuite.adminapp.generated.resources.teams
+import mahjongtournamentsuite.adminapp.generated.resources.timer_control_button
 import mahjongtournamentsuite.adminapp.generated.resources.tournaments
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -401,7 +403,10 @@ fun TournamentsScreen(
         },
         actions = {
             // A Timer without a tournament, for any use apart from a tournament. It changes no data.
-            AppTopBarTimerAction(onTimer = { openTimer(navController, tournamentId = null) })
+            AppTopBarTimerAction(
+                onTimer = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) },
+                label = if (timerControlsInSeparateScreen) stringResource(Res.string.timer_control_button) else null,
+            )
             AppTopBarActions(
                 onOrganizations = { navController.navigate(OrganizationsRoute) },
                 onPlayerBase = {

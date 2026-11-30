@@ -5,9 +5,9 @@
     <string name="max_10_characters">Max. 10 Zeichen</string>
     <string name="use_1_to_10_characters">Verwende 1 bis 10 Zeichen.</string>
     <string name="best_hands">Beste Hände</string>
-    <string name="count_the_best_hands_and_show">Die besten Hände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.</string>
+    <string name="count_the_best_hands_and_show">Die besten Hände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="chicken_hands">Hühnerhände</string>
-    <string name="count_the_chicken_hands_and_show">Die Hühnerhände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.</string>
+    <string name="count_the_chicken_hands_and_show">Die Hühnerhände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="logo">Logo</string>
     <string name="reuse">Wiederverwenden</string>
     <string name="remove">Entfernen</string>
@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Ein Blatt entfernen</string>
     <string name="add_a_sheet">Ein Blatt hinzufügen</string>
     <string name="create_pdf">PDF erstellen</string>
-    <string name="generate_id_card_preview">Vorschau der Ausweise erstellen</string>
+    <string name="id_card_preview">Vorschau des Ausweises</string>
+    <string name="id_card_preview_generating">Vorschau des Ausweises wird erstellt</string>
+    <string name="id_card_preview_failed">Die Vorschau konnte nicht erstellt werden. Sie wird bei der nächsten Änderung erneut versucht.</string>
     <string name="unsaved_changes">Ungespeicherte Änderungen</string>
     <string name="you_have_unsaved_changes_save_them">Du hast ungespeicherte Änderungen. Vor dem Fortfahren speichern?</string>
     <string name="discard">Verwerfen</string>
@@ -106,6 +108,9 @@
     <string name="show_first_3">Erste 3 anzeigen</string>
     <string name="previous_ranking_list">Vorherige Ranglistenseite</string>
     <string name="next_ranking_list">Nächste Ranglistenseite</string>
+    <string name="ranking_control_previous_step">Vorheriger Bildschirm</string>
+    <string name="ranking_control_next_step">Nächster Bildschirm</string>
+    <string name="ranking_control_projection_hidden">Die Projektion ist nicht zu sehen: ihr Tab ist im Hintergrund oder ihr Fenster minimiert. Sie zeigt deine Änderungen, sobald sie wieder sichtbar ist, und ihr Countdown wartet bis dahin.</string>
     <string name="show_fewer_rows">Weniger Zeilen anzeigen</string>
     <string name="show_more_rows">Mehr Zeilen anzeigen</string>
     <string name="use_a_shorter_page_interval">Kürzeres Seitenintervall verwenden</string>
@@ -228,6 +233,10 @@
     <string name="remove_substitution">Ersetzung entfernen</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Timer-Steuerung</string>
+    <string name="timer_control_button">Timer-Steuerung</string>
+    <string name="timer_control_not_open_title">Der Timer wird nicht projiziert</string>
+    <string name="timer_control_not_open_message">Öffne ihn und zieh sein Fenster auf den Projektor. Die Uhr steuerst du von hier aus.</string>
     <string name="rankings">Ranglisten</string>
     <string name="schedule_round_invalid_date">Runde %1$d hat ein ungültiges Datum.</string>
     <string name="schedule_round_outside_range">Runde %1$d muss im Zeitraum des Turniers liegen.</string>
@@ -417,7 +426,7 @@
     <string name="show_info_for">Informationen zu %1$s anzeigen</string>
     <string name="time_zone_hint">Zeitzone des Austragungsorts, zum Beispiel Europe/Madrid. Die Rundenzeiten nutzen sie.</string>
     <string name="match_duration_minutes">Spieldauer (Minuten)</string>
-    <string name="match_duration_hint">Normalerweise 90 bis 120 Minuten. Ein Tisch endet so lange nach dem Beginn seiner Runde.</string>
+    <string name="match_duration_hint">1 bis 600 Minuten, normalerweise 90 bis 120.\nEin Tisch endet so lange nach dem Beginn seiner Runde.</string>
     <string name="when_the_time_is_off">Wenn das ausgeschaltet ist, endet der Tisch zur Endzeit und die laufende Hand zählt nicht.</string>
     <string name="extra_time_minutes">Nachspielzeit (Minuten)</string>
     <string name="extra_time_hint">So lange nach der Endzeit können die Spieler die laufende Hand noch eintragen.</string>
@@ -551,7 +560,6 @@
     <string name="save_ema_report">EMA-Ergebnisse speichern</string>
     <string name="save_id_cards">Ausweise speichern</string>
     <string name="save_id_list">ID-Liste speichern</string>
-    <string name="save_id_card_proof">Ausweis-Probedruck speichern</string>
     <string name="import_players">Importieren</string>
     <string name="import_players_title">Spieler aus einer Datei importieren</string>
     <string name="export_players">Exportieren</string>
@@ -1016,6 +1024,9 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="registration_open_switch_info">Das Turnier beginnt ohne Spieler.\nDie Leute melden sich in der Spieler-App oder über den öffentlichen Link an.\nDu machst die Auslosung nach dem Anmeldeschluss mit den bestätigten Personen.</string>
     <string name="registration_places_optional">Plätze (optional)</string>
     <string name="registration_places_placeholder">Ohne Limit</string>
+    <string name="registration_places_hint">Leer lassen für unbegrenzt.</string>
+    <string name="create_players_hint">Vielfaches von 4, mindestens %1$d.\nDu kannst es unter Turnier bearbeiten ändern, bis die ersten Ergebnisse eingetragen sind.</string>
+    <string name="rounds_hint">Mindestens 1. Jede Person spielt eine Partie pro Runde.\nNach dem Erstellen des Turniers kann es nicht mehr geändert werden.</string>
     <string name="registration_places_error">Gib eine Zahl von 4 bis 1000 ein oder lass es leer.</string>
     <string name="registration_closes_on_optional">Letzter Anmeldetag (optional)</string>
     <string name="reg_title">Anmeldungen</string>
@@ -1202,6 +1213,11 @@ Die Spielerzahl kann sich nur vor der ersten Hand ändern.</string>
     <string name="table_qr_top_bar">Tisch-IDs</string>
     <string name="table_qr_button">Tisch-IDs</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-Steuerung</string>
+    <string name="table_qr_open_projection">Projektion öffnen</string>
+    <string name="table_qr_open_another_projection">Weitere Projektion öffnen</string>
+    <string name="table_qr_control_not_open_title">Der QR-Code wird nicht projiziert</string>
+    <string name="table_qr_control_not_open_message">Wähle Design und Sprache, öffne ihn und zieh sein Fenster auf den Projektor. Du kannst mehrere öffnen.</string>
     <string name="open_another_window">Weiteres Fenster öffnen</string>
     <string name="table_qr_print_title">Karten der Tische drucken</string>
     <string name="table_qr_per_sheet">Karten pro Blatt</string>
@@ -1251,9 +1267,12 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="reveal_second_place">2. Platz enthüllen</string>
     <string name="reveal_first_place">1. Platz enthüllen</string>
     <string name="ranking_control">Steuerung der projizierten Rangliste</string>
+    <string name="ranking_control_button">Ranglisten-Steuerung</string>
+    <string name="ranking_control_podium_page">Podest auf einem eigenen Bildschirm</string>
     <string name="ranking_control_not_open_title">Die projizierte Rangliste ist nicht geöffnet</string>
     <string name="ranking_control_not_open_message">Öffne sie und zieh ihr Fenster auf den Projektor. Du steuerst sie von hier aus.</string>
-    <string name="open_projected_ranking">Rangliste projizieren</string>
+    <string name="open_projection">Projektion öffnen</string>
+    <string name="open_another_projection">Weitere Projektion öffnen</string>
     <string name="ranking_control_on_screen">Auf dem Bildschirm: %1$s</string>
     <string name="ranking_control_next_in">Weiter in %1$d s</string>
     <string name="ranking_control_paused">Pausiert</string>

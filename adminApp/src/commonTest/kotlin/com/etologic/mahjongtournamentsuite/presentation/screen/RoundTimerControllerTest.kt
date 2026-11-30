@@ -251,6 +251,38 @@ class RoundTimerControllerTest {
     }
 
     @Test
+    fun aProjectionFollowsTheRoundAndTheClocksOfItsControlAtOnce() = runTest {
+        val (repository, projection) = setup(numRounds = 4, initialRound = 1)
+        projection.refresh()
+        val started = RoundClock(3, repository.serverNowMs - 30 * minute)
+
+        projection.follow(TimerDisplayControl(roundId = 3, clocks = listOf(started.shared()), serverOffsetMs = 5_000))
+
+        val state = projection.state.value
+        assertEquals(3, state.roundId)
+        assertTrue(state.isRunning)
+        assertEquals(90 * 60L, state.remainingSeconds(deviceNow))
+        // A later look of the control without clocks keeps them.
+        projection.follow(TimerDisplayControl(roundId = 3, dark = true))
+        assertTrue(projection.state.value.isRunning)
+    }
+
+    @Test
+    fun aProjectionTakesTheRoundOfItsControlBeforeTheTournamentLoads() {
+        val (_, projection) = setup(numRounds = 4, initialRound = 1)
+        projection.follow(TimerDisplayControl(roundId = 3))
+        assertEquals(3, projection.state.value.roundId)
+    }
+
+    @Test
+    fun aProjectionOfTheTimerWithoutATournamentTakesTheClocksOfItsControl() {
+        val projection = RoundTimerController(FakeTournamentRepository(), null, 1) { deviceNow }
+        projection.follow(TimerDisplayControl(roundId = 7, clocks = listOf(RoundClock(7, deviceNow - 10 * minute).shared())))
+        assertEquals(7, projection.state.value.roundId)
+        assertEquals(110 * 60L, projection.state.value.remainingSeconds(deviceNow))
+    }
+
+    @Test
     fun stopEndsThePausedRoundOnTheServerAndOfflineAtOnce() = runTest {
         val (repository, controller) = setup()
         repository.tournaments = listOf(repository.tournaments.single().copy(matchEndMode = MatchEndMode.FINISH_HAND, matchExtraMinutes = 15))

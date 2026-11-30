@@ -54,6 +54,8 @@ import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
+import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
@@ -201,6 +203,8 @@ private class ScreenHarness(
                                 )
                             }
                             composable<RankingControlRoute> { Text("Ranking control of ${it.toRoute<RankingControlRoute>().tournamentId}") }
+                            composable<TimerControlRoute> { Text("Timer control of ${it.toRoute<TimerControlRoute>().tournamentId}") }
+                            composable<TableQrControlRoute> { Text("QR control of ${it.toRoute<TableQrControlRoute>().tournamentId}") }
                             composable<RoundControlRoute> { entry ->
                                 val args = entry.toRoute<RoundControlRoute>()
                                 RoundControlScreen(args.tournamentId, args.round, onBack = { navController.popBackStack() })
@@ -251,38 +255,37 @@ class TournamentScreenUiTest {
     }
 
     @Test
-    fun anAdminOpensRoundControlFromTheTopBar() = runComposeUiTest {
+    fun roundControlStartsFoldedAndUnfoldsBetweenTheRoundsAndTheTables() = runComposeUiTest {
         with(ScreenHarness(role = GlobalUserRole.SUPER_ADMIN)) {
             loadScreen()
 
-            onNode(hasText("Round control") or hasContentDescription("Round control")).performClick()
-            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("What the players can do").fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithTag("round_chip_1").assertIsSelected()
+            // Folded by default (Ernesto, 2026-11-30), and no longer a button of the top bar.
+            onNodeWithTag("round_control_fold").assertExists()
+            onAllNodesWithTag("hands_auto").assertCountEquals(0)
+
+            onNodeWithTag("round_control_fold").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("hands_auto").fetchSemanticsNodes().isNotEmpty() }
             onNodeWithTag("hands_auto").assertIsSelected()
+
+            onNodeWithTag("round_control_fold").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("hands_auto").fetchSemanticsNodes().isEmpty() }
         }
     }
 
     @Test
-    fun closingTheOpenTableInRoundControlShowsNoTableChangedNoticeOnTheWayBack() = runComposeUiTest {
+    fun closingTheOpenTableInRoundControlShowsNoTableChangedNotice() = runComposeUiTest {
         with(ScreenHarness(role = GlobalUserRole.SUPER_ADMIN)) {
             loadScreen()
-            onNode(hasText("Round control") or hasContentDescription("Round control")).performClick()
+            onNodeWithTag("round_control_fold").performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("table_1_completed").fetchSemanticsNodes().isNotEmpty() }
 
-            // Table 1 is the one open in the editor behind. Round control is a screen, so the editor is not there to
-            // notice the change while the admin works here.
+            // Table 1 is the one open in the editor below. The fold loads the tables again after the change, so the
+            // editor shows no notice about a change the admin made.
             onNodeWithTag("table_1_completed").performScrollTo().performClick()
             waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("table_1_completed").assertIsSelected() }.isSuccess }
-            pass(3)
-            onAllNodesWithText("Table updated").assertCountEquals(0)
-
-            onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
-            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Round 1 • Table 1").fetchSemanticsNodes().isNotEmpty() }
             pass(5)
-
-            // Back on the table, the screen loaded the tables again: no notice about a change the admin made.
             onAllNodesWithText("Table updated").assertCountEquals(0)
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
+            onNodeWithText("Round 1 • Table 1").assertExists()
         }
     }
 
@@ -292,7 +295,7 @@ class TournamentScreenUiTest {
             loadScreen()
 
             // The editors of a tournament also open and close its rounds. Resetting a table is for the admins.
-            onAllNodes(hasText("Round control") or hasContentDescription("Round control")).onFirst().assertExists()
+            onNodeWithTag("round_control_fold").assertExists()
         }
     }
 
@@ -910,7 +913,7 @@ class TournamentScreenUiTest {
             loadScreen()
             onNode(hasContentDescription("Edit tournament")).performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().any { true } }
-            onAllNodesWithText("Cancel").onLast().performClick()
+            onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
             waitForIdle()
         }
     }
@@ -933,18 +936,35 @@ class TournamentScreenUiTest {
         if (!rankingControlsInSeparateScreen) return@runComposeUiTest
         with(ScreenHarness()) {
             loadScreen()
-            listOf("Timer", "QR").forEach { name ->
-                onAllNodes((hasText(name) or hasContentDescription(name)) and hasClickAction()).onFirst().performClick()
-                waitForIdle()
-            }
-            // The QR button opens a menu with the theme of the window first.
-            onNodeWithTag("table_qr_show_light").performClick()
             waitForIdle()
             onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
-            // The ranking opens in a window of its own, and this window goes to its control.
-            onAllNodes((hasText("Ranking") or hasContentDescription("Ranking")) and hasClickAction()).onFirst().performClick()
+            // "Ranking Control" goes to the control of the ranking; the projection opens from there (Ernesto, 2026-11-30).
+            onAllNodes((hasText("Ranking Control") or hasContentDescription("Ranking Control")) and hasClickAction()).onFirst().performClick()
             waitForIdle()
             onNodeWithText("Ranking control of t1").assertExists()
+        }
+    }
+
+    @Test
+    fun theTimerButtonOpensTimerControl() = runComposeUiTest {
+        // The projections open from Timer control (Ernesto, 2026-11-30). On Android and iOS the Timer opens directly.
+        if (!timerControlsInSeparateScreen) return@runComposeUiTest
+        with(ScreenHarness()) {
+            loadScreen()
+            onAllNodes((hasText("Timer Control") or hasContentDescription("Timer Control")) and hasClickAction()).onFirst().performClick()
+            waitForIdle()
+            onNodeWithText("Timer control of t1").assertExists()
+        }
+    }
+
+    @Test
+    fun theQrButtonAlwaysOpensItsControl() = runComposeUiTest {
+        // Like the Ranking, the QR button opens the QR control, and the projection opens from there (Ernesto, 2026-11-30).
+        with(ScreenHarness()) {
+            loadScreen()
+            onAllNodes((hasText("QR") or hasContentDescription("QR")) and hasClickAction()).onFirst().performClick()
+            waitForIdle()
+            onNodeWithText("QR control of t1").assertExists()
         }
     }
 

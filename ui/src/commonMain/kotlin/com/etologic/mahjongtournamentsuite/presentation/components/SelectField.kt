@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -59,6 +60,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -206,9 +209,50 @@ fun <K> SelectField(
     val canOpen = enabled || openWhenDisabled
     val expanded = state.expanded && canOpen
     val scroll = rememberMenuScrollState(expanded, shownIndexOf(options, selected, maxShown), defaultIndex)
+    // Inside FieldTitlesAbove the label is a title above the field (the field keeps it for screen readers and tests).
+    val titleAbove = LocalFieldTitlesAbove.current && !compact && label != null
+    if (titleAbove) {
+        Column(modifier) {
+            FieldTitle(label.orEmpty(), required)
+            SelectFieldMenu(options, selected, onSelect, Modifier.fillMaxWidth(), enabled, isError, supportingText, false, compact, text, icon, textStyle, fontFamily, searchable, maxShown, fieldModifier, colors, canOpen, expanded, scroll, onClosed, state, label, titleAbove = true)
+        }
+    } else {
+        SelectFieldMenu(options, selected, onSelect, modifier, enabled, isError, supportingText, required, compact, text, icon, textStyle, fontFamily, searchable, maxShown, fieldModifier, colors, canOpen, expanded, scroll, onClosed, state, label, titleAbove = false)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <K> SelectFieldMenu(
+    options: List<SelectOption<K>>,
+    selected: K?,
+    onSelect: (K) -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    isError: Boolean,
+    supportingText: String?,
+    required: Boolean,
+    compact: Boolean,
+    text: String,
+    icon: (@Composable () -> Unit)?,
+    textStyle: TextStyle,
+    fontFamily: FontFamily?,
+    searchable: Boolean,
+    maxShown: Int,
+    fieldModifier: Modifier,
+    colors: TextFieldColors,
+    canOpen: Boolean,
+    expanded: Boolean,
+    scroll: ScrollState,
+    onClosed: () -> Unit,
+    state: SelectMenuState,
+    label: String?,
+    titleAbove: Boolean,
+) {
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { if (canOpen) state.request(it) }, modifier = modifier) {
         SelectFieldBox(
-            label = label,
+            label = if (titleAbove) null else label,
+            readLabel = label.takeIf { titleAbove },
             required = required,
             text = text,
             expanded = expanded,
@@ -286,6 +330,8 @@ fun <K> SelectMenu(
 @Composable
 private fun ExposedDropdownMenuBoxScope.SelectFieldBox(
     label: String?,
+    /** The title above the field, which screen readers and tests read on the field. */
+    readLabel: String?,
     required: Boolean,
     text: String,
     expanded: Boolean,
@@ -318,6 +364,7 @@ private fun ExposedDropdownMenuBoxScope.SelectFieldBox(
             .semantics(mergeDescendants = true) {
                 role = Role.DropdownList
                 if (!enabled) disabled()
+                if (readLabel != null) this.text = AnnotatedString(readLabel)
             }
             .pointerHoverIcon(if (canOpen) PointerIcon.Hand else PointerIcon.Default)
             // A tap gives the field the focus, as a tap in a text field does. The tap itself goes on to the menu anchor.

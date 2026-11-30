@@ -21,7 +21,8 @@ fun MtsTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     /**
      * True in the admin app. It has the same green as the player app: the purple it had from 2026-11-27 went back to
-     * green on 2026-11-29 (Ernesto). It is kept so the admin app can mark itself without changing its colors.
+     * green on 2026-11-29 (Ernesto). It marks the admin app without changing its colors: the top bar shows a white
+     * ADMIN label above the title ([LocalMtsAdminApp]).
      */
     adminApp: Boolean = false,
     content: @Composable () -> Unit,
@@ -48,6 +49,7 @@ fun MtsTheme(
             LocalMtsColors provides if (useDarkTheme) DarkMtsColors else LightMtsColors,
             LocalMtsTypography provides mtsTypography,
             LocalMtsWindowWidth provides windowWidth,
+            LocalMtsAdminApp provides adminApp,
             LocalRippleConfiguration provides MtsRippleConfiguration,
             content = content,
         )

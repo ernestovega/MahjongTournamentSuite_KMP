@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.text.AnnotatedString
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,7 +36,6 @@ import androidx.compose.material3.DateRangePickerState
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Slider
@@ -74,6 +74,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -125,6 +126,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.time.Instant
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
 @OptIn(ExperimentalMaterial3Api::class)
 internal expect fun mondayFirstCalendarLocale(): CalendarLocale
@@ -165,7 +167,8 @@ fun TournamentColorField(
             value = value,
             onValueChange = { onValueChange(it.toHexColorInput()) },
             modifier = fieldModifier.weight(1f),
-            label = { RequiredLabel(stringResource(Res.string.tournament_color)) },
+            title = stringResource(Res.string.tournament_color),
+            required = true,
             placeholder = { Text(stringResource(Res.string.rrggbb)) },
             enabled = enabled,
             singleLine = true,
@@ -284,7 +287,7 @@ fun TournamentColorPickerDialog(
                                 }
                                 isColorFieldFocused = focusState.isFocused
                             },
-                        label = { Text(stringResource(Res.string.tournament_color)) },
+                        title = stringResource(Res.string.tournament_color),
                         placeholder = { Text(stringResource(Res.string.rrggbb)) },
                         singleLine = true,
                         isError = hexValue.text.toRgbColorOrNull() == null,
@@ -876,7 +879,11 @@ private fun normalizeHue(value: Float): Float = ((value % 360f) + 360f) % 360f
 private val DefaultTournamentColor = Color(red = 2 / 255f, green = 177 / 255f, blue = 107 / 255f)
 private val DefaultTournamentHsv = RgbColor(2, 177, 107).toHsvColor()
 
-/** Switch for a tournament option, with its label and, below it, a short description of what it does. */
+/**
+ * Switch for a tournament option, with its label and a short description of what it does. Inside [FieldTitlesAbove]
+ * the label is a title above, and the description goes beside the switch; elsewhere the description goes under the
+ * label. A tap on the description changes the switch too.
+ */
 @Composable
 fun TournamentOptionSwitch(
     label: String,
@@ -885,30 +892,37 @@ fun TournamentOptionSwitch(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    val titleAbove = LocalFieldTitlesAbove.current
     val interactionSource = remember { MutableInteractionSource() }
-    FocusHighlightContainer(
-        modifier = Modifier.fillMaxWidth(),
-        interactionSource = interactionSource,
-    ) {
-        MtsSwitchRow(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            enabled = enabled,
-            switchFirst = true,
-            gap = 12.dp,
-            interactionSource = interactionSource,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        if (titleAbove) FieldTitle(label)
+        FocusHighlightContainer(
             modifier = Modifier.fillMaxWidth(),
+            interactionSource = interactionSource,
         ) {
-            Column(
-                modifier = Modifier.weight(1f).padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            MtsSwitchRow(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = enabled,
+                switchFirst = true,
+                gap = 12.dp,
+                interactionSource = interactionSource,
+                // The title above is only drawn: the switch carries it for screen readers and tests.
+                modifier = Modifier.fillMaxWidth().then(
+                    if (titleAbove) Modifier.semantics { text = AnnotatedString(label) } else Modifier,
+                ),
             ) {
-                Text(text = label)
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(
+                    modifier = Modifier.weight(1f).padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    if (!titleAbove) Text(text = label)
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -983,7 +997,8 @@ fun MatchTimeFields(
         OutlinedTextField(
             value = durationText,
             onValueChange = { onDurationChange(it.toDigitsInput(3)) },
-            label = { RequiredLabel(stringResource(Res.string.match_duration_minutes)) },
+            title = stringResource(Res.string.match_duration_minutes),
+            required = true,
             isError = durationError != null,
             supportingText = {
                 Text(durationError ?: stringResource(Res.string.match_duration_hint))
@@ -1006,7 +1021,8 @@ fun MatchTimeFields(
             OutlinedTextField(
                 value = extraMinutesText,
                 onValueChange = { onExtraMinutesChange(it.toDigitsInput(3)) },
-                label = { RequiredLabel(stringResource(Res.string.extra_time_minutes)) },
+                title = stringResource(Res.string.extra_time_minutes),
+                required = true,
                 isError = extraMinutesError != null,
                 supportingText = {
                     Text(extraMinutesError ?: stringResource(Res.string.extra_time_hint))

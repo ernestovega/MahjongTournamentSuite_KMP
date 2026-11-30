@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mahjong Tournament Suite API",
-  "version": "1.0.138",
+  "version": "1.0.140",
   "description": "The API of the backend: one HTTP Cloud Function (`api`, Express, Node 22, europe-southwest1).\n\n- The apps never read or write Firestore directly (the rules deny everything): everything goes through here.\n- **Authentication:** header `Authorization: Bearer <Firebase ID token>`, from `POST /auth/signIn`.\n- **App Check:** the apps send `X-Firebase-AppCheck`. Today in *monitor* mode (it is only logged).\n- **Errors:** always `{ error, message, details }` (see the `Error` schema).\n- **Limits:** 600 writes/min per address, 120 per account; 600 reads/min per address on `/public`.\n\nDocumentation with diagrams: `docs/architecture/` in the repository.\n\nOn this page «Try it out» only works for GET: changes are made from the apps."
  },
  "servers": [
@@ -4338,7 +4338,7 @@
      "Exports"
     ],
     "summary": "Proof PDF of one ID card",
-    "description": "✏️ Staff: editor, Club Admin or Super Admin, with the named permission of the route.",
+    "description": "✏️ Staff: editor, Club Admin or Super Admin, with the named permission of the route.\n\nWith `?format=png` it answers a PNG with the front over the back instead (the live preview of the tournament form).",
     "security": [
      {
       "bearer": []
@@ -4375,6 +4375,17 @@
       "$ref": "#/components/responses/E429"
      }
     },
+    "parameters": [
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "`png` for an image instead of the PDF."
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -8399,6 +8410,15 @@
      },
      "notify": {
       "type": "boolean"
+     },
+     "extras": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      }
      }
     },
     "required": [
@@ -8469,6 +8489,12 @@
        "string",
        "null"
       ]
+     },
+     "extras": {
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      }
      }
     },
     "required": [
@@ -8543,6 +8569,15 @@
        "null"
       ],
       "description": "Another EMA number, to fix a row of an import."
+     },
+     "extras": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      }
      }
     }
    },
@@ -10330,6 +10365,12 @@
      },
      "sharedEmail": {
       "type": "boolean"
+     },
+     "extras": {
+      "type": "object",
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      }
      }
     },
     "required": [
@@ -11036,6 +11077,15 @@
        "string",
        "null"
       ]
+     },
+     "extras": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      }
      }
     },
     "required": [
@@ -11066,6 +11116,79 @@
        "string",
        "null"
       ]
+     }
+    }
+   },
+   "RegistrationExtra": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "options": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RegistrationExtraOption"
+      }
+     },
+     "defaultOptionIds": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "required": {
+      "type": "boolean"
+     },
+     "changeUntil": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "dependsOn": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "RegistrationExtraAnswer": {
+    "type": "object",
+    "properties": {
+     "optionIds": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "text": {
+      "type": "string"
+     }
+    }
+   },
+   "RegistrationExtraOption": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "priceCents": {
+      "type": "integer",
+      "format": "int64"
      }
     }
    },
@@ -11173,6 +11296,42 @@
      "tournamentId"
     ]
    },
+   "RegistrationOptionsRequest": {
+    "type": "object",
+    "properties": {
+     "feeCents": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "extras": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RegistrationExtra"
+      }
+     },
+     "notify": {
+      "type": "boolean"
+     }
+    }
+   },
+   "RegistrationOptionsResult": {
+    "type": "object",
+    "properties": {
+     "settings": {
+      "$ref": "#/components/schemas/RegistrationSettings"
+     },
+     "notified": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
    "RegistrationSettings": {
     "type": "object",
     "properties": {
@@ -11202,6 +11361,22 @@
      "waiting": {
       "type": "integer",
       "format": "int32"
+     },
+     "feeCents": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "extras": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RegistrationExtra"
+      }
      }
     }
    },
@@ -12931,6 +13106,16 @@
      },
      "consent": {
       "type": "boolean"
+     },
+     "extras": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      },
+      "description": "Null keeps the answers: the server changes them only when they come."
      }
     },
     "required": [

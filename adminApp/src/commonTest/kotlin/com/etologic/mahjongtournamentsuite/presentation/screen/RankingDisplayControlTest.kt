@@ -28,6 +28,15 @@ class RankingDisplayControlTest {
     }
 
     @Test
+    fun thePodiumHasAScreenOfItsOwnByDefaultOnlyWhenItIsSecretAndTheOrganizerCanChoose() {
+        val control = RankingDisplayControl()
+        assertFalse(control.podiumAlone(podiumSecret = false))
+        assertTrue(control.podiumAlone(podiumSecret = true))
+        assertTrue(control.copy(podiumPage = true).podiumAlone(podiumSecret = false))
+        assertFalse(control.copy(podiumPage = false).podiumAlone(podiumSecret = true))
+    }
+
+    @Test
     fun thePodiumIsRevealedFromTheThirdPlaceUpAndThenNothingIsLeft() {
         var control = RankingDisplayControl(playing = true)
         assertNull(control.nextReveal(players, podiumSecret = false), "the top three shows, so there is nothing to reveal")

@@ -220,8 +220,31 @@ internal fun RoundControlContent(
     /** The prize giving: reveals the hidden results, or hides them again. */
     setResultsRevealed: suspend (revealed: Boolean) -> AppResult<Unit> = { AppResult.Success(Unit) },
     deviceNowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    /** Which parts the screen shows: the clock of the round, what the players and the tables can do, or both. */
+    parts: RoundControlParts = RoundControlParts.ALL,
+    /** The title of the top bar. Round control by default. */
+    title: String? = null,
+    /** The buttons of the top bar, such as "Open projection" of the Timer control. */
+    actions: @Composable (() -> Unit)? = null,
+    /** Cards over the clock, such as the notice of a Timer control without a projection open. */
+    topContent: @Composable ColumnScope.() -> Unit = {},
+    /** The card beside the clock when the screen does not show the players: the Timer control puts its display there. */
+    sideCard: (@Composable (Modifier) -> Unit)? = null,
+    /**
+     * Inside another screen, such as the tournament screen, with no top bar and no round strip: that screen picks the
+     * round, [round].
+     */
+    embedded: Boolean = false,
+    round: Int? = null,
+    /** Inside another screen: the round that Review goes to is picked there. */
+    onSelectRound: ((Int) -> Unit)? = null,
+    /** A table opened or closed here, so the screen around reads its tables again. */
+    onTablesChanged: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
+    val showClock = parts != RoundControlParts.TABLES
+    val showTables = parts != RoundControlParts.CLOCK
+    LaunchedEffect(round) { round?.let { controller.selectRound(it) } }
     val state by controller.state.collectAsState()
     var allTables by remember { mutableStateOf<List<TournamentTable>?>(null) }
     var error by remember { mutableStateOf<AppError?>(null) }
@@ -264,7 +287,10 @@ internal fun RoundControlContent(
             val result = controller.changeControl(change)
             busy = false
             if (result is AppResult.Failure) error = result.error
-            if (change.reopenTables.isNotEmpty() || change.completeTables.isNotEmpty()) tablesRevision += 1
+            if (change.reopenTables.isNotEmpty() || change.completeTables.isNotEmpty()) {
+                tablesRevision += 1
+                if (result is AppResult.Success) onTablesChanged()
+            }
         }
     }
 
@@ -287,7 +313,7 @@ internal fun RoundControlContent(
             val result = controller.completeTables(tables)
             (loadTables(RefreshMode.FORCE) as? AppResult.Success)?.let { loaded -> allTables = loaded.value }
             busy = false
-            if (result is AppResult.Failure) error = result.error
+            if (result is AppResult.Failure) error = result.error else onTablesChanged()
             tablesRevision += 1
         }
     }
@@ -385,6 +411,7 @@ internal fun RoundControlContent(
         val first = firstOpenTable(finishedOpenTables) ?: return
         telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.REVIEWED))
         controller.selectRound(first.roundId)
+        onSelectRound?.invoke(first.roundId)
         scrollToTable = first
     }
     PreviousRoundDialogs(state, controller)
@@ -400,27 +427,15 @@ internal fun RoundControlContent(
     }
 
     val compact = LocalCompactLayout.current
-    AppScaffold(
-        title = stringResource(Res.string.round_control_title),
-        subtitle = state.tournament?.name?.ifBlank { null },
-        shortSubtitle = state.tournament?.shortName,
-        isLoading = state.tournament == null,
-        contentLoading = state.tournament == null,
-        showProgress = state.tournament != null && busy,
-        // Pulling the content down reads the round clocks and the tables again at once.
-        pullToRefresh = rememberPullToRefresh {
-            controller.refresh(reloadTournament = true)
-            (loadTables(RefreshMode.FORCE) as? AppResult.Success)?.let { result -> allTables = result.value }
-        },
-        onBack = onBack,
-    ) {
+    val loading = !state.independent && state.tournament == null
+    val body: @Composable () -> Unit = {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val gutter = MtsTheme.layout.screenGutter
             // The notice and the round strip line up with the cards. The strip scrolls up to the edges of the screen.
             val side = ((maxWidth - ROUND_CONTROL_MAX_WIDTH) / 2).coerceAtLeast(0.dp) + gutter
             Column(Modifier.fillMaxSize()) {
                 // Above the rounds: it is about the whole tournament, not the selected round.
-                if (finishedOpenTables.isNotEmpty()) {
+                if (showTables && finishedOpenTables.isNotEmpty()) {
                     Box(Modifier.padding(start = side, end = side, top = MtsTheme.spacing.md)) {
                         FinishedRoundsNotice(
                             openTables = finishedOpenTables,
@@ -430,28 +445,32 @@ internal fun RoundControlContent(
                     }
                 }
                 // The prize giving: about the whole tournament too.
-                state.tournament?.hideResultsFromRound?.let { fromRound ->
-                    Box(Modifier.padding(start = side, end = side, top = MtsTheme.spacing.md)) {
-                        HiddenResultsNotice(
-                            fromRound = fromRound,
-                            revealed = state.tournament?.resultsRevealed == true,
-                            enabled = !busy,
-                            onReveal = { prompt = RoundControlPrompt.ConfirmReveal },
-                            onHideAgain = { prompt = RoundControlPrompt.ConfirmHideAgain },
-                        )
+                if (showTables) {
+                    state.tournament?.hideResultsFromRound?.let { fromRound ->
+                        Box(Modifier.padding(start = side, end = side, top = MtsTheme.spacing.md)) {
+                            HiddenResultsNotice(
+                                fromRound = fromRound,
+                                revealed = state.tournament?.resultsRevealed == true,
+                                enabled = !busy,
+                                onReveal = { prompt = RoundControlPrompt.ConfirmReveal },
+                                onHideAgain = { prompt = RoundControlPrompt.ConfirmHideAgain },
+                            )
+                        }
                     }
                 }
                 // The rounds stay on top while the rest scrolls.
-                RoundStrip(
-                    numRounds = state.numRounds,
-                    selected = state.roundId,
-                    runningRound = runningRound,
-                    allTables = allTables,
-                    openTablesByRound = finishedOpenTables.groupingBy { it.roundId }.eachCount(),
-                    contentPadding = PaddingValues(horizontal = side),
-                    modifier = Modifier.padding(top = MtsTheme.spacing.md),
-                    onSelect = controller::selectRound,
-                )
+                if (!embedded) {
+                    RoundStrip(
+                        numRounds = state.numRounds,
+                        selected = state.roundId,
+                        runningRound = runningRound,
+                        allTables = allTables,
+                        openTablesByRound = if (showTables) finishedOpenTables.groupingBy { it.roundId }.eachCount() else emptyMap(),
+                        contentPadding = PaddingValues(horizontal = side),
+                        modifier = Modifier.padding(top = MtsTheme.spacing.md),
+                        onSelect = controller::selectRound,
+                    )
+                }
                 ScreenColumn(
                     modifier = Modifier.weight(1f),
                     maxWidth = ROUND_CONTROL_MAX_WIDTH,
@@ -459,58 +478,100 @@ internal fun RoundControlContent(
                     verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
                     scrollable = true,
                 ) {
+                    topContent()
                     if (state.tournamentCompleted) Notice(stringResource(Res.string.round_control_completed_notice), warning = false)
                     if (state.control.isManual) Notice(stringResource(Res.string.round_control_manual_warning), warning = true)
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val clock: @Composable (Modifier) -> Unit = { modifier ->
                             ClockCard(state, now, remaining, finished, startBlockedBy, modifier, onPrompt = { prompt = it }, scope = scope, controller = controller)
                         }
-                        val rules: @Composable (Modifier) -> Unit = { modifier ->
-                            PlayersCard(
-                                state.control.hands,
-                                state.control.seats,
-                                enabled = !busy,
-                                // A wide window gives each card half the width, still room for both groups.
-                                groupsSideBySide = maxWidth >= RADIO_GROUPS_SIDE_BY_SIDE_MIN_WIDTH,
-                                modifier = modifier,
-                                onChange = ::change,
-                            )
+                        val rules: (@Composable (Modifier) -> Unit)? = if (showTables) {
+                            { modifier ->
+                                PlayersCard(
+                                    state.control.hands,
+                                    state.control.seats,
+                                    enabled = !busy,
+                                    // A wide window gives each card half the width, still room for both groups.
+                                    groupsSideBySide = maxWidth >= RADIO_GROUPS_SIDE_BY_SIDE_MIN_WIDTH,
+                                    modifier = modifier,
+                                    onChange = ::change,
+                                )
+                            }
+                        } else {
+                            null
                         }
-                        if (maxWidth >= TWO_COLUMNS_MIN_WIDTH) {
+                        val cards = listOfNotNull(clock.takeIf { showClock }, rules ?: sideCard)
+                        if (cards.size == 2 && maxWidth >= TWO_COLUMNS_MIN_WIDTH) {
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-                                clock(Modifier.weight(1f).fillMaxHeight())
-                                rules(Modifier.weight(1f).fillMaxHeight())
+                                cards.forEach { card -> card(Modifier.weight(1f).fillMaxHeight()) }
                             }
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp)) {
-                                clock(Modifier.fillMaxWidth())
-                                rules(Modifier.fillMaxWidth())
+                                cards.forEach { card -> card(Modifier.fillMaxWidth()) }
                             }
                         }
                     }
-                    TablesCard(
-                        tables = allTables?.filter { it.roundId == state.roundId }?.sortedBy { it.tableId },
-                        control = state.control,
-                        enabled = !busy,
-                        onChange = ::change,
-                        selected = selectedTables,
-                        onSelectedChange = { selectedTables = it },
-                        onSelectAll = {
-                            telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.ALL_SELECTED))
-                        },
-                        onCompleteSelected = { ids -> closeTables(ids.map { TableKey(state.roundId, it) }) },
-                        scrollTo = scrollToTable?.takeIf { it.roundId == state.roundId }?.tableId,
-                        onScrolled = { scrollToTable = null },
-                    )
+                    if (showTables) {
+                        TablesCard(
+                            tables = allTables?.filter { it.roundId == state.roundId }?.sortedBy { it.tableId },
+                            control = state.control,
+                            enabled = !busy,
+                            onChange = ::change,
+                            selected = selectedTables,
+                            onSelectedChange = { selectedTables = it },
+                            onSelectAll = {
+                                telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.ALL_SELECTED))
+                            },
+                            onCompleteSelected = { ids -> closeTables(ids.map { TableKey(state.roundId, it) }) },
+                            scrollTo = scrollToTable?.takeIf { it.roundId == state.roundId }?.tableId,
+                            onScrolled = { scrollToTable = null },
+                        )
+                    }
                 }
             }
         }
     }
+    if (embedded) {
+        body()
+        return
+    }
+    AppScaffold(
+        title = title ?: stringResource(Res.string.round_control_title),
+        subtitle = state.tournament?.name?.ifBlank { null },
+        shortSubtitle = state.tournament?.shortName,
+        isLoading = loading,
+        contentLoading = loading,
+        showProgress = !loading && busy,
+        // Pulling the content down reads the round clocks and the tables again at once.
+        pullToRefresh = if (state.independent) {
+            null
+        } else {
+            rememberPullToRefresh {
+                controller.refresh(reloadTournament = true)
+                (loadTables(RefreshMode.FORCE) as? AppResult.Success)?.let { result -> allTables = result.value }
+            }
+        },
+        onBack = onBack,
+        actions = actions,
+        content = body,
+    )
+}
+
+/** The parts of [RoundControlContent]. */
+internal enum class RoundControlParts {
+    /** The clock, what the players can do and the tables: the Round control. */
+    ALL,
+
+    /** The clock only: the Timer control. */
+    CLOCK,
+
+    /** What the players can do and the tables, without the clock. */
+    TABLES,
 }
 
 /** One chip per round, with the status of its tables and a play mark on the round whose clock runs. */
 @Composable
-private fun RoundStrip(
+internal fun RoundStrip(
     numRounds: Int,
     selected: Int,
     runningRound: Int?,
@@ -520,6 +581,8 @@ private fun RoundStrip(
     /** The side space of the screen: the first chip lines up with the cards and the chips scroll up to the edges. */
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    /** Whether the chip of a round can be pressed: Ranking control has only the rounds with results (Ernesto, 2026-11-30). */
+    enabled: (Int) -> Boolean = { true },
     onSelect: (Int) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -541,6 +604,7 @@ private fun RoundStrip(
             FilterChip(
                 selected = round == selected,
                 onClick = { onSelect(round) },
+                enabled = enabled(round),
                 label = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(Res.string.round_n, round))
@@ -662,8 +726,11 @@ private fun ClockCard(
                             ButtonText(stringResource(Res.string.timer_gong_resume))
                         }
                     }
-                    FocusedOutlinedButton(enabled = canClock, onClick = { onPrompt(RoundControlPrompt.ConfirmStop) }) {
-                        ButtonText(stringResource(Res.string.timer_stop))
+                    // A Timer without a tournament has no round to end.
+                    if (!state.independent) {
+                        FocusedOutlinedButton(enabled = canClock, onClick = { onPrompt(RoundControlPrompt.ConfirmStop) }) {
+                            ButtonText(stringResource(Res.string.timer_stop))
+                        }
                     }
                 }
             }

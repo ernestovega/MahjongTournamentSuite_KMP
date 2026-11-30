@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
@@ -106,6 +107,21 @@ class AdminDialogsScreenshotTest {
     @Test
     fun editTournament() = dialog("edit-tournament") {
         // The user is an administrator, so the dialog shows the Delete button. The app loads the role on the tournaments screen.
+        val store = koinInject<AppMemoryStore>()
+        remember { store.adminStatus.value = AdminStatus("admin-1", GlobalUserRole.SUPER_ADMIN) }
+        EditTournamentDialog(ScreenshotData.tournament(ONGOING), onDismiss = {})
+    }
+
+    /** The same dialog scrolled to the live preview of the ID card, drawn by the server from the printed PDF. */
+    @Test
+    fun editTournamentIdCard() = adminScreenshots(
+        "dialogs/edit-tournament-id-card",
+        variants = dialogVariants,
+        ready = {
+            onNodeWithTag("idCardPreview").performScrollTo()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("idCardPreviewImage").fetchSemanticsNodes().isNotEmpty() }
+        },
+    ) {
         val store = koinInject<AppMemoryStore>()
         remember { store.adminStatus.value = AdminStatus("admin-1", GlobalUserRole.SUPER_ADMIN) }
         EditTournamentDialog(ScreenshotData.tournament(ONGOING), onDismiss = {})

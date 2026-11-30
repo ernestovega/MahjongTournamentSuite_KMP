@@ -7,6 +7,10 @@ internal actual object RankingDisplayCrossWindow {
     actual fun post(message: String) = Unit
 
     actual fun listen(onMessage: (String) -> Unit) = Unit
+
+    actual fun pageVisible(): Boolean = true
+
+    actual fun listenVisibility(onChange: (Boolean) -> Unit): () -> Unit = {}
 }
 
 actual val rankingControlsInSeparateScreen: Boolean = true
