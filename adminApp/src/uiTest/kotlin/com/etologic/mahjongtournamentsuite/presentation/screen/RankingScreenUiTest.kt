@@ -7,6 +7,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -269,7 +272,7 @@ class RankingScreenUiTest {
 
         // The winner and the next two hide behind "???" until the organizer reveals them.
         assertTrue(!shown("PLAYER 1"))
-        // In the round that decides the prize giving the podium has the first screen to itself (Ernesto, 2026-11-30).
+        // In the last round the podium has the first screen to itself (Ernesto, 2026-11-30).
         assertTrue(!shown("PLAYER 2") && !shown("PLAYER 4"))
         onNodeWithText("Reveal 3rd place").performClick()
         pressClock += 1.seconds
@@ -338,7 +341,7 @@ class RankingScreenUiTest {
         onNodeWithTag("ranking_control_page_chicken-hands").performScrollTo().performClick()
         mainClock.advanceTimeBy(600)
         waitForIdle()
-        onAllNodesWithText("On screen: Chicken hands").onFirst().assertExists()
+        onNodeWithTag("ranking_control_on_screen").assertTextEquals("Chicken hands")
         // Back and on, one screen at a time: each list here takes one, so the steps go from list to list.
         fun step(tag: String) {
             pressClock += 1.seconds
@@ -347,9 +350,9 @@ class RankingScreenUiTest {
             waitForIdle()
         }
         step("ranking_control_previous")
-        onAllNodesWithText("On screen: Players").onFirst().assertExists()
+        onNodeWithTag("ranking_control_on_screen").assertTextEquals("Players")
         step("ranking_control_next")
-        onAllNodesWithText("On screen: Chicken hands").onFirst().assertExists()
+        onNodeWithTag("ranking_control_on_screen").assertTextEquals("Chicken hands")
         // Each control counts once in the analytics; the theme does not count.
         assertEquals(
             listOf(
@@ -444,6 +447,9 @@ class RankingScreenUiTest {
         runOnIdle { screen.shown(false) }
         waitForIdle()
         onNodeWithTag("ranking_control_projection_hidden").assertExists()
+        // The control shows it paused, and its play button waits for the projection.
+        onNodeWithTag("ranking_control_play").assertIsNotEnabled()
+        onAllNodesWithText("Paused", substring = true).onFirst().assertExists()
         val left = RankingDisplayLink.status.value.getValue("t1").remainingSeconds
         pass(30)
         assertEquals(left, RankingDisplayLink.status.value.getValue("t1").remainingSeconds, "the countdown went on out of sight")
@@ -451,8 +457,25 @@ class RankingScreenUiTest {
         runOnIdle { screen.shown(true) }
         waitForIdle()
         onAllNodesWithTag("ranking_control_projection_hidden").assertCountEquals(0)
+        onNodeWithTag("ranking_control_play").assertIsEnabled()
         pass(2)
         assertTrue(RankingDisplayLink.status.value.getValue("t1").remainingSeconds < left, "the countdown did not go on")
+    }
+
+    @Test
+    fun theControlChoosesTheRoundWhoseRankingShows() = runComposeUiTest {
+        RankingDisplayLink.reset()
+        show(playedToday(), withControl = true)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        val last = RankingDisplayLink.status.value.getValue("t1").roundsWithResults.last()
+        assertEquals(last, RankingDisplayLink.status.value.getValue("t1").round)
+        onNodeWithTag("ranking_control_rounds").assertExists()
+        // A round with no results yet cannot be chosen.
+        RankingDisplayLink.status.value.getValue("t1").numRounds.takeIf { it > last }?.let { onNodeWithTag("round_chip_${last + 1}").assertIsNotEnabled() }
+
+        onNodeWithTag("round_chip_$last").performClick()
+        waitForIdle()
+        assertEquals(null, RankingDisplayLink.control("t1").round, "the last round follows the new results")
     }
 
     @Test

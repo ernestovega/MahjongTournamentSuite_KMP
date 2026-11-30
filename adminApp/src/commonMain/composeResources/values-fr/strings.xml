@@ -96,7 +96,10 @@
     <string name="remove_a_sheet">Retirer une feuille</string>
     <string name="add_a_sheet">Ajouter une feuille</string>
     <string name="create_pdf">Créer le PDF</string>
-    <string name="generate_id_card_preview">Générer l'aperçu des cartes d'identité</string>
+    <string name="go_to_organizations">Aller aux organisations</string>
+    <string name="id_card_preview">Aperçu de la carte d'identité</string>
+    <string name="id_card_preview_generating">Création de l'aperçu de la carte d'identité</string>
+    <string name="id_card_preview_failed">Impossible de créer l'aperçu. Il sera réessayé à la prochaine modification.</string>
     <string name="unsaved_changes">Modifications non enregistrées</string>
     <string name="you_have_unsaved_changes_save_them">Vous avez des modifications non enregistrées. Les enregistrer avant de continuer ?</string>
     <string name="discard">Abandonner</string>
@@ -108,7 +111,8 @@
     <string name="next_ranking_list">Liste de classement suivante</string>
     <string name="ranking_control_previous_step">Écran précédent</string>
     <string name="ranking_control_next_step">Écran suivant</string>
-    <string name="ranking_control_projection_hidden">La projection n’est pas visible : son onglet est en arrière-plan ou sa fenêtre est réduite. Elle affichera vos changements quand elle sera de nouveau visible, et son compte à rebours attend jusque-là.</string>
+    <string name="ranking_control_projection_hidden_title">La projection n’est pas visible</string>
+    <string name="ranking_control_projection_hidden">Son onglet est en arrière-plan ou sa fenêtre est réduite. Vos changements et son compte à rebours attendent qu’elle soit de nouveau visible.</string>
     <string name="show_fewer_rows">Afficher moins de lignes</string>
     <string name="show_more_rows">Afficher plus de lignes</string>
     <string name="use_a_shorter_page_interval">Utiliser un intervalle de page plus court</string>
@@ -580,7 +584,6 @@
     <string name="import_done_title">Import terminé</string>
     <string name="save_id_cards">Enregistrer les cartes d'identité</string>
     <string name="save_id_list">Enregistrer la liste d'identité</string>
-    <string name="save_id_card_proof">Enregistrer l'épreuve des cartes d'identité</string>
     <string name="import_started_blocked">Ce tournoi a déjà des résultats de tables, donc ses joueurs ne peuvent pas changer. Utilisez le remplacement d'un joueur.</string>
     <string name="import_confirm_title">Remplacer tous les joueurs ?</string>
     <string name="import_confirm_text">L'import remplace tous les joueurs du tournoi (maintenant : %1$d) et tous les noms d'équipe par les données du fichier (joueurs : %2$d). Vous ne pouvez pas annuler.</string>
@@ -1274,7 +1277,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous le pilotez d'ici.</string>
     <string name="open_projection">Ouvrir la projection</string>
     <string name="open_another_projection">Ouvrir une autre projection</string>
-    <string name="ranking_control_on_screen">À l'écran : %1$s</string>
+    <string name="ranking_control_on_screen">À l'écran</string>
     <string name="ranking_control_next_in">Suivant dans %1$d s</string>
     <string name="ranking_control_paused">En pause</string>
     <string name="ranking_control_playback">Défilement</string>
@@ -1392,6 +1395,8 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="players_send_title">Envoyer les e-mails</string>
     <string name="players_send_invitations">Invitation à créer le compte</string>
     <string name="players_send_reminders">Rappel, ils ont déjà un compte</string>
+    <string name="players_table_n">Table %1$d</string>
+    <string name="players_without_table">Sans table</string>
     <string name="players_send_need_email">Invitation, tu saisis l'e-mail ensuite</string>
     <string name="players_send_skipped">Non envoyé : place sans joueur</string>
     <string name="players_send_confirm">Envoyer %1$d e-mails</string>

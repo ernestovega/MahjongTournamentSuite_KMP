@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -408,6 +407,14 @@ private fun RankingPodiumStep(
     ) {
         val showFlag = page.showCountry && !row.isMasked
         if (page.showPhoto) {
+            // A trophy in the colour of the medal over the photo, apart from it (Ernesto, 2026-11-30).
+            Icon(
+                Icons.Default.EmojiEvents,
+                contentDescription = null,
+                tint = medal,
+                modifier = Modifier.size(photoSize * 0.42f).testTag("ranking_podium_trophy_$place"),
+            )
+            Spacer(Modifier.height(MtsTheme.spacing.sm))
             Box(Modifier.size(photoSize)) {
                 Box(
                     modifier = Modifier.fillMaxSize().onGloballyPositioned { onAnchor(it.boundsInRoot()) }.border(ring, medal, CircleShape).padding(ring * 1.6f),
@@ -425,27 +432,13 @@ private fun RankingPodiumStep(
                         PlayerPhoto(row.photoUrl, row.name, size = photoSize - ring * 3.2f)
                     }
                 }
-                // A trophy in the colour of the medal on top of the photo (Ernesto, 2026-11-30).
-                val trophySize = photoSize * 0.3f
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .offset(y = -trophySize * 0.55f)
-                        .size(trophySize)
-                        .background(MaterialTheme.colorScheme.background, CircleShape)
-                        .border(ring * 0.6f, medal, CircleShape)
-                        .padding(trophySize * 0.16f)
-                        .testTag("ranking_podium_trophy_$place"),
-                ) {
-                    Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = medal, modifier = Modifier.fillMaxSize())
-                }
                 // The flag is a badge on the lower right of the photo, so the name below stays in the middle.
-                if (showFlag) RankingFlagBadge(row.country, width = photoSize * 0.36f, ring = ring, modifier = Modifier.align(Alignment.BottomEnd))
+                if (showFlag) RankingFlagBadge(row.country, width = photoSize * 0.36f, modifier = Modifier.align(Alignment.BottomEnd))
             }
             Spacer(Modifier.height(MtsTheme.spacing.sm))
         } else if (page.showCountry) {
             // Without photos the flag goes over the name, and a hidden place keeps its room.
-            RankingFlagBadge(row.country, width = (nameSize.value * 1.6f).dp, ring = ring, modifier = Modifier.alpha(if (showFlag) 1f else 0f))
+            RankingFlagBadge(row.country, width = (nameSize.value * 1.6f).dp, modifier = Modifier.alpha(if (showFlag) 1f else 0f))
             Spacer(Modifier.height(MtsTheme.spacing.xs))
         }
         val nameStyle = MaterialTheme.typography.titleLarge.copy(fontSize = nameSize, lineHeight = nameSize * 1.15f, fontWeight = FontWeight.ExtraBold).inTextFont()
@@ -503,15 +496,17 @@ private fun RankingPodiumStep(
     }
 }
 
+/** The size of the countdown ring of a wide screen. */
+internal val RANKING_COUNTDOWN_RING_SIZE = 60.dp
+
 /** How much bigger the photos and the text of a podium on a screen of its own are. */
 private const val PODIUM_ALONE_SCALE = 1.4f
 
-/** The flag of a place on the podium as a badge: rounded, with a ring in the colour of the screen. */
+/** The flag of a place on the podium as a badge on its photo. */
 @Composable
-private fun RankingFlagBadge(country: String, width: Dp, ring: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.background(MaterialTheme.colorScheme.background, MaterialTheme.shapes.extraSmall).padding(ring)) {
-        CountryFlag(country, width = width, modifier = Modifier.clip(MaterialTheme.shapes.extraSmall))
-    }
+private fun RankingFlagBadge(country: String, width: Dp, modifier: Modifier = Modifier) {
+    // Only the flag, with round corners: no ring around it (Ernesto, 2026-11-30).
+    Box(modifier) { CountryFlag(country, width = width, modifier = Modifier.clip(MaterialTheme.shapes.extraSmall)) }
 }
 
 /** The numbers of a place on the podium, at most two: the hand points or chicken hands, the table points, the score. */
@@ -685,7 +680,7 @@ internal fun RankingProjectionFooter(
 /** The seconds to the next part or list, in a ring that empties, at the top left of a wide screen. */
 @Composable
 internal fun RankingCountdownRing(remaining: Int, total: Int, modifier: Modifier = Modifier) {
-    val size = 60.dp
+    val size = RANKING_COUNTDOWN_RING_SIZE
     val progress = rememberSmoothCountdown(remaining, total)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(

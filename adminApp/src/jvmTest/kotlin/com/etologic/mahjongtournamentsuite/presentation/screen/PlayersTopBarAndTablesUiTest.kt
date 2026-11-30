@@ -5,10 +5,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.navigation.NavHostController
@@ -26,7 +29,7 @@ import kotlin.test.Test
 
 /**
  * The Players screen of a tournament (24-nov): Teams, ID cards and ID list at the left of the top bar (no Invitations since 30-nov),
- * Import and Export at the right, and the tables of every round of a player folded until the organizer opens them.
+ * Import and Export at the right. Since 30-nov every row shows the tables of every round, and the list groups by table.
  * The Teams screen opens from here and has no Import or Export of its own.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -77,27 +80,30 @@ class PlayersTopBarAndTablesUiTest {
     }
 
     @Test
-    fun theTablesOfEveryRoundStartFoldedAndOpenPerPlayer() = runComposeUiTest {
+    fun everyPlayerShowsTheTablesOfEveryRound() = runComposeUiTest {
         show { PlayersScreen(it, ScreenshotData.ONGOING) }
         waitForText("04010001")
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
-        onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(0)
-        check(onAllNodesWithText("Tables").fetchSemanticsNodes().isNotEmpty() || count("Tables") > 0) { "No Tables title over the buttons." }
+        // No button to open them: every row with tables shows its strip, with one cell per round.
+        check(onAllNodesWithContentDescription("Round 1 · Table", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) { "No cell of round 1." }
+        onAllNodesWithTag(TablesRoundStepperTag).assertCountEquals(0)
+    }
 
-        onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true)[0].performClick()
+    @Test
+    fun theGroupsByTableShowTheTablesOfOneRoundChosenAmongItsItems() = runComposeUiTest {
+        show { PlayersScreen(it, ScreenshotData.ONGOING) }
+        waitForText("04010001")
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+
+        onAllNodes(hasClickAction() and hasText("Table")).onFirst().performClick()
         waitForIdle()
-        onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(1)
-
-        onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true)[1].performClick()
+        waitForText("Table 1")
+        onAllNodesWithTag(TablesRoundStepperTag).assertCountEquals(1)
+        // One item per round side by side: another round shows its own tables.
+        onAllNodesWithContentDescription("Round 1", substring = true).onFirst().performClick()
         waitForIdle()
-        onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(2)
-
-        // The buttons ignore a second press within half a second (debounce).
-        Thread.sleep(700)
-        onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true)[0].performClick()
-        waitForIdle()
-        onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(1)
+        waitForText("Table 1")
     }
 
     @Test

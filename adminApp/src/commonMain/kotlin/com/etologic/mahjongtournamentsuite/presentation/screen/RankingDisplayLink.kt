@@ -27,7 +27,7 @@ data class RankingDisplayControl(
     val rowsPerScroll: Int = DEFAULT_ROWS_PER_SCROLL,
     val intervalSeconds: Int = DEFAULT_INTERVAL_SECONDS,
     /**
-     * Null: automatic, the top three shows until the round that decides the prize giving has results
+     * Null: automatic, the top three shows until the last round has results
      * ([RankingDisplayStatus.podiumSecret]). True or false: the organizer chose.
      */
     val showTopThree: Boolean? = null,
@@ -36,6 +36,8 @@ data class RankingDisplayControl(
      * next screens (Ernesto, 2026-11-30). Null: automatic, as the hidden top three ([RankingDisplayStatus.podiumSecret]).
      */
     val podiumPage: Boolean? = null,
+    /** The ranking as it was at the end of this round (Ernesto, 2026-11-30). Null: the last round with results. */
+    val round: Int? = null,
     /** How many places of the hidden top three each list shows, from the third up, by page key. */
     val revealed: Map<String, Int> = emptyMap(),
     /** While the public cannot see the results, the room sees the ranking only after the organizer allows it. */
@@ -110,8 +112,8 @@ data class RankingDisplayStatus(
     val resultsHidden: Boolean = false,
     val loading: Boolean = false,
     /**
-     * The round that decides the prize giving has results: the last round, or the first round that the tournament hides
-     * from the public. From then on the top three hides by default, for the reveal (Ernesto, 2026-11-27).
+     * The last round of the tournament has results. From then on the top three hides by default, for the reveal, and
+     * the podium has a screen of its own (Ernesto, 2026-11-27 and 2026-11-30).
      */
     val podiumSecret: Boolean = false,
     /** Which data the projection shows and when it loaded it, such as "Results r164 · loaded 10:00". */
@@ -126,6 +128,10 @@ data class RankingDisplayStatus(
      * control when it shows again, and its countdown waits (Ernesto, 2026-11-30).
      */
     val hidden: Boolean = false,
+    /** The rounds of the tournament, the ones with results, and the one whose ranking shows, for the round chips. */
+    val numRounds: Int = 0,
+    val roundsWithResults: List<Int> = emptyList(),
+    val round: Int? = null,
 )
 
 /** The places of a list on its podium: the first three. The other rows go in the columns of the parts. */

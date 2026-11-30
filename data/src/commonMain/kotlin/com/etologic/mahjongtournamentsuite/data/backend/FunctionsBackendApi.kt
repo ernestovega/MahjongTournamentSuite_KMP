@@ -507,13 +507,14 @@ class FunctionsBackendApi(
         idToken = idToken,
     )
 
+    /** The proof of the card being designed as a PNG: its front over its back, drawn from the same PDF that gets printed. */
     suspend fun generateIdCardProof(
         idToken: String,
         request: IdCardProofRequestDto,
     ): ByteArray {
-        val response = httpClient.post(url("/tournaments/id-card-proof")) {
+        val response = httpClient.post(url("/tournaments/id-card-proof?format=png")) {
             header(HttpHeaders.Authorization, "Bearer $idToken")
-            header(HttpHeaders.Accept, "application/pdf")
+            header(HttpHeaders.Accept, "image/png")
             timeout { requestTimeoutMillis = 60_000 }
             setBody(request)
         }

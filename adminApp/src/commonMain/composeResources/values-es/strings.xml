@@ -96,7 +96,10 @@
     <string name="remove_a_sheet">Quitar una hoja</string>
     <string name="add_a_sheet">Añadir una hoja</string>
     <string name="create_pdf">Crear PDF</string>
-    <string name="generate_id_card_preview">Generar la vista previa de la tarjeta</string>
+    <string name="go_to_organizations">Ir a organizaciones</string>
+    <string name="id_card_preview">Vista previa de la tarjeta</string>
+    <string name="id_card_preview_generating">Generando la vista previa de la tarjeta</string>
+    <string name="id_card_preview_failed">No se pudo generar la vista previa. Se volverá a intentar al cambiar algún campo.</string>
     <string name="unsaved_changes">Cambios sin guardar</string>
     <string name="you_have_unsaved_changes_save_them">Tienes cambios sin guardar. ¿Quieres guardarlos antes de continuar?</string>
     <string name="discard">Descartar</string>
@@ -108,7 +111,8 @@
     <string name="next_ranking_list">Lista de clasificación siguiente</string>
     <string name="ranking_control_previous_step">Pantalla anterior</string>
     <string name="ranking_control_next_step">Pantalla siguiente</string>
-    <string name="ranking_control_projection_hidden">La proyección no se ve: su pestaña está en segundo plano o su ventana minimizada. Mostrará tus cambios cuando vuelva a verse, y su cuenta atrás espera hasta entonces.</string>
+    <string name="ranking_control_projection_hidden_title">La proyección no se ve</string>
+    <string name="ranking_control_projection_hidden">Su pestaña está en segundo plano o su ventana minimizada. Tus cambios y su cuenta atrás esperan a que vuelva a verse.</string>
     <string name="show_fewer_rows">Mostrar menos filas</string>
     <string name="show_more_rows">Mostrar más filas</string>
     <string name="use_a_shorter_page_interval">Usar un intervalo de página más corto</string>
@@ -559,7 +563,6 @@
     <string name="save_ema_report">Guardar los resultados EMA</string>
     <string name="save_id_cards">Guardar las tarjetas de identificación</string>
     <string name="save_id_list">Guardar la lista de identificación</string>
-    <string name="save_id_card_proof">Guardar la prueba de la tarjeta</string>
     <string name="import_players">Importar</string>
     <string name="import_players_title">Importar jugadores desde un archivo</string>
     <string name="export_players">Exportar</string>
@@ -1274,7 +1277,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_control_not_open_message">Ábrelo y lleva su ventana al proyector. Lo manejas desde aquí.</string>
     <string name="open_projection">Abrir proyección</string>
     <string name="open_another_projection">Abrir otra proyección</string>
-    <string name="ranking_control_on_screen">En pantalla: %1$s</string>
+    <string name="ranking_control_on_screen">En pantalla</string>
     <string name="ranking_control_next_in">Siguiente en %1$d s</string>
     <string name="ranking_control_paused">En pausa</string>
     <string name="ranking_control_playback">Paso de páginas</string>
@@ -1392,6 +1395,8 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="players_send_title">Enviar correos</string>
     <string name="players_send_invitations">Invitación para crear la cuenta</string>
     <string name="players_send_reminders">Recordatorio, ya tienen cuenta</string>
+    <string name="players_table_n">Mesa %1$d</string>
+    <string name="players_without_table">Sin mesa</string>
     <string name="players_send_need_email">Invitación, escribes el correo a continuación</string>
     <string name="players_send_skipped">No se envía: puesto sin jugador</string>
     <string name="players_send_confirm">Enviar %1$d correos</string>

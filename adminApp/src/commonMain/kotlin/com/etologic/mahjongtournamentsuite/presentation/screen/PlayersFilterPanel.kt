@@ -3,6 +3,8 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -19,8 +21,6 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +37,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -55,6 +55,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_group_none
 import mahjongtournamentsuite.adminapp.generated.resources.players_not_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_with_substitute
 import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
+import mahjongtournamentsuite.adminapp.generated.resources.table
 import mahjongtournamentsuite.adminapp.generated.resources.team
 import mahjongtournamentsuite.adminapp.generated.resources.team_n
 import org.jetbrains.compose.resources.StringResource
@@ -93,6 +94,7 @@ internal fun notPaidColor(): Color = MaterialTheme.colorScheme.error
  * show. Every value shows how many slots of the tournament have it. [counts] covers the whole tournament, not the
  * filtered list, so a number does not change when the user marks another value.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlayersFilterPanel(
     grouping: PlayersGrouping,
@@ -105,24 +107,29 @@ internal fun PlayersFilterPanel(
     showPayment: Boolean,
     countries: List<Country>,
     modifier: Modifier = Modifier,
+    showTables: Boolean = false,
 ) {
     val teamLabel = rememberTemplate(Res.string.team_n)
     Column(modifier) {
         PanelTitle(Res.string.players_group_by)
+        // None first. A tap on the chosen grouping takes it away, back to None.
         val options = buildList {
+            add(PlayersGrouping.NONE to Res.string.players_group_none)
             if (showTeams) add(PlayersGrouping.TEAM to Res.string.team)
             add(PlayersGrouping.COUNTRY to Res.string.country)
-            add(PlayersGrouping.NONE to Res.string.players_group_none)
+            if (showTables) add(PlayersGrouping.TABLE to Res.string.table)
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PanelPadding)) {
-            options.forEachIndexed { index, (value, label) ->
-                MtsSegmentedButton(
+        // Chips that wrap to a new line when they do not fit, so every label shows whole (Ernesto, 30-nov-2026).
+        FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = PanelPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { (value, label) ->
+                MtsFilterChip(
                     selected = grouping == value,
-                    onClick = { onGroupingChange(value) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    icon = {},
-                    contentPadding = PaddingValues(horizontal = 4.dp),
-                ) { ButtonText(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) }
+                    onClick = { onGroupingChange(if (grouping == value && value != PlayersGrouping.NONE) PlayersGrouping.NONE else value) },
+                    label = { ButtonText(stringResource(label), maxLines = 1) },
+                )
             }
         }
 

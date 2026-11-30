@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
@@ -30,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,8 +46,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -56,6 +62,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_send_need_ema
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_reminders
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_skipped
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_title
+import mahjongtournamentsuite.adminapp.generated.resources.round
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_in_play
+import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.send_invitation
 import mahjongtournamentsuite.adminapp.generated.resources.send_reminder
@@ -182,6 +191,8 @@ internal fun PlayersGroupHeader(
     count: Int,
     onEditTeam: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    /** How far the table has gone, at the end of the header of a table. */
+    status: String? = null,
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.fillMaxWidth()) {
         Row(
@@ -191,6 +202,7 @@ internal fun PlayersGroupHeader(
         ) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 group.teamId?.let { TeamNumberBadge(it) }
+                group.tableId?.takeIf { it > 0 }?.let { TeamNumberBadge(it) }
                 group.country?.let { CountryFlag(code = it, width = 22.dp, tooltip = false) }
                 Text(
                     title,
@@ -202,6 +214,9 @@ internal fun PlayersGroupHeader(
                 )
                 Text(count.toString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            status?.let {
+                Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.padding(end = 8.dp))
+            }
             if (onEditTeam != null && group.teamId != null) {
                 IconButton(onClick = onEditTeam) {
                     Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.edit_team_n, group.teamId), modifier = Modifier.size(20.dp))
@@ -210,6 +225,55 @@ internal fun PlayersGroupHeader(
         }
     }
 }
+
+/**
+ * The round whose tables the groups by table show: the title and one item per round side by side, the chosen one
+ * filled. The round in play has a dot. With many rounds the items scroll sideways.
+ */
+@Composable
+internal fun TablesRoundSelector(
+    round: Int,
+    rounds: List<Int>,
+    inPlayRound: Int?,
+    onRoundChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+    Row(modifier.testTag(TablesRoundStepperTag), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(Res.string.round),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Row(Modifier.horizontalScrollWithIndicators(scrollState), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            rounds.forEach { item ->
+                val selected = item == round
+                val description = stringResource(Res.string.round_n, item) +
+                    if (item == inPlayRound) " · " + stringResource(Res.string.round_control_table_in_play) else ""
+                MtsFilterChip(
+                    selected = selected,
+                    onClick = { onRoundChange(item) },
+                    label = { Text(item.toString(), fontWeight = FontWeight.Bold) },
+                    leadingIcon = if (item == inPlayRound) {
+                        {
+                            Box(
+                                Modifier
+                                    .size(8.dp)
+                                    .background(if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary, CircleShape),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.semantics { contentDescription = description },
+                )
+            }
+        }
+    }
+}
+
+internal const val TablesRoundStepperTag = "tablesRoundStepper"
 
 /** The mark of a player who has not paid, at the end of its row. */
 @Composable

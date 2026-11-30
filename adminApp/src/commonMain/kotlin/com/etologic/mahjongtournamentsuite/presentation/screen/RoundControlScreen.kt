@@ -571,7 +571,7 @@ internal enum class RoundControlParts {
 
 /** One chip per round, with the status of its tables and a play mark on the round whose clock runs. */
 @Composable
-private fun RoundStrip(
+internal fun RoundStrip(
     numRounds: Int,
     selected: Int,
     runningRound: Int?,
@@ -581,6 +581,8 @@ private fun RoundStrip(
     /** The side space of the screen: the first chip lines up with the cards and the chips scroll up to the edges. */
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    /** Whether the chip of a round can be pressed: Ranking control has only the rounds with results (Ernesto, 2026-11-30). */
+    enabled: (Int) -> Boolean = { true },
     onSelect: (Int) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -602,6 +604,7 @@ private fun RoundStrip(
             FilterChip(
                 selected = round == selected,
                 onClick = { onSelect(round) },
+                enabled = enabled(round),
                 label = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(Res.string.round_n, round))

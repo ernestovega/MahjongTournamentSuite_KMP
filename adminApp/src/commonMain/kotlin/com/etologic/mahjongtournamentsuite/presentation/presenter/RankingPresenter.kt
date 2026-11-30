@@ -31,16 +31,19 @@ data class RankingSnapshot(
     /** The data revision of the tables behind these rankings. See [tournamentDataRevision]. */
     val dataRevision: Long get() = tournamentDataRevision(rankingTables.map { it.table.version })
 
-    /**
-     * The round that decides the prize giving has results: the last round, or the first round that the tournament
-     * hides from the public. The projected ranking then hides its top three by default, for the reveal.
-     */
     /** The last round with a result, the one the tournament is in for the room, or null before the first result. */
     val roundInPlay: Int? get() = rankingTables.filter { it.hasResult }.maxOfOrNull { it.table.roundId }
 
+    /** The rounds that have any result, the ones a ranking can be shown up to. */
+    val roundsWithResults: List<Int> get() = rankingTables.filter { it.hasResult }.map { it.table.roundId }.distinct().sorted()
+
+    /**
+     * The last round of the tournament has results. The projected ranking then hides its top three by default, for the
+     * reveal, and shows its podium on a screen of its own (Ernesto, 2026-11-30); in the other rounds only if asked.
+     */
     val podiumSecret: Boolean get() {
-        val decisiveRound = tournament.hideResultsFromRound?.takeIf { it in 1..tournament.numRounds } ?: tournament.numRounds
-        return rankingTables.any { it.table.roundId >= decisiveRound && it.hasResult }
+        // Only the last round, whatever round the tournament hides its results from (Ernesto, 2026-11-30).
+        return rankingTables.any { it.table.roundId >= tournament.numRounds && it.hasResult }
     }
 }
 
@@ -61,6 +64,17 @@ class RankingPresenter(
      * [checkChanges] asks the server for what changed since the held data, for a ranking screen that checks while it
      * is open. One manifest request answers the revision checks of all the reads.
      */
+    /**
+     * The ranking as it was at the end of [round]: only the tables up to it count (Ernesto, 2026-11-30). Null, or a round
+     * at or after the last one with results, gives [snapshot] as it is.
+     */
+    fun upToRound(snapshot: RankingSnapshot, round: Int?): RankingSnapshot {
+        val last = snapshot.roundInPlay ?: return snapshot
+        if (round == null || round >= last) return snapshot
+        val tables = snapshot.rankingTables.filter { it.table.roundId <= round }
+        return snapshot.copy(rankings = calculateRankings(snapshot.tournamentPlayers, tables, snapshot.isTeams), rankingTables = tables)
+    }
+
     suspend fun load(tournamentId: String, force: Boolean = false, checkChanges: Boolean = false): AppResult<RankingSnapshot> {
         logger.i { "Loading tournament rankings." }
 

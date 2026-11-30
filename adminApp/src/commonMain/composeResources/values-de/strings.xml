@@ -96,7 +96,10 @@
     <string name="remove_a_sheet">Ein Blatt entfernen</string>
     <string name="add_a_sheet">Ein Blatt hinzufügen</string>
     <string name="create_pdf">PDF erstellen</string>
-    <string name="generate_id_card_preview">Vorschau der Ausweise erstellen</string>
+    <string name="go_to_organizations">Zu den Organisationen</string>
+    <string name="id_card_preview">Vorschau des Ausweises</string>
+    <string name="id_card_preview_generating">Vorschau des Ausweises wird erstellt</string>
+    <string name="id_card_preview_failed">Die Vorschau konnte nicht erstellt werden. Sie wird bei der nächsten Änderung erneut versucht.</string>
     <string name="unsaved_changes">Ungespeicherte Änderungen</string>
     <string name="you_have_unsaved_changes_save_them">Du hast ungespeicherte Änderungen. Vor dem Fortfahren speichern?</string>
     <string name="discard">Verwerfen</string>
@@ -108,7 +111,8 @@
     <string name="next_ranking_list">Nächste Ranglistenseite</string>
     <string name="ranking_control_previous_step">Vorheriger Bildschirm</string>
     <string name="ranking_control_next_step">Nächster Bildschirm</string>
-    <string name="ranking_control_projection_hidden">Die Projektion ist nicht zu sehen: ihr Tab ist im Hintergrund oder ihr Fenster minimiert. Sie zeigt deine Änderungen, sobald sie wieder sichtbar ist, und ihr Countdown wartet bis dahin.</string>
+    <string name="ranking_control_projection_hidden_title">Die Projektion ist nicht zu sehen</string>
+    <string name="ranking_control_projection_hidden">Ihr Tab ist im Hintergrund oder ihr Fenster minimiert. Deine Änderungen und ihr Countdown warten, bis sie wieder sichtbar ist.</string>
     <string name="show_fewer_rows">Weniger Zeilen anzeigen</string>
     <string name="show_more_rows">Mehr Zeilen anzeigen</string>
     <string name="use_a_shorter_page_interval">Kürzeres Seitenintervall verwenden</string>
@@ -559,7 +563,6 @@
     <string name="save_ema_report">EMA-Ergebnisse speichern</string>
     <string name="save_id_cards">Ausweise speichern</string>
     <string name="save_id_list">ID-Liste speichern</string>
-    <string name="save_id_card_proof">Ausweis-Probedruck speichern</string>
     <string name="import_players">Importieren</string>
     <string name="import_players_title">Spieler aus einer Datei importieren</string>
     <string name="export_players">Exportieren</string>
@@ -1274,7 +1277,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_control_not_open_message">Öffne sie und zieh ihr Fenster auf den Projektor. Du steuerst sie von hier aus.</string>
     <string name="open_projection">Projektion öffnen</string>
     <string name="open_another_projection">Weitere Projektion öffnen</string>
-    <string name="ranking_control_on_screen">Auf dem Bildschirm: %1$s</string>
+    <string name="ranking_control_on_screen">Auf dem Bildschirm</string>
     <string name="ranking_control_next_in">Weiter in %1$d s</string>
     <string name="ranking_control_paused">Pausiert</string>
     <string name="ranking_control_playback">Blättern</string>
@@ -1392,6 +1395,8 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="players_send_title">E-Mails senden</string>
     <string name="players_send_invitations">Einladung zum Erstellen des Kontos</string>
     <string name="players_send_reminders">Erinnerung, sie haben schon ein Konto</string>
+    <string name="players_table_n">Tisch %1$d</string>
+    <string name="players_without_table">Ohne Tisch</string>
     <string name="players_send_need_email">Einladung, die E-Mail gibst du als Nächstes ein</string>
     <string name="players_send_skipped">Nicht gesendet: Platz ohne Spieler</string>
     <string name="players_send_confirm">%1$d E-Mails senden</string>

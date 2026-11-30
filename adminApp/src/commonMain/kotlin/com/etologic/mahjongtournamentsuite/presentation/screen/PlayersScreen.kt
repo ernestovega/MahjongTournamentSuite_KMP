@@ -57,6 +57,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.Spacer
+import mahjongtournamentsuite.adminapp.generated.resources.account
+import mahjongtournamentsuite.adminapp.generated.resources.id
+import mahjongtournamentsuite.adminapp.generated.resources.player
+import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
+import org.jetbrains.compose.resources.painterResource
+import mahjongtournamentsuite.adminapp.generated.resources.players_table_n
+import mahjongtournamentsuite.adminapp.generated.resources.players_without_table
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_not_started
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_in_play
+import mahjongtournamentsuite.adminapp.generated.resources.table_done
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -71,6 +84,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -394,8 +410,12 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     val teamNamesById = remember(teams) { teams.associate { it.id to it.name } }
     // Each player's table in every round, in round order.
     val roundTablesByPlayerId = remember(tables) { roundTablesByPlayer(tables) }
-    // The players whose tables per round are open. All of them start closed.
-    var expandedTablesSlotIds by remember(tournamentId) { mutableStateOf(emptySet<Int>()) }
+    // The rounds of the tournament that have tables, for the strip of every row and the groups by table.
+    val tableRounds = remember(tables) { tables.map { it.roundId }.distinct().sorted() }
+    // The round whose tables the groups by table show: the one chosen with the arrows, or the one in play.
+    var chosenTablesRound by rememberSaveable(tournamentId) { mutableStateOf<Int?>(null) }
+    val tablesRound = chosenTablesRound?.takeIf { it in tableRounds } ?: remember(tables) { defaultTablesRound(tables) }
+    val seats = remember(tables, tablesRound) { seatsOfRound(tables, tablesRound) }
     // The search still finds a player by a table number.
     val tableNumbersByPlayerId = remember(roundTablesByPlayerId) {
         roundTablesByPlayerId.mapValues { (_, roundTables) -> roundTables.joinToString(" · ") { it.tableId.toString() } }
@@ -437,11 +457,11 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     }
     val counts = remember(allFacts) { countPlayers(allFacts) }
     val grouping = groupingName?.let { name -> PlayersGrouping.entries.firstOrNull { it.name == name } }
-        ?.takeUnless { it == PlayersGrouping.TEAM && !isTeamsTournament }
+        ?.takeUnless { (it == PlayersGrouping.TEAM && !isTeamsTournament) || (it == PlayersGrouping.TABLE && tableRounds.isEmpty()) }
         ?: if (isTeamsTournament) PlayersGrouping.TEAM else PlayersGrouping.NONE
     val searchedIds = remember(filteredPlayers) { filteredPlayers.map { it.id }.toSet() }
     val shownFacts = remember(allFacts, searchedIds, filters) { allFacts.filter { it.slot.id in searchedIds && filters.matches(it) } }
-    val groups = remember(shownFacts, grouping, countries) { groupPlayers(shownFacts, grouping) { code -> countryNameOf(code, countries) } }
+    val groups = remember(shownFacts, grouping, countries, seats) { groupPlayers(shownFacts, grouping, seats) { code -> countryNameOf(code, countries) } }
     val showGroupHeaders = grouping != PlayersGrouping.NONE
     // The players in the order of the list, the groups one after the other.
     val orderedPlayers = remember(groups) { groups.flatMap { group -> group.players.map { it.slot } } }
@@ -663,6 +683,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             extras = registrations?.settings?.extras.orEmpty(),
             roundTables = roundTablesByPlayerId[slot.id].orEmpty(),
             currentRound = currentRound,
+            rivals = roundTablesByPlayerId[slot.id].orEmpty().flatMap { it.rivalIds }.distinct().associateWith { id ->
+                val rival = players.firstOrNull { it.id == id }?.assignedEmaId?.let(playersByEma::get)
+                (rival?.displayName ?: playerLabel(id)) to rival?.country.orEmpty()
+            },
         )
     }
 
@@ -782,6 +806,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                 showPayment = showPayment,
                 countries = countries,
                 modifier = Modifier.padding(bottom = 16.dp),
+                showTables = tableRounds.isNotEmpty(),
             )
         }
     }
@@ -857,6 +882,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                             showTeams = isTeamsTournament,
                             showPayment = showPayment,
                             countries = countries,
+                            showTables = tableRounds.isNotEmpty(),
                         )
                     }
                     VerticalDivider()
@@ -941,22 +967,64 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.no_tournament_players_match), compact = true)
                                 }
                                 val compact = compactLayout
-                                // The column of the button that opens the tables, the same in every row.
-                                val anyRoundTables = roundTablesByPlayerId.isNotEmpty()
+                                // Account and Paid take only the width of their titles, so the tables get the rest (Ernesto, 30-nov-2026).
+                                val accountColumnWidth = headerWidth(stringResource(Res.string.account))
+                                val paidColumnWidth = headerWidth(stringResource(Res.string.reg_paid))
+                                // The last column holds only the menu, unless a shown player waits for the Assign button.
+                                val actionColumnWidth = if (orderedPlayers.any { !it.isAssigned }) TournamentPlayerActionColumnWidth else PlayersMenuColumnWidth
                                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                    val tablesToggleLabel = !compact && maxWidth >= TablesToggleLabelMinWidth
-                                    val tablesToggleWidth = if (tablesToggleLabel) TablesToggleLabeledWidth else TablesToggleIconWidth
+                                    // The tables of every round go beside the name when they fit, and under it when they do not.
+                                    val stripBeside = !compact &&
+                                        tableRounds.isNotEmpty() &&
+                                        maxWidth - playerRoundsStripWidth(tableRounds.size) - accountColumnWidth -
+                                        (if (showPayment) paidColumnWidth + 12.dp else 0.dp) - actionColumnWidth >= PlayersRowWithoutStripMinWidth
                                     Column(Modifier.fillMaxWidth()) {
-                                        if (orderedPlayers.isNotEmpty()) {
-                                            // The box selects every player that the list shows; the count says how many it shows.
-                                            SelectShownCheckbox(
-                                                shownCount = orderedPlayers.size,
-                                                selectedCount = orderedPlayers.count { it.id in selectedIds },
-                                                enabled = actionsEnabled,
-                                                onSelectAllShown = { selectedIds = selectedIds + orderedPlayers.map { it.id } },
-                                                onClear = { selectedIds = selectedIds - orderedPlayers.map { it.id }.toSet() },
-                                                label = stringResource(Res.string.players_count_shown, orderedPlayers.size),
-                                            )
+                                        if (orderedPlayers.isNotEmpty() || (grouping == PlayersGrouping.TABLE && tablesRound != null)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                if (orderedPlayers.isNotEmpty()) {
+                                                    // The box selects every player that the list shows; the count says how many it shows.
+                                                    SelectShownCheckbox(
+                                                        shownCount = orderedPlayers.size,
+                                                        selectedCount = orderedPlayers.count { it.id in selectedIds },
+                                                        enabled = actionsEnabled,
+                                                        onSelectAllShown = { selectedIds = selectedIds + orderedPlayers.map { it.id } },
+                                                        onClear = { selectedIds = selectedIds - orderedPlayers.map { it.id }.toSet() },
+                                                        label = stringResource(Res.string.players_count_shown, orderedPlayers.size),
+                                                    )
+                                                }
+                                                // The groups by table show the tables of one round, chosen here.
+                                                Box(Modifier.weight(1f).padding(start = 8.dp), contentAlignment = Alignment.CenterEnd) {
+                                                    if (grouping == PlayersGrouping.TABLE && tablesRound != null) {
+                                                        TablesRoundSelector(
+                                                            round = tablesRound,
+                                                            rounds = tableRounds,
+                                                            inPlayRound = currentRound,
+                                                            onRoundChange = { chosenTablesRound = it },
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        // The titles of the columns stay above the list while it scrolls. A phone has no room for them.
+                                        if (!compact && orderedPlayers.isNotEmpty()) {
+                                            DataTableDivider()
+                                            Row(
+                                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Spacer(Modifier.width(40.dp))
+                                                TournamentPlayerHeader(stringResource(Res.string.id), Modifier.width(PlayersIdColumnWidth))
+                                                if (grouping == PlayersGrouping.TABLE) Spacer(Modifier.width(20.dp))
+                                                Spacer(Modifier.width(TournamentPlayerCompactLeadingWidth))
+                                                TournamentPlayerHeader(stringResource(Res.string.player), Modifier.weight(1f))
+                                                if (stripBeside) {
+                                                    TournamentPlayerHeader(stringResource(Res.string.tables), Modifier.width(playerRoundsStripWidth(tableRounds.size)))
+                                                }
+                                                TournamentPlayerHeader(stringResource(Res.string.account), Modifier.width(accountColumnWidth))
+                                                if (showPayment) TournamentPlayerHeader(stringResource(Res.string.reg_paid), Modifier.width(paidColumnWidth))
+                                                Spacer(Modifier.width(actionColumnWidth))
+                                            }
                                         }
                                         DataTableDivider()
                                         // No bottom margin on the screen: the list reaches the bottom of the window.
@@ -975,10 +1043,21 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             group = group,
                                                             title = when {
                                                                 group.teamId != null -> teamNamesById[group.teamId]?.ifBlank { null } ?: teamLabel(group.teamId)
+                                                                group.tableId == 0 -> stringResource(Res.string.players_without_table)
+                                                                group.tableId != null -> stringResource(Res.string.players_table_n, group.tableId)
                                                                 else -> countryNameOf(group.country.orEmpty(), countries)
                                                             },
                                                             count = group.players.size,
                                                             onEditTeam = if (group.teamId != null && actionsEnabled) ({ editingTeamId = group.teamId }) else null,
+                                                            status = group.tableId?.let { id -> tables.firstOrNull { it.roundId == tablesRound && it.tableId == id } }?.let { table ->
+                                                                stringResource(
+                                                                    when (table.state) {
+                                                                        RoundTableState.DONE -> Res.string.table_done
+                                                                        RoundTableState.IN_PLAY -> Res.string.round_control_table_in_play
+                                                                        RoundTableState.PENDING -> Res.string.round_control_not_started
+                                                                    },
+                                                                )
+                                                            },
                                                         )
                                                     }
                                                 }
@@ -1022,6 +1101,17 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                 fontWeight = FontWeight.Bold,
                                                             )
                                                         }
+                                                        // In the groups by table, the wind of the seat of the player.
+                                                        if (grouping == PlayersGrouping.TABLE) {
+                                                            seats[slot.id]?.seat?.let { seat -> SeatWindIcons.getOrNull(seat) }?.let { wind ->
+                                                                Image(
+                                                                    painter = painterResource(wind),
+                                                                    contentDescription = null,
+                                                                    modifier = Modifier.size(20.dp),
+                                                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
+                                                                )
+                                                            }
+                                                        }
                                                         TournamentPlayerPhoto(
                                                             photoUrl = assigned?.publicPhotoUrl,
                                                             playerName = playerName.orEmpty(),
@@ -1063,40 +1153,31 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                 }
                                                             }
                                                         }
-                                                        if (state != SlotAccountState.NOT_ASSIGNED) {
-                                                            Icon(
-                                                                state.icon(),
-                                                                contentDescription = stringResource(state.label()),
-                                                                tint = state.tint(),
-                                                                modifier = Modifier.size(20.dp),
-                                                            )
-                                                        }
-                                                        if (showPayment) {
-                                                            Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-                                                                if (facts.paid == false) NotPaidMark(stringResource(Res.string.players_not_paid))
-                                                            }
-                                                        }
-                                                        // The tables of every round open under the player. They start closed, so the list stays short.
-                                                        // A phone shows them in the details of the player.
-                                                        if (anyRoundTables && !compact) {
-                                                            Box(Modifier.width(tablesToggleWidth), contentAlignment = Alignment.Center) {
+                                                        // Fixed widths, so every column lines up under its title.
+                                                        if (stripBeside) {
+                                                            Box(Modifier.width(playerRoundsStripWidth(tableRounds.size))) {
                                                                 if (roundTables.isNotEmpty()) {
-                                                                    PlayerRoundTablesToggle(
-                                                                        expanded = slot.id in expandedTablesSlotIds,
-                                                                        showLabel = tablesToggleLabel,
-                                                                        onToggle = {
-                                                                            expandedTablesSlotIds = if (slot.id in expandedTablesSlotIds) {
-                                                                                expandedTablesSlotIds - slot.id
-                                                                            } else {
-                                                                                expandedTablesSlotIds + slot.id
-                                                                            }
-                                                                        },
-                                                                    )
+                                                                    PlayerRoundsStrip(rounds = tableRounds, roundTables = roundTables, currentRound = currentRound)
                                                                 }
                                                             }
                                                         }
+                                                        Box(Modifier.width(if (compact) 24.dp else accountColumnWidth), contentAlignment = Alignment.Center) {
+                                                            if (state != SlotAccountState.NOT_ASSIGNED) {
+                                                                Icon(
+                                                                    state.icon(),
+                                                                    contentDescription = stringResource(state.label()),
+                                                                    tint = state.tint(),
+                                                                    modifier = Modifier.size(20.dp),
+                                                                )
+                                                            }
+                                                        }
+                                                        if (showPayment) {
+                                                            Box(Modifier.width(if (compact) 24.dp else paidColumnWidth), contentAlignment = Alignment.Center) {
+                                                                if (facts.paid == false) NotPaidMark(stringResource(Res.string.players_not_paid))
+                                                            }
+                                                        }
                                                         Box(
-                                                            modifier = if (compact) Modifier else Modifier.width(TournamentPlayerActionColumnWidth),
+                                                            modifier = if (compact) Modifier else Modifier.width(actionColumnWidth),
                                                             contentAlignment = Alignment.CenterEnd,
                                                         ) {
                                                             if (!slot.isAssigned) {
@@ -1202,13 +1283,32 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             }
                                                         }
                                                     }
-                                                    // A second line under the player: the table of every round, side by side.
-                                                    if (roundTables.isNotEmpty() && slot.id in expandedTablesSlotIds) {
-                                                        PlayerRoundTablesStrip(
-                                                            roundTables = roundTables,
-                                                            titleWidth = TournamentPlayerCompactLeadingWidth,
-                                                            modifier = Modifier.padding(bottom = MtsTheme.spacing.sm),
-                                                        )
+                                                    // Without room beside the name, the tables of every round go on a second line, under the name.
+                                                    // The word Tables before them says what the numbers are (Ernesto, 30-nov-2026).
+                                                    if (roundTables.isNotEmpty() && !stripBeside) {
+                                                        val stripStart = if (compact) PlayersStripStartCompact else PlayersStripStart
+                                                        Row(
+                                                            Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.sm),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                        ) {
+                                                            Text(
+                                                                stringResource(Res.string.tables),
+                                                                style = MaterialTheme.typography.labelMedium,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                textAlign = TextAlign.End,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis,
+                                                                modifier = Modifier.width(stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
+                                                            )
+                                                            Spacer(Modifier.width(8.dp))
+                                                            PlayerRoundsStrip(
+                                                                rounds = tableRounds,
+                                                                roundTables = roundTables,
+                                                                currentRound = currentRound,
+                                                                modifier = Modifier.weight(1f),
+                                                            )
+                                                        }
                                                     }
                                                     DataTableDivider()
                                                 }
@@ -1256,3 +1356,21 @@ private val PlayersDetailBesideMinWidth = 1240.dp
 private val PlayersPanelWidth = 272.dp
 private val PlayersDetailWidth = 440.dp
 private val PlayersIdColumnWidth = 32.dp
+
+// The row keeps this width for the box, the number, the photo and the name, besides the strip, the icons and the menu;
+// the strip of tables goes beside the name only when that much is left. Without it, the strip goes under the name, from these starts.
+private val PlayersRowWithoutStripMinWidth = 420.dp
+private val PlayersMenuColumnWidth = 48.dp
+private val PlayersStripStart = 164.dp
+private val PlayersStripStartCompact = 96.dp
+
+/** The width of a column that shows only an icon: its title, and never less than the icon. */
+@Composable
+private fun headerWidth(title: String): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+    val density = LocalDensity.current
+    return remember(title, style, density) {
+        with(density) { measurer.measure(title, style, maxLines = 1).size.width.toDp() }
+    }.coerceAtLeast(24.dp)
+}

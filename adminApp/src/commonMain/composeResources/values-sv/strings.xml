@@ -96,7 +96,10 @@
     <string name="remove_a_sheet">Ta bort ett ark</string>
     <string name="add_a_sheet">Lägg till ett ark</string>
     <string name="create_pdf">Skapa PDF</string>
-    <string name="generate_id_card_preview">Skapa förhandsvisning av ID-kort</string>
+    <string name="go_to_organizations">Gå till organisationer</string>
+    <string name="id_card_preview">Förhandsvisning av ID-kort</string>
+    <string name="id_card_preview_generating">Förhandsvisningen av ID-kortet skapas</string>
+    <string name="id_card_preview_failed">Förhandsvisningen kunde inte skapas. Den försöker igen vid nästa ändring.</string>
     <string name="unsaved_changes">Osparade ändringar</string>
     <string name="you_have_unsaved_changes_save_them">Du har osparade ändringar. Spara dem innan du fortsätter?</string>
     <string name="discard">Släng</string>
@@ -108,7 +111,8 @@
     <string name="next_ranking_list">Nästa rankingsida</string>
     <string name="ranking_control_previous_step">Föregående skärm</string>
     <string name="ranking_control_next_step">Nästa skärm</string>
-    <string name="ranking_control_projection_hidden">Projektionen syns inte: dess flik ligger i bakgrunden eller dess fönster är minimerat. Dina ändringar visas när den syns igen, och nedräkningen väntar tills dess.</string>
+    <string name="ranking_control_projection_hidden_title">Projektionen syns inte</string>
+    <string name="ranking_control_projection_hidden">Dess flik ligger i bakgrunden eller dess fönster är minimerat. Dina ändringar och nedräkningen väntar tills den syns igen.</string>
     <string name="show_fewer_rows">Visa färre rader</string>
     <string name="show_more_rows">Visa fler rader</string>
     <string name="use_a_shorter_page_interval">Använd kortare sidintervall</string>
@@ -559,7 +563,6 @@
     <string name="save_ema_report">Spara EMA-resultat</string>
     <string name="save_id_cards">Spara ID-kort</string>
     <string name="save_id_list">Spara ID-lista</string>
-    <string name="save_id_card_proof">Spara provtryck av ID-kort</string>
     <string name="import_players">Importera</string>
     <string name="import_players_title">Importera spelare från en fil</string>
     <string name="export_players">Exportera</string>
@@ -1274,7 +1277,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_control_not_open_message">Öppna den och dra fönstret till projektorn. Du styr den härifrån.</string>
     <string name="open_projection">Öppna projektionen</string>
     <string name="open_another_projection">Öppna en projektion till</string>
-    <string name="ranking_control_on_screen">På skärmen: %1$s</string>
+    <string name="ranking_control_on_screen">På skärmen</string>
     <string name="ranking_control_next_in">Nästa om %1$d s</string>
     <string name="ranking_control_paused">Pausad</string>
     <string name="ranking_control_playback">Bläddring</string>
@@ -1392,6 +1395,8 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="players_send_title">Skicka e-post</string>
     <string name="players_send_invitations">Inbjudan att skapa kontot</string>
     <string name="players_send_reminders">Påminnelse, de har redan ett konto</string>
+    <string name="players_table_n">Bord %1$d</string>
+    <string name="players_without_table">Utan bord</string>
     <string name="players_send_need_email">Inbjudan, du skriver e-posten härnäst</string>
     <string name="players_send_skipped">Skickas inte: platsen saknar spelare</string>
     <string name="players_send_confirm">Skicka %1$d e-post</string>
