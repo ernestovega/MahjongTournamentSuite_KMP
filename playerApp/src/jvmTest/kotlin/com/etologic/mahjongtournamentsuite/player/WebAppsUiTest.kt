@@ -109,7 +109,9 @@ class WebAppsUiTest {
         onAllNodesWithText("Download").assertCountEquals(3)
         // The iPhone app is not out yet: no version beside "Coming soon", a disabled button.
         onNodeWithText("App Store").assertExists()
-        onNodeWithText("Coming soon").assertIsNotEnabled()
+        // The iPhone and, until a release has its DMG, the Intel Mac.
+        onAllNodesWithText("Coming soon").assertCountEquals(2)
+        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
     }
 
     @Test
@@ -122,11 +124,15 @@ class WebAppsUiTest {
                 }
             }
         }
-        onNodeWithText("Download for Intel Macs").assertExists()
+        // Apple silicon and Intel on their own lines, each with its own button (Ernesto, 30-nov-2026).
+        onNodeWithText("Macs with Apple silicon").assertExists()
+        onNodeWithText("Macs with Intel").assertExists()
+        onAllNodesWithText("Download").assertCountEquals(4)
         // The Mac as one of the other systems also offers it.
         device = AppPlatform.WINDOWS
         waitForIdle()
-        onNodeWithText("Download for Intel Macs").assertExists()
+        onNodeWithText("Macs with Intel").assertExists()
+        onAllNodesWithText("Download").assertCountEquals(4)
     }
 
     @Test
@@ -138,8 +144,10 @@ class WebAppsUiTest {
                 }
             }
         }
-        onNodeWithText("Intel Macs: coming soon").assertExists()
-        onAllNodesWithText("Download for Intel Macs").assertCountEquals(0)
+        onNodeWithText("Macs with Intel").assertExists()
+        // The Intel Mac and the iPhone.
+        onAllNodesWithText("Coming soon").assertCountEquals(2)
+        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
     }
 
     @Test
@@ -161,7 +169,8 @@ class WebAppsUiTest {
         }
         onAllNodesWithText("Download")[0].performClick()
         onNodeWithText("Go to Google Play").performClick()
-        onNodeWithText("Download for Intel Macs").performClick()
+        // Windows, then Apple silicon and Intel in the block of the Mac.
+        onAllNodesWithText("Download")[2].performClick()
         waitForIdle()
         assertEquals(
             listOf(

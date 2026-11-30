@@ -338,8 +338,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Mac con Apple silicon</string>
-    <string name="apps_mac_intel">Descargar para Mac con Intel</string>
-    <string name="apps_mac_intel_soon">Mac con Intel: próximamente</string>
+    <string name="apps_mac_intel_detail">Mac con Intel</string>
     <string name="apps_windows_detail">Instalador para Windows 10 y 11</string>
     <string name="apps_linux_detail">Debian y Ubuntu</string>
     <string name="apps_detail_version">%1$s · versión %2$s</string>
