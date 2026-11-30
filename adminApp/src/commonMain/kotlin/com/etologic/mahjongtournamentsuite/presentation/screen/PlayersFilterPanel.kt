@@ -3,6 +3,8 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -19,8 +21,6 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +37,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -94,6 +94,7 @@ internal fun notPaidColor(): Color = MaterialTheme.colorScheme.error
  * show. Every value shows how many slots of the tournament have it. [counts] covers the whole tournament, not the
  * filtered list, so a number does not change when the user marks another value.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlayersFilterPanel(
     grouping: PlayersGrouping,
@@ -118,23 +119,17 @@ internal fun PlayersFilterPanel(
             add(PlayersGrouping.COUNTRY to Res.string.country)
             if (showTables) add(PlayersGrouping.TABLE to Res.string.table)
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = PanelPadding)) {
-            options.forEachIndexed { index, (value, label) ->
-                MtsSegmentedButton(
+        // Chips that wrap to a new line when they do not fit, so every label shows whole (Ernesto, 30-nov-2026).
+        FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = PanelPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { (value, label) ->
+                MtsFilterChip(
                     selected = grouping == value,
                     onClick = { onGroupingChange(if (grouping == value && value != PlayersGrouping.NONE) PlayersGrouping.NONE else value) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                    icon = {},
-                    contentPadding = PaddingValues(horizontal = 4.dp),
-                ) {
-                    ButtonText(
-                        stringResource(label),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        // Four options get smaller letters, so "Country" still fits.
-                        style = if (options.size > 3) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-                    )
-                }
+                    label = { ButtonText(stringResource(label), maxLines = 1) },
+                )
             }
         }
 

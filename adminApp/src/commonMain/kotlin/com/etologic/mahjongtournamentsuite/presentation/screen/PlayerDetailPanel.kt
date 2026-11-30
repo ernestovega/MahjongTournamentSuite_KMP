@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,21 +48,19 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.account
 import mahjongtournamentsuite.adminapp.generated.resources.account_has
 import mahjongtournamentsuite.adminapp.generated.resources.assign
 import mahjongtournamentsuite.adminapp.generated.resources.clear
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.edit_account
 import mahjongtournamentsuite.adminapp.generated.resources.edit_email
-import mahjongtournamentsuite.adminapp.generated.resources.email
 import mahjongtournamentsuite.adminapp.generated.resources.no
 import mahjongtournamentsuite.adminapp.generated.resources.not_assigned
 import mahjongtournamentsuite.adminapp.generated.resources.player_detail_change_player
@@ -185,37 +185,17 @@ internal fun PlayerDetailContent(
                         )
                     }
                 }
-            }
-            if (onClose != null) {
-                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.Top)) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.close))
-                }
-            }
-        }
-        FlowRow2 {
-            if (slot.isAssignedSlot()) {
-                OutlinedButton(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.player_detail_change_player)) }
-                actions.onClear?.let { TextButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.clear)) } }
-            } else {
-                Button(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.assign)) }
-            }
-        }
-
-        if (state != SlotAccountState.NOT_ASSIGNED) {
-            DetailCard(
-                title = stringResource(Res.string.account),
-                trailing = { AccountPill(state) },
-            ) {
-                // An account keeps its email to itself: the slot shows only the email that waits for the invitation.
-                if (!slot.hasAccount || !slot.email.isNullOrBlank()) {
-                    DetailLine(stringResource(Res.string.email)) {
+                // The account goes here, under who the player is, with no card of its own (Ernesto, 30-nov-2026).
+                if (state != SlotAccountState.NOT_ASSIGNED) {
+                    Box(Modifier.padding(top = 4.dp)) { AccountPill(state) }
+                    if (!slot.hasAccount || !slot.email.isNullOrBlank()) {
+                        // The email that waits for the invitation, or the warning that there is none.
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 slot.email?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.player_detail_no_email),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (slot.hasEmail) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-                                textAlign = TextAlign.End,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false),
@@ -228,13 +208,28 @@ internal fun PlayerDetailContent(
                         }
                     }
                 }
-                FlowRow2 {
-                    actions.onSend?.let {
-                        Button(onClick = it, enabled = enabled) {
-                            ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
-                        }
+            }
+            if (onClose != null) {
+                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.Top)) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.close))
+                }
+            }
+        }
+        // The buttons of the account go at the end of the line of the player buttons, and wrap under them when they do not fit.
+        FlowRow2 {
+            if (slot.isAssignedSlot()) {
+                OutlinedButton(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.player_detail_change_player)) }
+                actions.onClear?.let { TextButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.clear)) } }
+            } else {
+                Button(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.assign)) }
+            }
+            if (state != SlotAccountState.NOT_ASSIGNED && (actions.onSend != null || actions.onEditAccount != null)) {
+                Spacer(Modifier.weight(1f))
+                actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
+                actions.onSend?.let {
+                    Button(onClick = it, enabled = enabled) {
+                        ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
                     }
-                    actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
                 }
             }
         }
@@ -244,11 +239,12 @@ internal fun PlayerDetailContent(
                 title = stringResource(Res.string.player_detail_registration),
                 trailing = { PaidPill(registration.paid) },
             ) {
-                MtsSwitchRow(
+                MtsCheckboxRow(
                     checked = registration.paid,
                     onCheckedChange = actions.onPaidChange,
                     enabled = enabled && actions.onPaidChange != null,
                     modifier = Modifier.fillMaxWidth(),
+                    boxLast = true,
                 ) {
                     Text(stringResource(Res.string.reg_paid), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -399,7 +395,7 @@ private val SeatWindNames = listOf(Res.string.wind_east, Res.string.wind_south, 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlowRow2(spacing: Dp = 8.dp, content: @Composable () -> Unit) {
+private fun FlowRow2(spacing: Dp = 8.dp, content: @Composable FlowRowScope.() -> Unit) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalArrangement = Arrangement.spacedBy(spacing),
