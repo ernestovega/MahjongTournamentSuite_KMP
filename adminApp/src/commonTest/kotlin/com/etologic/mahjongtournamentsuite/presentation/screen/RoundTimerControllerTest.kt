@@ -90,6 +90,17 @@ class RoundTimerControllerTest {
         assertEquals(118 * 60L, controller.state.value.remainingSeconds(deviceNow))
     }
 
+    /** The tournament screen hands its round over before the controller loads the tournament: round 4 stays round 4. */
+    @Test
+    fun aRoundPickedBeforeTheTournamentLoadsIsKept() = runTest {
+        val (_, controller) = setup(numRounds = 6, initialRound = 1)
+        controller.selectRound(4)
+        assertEquals(4, controller.state.value.roundId)
+
+        controller.refresh()
+        assertEquals(4, controller.state.value.roundId)
+    }
+
     @Test
     fun theRoundsGoFromOneToTheLastRound() = runTest {
         val (_, controller) = setup(numRounds = 2, initialRound = 5)
