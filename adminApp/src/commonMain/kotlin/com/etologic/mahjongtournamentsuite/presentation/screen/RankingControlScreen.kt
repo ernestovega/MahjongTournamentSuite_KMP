@@ -219,7 +219,7 @@ fun RankingControlScreen(
                 scrollable = true,
                 contentPadding = PaddingValues(0.dp),
             ) {
-                ControlCardsGrid {
+                ControlCardsGrid { columns ->
                     if (status == null) {
                         SectionCard(
                             modifier = Modifier.testTag("ranking_control_not_open"),
@@ -231,8 +231,15 @@ fun RankingControlScreen(
                             }
                         }
                     } else {
-                        PlaybackCard(control, status, ::change)
-                        ListsCard(control, status, ::change)
+                        // Paging in the middle column when there are three, and first otherwise (Ernesto, 2026-11-30):
+                        // the first three cards fill the columns from the left.
+                        if (columns >= 3) {
+                            ListsCard(control, status, ::change)
+                            PlaybackCard(control, status, ::change)
+                        } else {
+                            PlaybackCard(control, status, ::change)
+                            ListsCard(control, status, ::change)
+                        }
                     }
                     tournament?.let { current ->
                         PlayersAppCard(

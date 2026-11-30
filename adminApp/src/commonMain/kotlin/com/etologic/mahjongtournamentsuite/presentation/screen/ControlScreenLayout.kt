@@ -132,14 +132,18 @@ internal fun ControlRoundTabs(
 /**
  * The cards of a control screen over the whole width, in columns of at least [CONTROL_CARD_MIN_WIDTH] that fill like
  * the statistics: each card goes into the shortest column, and on a narrow screen they go one under the other
- * (Ernesto, 2026-11-30).
+ * (Ernesto, 2026-11-30). [content] gets the number of columns, to order the cards by it.
  */
 @Composable
-internal fun ControlCardsGrid(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    StaggeredColumns(
-        modifier = modifier.fillMaxWidth().padding(horizontal = screenLayout.screenGutter, vertical = screenLayout.sectionGap),
-        minColumnWidth = CONTROL_CARD_MIN_WIDTH,
-        spacing = screenLayout.sectionGap,
-        content = content,
-    )
+internal fun ControlCardsGrid(modifier: Modifier = Modifier, content: @Composable (columns: Int) -> Unit) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = screenLayout.screenGutter, vertical = screenLayout.sectionGap)) {
+        val gap = screenLayout.sectionGap
+        val columns = ((maxWidth + gap) / (CONTROL_CARD_MIN_WIDTH + gap)).toInt().coerceAtLeast(1)
+        StaggeredColumns(
+            modifier = Modifier.fillMaxWidth(),
+            minColumnWidth = CONTROL_CARD_MIN_WIDTH,
+            spacing = gap,
+            content = { content(columns) },
+        )
+    }
 }
