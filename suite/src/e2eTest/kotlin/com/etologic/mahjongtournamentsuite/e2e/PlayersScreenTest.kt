@@ -76,7 +76,7 @@ class PlayersScreenTest : AdminE2eTest() {
         val filters = hasText("Filters") and hasClickAction()
         if (c.onAllNodes(filters).fetchSemanticsNodes().isNotEmpty()) c.onAllNodes(filters).onFirst().performClick()
         val switzerland = (hasText("Switzerland") or hasText("SUI")) and hasClickAction()
-        c.waitUntil(30_000) { c.onAllNodes(switzerland).fetchSemanticsNodes().isNotEmpty() }
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(switzerland).fetchSemanticsNodes().isNotEmpty() }
         c.onAllNodes(switzerland).onFirst().performClick()
         // The full screen of the filters closes with its button, which says how many players are left.
         val show = hasText("Show", substring = true) and hasClickAction()
