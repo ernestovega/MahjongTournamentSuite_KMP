@@ -91,5 +91,5 @@ class PullToRefreshScreensUiTest {
     fun thePlayersOfATournamentLoadAgain() = pull("admin-players", ready = { waitForText("04010001", substring = true) }) { nav -> PlayersScreen(nav, ONGOING) }
 
     @Test
-    fun thePlayerBaseLoadsAgain() = pull("admin-player-base", ready = { waitForText("LUCÍA MARTÍN", substring = true) }, startY = 520f) { nav -> PlayerBaseScreen(nav) }
+    fun thePlayerBaseLoadsAgain() = pull("admin-player-base", ready = { waitForText("FREJA NIELSEN", substring = true) }, startY = 520f) { nav -> PlayerBaseScreen(nav) }
 }
