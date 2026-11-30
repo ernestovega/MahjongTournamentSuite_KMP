@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -55,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.EditTournamentDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.presenter.IdCardProofPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerImportPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
@@ -136,6 +138,7 @@ class PlayerCountUiTest {
                             single { world.store }
                             single<PlayerImportRepository> { NoImportRepository() }
                             factory { TournamentsPresenter(get(), get(), get()) }
+                            factory { IdCardProofPresenter(get()) }
                             factory { PlayersPresenter(get(), get(), get(), get()) }
                             factory { PlayerImportPresenter(get(), get()) }
                             factory { PlayerCountPresenter(get(), get(), get(), DrawTournamentScheduleUseCase(), get()) }
@@ -581,9 +584,10 @@ class PlayerCountUiTest {
         show(world) { EditTournamentDialog(tournament = individual, onDismiss = {}, onPlayerCount = { opened = it }) }
         waitForIdle()
         press()
-        onNodeWithText("Data").performClick()
         waitForIdle()
-        click("changePlayerCount")
+        // The data are at the end of the form, below the fold.
+        onNodeWithTag("changePlayerCount").performScrollTo().performClick()
+        waitForIdle()
         assertEquals("t1", opened?.id)
     }
 

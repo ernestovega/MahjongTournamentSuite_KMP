@@ -356,11 +356,7 @@
     <string name="weekday_friday">Vendredi</string>
     <string name="weekday_saturday">Samedi</string>
     <string name="weekday_sunday">Dimanche</string>
-    <string name="tab_general">Général</string>
-    <string name="tab_venue">Lieu</string>
     <string name="tab_branding">Image</string>
-    <string name="tab_schedule">Programme</string>
-    <string name="tab_data">Données</string>
     <string name="field_error_name_required">Le nom est obligatoire.</string>
     <string name="field_error_short_name">Utilisez de 1 à 10 caractères.</string>
     <string name="field_error_players">Doit être un multiple de 4 et au moins %1$d.</string>
@@ -899,7 +895,6 @@
     <string name="organization_country_needed">Choisissez le pays de l’organisation.</string>
     <string name="organization_delete_title">Supprimer l'organisation ?</string>
     <string name="organization_delete_text">L’organisation est supprimée définitivement.\nSes administrateurs de club la perdent.\n\nUne organisation qui organise encore des tournois ne peut pas être supprimée.</string>
-    <string name="tab_organizers">Organisateurs</string>
     <string name="tournament_main_organizer">Organisateur principal</string>
     <string name="tournament_co_organizers">Co-organisateurs</string>
     <string name="tournament_add_co_organizer">Ajouter un co-organisateur</string>
@@ -1362,4 +1357,14 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="show_player">Afficher</string>
     <string name="reactivate_player">Réactiver</string>
     <string name="edit_player">Modifier le joueur</string>
+    <string name="form_section_tournament">Tournoi</string>
+    <string name="form_section_format">Format</string>
+    <string name="form_section_scoring">Décompte</string>
+    <string name="form_section_scoring_visibility">Décompte et visibilité</string>
+    <string name="form_section_venue">Lieu</string>
+    <string name="form_section_organizers">Organisation</string>
+    <string name="form_section_dates">Dates et programme</string>
+    <string name="form_section_data">Données</string>
+    <string name="form_section_missing">Manquant</string>
+    <string name="form_section_check">Vérifiez cette section</string>
 </resources>

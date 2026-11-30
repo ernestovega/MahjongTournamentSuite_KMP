@@ -72,7 +72,6 @@ class EditTournamentDialogPublicUiTest {
             }
         }
         waitForIdle()
-        onNodeWithText("General").scrollToAndClick()
         waitForIdle()
     }
 

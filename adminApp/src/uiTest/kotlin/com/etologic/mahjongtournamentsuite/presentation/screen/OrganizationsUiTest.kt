@@ -192,7 +192,6 @@ class OrganizationsUiTest {
             }
         }
         waitForIdle()
-        onNodeWithText("Organizers").scrollToAndClick()
         awaitText("Main organizer")
     }
 

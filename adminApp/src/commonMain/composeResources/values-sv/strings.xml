@@ -356,11 +356,7 @@
     <string name="weekday_friday">fredag</string>
     <string name="weekday_saturday">lördag</string>
     <string name="weekday_sunday">söndag</string>
-    <string name="tab_general">Allmänt</string>
-    <string name="tab_venue">Spelplats</string>
     <string name="tab_branding">Utseende</string>
-    <string name="tab_schedule">Schema</string>
-    <string name="tab_data">Data</string>
     <string name="field_error_name_required">Namnet krävs.</string>
     <string name="field_error_short_name">Använd 1 till 10 tecken.</string>
     <string name="field_error_players">Måste vara en multipel av 4 och minst %1$d.</string>
@@ -899,7 +895,6 @@
     <string name="organization_country_needed">Välj organisationens land.</string>
     <string name="organization_delete_title">Radera organisationen?</string>
     <string name="organization_delete_text">Organisationen raderas för gott.\nDess klubbadministratörer förlorar den.\n\nEn organisation som fortfarande arrangerar turneringar kan inte raderas.</string>
-    <string name="tab_organizers">Arrangörer</string>
     <string name="tournament_main_organizer">Huvudarrangör</string>
     <string name="tournament_co_organizers">Medarrangörer</string>
     <string name="tournament_add_co_organizer">Lägg till en medarrangör</string>
@@ -1362,4 +1357,14 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="show_player">Visa</string>
     <string name="reactivate_player">Återaktivera</string>
     <string name="edit_player">Redigera spelare</string>
+    <string name="form_section_tournament">Turnering</string>
+    <string name="form_section_format">Format</string>
+    <string name="form_section_scoring">Poängräkning</string>
+    <string name="form_section_scoring_visibility">Poängräkning och synlighet</string>
+    <string name="form_section_venue">Spelplats</string>
+    <string name="form_section_organizers">Arrangörer</string>
+    <string name="form_section_dates">Datum och schema</string>
+    <string name="form_section_data">Data</string>
+    <string name="form_section_missing">Saknas</string>
+    <string name="form_section_check">Kontrollera det här avsnittet</string>
 </resources>
