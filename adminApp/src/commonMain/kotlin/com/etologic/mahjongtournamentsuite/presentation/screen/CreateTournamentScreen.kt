@@ -788,6 +788,7 @@ fun CreateTournamentDialog(
                     } else {
                         null
                     },
+                    onOrganizationsReloaded = { organizations = it },
                 )
                 TournamentIdCardPreview(
                     shortName = shortName,

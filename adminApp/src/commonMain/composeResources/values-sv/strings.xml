@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Ta bort ett ark</string>
     <string name="add_a_sheet">Lägg till ett ark</string>
     <string name="create_pdf">Skapa PDF</string>
+    <string name="go_to_organizations">Gå till organisationer</string>
     <string name="id_card_preview">Förhandsvisning av ID-kort</string>
     <string name="id_card_preview_generating">Förhandsvisningen av ID-kortet skapas</string>
     <string name="id_card_preview_failed">Förhandsvisningen kunde inte skapas. Den försöker igen vid nästa ändring.</string>

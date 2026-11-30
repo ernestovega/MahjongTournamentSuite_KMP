@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Quitar una hoja</string>
     <string name="add_a_sheet">Añadir una hoja</string>
     <string name="create_pdf">Crear PDF</string>
+    <string name="go_to_organizations">Ir a organizaciones</string>
     <string name="id_card_preview">Vista previa de la tarjeta</string>
     <string name="id_card_preview_generating">Generando la vista previa de la tarjeta</string>
     <string name="id_card_preview_failed">No se pudo generar la vista previa. Se volverá a intentar al cambiar algún campo.</string>

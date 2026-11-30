@@ -499,6 +499,7 @@ fun EditTournamentDialog(
                     } else {
                         null
                     },
+                    onOrganizationsReloaded = { organizations = it },
                     error = when {
                         TournamentEditField.ORGANIZERS !in invalidEditFields -> null
                         settingsOrganizerIds.isEmpty() -> stringResource(Res.string.tournament_main_organizer_needed)
