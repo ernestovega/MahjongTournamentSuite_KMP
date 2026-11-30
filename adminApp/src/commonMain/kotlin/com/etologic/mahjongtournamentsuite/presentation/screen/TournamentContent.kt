@@ -436,7 +436,7 @@ private fun RoundControlFold(expanded: Boolean, enabled: Boolean, onToggle: () -
                 .clip(MaterialTheme.shapes.small)
                 .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, onClick = onToggle)
                 .activateOnEnter(enabled = enabled, onClick = onToggle)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.sm + MtsTheme.spacing.xxs)
                 .testTag("round_control_fold"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
