@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Retirer une feuille</string>
     <string name="add_a_sheet">Ajouter une feuille</string>
     <string name="create_pdf">Créer le PDF</string>
-    <string name="generate_id_card_preview">Générer l'aperçu des cartes d'identité</string>
+    <string name="id_card_preview">Aperçu de la carte d'identité</string>
+    <string name="id_card_preview_generating">Création de l'aperçu de la carte d'identité</string>
+    <string name="id_card_preview_failed">Impossible de créer l'aperçu. Il sera réessayé à la prochaine modification.</string>
     <string name="unsaved_changes">Modifications non enregistrées</string>
     <string name="you_have_unsaved_changes_save_them">Vous avez des modifications non enregistrées. Les enregistrer avant de continuer ?</string>
     <string name="discard">Abandonner</string>
@@ -575,7 +577,6 @@
     <string name="import_done_title">Import terminé</string>
     <string name="save_id_cards">Enregistrer les cartes d'identité</string>
     <string name="save_id_list">Enregistrer la liste d'identité</string>
-    <string name="save_id_card_proof">Enregistrer l'épreuve des cartes d'identité</string>
     <string name="import_started_blocked">Ce tournoi a déjà des résultats de tables, donc ses joueurs ne peuvent pas changer. Utilisez le remplacement d'un joueur.</string>
     <string name="import_confirm_title">Remplacer tous les joueurs ?</string>
     <string name="import_confirm_text">L'import remplace tous les joueurs du tournoi (maintenant : %1$d) et tous les noms d'équipe par les données du fichier (joueurs : %2$d). Vous ne pouvez pas annuler.</string>

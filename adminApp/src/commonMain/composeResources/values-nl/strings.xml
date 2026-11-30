@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Een vel verwijderen</string>
     <string name="add_a_sheet">Een vel toevoegen</string>
     <string name="create_pdf">PDF maken</string>
-    <string name="generate_id_card_preview">Voorbeeld van de ID-kaart maken</string>
+    <string name="id_card_preview">Voorbeeld van de ID-kaart</string>
+    <string name="id_card_preview_generating">Voorbeeld van de ID-kaart wordt gemaakt</string>
+    <string name="id_card_preview_failed">Het voorbeeld kon niet worden gemaakt. Het wordt opnieuw geprobeerd bij de volgende wijziging.</string>
     <string name="unsaved_changes">Niet-opgeslagen wijzigingen</string>
     <string name="you_have_unsaved_changes_save_them">Je hebt niet-opgeslagen wijzigingen. Opslaan voordat je verdergaat?</string>
     <string name="discard">Negeren</string>
@@ -554,7 +556,6 @@
     <string name="save_ema_report">EMA-resultaten opslaan</string>
     <string name="save_id_cards">ID-kaarten opslaan</string>
     <string name="save_id_list">ID-lijst opslaan</string>
-    <string name="save_id_card_proof">Proef van de ID-kaart opslaan</string>
     <string name="import_players">Importeren</string>
     <string name="import_players_title">Spelers uit een bestand importeren</string>
     <string name="export_players">Exporteren</string>

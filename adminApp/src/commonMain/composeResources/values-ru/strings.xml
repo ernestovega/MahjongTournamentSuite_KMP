@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Убрать лист</string>
     <string name="add_a_sheet">Добавить лист</string>
     <string name="create_pdf">Создать PDF</string>
-    <string name="generate_id_card_preview">Создать предпросмотр бейджа</string>
+    <string name="id_card_preview">Предпросмотр бейджа</string>
+    <string name="id_card_preview_generating">Создаётся предпросмотр бейджа</string>
+    <string name="id_card_preview_failed">Не удалось создать предпросмотр. Он будет создан снова при следующем изменении.</string>
     <string name="unsaved_changes">Несохранённые изменения</string>
     <string name="you_have_unsaved_changes_save_them">У вас есть несохранённые изменения. Сохранить их перед продолжением?</string>
     <string name="discard">Отменить изменения</string>
@@ -562,7 +564,6 @@
     <string name="save_ema_report">Сохранить результаты EMA</string>
     <string name="save_id_cards">Сохранить бейджи</string>
     <string name="save_id_list">Сохранить список ID</string>
-    <string name="save_id_card_proof">Сохранить пробный бейдж</string>
     <string name="import_players">Импорт</string>
     <string name="import_players_title">Импорт игроков из файла</string>
     <string name="export_players">Экспорт</string>

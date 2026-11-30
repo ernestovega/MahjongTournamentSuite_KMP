@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Remove a sheet</string>
     <string name="add_a_sheet">Add a sheet</string>
     <string name="create_pdf">Create PDF</string>
-    <string name="generate_id_card_preview">Generate ID card preview</string>
+    <string name="id_card_preview">ID card preview</string>
+    <string name="id_card_preview_generating">Creating the ID card preview</string>
+    <string name="id_card_preview_failed">The preview could not be made. It will try again when you change a field.</string>
     <string name="unsaved_changes">Unsaved changes</string>
     <string name="you_have_unsaved_changes_save_them">You have unsaved changes. Save them before continuing?</string>
     <string name="discard">Discard</string>
@@ -554,7 +556,6 @@
     <string name="save_ema_report">Save EMA results</string>
     <string name="save_id_cards">Save ID cards</string>
     <string name="save_id_list">Save ID list</string>
-    <string name="save_id_card_proof">Save ID card proof</string>
     <string name="import_players">Import</string>
     <string name="import_players_title">Import players from a file</string>
     <string name="export_players">Export</string>

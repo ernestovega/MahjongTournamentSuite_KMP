@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Togli un foglio</string>
     <string name="add_a_sheet">Aggiungi un foglio</string>
     <string name="create_pdf">Crea PDF</string>
-    <string name="generate_id_card_preview">Genera l'anteprima dei cartellini</string>
+    <string name="id_card_preview">Anteprima del cartellino</string>
+    <string name="id_card_preview_generating">Creazione dell'anteprima del cartellino</string>
+    <string name="id_card_preview_failed">Impossibile creare l'anteprima. Verrà riprovata alla prossima modifica.</string>
     <string name="unsaved_changes">Modifiche non salvate</string>
     <string name="you_have_unsaved_changes_save_them">Hai modifiche non salvate. Salvarle prima di continuare?</string>
     <string name="discard">Scarta</string>
@@ -554,7 +556,6 @@
     <string name="save_ema_report">Salva i risultati EMA</string>
     <string name="save_id_cards">Salva i cartellini</string>
     <string name="save_id_list">Salva l'elenco di identificazione</string>
-    <string name="save_id_card_proof">Salva la bozza dei cartellini</string>
     <string name="import_players">Importa</string>
     <string name="import_players_title">Importa giocatori da un file</string>
     <string name="export_players">Esporta</string>

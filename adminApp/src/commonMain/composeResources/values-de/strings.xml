@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Ein Blatt entfernen</string>
     <string name="add_a_sheet">Ein Blatt hinzufügen</string>
     <string name="create_pdf">PDF erstellen</string>
-    <string name="generate_id_card_preview">Vorschau der Ausweise erstellen</string>
+    <string name="id_card_preview">Vorschau des Ausweises</string>
+    <string name="id_card_preview_generating">Vorschau des Ausweises wird erstellt</string>
+    <string name="id_card_preview_failed">Die Vorschau konnte nicht erstellt werden. Sie wird bei der nächsten Änderung erneut versucht.</string>
     <string name="unsaved_changes">Ungespeicherte Änderungen</string>
     <string name="you_have_unsaved_changes_save_them">Du hast ungespeicherte Änderungen. Vor dem Fortfahren speichern?</string>
     <string name="discard">Verwerfen</string>
@@ -554,7 +556,6 @@
     <string name="save_ema_report">EMA-Ergebnisse speichern</string>
     <string name="save_id_cards">Ausweise speichern</string>
     <string name="save_id_list">ID-Liste speichern</string>
-    <string name="save_id_card_proof">Ausweis-Probedruck speichern</string>
     <string name="import_players">Importieren</string>
     <string name="import_players_title">Spieler aus einer Datei importieren</string>
     <string name="export_players">Exportieren</string>

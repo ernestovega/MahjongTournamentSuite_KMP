@@ -84,6 +84,11 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.CalculateStatisticsUse
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 
 /** What a write of a screenshot test gets: screenshots never write, so a write that runs is a mistake of the test. */
+// A real image from the server (renderIdCardProofImage), so the preview of the tournament form shows a card.
+private val fakeIdCardProof: ByteArray by lazy {
+    checkNotNull(ScreenshotTournamentRepository::class.java.getResourceAsStream("/fake-id-card-proof.png")).use { it.readBytes() }
+}
+
 private fun <T> noWrite(): AppResult<T> = AppResult.Failure(AppError.Unexpected("Screenshots do not write"))
 
 private fun <T> ok(value: T): AppResult<T> = AppResult.Success(value)
@@ -121,7 +126,7 @@ open class ScreenshotTournamentRepository(
     ): AppResult<Tournament> = noWrite()
 
     override suspend fun generateTournamentIdCards(tournamentId: String, sheet: IdCardSheetLayout?): AppResult<ByteArray> = noWrite()
-    override suspend fun generateIdCardProof(request: IdCardProofRequest): AppResult<ByteArray> = noWrite()
+    override suspend fun generateIdCardProof(request: IdCardProofRequest): AppResult<ByteArray> = AppResult.Success(fakeIdCardProof)
     override suspend fun listIdCardStaffCandidates(tournamentId: String): AppResult<List<IdCardStaffCandidate>> = AppResult.Success(emptyList())
     override suspend fun loadIdCardStaffNames(tournamentId: String): AppResult<List<String>> = AppResult.Success(emptyList())
     override suspend fun saveIdCardStaffNames(tournamentId: String, names: List<String>): AppResult<List<String>> = noWrite()

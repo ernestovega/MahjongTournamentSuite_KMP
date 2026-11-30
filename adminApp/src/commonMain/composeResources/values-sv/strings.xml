@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Ta bort ett ark</string>
     <string name="add_a_sheet">Lägg till ett ark</string>
     <string name="create_pdf">Skapa PDF</string>
-    <string name="generate_id_card_preview">Skapa förhandsvisning av ID-kort</string>
+    <string name="id_card_preview">Förhandsvisning av ID-kort</string>
+    <string name="id_card_preview_generating">Förhandsvisningen av ID-kortet skapas</string>
+    <string name="id_card_preview_failed">Förhandsvisningen kunde inte skapas. Den försöker igen vid nästa ändring.</string>
     <string name="unsaved_changes">Osparade ändringar</string>
     <string name="you_have_unsaved_changes_save_them">Du har osparade ändringar. Spara dem innan du fortsätter?</string>
     <string name="discard">Släng</string>
@@ -554,7 +556,6 @@
     <string name="save_ema_report">Spara EMA-resultat</string>
     <string name="save_id_cards">Spara ID-kort</string>
     <string name="save_id_list">Spara ID-lista</string>
-    <string name="save_id_card_proof">Spara provtryck av ID-kort</string>
     <string name="import_players">Importera</string>
     <string name="import_players_title">Importera spelare från en fil</string>
     <string name="export_players">Exportera</string>

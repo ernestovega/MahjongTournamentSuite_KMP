@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Quitar una hoja</string>
     <string name="add_a_sheet">Añadir una hoja</string>
     <string name="create_pdf">Crear PDF</string>
-    <string name="generate_id_card_preview">Generar la vista previa de la tarjeta</string>
+    <string name="id_card_preview">Vista previa de la tarjeta</string>
+    <string name="id_card_preview_generating">Generando la vista previa de la tarjeta</string>
+    <string name="id_card_preview_failed">No se pudo generar la vista previa. Se volverá a intentar al cambiar algún campo.</string>
     <string name="unsaved_changes">Cambios sin guardar</string>
     <string name="you_have_unsaved_changes_save_them">Tienes cambios sin guardar. ¿Quieres guardarlos antes de continuar?</string>
     <string name="discard">Descartar</string>
@@ -554,7 +556,6 @@
     <string name="save_ema_report">Guardar los resultados EMA</string>
     <string name="save_id_cards">Guardar las tarjetas de identificación</string>
     <string name="save_id_list">Guardar la lista de identificación</string>
-    <string name="save_id_card_proof">Guardar la prueba de la tarjeta</string>
     <string name="import_players">Importar</string>
     <string name="import_players_title">Importar jugadores desde un archivo</string>
     <string name="export_players">Exportar</string>

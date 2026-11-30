@@ -97,6 +97,9 @@ describe("document routes", () => {
       roundSchedules: [{ roundId: 1, date: "2026-10-01", startTime: "10:00" }, { roundId: 2, date: "later" }, null],
     });
     assert.equal(withLink.status, 200, message(withLink.body));
+    const image = await server.request("POST", "/tournaments/id-card-proof?format=png", { token: admin.token, body: base });
+    assert.equal(image.status, 200, message(image.body));
+    assert.equal(String(image.body).slice(1, 4), "PNG");
   });
 
   it("refuses a proof of the ID card with wrong fields or a logo too large", async () => {

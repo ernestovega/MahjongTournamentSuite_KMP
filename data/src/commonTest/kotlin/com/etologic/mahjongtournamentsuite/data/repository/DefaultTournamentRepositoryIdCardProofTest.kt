@@ -45,7 +45,8 @@ class DefaultTournamentRepositoryIdCardProofTest {
     private fun repository(status: HttpStatusCode) = DefaultTournamentRepository(
         backendApi = mockBackendApi { request ->
             assertEquals("/functions/tournaments/id-card-proof", request.url.encodedPath)
-            respond(ByteReadChannel("pdf"), status, headersOf(HttpHeaders.ContentType, "application/pdf"))
+            assertEquals("png", request.url.parameters["format"])
+            respond(ByteReadChannel("png"), status, headersOf(HttpHeaders.ContentType, "image/png"))
         },
         authRepository = FakeAuthRepository(),
         logger = Logger(StaticConfig(logWriterList = listOf(TelemetryLogWriter(telemetry))), "proof"),
@@ -59,7 +60,7 @@ class DefaultTournamentRepositoryIdCardProofTest {
     fun aProofReturnsTheFileAndSendsNoFailure() = runTest {
         val bytes = assertIs<AppResult.Success<ByteArray>>(repository(HttpStatusCode.OK).generateIdCardProof(request)).value
 
-        assertContentEquals("pdf".encodeToByteArray(), bytes)
+        assertContentEquals("png".encodeToByteArray(), bytes)
         assertEquals(emptyList(), telemetry.events)
     }
 

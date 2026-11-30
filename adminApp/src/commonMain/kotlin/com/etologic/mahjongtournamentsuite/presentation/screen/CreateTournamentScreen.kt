@@ -78,7 +78,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_DUR
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_EXTRA_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MatchTimeFields
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDateRangePickerDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentIdCardPreviewButton
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentIdCardPreview
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOptionSwitch
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOrganizersField
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentPlaceFields
@@ -789,15 +789,12 @@ fun CreateTournamentDialog(
                         null
                     },
                 )
-                TournamentIdCardPreviewButton(
+                TournamentIdCardPreview(
                     shortName = shortName,
                     primaryColor = mainOrganizer?.primaryColor ?: DEFAULT_ORGANIZATION_COLOR,
                     year = eventStartDate.toIsoTournamentDateOrNull()?.take(4).orEmpty(),
-                    associationLogoContentType = null,
-                    associationLogoBytes = null,
                     associationLogoUrl = mainOrganizer?.logoUrl,
                     roundSchedules = roundScheduleRows.toTournamentRoundSchedules(),
-                    onError = { errorMessage = it },
                 )
             },
             TournamentFormSection(
