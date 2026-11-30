@@ -552,9 +552,7 @@ private class BrandedTournamentRepository(
         tournament.copy(primaryColor = hex, organizers = organizers)
     },
 ) {
-    override suspend fun getRoundClocks(tournamentId: String): AppResult<RoundClocks> {
-        return if (runningClock) RunningClockTournamentRepository().getRoundClocks(tournamentId) else super.getRoundClocks(tournamentId)
-    }
+    override suspend fun getRoundClocks(tournamentId: String): AppResult<RoundClocks> = if (runningClock) RunningClockTournamentRepository().getRoundClocks(tournamentId) else super.getRoundClocks(tournamentId)
 }
 
 /** [ONGOING] hides its results from round 3 until the prize giving, not revealed yet. */

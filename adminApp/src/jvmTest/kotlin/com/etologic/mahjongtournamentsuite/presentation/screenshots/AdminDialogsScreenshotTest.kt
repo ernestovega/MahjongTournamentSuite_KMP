@@ -340,9 +340,7 @@ class AdminDialogsScreenshotTest {
 
     private fun qrTournament() = ScreenshotData.tournament(ONGOING).copy(numPlayers = 24, registration = RegistrationSettings(slug = "madridopen"))
 
-    private fun playerCountScreen(name: String, step: Int? = 0, withTeams: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-        adminScreenshots(name) { PlayerCountFrame(subtitle = "Madrid Open 2026", step = step, withTeams = withTeams, onBack = {}, content = content) }
-    }
+    private fun playerCountScreen(name: String, step: Int? = 0, withTeams: Boolean = false, content: @Composable ColumnScope.() -> Unit) = adminScreenshots(name) { PlayerCountFrame(subtitle = "Madrid Open 2026", step = step, withTeams = withTeams, onBack = {}, content = content) }
 
     private fun playerCountData(count: Int) = PlayerCountData(
         slots = (1..count).map { id -> PlayerCountSlot(id, nameOf(id), "1099${id.toString().padStart(4, '0')}", 0) },
