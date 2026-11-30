@@ -106,6 +106,8 @@
     <string name="show_first_3">Afficher les 3 premiers</string>
     <string name="previous_ranking_list">Liste de classement précédente</string>
     <string name="next_ranking_list">Liste de classement suivante</string>
+    <string name="ranking_control_previous_step">Écran précédent</string>
+    <string name="ranking_control_next_step">Écran suivant</string>
     <string name="show_fewer_rows">Afficher moins de lignes</string>
     <string name="show_more_rows">Afficher plus de lignes</string>
     <string name="use_a_shorter_page_interval">Utiliser un intervalle de page plus court</string>

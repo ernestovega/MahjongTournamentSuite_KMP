@@ -337,6 +337,17 @@ class RankingScreenUiTest {
         mainClock.advanceTimeBy(600)
         waitForIdle()
         onAllNodesWithText("On screen: Chicken hands").onFirst().assertExists()
+        // Back and on, one screen at a time: each list here takes one, so the steps go from list to list.
+        fun step(tag: String) {
+            pressClock += 1.seconds
+            onNodeWithTag(tag).performScrollTo().performClick()
+            mainClock.advanceTimeBy(600)
+            waitForIdle()
+        }
+        step("ranking_control_previous")
+        onAllNodesWithText("On screen: Players").onFirst().assertExists()
+        step("ranking_control_next")
+        onAllNodesWithText("On screen: Chicken hands").onFirst().assertExists()
         // Each control counts once in the analytics; the theme does not count.
         assertEquals(
             listOf(

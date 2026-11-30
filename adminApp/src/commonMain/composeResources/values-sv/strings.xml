@@ -106,6 +106,8 @@
     <string name="show_first_3">Visa de 3 första</string>
     <string name="previous_ranking_list">Föregående rankingsida</string>
     <string name="next_ranking_list">Nästa rankingsida</string>
+    <string name="ranking_control_previous_step">Föregående skärm</string>
+    <string name="ranking_control_next_step">Nästa skärm</string>
     <string name="show_fewer_rows">Visa färre rader</string>
     <string name="show_more_rows">Visa fler rader</string>
     <string name="use_a_shorter_page_interval">Använd kortare sidintervall</string>
