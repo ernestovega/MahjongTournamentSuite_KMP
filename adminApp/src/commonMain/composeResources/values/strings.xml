@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Remove a sheet</string>
     <string name="add_a_sheet">Add a sheet</string>
     <string name="create_pdf">Create PDF</string>
+    <string name="go_to_organizations">Go to organizations</string>
     <string name="id_card_preview">ID card preview</string>
     <string name="id_card_preview_generating">Creating the ID card preview</string>
     <string name="id_card_preview_failed">The preview could not be made. It will try again when you change a field.</string>

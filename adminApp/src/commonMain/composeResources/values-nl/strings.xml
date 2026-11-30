@@ -96,6 +96,7 @@
     <string name="remove_a_sheet">Een vel verwijderen</string>
     <string name="add_a_sheet">Een vel toevoegen</string>
     <string name="create_pdf">PDF maken</string>
+    <string name="go_to_organizations">Naar organisaties</string>
     <string name="id_card_preview">Voorbeeld van de ID-kaart</string>
     <string name="id_card_preview_generating">Voorbeeld van de ID-kaart wordt gemaakt</string>
     <string name="id_card_preview_failed">Het voorbeeld kon niet worden gemaakt. Het wordt opnieuw geprobeerd bij de volgende wijziging.</string>
