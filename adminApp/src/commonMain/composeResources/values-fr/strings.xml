@@ -1429,4 +1429,5 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control_change_round_message">Le classement projeté affichera les résultats à la fin du tour %1$d et restera sur ce tour jusqu’à ce que vous en choisissiez un autre.</string>
     <string name="ranking_control_change_round_latest">Le classement projeté affichera les résultats jusqu’au tour %1$d et suivra les nouveaux résultats au fur et à mesure.</string>
     <string name="ranking_control_change_round_confirm">Changer de tour</string>
+    <string name="co_organizer_logo_on_screen">Logo du co-organisateur</string>
 </resources>

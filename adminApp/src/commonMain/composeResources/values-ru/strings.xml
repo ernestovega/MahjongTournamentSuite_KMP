@@ -1483,4 +1483,5 @@
     <string name="ranking_control_change_round_message">Проецируемый рейтинг покажет результаты на конец раунда %1$d и останется на этом раунде, пока ты не выберешь другой.</string>
     <string name="ranking_control_change_round_latest">Проецируемый рейтинг покажет результаты до раунда %1$d и будет следовать новым результатам по мере их поступления.</string>
     <string name="ranking_control_change_round_confirm">Сменить раунд</string>
+    <string name="co_organizer_logo_on_screen">Логотип соорганизатора</string>
 </resources>

@@ -116,7 +116,7 @@ class WebAppsUiTest {
         onNodeWithText("App Store").assertIsNotEnabled()
         // The iPhone and, until a release has its DMG, the Intel Mac.
         onAllNodesWithText("Coming soon").assertCountEquals(2)
-        onNodeWithText("Macs with Intel").assertIsNotEnabled()
+        onNodeWithText("Intel").assertIsNotEnabled()
         onAllNodesWithText("version 1.0.1").assertCountEquals(0)
     }
 
@@ -131,14 +131,14 @@ class WebAppsUiTest {
             }
         }
         // Apple silicon and Intel, each with its own button (Ernesto, 30-nov-2026).
-        onNodeWithText("Macs with Apple silicon").assertExists()
-        onNodeWithText("Macs with Intel").assertExists()
+        onNodeWithText("Apple Silicon").assertExists()
+        onNodeWithText("Intel").assertExists()
         onAllNodesWithText("Download").assertCountEquals(2)
         // The Mac as one of the other systems also offers it: a card for each.
         device = AppPlatform.WINDOWS
         waitForIdle()
-        onNodeWithText("Macs with Apple silicon").assertIsEnabled()
-        onNodeWithText("Macs with Intel").assertIsEnabled()
+        onNodeWithText("Apple Silicon").assertIsEnabled()
+        onNodeWithText("Intel").assertIsEnabled()
     }
 
     @Test
@@ -150,7 +150,7 @@ class WebAppsUiTest {
                 }
             }
         }
-        onNodeWithText("Macs with Intel").assertExists()
+        onNodeWithText("Intel").assertExists()
         // The Intel Mac (a disabled big button) and the iPhone (a disabled card with the words under it).
         onAllNodesWithText("Coming soon").assertCountEquals(2)
         onNodeWithText("App Store").assertIsNotEnabled()
@@ -175,7 +175,7 @@ class WebAppsUiTest {
         }
         onAllNodesWithText("Download")[0].performClick()
         onNodeWithText("Google Play").performClick()
-        onNodeWithText("Macs with Intel").performClick()
+        onNodeWithText("Intel").performClick()
         waitForIdle()
         assertEquals(
             listOf(

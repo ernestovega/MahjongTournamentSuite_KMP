@@ -337,8 +337,8 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh√
     <string name="apps_ios">iPhone och iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
-    <string name="apps_mac_detail">Mac med Apple silicon</string>
-    <string name="apps_mac_intel_detail">Mac med Intel</string>
+    <string name="apps_mac_detail">Apple Silicon</string>
+    <string name="apps_mac_intel_detail">Intel</string>
     <string name="apps_windows_detail">Installationsprogram f√∂r Windows 10 och 11</string>
     <string name="apps_linux_detail">Debian och Ubuntu</string>
     <string name="apps_version">version %1$s</string>

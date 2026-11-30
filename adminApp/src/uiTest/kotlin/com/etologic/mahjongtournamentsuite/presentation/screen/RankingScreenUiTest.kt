@@ -81,6 +81,18 @@ class RankingScreenUiTest {
         )
     }
 
+    /** [playedToday] with a second round scored too, to choose between rounds. */
+    private fun twoRoundsPlayedToday() = playedToday().apply {
+        tournaments = tournaments.map { it.copy(numRounds = 2) }
+        seed(
+            syncTable(version = 1, roundId = 2, tableId = 1, eastScore = "-16")
+                .copy(playerSouthScore = "48", playerWestScore = "-16", playerNorthScore = "-16"),
+            syncHands(score = "24").mapIndexed { index, hand ->
+                if (index == 0) hand.copy(playerWinnerId = "2", playerLooserId = "1", isDone = true) else hand
+            },
+        )
+    }
+
     /** A screen that is on: the check for new hands waits while the screen is hidden. */
     private class ShownScreen : LifecycleOwner {
         private val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
@@ -465,7 +477,7 @@ class RankingScreenUiTest {
     @Test
     fun theControlChoosesTheRoundWhoseRankingShows() = runComposeUiTest {
         RankingDisplayLink.reset()
-        show(playedToday(), withControl = true)
+        show(twoRoundsPlayedToday(), withControl = true)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
         val last = RankingDisplayLink.status.value.getValue("t1").roundsWithResults.last()
         assertEquals(last, RankingDisplayLink.status.value.getValue("t1").round)
@@ -478,7 +490,8 @@ class RankingScreenUiTest {
         assertEquals(null, RankingDisplayLink.control("t1").round, "the last round follows the new results")
 
         // Another round asks first, because the room sees the change (Ernesto, 2026-11-30).
-        if (last > 1) {
+        assertEquals(2, last)
+        run {
             onNodeWithTag("round_tab_${last - 1}").performClick()
             onNodeWithText("Show the ranking after round ${last - 1}?").assertExists()
             onNodeWithText("Cancel", ignoreCase = true).performClick()

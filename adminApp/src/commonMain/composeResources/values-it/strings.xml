@@ -1429,4 +1429,5 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_control_change_round_message">La classifica proiettata mostrerà i risultati alla fine del turno %1$d e resterà su quel turno finché non ne scegli un altro.</string>
     <string name="ranking_control_change_round_latest">La classifica proiettata mostrerà i risultati fino al turno %1$d e seguirà i nuovi risultati man mano che arrivano.</string>
     <string name="ranking_control_change_round_confirm">Cambia turno</string>
+    <string name="co_organizer_logo_on_screen">Logo del co-organizzatore</string>
 </resources>

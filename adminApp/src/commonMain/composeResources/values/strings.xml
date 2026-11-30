@@ -1429,4 +1429,5 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_control_change_round_message">The projected ranking will change to show the results at the end of round %1$d, and will stay on that round until you choose another one.</string>
     <string name="ranking_control_change_round_latest">The projected ranking will change to show the results up to round %1$d, and will follow the new results as they come in.</string>
     <string name="ranking_control_change_round_confirm">Change round</string>
+    <string name="co_organizer_logo_on_screen">Co-organizer logo</string>
 </resources>
