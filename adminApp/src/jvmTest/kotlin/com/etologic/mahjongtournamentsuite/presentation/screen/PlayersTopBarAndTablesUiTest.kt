@@ -83,10 +83,10 @@ class PlayersTopBarAndTablesUiTest {
     fun everyPlayerShowsTheTablesOfEveryRound() = runComposeUiTest {
         show { PlayersScreen(it, ScreenshotData.ONGOING) }
         waitForText("04010001")
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesTag).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
         // No button to open them: every row with tables shows its strip, with one cell per round.
-        check(onAllNodesWithContentDescription("Round 1 · Table", substring = true).fetchSemanticsNodes().isNotEmpty()) { "No cell of round 1." }
+        check(onAllNodesWithContentDescription("Round 1 · Table", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) { "No cell of round 1." }
         onAllNodesWithTag(TablesRoundStepperTag).assertCountEquals(0)
     }
 
@@ -94,7 +94,7 @@ class PlayersTopBarAndTablesUiTest {
     fun theGroupsByTableShowTheTablesOfOneRoundChosenAmongItsItems() = runComposeUiTest {
         show { PlayersScreen(it, ScreenshotData.ONGOING) }
         waitForText("04010001")
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesTag).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
         onAllNodes(hasClickAction() and hasText("Table")).onFirst().performClick()
         waitForIdle()

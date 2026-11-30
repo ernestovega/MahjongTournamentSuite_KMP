@@ -62,7 +62,7 @@ fun AppTopBarLeadingActions(
  * tournaments. On a phone it goes first in the three-dots menu.
  */
 @Composable
-fun AppTopBarTimerAction(onTimer: () -> Unit, label: String? = null) {
+fun AppTopBarTimerAction(label: String? = null, onTimer: () -> Unit) {
     TopBarButtonsLayout {
         AppTopBarButton(label ?: stringResource(Res.string.top_bar_timer), Icons.Default.AccessTime, onTimer)
     }

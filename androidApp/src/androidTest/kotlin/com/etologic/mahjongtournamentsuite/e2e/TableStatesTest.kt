@@ -29,8 +29,7 @@ class TableStatesTest : AdminE2eTest() {
     @Test
     fun totalsTableWithWrongSumShowsAWarning() {
         open("Test - Tables with only totals")
-        c.clickButton("Next round")
-        c.waitForText("Round 2")
+        c.goToRound(2)
         c.selectTable(2)
         c.waitForText("rather than 0", substring = true)
     }

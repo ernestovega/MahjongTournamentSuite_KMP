@@ -539,6 +539,7 @@
     <string name="timer_gong_start">Старт</string>
     <string name="timer_gong_resume">Продолжить</string>
     <string name="round_table_header">Раунд %1$d • Стол %2$d</string>
+    <string name="table_header">Стол %1$d</string>
     <string name="used_by">Используется: %1$s</string>
     <string name="showing_first_of">Показаны первые %1$d из %2$d. Введите больше, чтобы сузить список.</string>
     <string name="paging_pause">Приостановить автоматическое листание</string>
@@ -845,6 +846,7 @@
     <string name="round_control_closed">Закрыто</string>
     <string name="round_control_manual_warning">Этот раунд в ручном режиме: часы больше не решают, что могут делать игроки.\nТак будет, пока вы снова не поставите всё на По часам.</string>
     <string name="round_control_tables">Столы</string>
+    <string name="round_control_tables_completed">Завершено столов: %1$d из %2$d</string>
     <string name="round_control_tables_help">Статус (Идёт игра / Завершён)\nТа же отметка, что и переключатель Завершён в редакторе столов. Завершённый стол не принимает раздачи.\n\nВвод раздач\n• Как в раунде: использует режим раунда.\n• Открыто или Закрыто: важнее режима раунда.</string>
     <string name="round_control_table_completed">Завершён</string>
     <string name="round_control_table_all_hands_done">На этом столе сыграны все раздачи, поэтому он остаётся завершённым.\n\nЧтобы открыть его снова, измените одну из его раздач в редакторе столов.</string>

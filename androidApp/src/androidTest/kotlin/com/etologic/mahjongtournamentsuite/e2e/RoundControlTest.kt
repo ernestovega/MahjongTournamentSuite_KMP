@@ -10,16 +10,15 @@ import org.junit.After
 import org.junit.Test
 
 /**
- * Round control, the plan B of the Timer: an admin runs the clock of a round from a screen opened from the tournament,
- * decides by hand what the players can do, and marks tables as completed or in play.
+ * Round control, the plan B of the Timer: an admin runs the clock of a round from the fold under the round tabs of the
+ * tournament, decides by hand what the players can do, and marks tables as completed or in play.
  */
 class RoundControlTest : AdminE2eTest() {
     private fun openRoundControl(tournament: String = LIVE) {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
         c.waitForText("Players & results")
-        c.clickButton("Round control")
-        c.waitForText("What the players can do")
+        c.openRoundControl()
     }
 
     private fun controls(tournamentId: String): JSONArray =
@@ -49,7 +48,7 @@ class RoundControlTest : AdminE2eTest() {
         openRoundControl()
         // Round 4 of the live tournament runs, so the dialog opens on it and its chip is on screen.
         c.waitForText("Table 1")
-        c.onNodeWithTag("round_chip_4").assertIsSelected()
+        c.onNodeWithTag("round_tab_4").assertIsSelected()
         c.onNodeWithTag("hands_auto").assertIsSelected()
         c.onNodeWithTag("seats_auto").assertIsSelected()
     }
@@ -130,7 +129,7 @@ class RoundControlTest : AdminE2eTest() {
     @Test
     fun aStartWhileTheRoundBeforePlaysIsRefusedAndSaysWhy() {
         openRoundControl()
-        c.onNodeWithTag("round_chip_5").performScrollTo().performClick()
+        c.goToRound(5)
         c.waitForText("Not started")
         c.clickButton("Start")
         c.waitForText("Round 4 is still in play. Stop it before starting the next round.")
@@ -152,7 +151,7 @@ class RoundControlTest : AdminE2eTest() {
         c.waitUntil(SERVER_WAIT_MS) { isCompleted(4, 5) }
         check(!isCompleted(4, 9)) { "Table 9 of round 4 has no hands and should stay open after the Stop" }
 
-        c.onNodeWithTag("round_chip_5").performScrollTo().performClick()
+        c.goToRound(5)
         c.waitForText("Not started")
         c.clickButton("Start")
         c.waitForText("Start round 5?")
@@ -170,8 +169,7 @@ class RoundControlTest : AdminE2eTest() {
         c.openTournament(LIVE)
         c.waitForText("Players & results")
         c.waitForText("Timer")
-        c.clickButton("Round control")
-        c.waitForText("What the players can do")
+        c.openRoundControl()
     }
 
     @After

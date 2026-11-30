@@ -533,6 +533,7 @@
     <string name="timer_gong_start">Start</string>
     <string name="timer_gong_resume">Hervatten</string>
     <string name="round_table_header">Ronde %1$d • Tafel %2$d</string>
+    <string name="table_header">Tafel %1$d</string>
     <string name="used_by">Gebruikt door %1$s</string>
     <string name="showing_first_of">De eerste %1$d van %2$d worden getoond. Typ meer om de lijst te verkleinen.</string>
     <string name="paging_pause">Automatisch bladeren pauzeren</string>
@@ -827,6 +828,7 @@
     <string name="round_control_closed">Gesloten</string>
     <string name="round_control_manual_warning">Deze ronde staat in handmatige modus: de klok beslist niet meer wat de spelers kunnen doen.\nDat blijft zo tot je alles weer op Klok volgen zet.</string>
     <string name="round_control_tables">Tafels</string>
+    <string name="round_control_tables_completed">%1$d van %2$d tafels afgerond</string>
     <string name="round_control_tables_help">Status (In spel / Voltooid)\nDezelfde markering als de schakelaar Voltooid in de tafeleditor. Een voltooide tafel neemt geen handen meer aan.\n\nHanden invoeren\n• Zoals de ronde: gebruikt de modus van de ronde.\n• Open of Gesloten: gaat voor de ronde.</string>
     <string name="round_control_table_completed">Voltooid</string>
     <string name="round_control_table_all_hands_done">Alle handen van deze tafel zijn gespeeld, dus de tafel blijft voltooid.\n\nOm hem weer te openen, wijzig je een van zijn handen in de tafeleditor.</string>

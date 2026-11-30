@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.ControlMode
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
@@ -40,13 +41,15 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.isAssigned
 import com.etologic.mahjongtournamentsuite.domain.model.map
+import com.etologic.mahjongtournamentsuite.domain.model.of
+import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.presentation.ActivityRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
-import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -79,6 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.sync.ActivityTracker
 import com.etologic.mahjongtournamentsuite.presentation.sync.PollSchedule
 import com.etologic.mahjongtournamentsuite.presentation.sync.TableSyncPoller
 import com.etologic.mahjongtournamentsuite.presentation.sync.trackActivity
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsSpacing
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -86,6 +90,7 @@ import com.etologic.mahjongtournamentsuite.presentation.util.dataStatus
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import com.etologic.mahjongtournamentsuite.presentation.util.tournamentDataRevision
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -97,18 +102,22 @@ import mahjongtournamentsuite.adminapp.generated.resources.assign_all_before_exp
 import mahjongtournamentsuite.adminapp.generated.resources.ema_report
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_button
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_auto
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_closed
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_hands
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_open
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_seats
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables_completed
+import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.save_ema_report
 import mahjongtournamentsuite.adminapp.generated.resources.scope_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.score_sheets_title
 import mahjongtournamentsuite.adminapp.generated.resources.statistics
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_button
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
+import mahjongtournamentsuite.adminapp.generated.resources.timer_control_button
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
-import mahjongtournamentsuite.adminapp.generated.resources.timer_control_button
-import kotlin.time.Clock
 
 private sealed class RoundEditorAction {
     data object Back : RoundEditorAction()
@@ -572,7 +581,9 @@ fun TournamentScreen(
                 controller = tablesController,
                 loadTables = { mode -> repositoryForControl.listTournamentTables(tournamentId, null, mode) },
                 onBack = {},
-                parts = RoundControlParts.TABLES,
+                // On the desktop and the web the clock is in Timer control. On Android and iOS, where the Timer opens over the
+                // app, Round control keeps the clock too, as before.
+                parts = if (timerControlsInSeparateScreen) RoundControlParts.TABLES else RoundControlParts.ALL,
                 embedded = true,
                 round = selectedRoundId,
                 onSelectRound = { requestAction(RoundEditorAction.SelectRound(it)) },
@@ -580,6 +591,17 @@ fun TournamentScreen(
             )
         }
     }
+    // The folded Round control says how the round is, and the tab of the round in play shows it.
+    LaunchedEffect(tournamentId) { tablesController.refresh(reloadTournament = true) }
+    val controlState by tablesController.state.collectAsState()
+    val runningRoundId = controlState.clocks.runningRound(controlState.durationMinutes, controlState.serverNow(Clock.System.now().toEpochMilliseconds()))
+    val roundControlNow = controlState.controls.of(selectedRoundId ?: 1)
+    val roundTablesNow = allTables.filter { it.roundId == selectedRoundId }
+    val roundControlSummary = listOf(
+        stringResource(Res.string.round_control_hands) + ": " + stringResource(roundControlNow.hands.label()),
+        stringResource(Res.string.round_control_seats) + ": " + stringResource(roundControlNow.seats.label()),
+        stringResource(Res.string.round_control_tables_completed, roundTablesNow.count { it.isCompleted }, roundTablesNow.size),
+    ).joinToString(" · ")
     Box(modifier = Modifier.trackActivity(activity)) {
         AppScaffold(
             pullToRefresh = pullToRefresh.takeIf { !hasUnsavedChanges },
@@ -684,6 +706,8 @@ fun TournamentScreen(
                             roundControl = roundControl,
                             roundControlExpanded = roundControlExpanded,
                             onToggleRoundControl = { if (!isLoading) perform(RoundEditorAction.RoundControl) },
+                            roundControlSummary = roundControlSummary,
+                            runningRoundId = runningRoundId,
                         )
                         if (dataStatus.isNotBlank() && !LocalCompactLayout.current) {
                             Text(
@@ -724,3 +748,11 @@ private data class HandsNotDoneSave(
     val tableIds: List<Int>?,
     val hands: List<HandNotDone>,
 )
+
+/** The name of a mode of Round control, as its radio button says it. */
+private fun ControlMode.label() = when (this) {
+    ControlMode.AUTO -> Res.string.round_control_auto
+    ControlMode.OPEN -> Res.string.round_control_open
+    ControlMode.CLOSED -> Res.string.round_control_closed
+}
+

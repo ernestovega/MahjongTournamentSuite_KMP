@@ -29,6 +29,8 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -223,6 +225,16 @@ private class ScreenHarness(
         waitForIdle()
     }
 
+    /**
+     * Presses a table chip. The chips are at the top of the card of the table, which scrolls with the screen, so the
+     * screen goes back to the top first.
+     */
+    fun ComposeUiTest.clickTableChip(tag: String) {
+        onNodeWithTag("tournament_scroll").performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) }
+        waitForIdle()
+        onNodeWithTag(tag).performClick()
+    }
+
     fun ComposeUiTest.typeInFirstField(text: String) {
         onAllNodes(hasSetTextAction())[0].performTextInput(text)
         waitForIdle()
@@ -230,7 +242,7 @@ private class ScreenHarness(
 
     fun ComposeUiTest.loadScreen(tableId: Int = 1) {
         show()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Round 1 • Table $tableId").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table $tableId").fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
     }
 }
@@ -250,7 +262,7 @@ class TournamentScreenUiTest {
         with(ScreenHarness()) {
             loadScreen()
 
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
+            onNodeWithText("Table 1").assertExistsOnScreen()
         }
     }
 
@@ -285,7 +297,7 @@ class TournamentScreenUiTest {
             waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("table_1_completed").assertIsSelected() }.isSuccess }
             pass(5)
             onAllNodesWithText("Table updated").assertCountEquals(0)
-            onNodeWithText("Round 1 • Table 1").assertExists()
+            onAllNodesWithText("Table 1").onFirst().assertExists()
         }
     }
 
@@ -379,7 +391,7 @@ class TournamentScreenUiTest {
             waitForIdle()
 
             onAllNodesWithText("Table updated").assertCountEquals(0)
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
+            onNodeWithText("Table 1").assertExistsOnScreen()
         }
     }
 
@@ -435,11 +447,11 @@ class TournamentScreenUiTest {
             loadScreen()
             typeInFirstField("7")
 
-            onNodeWithTag("table-chip-2").performClick()
+            clickTableChip("table-chip-2")
             waitForIdle()
 
             onNodeWithText("Unsaved changes").assertExistsOnScreen()
-            onAllNodesWithText("Round 1 • Table 2").assertCountEquals(0)
+            onAllNodesWithText("Table 2").assertCountEquals(0)
         }
     }
 
@@ -448,13 +460,13 @@ class TournamentScreenUiTest {
         with(ScreenHarness()) {
             loadScreen()
             typeInFirstField("7")
-            onNodeWithTag("table-chip-2").performClick()
+            clickTableChip("table-chip-2")
             waitForIdle()
 
             onNodeWithText("Discard").performClick()
             waitForIdle()
 
-            onNodeWithText("Round 1 • Table 2").assertExistsOnScreen()
+            onNodeWithText("Table 2").assertExistsOnScreen()
         }
     }
 
@@ -463,13 +475,13 @@ class TournamentScreenUiTest {
         with(ScreenHarness()) {
             loadScreen()
             typeInFirstField("7")
-            onNodeWithTag("table-chip-2").performClick()
+            clickTableChip("table-chip-2")
             waitForIdle()
 
             onNodeWithText("Cancel").performClick()
             waitForIdle()
 
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
+            onNodeWithText("Table 1").assertExistsOnScreen()
             onNodeWithText("Save").assertExistsOnScreen()
         }
     }
@@ -516,7 +528,7 @@ class TournamentScreenUiTest {
             onNodeWithText("Save and next table").performClick()
             waitForIdle()
 
-            onNodeWithText("Round 1 • Table 2").assertExistsOnScreen()
+            onNodeWithText("Table 2").assertExistsOnScreen()
             assertTrue(server.calls.any { it.startsWith("save 1/1 v1") })
         }
     }
@@ -531,8 +543,8 @@ class TournamentScreenUiTest {
             onNodeWithText("Save and next table").performClick()
             waitForIdle()
 
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
-            onAllNodesWithText("Round 1 • Table 2").assertCountEquals(0)
+            onNodeWithText("Table 1").assertExistsOnScreen()
+            onAllNodesWithText("Table 2").assertCountEquals(0)
             onNodeWithText("Table updated").assertExistsOnScreen()
         }
     }
@@ -562,10 +574,10 @@ class TournamentScreenUiTest {
             onAllNodesWithText("Table updated").assertCountEquals(0)
             onAllNodesWithText("Tables updated").assertCountEquals(0)
             // The data is current when the user opens the table.
-            onNodeWithTag("table-chip-2").performClick()
+            clickTableChip("table-chip-2")
             waitForIdle()
             assertTrue(server.calls.any { it == "manifest" }, "the poll saw the change")
-            onNodeWithText("Round 1 • Table 2").assertExistsOnScreen()
+            onNodeWithText("Table 2").assertExistsOnScreen()
         }
     }
 
@@ -574,14 +586,14 @@ class TournamentScreenUiTest {
         with(ScreenHarness()) {
             loadScreen()
             typeInFirstField("7")
-            onNodeWithTag("table-chip-2").performClick()
+            clickTableChip("table-chip-2")
             waitForIdle()
 
             onAllNodesWithText("Save").onLast().performClick()
             waitForIdle()
 
             assertTrue(server.calls.any { it.startsWith("save 1/1 v1") })
-            onNodeWithText("Round 1 • Table 2").assertExistsOnScreen()
+            onNodeWithText("Table 2").assertExistsOnScreen()
         }
     }
 
@@ -590,15 +602,15 @@ class TournamentScreenUiTest {
         with(ScreenHarness()) {
             loadScreen()
             typeInFirstField("7")
-            onNodeWithTag("table-chip-2").performClick()
+            clickTableChip("table-chip-2")
             waitForIdle()
             server.otherUserSaves(1, 1, handScore = "24")
 
             onAllNodesWithText("Save").onLast().performClick()
             waitForIdle()
 
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
-            onAllNodesWithText("Round 1 • Table 2").assertCountEquals(0)
+            onNodeWithText("Table 1").assertExistsOnScreen()
+            onAllNodesWithText("Table 2").assertCountEquals(0)
             onNodeWithText("Table updated").assertExistsOnScreen()
         }
     }
@@ -857,7 +869,7 @@ class TournamentScreenUiTest {
         with(ScreenHarness(roundCount = 0)) {
             show()
             waitForIdle()
-            onAllNodesWithText("Round 1 • Table 1").assertCountEquals(0)
+            onAllNodesWithText("Table 1").assertCountEquals(0)
         }
     }
 
@@ -867,7 +879,7 @@ class TournamentScreenUiTest {
             show()
             waitForText("Players of t1")
             onNodeWithText("Players of t1").performClick()
-            waitForText("Round 1 • Table 1")
+            waitForText("Table 1")
             waitForIdle()
             onAllNodesWithText("Players of t1").assertCountEquals(0)
         }
@@ -877,7 +889,7 @@ class TournamentScreenUiTest {
     fun backGoesToTheScreenBefore() = runComposeUiTest {
         with(ScreenHarness(fromList = true)) {
             show()
-            waitForText("Round 1 • Table 1")
+            waitForText("Table 1")
             onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
             waitForText("Tournament list")
         }
@@ -937,7 +949,7 @@ class TournamentScreenUiTest {
         with(ScreenHarness()) {
             loadScreen()
             waitForIdle()
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
+            onNodeWithText("Table 1").assertExistsOnScreen()
             // "Ranking Control" goes to the control of the ranking; the projection opens from there (Ernesto, 2026-11-30).
             onAllNodes((hasText("Ranking Control") or hasContentDescription("Ranking Control")) and hasClickAction()).onFirst().performClick()
             waitForIdle()
@@ -979,11 +991,13 @@ class TournamentScreenUiTest {
     }
 
     @Test
-    fun theNextRoundButtonOpensTheTablesOfTheNextRound() = runComposeUiTest {
+    fun theTabOfARoundOpensItsTables() = runComposeUiTest {
         with(ScreenHarness(roundCount = 2)) {
             loadScreen()
-            onNode(hasContentDescription("Next round")).performClick()
-            waitForText("Round 2 • Table 1")
+            // The rounds are tabs under the top bar (Ernesto, 2026-11-30).
+            onNodeWithTag("round_tab_2").performClick()
+            waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("round_tab_2").assertIsSelected() }.isSuccess }
+            waitForText("Table 1")
         }
     }
 
