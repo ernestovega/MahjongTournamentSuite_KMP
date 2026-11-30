@@ -15,10 +15,10 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `domain`: business rules, use cases | 6,144 | 284 | – | – | – | – | – | 100 % | 95 % |
 | `data`: repositories, network, telemetry | 8,214 | 530 | – | – | – | – | – | 99 % | 90 % |
-| `designsystem`: theme, base components | 2,294 | – | 39 | 4 | – | – | – | 94 % | 61 % |
-| `ui`: shared Compose components | 19,571 | 116 | 374 | 27 | – | – | – | 97 % | 72 % |
-| `adminApp`: admin screens | 40,190 | 427 | 714 | 122 | – | 174 | 5 | 93 % | 72 % |
-| `playerApp`: player screens | 12,769 | 222 | 227 | 61 | – | 74 | 8 | 95 % | 69 % |
+| `designsystem`: theme, base components | 2,291 | – | 39 | 4 | – | – | – | 94 % | 61 % |
+| `ui`: shared Compose components | 19,558 | 116 | 374 | 27 | – | – | – | 97 % | 72 % |
+| `adminApp`: admin screens | 40,191 | 427 | 714 | 122 | – | 174 | 5 | 93 % | 72 % |
+| `playerApp`: player screens | 12,756 | 222 | 227 | 61 | – | 74 | 8 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,148 | 68 | – | – | 386 | – | – | 93 % | 86 % |
 | Backend: services | 17,140 | 469 | – | – | 304 | – | – | 96 % | 88 % |
@@ -26,7 +26,7 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Backend: maintenance and seed scripts | 2,837 | 6 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 7,524 | 128 | – | – | – | – | – | – | – |
-| **Total** | **121,353** | **2,290** | **1,354** | **214** | **690** | **248** | **13** | **95 %** | **76 %** |
+| **Total** | **121,325** | **2,290** | **1,354** | **214** | **690** | **248** | **13** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.

@@ -807,8 +807,9 @@ private fun DisplayCard(
             tag = "ranking_control_seconds",
         )
         // A small copy of each logo beside its switch, so it is clear which one shows (Ernesto, 2026-11-30).
-        MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
-            tournament?.mainOrganizerLogo()?.let { logoUrl ->
+        // Without a logo of the organizer there is nothing to show, so no switch either (Ernesto, 2026-11-30).
+        tournament?.mainOrganizerLogo()?.let { logoUrl ->
+            MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
                 OrganizationLogo(
                     name = tournament.mainOrganizerName(),
                     logoUrl = logoUrl,
@@ -816,8 +817,8 @@ private fun DisplayCard(
                     size = LOGO_THUMBNAIL_SIZE,
                     modifier = Modifier.testTag("ranking_control_organizer_logo_thumbnail"),
                 )
+                Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             }
-            Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         }
         MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
             EmaLogo(size = LOGO_THUMBNAIL_SIZE)
