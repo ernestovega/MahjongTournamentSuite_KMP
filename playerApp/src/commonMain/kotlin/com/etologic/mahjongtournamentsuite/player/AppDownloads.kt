@@ -472,10 +472,10 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
         val besideTheName = !MtsTheme.windowWidth.isCompact &&
             maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
         val single = options.size == 1
-        // The version over the button: at the right with the button beside the name, at the left with it under.
+        // The version over the button, centered on it (Ernesto, 30-nov-2026).
         val action: @Composable (AppOption) -> Unit = { option ->
             val url = option.url
-            Column(horizontalAlignment = if (besideTheName) Alignment.End else Alignment.Start) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 AppVersion(option)
                 if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(option.buttonText) }
             }
