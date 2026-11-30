@@ -33,13 +33,22 @@ import kotlin.random.Random
 
 /**
  * The celebration of a place of the podium when it shows (Ernesto, 2026-11-30), stronger the higher the place: the
- * third gets a burst of confetti; the second, more confetti, a halo and twinkling stars around its photo; the winner, all
+ * third gets a burst of confetti and a halo; the second, more confetti, a brighter halo and twinkling stars around its photo; the winner, all
  * that in gold, fireworks over the podium and a light rain of confetti that goes on while the podium is on screen.
  *
  * [anchor] is the photo (or the name) of the place, in the coordinates of this canvas, which covers the podium.
  */
 @Composable
-internal fun RankingCelebration(place: Int, anchor: Rect, modifier: Modifier = Modifier) {
+internal fun RankingCelebration(
+    place: Int,
+    anchor: Rect,
+    modifier: Modifier = Modifier,
+    /**
+     * The halo goes behind the podium, so the flag and the trophy on the photo stay on top of it (Ernesto, 2026-11-30):
+     * true draws only the halo, false all the rest.
+     */
+    behind: Boolean = false,
+) {
     val colors = listOf(
         MtsTheme.colors.medalGold,
         MaterialTheme.colorScheme.primary,
@@ -60,10 +69,14 @@ internal fun RankingCelebration(place: Int, anchor: Rect, modifier: Modifier = M
     val twinkle = loops.animateFloat(0f, 1f, infiniteRepeatable(tween(TWINKLE_MILLIS, easing = LinearEasing), RepeatMode.Restart), label = "twinkle")
     val rain = loops.animateFloat(0f, 1f, infiniteRepeatable(tween(RAIN_MILLIS, easing = LinearEasing), RepeatMode.Restart), label = "rain")
     val bits = remember(place) { celebrationBits(place) }
-    Canvas(modifier.testTag("ranking_celebration_$place")) {
+    Canvas(modifier.then(if (behind) Modifier else Modifier.testTag("ranking_celebration_$place"))) {
         val time = intro.value * INTRO_SECONDS
         val piece = 7.dp.toPx()
-        if (place <= 2) drawHalo(anchor, medal, shine, time, twinkle.value, strong = place == 1)
+        if (behind) {
+            // Every place has its halo, brighter the higher it is (Ernesto, 2026-11-30).
+            drawHalo(anchor, medal, shine, time, twinkle.value, place)
+            return@Canvas
+        }
         if (place == 1) bits.fireworks.forEach { drawFirework(it, time, colors) }
         bits.burst.forEach { drawBurstBit(it, anchor.center, time, piece, colors) }
         if (place <= 2) bits.stars.forEach { drawStar(it, anchor, time, twinkle.value, medal, shine) }
@@ -179,13 +192,17 @@ private fun DrawScope.drawBit(center: Offset, bit: Bit, degrees: Float, piece: F
     }
 }
 
+/** How far the halo of each place goes, in radii of its photo, and how bright it is: first, second, third. */
+private val HALO_REACH = floatArrayOf(2.1f, 1.75f, 1.55f)
+private val HALO_ALPHA = floatArrayOf(0.5f, 0.38f, 0.3f)
+
 /** A halo of the medal color around the photo: a flash when the place shows, then a slow glow. */
-private fun DrawScope.drawHalo(anchor: Rect, medal: Color, shine: Color, time: Float, twinkle: Float, strong: Boolean) {
+private fun DrawScope.drawHalo(anchor: Rect, medal: Color, shine: Color, time: Float, twinkle: Float, place: Int) {
     val radius = anchor.width / 2f
     val flash = (1f - time / 1.2f).coerceIn(0f, 1f)
     val pulse = 0.5f + 0.5f * sin(twinkle * 2f * PI.toFloat())
-    val reach = radius * (if (strong) 2.1f else 1.75f) * (1f + 0.5f * flash)
-    val alpha = ((if (strong) 0.5f else 0.38f) + 0.15f * pulse + 0.4f * flash).coerceAtMost(1f) * (time / 0.25f).coerceIn(0f, 1f)
+    val reach = radius * HALO_REACH[place - 1] * (1f + 0.5f * flash)
+    val alpha = (HALO_ALPHA[place - 1] + 0.15f * pulse + 0.4f * flash).coerceAtMost(1f) * (time / 0.25f).coerceIn(0f, 1f)
     val inner = (radius * 0.92f / reach).coerceIn(0f, 0.95f)
     drawCircle(
         brush = Brush.radialGradient(

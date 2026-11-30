@@ -17,13 +17,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -340,6 +344,13 @@ internal fun RankingPodium(
         val anchors = remember { mutableStateMapOf<Int, Rect>() }
         var podiumOrigin by remember { mutableStateOf(Offset.Zero) }
         Box(Modifier.onGloballyPositioned { podiumOrigin = it.positionInRoot() }) {
+            top.forEachIndexed { index, row ->
+                val place = index + 1
+                val anchor = anchors[place]
+                if (!row.isMasked && anchor != null) {
+                    key(page.key, place, "halo") { RankingCelebration(place, anchor.translate(-podiumOrigin), Modifier.matchParentSize(), behind = true) }
+                }
+            }
             Row(verticalAlignment = Alignment.Bottom) {
                 listOf(1, 0, 2).mapNotNull { index -> top.getOrNull(index)?.let { index + 1 to it } }.forEach { (place, row) ->
                     RankingPodiumStep(page, place, row, stepWidth, height, compact, big = alone && !compact, onAnchor = { anchors[place] = it })
@@ -413,6 +424,20 @@ private fun RankingPodiumStep(
                     } else {
                         PlayerPhoto(row.photoUrl, row.name, size = photoSize - ring * 3.2f)
                     }
+                }
+                // A trophy in the colour of the medal on top of the photo (Ernesto, 2026-11-30).
+                val trophySize = photoSize * 0.3f
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .offset(y = -trophySize * 0.55f)
+                        .size(trophySize)
+                        .background(MaterialTheme.colorScheme.background, CircleShape)
+                        .border(ring * 0.6f, medal, CircleShape)
+                        .padding(trophySize * 0.16f)
+                        .testTag("ranking_podium_trophy_$place"),
+                ) {
+                    Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = medal, modifier = Modifier.fillMaxSize())
                 }
                 // The flag is a badge on the lower right of the photo, so the name below stays in the middle.
                 if (showFlag) RankingFlagBadge(row.country, width = photoSize * 0.36f, ring = ring, modifier = Modifier.align(Alignment.BottomEnd))
@@ -563,8 +588,13 @@ internal fun RankingTitleCarousel(titles: List<String>, current: Int, compact: B
     val measurer = rememberTextMeasurer()
     val widths = remember(titles, style) { titles.map { measurer.measure(it.uppercase(), style, maxLines = 1, softWrap = false).size.width.toFloat() } }
     val centerHalf by animateFloatAsState((widths.getOrNull(current) ?: 0f) / 2f, tween(CAROUSEL_MILLIS, easing = FastOutSlowInEasing), label = "carouselCenter")
-    Box(modifier.clipToBounds(), contentAlignment = Alignment.Center) {
-        val gap = with(LocalDensity.current) { MtsTheme.spacing.xl.toPx() }
+    val density = LocalDensity.current
+    val gap = with(density) { MtsTheme.spacing.xl.toPx() }
+    // Room for the widest title with the widest one beside it on each side, so the titles beside are never cut by the
+    // edges (Ernesto, 2026-11-30). On a phone there is nothing beside.
+    val sideRoom = if (compact) 0f else 2f * (gap + (widths.maxOrNull() ?: 0f) * CAROUSEL_SIDE_SCALE)
+    val minWidth = with(density) { ((widths.maxOrNull() ?: 0f) + sideRoom).toDp() }
+    Box(modifier.widthIn(min = minWidth).clipToBounds(), contentAlignment = Alignment.Center) {
         titles.forEachIndexed { index, title ->
             val target = rankingCarouselSlot(index, current, titles.size).toFloat()
             val position = remember { Animatable(target) }
