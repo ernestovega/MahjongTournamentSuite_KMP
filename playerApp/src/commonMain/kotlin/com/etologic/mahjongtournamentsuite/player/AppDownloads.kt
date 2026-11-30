@@ -68,6 +68,7 @@ import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_iphone
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_linux
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_windows
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
@@ -277,11 +278,12 @@ fun appPlatformOfUserAgent(userAgent: String, touchPoints: Int = 0): AppPlatform
     }
 }
 
-/** The logo of each system (Ernesto, 29-nov-2026): Apple for iPhone, iPad and Mac, Tux for Linux. */
+/** The logo of each system (Ernesto, 29-nov-2026): an iPhone for iPhone and iPad (30-nov), Apple for Mac, Tux for Linux. */
 private val AppPlatform.icon: DrawableResource
     get() = when (this) {
         AppPlatform.ANDROID -> Res.drawable.ic_platform_android
-        AppPlatform.IOS, AppPlatform.MACOS -> Res.drawable.ic_platform_apple
+        AppPlatform.IOS -> Res.drawable.ic_platform_iphone
+        AppPlatform.MACOS -> Res.drawable.ic_platform_apple
         AppPlatform.WINDOWS -> Res.drawable.ic_platform_windows
         AppPlatform.LINUX -> Res.drawable.ic_platform_linux
     }
