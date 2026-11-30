@@ -341,7 +341,7 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="apps_mac_intel_detail">Mac mit Intel</string>
     <string name="apps_windows_detail">Installationsprogramm für Windows 10 und 11</string>
     <string name="apps_linux_detail">Debian und Ubuntu</string>
-    <string name="apps_detail_version">%1$s · Version %2$s</string>
+    <string name="apps_version">Version %1$s</string>
     <string name="apps_download">Herunterladen</string>
     <string name="apps_go_to_store">Zu %1$s</string>
     <string name="apps_soon">Demnächst</string>
