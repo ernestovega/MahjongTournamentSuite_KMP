@@ -556,6 +556,7 @@
     <string name="dev_versions">Versioni</string>
     <string name="dev_downloads">Download</string>
     <string name="dev_api_docs">API (Swagger)</string>
+    <string name="dev_api_health">API health</string>
     <string name="dev_architecture_docs">Architettura (GitHub)</string>
     <string name="dev_privacy_policy">Informativa sulla privacy</string>
     <string name="dev_staging">Staging (sito di prova)</string>

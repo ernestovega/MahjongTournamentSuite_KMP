@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Palette
@@ -30,6 +31,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLi
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.design_system
 import mahjongtournamentsuite.ui.generated.resources.dev_api_docs
+import mahjongtournamentsuite.ui.generated.resources.dev_api_health
 import mahjongtournamentsuite.ui.generated.resources.dev_architecture_docs
 import mahjongtournamentsuite.ui.generated.resources.dev_downloads
 import mahjongtournamentsuite.ui.generated.resources.dev_menu
@@ -46,6 +48,9 @@ const val SCREENSHOT_GALLERY_URL = "https://mts-staging-screenshots.web.app"
 
 /** The Swagger UI of the backend API (docs/api). */
 const val API_DOCS_URL = "https://mts.mahjongmadrid.com/api-docs/"
+
+/** The health check of the backend API of production (GET /api/health). */
+const val API_HEALTH_URL = "https://mts.mahjongmadrid.com/api/health"
 
 /** The documentation of the architecture in Markdown on GitHub (docs/architecture). */
 const val ARCHITECTURE_DOCS_URL = "https://github.com/ernestovega/mahjongtournamentsuite_kmp/tree/main/docs/architecture"
@@ -67,7 +72,7 @@ private class DevMenuEntry(val text: String, val icon: ImageVector, val dividerA
 
 /**
  * One "DEV" button of the top bar with the tools for development: the screens Activity, App errors and Design
- * system, and the links to the screenshot gallery, the versions, the page of the apps (downloads), the privacy policy, the API (Swagger),
+ * system, and the links to the screenshot gallery, the versions, the page of the apps (downloads), the privacy policy, the API (Swagger), the health check of the API,
  * the documentation of the architecture (GitHub) and staging.
  * Only for administrators: the caller passes it only to them. On a phone it is one entry of the three-dots menu
  * that opens its own menu.
@@ -79,6 +84,7 @@ fun DevMenuButton(actions: DevMenuActions) {
     val openDownloads = rememberOpenLink(TelemetryLink.DOWNLOADS)
     val openPrivacyPolicy = rememberOpenPrivacyPolicy()
     val openApiDocs = rememberOpenLink(TelemetryLink.API_DOCS)
+    val openApiHealth = rememberOpenLink(TelemetryLink.API_HEALTH)
     val openArchitectureDocs = rememberOpenLink(TelemetryLink.ARCHITECTURE_DOCS)
     val openStaging = rememberOpenLink(TelemetryLink.STAGING)
     val entries = listOf(
@@ -90,6 +96,7 @@ fun DevMenuButton(actions: DevMenuActions) {
         DevMenuEntry(stringResource(Res.string.dev_downloads), Icons.Default.Download, false, { openDownloads(DOWNLOADS_URL) }),
         DevMenuEntry(stringResource(Res.string.dev_privacy_policy), Icons.Default.Policy, false, openPrivacyPolicy),
         DevMenuEntry(stringResource(Res.string.dev_api_docs), Icons.Default.Api, false, { openApiDocs(API_DOCS_URL) }),
+        DevMenuEntry(stringResource(Res.string.dev_api_health), Icons.Default.MonitorHeart, false, { openApiHealth(API_HEALTH_URL) }),
         DevMenuEntry(stringResource(Res.string.dev_architecture_docs), Icons.Default.Description, false, { openArchitectureDocs(ARCHITECTURE_DOCS_URL) }),
         DevMenuEntry(stringResource(Res.string.dev_staging), Icons.Default.Science, false, { openStaging(STAGING_ADMIN_URL) }),
     )
