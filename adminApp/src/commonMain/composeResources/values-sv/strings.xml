@@ -1280,7 +1280,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_podium_none">Ingen pall</string>
     <string name="ranking_control_players_app">Spelarappen</string>
     <string name="ranking_control_hide_last_round">Dölj sista omgången för spelarna</string>
-    <string name="ranking_control_hide_last_round_help">Spelarna och publiken ser rankingen fram till omgången före, och varje spelare bara sitt eget bord, tills du avslöjar den vid prisutdelningen. På som standard i nya turneringar.</string>
+    <string name="ranking_control_hide_last_round_help">Spelarna och publiken ser rankingen fram till omgången före, och varje spelare bara sitt eget bord, tills du avslöjar den vid prisutdelningen.</string>
     <string name="ranking_control_players_wait">Spelarna väntar på avslöjandet vid prisutdelningen.</string>
     <string name="ranking_control_auto_rows">Rader efter varje lista</string>
     <string name="ranking_control_auto_rows_help">Varje lista tar så få skärmar som möjligt, med högst 30 rader per skärm, och delar sina rader lika mellan dem. Av: du väljer raderna.</string>
@@ -1288,7 +1288,6 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_control_not_open_message">Öppna den och dra fönstret till projektorn. Du styr den härifrån.</string>
     <string name="open_projection">Öppna projektionen</string>
     <string name="open_another_projection">Öppna en projektion till</string>
-    <string name="ranking_control_on_screen">På skärmen</string>
     <string name="ranking_control_next_in">Nästa om %1$d s</string>
     <string name="ranking_control_paused">Pausad</string>
     <string name="ranking_control_playback">Bläddring</string>

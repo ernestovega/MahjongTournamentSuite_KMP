@@ -1280,7 +1280,7 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="ranking_podium_none">Geen podium</string>
     <string name="ranking_control_players_app">Spelersapp</string>
     <string name="ranking_control_hide_last_round">De laatste ronde verbergen voor spelers</string>
-    <string name="ranking_control_hide_last_round_help">Spelers en publiek zien de ranglijst tot de vorige ronde, en elke speler alleen zijn eigen tafel, tot je hem bij de prijsuitreiking onthult. Standaard aan in nieuwe toernooien.</string>
+    <string name="ranking_control_hide_last_round_help">Spelers en publiek zien de ranglijst tot de vorige ronde, en elke speler alleen zijn eigen tafel, tot je hem bij de prijsuitreiking onthult.</string>
     <string name="ranking_control_players_wait">De spelers wachten op de onthulling bij de prijsuitreiking.</string>
     <string name="ranking_control_auto_rows">Rijen passend bij elke lijst</string>
     <string name="ranking_control_auto_rows_help">Elke lijst neemt zo weinig schermen als kan, met hoogstens 30 rijen per scherm, en verdeelt haar rijen gelijk over die schermen. Uit: je kiest zelf de rijen.</string>
@@ -1288,7 +1288,6 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="ranking_control_not_open_message">Open hem en sleep het venster naar de projector. Je bedient hem van hieruit.</string>
     <string name="open_projection">Projectie openen</string>
     <string name="open_another_projection">Nog een projectie openen</string>
-    <string name="ranking_control_on_screen">Op het scherm</string>
     <string name="ranking_control_next_in">Volgende over %1$d s</string>
     <string name="ranking_control_paused">Gepauzeerd</string>
     <string name="ranking_control_playback">Bladeren</string>

@@ -1280,7 +1280,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_podium_none">Senza podio</string>
     <string name="ranking_control_players_app">App dei giocatori</string>
     <string name="ranking_control_hide_last_round">Nascondi l'ultimo turno ai giocatori</string>
-    <string name="ranking_control_hide_last_round_help">Giocatori e pubblico vedono la classifica fino al turno precedente, e ogni giocatore solo il suo tavolo, finché non la riveli alla premiazione. Attivo per impostazione predefinita nei nuovi tornei.</string>
+    <string name="ranking_control_hide_last_round_help">Giocatori e pubblico vedono la classifica fino al turno precedente, e ogni giocatore solo il suo tavolo, finché non la riveli alla premiazione.</string>
     <string name="ranking_control_players_wait">I giocatori aspettano la rivelazione alla premiazione.</string>
     <string name="ranking_control_auto_rows">Righe adatte a ogni lista</string>
     <string name="ranking_control_auto_rows_help">Ogni lista occupa meno schermate possibile, con al massimo 30 righe ciascuna, e divide le sue righe in parti uguali tra loro. Se è spento, scegli tu le righe.</string>
@@ -1288,7 +1288,6 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_control_not_open_message">Aprila e porta la sua finestra sul proiettore. La controlli da qui.</string>
     <string name="open_projection">Apri la proiezione</string>
     <string name="open_another_projection">Apri un'altra proiezione</string>
-    <string name="ranking_control_on_screen">Sullo schermo</string>
     <string name="ranking_control_next_in">Successivo tra %1$d s</string>
     <string name="ranking_control_paused">In pausa</string>
     <string name="ranking_control_playback">Scorrimento</string>

@@ -1280,7 +1280,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_podium_none">No podium</string>
     <string name="ranking_control_players_app">Player app</string>
     <string name="ranking_control_hide_last_round">Hide the last round from players</string>
-    <string name="ranking_control_hide_last_round_help">Players and the public see the ranking up to the round before, and each player only their own table, until you reveal it at the prize giving. On by default in new tournaments.</string>
+    <string name="ranking_control_hide_last_round_help">Players and the public see the ranking up to the round before, and each player only their own table, until you reveal it at the prize giving.</string>
     <string name="ranking_control_players_wait">The players wait for the reveal at the prize giving.</string>
     <string name="ranking_control_auto_rows">Rows to fit each list</string>
     <string name="ranking_control_auto_rows_help">Each list takes as few screens as it can, with at most 30 rows each, and shares its rows evenly among them. Off, you choose the rows.</string>
@@ -1288,7 +1288,6 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_control_not_open_message">Open it and move its window to the projector. You run it from here.</string>
     <string name="open_projection">Open projection</string>
     <string name="open_another_projection">Open another projection</string>
-    <string name="ranking_control_on_screen">On screen</string>
     <string name="ranking_control_next_in">Next in %1$d s</string>
     <string name="ranking_control_paused">Paused</string>
     <string name="ranking_control_playback">Paging</string>

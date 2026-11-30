@@ -113,7 +113,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_next_
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_next_step
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_not_open_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_not_open_title
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_part
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_paused
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playback
@@ -316,11 +315,8 @@ private fun PlaybackCard(
 @Composable
 private fun OnScreenHeader(title: String, status: RankingDisplayStatus) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            stringResource(Res.string.ranking_control_on_screen).uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // The same badge as the list on screen in the Lists card (Ernesto, 2026-11-30).
+        OnScreenBadge(Modifier.padding(bottom = MtsTheme.spacing.xs))
         Text(
             title,
             style = MaterialTheme.typography.headlineSmall,

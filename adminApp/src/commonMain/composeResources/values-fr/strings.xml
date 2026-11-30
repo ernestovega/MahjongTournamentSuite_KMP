@@ -1280,7 +1280,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_podium_none">Sans podium</string>
     <string name="ranking_control_players_app">Appli des joueurs</string>
     <string name="ranking_control_hide_last_round">Cacher le dernier tour aux joueurs</string>
-    <string name="ranking_control_hide_last_round_help">Les joueurs et le public voient le classement jusqu’au tour précédent, et chaque joueur seulement sa table, jusqu’à ce que vous le dévoiliez à la remise des prix. Activé par défaut dans les nouveaux tournois.</string>
+    <string name="ranking_control_hide_last_round_help">Les joueurs et le public voient le classement jusqu’au tour précédent, et chaque joueur seulement sa table, jusqu’à ce que vous le dévoiliez à la remise des prix.</string>
     <string name="ranking_control_players_wait">Les joueurs attendent la révélation à la remise des prix.</string>
     <string name="ranking_control_auto_rows">Lignes adaptées à chaque liste</string>
     <string name="ranking_control_auto_rows_help">Chaque liste prend le moins d’écrans possible, avec 30 lignes au plus par écran, et répartit ses lignes également entre eux. Désactivé, vous choisissez les lignes.</string>
@@ -1288,7 +1288,6 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous le pilotez d'ici.</string>
     <string name="open_projection">Ouvrir la projection</string>
     <string name="open_another_projection">Ouvrir une autre projection</string>
-    <string name="ranking_control_on_screen">À l'écran</string>
     <string name="ranking_control_next_in">Suivant dans %1$d s</string>
     <string name="ranking_control_paused">En pause</string>
     <string name="ranking_control_playback">Défilement</string>

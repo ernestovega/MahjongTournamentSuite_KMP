@@ -1334,7 +1334,7 @@
     <string name="ranking_podium_none">Без пьедестала</string>
     <string name="ranking_control_players_app">Приложение игроков</string>
     <string name="ranking_control_hide_last_round">Скрыть последний раунд от игроков</string>
-    <string name="ranking_control_hide_last_round_help">Игроки и зрители видят рейтинг до предыдущего раунда, а каждый игрок только свой стол, пока ты не откроешь его на награждении. По умолчанию включено в новых турнирах.</string>
+    <string name="ranking_control_hide_last_round_help">Игроки и зрители видят рейтинг до предыдущего раунда, а каждый игрок только свой стол, пока ты не откроешь его на награждении.</string>
     <string name="ranking_control_players_wait">Игроки ждут, когда ты откроешь результаты на награждении.</string>
     <string name="ranking_control_auto_rows">Строки под каждый список</string>
     <string name="ranking_control_auto_rows_help">Каждый список занимает как можно меньше экранов, не более 30 строк на экран, и делит строки поровну между ними. Если выключено, строки выбираешь ты.</string>
@@ -1342,7 +1342,6 @@
     <string name="ranking_control_not_open_message">Откройте его и перетащите окно на проектор. Управляйте им отсюда.</string>
     <string name="open_projection">Открыть проекцию</string>
     <string name="open_another_projection">Открыть ещё одну проекцию</string>
-    <string name="ranking_control_on_screen">На экране</string>
     <string name="ranking_control_next_in">Далее через %1$d с</string>
     <string name="ranking_control_paused">Пауза</string>
     <string name="ranking_control_playback">Пролистывание</string>
