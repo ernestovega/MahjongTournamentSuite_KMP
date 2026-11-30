@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
-import { excelJs, jsZip, nodemailer, pdfKit, sharp } from "./lazyModules";
+import { excelJs, jsZip, napiCanvas, nodemailer, pdfjs, pdfKit, sharp } from "./lazyModules";
 
-const HEAVY_MODULES = ["exceljs", "jszip", "sharp", "pdfkit", "nodemailer"];
+const HEAVY_MODULES = ["exceljs", "jszip", "sharp", "pdfkit", "nodemailer", "pdfjs-dist", "@napi-rs/canvas"];
 
 describe("heavy libraries", () => {
   it("each loader gives the working library", async () => {
@@ -18,6 +18,8 @@ describe("heavy libraries", () => {
     const doc = new (pdfKit())({ autoFirstPage: false });
     assert.equal(typeof doc.addPage, "function");
     doc.end();
+    assert.equal(typeof (await pdfjs()).getDocument, "function");
+    assert.equal(typeof napiCanvas().createCanvas, "function");
   });
 
   it("are not loaded when the API starts", () => {

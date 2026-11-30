@@ -96,7 +96,9 @@
     <string name="remove_a_sheet">Een vel verwijderen</string>
     <string name="add_a_sheet">Een vel toevoegen</string>
     <string name="create_pdf">PDF maken</string>
-    <string name="generate_id_card_preview">Voorbeeld van de ID-kaart maken</string>
+    <string name="id_card_preview">Voorbeeld van de ID-kaart</string>
+    <string name="id_card_preview_generating">Voorbeeld van de ID-kaart wordt gemaakt</string>
+    <string name="id_card_preview_failed">Het voorbeeld kon niet worden gemaakt. Het wordt opnieuw geprobeerd bij de volgende wijziging.</string>
     <string name="unsaved_changes">Niet-opgeslagen wijzigingen</string>
     <string name="you_have_unsaved_changes_save_them">Je hebt niet-opgeslagen wijzigingen. Opslaan voordat je verdergaat?</string>
     <string name="discard">Negeren</string>
@@ -231,6 +233,10 @@
     <string name="remove_substitution">Vervanging verwijderen</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Timerbediening</string>
+    <string name="timer_control_button">Timerbediening</string>
+    <string name="timer_control_not_open_title">De timer wordt niet geprojecteerd</string>
+    <string name="timer_control_not_open_message">Open hem en sleep het venster naar de projector. De klok bedien je van hieruit.</string>
     <string name="rankings">Klassementen</string>
     <string name="schedule_round_invalid_date">Ronde %1$d heeft een ongeldige datum.</string>
     <string name="schedule_round_outside_range">Ronde %1$d moet binnen de toernooidata vallen.</string>
@@ -554,7 +560,6 @@
     <string name="save_ema_report">EMA-resultaten opslaan</string>
     <string name="save_id_cards">ID-kaarten opslaan</string>
     <string name="save_id_list">ID-lijst opslaan</string>
-    <string name="save_id_card_proof">Proef van de ID-kaart opslaan</string>
     <string name="import_players">Importeren</string>
     <string name="import_players_title">Spelers uit een bestand importeren</string>
     <string name="export_players">Exporteren</string>

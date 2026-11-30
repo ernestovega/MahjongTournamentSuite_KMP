@@ -19,6 +19,7 @@ import { generateTableQrCodes, readCardsPerSheet } from "../../services/tableQrS
 import { generateScoreSheets, readScoreSheetsOptions } from "../../services/scoreSheetsService";
 import { generateEmaReport } from "../../services/emaReportService";
 import { pathParam } from "../pathParam";
+import { renderIdCardProofImage } from "../../services/idCardProofImage";
 import { runTournamentIntegrityCheck } from "../../services/tournamentIntegrityService";
 
 /** Reads the optional A4 sheet layout of the ID cards. No `layout=sheet` value means one card per page. */
@@ -105,14 +106,20 @@ export function registerDocumentRoutes(router: Router): void {
         associationLogoUrl,
         roundSchedules,
       });
-      res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Cache-Control", "private, max-age=3600");
-      res.status(200).send(pdf);
+      if (req.query.format === "png") {
+        res.setHeader("Content-Type", "image/png");
+        res.status(200).send(await renderIdCardProofImage(pdf));
+      } else {
+        res.setHeader("Content-Type", "application/pdf");
+        res.status(200).send(pdf);
+      }
     } catch (e) {
       next(e);
     }
   };
 
+  // The proof of the card being designed: the PDF, or with ?format=png the front over the back as one image (the live preview of the tournament form).
   router.post("/id-card-proof", requireAuth, requirePermission("tools.idCards"), generateIdCardProof);
   // Keep the previous route working for already deployed web bundles.
   router.post("/id-card-preview", requireAuth, requirePermission("tools.idCards"), generateIdCardProof);

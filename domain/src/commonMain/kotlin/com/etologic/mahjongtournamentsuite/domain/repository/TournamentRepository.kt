@@ -89,6 +89,7 @@ interface TournamentRepository {
         sheet: IdCardSheetLayout? = null,
     ): AppResult<ByteArray>
 
+    /** A PNG with the front over the back of the card that [request] designs, for the live preview of the tournament form. */
     suspend fun generateIdCardProof(request: IdCardProofRequest): AppResult<ByteArray>
 
     /** The names of the staff ID cards that were saved for the tournament, in order. */

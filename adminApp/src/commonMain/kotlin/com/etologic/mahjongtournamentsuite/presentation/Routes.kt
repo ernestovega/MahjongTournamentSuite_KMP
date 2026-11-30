@@ -98,6 +98,13 @@ data object ErrorsRoute
 @Serializable
 data class RoundControlRoute(val tournamentId: String, val round: Int = 1)
 
+/**
+ * Runs the projected Timer from the main window (Ernesto, 2026-11-30): the room sees only the clock. [tournamentId] null
+ * is the Timer without a tournament. [round] is the round it opens at.
+ */
+@Serializable
+data class TimerControlRoute(val tournamentId: String? = null, val round: Int = 1)
+
 /** Runs the projected ranking of a tournament from the main window: the room sees only the ranking. */
 @Serializable
 data class RankingControlRoute(val tournamentId: String)

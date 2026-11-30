@@ -505,15 +505,12 @@ fun EditTournamentDialog(
                         else -> stringResource(Res.string.tournament_organizers_need_yours)
                     },
                 )
-                TournamentIdCardPreviewButton(
+                TournamentIdCardPreview(
                     shortName = settingsShortName,
                     primaryColor = mainOrganizer?.primaryColor ?: tournament.primaryColor,
                     year = settingsEventStartDate.toIsoTournamentDateOrNull()?.take(4).orEmpty(),
-                    associationLogoContentType = null,
-                    associationLogoBytes = null,
                     associationLogoUrl = if (mainOrganizer != null) mainOrganizer.logoUrl else tournament.associationLogoUrl,
                     roundSchedules = settingsRoundScheduleRows.toTournamentRoundSchedules(),
-                    onError = { renameError = it },
                 )
             },
             TournamentFormSection(

@@ -23,3 +23,14 @@ export function pdfKit(): typeof import("pdfkit") {
 export function nodemailer(): typeof import("nodemailer") {
   return require("nodemailer");
 }
+
+export function napiCanvas(): typeof import("@napi-rs/canvas") {
+  return require("@napi-rs/canvas");
+}
+
+// pdf.js is only an ES module. TypeScript turns import() into require() in CommonJS, so the import is built at run time.
+const importModule = new Function("specifier", "return import(specifier)") as (specifier: string) => Promise<unknown>;
+
+export function pdfjs(): Promise<typeof import("pdfjs-dist/legacy/build/pdf.mjs")> {
+  return importModule("pdfjs-dist/legacy/build/pdf.mjs") as Promise<typeof import("pdfjs-dist/legacy/build/pdf.mjs")>;
+}
