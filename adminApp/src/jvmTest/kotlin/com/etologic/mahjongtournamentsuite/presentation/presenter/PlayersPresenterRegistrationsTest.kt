@@ -53,7 +53,7 @@ class PlayersPresenterRegistrationsTest {
         val presenter = PlayersPresenter(tournaments, FakePlayerRepository(), FakePlayerAccountRepository(), logger, registrationRepository = registrations(calls))
         assertEquals(list, assertIs<AppResult.Success<AdminRegistrations>>(presenter.loadRegistrations("t1")).value)
         assertEquals(true, assertIs<AppResult.Success<AdminRegistration>>(presenter.setPaid("t1", "1", true)).value.paid)
-        assertEquals(listOf("loadAdminList", "adminUpdate", RegistrationUpdate(paid = true)), calls)
+        assertEquals<List<Any?>>(listOf("loadAdminList", "adminUpdate", RegistrationUpdate(paid = true)), calls)
     }
 
     @Test

@@ -114,10 +114,10 @@ class PlayersPresenter(
     suspend fun loadRegistrations(tournamentId: String): AppResult<AdminRegistrations>? = registrationRepository?.loadAdminList(tournamentId)
 
     /** Marks the registration of one person as paid or not. */
-    suspend fun setPaid(tournamentId: String, emaId: String, paid: Boolean): AppResult<AdminRegistration> =
-        registrationRepository?.adminUpdate(tournamentId, emaId, RegistrationUpdate(paid = paid))
-            ?.trackAction(telemetry, TelemetryAction.REGISTRATION_UPDATED)
-            ?: AppResult.Failure(AppError.Unexpected("No registrations"))
+    suspend fun setPaid(tournamentId: String, emaId: String, paid: Boolean): AppResult<AdminRegistration> {
+        val repository = registrationRepository ?: return AppResult.Failure(AppError.Unexpected("No registrations"))
+        return repository.adminUpdate(tournamentId, emaId, RegistrationUpdate(paid = paid)).trackAction(telemetry, TelemetryAction.REGISTRATION_UPDATED)
+    }
 }
 
 private fun Boolean.mode() = if (this) RefreshMode.FORCE else RefreshMode.IF_CHANGED

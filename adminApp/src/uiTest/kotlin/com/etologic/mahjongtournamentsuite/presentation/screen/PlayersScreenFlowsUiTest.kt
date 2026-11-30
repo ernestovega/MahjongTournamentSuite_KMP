@@ -143,9 +143,10 @@ class PlayersScreenFlowsUiTest {
     }
 
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().size
+
     /** The last control with [text]: a dialog draws over the screen, so its control is the last one. */
-    private fun ComposeUiTest.button(text: String) =
-        onAllNodes(hasClickAction() and (hasText(text) or hasContentDescription(text))).let { it[maxOf(0, it.fetchSemanticsNodes().lastIndex)] }
+    private fun ComposeUiTest.button(text: String) = onAllNodes(hasClickAction() and (hasText(text) or hasContentDescription(text))).let { it[maxOf(0, it.fetchSemanticsNodes().lastIndex)] }
+
     private fun ComposeUiTest.lastTextField() = onAllNodes(hasSetTextAction()).let { it[it.fetchSemanticsNodes().lastIndex] }
 
     /** The Send of the dialog of the missing emails, drawn over the Invitations dialog. */

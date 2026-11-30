@@ -193,21 +193,23 @@ internal fun PlayerDetailContent(
                 trailing = { AccountPill(state) },
             ) {
                 // An account keeps its email to itself: the slot shows only the email that waits for the invitation.
-                if (!slot.hasAccount || !slot.email.isNullOrBlank()) DetailLine(stringResource(Res.string.email)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            slot.email?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.player_detail_no_email),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (slot.hasEmail) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.End,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        actions.onEditEmail?.let {
-                            IconButton(onClick = it, enabled = enabled) {
-                                Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit_email), modifier = Modifier.size(18.dp))
+                if (!slot.hasAccount || !slot.email.isNullOrBlank()) {
+                    DetailLine(stringResource(Res.string.email)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                slot.email?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.player_detail_no_email),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (slot.hasEmail) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.End,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            actions.onEditEmail?.let {
+                                IconButton(onClick = it, enabled = enabled) {
+                                    Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit_email), modifier = Modifier.size(18.dp))
+                                }
                             }
                         }
                     }
