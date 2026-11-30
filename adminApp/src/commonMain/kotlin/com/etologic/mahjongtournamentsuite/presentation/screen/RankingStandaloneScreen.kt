@@ -49,7 +49,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -276,6 +275,21 @@ private fun RankingStandaloneContent(
         remainingSeconds = intervalSeconds
     }
 
+    // The control screen asked for the screen before or after this one: the part, or the list next to it.
+    LaunchedEffect(control.stepRequest) {
+        if (control.stepRequest == 0 || pages.isEmpty()) return@LaunchedEffect
+        if (control.stepBy > 0) {
+            if (part + 1 < parts) partIndex = part + 1 else goToPage((pageIndex + 1) % pages.size)
+        } else if (part > 0) {
+            partIndex = part - 1
+        } else {
+            val previous = (pageIndex - 1 + pages.size) % pages.size
+            pageIndex = previous
+            partIndex = rankingPartCount(pages[previous].rows.size, partLayout.firstRows, partLayout.perPart) - 1
+        }
+        remainingSeconds = intervalSeconds
+    }
+
     // Which data this screen shows. The screen stays still, so it also says when it loaded.
     val dataStatusText = snapshot?.let { dataStatus(it.dataRevision, loadedAt, loaded = true).asString() }
 
@@ -369,7 +383,8 @@ private fun RankingStandaloneContent(
                                 if (!compact && showsPage) {
                                     RankingFixedFontScale {
                                         RankingProjectionHeader(
-                                            title = currentPage.title,
+                                            titles = pages.map { it.title },
+                                            current = pageIndex,
                                             tournamentLine = tournamentLine,
                                             modifier = Modifier.fillMaxWidth().height(RANKING_HEADER_HEIGHT).padding(horizontal = LOGO_SIZE),
                                         )
@@ -415,13 +430,13 @@ private fun RankingStandaloneContent(
                                         RankingProjectionFooter(
                                             part = part + 1,
                                             parts = parts,
-                                            lists = pages.map { it.key to it.title },
-                                            currentKey = currentPage.key,
                                             compact = compact,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(top = if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.lg)
-                                                .then(if (compact) Modifier else Modifier.height(LOGO_SIZE + logoSwitchRoom).padding(horizontal = LOGO_SIZE + MtsTheme.spacing.xl)),
+                                                // On a wide screen in the middle of the row of the logos, halfway between the list and the
+                                                // bottom edge (Ernesto, 2026-11-30).
+                                                .padding(top = if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.xl)
+                                                .then(if (compact) Modifier else Modifier.padding(bottom = logoSwitchRoom).height(LOGO_SIZE).padding(horizontal = LOGO_SIZE + MtsTheme.spacing.xl)),
                                         )
                                     }
                                 }
@@ -453,7 +468,7 @@ private fun RankingStandaloneContent(
                                                     )
                                                 }
                                             }
-                                            RankingTitle(currentPage.title, compact = true, maxLines = if (tournamentLines.isNullOrBlank()) 2 else 1, scale = bandScale)
+                                            RankingTitleCarousel(pages.map { it.title }, pageIndex, compact = true, scale = bandScale, modifier = Modifier.fillMaxWidth())
                                         }
                                     }
                                 }
@@ -818,20 +833,6 @@ private fun RankingControls(
     }
 }
 
-/** The title of a page of the ranking: Players, Teams... */
-@Composable
-internal fun RankingTitle(title: String, compact: Boolean, modifier: Modifier = Modifier, maxLines: Int = 2, scale: Float = 1f) {
-    val style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
-    Text(
-        text = title,
-        style = style.copy(fontWeight = FontWeight.Bold, fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale),
-        textAlign = TextAlign.Center,
-        maxLines = maxLines,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier,
-    )
-}
-
 internal data class RankingPage(
     val key: String,
     val title: String,
@@ -905,9 +906,10 @@ private fun RankingSnapshot.toPages(showTopThree: Boolean, revealed: Map<String,
             key = "players",
             title = labels.players,
             nameHeader = labels.player,
-            teamHeader = labels.team,
+            // A tournament without teams shows no team: its players are all in "team 0" (Ernesto, 2026-11-30).
+            teamHeader = labels.team.takeIf { isTeams },
             rows = rankings.players.map {
-                it.toRow(slotsById, playersByEma, teamNamesById, labels)
+                it.toRow(slotsById, playersByEma, teamNamesById, labels).let { row -> if (isTeams) row else row.copy(team = null) }
             }.maskTopThree(!showTopThree, revealed["players"] ?: 0),
         )
     }

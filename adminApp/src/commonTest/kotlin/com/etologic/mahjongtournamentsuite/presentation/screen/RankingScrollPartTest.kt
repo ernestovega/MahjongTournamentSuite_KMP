@@ -27,4 +27,24 @@ class RankingScrollPartTest {
         assertEquals(IntRange.EMPTY.count(), rankingPartRows(rows = 23, part = 0, firstRows = 0, perPart = 0).count())
         assertEquals(13 until 23, rankingPartRows(rows = 23, part = 2, firstRows = 0, perPart = 10))
     }
+
+    @Test
+    fun theCarouselPutsTheListOnScreenInTheMiddleWithTheOthersBesideIt() {
+        // Four lists, the second on screen: the first on the left, the third on the right, the fourth out of sight.
+        assertEquals(listOf(-1, 0, 1, 2), (0 until 4).map { rankingCarouselSlot(it, current = 1, count = 4) })
+        // The first on screen: the last list is the one on its left.
+        assertEquals(listOf(0, 1, 2, -1), (0 until 4).map { rankingCarouselSlot(it, current = 0, count = 4) })
+        assertEquals(listOf(0, 1), (0 until 2).map { rankingCarouselSlot(it, current = 0, count = 2) })
+        assertEquals(0, rankingCarouselSlot(0, current = 0, count = 0))
+    }
+
+    @Test
+    fun eachStepOfTheControlIsANewRequest() {
+        val back = RankingDisplayControl().step(-1)
+        assertEquals(-1, back.stepBy)
+        assertEquals(1, back.stepRequest)
+        val on = back.step(1)
+        assertEquals(1, on.stepBy)
+        assertEquals(2, on.stepRequest)
+    }
 }

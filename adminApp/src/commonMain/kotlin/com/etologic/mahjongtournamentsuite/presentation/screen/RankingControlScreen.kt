@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.NavigateBefore
+import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
@@ -87,12 +89,14 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_displ
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_hidden_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_lists
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_next_in
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_next_step
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_not_open_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_not_open_title
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_part
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_paused
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playback
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_previous_step
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
@@ -192,6 +196,13 @@ private fun PlaybackCard(
     val current = pages.getOrNull(status.pageIndex)
     SectionCard(title = stringResource(Res.string.ranking_control_playback)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            // Back and on one screen, part by part and list by list (Ernesto, 2026-11-30).
+            FocusedIconButton(
+                onClick = { change { it.step(-1) } },
+                buttonModifier = Modifier.size(48.dp).testTag("ranking_control_previous"),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.NavigateBefore, contentDescription = stringResource(Res.string.ranking_control_previous_step), modifier = Modifier.size(32.dp))
+            }
             FocusedIconButton(
                 onClick = { change { it.copy(playing = !it.playing) } },
                 buttonModifier = Modifier.size(56.dp).testTag("ranking_control_play"),
@@ -201,6 +212,12 @@ private fun PlaybackCard(
                     contentDescription = stringResource(if (control.playing) Res.string.paging_pause else Res.string.paging_start),
                     modifier = Modifier.size(40.dp),
                 )
+            }
+            FocusedIconButton(
+                onClick = { change { it.step(1) } },
+                buttonModifier = Modifier.size(48.dp).testTag("ranking_control_next"),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.NavigateNext, contentDescription = stringResource(Res.string.ranking_control_next_step), modifier = Modifier.size(32.dp))
             }
             Column(Modifier.weight(1f)) {
                 current?.let {
