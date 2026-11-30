@@ -10,8 +10,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -20,7 +18,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -250,11 +247,16 @@ class RoleGatingUiTest {
 
         awaitText("10001")
         onAllNodes(hasText("10001", substring = true) and !hasSetTextAction()).onFirst().scrollToAndClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Ada") and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Lovelace", substring = true, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty() }
+        // A narrow test window shows the details instead of the list: Close goes back to the list.
+        if (onAllNodes(hasText("Search") and hasSetTextAction()).fetchSemanticsNodes().isEmpty()) {
+            onNodeWithContentDescription("Close").performClick()
+            waitForIdle()
+        }
 
-        onAllNodes(hasSetTextAction()).onFirst().performTextInput("Babb")
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Charles") and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasText("Ada") and hasSetTextAction()).assertCountEquals(0)
+        onAllNodes(hasText("Search") and hasSetTextAction()).onFirst().performTextInput("Babb")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Babbage", substring = true, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Lovelace", substring = true, ignoreCase = true)).assertCountEquals(0)
     }
 
     @Test
@@ -339,13 +341,8 @@ class RoleGatingUiTest {
         awaitText("10001")
         onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Hide from the public").performScrollTo()
-        // The list checkboxes come first; the switch is in the details, after them.
-        onAllNodes(isToggleable()).onLast().assertIsOff().scrollToAndClick()
-        waitForIdle()
-        onNodeWithText("Save").performScrollTo().performClick()
-        awaitText("Save player changes")
-        onNode(hasText("Save") and hasAnyAncestor(isDialog())).scrollToAndClick()
+        // The details are only to read. Hide saves at once.
+        onNode(hasText("Hide") and hasClickAction()).scrollToAndClick()
         waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
 
         assertTrue(registry.saved.single().hiddenFromPublic)
@@ -360,7 +357,10 @@ class RoleGatingUiTest {
         onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
         waitForIdle()
 
-        onAllNodes(isToggleable()).onFirst().assertIsOn().assertIsNotEnabled()
+        // The details say that the player is hidden, and an editor has neither Hide, Show nor Edit.
+        awaitText("Hidden")
+        onAllNodes(hasText("Show") and hasClickAction()).assertCountEquals(0)
+        onAllNodes(hasText("Edit") and hasClickAction()).assertCountEquals(0)
     }
 
     // ---------------------------------------------------------------- accounts

@@ -839,13 +839,10 @@
         <item quantity="other">Hay %1$d mesas abiertas en rondas finalizadas</item>
     </plurals>
     <string name="round_control_finished_review">Revisar</string>
-    <string name="round_control_finished_title">Mesas abiertas en rondas finalizadas</string>
-    <string name="round_control_finished_col_round">Ronda</string>
-    <string name="round_control_finished_col_table">Mesa</string>
-    <string name="round_control_finished_col_hands">Manos</string>
-    <string name="round_control_finished_go">Ver</string>
-    <string name="round_control_finished_close_selected">Cerrar seleccionadas</string>
     <string name="round_control_finished_badge">Mesas abiertas: %1$d</string>
+    <string name="round_control_select_open_tables">Seleccionar abiertas (%1$d)</string>
+    <string name="round_control_complete_selected">Cerrar seleccionadas (%1$d)</string>
+    <string name="round_control_select_table">Seleccionar mesa %1$d</string>
     <string name="timer_manual_warning">Control manual de ronda activo: el reloj no decide lo que pueden hacer los jugadores.\nCámbialo en Control de ronda.</string>
     <string name="activity_action_round_control">Control de ronda cambiado</string>
     <string name="round_control_round_in_play">Es la ronda en juego.</string>
@@ -1344,6 +1341,19 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="regx_money">%1$s esperados · %2$s pagados</string>
     <string name="ranking_round_of">Ronda %1$d de %2$d</string>
     <string name="projection_language">Idioma en pantalla</string>
+    <string name="all_countries">Todos los países</string>
+    <string name="search_country">Buscar país</string>
+    <string name="filters">Filtros</string>
+    <string name="filter_hidden">Ocultos</string>
+    <string name="filter_deactivated">Desactivados</string>
+    <string name="player_hidden">Oculto</string>
+    <string name="player_visible">Visible</string>
+    <string name="player_active">Activo</string>
+    <string name="player_public">Público</string>
+    <string name="hide_player">Ocultar</string>
+    <string name="show_player">Mostrar</string>
+    <string name="reactivate_player">Reactivar</string>
+    <string name="edit_player">Editar jugador</string>
     <string name="form_section_tournament">Torneo</string>
     <string name="form_section_format">Formato</string>
     <string name="form_section_scoring">Puntuación</string>

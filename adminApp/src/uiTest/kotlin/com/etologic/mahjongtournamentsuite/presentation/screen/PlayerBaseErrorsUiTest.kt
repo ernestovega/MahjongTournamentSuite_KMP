@@ -177,18 +177,23 @@ class PlayerBaseErrorsUiTest {
     private fun ComposeUiTest.selectAda() {
         awaitText("10001")
         onAllNodes(hasText("10001", substring = true) and !hasSetTextAction()).onFirst().press()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Ada") and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Edit") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    private fun ComposeUiTest.field(label: String) = onAllNodes(hasText(label) and hasSetTextAction()).onFirst()
+    /** The details are only to read: Edit opens the fields of the player in a dialog. */
+    private fun ComposeUiTest.editAda() {
+        selectAda()
+        onAllNodes(hasText("Edit") and hasClickAction()).onFirst().pressAction()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Ada") and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun ComposeUiTest.field(label: String) = onAllNodes(hasText(label) and hasSetTextAction()).onLast()
 
     private fun ComposeUiTest.dialogField(label: String) = onNode(hasText(label) and hasSetTextAction() and hasAnyAncestor(isDialog()))
 
     private fun ComposeUiTest.saveAndExpect(message: String) {
-        // The Save of the details can be under the bottom of the test window: the click goes to its action.
-        onAllNodes(hasText("Save") and hasClickAction()).onFirst().pressAction()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Save player changes", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasText("Save") and hasClickAction()).onLast().press()
+        // The Save of the dialog can be under the bottom of the test window: the click goes to its action.
+        onAllNodes(hasText("Save") and hasClickAction() and hasAnyAncestor(isDialog())).onFirst().pressAction()
         awaitText(message)
         onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
         waitForIdle()
@@ -198,7 +203,7 @@ class PlayerBaseErrorsUiTest {
     fun theChangesOfAPlayerAreCheckedBeforeTheSaveAndAFailedSaveSaysSo() = runComposeUiTest {
         val registry = FailingRegistry(listOf(ada, babbage))
         show(registry)
-        selectAda()
+        editAda()
         field("First name").performTextReplacement(" ")
         saveAndExpect("First name, last name, and a three-letter EMA country code are required.")
         field("First name").performTextReplacement("Ada")
@@ -273,7 +278,7 @@ class PlayerBaseErrorsUiTest {
         show(registry)
         awaitText("10001")
 
-        field("Search").performTextReplacement("zzz")
+        onAllNodes(hasText("Search") and hasSetTextAction()).onFirst().performTextReplacement("zzz")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("10001", substring = true).fetchSemanticsNodes().isEmpty() }
         onAllNodesWithContentDescription("Clear search").onFirst().pressAction()
         awaitText("10001")
@@ -285,12 +290,10 @@ class PlayerBaseErrorsUiTest {
         onAllNodes(hasScrollToIndexAction()).onFirst().performScrollToIndex(0)
         awaitText("10001")
 
-        selectAda()
+        editAda()
         field("First name").performTextReplacement("Augusta")
-        onAllNodes(hasText("Save") and hasClickAction()).onFirst().pressAction()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Save player changes", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasText("Cancel") and hasClickAction()).onLast().press()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Save player changes", substring = true)).fetchSemanticsNodes().isEmpty() }
+        onAllNodes(hasText("Cancel") and hasClickAction() and hasAnyAncestor(isDialog())).onLast().pressAction()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Augusta")).fetchSemanticsNodes().isEmpty() }
         assertEquals(emptyList(), registry.calls)
     }
 
@@ -327,18 +330,16 @@ class PlayerBaseErrorsUiTest {
         selectAda()
 
         nextImage = SelectedImage("ada.bmp", "image/bmp", ByteArray(16))
-        pressChip("Choose new photo")
+        pressChip("Choose photo")
         awaitText("Choose a JPEG, PNG, WebP, or GIF image.")
         onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
         waitForIdle()
 
+        // A photo that is chosen is saved at once.
         nextImage = SelectedImage("ada.png", "image/png", ByteArray(16))
-        pressChip("Choose new photo")
-        awaitText("ada.png")
-        saveAndExpect("Network request failed.")
+        pressChip("Choose photo")
+        awaitText("Network request failed.")
         assertEquals(listOf("update:00010001", "photo:00010001"), registry.calls)
-        // The photo stays to try again.
-        awaitText("ada.png")
     }
 
     @Test
@@ -375,7 +376,7 @@ class PlayerBaseErrorsUiTest {
     @Test
     fun aSavedPlayerWhoseListDoesNotLoadAgainSaysSo() = runComposeUiTest {
         show(ReloadFailingRegistry(listOf(ada, babbage)))
-        selectAda()
+        editAda()
         field("First name").performTextReplacement("Augusta")
         saveAndExpect("OK")
     }
@@ -409,11 +410,7 @@ class PlayerBaseErrorsUiTest {
         show(registry)
         selectAda()
         nextImage = SelectedImage("ada.png", "image/png", ByteArray(16))
-        pressChip("Choose new photo")
-        awaitText("ada.png")
-        onAllNodes(hasText("Save") and hasClickAction()).onFirst().pressAction()
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Save player changes", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasText("Save") and hasClickAction()).onLast().press()
+        pressChip("Choose photo")
         waitUntil(timeoutMillis = 5_000) { registry.calls.size == 2 }
         assertEquals(listOf("update:00010001", "photo:00010001"), registry.calls)
     }
@@ -438,5 +435,37 @@ class PlayerBaseErrorsUiTest {
         onNode(hasText("Add player") and hasClickAction() and hasAnyAncestor(isDialog())).pressAction()
         waitUntil(timeoutMillis = 5_000) { registry.calls.size == 2 }
         assertEquals(listOf("create:00099999", "photo:00099999"), registry.calls)
+    }
+
+    /** A registry that keeps what it saves, so a reload shows the change. */
+    private class KeepingRegistry(var players: List<Player>) : PlayerRepository by FailingRegistry(players) {
+        val saved = mutableListOf<Player>()
+        override suspend fun listPlayers(refreshMode: RefreshMode): AppResult<List<Player>> = AppResult.Success(players)
+        override suspend fun updatePlayer(previousEmaId: String, player: Player): AppResult<Unit> {
+            saved += player
+            players = players.map { if (it.emaId == previousEmaId) player else it }
+            return AppResult.Success(Unit)
+        }
+    }
+
+    @Test
+    fun hideSavesAtOnceAndTheStatusFiltersShowOnlyThoseTagged() = runComposeUiTest {
+        val gone = babbage.copy(disabled = true)
+        val curie = Player(emaId = "00020001", firstName = "Marie", lastName = "Curie", country = "FRA")
+        val registry = KeepingRegistry(listOf(ada, gone, curie))
+        show(registry)
+        selectAda()
+        onAllNodes(hasText("Hide") and hasClickAction()).onFirst().pressAction()
+        waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
+        assertEquals(true, registry.saved.single().hiddenFromPublic)
+        // The button turns into Show, and the Hidden filter counts Ada.
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Show") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Hidden (1)") and hasClickAction()).onFirst().press()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("20001", substring = true).fetchSemanticsNodes().isEmpty() }
+        awaitText("10001")
+        onAllNodes(hasText("Hidden (1)") and hasClickAction()).onFirst().press()
+        onAllNodes(hasText("Deactivated (1)") and hasClickAction()).onFirst().press()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("10001", substring = true).fetchSemanticsNodes().isEmpty() }
+        awaitText("10002")
     }
 }

@@ -839,13 +839,10 @@
         <item quantity="other">Det finns %1$d öppna bord i avslutade omgångar</item>
     </plurals>
     <string name="round_control_finished_review">Granska</string>
-    <string name="round_control_finished_title">Öppna bord i avslutade omgångar</string>
-    <string name="round_control_finished_col_round">Omgång</string>
-    <string name="round_control_finished_col_table">Bord</string>
-    <string name="round_control_finished_col_hands">Händer</string>
-    <string name="round_control_finished_go">Visa</string>
-    <string name="round_control_finished_close_selected">Stäng valda</string>
     <string name="round_control_finished_badge">Öppna bord: %1$d</string>
+    <string name="round_control_select_open_tables">Välj öppna bord (%1$d)</string>
+    <string name="round_control_complete_selected">Stäng valda (%1$d)</string>
+    <string name="round_control_select_table">Välj bord %1$d</string>
     <string name="timer_manual_warning">Manuell omgångskontroll är på: klockan bestämmer inte vad spelarna kan göra.\nÄndra det i Omgångskontroll.</string>
     <string name="activity_action_round_control">Omgångskontroll ändrad</string>
     <string name="round_control_round_in_play">Det här är omgången som spelas.</string>
@@ -1344,6 +1341,19 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="regx_money">%1$s väntat · %2$s betalt</string>
     <string name="ranking_round_of">Omgång %1$d av %2$d</string>
     <string name="projection_language">Språk på skärmen</string>
+    <string name="all_countries">Alla länder</string>
+    <string name="search_country">Sök land</string>
+    <string name="filters">Filter</string>
+    <string name="filter_hidden">Dolda</string>
+    <string name="filter_deactivated">Inaktiverade</string>
+    <string name="player_hidden">Dold</string>
+    <string name="player_visible">Synlig</string>
+    <string name="player_active">Aktiv</string>
+    <string name="player_public">Offentligt</string>
+    <string name="hide_player">Dölj</string>
+    <string name="show_player">Visa</string>
+    <string name="reactivate_player">Återaktivera</string>
+    <string name="edit_player">Redigera spelare</string>
     <string name="form_section_tournament">Turnering</string>
     <string name="form_section_format">Format</string>
     <string name="form_section_scoring">Poängräkning</string>

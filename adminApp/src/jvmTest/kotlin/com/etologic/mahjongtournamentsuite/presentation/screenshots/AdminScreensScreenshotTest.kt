@@ -174,7 +174,6 @@ class AdminScreensScreenshotTest {
         RoundControlContent(
             controller = controller,
             loadTables = { AppResult.Success(tables) },
-            loadRoundHands = { roundId -> AppResult.Success(ScreenshotData.tables(ONGOING).filter { it.roundId == roundId }.map { ScreenshotData.table(ONGOING, roundId, it.tableId) }) },
             onBack = {},
         )
     }
@@ -271,7 +270,7 @@ class AdminScreensScreenshotTest {
     fun teams() = adminScreenshots("teams", ready = { waitForText("Red Dragons", substring = true) }) { nav -> TeamsScreen(nav, ONGOING) }
 
     @Test
-    fun playerBase() = adminScreenshots("player-base", ready = { waitForText("LUCÍA MARTÍN", substring = true) }) { nav -> PlayerBaseScreen(nav) }
+    fun playerBase() = adminScreenshots("player-base", ready = { waitForText("FREJA NIELSEN", substring = true) }) { nav -> PlayerBaseScreen(nav) }
 
     @Test
     fun users() = adminScreenshots("users", ready = { waitForText("ada@example.test", substring = true) }) { nav -> GlobalUsersScreen(nav) }
@@ -281,7 +280,7 @@ class AdminScreensScreenshotTest {
     fun playerBaseSelected() = adminScreenshots(
         "player-base-selected",
         ready = {
-            waitForText("LUCÍA MARTÍN", substring = true)
+            waitForText("FREJA NIELSEN", substring = true)
             onAllNodesWithContentDescription(adminText("select_all_shown", 0).substringBefore("(").trim(), substring = true).onFirst().performClick()
             waitForIdle()
         },
