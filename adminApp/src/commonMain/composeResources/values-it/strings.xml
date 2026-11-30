@@ -1363,7 +1363,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="regx_col_total">Importo</string>
     <string name="regx_money">%1$s attesi · %2$s pagati</string>
     <string name="ranking_round_of">Turno %1$d di %2$d</string>
-    <string name="projection_language">Lingua sullo schermo</string>
+    <string name="projection_language">Lingua della proiezione</string>
     <string name="all_countries">Tutti i paesi</string>
     <string name="search_country">Cerca paese</string>
     <string name="filters">Filtri</string>
@@ -1417,4 +1417,8 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="player_detail_no_email">Ancora nessuna email</string>
     <string name="player_detail_open">Apri la scheda di %1$s</string>
     <string name="player_detail_with_team">Con %1$s</string>
+    <string name="ranking_control_change_round_title">Mostrare la classifica dopo il turno %1$d?</string>
+    <string name="ranking_control_change_round_message">La classifica proiettata mostrerà i risultati alla fine del turno %1$d e resterà su quel turno finché non ne scegli un altro.</string>
+    <string name="ranking_control_change_round_latest">La classifica proiettata mostrerà i risultati fino al turno %1$d e seguirà i nuovi risultati man mano che arrivano.</string>
+    <string name="ranking_control_change_round_confirm">Cambia turno</string>
 </resources>

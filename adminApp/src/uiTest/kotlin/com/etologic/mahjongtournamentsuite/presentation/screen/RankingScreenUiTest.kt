@@ -476,6 +476,19 @@ class RankingScreenUiTest {
         onNodeWithTag("round_tab_$last").performClick()
         waitForIdle()
         assertEquals(null, RankingDisplayLink.control("t1").round, "the last round follows the new results")
+
+        // Another round asks first, because the room sees the change (Ernesto, 2026-11-30).
+        if (last > 1) {
+            onNodeWithTag("round_tab_${last - 1}").performClick()
+            onNodeWithText("Show the ranking after round ${last - 1}?").assertExists()
+            onNodeWithText("Cancel", ignoreCase = true).performClick()
+            waitForIdle()
+            assertEquals(null, RankingDisplayLink.control("t1").round, "a cancelled change keeps the round")
+            onNodeWithTag("round_tab_${last - 1}").performClick()
+            onNodeWithText("Change round", ignoreCase = true).performClick()
+            waitForIdle()
+            assertEquals(last - 1, RankingDisplayLink.control("t1").round)
+        }
     }
 
     @Test
