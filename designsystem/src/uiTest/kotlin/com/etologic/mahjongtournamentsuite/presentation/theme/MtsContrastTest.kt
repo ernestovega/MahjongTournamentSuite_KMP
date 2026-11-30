@@ -52,7 +52,6 @@ class MtsContrastTest {
         "outline on card" to Triple(s.outline, s.surfaceContainerHighest, 3.0),
         // The title of the top bar is large text and its icons are graphics: 3:1 on the green header.
         "onHeader on header" to Triple(c.onHeader, c.header, 3.0),
-        "ADMIN label" to Triple(c.adminLabelInk, Color.White, 4.5),
         "muted icons on header" to Triple(c.onHeaderMuted.compositeOver(c.header), c.header, 3.0),
     )
 
