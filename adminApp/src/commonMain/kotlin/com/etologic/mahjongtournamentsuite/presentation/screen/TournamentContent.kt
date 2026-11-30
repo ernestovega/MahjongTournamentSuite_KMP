@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -81,7 +82,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.next_round
 import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.previous_round
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
-import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
 import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.round_n_text
 import mahjongtournamentsuite.adminapp.generated.resources.round_table_header
@@ -112,17 +113,14 @@ internal fun TournamentContent(
     canResetTable: Boolean = false,
     onResetTable: (Int) -> Unit = {},
     /**
-     * What the players and the tables of the round can do, inside this screen (proposal of 2026-11-30): with
-     * [TablesControlStyle.CHIP] a chip before the tables shows it in place of a table, with [TablesControlStyle.FOLDING]
-     * a folding card over the table.
+     * Round control: what the players and the tables of the selected round can do (Ernesto, 2026-11-30). It folds
+     * between the round picker and the tables, folded by default. Null for those who cannot use it.
      */
-    tablesControl: (@Composable () -> Unit)? = null,
-    tablesControlStyle: TablesControlStyle = TablesControlStyle.NONE,
-    tablesControlSelected: Boolean = false,
-    onSelectTablesControl: () -> Unit = {},
-    tablesControlSummary: String = "",
+    roundControl: (@Composable () -> Unit)? = null,
+    roundControlExpanded: Boolean = false,
+    onToggleRoundControl: () -> Unit = {},
 ) {
-    val selectedEditor = selectedTableId?.let { tableEditors[it] }?.takeUnless { tablesControlSelected && tablesControlStyle == TablesControlStyle.CHIP }
+    val selectedEditor = selectedTableId?.let { tableEditors[it] }
     val roundTableCount = allTables.count { it.roundId == selectedRoundId }
     val compact = LocalCompactLayout.current
     // The title of the table scrolls with the table, so that it does not take room on a phone.
@@ -193,18 +191,11 @@ internal fun TournamentContent(
             roundFocusRequester = roundFocusRequester,
             onSelectRound = onSelectRound,
             onSelectTable = onSelectTable,
-            controlChip = tablesControl != null && tablesControlStyle == TablesControlStyle.CHIP,
-            controlSelected = tablesControlSelected,
-            onSelectControl = onSelectTablesControl,
+            roundControl = roundControl,
+            roundControlExpanded = roundControlExpanded,
+            onToggleRoundControl = onToggleRoundControl,
         )
-        if (tablesControl != null && tablesControlStyle == TablesControlStyle.FOLDING) {
-            FoldingTablesControl(summary = tablesControlSummary, expanded = tablesControlSelected, onToggle = onSelectTablesControl, content = tablesControl)
-        }
-        val showsTablesControl = tablesControl != null && tablesControlStyle == TablesControlStyle.CHIP && tablesControlSelected
-        if (showsTablesControl) {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth().bleedHorizontally(screenLayout.screenGutter, screenLayout.screenGutter)) { tablesControl() }
-        }
-        if (!showsTablesControl) Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (selectedEditor != null) {
                 val tableId = selectedEditor.tableId
                 val accent = MaterialTheme.colorScheme.tertiary
@@ -322,9 +313,9 @@ private fun RoundTableStrip(
     roundFocusRequester: FocusRequester,
     onSelectRound: (Int) -> Unit,
     onSelectTable: (Int) -> Unit,
-    controlChip: Boolean = false,
-    controlSelected: Boolean = false,
-    onSelectControl: () -> Unit = {},
+    roundControl: (@Composable () -> Unit)? = null,
+    roundControlExpanded: Boolean = false,
+    onToggleRoundControl: () -> Unit = {},
 ) {
     val tables = allTables.filter { it.roundId == selectedRoundId }.sortedBy { it.tableId }
     val roundIndex = rounds.indexOfFirst { it.roundId == selectedRoundId }
@@ -386,14 +377,6 @@ private fun RoundTableStrip(
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (controlChip) {
-                item(key = "control") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                        TablesControlChip(selected = controlSelected, enabled = enabled, onClick = onSelectControl)
-                        Box(Modifier.height(24.dp).width(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                    }
-                }
-            }
             itemsIndexed(tables, key = { _, table -> table.tableId }) { index, table ->
                 val editor = tableEditors[table.tableId]
                 Row(
@@ -407,7 +390,7 @@ private fun RoundTableStrip(
                         label = "${table.tableId}",
                         status = editor?.completionStatus ?: tableCompletionStatus(table),
                         hasUnsavedChanges = editor?.hasUnsavedChanges == true,
-                        selected = table.tableId == selectedTableId && !(controlChip && controlSelected),
+                        selected = table.tableId == selectedTableId,
                         // A table that is not loaded yet stays disabled until its data arrives.
                         enabled = enabled && editor != null,
                         onClick = { onSelectTable(table.tableId) },
@@ -418,24 +401,57 @@ private fun RoundTableStrip(
             }
         }
     }
+    val compact = LocalCompactLayout.current
     Card(modifier = Modifier.fillMaxWidth().appFocusGroup(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-        if (LocalCompactLayout.current) {
-            // A phone shows the round picker over the tables, so both have the full width.
-            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { roundPicker() }
+        // Three lines: the round, its Round control and its tables (Ernesto, 2026-11-30). Before, a large screen put
+        // the round and the tables on one line.
+        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 8.dp), contentAlignment = if (compact) Alignment.Center else Alignment.CenterStart) { roundPicker() }
+            if (roundControl != null) {
                 HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                tableChips(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp))
+                RoundControlFold(expanded = roundControlExpanded, enabled = enabled, onToggle = onToggleRoundControl)
+                if (roundControlExpanded) {
+                    // The control scrolls inside a fixed height, so the table below keeps room.
+                    Box(Modifier.fillMaxWidth().height(if (compact) ROUND_CONTROL_COMPACT_HEIGHT else ROUND_CONTROL_HEIGHT)) { roundControl() }
+                }
             }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                roundPicker()
-                Box(Modifier.height(32.dp).width(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                tableChips(Modifier.weight(1f))
-            }
+            HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            tableChips(Modifier.fillMaxWidth().padding(horizontal = if (compact) 4.dp else 12.dp, vertical = 4.dp))
+        }
+    }
+}
+
+/** The height of the unfolded Round control, which scrolls inside. */
+private val ROUND_CONTROL_HEIGHT = 460.dp
+private val ROUND_CONTROL_COMPACT_HEIGHT = 420.dp
+
+/** The line that folds and unfolds Round control, clickable edge to edge. */
+@Composable
+private fun RoundControlFold(expanded: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    FocusHighlightContainer(modifier = Modifier.fillMaxWidth(), interactionSource = interactionSource, lightsUpContent = true) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, onClick = onToggle)
+                .activateOnEnter(enabled = enabled, onClick = onToggle)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .testTag("round_control_fold"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+        ) {
+            Icon(Icons.Default.Tune, contentDescription = null)
+            Text(
+                stringResource(Res.string.round_control_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+            )
         }
     }
 }
@@ -481,61 +497,6 @@ private fun TableChip(
                     )
                 }
             }
-        }
-    }
-}
-
-/** Where the tables control of the round goes in the tournament screen (proposals of 2026-11-30). */
-enum class TablesControlStyle { NONE, CHIP, FOLDING }
-
-/** The chip before the tables that shows what the players and the tables of the round can do. */
-@Composable
-private fun TablesControlChip(selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    FocusHighlightContainer(modifier = Modifier, interactionSource = interactionSource, lightsUpContent = true) {
-        Surface(
-            modifier = Modifier
-                .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, onClick = onClick)
-                .activateOnEnter(enabled = enabled, onClick = onClick)
-                .testTag("tables-control-chip"),
-            color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-            shape = MaterialTheme.shapes.small,
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else LocalContentColor.current
-                Icon(Icons.Default.Tune, contentDescription = null, tint = color)
-                Text(
-                    text = stringResource(Res.string.round_control_tables).uppercase(),
-                    color = color,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
-
-/** A card over the table that folds: a line with the state of the round, and the tables control under it. */
-@Composable
-private fun FoldingTablesControl(summary: String, expanded: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), onClick = onToggle) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-        ) {
-            Icon(Icons.Default.Tune, contentDescription = null)
-            Text(summary, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
-        }
-        if (expanded) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Box(Modifier.fillMaxWidth().height(440.dp)) { content() }
         }
     }
 }

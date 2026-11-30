@@ -121,6 +121,12 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournament() = adminScreenshots("tournament", ready = { waitForText("Madrid Open 2026") }) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** Round control unfolded between the round picker and the tables (Ernesto, 2026-11-30). */
+    @Test
+    fun tournamentRoundControl() = adminScreenshots("tournament-round-control", ready = { waitForText("Madrid Open 2026") }) { nav ->
+        TournamentScreen(nav, ONGOING, roundControlInitiallyExpanded = true)
+    }
+
     /** The "More" menu of the top bar of a tournament: Players, Tables IDs, Score sheets, Stats, EMA report and Activity. */
     @Test
     fun tournamentMoreMenu() = adminScreenshots(

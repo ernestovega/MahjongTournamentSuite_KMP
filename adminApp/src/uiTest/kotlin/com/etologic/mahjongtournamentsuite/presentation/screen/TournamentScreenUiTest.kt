@@ -52,10 +52,10 @@ import com.etologic.mahjongtournamentsuite.presentation.ActivityRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
-import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
@@ -255,38 +255,37 @@ class TournamentScreenUiTest {
     }
 
     @Test
-    fun anAdminOpensRoundControlFromTheTopBar() = runComposeUiTest {
+    fun roundControlStartsFoldedAndUnfoldsBetweenTheRoundsAndTheTables() = runComposeUiTest {
         with(ScreenHarness(role = GlobalUserRole.SUPER_ADMIN)) {
             loadScreen()
 
-            onNode(hasText("Round control") or hasContentDescription("Round control")).performClick()
-            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("What the players can do").fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithTag("round_chip_1").assertIsSelected()
+            // Folded by default (Ernesto, 2026-11-30), and no longer a button of the top bar.
+            onNodeWithTag("round_control_fold").assertExists()
+            onAllNodesWithTag("hands_auto").assertCountEquals(0)
+
+            onNodeWithTag("round_control_fold").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("hands_auto").fetchSemanticsNodes().isNotEmpty() }
             onNodeWithTag("hands_auto").assertIsSelected()
+
+            onNodeWithTag("round_control_fold").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("hands_auto").fetchSemanticsNodes().isEmpty() }
         }
     }
 
     @Test
-    fun closingTheOpenTableInRoundControlShowsNoTableChangedNoticeOnTheWayBack() = runComposeUiTest {
+    fun closingTheOpenTableInRoundControlShowsNoTableChangedNotice() = runComposeUiTest {
         with(ScreenHarness(role = GlobalUserRole.SUPER_ADMIN)) {
             loadScreen()
-            onNode(hasText("Round control") or hasContentDescription("Round control")).performClick()
+            onNodeWithTag("round_control_fold").performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("table_1_completed").fetchSemanticsNodes().isNotEmpty() }
 
-            // Table 1 is the one open in the editor behind. Round control is a screen, so the editor is not there to
-            // notice the change while the admin works here.
+            // Table 1 is the one open in the editor below. The fold loads the tables again after the change, so the
+            // editor shows no notice about a change the admin made.
             onNodeWithTag("table_1_completed").performScrollTo().performClick()
             waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("table_1_completed").assertIsSelected() }.isSuccess }
-            pass(3)
-            onAllNodesWithText("Table updated").assertCountEquals(0)
-
-            onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
-            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Round 1 • Table 1").fetchSemanticsNodes().isNotEmpty() }
             pass(5)
-
-            // Back on the table, the screen loaded the tables again: no notice about a change the admin made.
             onAllNodesWithText("Table updated").assertCountEquals(0)
-            onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
+            onNodeWithText("Round 1 • Table 1").assertExists()
         }
     }
 
@@ -296,7 +295,7 @@ class TournamentScreenUiTest {
             loadScreen()
 
             // The editors of a tournament also open and close its rounds. Resetting a table is for the admins.
-            onAllNodes(hasText("Round control") or hasContentDescription("Round control")).onFirst().assertExists()
+            onNodeWithTag("round_control_fold").assertExists()
         }
     }
 
