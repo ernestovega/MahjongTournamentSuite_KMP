@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
@@ -55,7 +56,7 @@ class WebAppsUiTest {
         onNodeWithText("MTS apps").assertExists()
         // Opened on purpose, it only closes: no "Don't show again", no hint of where to find it.
         onAllNodesWithText("Don't show again").assertCountEquals(0)
-        onNodeWithText("Close", ignoreCase = true).performClick()
+        onNodeWithText("Close", ignoreCase = true).performScrollTo().performClick()
         waitForIdle()
         onAllNodesWithText("MTS apps").assertCountEquals(0)
         assertTrue(web!!.showsNotice, "closing the requested dialog leaves the notice as it was")
@@ -71,7 +72,8 @@ class WebAppsUiTest {
             }
         }
         onNodeWithText("MTS apps").assertExists()
-        onNodeWithText("Don't show again").performClick()
+        // The buttons scroll with the apps: down to them first.
+        onNodeWithText("Don't show again").performScrollTo().performClick()
         waitForIdle()
         onAllNodesWithText("MTS apps").assertCountEquals(0)
         assertEquals(1, hidden)
@@ -198,11 +200,12 @@ class WebAppsUiTest {
                 }
             }
         }
-        onNodeWithText("Close").performClick()
+        onNodeWithText("Close").performScrollTo().performClick()
         waitForIdle()
         shown = true
         waitForIdle()
-        onNodeWithText("Don't show again").performClick()
+        // The buttons scroll with the apps: down to them first.
+        onNodeWithText("Don't show again").performScrollTo().performClick()
         waitForIdle()
         assertEquals(listOf(mapOf("action" to "notice_closed"), mapOf("action" to "notice_hidden")), telemetry.apps)
     }

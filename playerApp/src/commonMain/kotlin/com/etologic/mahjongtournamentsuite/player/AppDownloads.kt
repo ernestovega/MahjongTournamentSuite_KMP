@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneIphone
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppPlatform
@@ -460,6 +462,9 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
             onClick = { url?.let(onOpen) },
             enabled = url != null,
             modifier = Modifier.fillMaxWidth().heightIn(min = AppTileMinHeight),
+            // Like an outlined button: no fill, only the border, fainter while the app is not out.
+            colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent),
+            border = CardDefaults.outlinedCardBorder(enabled = url != null),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(min = AppTileMinHeight).padding(MtsTheme.spacing.md),
