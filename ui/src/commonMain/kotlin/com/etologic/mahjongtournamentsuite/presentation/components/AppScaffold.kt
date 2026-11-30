@@ -47,12 +47,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.HorizontalAlignmentLine
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -65,6 +71,7 @@ import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_back
 import mahjongtournamentsuite.ui.generated.resources.menu
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
 private val AppTopBarSidePadding = MtsTheme.spacing.sm
@@ -324,10 +331,10 @@ private fun TopBarTitle(
     // In the admin app a white ADMIN label goes above the title, not beside it, so a long title keeps its width
     // (Ernesto, 2026-11-30).
     if (LocalMtsAdminApp.current) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AdminLabelGap)) {
-            AdminAppLabel()
-            TopBarTitleRow(title, subtitle, subtitleContent, titleLeading, titleAction, isLoading)
-        }
+        AdminTitleLayout(
+            label = { AdminAppLabel() },
+            title = { TopBarTitleRow(title, subtitle, subtitleContent, titleLeading, titleAction, isLoading) },
+        )
     } else {
         TopBarTitleRow(title, subtitle, subtitleContent, titleLeading, titleAction, isLoading)
     }
@@ -353,8 +360,45 @@ private fun AdminAppLabel() {
 /** The same word in every language, like the name of a role. */
 private const val ADMIN_LABEL = "ADMIN"
 
-private val AdminLabelGap = 1.dp
 private val AdminSubtitleLift = 3.dp
+
+/** The height of the top bar. The bar grows with its title, so the title takes this height and no more. */
+private val AdminTitleHeight = 64.dp
+
+/**
+ * The ADMIN label and the title in the height of the bar, with the same space above the label, between the label and
+ * the capital letters of the title, and below the title, so the label never seems to touch the top edge
+ * (Ernesto, 2026-11-30).
+ */
+@Composable
+private fun AdminTitleLayout(label: @Composable () -> Unit, title: @Composable () -> Unit) {
+    Layout(contents = listOf(label, title)) { (labelMeasurables, titleMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+        val labelPlaceable = labelMeasurables.first().measure(loose)
+        val titlePlaceable = titleMeasurables.first().measure(loose)
+        val height = AdminTitleHeight.roundToPx().coerceAtMost(constraints.maxHeight)
+        // The top of the capital letters of the title, inside the title. Without it, the top of the title.
+        val capTop = titlePlaceable[TitleCapTop].takeIf { it != AlignmentLine.Unspecified } ?: 0
+        // The baseline of the last line of the title. Without it, the bottom of the title.
+        val bottom = titlePlaceable[TitleBottom].takeIf { it != AlignmentLine.Unspecified } ?: titlePlaceable.height
+        val shown = labelPlaceable.height + bottom - capTop
+        val gap = ((height - shown) / 3f).coerceAtLeast(0f)
+        val width = maxOf(labelPlaceable.width, titlePlaceable.width)
+        layout(width, height) {
+            labelPlaceable.place((width - labelPlaceable.width) / 2, gap.roundToInt())
+            titlePlaceable.place((width - titlePlaceable.width) / 2, (2 * gap).roundToInt() + labelPlaceable.height - capTop)
+        }
+    }
+}
+
+/** The top of the capital letters of the top bar title, measured from its baseline. */
+private val TitleCapTop = HorizontalAlignmentLine { a, b -> minOf(a, b) }
+
+/** The baseline of the last text of the top bar title: the title, or the subtitle under it. */
+private val TitleBottom = HorizontalAlignmentLine { a, b -> maxOf(a, b) }
+
+/** The height of the capital letters of the title font, in parts of its size. */
+private const val TitleCapHeightRatio = 0.77f
 
 @Composable
 private fun TopBarTitleRow(
@@ -372,22 +416,23 @@ private fun TopBarTitleRow(
         if (titleLeading != null) titleLeading()
         Box(modifier = Modifier.weight(1f, fill = false)) {
             if (subtitle == null && subtitleContent == null) {
-                EllipsizedTitleText(title)
+                EllipsizedTitleText(title, marksCapTop = true, marksBottom = true)
             } else {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
                     // With a picture on the left, the texts line up on its side.
                     horizontalAlignment = if (titleLeading != null) Alignment.Start else Alignment.CenterHorizontally,
                 ) {
-                    EllipsizedTitleText(title)
+                    EllipsizedTitleText(title, marksCapTop = true)
                     // Under the ADMIN label the subtitle goes a little up, so the space above the label and below the
                     // subtitle look the same (Ernesto, 2026-11-30).
-                    Box(Modifier.offset(y = if (LocalMtsAdminApp.current) -AdminSubtitleLift else 0.dp)) {
+                    Box(if (LocalMtsAdminApp.current) Modifier.liftUp(AdminSubtitleLift) else Modifier) {
                         if (subtitleContent != null) {
                             ProvideTextStyle(MaterialTheme.typography.bodySmall) { subtitleContent() }
                         } else if (subtitle != null) {
                             EllipsizedTitleText(
                                 text = subtitle,
+                                marksBottom = true,
                                 style = MaterialTheme.typography.bodySmall,
                                 minFontSize = TopBarSubtitleMinFontSize,
                                 // Same color as the title, in the light and the dark theme.
@@ -449,6 +494,8 @@ private fun EllipsizedTitleText(
     style: TextStyle = LocalTextStyle.current,
     color: Color = Color.Unspecified,
     minFontSize: TextUnit = TopBarTitleMinFontSize,
+    marksCapTop: Boolean = false,
+    marksBottom: Boolean = false,
 ) {
     val maxFontSize = style.fontSize.takeIf { it.isSpecified } ?: MaterialTheme.typography.titleLarge.fontSize
     val smallest = minOf(minFontSize.value, maxFontSize.value).sp
@@ -475,6 +522,7 @@ private fun EllipsizedTitleText(
         AppTooltipBox(text.full, enabled = isEllipsized || shown != text.full) {
             Text(
                 text = shown,
+                modifier = Modifier.titleLines(fontSize, marksCapTop, marksBottom),
                 style = style,
                 fontSize = fontSize,
                 color = color,
@@ -485,6 +533,30 @@ private fun EllipsizedTitleText(
             )
         }
     }
+}
+
+/** Gives the text the [TitleCapTop] and [TitleBottom] lines, so the ADMIN label can keep its distance to the letters. */
+private fun Modifier.titleLines(fontSize: TextUnit, capTop: Boolean, bottom: Boolean): Modifier = if (!capTop && !bottom) {
+    this
+} else {
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val baseline = placeable[FirstBaseline]
+        val lines = buildMap<AlignmentLine, Int> {
+            if (baseline != AlignmentLine.Unspecified) {
+                if (capTop && fontSize.isSpecified) put(TitleCapTop, baseline - (TitleCapHeightRatio * fontSize.toPx()).roundToInt())
+                if (bottom) put(TitleBottom, baseline)
+            }
+        }
+        layout(placeable.width, placeable.height, lines) { placeable.place(0, 0) }
+    }
+}
+
+/** Draws the content [lift] higher and takes that much less height, so the space under it gets smaller too. */
+private fun Modifier.liftUp(lift: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val liftPx = lift.roundToPx().coerceAtMost(placeable.height)
+    layout(placeable.width, placeable.height - liftPx) { placeable.place(0, -liftPx) }
 }
 
 @Composable
