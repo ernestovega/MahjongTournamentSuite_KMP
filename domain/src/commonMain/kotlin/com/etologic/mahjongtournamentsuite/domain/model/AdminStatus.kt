@@ -22,6 +22,15 @@ data class AdminStatus(
      */
     fun can(permission: Permission, tournamentPermissions: Set<Permission>): Boolean = if (tournamentPermissions.isEmpty()) has(permission) else permission in tournamentPermissions
 
+    /** True for a super admin, and for a club admin of one of [organizerIds]: an admin of the tournament, not an editor. */
+    fun isAdminOf(organizerIds: List<String>): Boolean = isSuperAdmin || (isClubAdmin && organizerIds.any { it in adminOrganizations })
+
+    /**
+     * True when the account may change what a registration says (payment, extras, food): anyone with the permission
+     * before the tournament starts, only an admin after (Ernesto, 2026-11-30). The server checks it too.
+     */
+    fun canChangeRegistrationValues(tournament: Tournament): Boolean = !tournament.hasTableData || isAdminOf(tournament.organizerIds)
+
     val canCreateTournaments: Boolean get() = has(Permission.TOURNAMENTS_CREATE)
     val canManageUsers: Boolean get() = has(Permission.ACCOUNTS_VIEW)
     val canManageStaff: Boolean get() = has(Permission.ACCOUNTS_MANAGE_STAFF)

@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
@@ -87,12 +86,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.substitution
 import mahjongtournamentsuite.adminapp.generated.resources.table
 import mahjongtournamentsuite.adminapp.generated.resources.table_done
 import mahjongtournamentsuite.adminapp.generated.resources.team
-import mahjongtournamentsuite.adminapp.generated.resources.wind_east
-import mahjongtournamentsuite.adminapp.generated.resources.wind_north
-import mahjongtournamentsuite.adminapp.generated.resources.wind_south
-import mahjongtournamentsuite.adminapp.generated.resources.wind_west
 import mahjongtournamentsuite.adminapp.generated.resources.yes
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
@@ -111,6 +105,8 @@ internal data class PlayerDetailData(
     /** Null when the person has no registration. */
     val registration: AdminRegistration? = null,
     val extras: List<RegistrationExtra> = emptyList(),
+    /** The currency of the registrations, for the mark of the payment. */
+    val currency: String = DEFAULT_REGISTRATION_CURRENCY,
     val roundTables: List<PlayerRoundTable> = emptyList(),
     /** The round in play, marked among the tables. */
     val currentRound: Int? = null,
@@ -193,7 +189,7 @@ internal fun PlayerDetailContent(
                     // The payment beside the account, when the tournament took registrations (Ernesto, 30-nov-2026).
                     Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         AccountPill(state)
-                        data.registration?.let { PaidPill(it.paid) }
+                        data.registration?.let { PaidPill(it.paid, data.currency) }
                     }
                     if (!slot.hasAccount || !slot.email.isNullOrBlank()) {
                         // The email that waits for the invitation, or the warning that there is none.
@@ -387,14 +383,6 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
                 Text(roundTable.tableId.toString(), style = MaterialTheme.typography.bodyLarge, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
-        SeatWindIcons.getOrNull(roundTable.seat)?.let { wind ->
-            Image(
-                painter = painterResource(wind),
-                contentDescription = stringResource(SeatWindNames[roundTable.seat]),
-                modifier = Modifier.size(20.dp),
-                colorFilter = ColorFilter.tint(textColor),
-            )
-        }
         FlowRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -436,7 +424,6 @@ private const val DetailNameShare = DetailNameWeight / (DetailNameWeight + Detai
 private val CloseGlyphInset = 17.dp
 
 internal const val PlayerRoundHistoryTag = "playerRoundHistory"
-private val SeatWindNames = listOf(Res.string.wind_east, Res.string.wind_south, Res.string.wind_west, Res.string.wind_north)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -498,11 +485,11 @@ internal fun AccountPill(state: SlotAccountState) {
 }
 
 @Composable
-private fun PaidPill(paid: Boolean) {
+private fun PaidPill(paid: Boolean, currency: String) {
+    // Like the account: the mark in its color, the text in the color of the text (Ernesto, 30-nov-2026).
     Pill(
-        icon = null,
+        icon = { CurrencyMark(currency = currency, paid = paid, size = 16.dp) },
         text = stringResource(if (paid) Res.string.reg_paid else Res.string.players_not_paid),
-        color = if (paid) MtsTheme.colors.scoreOk else notPaidColor(),
     )
 }
 

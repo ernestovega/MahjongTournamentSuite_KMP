@@ -261,6 +261,32 @@ class AdminScreensScreenshotTest {
         },
     ) { nav -> PlayersScreen(nav, ONGOING) }
 
+    /** The menu of a player, from its three dots. */
+    @Test
+    fun playersMenu() = adminScreenshots(
+        "players-menu",
+        modules = { adminModules(tournaments = withRegistrations()) },
+        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Phone, dark = false)),
+        ready = {
+            waitForText("04010001", substring = true)
+            onAllNodesWithContentDescription(adminText("player_actions")).onFirst().performClick()
+            waitForIdle()
+        },
+    ) { nav -> PlayersScreen(nav, ONGOING) }
+
+    /** The pencil of a team group opens the editor of the team. */
+    @Test
+    fun playersTeamEditor() = adminScreenshots(
+        "players-team-editor",
+        modules = { adminModules(tournaments = withRegistrations()) },
+        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Phone, dark = false)),
+        ready = {
+            waitForText("04010001", substring = true)
+            onAllNodesWithContentDescription(adminText("edit_team_n", 1)).onFirst().performClick()
+            waitForIdle()
+        },
+    ) { nav -> PlayersScreen(nav, ONGOING) }
+
     /** Every player selected: the bar offers the invitations, the reminders and the payments. */
     @Test
     fun playersSelected() = adminScreenshots(

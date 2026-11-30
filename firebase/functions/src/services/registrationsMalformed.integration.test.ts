@@ -277,6 +277,23 @@ describe("registrations of an import with missing fields", () => {
     assert.equal(log.docs.some((doc) => doc.get("emaId") === "07670010"), false);
   });
 
+  it("lets only an admin change the payment, extras or food of a registration once the tournament has started", async () => {
+    const startedId = `${tournamentId}-started`;
+    const startedRef = db.doc(`tournaments/${startedId}`);
+    await startedRef.set({ isTeams: false, tablesWithProgress: 1, registration: { status: "OPEN" } });
+    await startedRef.collection("registrations").doc("07670020").set({ status: "CONFIRMED", order: 1 });
+    await assert.rejects(
+      adminUpdateRegistration({ tournamentId: startedId, emaId: "07670020", paid: true }),
+      refusedWith("ADMIN_ONLY_AFTER_START"),
+    );
+    await assert.rejects(
+      adminUpdateRegistration({ tournamentId: startedId, emaId: "07670020", foodRestrictions: "none", callerIsAdmin: false }),
+      refusedWith("ADMIN_ONLY_AFTER_START"),
+    );
+    const view = await adminUpdateRegistration({ tournamentId: startedId, emaId: "07670020", paid: true, callerIsAdmin: true });
+    assert.equal(view.paid, true);
+  });
+
   it("finds no registration link of a tournament that is gone or private", async () => {
     await db.doc("registrationSlugs/malformed-gone").set({ tournamentId: "malformed-no-such-tournament" });
     await assert.rejects(tournamentOfSlug("malformed-gone"), /Registration link not found/);
