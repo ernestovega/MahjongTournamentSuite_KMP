@@ -25,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClock
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClocks
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
@@ -43,6 +44,7 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayCon
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayPage
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayStatus
+import com.etologic.mahjongtournamentsuite.presentation.screen.RankingPodiumMode
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RolesScreen
@@ -571,7 +573,7 @@ class AdminScreensScreenshotTest {
         },
     ) {
         // Before the last round the top three shows: the organizer hid it for the reveal.
-        RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = false, initialControl = RankingDisplayControl(playing = false, showTopThree = false))
+        RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = false, initialControl = RankingDisplayControl(playing = false, hiddenTopThree = mapOf("players" to true, "teams" to true, "chicken-hands" to true, "best-hands" to true)))
     }
 
     /** The podium on a screen of its own, bigger, with the third place revealed (Ernesto, 2026-11-30). */
@@ -590,7 +592,7 @@ class AdminScreensScreenshotTest {
             ONGOING,
             clock = FixedClock,
             separateControls = false,
-            initialControl = RankingDisplayControl(playing = false, showTopThree = false, podiumPage = true),
+            initialControl = RankingDisplayControl(playing = false, hiddenTopThree = mapOf("players" to true, "teams" to true, "chicken-hands" to true, "best-hands" to true), podiumModes = mapOf("players" to RankingPodiumMode.FULL_SCREEN)),
         )
     }
 
@@ -611,7 +613,7 @@ class AdminScreensScreenshotTest {
     ) {
         remember {
             RankingDisplayLink.reset()
-            RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false, showTopThree = false).reveal("players"))
+            RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false, hiddenTopThree = mapOf("players" to true, "teams" to true, "chicken-hands" to true, "best-hands" to true)).reveal("players"))
         }
         RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = true)
     }
@@ -658,7 +660,13 @@ class AdminScreensScreenshotTest {
                 ),
             )
         }
-        RankingControlScreen(ONGOING, onOpenProjection = {}, onBack = {})
+        RankingControlScreen(
+            ONGOING,
+            onOpenProjection = {},
+            onBack = {},
+            // The last round hidden from the players by default (Ernesto, 2026-11-30).
+            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+        )
     }
 
     /** The control while the projection pages on its own: the time left of the list on screen, the top three shown. */
@@ -696,7 +704,13 @@ class AdminScreensScreenshotTest {
                 ),
             )
         }
-        RankingControlScreen(ONGOING, onOpenProjection = {}, onBack = {})
+        RankingControlScreen(
+            ONGOING,
+            onOpenProjection = {},
+            onBack = {},
+            // The last round hidden from the players by default (Ernesto, 2026-11-30).
+            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+        )
     }
 
     /** The control while the projection is out of sight: paused, with the warning of why nothing moves. */
@@ -735,7 +749,13 @@ class AdminScreensScreenshotTest {
                 ),
             )
         }
-        RankingControlScreen(ONGOING, onOpenProjection = {}, onBack = {})
+        RankingControlScreen(
+            ONGOING,
+            onOpenProjection = {},
+            onBack = {},
+            // The last round hidden from the players by default (Ernesto, 2026-11-30).
+            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+        )
     }
 
     @Test

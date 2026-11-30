@@ -76,6 +76,10 @@ interface TournamentRepository {
     suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean): AppResult<Unit> =
         AppResult.Failure(AppError.Unexpected("Revealing results is not supported"))
 
+    /** Hides the results of the tournament from [round] on, or shows them all with 0 (Ernesto, 2026-11-30). */
+    suspend fun setHideResultsFromRound(tournamentId: String, round: Int): AppResult<Unit> =
+        AppResult.Failure(AppError.Unexpected("Hiding results is not supported"))
+
     /**
      * While the results are hidden, the tables of the hidden rounds where the signed-in player plays, with their
      * results. The public tables of those rounds have none. Empty when nothing is hidden.

@@ -197,8 +197,12 @@ private fun RankingStandaloneContent(
     var maxRowsPerScreen by remember { mutableIntStateOf(MAX_ROWS_PER_SCROLL) }
     val intervalSeconds = control.intervalSeconds.coerceAtLeast(MIN_INTERVAL_SECONDS)
     val podiumSecret = snapshot?.podiumSecret == true
-    val showTopThree = control.showsTopThree(podiumSecret)
-    val podiumAlone = control.podiumAlone(podiumSecret)
+    // The ranking on show has results that the players do not see yet: only then does the room wait for the organizer.
+    // The last round hidden by default does not stop the projection in the rounds before it (Ernesto, 2026-11-30).
+    val resultsHiddenNow = snapshot?.let { shown ->
+        val from = shown.tournament.resultsHiddenFromRound ?: return@let false
+        (control.round ?: shown.roundsWithResults.lastOrNull() ?: 0) >= from
+    } == true
     // The prize giving: how many of the hidden top three each page shows, from the third up (Ernesto, 2026-11-27).
     val revealedByPage = control.revealed
     // While the public cannot see the results, the room sees them only after the organizer allows it.
@@ -252,8 +256,8 @@ private fun RankingStandaloneContent(
         }
     }
     val labels = rememberRankingLabels()
-    val pages = remember(snapshot, showTopThree, revealedByPage, labels) {
-        snapshot?.toPages(showTopThree, revealedByPage, labels).orEmpty()
+    val pages = remember(snapshot, control.hiddenTopThree, control.podiumModes, revealedByPage, labels) {
+        snapshot?.toPages(labels)?.map { page -> page.shownBy(control, podiumSecret) }.orEmpty()
     }
     LaunchedEffect(pages.size) {
         if (pages.isNotEmpty()) pageIndex = pageIndex.coerceIn(0, pages.lastIndex)
@@ -264,11 +268,11 @@ private fun RankingStandaloneContent(
     // The rows per screen fit each list by default, as few screens as can be read (Ernesto, 2026-11-30); or the
     // organizer chooses them.
     val rowsPerScroll = if (control.autoRows) {
-        rankingAutoRows(rowCount, podiumAlone, maxRowsPerScreen)
+        rankingAutoRows(rowCount, currentPage?.podiumMode ?: RankingPodiumMode.WITH_LIST, maxRowsPerScreen)
     } else {
         control.rowsPerScroll.coerceIn(MIN_ROWS_PER_SCROLL, maxOf(MIN_ROWS_PER_SCROLL, maxRowsPerScreen))
     }
-    val parts = rankingPartCount(rowCount, partLayout.firstRows, partLayout.perPart)
+    val parts = rankingPartCount(rowCount, partLayout.firstRows, partLayout.perPart, partLayout.podiumPlaces)
     val part = partIndex.coerceIn(0, parts - 1)
     // Over the title of each list on a wide screen: the tournament on the left and the round it is in on the right
     // (Ernesto, 2026-11-30).
@@ -332,7 +336,7 @@ private fun RankingStandaloneContent(
             remainingSeconds = remainingSeconds,
             maxRowsPerScroll = maxRowsPerScreen,
             rowsPerScroll = rowsPerScroll,
-            resultsHidden = snapshot?.tournament?.resultsHiddenFromRound != null,
+            resultsHidden = resultsHiddenNow,
             loading = loading && snapshot == null,
             dataStatus = dataStatusText,
             podiumSecret = podiumSecret,
@@ -392,7 +396,7 @@ private fun RankingStandaloneContent(
                             val controlsRoom = if (separateControls) 0.dp else CONTROLS_BAR_ROOM
                             // While paused, the switch under each logo of a wide screen: the rows end over it.
                             val logoSwitchRoom = if (playing || separateControls) 0.dp else COMPACT_LOGO_SWITCH_HEIGHT
-                            val showsPage = currentPage != null && !(snapshot?.tournament?.resultsHiddenFromRound != null && !showHiddenResults)
+                            val showsPage = currentPage != null && !(resultsHiddenNow && !showHiddenResults)
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -439,7 +443,7 @@ private fun RankingStandaloneContent(
                                         message = stringResource(Res.string.the_ranking_shows_when_the_first),
                                         modifier = Modifier.weight(1f),
                                     )
-                                    snapshot?.tournament?.resultsHiddenFromRound != null && !showHiddenResults -> Column(
+                                    resultsHiddenNow && !showHiddenResults -> Column(
                                         modifier = Modifier.weight(1f).fillMaxWidth().testTag("ranking_hidden_results"),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center,
@@ -461,7 +465,7 @@ private fun RankingStandaloneContent(
                                             part = part,
                                             rowsPerScreen = rowsPerScroll,
                                             compact = compact,
-                                            podiumAlone = podiumAlone,
+                                            podiumMode = currentPage.podiumMode,
                                             onLayout = { partLayout = it },
                                             onMaxRowsChanged = { maxRowsPerScreen = it },
                                             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -599,8 +603,9 @@ private fun RankingStandaloneContent(
                                             if (pages.isNotEmpty()) goToPage((pageIndex + 1) % pages.size)
                                         },
                                         onToggleTheme = onToggleTheme,
-                                        showTopThree = showTopThree,
-                                        onShowTopThreeChanged = { show -> change { it.withShowTopThree(show) } },
+                                        // On a phone, for the list on screen (Ernesto, 2026-11-30).
+                                        showTopThree = currentPage?.let { !control.hidesTopThree(it.key, podiumSecret) } ?: true,
+                                        onShowTopThreeChanged = { show -> currentPage?.let { page -> change { it.withHiddenTopThree(page.key, !show) } } },
                                         // The place that the next press shows: the lowest hidden one of the page, 3, then 2, then 1.
                                         nextReveal = currentPage?.rows?.take(RANKING_PODIUM_PLACES)?.indexOfLast { it.isMasked }?.takeIf { it >= 0 }?.plus(1),
                                         onReveal = {
@@ -886,7 +891,30 @@ internal data class RankingPage(
     val showPoints: Boolean = true,
     val showScore: Boolean = true,
     val rows: List<RankingRow>,
+    /** How the list shows its top three (Ernesto, 2026-11-30). */
+    val podiumMode: RankingPodiumMode = RankingPodiumMode.WITH_LIST,
+    /** The one place of the podium that celebrates, or null: see [shownBy]. */
+    val celebrate: Int? = null,
 )
+
+/**
+ * The page as the control sets it (Ernesto, 2026-11-30): its podium mode, its top three hidden but for the places
+ * revealed, and the one place that celebrates. Only one place celebrates, so the animations do not mix: the best place
+ * revealed by hand, or in the last round ([podiumSecret]) the first when the top three shows. Otherwise none.
+ */
+internal fun RankingPage.shownBy(control: RankingDisplayControl, podiumSecret: Boolean): RankingPage {
+    val hidden = control.hidesTopThree(key, podiumSecret)
+    val revealed = (control.revealed[key] ?: 0).coerceIn(0, RANKING_PODIUM_PLACES)
+    val mode = control.podiumMode(key, podiumSecret)
+    val podium = minOf(RANKING_PODIUM_PLACES, rows.size)
+    val celebrate = when {
+        mode == RankingPodiumMode.NONE || podium == 0 -> null
+        hidden -> (RANKING_PODIUM_PLACES + 1 - revealed).takeIf { revealed > 0 && it <= podium }
+        podiumSecret -> 1
+        else -> null
+    }
+    return copy(rows = rows.maskTopThree(hidden, revealed), podiumMode = mode, celebrate = celebrate)
+}
 
 internal data class RankingRow(
     val key: String,
@@ -934,7 +962,7 @@ private fun rememberRankingLabels(): RankingLabels {
     }
 }
 
-private fun RankingSnapshot.toPages(showTopThree: Boolean, revealed: Map<String, Int>, labels: RankingLabels): List<RankingPage> {
+private fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
     val slotsById = tournamentPlayers.associateBy { it.id }
     val playersByEma = basePlayers.associateBy { it.emaId }
     val teamNamesById = tournamentTeams.associate { it.id to it.name }
@@ -951,7 +979,7 @@ private fun RankingSnapshot.toPages(showTopThree: Boolean, revealed: Map<String,
             teamHeader = labels.team.takeIf { isTeams },
             rows = rankings.players.map {
                 it.toRow(slotsById, playersByEma, teamNamesById, labels).let { row -> if (isTeams) row else row.copy(team = null) }
-            }.maskTopThree(!showTopThree, revealed["players"] ?: 0),
+            },
         )
     }
     if (isTeams && rankings.teams.isNotEmpty()) {
@@ -960,7 +988,7 @@ private fun RankingSnapshot.toPages(showTopThree: Boolean, revealed: Map<String,
             title = labels.teams,
             nameHeader = labels.team,
             showCountry = false,
-            rows = rankings.teams.map { it.toRow(teamNamesById, labels) }.maskTopThree(!showTopThree, revealed["teams"] ?: 0),
+            rows = rankings.teams.map { it.toRow(teamNamesById, labels) },
         )
     }
     if (tournament.countChickenHands && rankings.chickenHands.isNotEmpty()) {
@@ -971,7 +999,7 @@ private fun RankingSnapshot.toPages(showTopThree: Boolean, revealed: Map<String,
             extraHeader = labels.chickenHands,
             rows = rankings.chickenHands.map {
                 it.toRow(slotsById, playersByEma, labels)
-            }.maskTopThree(!showTopThree, revealed["chicken-hands"] ?: 0),
+            },
         )
     }
     if (tournament.countBestHands && rankings.bestHands.isNotEmpty()) {
@@ -984,7 +1012,7 @@ private fun RankingSnapshot.toPages(showTopThree: Boolean, revealed: Map<String,
             showScore = false,
             rows = rankings.bestHands.map {
                 it.toRow(slotsById, playersByEma, labels)
-            }.maskTopThree(!showTopThree, revealed["best-hands"] ?: 0),
+            },
         )
     }
     return pages

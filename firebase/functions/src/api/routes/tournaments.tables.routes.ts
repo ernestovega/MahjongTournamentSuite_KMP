@@ -18,7 +18,7 @@ import { parseRoundClockAction } from "../../services/roundClock";
 import { parseRoundControlChange, parseTablesToComplete } from "../../services/roundControl";
 import { parseSaveTableRequest } from "../tableRequests";
 import { pathParam } from "../pathParam";
-import { setResultsRevealed } from "../../services/resultsVisibility";
+import { setHideResultsFromRound, setResultsRevealed } from "../../services/resultsVisibility";
 import { recordActivity, tournamentNameOf } from "../../services/activityLog";
 
 /**
@@ -115,9 +115,21 @@ export function registerRoundAndTableRoutes(router: Router): void {
     requireTournamentPermission("tournament.roundControl"),
     async (req, res, next) => {
       try {
+        const tournamentId = pathParam(req, "tournamentId");
+        // The round from which the players stop seeing the results, from the control of the projected ranking
+        // (Ernesto, 2026-11-30): 0 shows them all.
+        const fromRound = req.body?.hideResultsFromRound;
+        if (fromRound !== undefined && fromRound !== null) {
+          await setHideResultsFromRound(tournamentId, fromRound);
+          await recordActivity({
+            action: "tournament.update", actor: actorFromToken(res.locals.auth), tournamentId,
+            target: await tournamentNameOf(tournamentId), details: { hideResultsFromRound: fromRound },
+          });
+          res.status(200).json({ hideResultsFromRound: fromRound });
+          return;
+        }
         const revealed = req.body?.revealed;
         if (typeof revealed !== "boolean") throw badRequest("revealed must be a boolean");
-        const tournamentId = pathParam(req, "tournamentId");
         await setResultsRevealed(tournamentId, revealed);
         await recordActivity({
           action: "tournament.update", actor: actorFromToken(res.locals.auth), tournamentId,

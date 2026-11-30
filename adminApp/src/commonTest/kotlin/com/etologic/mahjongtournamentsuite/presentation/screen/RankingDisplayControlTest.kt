@@ -19,21 +19,46 @@ class RankingDisplayControlTest {
     fun forget() = RankingDisplayLink.reset()
 
     @Test
-    fun theTopThreeShowsByDefaultUntilThePodiumIsSecretAndTheOrganizerCanChoose() {
+    fun eachListHidesItsTopThreeByDefaultOnlyInTheLastRoundAndTheOrganizerCanChoose() {
         val control = RankingDisplayControl()
-        assertTrue(control.showsTopThree(podiumSecret = false))
-        assertFalse(control.showsTopThree(podiumSecret = true))
-        assertTrue(control.withShowTopThree(true).showsTopThree(podiumSecret = true))
-        assertFalse(control.withShowTopThree(false).showsTopThree(podiumSecret = false))
+        assertFalse(control.hidesTopThree("players", podiumSecret = false))
+        assertTrue(control.hidesTopThree("teams", podiumSecret = true))
+        val chosen = control.withHiddenTopThree("players", true).withHiddenTopThree("teams", false)
+        assertTrue(chosen.hidesTopThree("players", podiumSecret = false))
+        assertFalse(chosen.hidesTopThree("teams", podiumSecret = true))
+        // The other lists keep their default.
+        assertTrue(chosen.hidesTopThree("best-hands", podiumSecret = true))
     }
 
     @Test
-    fun thePodiumHasAScreenOfItsOwnByDefaultOnlyWhenItIsSecretAndTheOrganizerCanChoose() {
+    fun inTheLastRoundThePlayersHaveTheirPodiumAloneAndEachListCanChoose() {
         val control = RankingDisplayControl()
-        assertFalse(control.podiumAlone(podiumSecret = false))
-        assertTrue(control.podiumAlone(podiumSecret = true))
-        assertTrue(control.copy(podiumPage = true).podiumAlone(podiumSecret = false))
-        assertFalse(control.copy(podiumPage = false).podiumAlone(podiumSecret = true))
+        assertEquals(RankingPodiumMode.WITH_LIST, control.podiumMode("players", podiumSecret = false))
+        assertEquals(RankingPodiumMode.FULL_SCREEN, control.podiumMode("players", podiumSecret = true))
+        assertEquals(RankingPodiumMode.WITH_LIST, control.podiumMode("teams", podiumSecret = true))
+        val chosen = control.withPodiumMode("teams", RankingPodiumMode.NONE).withPodiumMode("players", RankingPodiumMode.WITH_LIST)
+        assertEquals(RankingPodiumMode.NONE, chosen.podiumMode("teams", podiumSecret = false))
+        assertEquals(RankingPodiumMode.WITH_LIST, chosen.podiumMode("players", podiumSecret = true))
+    }
+
+    @Test
+    fun onlyTheBestPlaceRevealedCelebratesOrTheFirstInTheLastRound() {
+        val rows = (1..10).map { RankingRow(key = "r$it", position = it, name = "P$it", points = 0.0, score = 0) }
+        val page = RankingPage(key = "players", title = "Players", nameHeader = "Player", rows = rows)
+        // Before the last round, with the top three on show, nothing celebrates.
+        assertNull(page.shownBy(RankingDisplayControl(), podiumSecret = false).celebrate)
+        // In the last round with the top three on show, the first.
+        val last = RankingDisplayControl().withHiddenTopThree("players", false)
+        assertEquals(1, page.shownBy(last, podiumSecret = true).celebrate)
+        // Hidden: nothing until a reveal, then the best place revealed.
+        val hidden = RankingDisplayControl()
+        assertNull(page.shownBy(hidden, podiumSecret = true).celebrate)
+        assertEquals(3, page.shownBy(hidden.reveal("players"), podiumSecret = true).celebrate)
+        val two = page.shownBy(hidden.reveal("players").reveal("players"), podiumSecret = true)
+        assertEquals(2, two.celebrate)
+        assertEquals(listOf(true, false, false), two.rows.take(3).map { it.isMasked })
+        // Without podium nothing celebrates.
+        assertNull(page.shownBy(last.withPodiumMode("players", RankingPodiumMode.NONE), podiumSecret = true).celebrate)
     }
 
     @Test
@@ -70,7 +95,7 @@ class RankingDisplayControlTest {
     @Test
     fun aListWithTwoPlacesStartsItsRevealAtTheSecondPlace() {
         val short = RankingDisplayPage("teams", "Teams", podium = 2)
-        val control = RankingDisplayControl(showTopThree = false)
+        val control = RankingDisplayControl(hiddenTopThree = mapOf("teams" to true, "best-hands" to true))
         assertEquals(2, control.nextReveal(short, podiumSecret = false))
         // The first press shows the second place at once: the projection hides the places under 3 - revealed.
         val once = control.reveal("teams", podium = 2)
@@ -82,9 +107,9 @@ class RankingDisplayControlTest {
     }
 
     @Test
-    fun aChoiceOfTheTopThreeStartsTheRevealAgain() {
-        val control = RankingDisplayControl().reveal("players").withShowTopThree(false)
-        assertEquals(emptyMap(), control.revealed)
+    fun aChoiceOfTheTopThreeStartsTheRevealOfItsListAgain() {
+        val control = RankingDisplayControl().reveal("players").reveal("teams").withHiddenTopThree("players", true)
+        assertEquals(mapOf("teams" to 1), control.revealed)
         assertEquals(3, control.nextReveal(players, podiumSecret = false))
     }
 
@@ -100,10 +125,10 @@ class RankingDisplayControlTest {
         assertEquals(listOf(TelemetryRankingControlAction.PLACE_REVEALED), words(start.reveal("players"), secret = true))
         val shown = start.reveal("players")
         assertEquals(listOf(TelemetryRankingControlAction.PLACE_HIDDEN), words(shown.hide("players", 3), before = shown, secret = true))
-        assertEquals(listOf(TelemetryRankingControlAction.TOP_THREE_HIDDEN), words(start.withShowTopThree(false)))
-        assertEquals(listOf(TelemetryRankingControlAction.TOP_THREE_SHOWN), words(start.withShowTopThree(true), secret = true))
+        assertEquals(listOf(TelemetryRankingControlAction.TOP_THREE_HIDDEN), words(start.withHiddenTopThree("players", true)))
+        assertEquals(listOf(TelemetryRankingControlAction.TOP_THREE_SHOWN), words(start.withHiddenTopThree("players", false), secret = true))
         // Choosing what already shows by default changes nothing on the screen.
-        assertEquals(emptyList(), words(start.withShowTopThree(true), secret = false))
+        assertEquals(emptyList(), words(start.withHiddenTopThree("players", false), secret = false))
         assertEquals(listOf(TelemetryRankingControlAction.HIDDEN_RESULTS_SHOWN), words(start.copy(showHiddenResults = true)))
         assertEquals(listOf(TelemetryRankingControlAction.HIDDEN_RESULTS_HIDDEN), words(start, before = start.copy(showHiddenResults = true)))
         // The sliders, the logos and the theme send nothing.
@@ -188,14 +213,16 @@ class RankingDisplayControlTest {
     @Test
     fun theAutomaticRowsTakeTheFewestScreensWithTheBiggestRows() {
         // A short list fits on one screen: 7 rows beside the podium.
-        assertEquals(14, rankingAutoRows(rows = 10, podiumAlone = false))
+        assertEquals(14, rankingAutoRows(rows = 10, RankingPodiumMode.WITH_LIST))
         // 20 players take two screens: 6 rows beside the podium, then 11 of 12, not a second screen half empty.
-        assertEquals(12, rankingAutoRows(rows = 20, podiumAlone = false))
+        assertEquals(12, rankingAutoRows(rows = 20, RankingPodiumMode.WITH_LIST))
         // 100 players take four screens with 30 rows; 28 rows still fill only four: 14, 28, 28 and 27.
-        assertEquals(28, rankingAutoRows(rows = 100, podiumAlone = false))
+        assertEquals(28, rankingAutoRows(rows = 100, RankingPodiumMode.WITH_LIST))
         // With the podium alone the first screen holds no rows: 17 rows go on one more screen of 18.
-        assertEquals(18, rankingAutoRows(rows = 20, podiumAlone = true))
+        assertEquals(18, rankingAutoRows(rows = 20, RankingPodiumMode.FULL_SCREEN))
+        // Without podium every place is a row: 20 fit one screen, in two columns of 10.
+        assertEquals(20, rankingAutoRows(rows = 20, RankingPodiumMode.NONE))
         // A small screen caps the rows.
-        assertEquals(10, rankingAutoRows(rows = 100, podiumAlone = false, maxRows = 10))
+        assertEquals(10, rankingAutoRows(rows = 100, RankingPodiumMode.WITH_LIST, maxRows = 10))
     }
 }

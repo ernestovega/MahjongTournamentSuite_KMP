@@ -97,7 +97,7 @@ import kotlin.math.sign
  */
 
 /** Where the rows of the parts go, once the screen knows its size: see [rankingPartCount]. */
-internal data class RankingPartLayout(val firstRows: Int, val perPart: Int)
+internal data class RankingPartLayout(val firstRows: Int, val perPart: Int, val podiumPlaces: Int = RANKING_PODIUM_PLACES)
 
 /**
  * The body of a list of the ranking: the podium and the rows of [part]. It tells [onLayout] how many rows each part
@@ -110,14 +110,16 @@ internal fun RankingProjectionBody(
     /** The rows a wide screen shows in a part after the first one: half in each column. */
     rowsPerScreen: Int,
     compact: Boolean,
-    /** The first screen shows the podium alone, bigger, and the rows go on the next screens (Ernesto, 2026-11-30). */
-    podiumAlone: Boolean = false,
+    /** How the list shows its top three: alone and bigger, beside the rows, or as rows (Ernesto, 2026-11-30). */
+    podiumMode: RankingPodiumMode = RankingPodiumMode.WITH_LIST,
     onLayout: (RankingPartLayout) -> Unit,
     onMaxRowsChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier) {
         val height = maxHeight
+        val podiumAlone = podiumMode == RankingPodiumMode.FULL_SCREEN
+        val withPodium = podiumMode != RankingPodiumMode.NONE
         if (compact) {
             // A phone reads the ranking in the hand: the text of a list, a little bigger on a tablet held upright.
             val scale = (maxWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE)
@@ -127,15 +129,20 @@ internal fun RankingProjectionBody(
             val headerHeight = 32.dp * scale
             val podiumHeight = if (podiumAlone) minOf(height, 400.dp * scale) else minOf(height * 0.46f, 320.dp * scale)
             val perPart = rowsThatFit(height - headerHeight, rowHeight, gap).coerceAtLeast(1)
-            val firstRows = if (podiumAlone) 0 else rowsThatFit(height - podiumHeight - MtsTheme.spacing.md - headerHeight, rowHeight, gap)
-            LaunchedEffect(firstRows, perPart) {
-                onLayout(RankingPartLayout(firstRows, perPart))
+            val firstRows = when (podiumMode) {
+                RankingPodiumMode.FULL_SCREEN -> 0
+                RankingPodiumMode.WITH_LIST -> rowsThatFit(height - podiumHeight - MtsTheme.spacing.md - headerHeight, rowHeight, gap)
+                RankingPodiumMode.NONE -> perPart
+            }
+            val layout = RankingPartLayout(firstRows, perPart, podiumPlaces = if (withPodium) RANKING_PODIUM_PLACES else 0)
+            LaunchedEffect(layout) {
+                onLayout(layout)
                 onMaxRowsChanged(MAX_ROWS_PER_SCROLL)
             }
-            val rows = page.rows.slice(rankingPartRows(page.rows.size, part, firstRows, perPart))
+            val rows = page.rows.slice(rankingPartRows(page.rows.size, part, layout.firstRows, layout.perPart, layout.podiumPlaces))
             val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = true)
             Column(Modifier.fillMaxSize(), verticalArrangement = if (podiumAlone && part == 0) Arrangement.Center else Arrangement.Top) {
-                if (part == 0) {
+                if (part == 0 && withPodium) {
                     RankingPodium(page, height = podiumHeight, width = this@BoxWithConstraints.maxWidth, compact = true, alone = podiumAlone)
                     Spacer(Modifier.height(MtsTheme.spacing.md))
                 }
@@ -147,17 +154,17 @@ internal fun RankingProjectionBody(
             val maxPerColumn = rowsThatFit(height - headerHeight, MIN_ROW_HEIGHT, gap).coerceAtLeast(1)
             // The rows of a screen go half in each column (Ernesto, 2026-11-29).
             val perColumn = ceil(rowsPerScreen / 2f).toInt().coerceIn(1, maxPerColumn)
-            val firstRows = if (podiumAlone) 0 else perColumn
-            LaunchedEffect(firstRows, perColumn, maxPerColumn) {
-                onLayout(RankingPartLayout(firstRows = firstRows, perPart = perColumn * 2))
+            val layout = rankingPartLayout(perColumn, podiumMode)
+            LaunchedEffect(layout, maxPerColumn) {
+                onLayout(layout)
                 onMaxRowsChanged(maxPerColumn * 2)
             }
             val rowHeight = ((height - headerHeight - gap * perColumn.toFloat()) / perColumn.toFloat()).coerceIn(MIN_ROW_HEIGHT, MAX_ROW_HEIGHT)
             val fontSize = (rowHeight.value * 0.42f).coerceIn(14f, 34f).sp
             val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = false)
-            val rows = page.rows.slice(rankingPartRows(page.rows.size, part, firstRows, perColumn * 2))
+            val rows = page.rows.slice(rankingPartRows(page.rows.size, part, layout.firstRows, layout.perPart, layout.podiumPlaces))
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxxl)) {
-                if (part == 0) {
+                if (part == 0 && withPodium) {
                     Box(
                         // The podium in the middle of the height (Ernesto, 2026-11-29).
                         modifier = Modifier.weight(if (rows.isEmpty()) 1f else 0.47f).fillMaxHeight(),
@@ -346,7 +353,7 @@ internal fun RankingPodium(
             top.forEachIndexed { index, row ->
                 val place = index + 1
                 val anchor = anchors[place]
-                if (!row.isMasked && anchor != null) {
+                if (place == page.celebrate && !row.isMasked && anchor != null) {
                     key(page.key, place, "halo") { RankingCelebration(place, anchor.translate(-podiumOrigin), Modifier.matchParentSize(), behind = true) }
                 }
             }
@@ -355,11 +362,12 @@ internal fun RankingPodium(
                     RankingPodiumStep(page, place, row, stepWidth, height, compact, big = alone && !compact, onAnchor = { anchors[place] = it })
                 }
             }
-            // Each place celebrates when it shows: with each list, and at its reveal (Ernesto, 2026-11-30).
+            // Only one place celebrates, [RankingPage.celebrate]: the best one revealed, or the first in the last round
+            // (Ernesto, 2026-11-30).
             top.forEachIndexed { index, row ->
                 val place = index + 1
                 val anchor = anchors[place]
-                if (!row.isMasked && anchor != null) {
+                if (place == page.celebrate && !row.isMasked && anchor != null) {
                     key(page.key, place) { RankingCelebration(place, anchor.translate(-podiumOrigin), Modifier.matchParentSize()) }
                 }
             }

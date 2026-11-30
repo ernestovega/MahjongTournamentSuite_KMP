@@ -459,6 +459,17 @@ class FunctionsBackendApi(
         idToken = idToken,
     )
 
+    /** Hides the results of a tournament from [round] on; 0 shows them all. */
+    suspend fun setHideResultsFromRound(
+        idToken: String,
+        tournamentId: String,
+        round: Int,
+    ): ResultsVisibilityDto = post(
+        path = "/tournaments/$tournamentId/results-visibility",
+        requestBody = ResultsVisibilityDto(hideResultsFromRound = round),
+        idToken = idToken,
+    )
+
     /** The own tables of the signed-in player in the hidden rounds, with their results. */
     suspend fun getOwnHiddenTables(
         idToken: String,

@@ -32,15 +32,15 @@ data class RankingDisplayControl(
     val autoRows: Boolean = true,
     val intervalSeconds: Int = DEFAULT_INTERVAL_SECONDS,
     /**
-     * Null: automatic, the top three shows until the last round has results
-     * ([RankingDisplayStatus.podiumSecret]). True or false: the organizer chose.
+     * How each list shows its top three, by page key (Ernesto, 2026-11-30). A list missing here takes its default
+     * ([podiumMode]).
      */
-    val showTopThree: Boolean? = null,
+    val podiumModes: Map<String, RankingPodiumMode> = emptyMap(),
     /**
-     * Whether the first screen of each list shows its podium alone, bigger, and the rows from the fourth go on the
-     * next screens (Ernesto, 2026-11-30). Null: automatic, as the hidden top three ([RankingDisplayStatus.podiumSecret]).
+     * Whether each list hides its top three for the reveal at the prize giving, by page key. A list missing here takes its
+     * default ([hidesTopThree]): hidden in the last round.
      */
-    val podiumPage: Boolean? = null,
+    val hiddenTopThree: Map<String, Boolean> = emptyMap(),
     /** The ranking as it was at the end of this round (Ernesto, 2026-11-30). Null: the last round with results. */
     val round: Int? = null,
     /** How many places of the hidden top three each list shows, from the third up, by page key. */
@@ -61,15 +61,23 @@ data class RankingDisplayControl(
     /** One screen of the projection back or on, from list to list (Ernesto, 2026-11-30). */
     fun step(by: Int): RankingDisplayControl = copy(stepBy = by, stepRequest = stepRequest + 1)
 
+    /**
+     * Whether [pageKey] hides its top three, by the choice of the organizer or, by default, in the last round
+     * ([podiumSecret]) (Ernesto, 2026-11-30).
+     */
+    fun hidesTopThree(pageKey: String, podiumSecret: Boolean): Boolean = hiddenTopThree[pageKey] ?: podiumSecret
+
+    /**
+     * How [pageKey] shows its top three, by the choice of the organizer or, by default: in the last round ([podiumSecret])
+     * the players have their podium on a screen of its own and the other lists beside their rows; before it every list
+     * has its podium beside its rows (Ernesto, 2026-11-30).
+     */
+    fun podiumMode(pageKey: String, podiumSecret: Boolean): RankingPodiumMode = podiumModes[pageKey]
+        ?: if (podiumSecret && pageKey == RANKING_PLAYERS_PAGE) RankingPodiumMode.FULL_SCREEN else RankingPodiumMode.WITH_LIST
+
     /** The place (3, 2 or 1) that the next reveal of [page] shows, or null when its top three shows. */
-    /** Whether the room sees the top three, by the choice of the organizer or, by default, by [podiumSecret]. */
-    fun showsTopThree(podiumSecret: Boolean): Boolean = showTopThree ?: !podiumSecret
-
-    /** Whether the podium has a screen of its own, by the choice of the organizer or, by default, by [podiumSecret]. */
-    fun podiumAlone(podiumSecret: Boolean): Boolean = podiumPage ?: podiumSecret
-
     fun nextReveal(page: RankingDisplayPage, podiumSecret: Boolean): Int? {
-        if (showsTopThree(podiumSecret)) return null
+        if (!hidesTopThree(page.key, podiumSecret)) return null
         val shown = (revealed[page.key] ?: 0).coerceIn(0, 3)
         return minOf(page.podium, 3 - shown).takeIf { it > 0 }
     }
@@ -99,8 +107,27 @@ data class RankingDisplayControl(
 
     fun showPage(pageKey: String): RankingDisplayControl = copy(pageKey = pageKey, pageRequest = pageRequest + 1)
 
-    fun withShowTopThree(show: Boolean): RankingDisplayControl = copy(showTopThree = show, revealed = emptyMap())
+    /** Hides or shows the top three of [pageKey], with nothing revealed yet. */
+    fun withHiddenTopThree(pageKey: String, hide: Boolean): RankingDisplayControl = copy(hiddenTopThree = hiddenTopThree + (pageKey to hide), revealed = revealed - pageKey)
+
+    fun withPodiumMode(pageKey: String, mode: RankingPodiumMode): RankingDisplayControl = copy(podiumModes = podiumModes + (pageKey to mode))
 }
+
+/** How a list of the projected ranking shows its top three (Ernesto, 2026-11-30). */
+@Serializable
+enum class RankingPodiumMode {
+    /** The first screen shows only the podium, big; the rows from the fourth start on the next screen. */
+    FULL_SCREEN,
+
+    /** The podium on the first screen with the first rows beside it (under it on a phone). */
+    WITH_LIST,
+
+    /** No podium: every place is a row, from the first. */
+    NONE,
+}
+
+/** The key of the list of the players, the one with its podium on a screen of its own in the last round by default. */
+internal const val RANKING_PLAYERS_PAGE = "players"
 
 /** One list of the projected ranking, as the control screen sees it. */
 @Serializable
@@ -148,8 +175,8 @@ internal const val RANKING_PODIUM_PLACES = 3
  * How many parts (screens) a list of [rows] takes on the projection (Ernesto, 2026-11-30): the first part shows the
  * podium and [firstRows] rows beside it (under it on a phone), and each other part [perPart] rows.
  */
-internal fun rankingPartCount(rows: Int, firstRows: Int, perPart: Int): Int {
-    val left = rows - RANKING_PODIUM_PLACES - firstRows.coerceAtLeast(0)
+internal fun rankingPartCount(rows: Int, firstRows: Int, perPart: Int, podiumPlaces: Int = RANKING_PODIUM_PLACES): Int {
+    val left = rows - podiumPlaces - firstRows.coerceAtLeast(0)
     if (left <= 0) return 1
     val step = perPart.coerceAtLeast(1)
     return 1 + (left + step - 1) / step
@@ -169,22 +196,35 @@ internal const val AUTO_MIN_ROWS_PER_SCROLL = 6
  * The rows per screen of a list of [rows] when they fit the list (Ernesto, 2026-11-30): first the fewest screens that the
  * list takes with at most [AUTO_MAX_ROWS_PER_SCROLL] rows each (or [maxRows], the most that the screen holds), then the
  * fewest rows that still fill only those screens, so the rows are as big as they can and the last screen is not
- * nearly empty. With [podiumAlone] the first screen holds only the podium.
+ * nearly empty. [podiumMode] sets what the first screen holds besides the rows.
  */
-internal fun rankingAutoRows(rows: Int, podiumAlone: Boolean, maxRows: Int = MAX_ROWS_PER_SCROLL): Int {
+internal fun rankingAutoRows(rows: Int, podiumMode: RankingPodiumMode, maxRows: Int = MAX_ROWS_PER_SCROLL): Int {
     val most = minOf(AUTO_MAX_ROWS_PER_SCROLL, maxRows).coerceAtLeast(AUTO_MIN_ROWS_PER_SCROLL)
     fun parts(perScreen: Int): Int {
-        val perColumn = (perScreen + 1) / 2
-        return rankingPartCount(rows, firstRows = if (podiumAlone) 0 else perColumn, perPart = perColumn * 2)
+        val layout = rankingPartLayout(perColumn = (perScreen + 1) / 2, podiumMode)
+        return rankingPartCount(rows, layout.firstRows, layout.perPart, layout.podiumPlaces)
     }
     val fewest = parts(most)
     return (AUTO_MIN_ROWS_PER_SCROLL..most step 2).firstOrNull { parts(it) <= fewest } ?: most
 }
 
-/** The indices of the rows of a list of [rows] that [part] (from 0) shows out of the podium. See [rankingPartCount]. */
-internal fun rankingPartRows(rows: Int, part: Int, firstRows: Int, perPart: Int): IntRange {
+/**
+ * The parts of a list on a wide screen with [perColumn] rows in each column: with the podium beside the rows, the first
+ * part has one column of rows; alone, none; without podium the first part is like the others (Ernesto, 2026-11-30).
+ */
+internal fun rankingPartLayout(perColumn: Int, podiumMode: RankingPodiumMode): RankingPartLayout = when (podiumMode) {
+    RankingPodiumMode.FULL_SCREEN -> RankingPartLayout(firstRows = 0, perPart = perColumn * 2)
+    RankingPodiumMode.WITH_LIST -> RankingPartLayout(firstRows = perColumn, perPart = perColumn * 2)
+    RankingPodiumMode.NONE -> RankingPartLayout(firstRows = perColumn * 2, perPart = perColumn * 2, podiumPlaces = 0)
+}
+
+/**
+ * The indices of the rows of a list of [rows] that [part] (from 0) shows out of the podium. See [rankingPartCount]. A list
+ * without podium has [podiumPlaces] 0: every place is a row.
+ */
+internal fun rankingPartRows(rows: Int, part: Int, firstRows: Int, perPart: Int, podiumPlaces: Int = RANKING_PODIUM_PLACES): IntRange {
     val first = firstRows.coerceAtLeast(0)
-    val start = if (part <= 0) RANKING_PODIUM_PLACES else RANKING_PODIUM_PLACES + first + (part - 1) * perPart.coerceAtLeast(1)
+    val start = if (part <= 0) podiumPlaces else podiumPlaces + first + (part - 1) * perPart.coerceAtLeast(1)
     val count = if (part <= 0) first else perPart.coerceAtLeast(1)
     return start until minOf(rows, start + count)
 }
