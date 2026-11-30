@@ -1363,7 +1363,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="regx_col_total">Montant</string>
     <string name="regx_money">%1$s attendus · %2$s payés</string>
     <string name="ranking_round_of">Tour %1$d sur %2$d</string>
-    <string name="projection_language">Langue à l'écran</string>
+    <string name="projection_language">Langue de la projection</string>
     <string name="all_countries">Tous les pays</string>
     <string name="search_country">Rechercher un pays</string>
     <string name="filters">Filtres</string>
@@ -1417,4 +1417,8 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="player_detail_no_email">Pas encore d'e-mail</string>
     <string name="player_detail_open">Ouvrir la fiche de %1$s</string>
     <string name="player_detail_with_team">Avec %1$s</string>
+    <string name="ranking_control_change_round_title">Afficher le classement après le tour %1$d ?</string>
+    <string name="ranking_control_change_round_message">Le classement projeté affichera les résultats à la fin du tour %1$d et restera sur ce tour jusqu’à ce que vous en choisissiez un autre.</string>
+    <string name="ranking_control_change_round_latest">Le classement projeté affichera les résultats jusqu’au tour %1$d et suivra les nouveaux résultats au fur et à mesure.</string>
+    <string name="ranking_control_change_round_confirm">Changer de tour</string>
 </resources>

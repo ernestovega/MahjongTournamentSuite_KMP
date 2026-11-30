@@ -1,12 +1,16 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
@@ -26,6 +31,7 @@ import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.language.LanguageSelector
 import com.etologic.mahjongtournamentsuite.presentation.language.ProjectionLanguageStorage
 import com.etologic.mahjongtournamentsuite.presentation.language.ProvideResourceLanguage
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.TitleFontFamily
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -102,12 +108,17 @@ fun ProvideProjectionLanguage(projection: Projection, content: @Composable () ->
 @Composable
 fun ProjectionLanguageSelector(projection: Projection, modifier: Modifier = Modifier) {
     val languages by ProjectionLanguages.all.collectAsState()
-    LanguageSelector(
-        selected = languages[projection] ?: AppLanguage.English,
-        onSelect = { ProjectionLanguages.set(projection, it) },
-        label = stringResource(Res.string.projection_language),
-        modifier = modifier.testTag("projection_language_${projection.key}"),
-    )
+    // A bold title above the field, like the other settings of the control screens, and no label in the field
+    // (Ernesto, 2026-11-30).
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+        Text(stringResource(Res.string.projection_language), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        LanguageSelector(
+            selected = languages[projection] ?: AppLanguage.English,
+            onSelect = { ProjectionLanguages.set(projection, it) },
+            label = null,
+            modifier = Modifier.fillMaxWidth().testTag("projection_language_${projection.key}"),
+        )
+    }
 }
 
 /** The languages of [projection] in a menu, the current one with a check. A choice applies at once. */
@@ -158,7 +169,7 @@ fun ProjectionLanguageButton(
     }
 }
 
-/** An item of a menu, "Language on screen" with the current language, that opens the menu of the languages. */
+/** An item of a menu, "Projection language" with the current language, that opens the menu of the languages. */
 @Composable
 fun ProjectionLanguageMenuItem(projection: Projection) {
     val languages by ProjectionLanguages.all.collectAsState()

@@ -1363,7 +1363,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="regx_col_total">Betrag</string>
     <string name="regx_money">%1$s erwartet · %2$s bezahlt</string>
     <string name="ranking_round_of">Runde %1$d von %2$d</string>
-    <string name="projection_language">Sprache auf dem Bildschirm</string>
+    <string name="projection_language">Sprache der Projektion</string>
     <string name="all_countries">Alle Länder</string>
     <string name="search_country">Land suchen</string>
     <string name="filters">Filter</string>
@@ -1417,4 +1417,8 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="player_detail_no_email">Noch keine E-Mail</string>
     <string name="player_detail_open">Details von %1$s öffnen</string>
     <string name="player_detail_with_team">Mit %1$s</string>
+    <string name="ranking_control_change_round_title">Rangliste nach Runde %1$d zeigen?</string>
+    <string name="ranking_control_change_round_message">Die projizierte Rangliste zeigt dann die Ergebnisse am Ende von Runde %1$d und bleibt bei dieser Runde, bis du eine andere wählst.</string>
+    <string name="ranking_control_change_round_latest">Die projizierte Rangliste zeigt dann die Ergebnisse bis Runde %1$d und folgt den neuen Ergebnissen, sobald sie eintreffen.</string>
+    <string name="ranking_control_change_round_confirm">Runde wechseln</string>
 </resources>

@@ -1363,7 +1363,7 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="regx_col_total">Bedrag</string>
     <string name="regx_money">%1$s verwacht · %2$s betaald</string>
     <string name="ranking_round_of">Ronde %1$d van %2$d</string>
-    <string name="projection_language">Taal op het scherm</string>
+    <string name="projection_language">Taal van de projectie</string>
     <string name="all_countries">Alle landen</string>
     <string name="search_country">Land zoeken</string>
     <string name="filters">Filters</string>
@@ -1417,4 +1417,8 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="player_detail_no_email">Nog geen e-mail</string>
     <string name="player_detail_open">Gegevens van %1$s openen</string>
     <string name="player_detail_with_team">Met %1$s</string>
+    <string name="ranking_control_change_round_title">Ranglijst na ronde %1$d tonen?</string>
+    <string name="ranking_control_change_round_message">De geprojecteerde ranglijst toont dan de uitslagen aan het eind van ronde %1$d en blijft bij die ronde tot je een andere kiest.</string>
+    <string name="ranking_control_change_round_latest">De geprojecteerde ranglijst toont dan de uitslagen tot en met ronde %1$d en volgt de nieuwe uitslagen zodra ze binnenkomen.</string>
+    <string name="ranking_control_change_round_confirm">Ronde wisselen</string>
 </resources>

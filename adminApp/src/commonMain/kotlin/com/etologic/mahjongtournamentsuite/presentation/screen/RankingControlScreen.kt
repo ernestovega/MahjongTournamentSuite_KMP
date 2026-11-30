@@ -69,9 +69,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
+import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
@@ -102,6 +104,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.podium_place_revealed
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_auto_rows
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_auto_rows_help
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_change_round_confirm
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_change_round_latest
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_change_round_message
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_change_round_title
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_display
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_hidden_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_hide_last_round
@@ -204,12 +210,32 @@ fun RankingControlScreen(
             // rounds with results can be chosen, and the last one follows the new results.
             if (status != null && status.numRounds > 0 && status.roundsWithResults.isNotEmpty()) {
                 val last = status.roundsWithResults.last()
+                val shownRound = status.round ?: last
+                var pendingRound by remember(tournamentId) { mutableStateOf<Int?>(null) }
                 ControlRoundTabs(
                     numRounds = status.numRounds,
-                    selected = status.round ?: last,
+                    selected = shownRound,
                     enabled = { it <= last },
-                    onSelect = { round -> change { it.copy(round = round.takeIf { r -> r < last }, revealed = emptyMap()) } },
+                    onSelect = { round -> if (round != shownRound) pendingRound = round },
                 )
+                // A change of round changes the ranking that the room sees, so it asks first (Ernesto, 2026-11-30).
+                pendingRound?.let { round ->
+                    ConfirmDialog(
+                        name = "RankingControlConfirmRound",
+                        title = stringResource(Res.string.ranking_control_change_round_title, round),
+                        message = if (round >= last) {
+                            stringResource(Res.string.ranking_control_change_round_latest, round)
+                        } else {
+                            stringResource(Res.string.ranking_control_change_round_message, round)
+                        },
+                        confirm = stringResource(Res.string.ranking_control_change_round_confirm),
+                        onConfirm = {
+                            pendingRound = null
+                            change { it.copy(round = round.takeIf { r -> r < last }, revealed = emptyMap()) }
+                        },
+                        onDismiss = { pendingRound = null },
+                    )
+                }
             }
             // The cards over the whole width, in columns that stack on a narrow screen, like the statistics
             // (Ernesto, 2026-11-30).
@@ -244,10 +270,10 @@ fun RankingControlScreen(
                             }
                         }
                         playersAppCard?.invoke()
-                        DisplayCard(control, null, ::change)
+                        DisplayCard(control, null, ::change, tournament)
                     } else {
                         val lists: @Composable () -> Unit = { ListsCard(control, status, ::change) }
-                        val display: @Composable () -> Unit = { DisplayCard(control, status, ::change) }
+                        val display: @Composable () -> Unit = { DisplayCard(control, status, ::change, tournament) }
                         // Paging first with one column or an even number of them, and in the middle column with an odd
                         // number, with Player app under it so the heights even out (Ernesto, 2026-11-30). The first
                         // cards fill the columns from the left, and each later card goes into the shortest column.
@@ -749,6 +775,7 @@ private fun DisplayCard(
     control: RankingDisplayControl,
     status: RankingDisplayStatus?,
     change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
+    tournament: Tournament?,
 ) {
     val maxRows = minOf(MAX_ROWS_PER_SCROLL, maxOf(MIN_ROWS_PER_SCROLL, status?.maxRowsPerScroll ?: MAX_ROWS_PER_SCROLL))
     // With the automatic rows the slider shows the rows of the list on show, and waits (Ernesto, 2026-11-30).
@@ -779,10 +806,21 @@ private fun DisplayCard(
             onValueChange = { value -> change { it.copy(intervalSeconds = value) } },
             tag = "ranking_control_seconds",
         )
+        // A small copy of each logo beside its switch, so it is clear which one shows (Ernesto, 2026-11-30).
         MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
+            tournament?.mainOrganizerLogo()?.let { logoUrl ->
+                OrganizationLogo(
+                    name = tournament.mainOrganizerName(),
+                    logoUrl = logoUrl,
+                    primaryColor = tournament.primaryColor,
+                    size = LOGO_THUMBNAIL_SIZE,
+                    modifier = Modifier.testTag("ranking_control_organizer_logo_thumbnail"),
+                )
+            }
             Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         }
         MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
+            EmaLogo(size = LOGO_THUMBNAIL_SIZE)
             Text(stringResource(Res.string.ema_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         }
         // The theme of the projected ranking, not of this screen.
@@ -818,6 +856,9 @@ private fun DisplayCard(
 }
 
 private const val MAX_INTERVAL_SECONDS = 60
+
+/** The logos beside their switches. */
+private val LOGO_THUMBNAIL_SIZE = 40.dp
 
 /** A whole number setting: its name, and a slider with the value over its thumb and the minimum and the maximum at its ends. */
 @Composable
