@@ -163,28 +163,51 @@ fun RankingControlScreen(
             )
         },
     ) {
-        ScreenColumn(
-            maxWidth = 760.dp,
-            scrollable = true,
-            contentPadding = PaddingValues(MtsTheme.spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-        ) {
-            if (status == null) {
-                SectionCard(
-                    modifier = Modifier.testTag("ranking_control_not_open"),
-                    title = stringResource(Res.string.ranking_control_not_open_title),
-                ) {
-                    Text(stringResource(Res.string.ranking_control_not_open_message))
-                    FocusedButton(onClick = openProjection) {
-                        ButtonText(stringResource(Res.string.open_projection))
-                    }
+        Column {
+            // The round whose ranking shows, as the round chips of the Timer control (Ernesto, 2026-11-30): the rounds with
+            // results can be chosen, and the last one follows the new results.
+            if (status != null && status.numRounds > 0 && status.roundsWithResults.isNotEmpty()) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val last = status.roundsWithResults.last()
+                    // The first chip lines up with the cards under it.
+                    val side = maxOf(MtsTheme.spacing.lg, (maxWidth - RANKING_CONTROL_MAX_WIDTH) / 2 + MtsTheme.spacing.lg)
+                    RoundStrip(
+                        numRounds = status.numRounds,
+                        selected = status.round ?: last,
+                        runningRound = null,
+                        allTables = null,
+                        openTablesByRound = emptyMap(),
+                        contentPadding = PaddingValues(horizontal = side),
+                        modifier = Modifier.padding(top = MtsTheme.spacing.md).testTag("ranking_control_rounds"),
+                        enabled = { it <= last },
+                        onSelect = { round -> change { it.copy(round = round.takeIf { r -> r < last }, revealed = emptyMap()) } },
+                    )
                 }
-            } else {
-                PlaybackCard(control, status, ::change)
-                if (status.resultsHidden) HiddenResultsCard(control, ::change)
-                ListsCard(control, status, ::change)
             }
-            DisplayCard(control, status, ::change)
+            ScreenColumn(
+                modifier = Modifier.weight(1f),
+                maxWidth = RANKING_CONTROL_MAX_WIDTH,
+                scrollable = true,
+                contentPadding = PaddingValues(MtsTheme.spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            ) {
+                if (status == null) {
+                    SectionCard(
+                        modifier = Modifier.testTag("ranking_control_not_open"),
+                        title = stringResource(Res.string.ranking_control_not_open_title),
+                    ) {
+                        Text(stringResource(Res.string.ranking_control_not_open_message))
+                        FocusedButton(onClick = openProjection) {
+                            ButtonText(stringResource(Res.string.open_projection))
+                        }
+                    }
+                } else {
+                    PlaybackCard(control, status, ::change)
+                    if (status.resultsHidden) HiddenResultsCard(control, ::change)
+                    ListsCard(control, status, ::change)
+                }
+                DisplayCard(control, status, ::change)
+            }
         }
     }
 }
@@ -609,3 +632,6 @@ internal fun rankingControlActions(before: RankingDisplayControl, after: Ranking
     }
     return actions
 }
+
+/** The width of the cards of the control screen. */
+private val RANKING_CONTROL_MAX_WIDTH = 760.dp

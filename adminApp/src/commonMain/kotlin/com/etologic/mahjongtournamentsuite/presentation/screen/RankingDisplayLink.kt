@@ -36,6 +36,8 @@ data class RankingDisplayControl(
      * next screens (Ernesto, 2026-11-30). Null: automatic, as the hidden top three ([RankingDisplayStatus.podiumSecret]).
      */
     val podiumPage: Boolean? = null,
+    /** The ranking as it was at the end of this round (Ernesto, 2026-11-30). Null: the last round with results. */
+    val round: Int? = null,
     /** How many places of the hidden top three each list shows, from the third up, by page key. */
     val revealed: Map<String, Int> = emptyMap(),
     /** While the public cannot see the results, the room sees the ranking only after the organizer allows it. */
@@ -126,6 +128,10 @@ data class RankingDisplayStatus(
      * control when it shows again, and its countdown waits (Ernesto, 2026-11-30).
      */
     val hidden: Boolean = false,
+    /** The rounds of the tournament, the ones with results, and the one whose ranking shows, for the round chips. */
+    val numRounds: Int = 0,
+    val roundsWithResults: List<Int> = emptyList(),
+    val round: Int? = null,
 )
 
 /** The places of a list on its podium: the first three. The other rows go in the columns of the parts. */

@@ -180,7 +180,7 @@ private fun RankingStandaloneContent(
 ) {
     val presenter = koinInject<RankingPresenter>()
     val scope = rememberCoroutineScope()
-    var snapshot by remember { mutableStateOf<RankingSnapshot?>(null) }
+    var loaded by remember { mutableStateOf<RankingSnapshot?>(null) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var loadedAt by remember { mutableStateOf<Instant?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -192,6 +192,8 @@ private fun RankingStandaloneContent(
     fun change(update: (RankingDisplayControl) -> RankingDisplayControl) {
         if (separateControls) RankingDisplayLink.updateControl(tournamentId, update) else localControl = update(localControl)
     }
+    // The ranking up to the round the organizer chose, or the last one with results (Ernesto, 2026-11-30).
+    val snapshot = remember(loaded, control.round) { loaded?.let { presenter.upToRound(it, control.round) } }
     var maxRowsPerScreen by remember { mutableIntStateOf(MAX_ROWS_PER_SCROLL) }
     val rowsPerScroll = control.rowsPerScroll.coerceIn(MIN_ROWS_PER_SCROLL, maxOf(MIN_ROWS_PER_SCROLL, maxRowsPerScreen))
     val intervalSeconds = control.intervalSeconds.coerceAtLeast(MIN_INTERVAL_SECONDS)
@@ -217,7 +219,7 @@ private fun RankingStandaloneContent(
         error = null
         when (val result = presenter.load(tournamentId, force)) {
             is AppResult.Success -> {
-                snapshot = result.value
+                loaded = result.value
                 loadedAt = clock.now()
                 pageIndex = 0
                 partIndex = 0
@@ -240,11 +242,11 @@ private fun RankingStandaloneContent(
         // the page that shows stays. [TournamentListPoll.rankingDelay] sets how often. A hidden tab does not check.
         val isStarted = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
         while (true) {
-            waitOrUntilHidden(TournamentListPoll.rankingDelay(snapshot?.tournament), isStarted)
+            waitOrUntilHidden(TournamentListPoll.rankingDelay(loaded?.tournament), isStarted)
             isStarted.first { it }
             val result = presenter.load(tournamentId, checkChanges = true)
             if (result is AppResult.Success) {
-                if (result.value != snapshot) snapshot = result.value
+                if (result.value != loaded) loaded = result.value
                 // The label tells how current the data is, so it moves on with every good check.
                 loadedAt = clock.now()
             }
@@ -330,6 +332,9 @@ private fun RankingStandaloneContent(
             parts = parts,
             tournamentName = snapshot?.tournament?.name,
             hidden = !visible,
+            numRounds = loaded?.tournament?.numRounds ?: 0,
+            roundsWithResults = loaded?.roundsWithResults.orEmpty(),
+            round = snapshot?.roundInPlay,
         )
         SideEffect { lastStatus = status }
         LaunchedEffect(status) { RankingDisplayLink.setStatus(tournamentId, status, projectionId) }

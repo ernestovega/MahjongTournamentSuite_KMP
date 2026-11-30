@@ -38,6 +38,9 @@ data class RankingSnapshot(
     /** The last round with a result, the one the tournament is in for the room, or null before the first result. */
     val roundInPlay: Int? get() = rankingTables.filter { it.hasResult }.maxOfOrNull { it.table.roundId }
 
+    /** The rounds that have any result, the ones a ranking can be shown up to. */
+    val roundsWithResults: List<Int> get() = rankingTables.filter { it.hasResult }.map { it.table.roundId }.distinct().sorted()
+
     val podiumSecret: Boolean get() {
         val decisiveRound = tournament.hideResultsFromRound?.takeIf { it in 1..tournament.numRounds } ?: tournament.numRounds
         return rankingTables.any { it.table.roundId >= decisiveRound && it.hasResult }
@@ -61,6 +64,17 @@ class RankingPresenter(
      * [checkChanges] asks the server for what changed since the held data, for a ranking screen that checks while it
      * is open. One manifest request answers the revision checks of all the reads.
      */
+    /**
+     * The ranking as it was at the end of [round]: only the tables up to it count (Ernesto, 2026-11-30). Null, or a round
+     * at or after the last one with results, gives [snapshot] as it is.
+     */
+    fun upToRound(snapshot: RankingSnapshot, round: Int?): RankingSnapshot {
+        val last = snapshot.roundInPlay ?: return snapshot
+        if (round == null || round >= last) return snapshot
+        val tables = snapshot.rankingTables.filter { it.table.roundId <= round }
+        return snapshot.copy(rankings = calculateRankings(snapshot.tournamentPlayers, tables, snapshot.isTeams), rankingTables = tables)
+    }
+
     suspend fun load(tournamentId: String, force: Boolean = false, checkChanges: Boolean = false): AppResult<RankingSnapshot> {
         logger.i { "Loading tournament rankings." }
 

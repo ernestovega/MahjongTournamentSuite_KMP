@@ -557,6 +557,10 @@ class AdminScreensScreenshotTest {
                     podiumSecret = true,
                     tournamentName = "Madrid Open 2026",
                     dataStatus = "Results r164 · loaded 10:00:00",
+                    // The rounds: 3 of 4 have results, and the ranking of the third shows.
+                    numRounds = 4,
+                    roundsWithResults = listOf(1, 2, 3),
+                    round = 3,
                 ),
             )
         }
@@ -591,6 +595,10 @@ class AdminScreensScreenshotTest {
                     parts = 3,
                     tournamentName = "Madrid Open 2026",
                     dataStatus = "Results r164 · loaded 10:00:00",
+                    // The rounds: 3 of 4 have results, and the ranking of the third shows.
+                    numRounds = 4,
+                    roundsWithResults = listOf(1, 2, 3),
+                    round = 3,
                 ),
             )
         }

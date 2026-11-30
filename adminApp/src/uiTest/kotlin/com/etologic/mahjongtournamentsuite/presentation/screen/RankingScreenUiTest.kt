@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -453,6 +454,22 @@ class RankingScreenUiTest {
         onAllNodesWithTag("ranking_control_projection_hidden").assertCountEquals(0)
         pass(2)
         assertTrue(RankingDisplayLink.status.value.getValue("t1").remainingSeconds < left, "the countdown did not go on")
+    }
+
+    @Test
+    fun theControlChoosesTheRoundWhoseRankingShows() = runComposeUiTest {
+        RankingDisplayLink.reset()
+        show(playedToday(), withControl = true)
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        val last = RankingDisplayLink.status.value.getValue("t1").roundsWithResults.last()
+        assertEquals(last, RankingDisplayLink.status.value.getValue("t1").round)
+        onNodeWithTag("ranking_control_rounds").assertExists()
+        // A round with no results yet cannot be chosen.
+        RankingDisplayLink.status.value.getValue("t1").numRounds.takeIf { it > last }?.let { onNodeWithTag("round_chip_${last + 1}").assertIsNotEnabled() }
+
+        onNodeWithTag("round_chip_$last").performClick()
+        waitForIdle()
+        assertEquals(null, RankingDisplayLink.control("t1").round, "the last round follows the new results")
     }
 
     @Test
