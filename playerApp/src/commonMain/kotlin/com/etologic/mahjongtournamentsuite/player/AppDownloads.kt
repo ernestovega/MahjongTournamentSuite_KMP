@@ -72,7 +72,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_iphone
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_linux
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_windows
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_detail_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
 import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
 import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
@@ -86,6 +85,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
+import mahjongtournamentsuite.playerapp.generated.resources.apps_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
 import org.jetbrains.compose.resources.DrawableResource
@@ -321,15 +321,14 @@ internal val AppPlatform.store: String?
 @Composable
 private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.string.apps_go_to_store, it) } ?: stringResource(Res.string.apps_download)
 
-/** The detail of an app (its store or installer) and, once it is out, its published version. */
-@Composable
-private fun AppPlatform.detailText(available: Boolean, version: String?): String {
-    val detail = stringResource(detail)
-    return if (available && version != null) stringResource(Res.string.apps_detail_version, detail, version) else detail
+/**
+ * One download of an app: the line that says which one it is, where its button goes (null: "Coming soon") and, once
+ * it is out, its published version, which goes over the button (Ernesto, 30-nov-2026).
+ */
+private class AppOption(val detail: String, url: String?, val buttonText: String, version: String?) {
+    val url: String? = url
+    val version: String? = version?.takeIf { url != null }
 }
-
-/** One download of an app: the line that says which one it is, and where its button goes (null: "Coming soon"). */
-private class AppOption(val detail: String, val url: String?, val buttonText: String)
 
 /**
  * The downloads of an app. The Mac has two in its block, each on its own line with its own button (Ernesto,
@@ -338,22 +337,35 @@ private class AppOption(val detail: String, val url: String?, val buttonText: St
 @Composable
 private fun AppPlatform.options(version: String?, macIntelUrl: String?): List<AppOption> {
     val url = AppDownloads.url(this)
-    val main = AppOption(detailText(url != null, version), url, buttonText())
+    val main = AppOption(stringResource(detail), url, buttonText(), version)
     if (this != AppPlatform.MACOS) return listOf(main)
-    val intel = stringResource(Res.string.apps_mac_intel_detail)
-    val intelDetail = if (macIntelUrl != null && version != null) stringResource(Res.string.apps_detail_version, intel, version) else intel
-    return listOf(main, AppOption(intelDetail, macIntelUrl, buttonText()))
+    return listOf(main, AppOption(stringResource(Res.string.apps_mac_intel_detail), macIntelUrl, buttonText(), version))
 }
 
 /** The big button of an app at the top: filled, or a disabled "Coming soon". */
 @Composable
 private fun FeaturedButton(option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp)) {
     val url = option.url
-    if (url == null) {
-        ComingSoon(featured = true)
-    } else {
-        DebouncedButton(onClick = { onOpen(url) }, modifier = modifier) { ButtonText(option.buttonText) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        AppVersion(option)
+        if (url == null) {
+            ComingSoon(featured = true)
+        } else {
+            DebouncedButton(onClick = { onOpen(url) }, modifier = modifier) { ButtonText(option.buttonText) }
+        }
     }
+}
+
+/** The published version of a download, small, over its button. Nothing while it is not known. */
+@Composable
+private fun AppVersion(option: AppOption) {
+    val version = option.version ?: return
+    Text(
+        stringResource(Res.string.apps_version, version),
+        modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** "Coming soon": the button of an app that is not out yet, disabled (Ernesto, 29-nov-2026). */
@@ -450,10 +462,6 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
     val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
     val density = LocalDensity.current
     val soon = stringResource(Res.string.apps_soon)
-    val action: @Composable (AppOption) -> Unit = { option ->
-        val url = option.url
-        if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(option.buttonText) }
-    }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val actionWidth = options.maxOf { option ->
             val actionText = buttonCaps(if (option.url == null) soon else option.buttonText)
@@ -464,6 +472,14 @@ private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?
         val besideTheName = !MtsTheme.windowWidth.isCompact &&
             maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
         val single = options.size == 1
+        // The version over the button: at the right with the button beside the name, at the left with it under.
+        val action: @Composable (AppOption) -> Unit = { option ->
+            val url = option.url
+            Column(horizontalAlignment = if (besideTheName) Alignment.End else Alignment.Start) {
+                AppVersion(option)
+                if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(option.buttonText) }
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
             verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top,
