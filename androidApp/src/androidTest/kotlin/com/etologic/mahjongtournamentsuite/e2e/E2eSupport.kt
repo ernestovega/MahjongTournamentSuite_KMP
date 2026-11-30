@@ -306,8 +306,9 @@ fun ComposeTestRule.selectTable(number: Int) {
     }
     waitUntil(WAIT_MS) {
         if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
-        // The chips are at the top of the card of the table, which scrolls with the screen.
-        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
+        // The chips are at the top of the card of the table, which scrolls with the screen. A scroll past the top would
+        // pull to refresh and load the tournament again, so the scroll goes to the chip itself.
+        runCatching { onNode(chip).performScrollTo() }
         onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
             runCatching { onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(chip) }
         }
@@ -463,7 +464,8 @@ fun ComposeTestRule.openRoundControl() {
         if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isNotEmpty()) return
         check(System.currentTimeMillis() < deadline) { "Round control did not unfold" }
         if (onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty()) {
-            runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
+            // Not a scroll past the top: it would pull to refresh, and the fold ignores a press while the tournament loads.
+            runCatching { onNode(hasTestTag("round_control_fold")).performScrollTo() }
             runCatching { onNode(hasTestTag("round_control_fold")).performClick() }
             runCatching { waitForText("What the players can do", timeoutMs = 3_000) }
         } else {

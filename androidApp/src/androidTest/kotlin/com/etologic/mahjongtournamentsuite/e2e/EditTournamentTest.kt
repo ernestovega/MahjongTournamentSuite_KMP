@@ -54,7 +54,7 @@ class EditTournamentTest : AdminE2eTest() {
         // The form has no Cancel: its back arrow closes it.
         c.clickButton("Back")
         c.waitForNoText(DIALOG_TAB)
-        c.waitForText("Round 4")
+        c.waitForTournamentScreen()
     }
 
     @Test
