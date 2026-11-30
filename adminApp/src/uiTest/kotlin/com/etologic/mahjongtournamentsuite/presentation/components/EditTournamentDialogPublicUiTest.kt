@@ -83,8 +83,8 @@ class EditTournamentDialogPublicUiTest {
         roundSchedules = (1..numRounds).map { TournamentRoundSchedule(roundId = it, date = "2026-10-22", startTime = "${9 + it}:00") },
     )
 
-    /** The switches of the General tab, from the top: finish the hand, best hands, chicken hands, public. */
-    private val publicSwitch = 3
+    /** The switches of the General tab, from the top: finish the hand, best hands, chicken hands, best table scores, public. */
+    private val publicSwitch = 4
 
     @Test
     fun aPublicTournamentShowsTheSwitchOnAndSavesItOff() = runSkikoComposeUiTest(size = Size(380f, 900f)) {

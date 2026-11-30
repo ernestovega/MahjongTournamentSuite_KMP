@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -338,25 +339,39 @@ private fun PlaybackCard(
         if (status.hidden) ProjectionHiddenWarning()
         // One button for each list, like steps: the one on screen is selected (Ernesto, 2026-11-27).
         if (pages.size > 1) {
-            // All the steps as tall as the tallest, when a name takes two lines (Ernesto, 2026-11-27).
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                pages.forEachIndexed { index, page ->
-                    SegmentedButton(
-                        selected = index == status.pageIndex,
-                        onClick = { change { it.showPage(page.key) } },
-                        shape = SegmentedButtonDefaults.itemShape(index, pages.size),
-                        modifier = Modifier.fillMaxHeight().testTag("ranking_control_page_${page.key}"),
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                        icon = {},
-                        label = {
-                            Text(page.title, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        },
-                    )
+            // All the steps as tall as the tallest, when a name takes two lines (Ernesto, 2026-11-27). Each step has
+            // the icon of its list; when the names do not fit (five lists on a phone), only the icons show, and the
+            // name of the list on screen is above them.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val withNames = maxWidth / pages.size >= MIN_PAGE_STEP_WIDTH_WITH_NAME
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    pages.forEachIndexed { index, page ->
+                        SegmentedButton(
+                            selected = index == status.pageIndex,
+                            onClick = { change { it.showPage(page.key) } },
+                            shape = SegmentedButtonDefaults.itemShape(index, pages.size),
+                            modifier = Modifier.fillMaxHeight().testTag("ranking_control_page_${page.key}")
+                                .then(if (withNames) Modifier else Modifier.semantics { contentDescription = page.title }),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                            icon = {},
+                            label = {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    ListKindIcon(page.key)
+                                    if (withNames) {
+                                        Text(page.title, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+/** The narrowest step of a list that still shows its name under its icon. */
+private val MIN_PAGE_STEP_WIDTH_WITH_NAME = 84.dp
 
 /** The list that the room sees, big, with its part right under it (Ernesto, 2026-11-30). */
 @Composable
