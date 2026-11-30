@@ -195,7 +195,6 @@ private fun RankingStandaloneContent(
     // The ranking up to the round the organizer chose, or the last one with results (Ernesto, 2026-11-30).
     val snapshot = remember(loaded, control.round) { loaded?.let { presenter.upToRound(it, control.round) } }
     var maxRowsPerScreen by remember { mutableIntStateOf(MAX_ROWS_PER_SCROLL) }
-    val rowsPerScroll = control.rowsPerScroll.coerceIn(MIN_ROWS_PER_SCROLL, maxOf(MIN_ROWS_PER_SCROLL, maxRowsPerScreen))
     val intervalSeconds = control.intervalSeconds.coerceAtLeast(MIN_INTERVAL_SECONDS)
     val podiumSecret = snapshot?.podiumSecret == true
     val showTopThree = control.showsTopThree(podiumSecret)
@@ -262,6 +261,13 @@ private fun RankingStandaloneContent(
 
     val currentPage = pages.getOrNull(pageIndex)
     val rowCount = currentPage?.rows?.size ?: 0
+    // The rows per screen fit each list by default, as few screens as can be read (Ernesto, 2026-11-30); or the
+    // organizer chooses them.
+    val rowsPerScroll = if (control.autoRows) {
+        rankingAutoRows(rowCount, podiumAlone, maxRowsPerScreen)
+    } else {
+        control.rowsPerScroll.coerceIn(MIN_ROWS_PER_SCROLL, maxOf(MIN_ROWS_PER_SCROLL, maxRowsPerScreen))
+    }
     val parts = rankingPartCount(rowCount, partLayout.firstRows, partLayout.perPart)
     val part = partIndex.coerceIn(0, parts - 1)
     // Over the title of each list on a wide screen: the tournament on the left and the round it is in on the right
@@ -296,7 +302,8 @@ private fun RankingStandaloneContent(
         } else {
             val previous = (pageIndex - 1 + pages.size) % pages.size
             pageIndex = previous
-            partIndex = rankingPartCount(pages[previous].rows.size, partLayout.firstRows, partLayout.perPart) - 1
+            // Its last part: each list can have its own rows per screen, so the part settles when the list lays out.
+            partIndex = Int.MAX_VALUE
         }
         remainingSeconds = intervalSeconds
     }
@@ -324,6 +331,7 @@ private fun RankingStandaloneContent(
             pageIndex = pageIndex,
             remainingSeconds = remainingSeconds,
             maxRowsPerScroll = maxRowsPerScreen,
+            rowsPerScroll = rowsPerScroll,
             resultsHidden = snapshot?.tournament?.resultsHiddenFromRound != null,
             loading = loading && snapshot == null,
             dataStatus = dataStatusText,
@@ -579,7 +587,7 @@ private fun RankingStandaloneContent(
                                         pageIndex = pageIndex,
                                         pageCount = pages.size,
                                         onTogglePlaying = { change { it.copy(playing = !it.playing) } },
-                                        onRowsChanged = { rows -> change { it.copy(rowsPerScroll = rows.coerceIn(MIN_ROWS_PER_SCROLL, maxRowsPerScreen)) } },
+                                        onRowsChanged = { rows -> change { it.copy(rowsPerScroll = rows.coerceIn(MIN_ROWS_PER_SCROLL, maxRowsPerScreen), autoRows = false) } },
                                         onIntervalChanged = { seconds ->
                                             change { it.copy(intervalSeconds = seconds) }
                                             remainingSeconds = seconds

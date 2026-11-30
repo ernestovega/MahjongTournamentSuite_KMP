@@ -678,7 +678,7 @@ class AdminScreensScreenshotTest {
     fun rankingControlHidden() = adminScreenshots(
         "ranking-control-hidden",
         ready = {
-            waitForText(adminText("ranking_control_projection_hidden_title"))
+            waitForText(adminText("ranking_control_projection_hidden"))
             waitForIdle()
         },
     ) {

@@ -25,6 +25,11 @@ const val MIN_INTERVAL_SECONDS = 1
 data class RankingDisplayControl(
     val playing: Boolean = true,
     val rowsPerScroll: Int = DEFAULT_ROWS_PER_SCROLL,
+    /**
+     * The rows of each list fit its size ([rankingAutoRows]) instead of [rowsPerScroll]: as few screens as can be read,
+     * with the rows shared evenly among them (Ernesto, 2026-11-30).
+     */
+    val autoRows: Boolean = true,
     val intervalSeconds: Int = DEFAULT_INTERVAL_SECONDS,
     /**
      * Null: automatic, the top three shows until the last round has results
@@ -108,6 +113,8 @@ data class RankingDisplayStatus(
     val pageIndex: Int = 0,
     val remainingSeconds: Int = 0,
     val maxRowsPerScroll: Int = MAX_ROWS_PER_SCROLL,
+    /** The rows per screen of the list on show: [RankingDisplayControl.rowsPerScroll], or the automatic ones. */
+    val rowsPerScroll: Int = DEFAULT_ROWS_PER_SCROLL,
     /** The tournament hides its results now, so the room needs [RankingDisplayControl.showHiddenResults]. */
     val resultsHidden: Boolean = false,
     val loading: Boolean = false,
@@ -146,6 +153,25 @@ internal fun rankingPartCount(rows: Int, firstRows: Int, perPart: Int): Int {
     if (left <= 0) return 1
     val step = perPart.coerceAtLeast(1)
     return 1 + (left + step - 1) / step
+}
+
+/** The most rows that a screen of the automatic rows shows, 15 in each column, still easy to read from afar. */
+internal const val AUTO_MAX_ROWS_PER_SCROLL = 30
+
+/**
+ * The rows per screen of a list of [rows] when they fit the list (Ernesto, 2026-11-30): first the fewest screens that the
+ * list takes with at most [AUTO_MAX_ROWS_PER_SCROLL] rows each (or [maxRows], the most that the screen holds), then the
+ * fewest rows that still fill only those screens, so the rows are as big as they can and the last screen is not
+ * nearly empty. With [podiumAlone] the first screen holds only the podium.
+ */
+internal fun rankingAutoRows(rows: Int, podiumAlone: Boolean, maxRows: Int = MAX_ROWS_PER_SCROLL): Int {
+    val most = minOf(AUTO_MAX_ROWS_PER_SCROLL, maxRows).coerceAtLeast(MIN_ROWS_PER_SCROLL)
+    fun parts(perScreen: Int): Int {
+        val perColumn = (perScreen + 1) / 2
+        return rankingPartCount(rows, firstRows = if (podiumAlone) 0 else perColumn, perPart = perColumn * 2)
+    }
+    val fewest = parts(most)
+    return (MIN_ROWS_PER_SCROLL..most step 2).firstOrNull { parts(it) <= fewest } ?: most
 }
 
 /** The indices of the rows of a list of [rows] that [part] (from 0) shows out of the podium. See [rankingPartCount]. */
