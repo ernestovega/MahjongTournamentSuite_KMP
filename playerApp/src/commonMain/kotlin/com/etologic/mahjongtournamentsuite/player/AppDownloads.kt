@@ -470,10 +470,22 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
                 horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                // Disabled, everything fades: the store or installer even more than the name (Ernesto, 30-nov-2026).
+                val enabled = url != null
+                val onSurface = MaterialTheme.colorScheme.onSurface
+                Icon(
+                    painterResource(platform.icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    tint = if (enabled) MaterialTheme.colorScheme.primary else onSurface.copy(alpha = 0.38f),
+                )
                 Column {
                     Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-                    Text(option.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        option.detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else onSurface.copy(alpha = 0.24f),
+                    )
                 }
             }
         }
