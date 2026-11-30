@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
@@ -24,7 +25,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.icon
 import com.etologic.mahjongtournamentsuite.presentation.theme.label
@@ -74,41 +74,45 @@ fun TableQrControlScreen(
             }
         },
     ) {
+        // The cards fill the width of the screen in columns, one under the other on a narrow screen, like Ranking control
+        // and Timer control (Ernesto, 2026-11-30).
         ScreenColumn(
-            maxWidth = 760.dp,
+            maxWidth = Dp.Infinity,
             scrollable = true,
-            contentPadding = PaddingValues(MtsTheme.spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            contentPadding = PaddingValues(0.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
-            if (!projectionOpen) {
-                SectionCard(
-                    modifier = Modifier.testTag("table_qr_control_not_open"),
-                    title = stringResource(Res.string.table_qr_control_not_open_title),
-                ) {
-                    Text(stringResource(Res.string.table_qr_control_not_open_message))
-                    FocusedButton(onClick = open, enabled = link != null) {
-                        ButtonText(stringResource(Res.string.table_qr_open_projection))
+            ControlCardsGrid {
+                if (!projectionOpen) {
+                    SectionCard(
+                        modifier = Modifier.fillMaxWidth().testTag("table_qr_control_not_open"),
+                        title = stringResource(Res.string.table_qr_control_not_open_title),
+                    ) {
+                        Text(stringResource(Res.string.table_qr_control_not_open_message))
+                        FocusedButton(onClick = open, enabled = link != null) {
+                            ButtonText(stringResource(Res.string.table_qr_open_projection))
+                        }
                     }
                 }
-            }
-            SectionCard(title = stringResource(Res.string.ranking_control_display)) {
-                // The theme of the projection, not of this screen: black on white, which a projector shows brightest,
-                // or white on dark.
-                val options = listOf(ThemePreference.Light to false, ThemePreference.Dark to true)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("table_qr_control_theme")) {
-                    options.forEachIndexed { index, (theme, optionDark) ->
-                        SegmentedButton(
-                            selected = dark == optionDark,
-                            onClick = { if (link != null) TableQrDisplayLink.setDark(link, optionDark) },
-                            shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                            modifier = Modifier.testTag(if (optionDark) "table_qr_theme_dark" else "table_qr_theme_light"),
-                            icon = { Icon(theme.icon, contentDescription = null) },
-                            label = { Text(theme.label) },
-                        )
+                SectionCard(modifier = Modifier.fillMaxWidth(), title = stringResource(Res.string.ranking_control_display)) {
+                    // The theme of the projection, not of this screen: black on white, which a projector shows brightest,
+                    // or white on dark.
+                    val options = listOf(ThemePreference.Light to false, ThemePreference.Dark to true)
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("table_qr_control_theme")) {
+                        options.forEachIndexed { index, (theme, optionDark) ->
+                            SegmentedButton(
+                                selected = dark == optionDark,
+                                onClick = { if (link != null) TableQrDisplayLink.setDark(link, optionDark) },
+                                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                                modifier = Modifier.testTag(if (optionDark) "table_qr_theme_dark" else "table_qr_theme_light"),
+                                icon = { Icon(theme.icon, contentDescription = null) },
+                                label = { Text(theme.label) },
+                            )
+                        }
                     }
+                    // The language that the room reads on the QR, English by default (Ernesto, 2026-11-29).
+                    ProjectionLanguageSelector(Projection.QR, Modifier.fillMaxWidth())
                 }
-                // The language that the room reads on the QR, English by default (Ernesto, 2026-11-29).
-                ProjectionLanguageSelector(Projection.QR, Modifier.fillMaxWidth())
             }
         }
     }

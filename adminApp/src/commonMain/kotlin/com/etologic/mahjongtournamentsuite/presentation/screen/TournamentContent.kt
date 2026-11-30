@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -42,20 +40,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -70,13 +62,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconBu
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsTextTab
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
-import com.etologic.mahjongtournamentsuite.presentation.components.buttonCaps
-import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
-import com.etologic.mahjongtournamentsuite.presentation.components.mtsTabContentColor
-import com.etologic.mahjongtournamentsuite.presentation.components.mtsTabRowColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.screenLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
@@ -87,7 +74,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_round_in_play
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
-import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.save
 import mahjongtournamentsuite.adminapp.generated.resources.save_and_next_table
 import mahjongtournamentsuite.adminapp.generated.resources.table_header
@@ -311,9 +297,8 @@ internal fun nextTableToOpen(tableIds: List<Int>, currentId: Int, needsData: (In
 }
 
 /**
- * The rounds, as tabs in the color of the top bar and joined to it. They stay centered while they fit, and scroll
- * sideways when they do not (Ernesto, 2026-11-30). Each tab shows the status of its round, and the round in play a
- * play icon.
+ * The rounds, as tabs joined to the top bar ([ControlRoundTabs], like the control screens). Each tab shows the status
+ * of its round, and the round in play a play icon.
  */
 @Composable
 private fun RoundTabs(
@@ -325,72 +310,24 @@ private fun RoundTabs(
     focusRequester: FocusRequester,
     onSelectRound: (Int) -> Unit,
 ) {
-    val content = mtsTabContentColor()
-    val scroll = rememberScrollState()
-    BoxWithConstraints(Modifier.fillMaxWidth().background(mtsTabRowColor()).testTag("round_tabs")) {
-        Row(
-            modifier = Modifier
-                .horizontalScrollWithIndicators(scroll)
-                .widthIn(min = maxWidth)
-                .padding(horizontal = MtsTheme.spacing.sm)
-                .appFocusGroup(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CompositionLocalProvider(LocalContentColor provides content) {
-                rounds.forEach { round ->
-                    val selected = round.roundId == selectedRoundId
-                    MtsTextTab(
-                        selected = selected,
-                        onClick = { onSelectRound(round.roundId) },
-                        enabled = enabled,
-                        modifier = Modifier
-                            .testTag("round_tab_${round.roundId}")
-                            .then(if (selected) Modifier.focusRequester(focusRequester) else Modifier)
-                            .drawBehind {
-                                if (selected) {
-                                    val height = 3.dp.toPx()
-                                    val inset = 12.dp.toPx()
-                                    drawRoundRect(
-                                        color = content,
-                                        topLeft = Offset(inset, size.height - height),
-                                        size = Size(size.width - inset * 2, height),
-                                        cornerRadius = CornerRadius(height, height),
-                                    )
-                                }
-                            },
-                        text = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
-                                modifier = Modifier.alpha(if (selected) 1f else 0.72f),
-                            ) {
-                                if (round.roundId == runningRoundId) {
-                                    Icon(
-                                        Icons.Default.PlayArrow,
-                                        contentDescription = stringResource(Res.string.round_control_round_in_play),
-                                        tint = content,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                                // In capitals, like every tab (Ernesto, 2026-11-25). Readers and tests get it as written.
-                                val title = stringResource(Res.string.round_n, round.roundId)
-                                Text(
-                                    buttonCaps(title),
-                                    modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
-                                    color = content,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                )
-                                StatusIconWithTooltip(roundCompletionStatus(allTables.filter { it.roundId == round.roundId }))
-                            }
-                        },
-                    )
-                }
+    val ids = rounds.map { it.roundId }.toSet()
+    ControlRoundTabs(
+        numRounds = rounds.maxOfOrNull { it.roundId } ?: 0,
+        selected = selectedRoundId,
+        onSelect = onSelectRound,
+        enabled = { enabled && it in ids },
+        focusRequester = focusRequester,
+        leading = { roundId ->
+            if (roundId == runningRoundId) {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    contentDescription = stringResource(Res.string.round_control_round_in_play),
+                    modifier = Modifier.size(18.dp),
+                )
             }
-        }
-    }
+        },
+        trailing = { roundId -> StatusIconWithTooltip(roundCompletionStatus(allTables.filter { it.roundId == roundId })) },
+    )
 }
 
 /** Round control of the round chosen: folded by default, with a line that says how the round is. */
