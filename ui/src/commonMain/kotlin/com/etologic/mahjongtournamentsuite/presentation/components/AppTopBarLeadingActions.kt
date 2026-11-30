@@ -28,6 +28,8 @@ import org.jetbrains.compose.resources.stringResource
 fun AppTopBarLeadingActions(
     showThemeToggle: Boolean = false,
     onTimer: (() -> Unit)? = null,
+    /** The text of the Timer button, when it is not "Timer", such as "Timer Control" (Ernesto, 2026-11-30). */
+    timerLabel: String? = null,
     onRanking: (() -> Unit)? = null,
     /** The text of the ranking button, when it is not "Ranking", such as "Ranking Control" (Ernesto, 2026-11-30). */
     rankingLabel: String? = null,
@@ -50,7 +52,7 @@ fun AppTopBarLeadingActions(
         }
         onActivity?.let { AppTopBarButton(stringResource(Res.string.top_bar_activity), Icons.Default.History, it) }
         devMenu?.let { DevMenuButton(it) }
-        onTimer?.let { AppTopBarButton(stringResource(Res.string.top_bar_timer), Icons.Default.AccessTime, it, timerFocusRequester) }
+        onTimer?.let { AppTopBarButton(timerLabel ?: stringResource(Res.string.top_bar_timer), Icons.Default.AccessTime, it, timerFocusRequester) }
         onRanking?.let { AppTopBarButton(rankingLabel ?: stringResource(Res.string.top_bar_ranking), Icons.Default.Leaderboard, it, rankingFocusRequester) }
     }
 }
@@ -60,9 +62,9 @@ fun AppTopBarLeadingActions(
  * tournaments. On a phone it goes first in the three-dots menu.
  */
 @Composable
-fun AppTopBarTimerAction(onTimer: () -> Unit) {
+fun AppTopBarTimerAction(onTimer: () -> Unit, label: String? = null) {
     TopBarButtonsLayout {
-        AppTopBarButton(stringResource(Res.string.top_bar_timer), Icons.Default.AccessTime, onTimer)
+        AppTopBarButton(label ?: stringResource(Res.string.top_bar_timer), Icons.Default.AccessTime, onTimer)
     }
 }
 

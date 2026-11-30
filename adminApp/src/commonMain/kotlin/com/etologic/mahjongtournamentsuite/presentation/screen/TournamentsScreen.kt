@@ -120,6 +120,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.components.toTournamentColorOrNull
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.leaveAdminForPlayerApp
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
@@ -137,6 +138,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.timer_control_button
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands_header
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands_header
 import mahjongtournamentsuite.adminapp.generated.resources.city
@@ -401,7 +403,10 @@ fun TournamentsScreen(
         },
         actions = {
             // A Timer without a tournament, for any use apart from a tournament. It changes no data.
-            AppTopBarTimerAction(onTimer = { openTimer(navController, tournamentId = null) })
+            AppTopBarTimerAction(
+                onTimer = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) },
+                label = if (timerControlsInSeparateScreen) stringResource(Res.string.timer_control_button) else null,
+            )
             AppTopBarActions(
                 onOrganizations = { navController.navigate(OrganizationsRoute) },
                 onPlayerBase = {

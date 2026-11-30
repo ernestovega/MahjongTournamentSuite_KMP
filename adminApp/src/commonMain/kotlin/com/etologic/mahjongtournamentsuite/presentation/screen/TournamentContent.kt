@@ -26,6 +26,8 @@ import androidx.compose.material.icons.automirrored.filled.NavigateBefore
 import androidx.compose.material.icons.automirrored.filled.NavigateNext
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -41,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -79,6 +82,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.next_round
 import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.previous_round
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
 import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.round_n_text
 import mahjongtournamentsuite.adminapp.generated.resources.round_table_header
@@ -108,6 +112,13 @@ internal fun TournamentContent(
     /** Admins can empty a table. Editors do not see the button. */
     canResetTable: Boolean = false,
     onResetTable: (Int) -> Unit = {},
+    /**
+     * Round control: what the players and the tables of the selected round can do (Ernesto, 2026-11-30). It folds
+     * between the round picker and the tables, folded by default. Null for those who cannot use it.
+     */
+    roundControl: (@Composable () -> Unit)? = null,
+    roundControlExpanded: Boolean = false,
+    onToggleRoundControl: () -> Unit = {},
 ) {
     val selectedEditor = selectedTableId?.let { tableEditors[it] }
     val roundTableCount = allTables.count { it.roundId == selectedRoundId }
@@ -180,6 +191,9 @@ internal fun TournamentContent(
             roundFocusRequester = roundFocusRequester,
             onSelectRound = onSelectRound,
             onSelectTable = onSelectTable,
+            roundControl = roundControl,
+            roundControlExpanded = roundControlExpanded,
+            onToggleRoundControl = onToggleRoundControl,
         )
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (selectedEditor != null) {
@@ -299,6 +313,9 @@ private fun RoundTableStrip(
     roundFocusRequester: FocusRequester,
     onSelectRound: (Int) -> Unit,
     onSelectTable: (Int) -> Unit,
+    roundControl: (@Composable () -> Unit)? = null,
+    roundControlExpanded: Boolean = false,
+    onToggleRoundControl: () -> Unit = {},
 ) {
     val tables = allTables.filter { it.roundId == selectedRoundId }.sortedBy { it.tableId }
     val roundIndex = rounds.indexOfFirst { it.roundId == selectedRoundId }
@@ -384,24 +401,57 @@ private fun RoundTableStrip(
             }
         }
     }
+    val compact = LocalCompactLayout.current
     Card(modifier = Modifier.fillMaxWidth().appFocusGroup(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-        if (LocalCompactLayout.current) {
-            // A phone shows the round picker over the tables, so both have the full width.
-            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { roundPicker() }
+        // Three lines: the round, its Round control and its tables (Ernesto, 2026-11-30). Before, a large screen put
+        // the round and the tables on one line.
+        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 8.dp), contentAlignment = if (compact) Alignment.Center else Alignment.CenterStart) { roundPicker() }
+            if (roundControl != null) {
                 HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                tableChips(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp))
+                RoundControlFold(expanded = roundControlExpanded, enabled = enabled, onToggle = onToggleRoundControl)
+                if (roundControlExpanded) {
+                    // The control scrolls inside a fixed height, so the table below keeps room.
+                    Box(Modifier.fillMaxWidth().height(if (compact) ROUND_CONTROL_COMPACT_HEIGHT else ROUND_CONTROL_HEIGHT)) { roundControl() }
+                }
             }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                roundPicker()
-                Box(Modifier.height(32.dp).width(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                tableChips(Modifier.weight(1f))
-            }
+            HorizontalDivider(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            tableChips(Modifier.fillMaxWidth().padding(horizontal = if (compact) 4.dp else 12.dp, vertical = 4.dp))
+        }
+    }
+}
+
+/** The height of the unfolded Round control, which scrolls inside. */
+private val ROUND_CONTROL_HEIGHT = 460.dp
+private val ROUND_CONTROL_COMPACT_HEIGHT = 420.dp
+
+/** The line that folds and unfolds Round control, clickable edge to edge. */
+@Composable
+private fun RoundControlFold(expanded: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    FocusHighlightContainer(modifier = Modifier.fillMaxWidth(), interactionSource = interactionSource, lightsUpContent = true) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, onClick = onToggle)
+                .activateOnEnter(enabled = enabled, onClick = onToggle)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .testTag("round_control_fold"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+        ) {
+            Icon(Icons.Default.Tune, contentDescription = null)
+            Text(
+                stringResource(Res.string.round_control_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+            )
         }
     }
 }

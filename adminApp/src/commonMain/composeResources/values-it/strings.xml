@@ -233,6 +233,10 @@
     <string name="remove_substitution">Rimuovi la sostituzione</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Controllo del timer</string>
+    <string name="timer_control_button">Controllo timer</string>
+    <string name="timer_control_not_open_title">Il timer non è proiettato</string>
+    <string name="timer_control_not_open_message">Aprilo e porta la sua finestra sul proiettore. L'orologio lo controlli da qui.</string>
     <string name="rankings">Classifiche</string>
     <string name="schedule_round_invalid_date">Il turno %1$d ha una data non valida.</string>
     <string name="schedule_round_outside_range">Il turno %1$d deve essere nell'intervallo di date del torneo.</string>

@@ -56,6 +56,7 @@ private val savedKinds: List<RouteKind<*>> = listOf(
     kind<ActivityRoute>(),
     kind<RoundControlRoute>(),
     kind<RankingControlRoute>(),
+    kind<TimerControlRoute>(),
     kind<TableQrControlRoute>(),
     kind<DesignSystemRoute>(),
 )
