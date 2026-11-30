@@ -77,15 +77,13 @@ interface TournamentRepository {
         AppResult.Failure(AppError.Unexpected("Revealing results is not supported"))
 
     /** Hides the results of the tournament from [round] on, or shows them all with 0 (Ernesto, 2026-11-30). */
-    suspend fun setHideResultsFromRound(tournamentId: String, round: Int): AppResult<Unit> =
-        AppResult.Failure(AppError.Unexpected("Hiding results is not supported"))
+    suspend fun setHideResultsFromRound(tournamentId: String, round: Int): AppResult<Unit> = AppResult.Failure(AppError.Unexpected("Hiding results is not supported"))
 
     /**
      * While the results are hidden, the tables of the hidden rounds where the signed-in player plays, with their
      * results. The public tables of those rounds have none. Empty when nothing is hidden.
      */
-    suspend fun getOwnHiddenTables(tournamentId: String): AppResult<List<Pair<TableState, List<TableHand>>>> =
-        AppResult.Success(emptyList())
+    suspend fun getOwnHiddenTables(tournamentId: String): AppResult<List<Pair<TableState, List<TableHand>>>> = AppResult.Success(emptyList())
 
     /** Creates the ID cards PDF. Without a sheet layout, the PDF has one card side on each page. */
     suspend fun generateTournamentIdCards(
@@ -108,16 +106,14 @@ interface TournamentRepository {
     suspend fun generateTournamentIdList(tournamentId: String): AppResult<ByteArray>
 
     /** A PDF with a card for each physical table (its number and the QR of the tournament), [perSheet] cards per A4. See docs/table-qr.md. */
-    suspend fun generateTableQrCodes(tournamentId: String, perSheet: Int): AppResult<ByteArray> =
-        AppResult.Failure(AppError.Unexpected("The QR codes of the tables are not available"))
+    suspend fun generateTableQrCodes(tournamentId: String, perSheet: Int): AppResult<ByteArray> = AppResult.Failure(AppError.Unexpected("The QR codes of the tables are not available"))
 
     /**
      * A PDF with the score sheets to print, on A4: one blank sheet, or with [perTable] one sheet for each table of each
      * round with its round and table. [emaLogo] adds the logo of the EMA beside the one of the organizer. See
      * docs/score-sheets.md.
      */
-    suspend fun generateScoreSheets(tournamentId: String, perTable: Boolean, emaLogo: Boolean): AppResult<ByteArray> =
-        AppResult.Failure(AppError.Unexpected("The score sheets are not available"))
+    suspend fun generateScoreSheets(tournamentId: String, perTable: Boolean, emaLogo: Boolean): AppResult<ByteArray> = AppResult.Failure(AppError.Unexpected("The score sheets are not available"))
 
     suspend fun generateEmaReport(
         tournamentId: String,
@@ -150,8 +146,7 @@ interface TournamentRepository {
      * Changes the number of players of a tournament before its first hand, with the new draw of the request.
      * See docs/player-count-change.md.
      */
-    suspend fun changePlayerCount(request: PlayerCountChangeRequest): AppResult<PlayerCountOutcome> =
-        AppResult.Failure(AppError.Unexpected("Changing the number of players is not available"))
+    suspend fun changePlayerCount(request: PlayerCountChangeRequest): AppResult<PlayerCountOutcome> = AppResult.Failure(AppError.Unexpected("Changing the number of players is not available"))
 
     suspend fun listTournamentTeams(
         tournamentId: String,
