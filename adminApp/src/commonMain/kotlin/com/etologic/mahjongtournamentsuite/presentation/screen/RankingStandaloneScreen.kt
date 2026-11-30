@@ -390,7 +390,7 @@ private fun RankingStandaloneContent(
                             // logos and, while paused, their switches. The list starts under that band.
                             val hasLogos = snapshot?.tournament != null
                             // The logos on the wider side, with the co-organizers: the title and the footer stay clear of them.
-                            val logosPerSide = 1 + ((snapshot?.tournament?.coOrganizersWithLogo()?.size ?: 0) + 1) / 2
+                            val logosPerSide = if (compact) 1 else 1 + ((snapshot?.tournament?.coOrganizersWithLogo()?.size ?: 0) + 1) / 2
                             // On a tablet held upright the logos and the title between them grow with the width, as the
                             // rows do (Ernesto, 2026-11-29).
                             val bandScale = if (compact) (windowWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE) else 1f
@@ -541,7 +541,8 @@ private fun RankingStandaloneContent(
                                 val running = playing || separateControls
                                 // The co-organizers by turns beside the organizer and beside the EMA, so both sides keep
                                 // the same weight (Ernesto, 2026-11-30).
-                                val (leftCoOrganizers, rightCoOrganizers) = tournament.coOrganizersWithLogo().splitBySides()
+                                // On a phone or an upright tablet the title between the logos has no room for more.
+                                val (leftCoOrganizers, rightCoOrganizers) = (if (compact) emptyList() else tournament.coOrganizersWithLogo()).splitBySides()
                                 val coOrganizerLogo: @Composable (TournamentOrganizer) -> Unit = { organizer ->
                                     ProjectionLogo(
                                         running = running,
