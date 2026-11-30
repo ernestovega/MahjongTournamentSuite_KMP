@@ -780,10 +780,10 @@ private fun DisplayCard(
             tag = "ranking_control_seconds",
         )
         MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
-            Text(stringResource(Res.string.organizer_logo_on_screen), modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         }
         MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
-            Text(stringResource(Res.string.ema_logo_on_screen), modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.ema_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         }
         // The theme of the projected ranking, not of this screen.
         val preference = when (control.dark) {
@@ -835,7 +835,7 @@ private fun SliderSetting(
     val valueLabel = valueText(value)
     // The chosen value over the thumb, and the minimum and the maximum at the ends (Ernesto, 2026-11-27).
     Column(Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = MtsTheme.spacing.xl + MtsTheme.spacing.xs)) {
             Text(valueText(range.first), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Slider(
@@ -918,7 +918,7 @@ private fun ExplainedSwitch(
 ) {
     MtsSwitchRow(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
-            Text(text)
+            Text(text, fontWeight = FontWeight.Bold)
             Text(explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
