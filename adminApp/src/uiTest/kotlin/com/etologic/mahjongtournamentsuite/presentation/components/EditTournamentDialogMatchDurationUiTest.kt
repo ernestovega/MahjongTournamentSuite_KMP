@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.geometry.Size
@@ -64,7 +63,6 @@ class EditTournamentDialogMatchDurationUiTest {
             }
         }
         waitForIdle()
-        onNodeWithText("General").performClick()
         waitForIdle()
     }
 
@@ -74,8 +72,14 @@ class EditTournamentDialogMatchDurationUiTest {
     }
 
     private fun tournament(durationMinutes: Int) = Tournament(
-        id = "t1", name = "Open", isTeams = false, numPlayers = 8, numRounds = 8,
-        eventStartDate = "2026-10-22", eventEndDate = "2026-10-24", matchDurationMinutes = durationMinutes,
+        id = "t1",
+        name = "Open",
+        isTeams = false,
+        numPlayers = 8,
+        numRounds = 8,
+        eventStartDate = "2026-10-22",
+        eventEndDate = "2026-10-24",
+        matchDurationMinutes = durationMinutes,
     )
 
     @Test

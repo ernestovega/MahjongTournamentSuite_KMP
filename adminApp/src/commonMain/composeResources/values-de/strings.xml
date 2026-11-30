@@ -356,11 +356,7 @@
     <string name="weekday_friday">Freitag</string>
     <string name="weekday_saturday">Samstag</string>
     <string name="weekday_sunday">Sonntag</string>
-    <string name="tab_general">Allgemein</string>
-    <string name="tab_venue">Ort</string>
     <string name="tab_branding">Aussehen</string>
-    <string name="tab_schedule">Zeitplan</string>
-    <string name="tab_data">Daten</string>
     <string name="field_error_name_required">Der Name ist erforderlich.</string>
     <string name="field_error_short_name">Verwende 1 bis 10 Zeichen.</string>
     <string name="field_error_players">Muss ein Vielfaches von 4 und mindestens %1$d sein.</string>
@@ -896,7 +892,6 @@
     <string name="organization_country_needed">Wähle das Land der Organisation.</string>
     <string name="organization_delete_title">Organisation löschen?</string>
     <string name="organization_delete_text">Die Organisation wird endgültig gelöscht.\nIhre Club-Administratoren verlieren sie.\n\nEine Organisation, die noch Turniere veranstaltet, kann nicht gelöscht werden.</string>
-    <string name="tab_organizers">Veranstalter</string>
     <string name="tournament_main_organizer">Hauptveranstalter</string>
     <string name="tournament_co_organizers">Mitveranstalter</string>
     <string name="tournament_add_co_organizer">Mitveranstalter hinzufügen</string>
@@ -1346,4 +1341,14 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="regx_money">%1$s erwartet · %2$s bezahlt</string>
     <string name="ranking_round_of">Runde %1$d von %2$d</string>
     <string name="projection_language">Sprache auf dem Bildschirm</string>
+    <string name="form_section_tournament">Turnier</string>
+    <string name="form_section_format">Format</string>
+    <string name="form_section_scoring">Wertung</string>
+    <string name="form_section_scoring_visibility">Wertung und Sichtbarkeit</string>
+    <string name="form_section_venue">Ort</string>
+    <string name="form_section_organizers">Veranstalter</string>
+    <string name="form_section_dates">Termine und Zeitplan</string>
+    <string name="form_section_data">Daten</string>
+    <string name="form_section_missing">Fehlt</string>
+    <string name="form_section_check">Diesen Abschnitt prüfen</string>
 </resources>

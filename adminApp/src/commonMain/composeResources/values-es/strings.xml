@@ -356,11 +356,7 @@
     <string name="weekday_friday">viernes</string>
     <string name="weekday_saturday">sábado</string>
     <string name="weekday_sunday">domingo</string>
-    <string name="tab_general">General</string>
-    <string name="tab_venue">Sede</string>
     <string name="tab_branding">Imagen</string>
-    <string name="tab_schedule">Horario</string>
-    <string name="tab_data">Datos</string>
     <string name="field_error_name_required">El nombre es obligatorio.</string>
     <string name="field_error_short_name">Usa de 1 a 10 caracteres.</string>
     <string name="field_error_players">Debe ser múltiplo de 4 y al menos %1$d.</string>
@@ -896,7 +892,6 @@
     <string name="organization_country_needed">Elige el país de la organización.</string>
     <string name="organization_delete_title">¿Borrar la organización?</string>
     <string name="organization_delete_text">La organización se borra para siempre.\nSus administradores de club la pierden.\n\nUna organización que aún organiza torneos no se puede borrar.</string>
-    <string name="tab_organizers">Organizadores</string>
     <string name="tournament_main_organizer">Organizador principal</string>
     <string name="tournament_co_organizers">Coorganizadores</string>
     <string name="tournament_add_co_organizer">Añadir un coorganizador</string>
@@ -1346,4 +1341,14 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="regx_money">%1$s esperados · %2$s pagados</string>
     <string name="ranking_round_of">Ronda %1$d de %2$d</string>
     <string name="projection_language">Idioma en pantalla</string>
+    <string name="form_section_tournament">Torneo</string>
+    <string name="form_section_format">Formato</string>
+    <string name="form_section_scoring">Puntuación</string>
+    <string name="form_section_scoring_visibility">Puntuación y visibilidad</string>
+    <string name="form_section_venue">Sede</string>
+    <string name="form_section_organizers">Organización</string>
+    <string name="form_section_dates">Fechas y horario</string>
+    <string name="form_section_data">Datos</string>
+    <string name="form_section_missing">Falta</string>
+    <string name="form_section_check">Revisa esta sección</string>
 </resources>

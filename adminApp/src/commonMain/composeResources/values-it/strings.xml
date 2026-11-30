@@ -356,11 +356,7 @@
     <string name="weekday_friday">Venerdì</string>
     <string name="weekday_saturday">Sabato</string>
     <string name="weekday_sunday">Domenica</string>
-    <string name="tab_general">Generale</string>
-    <string name="tab_venue">Sede</string>
     <string name="tab_branding">Immagine</string>
-    <string name="tab_schedule">Programma</string>
-    <string name="tab_data">Dati</string>
     <string name="field_error_name_required">Il nome è obbligatorio.</string>
     <string name="field_error_short_name">Usa da 1 a 10 caratteri.</string>
     <string name="field_error_players">Deve essere un multiplo di 4 e almeno %1$d.</string>
@@ -896,7 +892,6 @@
     <string name="organization_country_needed">Scegli il paese dell’organizzazione.</string>
     <string name="organization_delete_title">Eliminare l'organizzazione?</string>
     <string name="organization_delete_text">L’organizzazione viene eliminata per sempre.\nI suoi amministratori di club la perdono.\n\nUn’organizzazione che organizza ancora tornei non si può eliminare.</string>
-    <string name="tab_organizers">Organizzatori</string>
     <string name="tournament_main_organizer">Organizzatore principale</string>
     <string name="tournament_co_organizers">Co-organizzatori</string>
     <string name="tournament_add_co_organizer">Aggiungi un co-organizzatore</string>
@@ -1346,4 +1341,14 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="regx_money">%1$s attesi · %2$s pagati</string>
     <string name="ranking_round_of">Turno %1$d di %2$d</string>
     <string name="projection_language">Lingua sullo schermo</string>
+    <string name="form_section_tournament">Torneo</string>
+    <string name="form_section_format">Formato</string>
+    <string name="form_section_scoring">Punteggio</string>
+    <string name="form_section_scoring_visibility">Punteggio e visibilità</string>
+    <string name="form_section_venue">Sede</string>
+    <string name="form_section_organizers">Organizzazione</string>
+    <string name="form_section_dates">Date e programma</string>
+    <string name="form_section_data">Dati</string>
+    <string name="form_section_missing">Manca</string>
+    <string name="form_section_check">Controlla questa sezione</string>
 </resources>
