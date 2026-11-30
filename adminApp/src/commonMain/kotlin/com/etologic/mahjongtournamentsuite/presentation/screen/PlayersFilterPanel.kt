@@ -10,10 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Euro
+import androidx.compose.material.icons.filled.MoneyOff
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -154,7 +153,7 @@ internal fun PlayersFilterPanel(
                 checked = false in filters.paid,
                 onCheckedChange = { onFiltersChange(filters.copy(paid = filters.paid.toggle(false, it))) },
                 count = counts.paid[false] ?: 0,
-                leading = { Icon(Icons.Filled.Euro, contentDescription = null, tint = notPaidColor(), modifier = Modifier.size(18.dp)) },
+                leading = { Icon(Icons.Filled.MoneyOff, contentDescription = null, tint = notPaidColor(), modifier = Modifier.size(18.dp)) },
                 text = stringResource(Res.string.players_not_paid),
             )
         }
@@ -223,7 +222,7 @@ private fun PanelTitle(text: StringResource) {
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = PanelPadding, end = PanelPadding, top = 14.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = PanelPadding, end = PanelPadding, top = 12.dp, bottom = 4.dp),
     )
 }
 
@@ -241,9 +240,9 @@ private fun FilterLine(
         onCheckedChange = onCheckedChange,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(start = PanelPadding - 12.dp, end = PanelPadding),
-        gap = 6.dp,
+        gap = 4.dp,
     ) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             leading()
             Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
@@ -261,7 +260,7 @@ private fun FilterLine(
 @Composable
 internal fun TeamNumberBadge(teamId: Int, modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(6.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         modifier = modifier.width(26.dp),

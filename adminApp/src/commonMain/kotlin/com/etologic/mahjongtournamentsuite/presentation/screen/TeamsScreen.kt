@@ -528,7 +528,7 @@ fun TeamsScreen(
 }
 
 @Composable
-private fun TeamEditorDialog(
+internal fun TeamEditorDialog(
     team: TournamentTeam,
     teams: List<TournamentTeam>,
     slots: List<TournamentPlayer>,

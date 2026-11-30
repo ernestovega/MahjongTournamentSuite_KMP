@@ -274,15 +274,16 @@ internal fun TournamentPlayerPhoto(
     photoUrl: String?,
     playerName: String,
     columnWidth: Dp,
+    size: Dp = TournamentPlayerPhotoSize,
 ) {
     Box(
-        modifier = Modifier.width(columnWidth).height(TournamentPlayerPhotoSize),
+        modifier = Modifier.width(columnWidth).height(size),
         contentAlignment = Alignment.Center,
     ) {
         if (photoUrl.isNullOrBlank()) {
             Box(
                 modifier = Modifier
-                    .size(TournamentPlayerPhotoSize)
+                    .size(size)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
@@ -291,7 +292,7 @@ internal fun TournamentPlayerPhoto(
                     imageVector = Icons.Default.Person,
                     contentDescription = stringResource(Res.string.no_player_photo),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(TournamentPlayerPhotoSize * 0.62f),
+                    modifier = Modifier.size(size * 0.62f),
                 )
             }
         } else {
@@ -299,7 +300,7 @@ internal fun TournamentPlayerPhoto(
                 model = photoUrl,
                 contentDescription = stringResource(Res.string.photo_of, playerName),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(TournamentPlayerPhotoSize),
+                modifier = Modifier.size(size).clip(CircleShape),
             )
         }
     }

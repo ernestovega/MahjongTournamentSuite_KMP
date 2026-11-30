@@ -115,11 +115,12 @@ class PlayersScreenAccountsUiTest {
     }
 
     @Test
-    fun theRowsShowNoAccountStateAndTheMenuSendsNoEmails() = runComposeUiTest {
+    fun theRowsShowTheAccountStateAndTheMenuSendsNoEmails() = runComposeUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(withAccount, withoutAccount)))
 
-        onAllNodesWithContentDescription("Has account").assertCountEquals(0)
-        onAllNodesWithContentDescription("No account").assertCountEquals(0)
+        // Each row marks its account with an icon: ready to sign in, or without an account yet.
+        onAllNodesWithContentDescription("Ready", substring = true).assertCountEquals(1)
+        onAllNodesWithContentDescription("No account", substring = true).assertCountEquals(1)
         openMenu(0)
         onAllNodesWithText("Remind").assertCountEquals(0)
         onAllNodesWithText("Invite").assertCountEquals(0)

@@ -143,7 +143,9 @@ class PlayersScreenFlowsUiTest {
     }
 
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().size
-    private fun ComposeUiTest.button(text: String) = onNode(hasClickAction() and (hasText(text) or hasContentDescription(text)))
+    /** The last control with [text]: a dialog draws over the screen, so its control is the last one. */
+    private fun ComposeUiTest.button(text: String) =
+        onAllNodes(hasClickAction() and (hasText(text) or hasContentDescription(text))).let { it[maxOf(0, it.fetchSemanticsNodes().lastIndex)] }
     private fun ComposeUiTest.lastTextField() = onAllNodes(hasSetTextAction()).let { it[it.fetchSemanticsNodes().lastIndex] }
 
     /** The Send of the dialog of the missing emails, drawn over the Invitations dialog. */
@@ -160,7 +162,8 @@ class PlayersScreenFlowsUiTest {
     fun anEmptySlotGetsTheEmaPlayerChosenInTheSearch() = runComposeUiTest {
         val world = world(slotAna, emptySlot)
         show(world)
-        onNodeWithText("Not assigned").assertExists()
+        // The row of the empty slot, and the line of the panel that filters the empty slots.
+        assertEquals(2, count("Not assigned"))
 
         click("Assign")
         onNodeWithText("ASSIGN EMA PLAYER TO PLAYER 3").assertExists()
@@ -253,15 +256,15 @@ class PlayersScreenFlowsUiTest {
     }
 
     @Test
-    fun theCountryButtonsShowOnlyThePlayersOfTheChosenCountries() = runComposeUiTest {
+    fun theCountriesOfThePanelShowOnlyThePlayersOfTheChosenCountries() = runComposeUiTest {
         show(world(slotAna, slotBen))
-        click("ES (1)")
+        click("Spain")
         onNodeWithText("Ana Lopez").assertExists()
         assertEquals(0, count("Ben Smith"))
-        click("GB (1)")
+        click("United Kingdom")
         onNodeWithText("Ben Smith").assertExists()
-        click("ES (1)")
-        click("GB (1)")
+        click("Spain")
+        click("United Kingdom")
         onNodeWithText("Ana Lopez").assertExists()
         onNodeWithText("Ben Smith").assertExists()
     }
