@@ -2,6 +2,10 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import kotlin.test.Test
 
 class PlayersScreenTest : AdminE2eTest() {
@@ -68,9 +72,16 @@ class PlayersScreenTest : AdminE2eTest() {
     @Test
     fun filterByCountry() = e2e {
         openPlayers()
-        // The country buttons come with the EMA players, a moment after the list.
-        c.waitForText("SUI (6)")
-        c.clickButton("Filter by SUI")
+        // The countries of the panel come with the EMA players, a moment after the list. A phone opens them with Filters.
+        c.waitForText("Lucia PEREZ")
+        val filters = hasText("Filters") and hasClickAction()
+        if (c.onAllNodes(filters).fetchSemanticsNodes().isNotEmpty()) c.onAllNodes(filters).onFirst().performClick()
+        val switzerland = (hasText("Switzerland") or hasText("SUI")) and hasClickAction()
+        c.waitUntil(30_000) { c.onAllNodes(switzerland).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(switzerland).onFirst().performClick()
+        // The full screen of the filters closes with its button, which says how many players are left.
+        val show = hasText("Show", substring = true) and hasClickAction()
+        if (c.onAllNodes(show).fetchSemanticsNodes().isNotEmpty()) c.onAllNodes(show).onFirst().performClick()
         c.waitForText("Lucia PEREZ")
         c.waitForNoText("Jorge MARTIN")
     }

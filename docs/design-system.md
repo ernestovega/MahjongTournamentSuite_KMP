@@ -28,7 +28,7 @@ All of them are in `designsystem/src/commonMain/kotlin/com/etologic/mahjongtourn
 | Read | What | Example |
 | --- | --- | --- |
 | `MaterialTheme.colorScheme` | The Material roles: primary, surface, error... | `colorScheme.onSurfaceVariant` |
-| `MtsTheme.colors` | The colors of the domain: gain, warning, info, medals, levels, the header (top bar and tabs: green in the player app, purple in the admin app) and its text | `MtsTheme.colors.gain`, `MtsTheme.colors.level(level)` (ui) |
+| `MtsTheme.colors` | The colors of the domain: gain, warning, info, medals, levels, the header (top bar and tabs) and its text | `MtsTheme.colors.gain`, `MtsTheme.colors.level(level)` (ui) |
 | `MaterialTheme.typography` | The Material type scale: Gang of Three only on the big titles (display, headline, titleLarge, titleMedium); buttons, chips, tabs, fields, small titles and data use the text font | `typography.titleMedium` |
 | `MtsTheme.typography` | `score`, `scoreLarge` (bold, digits of equal width), `emphasis` | `MtsTheme.typography.score` |
 | `MtsTheme.spacing` | `xxs` 2, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `xxl` 32, `xxxl` 48 dp | `padding(MtsTheme.spacing.sm)` |
@@ -105,15 +105,11 @@ Ernesto's rule of 2026-11-19 (it replaces the scrollbars that showed only while 
   `verticalScroll`, like the hands of a table), the top shadow goes under the header, where the list goes out of sight,
   not over it. Lazy lists find their pinned header by themselves; a `ScrollState` gets it from `pinnedStart`
   (`ScreenScroll.pinnedHeaderEnd` in a `ScreenColumn`, `StickyHeaderHost.pinnedHeaderEnd` in the admin table editor).
-- **The header tells the app** (Ernesto, 2026-11-27): the top bar and the tabs under it are `MtsTheme.colors.header`,
-  green in the player app and purple in the admin app (`adminHeader`, the purple of the expert level: #8E5CD9 light,
-  #6538AD dark). Every `MtsTheme` of the admin app passes `adminApp = true`. The button of the player app that opens
-  the admin app is filled with `adminHeader` (`AppTopBarButton(containerColor = ...)`). The whole admin app is purple
-  where the player app is green (`ColorScheme.adminColors`): filled buttons, selected chips, switches, links, text
-  buttons and their hovers. The greens that mean something (`gain`, `scoreOk`, `selfPick`, `changed`) stay green, and
-  `MtsContrastTest` checks the purple themes too.
+- **Both apps are green** (Ernesto, 2026-11-29): the admin app was purple from 2026-11-27 to 2026-11-29 and went back to
+  the green of the player app. `MtsTheme(adminApp = true)` changes no color; every `MtsTheme` of the admin app still
+  passes it, so the admin app can mark itself in one place. The top bar and the tabs are `MtsTheme.colors.header`.
 - **Projected screens wear the organizer** (Ernesto, 2026-11-27): the Timer, the standalone ranking and the table QR
-  are not purple. The Timer and the ranking wrap their content in `MtsBrandTheme(organizationColor(tournament.primaryColor))`,
+  do not use the colors of the app. The Timer and the ranking wrap their content in `MtsBrandTheme(organizationColor(tournament.primaryColor))`,
   which swaps the green of the suite for the color of the main organizer and keeps the contrast: white or ink text on
   the fill, and the brand as text darkened or lightened to 4.5:1 (`MtsBrandThemeTest`).
 - **No gap under the top bar** (Ernesto, 2026-11-26): a list or a scrolling screen starts right under the top bar.

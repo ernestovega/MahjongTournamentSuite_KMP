@@ -1,6 +1,9 @@
 package com.etologic.mahjongtournamentsuite.presentation.presenter
 
 import co.touchlab.kermit.Logger
+import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Country
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardSheetLayout
@@ -10,12 +13,14 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerAccountActionResul
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerEmailItem
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerEmailResult
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerAccountRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
@@ -31,6 +36,8 @@ class PlayersPresenter(
     private val accountRepository: PlayerAccountRepository,
     private val logger: Logger,
     private val telemetry: Telemetry = NoTelemetry,
+    /** The registrations of the tournament, for the payments and the extra options. Null where they are not wired. */
+    private val registrationRepository: RegistrationRepository? = null,
 ) {
     suspend fun loadPlayers(tournamentId: String, force: Boolean = false): AppResult<List<TournamentPlayer>> {
         logger.i { "Loading tournament players." }
@@ -93,6 +100,24 @@ class PlayersPresenter(
     ): AppResult<Unit> = tournamentRepository
         .setPlayerSubstitution(tournamentId, tournamentPlayerId, substitution)
         .trackAction(telemetry, if (substitution == null) TelemetryAction.SUBSTITUTION_CLEARED else TelemetryAction.PLAYER_SUBSTITUTED)
+
+    /** The name of a team and the EMA player of each of its slots, in order. */
+    suspend fun updateTeam(
+        tournamentId: String,
+        teamId: Int,
+        name: String,
+        emaIds: List<String?>,
+    ): AppResult<Unit> = tournamentRepository.updateTournamentTeam(tournamentId, teamId, name, emaIds)
+        .trackAction(telemetry, TelemetryAction.TEAM_UPDATED)
+
+    /** The registrations of the tournament, or null when this app has none to read. */
+    suspend fun loadRegistrations(tournamentId: String): AppResult<AdminRegistrations>? = registrationRepository?.loadAdminList(tournamentId)
+
+    /** Marks the registration of one person as paid or not. */
+    suspend fun setPaid(tournamentId: String, emaId: String, paid: Boolean): AppResult<AdminRegistration> {
+        val repository = registrationRepository ?: return AppResult.Failure(AppError.Unexpected("No registrations"))
+        return repository.adminUpdate(tournamentId, emaId, RegistrationUpdate(paid = paid)).trackAction(telemetry, TelemetryAction.REGISTRATION_UPDATED)
+    }
 }
 
 private fun Boolean.mode() = if (this) RefreshMode.FORCE else RefreshMode.IF_CHANGED

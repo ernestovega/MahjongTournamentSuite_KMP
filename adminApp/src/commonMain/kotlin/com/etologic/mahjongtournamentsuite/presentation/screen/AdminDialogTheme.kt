@@ -6,9 +6,9 @@ import androidx.compose.ui.graphics.luminance
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 
 /**
- * The purple of the admin app for the dialogs of the screens that the venue projects, the Timer and the standalone
+ * The colors of the admin app (the green of the suite) for the dialogs of the screens that the venue projects, the Timer and the standalone
  * ranking. Those screens wear the color of the main organizer ([MtsBrandTheme][com.etologic.mahjongtournamentsuite.presentation.theme.MtsBrandTheme]),
- * but their dialogs are tools of the organizer, like the rest of the admin app, so they keep its purple (Ernesto,
+ * but their dialogs are tools of the organizer, like the rest of the admin app, so they keep its colors (Ernesto,
  * 2026-11-29: the buttons of "Stop the round?" came out in the blue of an organizer). It keeps the light or dark theme
  * of the screen.
  */

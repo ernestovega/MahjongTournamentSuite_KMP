@@ -78,22 +78,22 @@ class PlayersTopBarAndTablesUiTest {
     fun theTablesOfEveryRoundStartFoldedAndOpenPerPlayer() = runComposeUiTest {
         show { PlayersScreen(it, ScreenshotData.ONGOING) }
         waitForText("04010001")
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesToggleTag).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
 
         onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(0)
         check(onAllNodesWithText("Tables").fetchSemanticsNodes().isNotEmpty() || count("Tables") > 0) { "No Tables title over the buttons." }
 
-        onAllNodesWithTag(PlayerRoundTablesToggleTag)[0].performClick()
+        onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true)[0].performClick()
         waitForIdle()
         onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(1)
 
-        onAllNodesWithTag(PlayerRoundTablesToggleTag)[1].performClick()
+        onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true)[1].performClick()
         waitForIdle()
         onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(2)
 
         // The buttons ignore a second press within half a second (debounce).
         Thread.sleep(700)
-        onAllNodesWithTag(PlayerRoundTablesToggleTag)[0].performClick()
+        onAllNodesWithTag(PlayerRoundTablesToggleTag, useUnmergedTree = true)[0].performClick()
         waitForIdle()
         onAllNodesWithTag(PlayerRoundTablesTag).assertCountEquals(1)
     }

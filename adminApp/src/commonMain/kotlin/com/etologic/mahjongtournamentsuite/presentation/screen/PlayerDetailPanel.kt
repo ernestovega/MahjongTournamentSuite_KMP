@@ -1,0 +1,394 @@
+package com.etologic.mahjongtournamentsuite.presentation.screen
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
+import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
+import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
+import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.account
+import mahjongtournamentsuite.adminapp.generated.resources.account_has
+import mahjongtournamentsuite.adminapp.generated.resources.assign
+import mahjongtournamentsuite.adminapp.generated.resources.clear
+import mahjongtournamentsuite.adminapp.generated.resources.close
+import mahjongtournamentsuite.adminapp.generated.resources.edit_account
+import mahjongtournamentsuite.adminapp.generated.resources.edit_email
+import mahjongtournamentsuite.adminapp.generated.resources.email
+import mahjongtournamentsuite.adminapp.generated.resources.no
+import mahjongtournamentsuite.adminapp.generated.resources.not_assigned
+import mahjongtournamentsuite.adminapp.generated.resources.player_detail_change_player
+import mahjongtournamentsuite.adminapp.generated.resources.player_detail_edit_team
+import mahjongtournamentsuite.adminapp.generated.resources.player_detail_no_email
+import mahjongtournamentsuite.adminapp.generated.resources.player_detail_plays_all
+import mahjongtournamentsuite.adminapp.generated.resources.player_detail_registration
+import mahjongtournamentsuite.adminapp.generated.resources.player_detail_tables
+import mahjongtournamentsuite.adminapp.generated.resources.player_detail_with_team
+import mahjongtournamentsuite.adminapp.generated.resources.player_n
+import mahjongtournamentsuite.adminapp.generated.resources.players_not_paid
+import mahjongtournamentsuite.adminapp.generated.resources.reg_food
+import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
+import mahjongtournamentsuite.adminapp.generated.resources.send_invitation
+import mahjongtournamentsuite.adminapp.generated.resources.send_reminder
+import mahjongtournamentsuite.adminapp.generated.resources.substitute
+import mahjongtournamentsuite.adminapp.generated.resources.substitution
+import mahjongtournamentsuite.adminapp.generated.resources.team
+import mahjongtournamentsuite.adminapp.generated.resources.yes
+import org.jetbrains.compose.resources.stringResource
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton as OutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
+
+internal const val PlayerDetailTag = "player-detail"
+
+/** What the details of one slot show, besides the slot: its player, the registration and the tables. */
+internal data class PlayerDetailData(
+    val slot: TournamentPlayer,
+    val player: Player?,
+    val countryName: String,
+    /** Null in a tournament without teams. */
+    val teamName: String?,
+    val teammates: List<String> = emptyList(),
+    /** Null when the person has no registration. */
+    val registration: AdminRegistration? = null,
+    val extras: List<RegistrationExtra> = emptyList(),
+    val roundTables: List<PlayerRoundTable> = emptyList(),
+    /** The round in play, marked among the tables. */
+    val currentRound: Int? = null,
+)
+
+/** What the user can do from the details. A null action has no button. */
+internal class PlayerDetailActions(
+    val onAssign: () -> Unit,
+    val onClear: (() -> Unit)? = null,
+    val onEditEmail: (() -> Unit)? = null,
+    val onEditAccount: (() -> Unit)? = null,
+    val onSend: (() -> Unit)? = null,
+    val onPaidChange: ((Boolean) -> Unit)? = null,
+    val onEditTeam: (() -> Unit)? = null,
+    val onSubstitute: (() -> Unit)? = null,
+)
+
+/**
+ * The details of one tournament slot: its player, the account, the registration, the tables of every round, the team
+ * and the substitution, each in its own card. The right panel of a wide screen, or the full screen of a phone.
+ * [onClose] shows the X of the panel; the full screen has its own.
+ */
+@Composable
+internal fun PlayerDetailContent(
+    data: PlayerDetailData,
+    actions: PlayerDetailActions,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClose: (() -> Unit)? = null,
+) {
+    val slot = data.slot
+    val player = data.player
+    val playerLabel = rememberTemplate(Res.string.player_n)
+    val state = slot.accountState()
+    ScrollableColumnWithScrollbar(
+        state = rememberScrollState(),
+        modifier = modifier.fillMaxSize().testTag(PlayerDetailTag),
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 24.dp),
+    ) {
+        // The photo, the name and what says who the player is.
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            TournamentPlayerPhoto(
+                photoUrl = player?.publicPhotoUrl,
+                playerName = player?.displayName.orEmpty(),
+                columnWidth = DetailPhotoSize,
+                size = DetailPhotoSize,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    playerLabel(slot.id).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    player?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned),
+                    // The name in the text font, as in the list: the display font of the titles reads badly in a name.
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 22.sp, lineHeight = 28.sp),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (player != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        CountryFlag(code = player.country, width = 20.dp)
+                        Text(
+                            listOf(data.countryName, "EMA ${player.emaId}").filter { it.isNotBlank() && it != "—" }.joinToString(" · "),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            if (onClose != null) {
+                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.Top)) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.close))
+                }
+            }
+        }
+        FlowRow2 {
+            if (slot.isAssignedSlot()) {
+                OutlinedButton(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.player_detail_change_player)) }
+                actions.onClear?.let { TextButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.clear)) } }
+            } else {
+                Button(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.assign)) }
+            }
+        }
+
+        if (state != SlotAccountState.NOT_ASSIGNED) {
+            DetailCard(
+                title = stringResource(Res.string.account),
+                trailing = { AccountPill(state) },
+            ) {
+                // An account keeps its email to itself: the slot shows only the email that waits for the invitation.
+                if (!slot.hasAccount || !slot.email.isNullOrBlank()) {
+                    DetailLine(stringResource(Res.string.email)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                slot.email?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.player_detail_no_email),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (slot.hasEmail) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                                textAlign = TextAlign.End,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            actions.onEditEmail?.let {
+                                IconButton(onClick = it, enabled = enabled) {
+                                    Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit_email), modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+                FlowRow2 {
+                    actions.onSend?.let {
+                        Button(onClick = it, enabled = enabled) {
+                            ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
+                        }
+                    }
+                    actions.onEditAccount?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.edit_account)) } }
+                }
+            }
+        }
+
+        data.registration?.let { registration ->
+            DetailCard(
+                title = stringResource(Res.string.player_detail_registration),
+                trailing = { PaidPill(registration.paid) },
+            ) {
+                MtsSwitchRow(
+                    checked = registration.paid,
+                    onCheckedChange = actions.onPaidChange,
+                    enabled = enabled && actions.onPaidChange != null,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(Res.string.reg_paid), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                RegistrationExtras.visible(data.extras, registration.extras).forEach { field ->
+                    val answer = registration.extras[field.id]
+                    val text = when {
+                        answer == null || answer.isEmpty -> "—"
+                        field.type == RegistrationExtraType.YES_NO ->
+                            stringResource(if (RegistrationExtra.YES in answer.optionIds) Res.string.yes else Res.string.no)
+                        else -> extraAnswerText(field, answer)
+                    }
+                    DetailLine(field.title) { DetailValue(text) }
+                }
+                if (registration.foodRestrictions.isNotBlank()) {
+                    DetailLine(stringResource(Res.string.reg_food)) { DetailValue(registration.foodRestrictions) }
+                }
+            }
+        }
+
+        if (data.roundTables.isNotEmpty()) {
+            DetailCard(title = stringResource(Res.string.player_detail_tables)) {
+                FlowRow2(spacing = 6.dp) {
+                    data.roundTables.forEach { roundTable ->
+                        val now = roundTable.roundId == data.currentRound
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            border = if (now) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                            modifier = Modifier.width(48.dp),
+                        ) {
+                            Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("R${roundTable.roundId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(roundTable.tableId.toString(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        data.teamName?.let { teamName ->
+            DetailCard(title = stringResource(Res.string.team)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TeamNumberBadge(slot.team)
+                    Text(teamName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                if (data.teammates.isNotEmpty()) {
+                    Text(
+                        stringResource(Res.string.player_detail_with_team, data.teammates.joinToString(", ")),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                actions.onEditTeam?.let { OutlinedButton(onClick = it, enabled = enabled) { ButtonText(stringResource(Res.string.player_detail_edit_team)) } }
+            }
+        }
+
+        actions.onSubstitute?.let { onSubstitute ->
+            DetailCard(title = stringResource(Res.string.substitution)) {
+                Text(
+                    slot.substitution?.label() ?: stringResource(Res.string.player_detail_plays_all),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = onSubstitute, enabled = enabled) {
+                    ButtonText(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution))
+                }
+            }
+        }
+    }
+}
+
+private fun TournamentPlayer.isAssignedSlot() = assignedEmaId != null
+
+private val DetailPhotoSize = 88.dp
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FlowRow2(spacing: Dp = 8.dp, content: @Composable () -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+}
+
+/** One card of the details, with its title and an optional mark at the end of the title. */
+@Composable
+private fun DetailCard(
+    title: String,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                trailing?.invoke()
+            }
+            content()
+        }
+    }
+}
+
+/** A name at the start and its value at the end, with a thin line above. */
+@Composable
+private fun DetailLine(name: String, value: @Composable () -> Unit) {
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 12.dp))
+            Box(Modifier.weight(1.4f, fill = false), contentAlignment = Alignment.CenterEnd) { value() }
+        }
+    }
+}
+
+@Composable
+private fun DetailValue(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
+}
+
+/** The state of the account in a small pill with its icon. */
+@Composable
+internal fun AccountPill(state: SlotAccountState) {
+    Pill(
+        icon = { Icon(state.icon(), contentDescription = null, tint = state.tint(), modifier = Modifier.size(16.dp)) },
+        text = stringResource(if (state == SlotAccountState.READY) Res.string.account_has else state.label()),
+    )
+}
+
+@Composable
+private fun PaidPill(paid: Boolean) {
+    Pill(
+        icon = null,
+        text = stringResource(if (paid) Res.string.reg_paid else Res.string.players_not_paid),
+        color = if (paid) MtsTheme.colors.scoreOk else notPaidColor(),
+    )
+}
+
+@Composable
+private fun Pill(icon: (@Composable () -> Unit)?, text: String, color: Color = MaterialTheme.colorScheme.onSurface) {
+    Surface(shape = MtsTheme.shapes.pill, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            icon?.invoke()
+            Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
+        }
+    }
+}

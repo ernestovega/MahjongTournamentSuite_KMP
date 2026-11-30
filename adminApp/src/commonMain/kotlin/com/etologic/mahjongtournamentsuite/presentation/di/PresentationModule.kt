@@ -38,7 +38,7 @@ val presentationModule get() = module {
     factory { DrawTournamentScheduleUseCase() }
     factory { CreateTournamentPresenter(get(), get(), get(), telemetry(), get()) }
     factory { UsersPresenter(get(), get(), get(), get(), telemetry()) }
-    factory { PlayersPresenter(get(), get(), get(), get(), telemetry()) }
+    factory { PlayersPresenter(get(), get(), get(), get(), telemetry(), registrationRepository = get()) }
     factory { PlayerImportPresenter(get(), get(), telemetry()) }
     factory { TeamsPresenter(get(), get(), get(), telemetry()) }
     factory { RegistrationsPresenter(get(), get(), get(), get(), telemetry()) }

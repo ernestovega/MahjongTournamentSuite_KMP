@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -84,7 +85,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournaments() = adminScreenshots("tournaments", ready = { waitForText("Madrid Open 2026") }) { nav -> TournamentsScreen(nav) }
 
-    /** Where the platform can switch apps: the button to the player app, filled with the green of its top bar. */
+    /** Where the platform can switch apps: the button to the player app. */
     @Test
     fun tournamentsPlayerSwitch() = adminScreenshots(
         "tournaments-player-switch",
@@ -179,6 +180,51 @@ class AdminScreensScreenshotTest {
 
     @Test
     fun players() = adminScreenshots("players", ready = { waitForText("04010001", substring = true) }) { nav -> PlayersScreen(nav, ONGOING) }
+
+    /** A tournament that had registrations: the panel and the rows show who has not paid. */
+    @Test
+    fun playersRegistrations() = adminScreenshots(
+        "players-registrations",
+        modules = { adminModules(tournaments = withRegistrations()) },
+        ready = { waitForText("04010001", substring = true) },
+    ) { nav -> PlayersScreen(nav, ONGOING) }
+
+    /** A click on a player opens its details: beside the list on a wide window, over it on a phone. */
+    @Test
+    fun playersDetail() = adminScreenshots(
+        "players-detail",
+        modules = { adminModules(tournaments = withRegistrations()) },
+        ready = {
+            waitForText("04010001", substring = true)
+            onAllNodesWithText("Lucía Martín").onFirst().performClick()
+            waitForText(adminText("player_detail_tables"))
+        },
+    ) { nav -> PlayersScreen(nav, ONGOING) }
+
+    /** Every player selected: the bar offers the invitations, the reminders and the payments. */
+    @Test
+    fun playersSelected() = adminScreenshots(
+        "players-selected",
+        modules = { adminModules(tournaments = withRegistrations()) },
+        ready = {
+            waitForText("04010001", substring = true)
+            onAllNodesWithContentDescription(adminText("select_all_shown", 0).substringBefore("(").trim(), substring = true).onFirst().performClick()
+            waitForIdle()
+        },
+    ) { nav -> PlayersScreen(nav, ONGOING) }
+
+    /** A phone has no room for the panel: FILTERS opens the groups and the filters over the whole screen. */
+    @Test
+    fun playersFilters() = adminScreenshots(
+        "players-filters",
+        modules = { adminModules(tournaments = withRegistrations()) },
+        variants = listOf(Variant(ScreenSize.Phone, dark = false), Variant(ScreenSize.Phone, dark = true)),
+        ready = {
+            waitForText("04010001", substring = true)
+            onAllNodes(hasClickAction() and hasText(adminText("players_filters"), ignoreCase = true)).onFirst().performClick()
+            waitForText(adminText("players_group_by"))
+        },
+    ) { nav -> PlayersScreen(nav, ONGOING) }
 
     /** A long tournament: the round and table strip under each player scrolls sideways when the rounds do not fit. */
     @Test
@@ -605,3 +651,8 @@ private fun androidx.compose.ui.test.ComposeUiTest.openRoundTables() {
         waitForIdle()
     }
 }
+
+/** The tournament in play as one that had registrations, with their payments and extra options. */
+private fun withRegistrations() = ScreenshotTournamentRepository(
+    tournaments = ScreenshotData.tournaments.map { if (it.id == ONGOING) it.copy(registration = ScreenshotData.registrationSettings) else it },
+)
