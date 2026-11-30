@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.ReportScreenLoading
+import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsAdminApp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_back
@@ -312,6 +314,49 @@ private class TopBarText(val full: String, short: String?) {
 /** The title and the subtitle of the top bar, with the picture at the left and the title button at the right. */
 @Composable
 private fun TopBarTitle(
+    title: TopBarText,
+    subtitle: TopBarText?,
+    subtitleContent: @Composable (() -> Unit)?,
+    titleLeading: @Composable (() -> Unit)?,
+    titleAction: @Composable (() -> Unit)?,
+    isLoading: Boolean,
+) {
+    // In the admin app a white ADMIN label goes above the title, not beside it, so a long title keeps its width
+    // (Ernesto, 2026-11-30).
+    if (LocalMtsAdminApp.current) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AdminLabelGap)) {
+            AdminAppLabel()
+            TopBarTitleRow(title, subtitle, subtitleContent, titleLeading, titleAction, isLoading)
+        }
+    } else {
+        TopBarTitleRow(title, subtitle, subtitleContent, titleLeading, titleAction, isLoading)
+    }
+}
+
+/** The ADMIN label of the admin app's top bar: white, with the dark green of the suite, readable on both themes. */
+@Composable
+private fun AdminAppLabel() {
+    Box(
+        modifier = Modifier
+            .background(Color.White, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = MtsTheme.spacing.xs, vertical = 1.dp),
+    ) {
+        Text(
+            text = ADMIN_LABEL,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp),
+            color = MtsTheme.colors.adminLabelInk,
+            maxLines = 1,
+        )
+    }
+}
+
+/** The same word in every language, like the name of a role. */
+private const val ADMIN_LABEL = "ADMIN"
+
+private val AdminLabelGap = 1.dp
+
+@Composable
+private fun TopBarTitleRow(
     title: TopBarText,
     subtitle: TopBarText?,
     subtitleContent: @Composable (() -> Unit)?,
