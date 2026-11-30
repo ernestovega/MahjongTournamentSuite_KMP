@@ -354,6 +354,7 @@ private fun AdminAppLabel() {
 private const val ADMIN_LABEL = "ADMIN"
 
 private val AdminLabelGap = 1.dp
+private val AdminSubtitleLift = 3.dp
 
 @Composable
 private fun TopBarTitleRow(
@@ -379,16 +380,20 @@ private fun TopBarTitleRow(
                     horizontalAlignment = if (titleLeading != null) Alignment.Start else Alignment.CenterHorizontally,
                 ) {
                     EllipsizedTitleText(title)
-                    if (subtitleContent != null) {
-                        ProvideTextStyle(MaterialTheme.typography.bodySmall) { subtitleContent() }
-                    } else if (subtitle != null) {
-                        EllipsizedTitleText(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            minFontSize = TopBarSubtitleMinFontSize,
-                            // Same color as the title, in the light and the dark theme.
-                            color = LocalContentColor.current,
-                        )
+                    // Under the ADMIN label the subtitle goes a little up, so the space above the label and below the
+                    // subtitle look the same (Ernesto, 2026-11-30).
+                    Box(Modifier.offset(y = if (LocalMtsAdminApp.current) -AdminSubtitleLift else 0.dp)) {
+                        if (subtitleContent != null) {
+                            ProvideTextStyle(MaterialTheme.typography.bodySmall) { subtitleContent() }
+                        } else if (subtitle != null) {
+                            EllipsizedTitleText(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                minFontSize = TopBarSubtitleMinFontSize,
+                                // Same color as the title, in the light and the dark theme.
+                                color = LocalContentColor.current,
+                            )
+                        }
                     }
                 }
             }
