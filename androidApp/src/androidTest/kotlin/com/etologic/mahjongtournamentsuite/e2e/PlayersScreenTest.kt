@@ -17,14 +17,13 @@ class PlayersScreenTest : AdminE2eTest() {
     }
 
     @Test
-    fun listShowsHeadersAndRows() {
+    fun listShowsTheRowsGroupedByTeam() {
         openPlayers()
-        // Since 2026-11-17 the list has no Account column: the Invitations dialog shows the accounts.
-        listOf("ID", "EMA number", "Country", "Photo", "Name", "Team").forEach { c.waitForText(it) }
-        c.assertNoText("Account")
+        // Since 2026-11-30 the list has no column titles: each row shows the name, and under it the EMA number and the
+        // team. The list groups the players by team, with the name of the team on top of each group.
         c.waitForText("Lucia PEREZ")
-        c.waitForText("10000055")
-        c.waitForText("Aces")
+        c.waitForText("10000055", substring = true)
+        c.waitForText("Aces", substring = true)
     }
 
     @Test
@@ -100,7 +99,7 @@ class PlayersScreenTest : AdminE2eTest() {
     @Test
     fun playerToolsAreInTheTopBar() {
         openPlayers()
-        listOf("ID cards", "ID list", "Teams", "Invitations", "Import", "Export", "Back").forEach { c.waitForText(it) }
+        listOf("ID cards", "ID list", "Teams", "Import", "Export", "Back").forEach { c.waitForText(it) }
     }
 
     @Test

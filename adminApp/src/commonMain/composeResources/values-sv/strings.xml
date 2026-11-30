@@ -220,7 +220,6 @@
     <string name="tables">Bord</string>
     <string name="round">Omgång</string>
     <string name="table">Bord</string>
-    <string name="no_players_in_this_group">Inga spelare i den här gruppen.</string>
     <string name="reason">Orsak</string>
     <string name="first_round_of_the_substitute">Ersättarens första omgång</string>
     <string name="the_player_leaves_after_the_session">Spelaren lämnar efter att passet har börjat. Ersättaren får 0 bordspoäng i den omgången.</string>
@@ -422,10 +421,7 @@
     <string name="when_the_time_is_off">När det här är av slutar bordet vid sluttiden och den pågående handen räknas inte.</string>
     <string name="extra_time_minutes">Förlängning (minuter)</string>
     <string name="extra_time_hint">Så länge efter sluttiden kan spelarna föra in den pågående handen.</string>
-    <string name="filter_all">Alla</string>
     <string name="select_all_shown">Välj alla som visas (%1$d)</string>
-    <string name="bulk_info">• En spelare utan konto får ett konto med e-postadressen från importen och ett e-postmeddelande för att välja lösenord.\n• En spelare med konto får en påminnelse: ett e-postmeddelande med en länk till turneringen.\n• Appen väljer åtgärd för varje spelare, så du kan välja båda grupperna tillsammans.\n• För att skicka lösenordsåterställning till många konton, använd Användare.</string>
-    <string name="outcome_label_invited">Inbjuden</string>
     <string name="edit_tournament_named">Redigera %1$s</string>
     <string name="no_logo_for">Ingen logotyp för %1$s</string>
     <string name="open_profile">Öppna profil</string>
@@ -470,7 +466,6 @@
     <string name="score_matches_penalties">Resultaten blir tillsammans %1$s i stället för 0, men det stämmer med straffen.\n%2$s.</string>
     <string name="top_bar_id_cards">ID-kort</string>
     <string name="top_bar_id_list">ID-lista</string>
-    <string name="top_bar_invitations">Inbjudningar</string>
     <string name="top_bar_ema_players">EMA-spelare</string>
     <string name="top_bar_new_user">Ny användare</string>
     <string name="field_is_completed">Är klar</string>
@@ -585,13 +580,11 @@
     <string name="import_result_players">Sparade spelare: %1$d</string>
     <string name="import_result_changed">Platser som ändrades: %1$d</string>
     <string name="import_result_emptied">Platser som lämnades tomma: %1$d</string>
-    <string name="import_result_no_accounts">Importen skapar inga konton. Öppna Inbjudningar för att skapa kontona.</string>
+    <string name="import_result_no_accounts">Importen skapar inga konton. Markera spelarna i listan och tryck på Bjud in för att skapa kontona.</string>
     <string name="import_issue_duplicate_email">E-postadressen %1$s finns på mer än en rad. En e-postadress hör till ett konto.</string>
     <string name="import_issue_email_owned">Ett konto med ett annat EMA-nummer, eller utan, använder redan e-postadressen %1$s.</string>
     <string name="account_has">Har konto</string>
     <string name="account_none">Inget konto</string>
-    <string name="send_count">Skicka (%1$d)</string>
-    <string name="send_summary">Nya konton: %1$d · Påminnelser: %2$d</string>
     <string name="no_email_warning">Ingen e-post</string>
     <string name="failure_no_ema_id">Spelaren har inget EMA-nummer.</string>
     <string name="failure_no_email">Spelaren har ingen e-postadress. Lägg till en och försök igen.</string>
@@ -608,9 +601,7 @@
     <string name="edit_email">Redigera e-post</string>
     <string name="send_count_label">Skicka</string>
     <string name="failure_invalid_email">E-postadressen är ogiltig.</string>
-    <string name="invitations_and_reminders">Inbjudningar och påminnelser</string>
     <string name="outcome_reminded">Påminnelsen skickades.</string>
-    <string name="outcome_label_reminded">Påminnelse skickad</string>
     <string name="send_reminder">Påminn</string>
     <string name="send_password_reset_count">Skicka lösenordsåterställning (%1$d)</string>
     <string name="password_resets_confirm_title">Skicka e-post för att återställa lösenord?</string>
@@ -696,7 +687,6 @@
     <string name="errors_no_reports">Rapporter äldre än 30 dagar raderas.</string>
     <string name="errors_report_id">Rapport-ID: %1$s</string>
     <string name="errors_report_reason">Orsak: %1$s</string>
-    <string name="filter_chip_count">%1$s (%2$d)</string>
     <plurals name="errors_loading_count">
         <item quantity="one">Laddar… %1$d problem hittills</item>
         <item quantity="other">Laddar… %1$d problem hittills</item>
@@ -1385,7 +1375,8 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="players_send_title">Skicka e-post</string>
     <string name="players_send_invitations">Inbjudan att skapa kontot</string>
     <string name="players_send_reminders">Påminnelse, de har redan ett konto</string>
-    <string name="players_send_skipped">Skickas inte: ingen e-post</string>
+    <string name="players_send_need_email">Inbjudan, du skriver e-posten härnäst</string>
+    <string name="players_send_skipped">Skickas inte: platsen saknar spelare</string>
     <string name="players_send_confirm">Skicka %1$d e-post</string>
     <string name="player_detail_registration">Anmälan</string>
     <string name="player_detail_tables">Bord per omgång</string>

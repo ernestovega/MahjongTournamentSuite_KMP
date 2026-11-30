@@ -149,7 +149,7 @@ class PlayersScreenFlowsUiTest {
 
     private fun ComposeUiTest.lastTextField() = onAllNodes(hasSetTextAction()).let { it[it.fetchSemanticsNodes().lastIndex] }
 
-    /** The Send of the dialog of the missing emails, drawn over the Invitations dialog. */
+    /** The Send of the dialog of the missing emails, drawn over the screen. */
     private fun ComposeUiTest.sendTheTypedEmails() {
         onAllNodes(hasClickAction() and hasText("Send (1)")).let { it[it.fetchSemanticsNodes().lastIndex] }.scrollToAndClick()
     }
@@ -303,10 +303,10 @@ class PlayersScreenFlowsUiTest {
     fun theInvitationsAskForTheMissingEmailsSaveThemAndSend() = runComposeUiTest {
         val world = world(slotAna, slotBen)
         show(world)
-        click("Invitations")
-        onNodeWithText("Invitations and reminders").assertExists()
         click("Select all shown (2)")
-        click("Send (2)")
+        click("Invite (2)")
+        onNodeWithText("Invitation, you type the email next").assertExists()
+        click("Send 2 emails")
         onNodeWithText("Emails are missing").assertExists()
         onNode(hasSetTextAction() and hasText("2 · BEN SMITH")).performTextInput("ben@example.test")
         waitForIdle()
@@ -322,9 +322,9 @@ class PlayersScreenFlowsUiTest {
         val world = world(slotAna, slotBen)
         world.accounts.emailResults[2] = PlayerEmailResult(2, PlayerEmailOutcome.FAILED)
         show(world)
-        click("Invitations")
         click("Select all shown (2)")
-        click("Send (2)")
+        click("Invite (2)")
+        click("Send 2 emails")
         onNode(hasSetTextAction() and hasText("2 · BEN SMITH")).performTextInput("ben@example.test")
         waitForIdle()
         sendTheTypedEmails()
@@ -338,9 +338,9 @@ class PlayersScreenFlowsUiTest {
         val world = world(slotBen)
         world.accounts.emailResults[2] = PlayerEmailResult(2, PlayerEmailOutcome.FAILED)
         show(world)
-        click("Invitations")
         click("Select all shown (1)")
-        click("Send (1)")
+        click("Invite (1)")
+        click("Send 1 emails")
         onNode(hasSetTextAction() and hasText("2 · BEN SMITH")).performTextInput("ben@example.test")
         waitForIdle()
         sendTheTypedEmails()
@@ -351,19 +351,16 @@ class PlayersScreenFlowsUiTest {
     }
 
     @Test
-    fun aFailedSendShowsTheErrorInTheInvitations() = runComposeUiTest {
+    fun aFailedSendShowsTheError() = runComposeUiTest {
         val world = world(slotAna)
         world.accounts.fails = true
         show(world)
-        click("Invitations")
         click("Select all shown (1)")
-        click("Send (1)")
+        click("Invite (1)")
+        click("Send 1 emails")
         awaitText("Network request failed.")
-        onNodeWithText("Invitations and reminders").assertExists()
         click("OK")
         assertEquals(0, count("Network request failed."))
-        click("Close")
-        assertEquals(0, count("Invitations and reminders"))
     }
 
     @Test
@@ -371,9 +368,9 @@ class PlayersScreenFlowsUiTest {
         val world = world(slotBen)
         world.accounts.fails = true
         show(world)
-        click("Invitations")
         click("Select all shown (1)")
-        click("Send (1)")
+        click("Invite (1)")
+        click("Send 1 emails")
         onNode(hasSetTextAction() and hasText("2 · BEN SMITH")).performTextInput("ben@example.test")
         waitForIdle()
         sendTheTypedEmails()

@@ -100,12 +100,19 @@ class PlayersListModelTest {
     }
 
     @Test
-    fun theSendInvitesThoseWithoutAccountRemindsTheOthersAndSkipsWhoHasNoEmail() {
+    fun theSendInvitesThoseWithoutAccountRemindsTheOthersAndAsksForTheMissingEmails() {
         val plan = planSend(listOf(ready, noAccount, noEmail, empty))
         assertEquals(listOf(noAccount), plan.invitations)
         assertEquals(listOf(ready), plan.reminders)
-        assertEquals(listOf(noEmail, empty), plan.skipped)
+        assertEquals(listOf(noEmail), plan.needEmail)
+        assertEquals(listOf(empty), plan.skipped)
         assertEquals(listOf(2, 1), plan.playerIds)
+        assertEquals(3, plan.total)
+        assertEquals(2, plan.invitationCount)
+        assertEquals(listOf(noAccount), plan.onlyInvitations().invitations)
+        assertEquals(listOf(noEmail), plan.onlyInvitations().needEmail)
+        assertEquals(emptyList(), plan.onlyInvitations().reminders)
+        assertEquals(1, plan.onlyReminders().total)
     }
 
     @Test

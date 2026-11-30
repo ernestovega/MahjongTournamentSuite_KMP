@@ -220,7 +220,6 @@
     <string name="tables">Tafels</string>
     <string name="round">Ronde</string>
     <string name="table">Tafel</string>
-    <string name="no_players_in_this_group">Geen spelers in deze groep.</string>
     <string name="reason">Reden</string>
     <string name="first_round_of_the_substitute">Eerste ronde van de vervanger</string>
     <string name="the_player_leaves_after_the_session">De speler vertrekt nadat de sessie begonnen is. De vervanger krijgt 0 tafelpunten in die ronde.</string>
@@ -422,10 +421,7 @@
     <string name="when_the_time_is_off">Als dit uit staat, eindigt de tafel op de eindtijd en telt de hand in spel niet mee.</string>
     <string name="extra_time_minutes">Extra tijd (minuten)</string>
     <string name="extra_time_hint">De spelers kunnen de hand in spel nog zo lang na de eindtijd invoeren.</string>
-    <string name="filter_all">Alle</string>
     <string name="select_all_shown">Alle getoonde selecteren (%1$d)</string>
-    <string name="bulk_info">• Een speler zonder account krijgt een account met het e-mailadres uit de import, en een e-mail om een wachtwoord te kiezen.\n• Een speler met een account krijgt een herinnering: een e-mail met een link naar het toernooi.\n• De app kiest de actie voor elke speler, dus je kunt beide groepen samen selecteren.\n• Gebruik Gebruikers om een nieuw wachtwoord naar veel accounts te sturen.</string>
-    <string name="outcome_label_invited">Uitgenodigd</string>
     <string name="edit_tournament_named">%1$s bewerken</string>
     <string name="no_logo_for">Geen logo voor %1$s</string>
     <string name="open_profile">Profiel openen</string>
@@ -470,7 +466,6 @@
     <string name="score_matches_penalties">De scores tellen op tot %1$s in plaats van 0, maar dit klopt met de straffen.\n%2$s.</string>
     <string name="top_bar_id_cards">ID-kaarten</string>
     <string name="top_bar_id_list">ID-lijst</string>
-    <string name="top_bar_invitations">Uitnodigingen</string>
     <string name="top_bar_ema_players">EMA-spelers</string>
     <string name="top_bar_new_user">Nieuwe gebruiker</string>
     <string name="field_is_completed">Is voltooid</string>
@@ -585,13 +580,11 @@
     <string name="import_result_players">Opgeslagen spelers: %1$d</string>
     <string name="import_result_changed">Gewijzigde plaatsen: %1$d</string>
     <string name="import_result_emptied">Leeg gelaten plaatsen: %1$d</string>
-    <string name="import_result_no_accounts">De import maakt geen accounts aan. Open Uitnodigingen om de accounts aan te maken.</string>
+    <string name="import_result_no_accounts">De import maakt geen accounts aan. Selecteer de spelers in de lijst en tik op Uitnodigen om de accounts aan te maken.</string>
     <string name="import_issue_duplicate_email">Het e-mailadres %1$s staat in meer dan één rij. Eén e-mailadres hoort bij één account.</string>
     <string name="import_issue_email_owned">Een account met een ander EMA-nummer, of zonder, gebruikt het e-mailadres %1$s al.</string>
     <string name="account_has">Heeft account</string>
     <string name="account_none">Geen account</string>
-    <string name="send_count">Versturen (%1$d)</string>
-    <string name="send_summary">Nieuwe accounts: %1$d · Herinneringen: %2$d</string>
     <string name="no_email_warning">Geen e-mail</string>
     <string name="failure_no_ema_id">De speler heeft geen EMA-nummer.</string>
     <string name="failure_no_email">De speler heeft geen e-mailadres. Voeg een e-mailadres toe en probeer het opnieuw.</string>
@@ -608,9 +601,7 @@
     <string name="edit_email">E-mail bewerken</string>
     <string name="send_count_label">Versturen</string>
     <string name="failure_invalid_email">Het e-mailadres is niet geldig.</string>
-    <string name="invitations_and_reminders">Uitnodigingen en herinneringen</string>
     <string name="outcome_reminded">De herinnering is verstuurd.</string>
-    <string name="outcome_label_reminded">Herinnering verstuurd</string>
     <string name="send_reminder">Herinneren</string>
     <string name="send_password_reset_count">Nieuw wachtwoord sturen (%1$d)</string>
     <string name="password_resets_confirm_title">E-mails voor nieuw wachtwoord sturen?</string>
@@ -696,7 +687,6 @@
     <string name="errors_no_reports">Rapporten ouder dan 30 dagen worden verwijderd.</string>
     <string name="errors_report_id">Rapport-ID: %1$s</string>
     <string name="errors_report_reason">Reden: %1$s</string>
-    <string name="filter_chip_count">%1$s (%2$d)</string>
     <plurals name="errors_loading_count">
         <item quantity="one">Laden… tot nu toe %1$d probleem</item>
         <item quantity="other">Laden… tot nu toe %1$d problemen</item>
@@ -1385,7 +1375,8 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="players_send_title">E-mails versturen</string>
     <string name="players_send_invitations">Uitnodiging om het account te maken</string>
     <string name="players_send_reminders">Herinnering, ze hebben al een account</string>
-    <string name="players_send_skipped">Niet verstuurd: geen e-mail</string>
+    <string name="players_send_need_email">Uitnodiging, je typt het e-mailadres hierna</string>
+    <string name="players_send_skipped">Niet verstuurd: plek zonder speler</string>
     <string name="players_send_confirm">%1$d e-mails versturen</string>
     <string name="player_detail_registration">Inschrijving</string>
     <string name="player_detail_tables">Tafels per ronde</string>

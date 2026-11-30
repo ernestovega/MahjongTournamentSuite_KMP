@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -821,6 +822,7 @@ private fun SelectionBar(openCount: Int, selectedCount: Int, enabled: Boolean, o
 private fun TableRowsHeader() {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
         val style = MaterialTheme.typography.labelLarge
+        Spacer(Modifier.width(TABLE_CHECK_WIDTH))
         Text(stringResource(Res.string.table), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
         Text(stringResource(Res.string.round_control_table_status), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_STATUS_WIDTH), textAlign = TextAlign.Center)
         Text(stringResource(Res.string.round_control_table_hands), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_HANDS_WIDTH), textAlign = TextAlign.Center)
@@ -848,14 +850,19 @@ private fun TableRow(
     val selectDescription = stringResource(Res.string.round_control_select_table, table.tableId)
     if (wide) {
         Row(modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
-            MtsCheckboxRow(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                enabled = selectable,
-                modifier = Modifier.width(TABLE_NAME_WIDTH).testTag("table_${table.tableId}_select").semantics { contentDescription = selectDescription },
+            // The box has a column of its own, before the names, so each name sits right under the Table title (Ernesto, 2026-11-30).
+            Box(
+                Modifier
+                    .size(TABLE_CHECK_WIDTH)
+                    .clip(MaterialTheme.shapes.small)
+                    .toggleable(value = checked, enabled = selectable, role = Role.Checkbox, onValueChange = onCheckedChange)
+                    .testTag("table_${table.tableId}_select")
+                    .semantics { contentDescription = selectDescription },
+                contentAlignment = Alignment.Center,
             ) {
-                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, maxLines = 1)
+                Checkbox(checked = checked, onCheckedChange = null, enabled = selectable)
             }
+            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center, maxLines = 1)
             StatusSegments(table, enabled, Modifier.width(TABLE_STATUS_WIDTH), onChange)
             HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
         }
@@ -1143,10 +1150,13 @@ private val RADIO_GROUPS_SIDE_BY_SIDE_MIN_WIDTH = 440.dp
 private val ROUND_CONTROL_MAX_WIDTH = 1120.dp
 
 /** From this width of the card, each table is one line with columns. */
-private val TABLE_ROW_WIDE_MIN_WIDTH = 880.dp
+private val TABLE_ROW_WIDE_MIN_WIDTH = 920.dp
 
-/** The column of the table names, with the box that checks a table. */
-private val TABLE_NAME_WIDTH = 132.dp
+/** The column of the boxes that check the tables, before the names. */
+private val TABLE_CHECK_WIDTH = 48.dp
+
+/** The column of the table names. */
+private val TABLE_NAME_WIDTH = 96.dp
 
 /** The columns of the status and the hand entry: narrow buttons, with wide gaps between the columns. */
 private val TABLE_STATUS_WIDTH = 240.dp

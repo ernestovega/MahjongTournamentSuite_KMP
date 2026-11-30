@@ -220,7 +220,6 @@
     <string name="tables">Tavoli</string>
     <string name="round">Turno</string>
     <string name="table">Tavolo</string>
-    <string name="no_players_in_this_group">Nessun giocatore in questo gruppo.</string>
     <string name="reason">Motivo</string>
     <string name="first_round_of_the_substitute">Primo turno del sostituto</string>
     <string name="the_player_leaves_after_the_session">Il giocatore se ne va dopo l'inizio della sessione. Il sostituto ottiene 0 punti tavolo in quel turno.</string>
@@ -422,10 +421,7 @@
     <string name="when_the_time_is_off">Se è disattivato, il tavolo finisce all'ora di fine e la mano in corso non conta.</string>
     <string name="extra_time_minutes">Tempo supplementare (minuti)</string>
     <string name="extra_time_hint">I giocatori possono registrare la mano in corso per questa durata dopo l'ora di fine.</string>
-    <string name="filter_all">Tutti</string>
     <string name="select_all_shown">Seleziona tutti i visualizzati (%1$d)</string>
-    <string name="bulk_info">• Un giocatore senza account riceve un account con l'email dell'importazione e un'email per scegliere una password.\n• Un giocatore con un account riceve un promemoria: un'email con un link al torneo.\n• L'app sceglie l'azione per ogni giocatore, quindi puoi selezionare insieme i due gruppi.\n• Per inviare una reimpostazione della password a molti account, usa Utenti dell'app.</string>
-    <string name="outcome_label_invited">Invitato</string>
     <string name="edit_tournament_named">Modifica %1$s</string>
     <string name="no_logo_for">Nessun logo per %1$s</string>
     <string name="open_profile">Apri il profilo</string>
@@ -470,7 +466,6 @@
     <string name="score_matches_penalties">I punteggi sommano %1$s invece di 0, ma questo corrisponde alle penalità.\n%2$s.</string>
     <string name="top_bar_id_cards">Cartellini ID</string>
     <string name="top_bar_id_list">Elenco ID</string>
-    <string name="top_bar_invitations">Inviti</string>
     <string name="top_bar_ema_players">Giocatori EMA</string>
     <string name="top_bar_new_user">Nuovo utente</string>
     <string name="field_is_completed">Completato</string>
@@ -585,13 +580,11 @@
     <string name="import_result_players">Giocatori salvati: %1$d</string>
     <string name="import_result_changed">Posti modificati: %1$d</string>
     <string name="import_result_emptied">Posti lasciati vuoti: %1$d</string>
-    <string name="import_result_no_accounts">L'importazione non crea account. Apri Inviti per creare gli account.</string>
+    <string name="import_result_no_accounts">L'importazione non crea account. Seleziona i giocatori nell'elenco e premi Invita per creare gli account.</string>
     <string name="import_issue_duplicate_email">L'email %1$s compare in più righe. Un'email appartiene a un solo account.</string>
     <string name="import_issue_email_owned">Un account con un altro numero EMA, o senza numero, usa già l'email %1$s.</string>
     <string name="account_has">Ha un account</string>
     <string name="account_none">Senza account</string>
-    <string name="send_count">Invia (%1$d)</string>
-    <string name="send_summary">Nuovi account: %1$d · Promemoria: %2$d</string>
     <string name="no_email_warning">Senza email</string>
     <string name="failure_no_ema_id">Il giocatore non ha un numero EMA.</string>
     <string name="failure_no_email">Il giocatore non ha email. Aggiungi un'email e riprova.</string>
@@ -608,9 +601,7 @@
     <string name="edit_email">Modifica l'email</string>
     <string name="send_count_label">Invia</string>
     <string name="failure_invalid_email">L'email non è valida.</string>
-    <string name="invitations_and_reminders">Inviti e promemoria</string>
     <string name="outcome_reminded">Il promemoria è stato inviato.</string>
-    <string name="outcome_label_reminded">Promemoria inviato</string>
     <string name="send_reminder">Ricorda</string>
     <string name="send_password_reset_count">Invia reimpostazione password (%1$d)</string>
     <string name="password_resets_confirm_title">Inviare le email di reimpostazione password?</string>
@@ -696,7 +687,6 @@
     <string name="errors_no_reports">I rapporti più vecchi di 30 giorni vengono eliminati.</string>
     <string name="errors_report_id">ID del rapporto: %1$s</string>
     <string name="errors_report_reason">Motivo: %1$s</string>
-    <string name="filter_chip_count">%1$s (%2$d)</string>
     <plurals name="errors_loading_count">
         <item quantity="one">Caricamento… %1$d problema finora</item>
         <item quantity="other">Caricamento… %1$d problemi finora</item>
@@ -1385,7 +1375,8 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="players_send_title">Invia email</string>
     <string name="players_send_invitations">Invito a creare l'account</string>
     <string name="players_send_reminders">Promemoria, hanno già un account</string>
-    <string name="players_send_skipped">Non inviato: nessuna email</string>
+    <string name="players_send_need_email">Invito, scrivi l'email subito dopo</string>
+    <string name="players_send_skipped">Non inviato: posto senza giocatore</string>
     <string name="players_send_confirm">Invia %1$d email</string>
     <string name="player_detail_registration">Iscrizione</string>
     <string name="player_detail_tables">Tavoli per turno</string>

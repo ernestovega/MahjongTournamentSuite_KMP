@@ -22,6 +22,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_filters
 import mahjongtournamentsuite.adminapp.generated.resources.players_filters_count
 import mahjongtournamentsuite.adminapp.generated.resources.players_not_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_select_player
+import mahjongtournamentsuite.adminapp.generated.resources.send_count_label
 import mahjongtournamentsuite.adminapp.generated.resources.players_show_n
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton as OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
@@ -193,7 +194,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     var accountBusy by remember { mutableStateOf(false) }
     var accountError by remember { mutableStateOf<UiText?>(null) }
     var accountResults by remember { mutableStateOf<List<PlayerAccountActionResult>>(emptyList()) }
-    var bulkAccountsOpen by remember { mutableStateOf(false) }
     var idCardsDialogOpen by remember { mutableStateOf(false) }
     var importDialogOpen by remember { mutableStateOf(false) }
     var assignmentSearchQuery by remember { mutableStateOf("") }
@@ -208,6 +208,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     var detailSlotId by rememberSaveable(tournamentId) { mutableStateOf<Int?>(null) }
     var sendPlan by remember { mutableStateOf<SendPlan?>(null) }
     var sendSummaryOpen by remember { mutableStateOf(false) }
+    // The confirmed send that waits for the emails of the players without account nor email.
+    var missingEmailsPlan by remember { mutableStateOf<SendPlan?>(null) }
     var editingTeamId by remember { mutableStateOf<Int?>(null) }
     var registrations by remember(tournamentId) { mutableStateOf<AdminRegistrations?>(null) }
     val searchFocusRequester = remember { FocusRequester() }
@@ -496,33 +498,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             onDismiss = { emailSlotId = null },
         )
     }
-    // The Invitations dialog shows its own loading dialog.
-    if (accountBusy && !bulkAccountsOpen) SendingDialog()
+    if (accountBusy) SendingDialog()
     accountOutcome?.let { AccountOutcomeDialog(it, onDismiss = { accountOutcome = null }) }
-    if (bulkAccountsOpen) {
-        val registry = basePlayers.associateBy { it.emaId }
-        PlayerAccountsBulkDialog(
-            players = players.filter { it.isAssigned },
-            nameOf = { slot ->
-                slot.assignedEmaId?.let(registry::get)?.displayName
-                    ?: playerLabel(slot.id)
-            },
-            countryOf = { slot ->
-                slot.assignedEmaId?.let(registry::get)?.country.orEmpty()
-            },
-            emaIdOf = { slot -> slot.assignedEmaId?.let(registry::get)?.emaId },
-            countryNameOf = { code -> countries.firstOrNull { it.code == code }?.name.orEmpty() },
-            results = accountResults,
-            busy = accountBusy,
-            errorMessage = accountError,
-            onSend = { playerIds, emails -> sendToPlayers(playerIds, emails = emails) },
-            onDismiss = {
-                bulkAccountsOpen = false
-                accountResults = emptyList()
-                accountError = null
-            },
-        )
-    }
     val assignFocusRequesters = remember(players.map { it.id }) { players.map { FocusRequester() } }
     val clearFocusRequesters = remember(players.map { it.id }) { players.map { FocusRequester() } }
 
@@ -698,7 +675,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             onClear = if (slot.isAssigned) ({ openClearAssignment(slot.id) }) else null,
             onEditEmail = if (slot.isAssigned && !slot.hasAccount) ({ emailSlotId = slot.id }) else null,
             onEditAccount = if (canEditAccounts && slot.hasAccount && accountUid != null) ({ navController.navigate(UsersRoute(editUid = accountUid)) }) else null,
-            onSend = if (state == SlotAccountState.READY || state == SlotAccountState.NO_ACCOUNT) ({ sendPlan = planSend(listOf(slot)) }) else null,
+            onSend = if (state != SlotAccountState.NOT_ASSIGNED) ({ sendPlan = planSend(listOf(slot)) }) else null,
             onPaidChange = if (canMarkPaid && emaId != null) ({ paid -> markPaid(listOf(emaId), paid) }) else null,
             onEditTeam = if (isTeamsTournament) ({ editingTeamId = slot.team }) else null,
             onSubstitute = if (tournamentStarted && slot.isAssigned) ({ substitutionSlotId = slot.id }) else null,
@@ -711,14 +688,33 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             busy = accountBusy,
             onConfirm = {
                 sendPlan = null
-                sendSummaryOpen = true
                 selectedIds = emptySet()
-                sendToPlayers(plan.playerIds, emails = emptyMap())
+                if (plan.needEmail.isEmpty()) {
+                    sendSummaryOpen = true
+                    sendToPlayers(plan.playerIds, emails = emptyMap())
+                } else {
+                    missingEmailsPlan = plan
+                }
             },
             onDismiss = { sendPlan = null },
         )
     }
-    if (sendSummaryOpen && !accountBusy && !bulkAccountsOpen) {
+    // The players without account nor email get their email typed here; a player left blank gets nothing.
+    missingEmailsPlan?.let { plan ->
+        MissingEmailsDialog(
+            players = plan.needEmail,
+            nameOf = nameOfSlot,
+            busy = accountBusy,
+            confirmLabel = stringResource(Res.string.send_count_label),
+            onConfirm = { emails ->
+                missingEmailsPlan = null
+                sendSummaryOpen = true
+                sendToPlayers(plan.playerIds + plan.needEmail.map { it.id }.filter { it in emails }, emails = emails)
+            },
+            onDismiss = { missingEmailsPlan = null },
+        )
+    }
+    if (sendSummaryOpen && !accountBusy) {
         accountError?.let {
             AppErrorDialog(message = it, onDismiss = {
                 accountError = null
@@ -809,11 +805,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                     { navController.navigate(TeamsRoute(tournamentId)) }
                 } else {
                     null
-                },
-                onPlayerAccounts = {
-                    accountError = null
-                    accountResults = emptyList()
-                    bulkAccountsOpen = true
                 },
                 // A tournament that had registrations keeps them after the draw, for the payments and the extra options.
                 onRegistrations = currentTournament
@@ -1236,8 +1227,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                             selectedCount = selectedSlots.size,
                             plan = plan,
                             busy = !actionsEnabled,
-                            onInvite = { sendPlan = plan.copy(reminders = emptyList()) },
-                            onRemind = { sendPlan = plan.copy(invitations = emptyList()) },
+                            onInvite = { sendPlan = plan.onlyInvitations() },
+                            onRemind = { sendPlan = plan.onlyReminders() },
                             onMarkPaid = if (canMarkPaid && unpaidEmaIds.isNotEmpty()) ({ markPaid(unpaidEmaIds) }) else null,
                             onClear = { selectedIds = emptySet() },
                             modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 16.dp),
