@@ -313,6 +313,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.clickLastButton("Organizers")
         // A club admin of one organization has it as main organizer already.
         c.waitForText(ORGANIZATION, timeoutMs = 30_000)
+        // The field to add a co-organizer shows after its button.
+        c.clickButton("Add a co-organizer")
         c.selectField("Add a co-organizer").tap()
         val choice = hasText(CO_ORGANIZATION) and hasClickAction() and !hasSetTextAction() and !isDropdownList()
         c.waitUntil(10_000) { c.onAllNodes(choice).fetchSemanticsNodes().isNotEmpty() }

@@ -783,11 +783,6 @@ fun CreateTournamentDialog(
                     enabled = !isLoading,
                     mainChoices = ownOrganizations,
                     error = fieldErrors[CreateField.ORGANIZERS],
-                    onOrganizationCreated = if (adminStatus?.canCreateOrganizations == true) {
-                        { organization -> organizations = organizations + organization }
-                    } else {
-                        null
-                    },
                     onOrganizationsReloaded = { organizations = it },
                 )
                 TournamentIdCardPreview(
