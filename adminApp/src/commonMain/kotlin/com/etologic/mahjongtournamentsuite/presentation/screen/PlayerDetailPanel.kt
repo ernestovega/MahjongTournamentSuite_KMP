@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -23,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -95,7 +97,6 @@ import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton as OutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 
 internal const val PlayerDetailTag = "player-detail"
 
@@ -189,7 +190,11 @@ internal fun PlayerDetailContent(
                 }
                 // The account goes here, under who the player is, with no card of its own (Ernesto, 30-nov-2026).
                 if (state != SlotAccountState.NOT_ASSIGNED) {
-                    Box(Modifier.padding(top = 4.dp)) { AccountPill(state) }
+                    // The payment beside the account, when the tournament took registrations (Ernesto, 30-nov-2026).
+                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AccountPill(state)
+                        data.registration?.let { PaidPill(it.paid) }
+                    }
                     if (!slot.hasAccount || !slot.email.isNullOrBlank()) {
                         // The email that waits for the invitation, or the warning that there is none.
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -220,11 +225,11 @@ internal fun PlayerDetailContent(
             }
         }
         // The buttons of the account on the left; the ones that change or clear the player on the right, in red, because
-        // they undo the assignment (Ernesto, 30-nov-2026). They wrap to a new line when they do not fit.
+        // they undo the assignment: Clear filled (Ernesto, 30-nov-2026). They wrap to a new line when they do not fit.
         FlowRow2 {
             if (state != SlotAccountState.NOT_ASSIGNED) {
                 actions.onSend?.let {
-                    Button(onClick = it, enabled = enabled) {
+                    Button(onClick = it, enabled = enabled, contentPadding = DetailButtonPadding) {
                         ButtonText(stringResource(if (state == SlotAccountState.READY) Res.string.send_reminder else Res.string.send_invitation))
                     }
                 }
@@ -237,9 +242,15 @@ internal fun PlayerDetailContent(
                     enabled = enabled,
                     colors = MtsButtons.destructiveOutlinedColors(),
                     border = MtsButtons.destructiveBorder(enabled),
+                    contentPadding = DetailButtonPadding,
                 ) { ButtonText(stringResource(Res.string.player_detail_change_player)) }
                 actions.onClear?.let {
-                    TextButton(onClick = it, enabled = enabled, colors = MtsButtons.destructiveTextColors()) { ButtonText(stringResource(Res.string.clear)) }
+                    Button(
+                        onClick = it,
+                        enabled = enabled,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                        contentPadding = DetailButtonPadding,
+                    ) { ButtonText(stringResource(Res.string.clear)) }
                 }
             } else {
                 Button(onClick = actions.onAssign, enabled = enabled) { ButtonText(stringResource(Res.string.assign)) }
@@ -249,16 +260,25 @@ internal fun PlayerDetailContent(
         data.registration?.let { registration ->
             DetailCard(
                 title = stringResource(Res.string.player_detail_registration),
-                trailing = { PaidPill(registration.paid) },
             ) {
-                MtsCheckboxRow(
-                    checked = registration.paid,
-                    onCheckedChange = actions.onPaidChange,
-                    enabled = enabled && actions.onPaidChange != null,
-                    modifier = Modifier.fillMaxWidth(),
-                    boxLast = true,
-                ) {
-                    Text(stringResource(Res.string.reg_paid), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // The box lines up with the answers below it: the name takes the same share of the line as theirs.
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val nameWidth = maxWidth * DetailNameShare
+                    MtsCheckboxRow(
+                        checked = registration.paid,
+                        onCheckedChange = actions.onPaidChange,
+                        enabled = enabled && actions.onPaidChange != null,
+                        modifier = Modifier.fillMaxWidth(),
+                        controlPadding = 0.dp,
+                        boxLast = true,
+                    ) {
+                        Text(
+                            stringResource(Res.string.reg_paid),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.width(nameWidth).padding(vertical = 8.dp),
+                        )
+                    }
                 }
                 RegistrationExtras.visible(data.extras, registration.extras).forEach { field ->
                     val answer = registration.extras[field.id]
@@ -404,6 +424,14 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
     }
 }
 
+// Narrower buttons, so Remind, Change player and Clear fit on one line of the details.
+private val DetailButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+
+// The name of a detail line takes this share of the line and its value the rest.
+private const val DetailNameWeight = 1f
+private const val DetailValueWeight = 1.4f
+private const val DetailNameShare = DetailNameWeight / (DetailNameWeight + DetailValueWeight)
+
 // The Close icon draws its X 5 dp inside its 24 dp box, in a 48 dp touch area: 12 + 5 dp from the edge of the button.
 private val CloseGlyphInset = 17.dp
 
@@ -449,8 +477,8 @@ private fun DetailLine(name: String, value: @Composable () -> Unit) {
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 12.dp))
-            Box(Modifier.weight(1.4f, fill = false), contentAlignment = Alignment.CenterEnd) { value() }
+            Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(DetailNameWeight).padding(end = 12.dp))
+            Box(Modifier.weight(DetailValueWeight, fill = false), contentAlignment = Alignment.CenterEnd) { value() }
         }
     }
 }
