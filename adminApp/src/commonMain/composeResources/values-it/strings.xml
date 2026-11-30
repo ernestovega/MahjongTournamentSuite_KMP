@@ -108,6 +108,7 @@
     <string name="next_ranking_list">Elenco di classifica successivo</string>
     <string name="ranking_control_previous_step">Schermata precedente</string>
     <string name="ranking_control_next_step">Schermata successiva</string>
+    <string name="ranking_control_projection_hidden">La proiezione non è visibile: la sua scheda è in secondo piano o la sua finestra è ridotta a icona. Mostrerà le tue modifiche quando tornerà visibile, e il suo conto alla rovescia aspetta fino ad allora.</string>
     <string name="show_fewer_rows">Mostra meno righe</string>
     <string name="show_more_rows">Mostra più righe</string>
     <string name="use_a_shorter_page_interval">Usa un intervallo di pagina più breve</string>
@@ -1256,9 +1257,12 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="reveal_second_place">Svela il 2º posto</string>
     <string name="reveal_first_place">Svela il 1º posto</string>
     <string name="ranking_control">Controllo della classifica proiettata</string>
+    <string name="ranking_control_button">Controllo classifica</string>
+    <string name="ranking_control_podium_page">Podio su una schermata a sé</string>
     <string name="ranking_control_not_open_title">La classifica proiettata non è aperta</string>
     <string name="ranking_control_not_open_message">Aprila e porta la sua finestra sul proiettore. La controlli da qui.</string>
-    <string name="open_projected_ranking">Proietta la classifica</string>
+    <string name="open_projection">Apri la proiezione</string>
+    <string name="open_another_projection">Apri un'altra proiezione</string>
     <string name="ranking_control_on_screen">Sullo schermo: %1$s</string>
     <string name="ranking_control_next_in">Successivo tra %1$d s</string>
     <string name="ranking_control_paused">In pausa</string>

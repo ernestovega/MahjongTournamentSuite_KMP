@@ -941,8 +941,8 @@ class TournamentScreenUiTest {
             onNodeWithTag("table_qr_show_light").performClick()
             waitForIdle()
             onNodeWithText("Round 1 • Table 1").assertExistsOnScreen()
-            // The ranking opens in a window of its own, and this window goes to its control.
-            onAllNodes((hasText("Ranking") or hasContentDescription("Ranking")) and hasClickAction()).onFirst().performClick()
+            // "Ranking Control" goes to the control of the ranking; the projection opens from there (Ernesto, 2026-11-30).
+            onAllNodes((hasText("Ranking Control") or hasContentDescription("Ranking Control")) and hasClickAction()).onFirst().performClick()
             waitForIdle()
             onNodeWithText("Ranking control of t1").assertExists()
         }

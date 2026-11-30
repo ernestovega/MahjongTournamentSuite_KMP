@@ -97,6 +97,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.assign_all_before_export
 import mahjongtournamentsuite.adminapp.generated.resources.ema_report
 import mahjongtournamentsuite.adminapp.generated.resources.players
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_button
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
 import mahjongtournamentsuite.adminapp.generated.resources.save_ema_report
 import mahjongtournamentsuite.adminapp.generated.resources.scope_tournament
@@ -409,11 +410,8 @@ fun TournamentScreen(
             RoundEditorAction.Players -> navController.navigate(PlayersRoute(tournamentId))
             RoundEditorAction.TableQr -> tablesIdsOpen = true
             RoundEditorAction.Rankings -> if (rankingControlsInSeparateScreen) {
-                // On the desktop and the web the ranking opens in a window of its own, and this one goes to its control.
-                // A projection that is still open keeps going: the button only goes back to its control (Ernesto,
-                // 2026-11-29).
-                // The window opens right with the press: a browser blocks it later.
-                if (!RankingDisplayLink.projectionOpen(tournamentId)) openRankings(navController, tournamentId)
+                // On the desktop and the web the button goes to the control of the ranking, and the projection opens
+                // from there, with "Open projection" (Ernesto, 2026-11-30).
                 navController.navigate(RankingControlRoute(tournamentId))
             } else {
                 openRankings(navController, tournamentId)
@@ -582,6 +580,8 @@ fun TournamentScreen(
                 AppTopBarLeadingActions(
                     onTimer = { requestAction(RoundEditorAction.Timer) },
                     onRanking = { requestAction(RoundEditorAction.Rankings) },
+                    // On the desktop and the web it opens the control of the ranking (Ernesto, 2026-11-30).
+                    rankingLabel = if (rankingControlsInSeparateScreen) stringResource(Res.string.ranking_control_button) else null,
                 )
                 // The code of the tournament in a window of its own, to project it, as the Timer and the Ranking. It does not
                 // leave the table, so it opens also with changes not saved.

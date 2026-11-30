@@ -478,6 +478,26 @@ class AdminScreensScreenshotTest {
         RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = false, initialControl = RankingDisplayControl(playing = false, showTopThree = false))
     }
 
+    /** The podium on a screen of its own, bigger, with the third place revealed (Ernesto, 2026-11-30). */
+    @Test
+    fun rankingStandalonePodiumPage() = adminScreenshots(
+        "ranking-standalone-podium-page",
+        ready = {
+            waitForText(adminText("reveal_third_place"), substring = true)
+            onAllNodesWithText(adminText("reveal_third_place")).onFirst().performClick()
+            waitForIdle()
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        RankingStandaloneScreen(
+            ONGOING,
+            clock = FixedClock,
+            separateControls = false,
+            initialControl = RankingDisplayControl(playing = false, showTopThree = false, podiumPage = true),
+        )
+    }
+
     /**
      * The projected ranking run from "Ranking control" in another window: no buttons, the third place revealed. The
      * room sees it like this on the desktop and the web.
