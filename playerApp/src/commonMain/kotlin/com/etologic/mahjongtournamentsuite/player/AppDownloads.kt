@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneIphone
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -337,7 +338,10 @@ private fun ComingSoon(featured: Boolean = false) {
             modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
         ) { ButtonText(text) }
     } else {
-        DebouncedOutlinedButton(onClick = {}, enabled = false) { ButtonText(text) }
+        // Disabled, but with the border of the other buttons, so it reads as a button (Ernesto, 30-nov-2026).
+        DebouncedOutlinedButton(onClick = {}, enabled = false, border = ButtonDefaults.outlinedButtonBorder(enabled = true)) {
+            ButtonText(text)
+        }
     }
 }
 
