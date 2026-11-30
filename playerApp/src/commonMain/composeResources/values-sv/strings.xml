@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Kyckling</string>
     <string name="ranking_best_hands">Bästa händer</string>
     <string name="ranking_best_short">Bästa hand</string>
+    <string name="ranking_best_table_scores">Bästa bordsresultat</string>
+    <string name="ranking_table_score_short">Bästa bord</string>
     <string name="field_search">Sök</string>
     <string name="team_hide_players">Dölj spelare</string>
     <string name="team_show_players">Visa spelare</string>

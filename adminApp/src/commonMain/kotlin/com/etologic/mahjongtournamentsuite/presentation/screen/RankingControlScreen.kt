@@ -68,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -622,6 +623,7 @@ private fun ListKindIcon(pageKey: String) {
         "teams" -> Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(size))
         "chicken-hands" -> Icon(painterResource(Res.drawable.icon_chicken_mono), contentDescription = null, modifier = Modifier.size(size))
         "best-hands" -> BestHandIcon(size = size, contentDescription = null)
+        "best-table-scores" -> BestTableScoreIcon(size = size, contentDescription = null)
         else -> Icon(Icons.Default.FormatListNumbered, contentDescription = null, modifier = Modifier.size(size))
     }
 }

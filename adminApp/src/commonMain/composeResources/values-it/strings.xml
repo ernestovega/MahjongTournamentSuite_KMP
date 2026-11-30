@@ -1421,4 +1421,10 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ranking_control_change_round_message">La classifica proiettata mostrerà i risultati alla fine del turno %1$d e resterà su quel turno finché non ne scegli un altro.</string>
     <string name="ranking_control_change_round_latest">La classifica proiettata mostrerà i risultati fino al turno %1$d e seguirà i nuovi risultati man mano che arrivano.</string>
     <string name="ranking_control_change_round_confirm">Cambia turno</string>
+    <string name="best_table_scores">Migliori punteggi al tavolo</string>
+    <string name="count_the_best_table_scores_and_show">Mostra nella classifica i punteggi più alti di un giocatore in un tavolo, un premio come le mani migliori.\nPuoi attivarlo o disattivarlo in qualsiasi momento del torneo.</string>
+    <string name="table_score">Punteggio al tavolo</string>
+    <string name="best_table_scores_header">Miglior\ntavolo</string>
+    <string name="feature_table_score_on">Migliori punteggi al tavolo mostrati</string>
+    <string name="feature_table_score_off">Migliori punteggi al tavolo non mostrati</string>
 </resources>

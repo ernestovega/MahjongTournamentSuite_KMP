@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Pollo</string>
     <string name="ranking_best_hands">Mani migliori</string>
     <string name="ranking_best_short">Mano migliore</string>
+    <string name="ranking_best_table_scores">Migliori punteggi al tavolo</string>
+    <string name="ranking_table_score_short">Miglior tavolo</string>
     <string name="field_search">Cerca</string>
     <string name="team_hide_players">Nascondi i giocatori</string>
     <string name="team_show_players">Mostra i giocatori</string>

@@ -1421,4 +1421,10 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_control_change_round_message">El ranking proyectado cambiará para mostrar los resultados al final de la ronda %1$d, y se quedará en esa ronda hasta que elijas otra.</string>
     <string name="ranking_control_change_round_latest">El ranking proyectado cambiará para mostrar los resultados hasta la ronda %1$d, y seguirá los nuevos resultados según lleguen.</string>
     <string name="ranking_control_change_round_confirm">Cambiar de ronda</string>
+    <string name="best_table_scores">Mejores puntuaciones de mesa</string>
+    <string name="count_the_best_table_scores_and_show">Muestra en la clasificación las puntuaciones más altas de un jugador en una mesa, un premio como el de las mejores manos.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
+    <string name="table_score">Puntuación de mesa</string>
+    <string name="best_table_scores_header">Mejor\nmesa</string>
+    <string name="feature_table_score_on">Se muestran las mejores puntuaciones de mesa</string>
+    <string name="feature_table_score_off">No se muestran las mejores puntuaciones de mesa</string>
 </resources>

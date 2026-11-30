@@ -60,6 +60,8 @@ export type Tournament = {
   countBestHands: boolean;
   /** When false, the app does not count or show the chicken hands. Old documents count them. */
   countChickenHands: boolean;
+  /** The rankings show the highest scores of a player in one table. Off when missing (older tournaments). */
+  countBestTableScores: boolean;
   numPlayers: number;
   numRounds: number;
   eventStartDate: string | null;
@@ -169,6 +171,7 @@ export async function mapTournamentDoc(d: FirebaseFirestore.DocumentSnapshot): P
     isTeams: (d.get("isTeams") as boolean) ?? false,
     countBestHands: d.get("countBestHands") !== false,
     countChickenHands: d.get("countChickenHands") !== false,
+    countBestTableScores: d.get("countBestTableScores") === true,
     numPlayers: (d.get("numPlayers") as number) ?? 0,
     numRounds,
     eventStartDate,
@@ -217,6 +220,7 @@ export async function createTournament(params: {
   isTeams: boolean;
   countBestHands?: boolean;
   countChickenHands?: boolean;
+  countBestTableScores?: boolean;
   numPlayers: number;
   numRounds: number;
   numTries: number;
@@ -280,6 +284,7 @@ export async function createTournament(params: {
     isTeams: params.isTeams,
     countBestHands: params.countBestHands ?? true,
     countChickenHands: params.countChickenHands ?? true,
+    countBestTableScores: params.countBestTableScores ?? false,
     numPlayers: withRegistration ? 0 : params.numPlayers,
     numRounds: params.numRounds,
     // The players do not see the last round until the prize giving, by default (Ernesto, 2026-11-30).
@@ -496,6 +501,7 @@ export async function updateTournamentSettings(params: {
   contactEmail?: string;
   countBestHands?: boolean;
   countChickenHands?: boolean;
+  countBestTableScores?: boolean;
   isPublic?: boolean;
   showTableDiffs?: boolean;
   /** Null turns it off. Undefined keeps it. */
@@ -547,6 +553,7 @@ export async function updateTournamentSettings(params: {
   if (params.timeZone !== undefined) update.timeZone = normalizeTimeZone(params.timeZone);
   if (params.countBestHands !== undefined) update.countBestHands = params.countBestHands;
   if (params.countChickenHands !== undefined) update.countChickenHands = params.countChickenHands;
+  if (params.countBestTableScores !== undefined) update.countBestTableScores = params.countBestTableScores;
   if (params.isPublic !== undefined) update.isPublic = params.isPublic;
   if (params.showTableDiffs !== undefined) update.showTableDiffs = params.showTableDiffs;
   const hideBefore = hiddenFromRound({ hideResultsFromRound: before.get("hideResultsFromRound"), resultsRevealed: before.get("resultsRevealed") });

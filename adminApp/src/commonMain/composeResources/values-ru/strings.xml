@@ -1475,4 +1475,10 @@
     <string name="ranking_control_change_round_message">Проецируемый рейтинг покажет результаты на конец раунда %1$d и останется на этом раунде, пока ты не выберешь другой.</string>
     <string name="ranking_control_change_round_latest">Проецируемый рейтинг покажет результаты до раунда %1$d и будет следовать новым результатам по мере их поступления.</string>
     <string name="ranking_control_change_round_confirm">Сменить раунд</string>
+    <string name="best_table_scores">Лучшие результаты за столом</string>
+    <string name="count_the_best_table_scores_and_show">Показывать в рейтинге самые высокие результаты игрока за одним столом, приз как за лучшие раздачи.\nМожно включить или выключить в любой момент турнира.</string>
+    <string name="table_score">Результат за столом</string>
+    <string name="best_table_scores_header">Лучший\nстол</string>
+    <string name="feature_table_score_on">Лучшие результаты за столом показываются</string>
+    <string name="feature_table_score_off">Лучшие результаты за столом не показываются</string>
 </resources>

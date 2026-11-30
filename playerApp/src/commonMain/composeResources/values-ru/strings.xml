@@ -107,6 +107,8 @@
     <string name="ranking_chicken_short">Курица</string>
     <string name="ranking_best_hands">Лучшие раздачи</string>
     <string name="ranking_best_short">Лучшая раздача</string>
+    <string name="ranking_best_table_scores">Лучшие результаты за столом</string>
+    <string name="ranking_table_score_short">Лучший стол</string>
     <string name="field_search">Поиск</string>
     <string name="team_hide_players">Скрыть игроков</string>
     <string name="team_show_players">Показать игроков</string>

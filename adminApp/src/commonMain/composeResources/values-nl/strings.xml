@@ -1421,4 +1421,10 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="ranking_control_change_round_message">De geprojecteerde ranglijst toont dan de uitslagen aan het eind van ronde %1$d en blijft bij die ronde tot je een andere kiest.</string>
     <string name="ranking_control_change_round_latest">De geprojecteerde ranglijst toont dan de uitslagen tot en met ronde %1$d en volgt de nieuwe uitslagen zodra ze binnenkomen.</string>
     <string name="ranking_control_change_round_confirm">Ronde wisselen</string>
+    <string name="best_table_scores">Beste tafelscores</string>
+    <string name="count_the_best_table_scores_and_show">Toon in het klassement de hoogste scores van een speler aan één tafel, een prijs zoals de beste handen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
+    <string name="table_score">Tafelscore</string>
+    <string name="best_table_scores_header">Beste\ntafel</string>
+    <string name="feature_table_score_on">Beste tafelscores getoond</string>
+    <string name="feature_table_score_off">Beste tafelscores niet getoond</string>
 </resources>

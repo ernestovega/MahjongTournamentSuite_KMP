@@ -1421,4 +1421,10 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_control_change_round_message">Die projizierte Rangliste zeigt dann die Ergebnisse am Ende von Runde %1$d und bleibt bei dieser Runde, bis du eine andere wählst.</string>
     <string name="ranking_control_change_round_latest">Die projizierte Rangliste zeigt dann die Ergebnisse bis Runde %1$d und folgt den neuen Ergebnissen, sobald sie eintreffen.</string>
     <string name="ranking_control_change_round_confirm">Runde wechseln</string>
+    <string name="best_table_scores">Beste Tischergebnisse</string>
+    <string name="count_the_best_table_scores_and_show">Die höchsten Ergebnisse eines Spielers an einem Tisch in der Rangliste anzeigen, ein Preis wie die besten Hände.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
+    <string name="table_score">Tischergebnis</string>
+    <string name="best_table_scores_header">Bester\nTisch</string>
+    <string name="feature_table_score_on">Beste Tischergebnisse werden angezeigt</string>
+    <string name="feature_table_score_off">Beste Tischergebnisse werden nicht angezeigt</string>
 </resources>

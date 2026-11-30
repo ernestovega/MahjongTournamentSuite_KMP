@@ -117,6 +117,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
+import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_table_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.choose_end_date
 import mahjongtournamentsuite.adminapp.generated.resources.choose_start_date
@@ -250,6 +252,7 @@ fun CreateTournamentDialog(
     var isTeams by remember { mutableStateOf(true) }
     var countBestHands by remember { mutableStateOf(true) }
     var countChickenHands by remember { mutableStateOf(true) }
+    var countBestTableScores by remember { mutableStateOf(false) }
     var matchDurationText by remember { mutableStateOf("") }
     var finishHandInPlay by remember { mutableStateOf(false) }
     var matchExtraText by remember { mutableStateOf(DEFAULT_MATCH_EXTRA_MINUTES.toString()) }
@@ -419,6 +422,7 @@ fun CreateTournamentDialog(
                         isTeams = isTeams,
                         countBestHands = countBestHands,
                         countChickenHands = countChickenHands,
+                        countBestTableScores = countBestTableScores,
                         numPlayers = numPlayers ?: 0,
                         numRounds = numRounds,
                         roundSchedules = roundScheduleRows.toTournamentRoundSchedules(),
@@ -717,6 +721,14 @@ fun CreateTournamentDialog(
                     checked = countChickenHands,
                     enabled = !isLoading,
                     onCheckedChange = { countChickenHands = it },
+                )
+
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.best_table_scores),
+                    description = stringResource(Res.string.count_the_best_table_scores_and_show),
+                    checked = countBestTableScores,
+                    enabled = !isLoading,
+                    onCheckedChange = { countBestTableScores = it },
                 )
             },
             TournamentFormSection(

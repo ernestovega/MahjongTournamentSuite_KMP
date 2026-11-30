@@ -1421,4 +1421,10 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control_change_round_message">Le classement projeté affichera les résultats à la fin du tour %1$d et restera sur ce tour jusqu’à ce que vous en choisissiez un autre.</string>
     <string name="ranking_control_change_round_latest">Le classement projeté affichera les résultats jusqu’au tour %1$d et suivra les nouveaux résultats au fur et à mesure.</string>
     <string name="ranking_control_change_round_confirm">Changer de tour</string>
+    <string name="best_table_scores">Meilleurs scores de table</string>
+    <string name="count_the_best_table_scores_and_show">Afficher dans le classement les meilleurs scores d’un joueur à une table, un prix comme les meilleures mains.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
+    <string name="table_score">Score de table</string>
+    <string name="best_table_scores_header">Meilleure\ntable</string>
+    <string name="feature_table_score_on">Meilleurs scores de table affichés</string>
+    <string name="feature_table_score_off">Meilleurs scores de table non affichés</string>
 </resources>
