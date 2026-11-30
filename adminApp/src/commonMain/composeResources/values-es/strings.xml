@@ -1207,6 +1207,11 @@ Cambia las plazas en Inscripciones.</string>
     <string name="table_qr_top_bar">IDs de mesa</string>
     <string name="table_qr_button">IDs de mesa</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">Control del QR</string>
+    <string name="table_qr_open_projection">Abrir proyección</string>
+    <string name="table_qr_open_another_projection">Abrir otra proyección</string>
+    <string name="table_qr_control_not_open_title">El QR no está proyectado</string>
+    <string name="table_qr_control_not_open_message">Elige su tema e idioma, ábrelo y lleva su ventana al proyector. Puedes abrir varias.</string>
     <string name="open_another_window">Abrir otra ventana</string>
     <string name="table_qr_print_title">Imprimir las tarjetas de las mesas</string>
     <string name="table_qr_per_sheet">Tarjetas por folio</string>

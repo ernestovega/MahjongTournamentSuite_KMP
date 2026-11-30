@@ -1207,6 +1207,11 @@ Wijzig de plaatsen bij Inschrijvingen.</string>
     <string name="table_qr_top_bar">Tafel-ID's</string>
     <string name="table_qr_button">Tafel-ID's</string>
     <string name="table_qr_show">QR</string>
+    <string name="table_qr_control">QR-bediening</string>
+    <string name="table_qr_open_projection">Projectie openen</string>
+    <string name="table_qr_open_another_projection">Nog een projectie openen</string>
+    <string name="table_qr_control_not_open_title">De QR wordt niet geprojecteerd</string>
+    <string name="table_qr_control_not_open_message">Kies het thema en de taal, open hem en sleep het venster naar de projector. Je kunt er meerdere openen.</string>
     <string name="open_another_window">Nog een venster openen</string>
     <string name="table_qr_print_title">Kaarten van de tafels afdrukken</string>
     <string name="table_qr_per_sheet">Kaarten per vel</string>

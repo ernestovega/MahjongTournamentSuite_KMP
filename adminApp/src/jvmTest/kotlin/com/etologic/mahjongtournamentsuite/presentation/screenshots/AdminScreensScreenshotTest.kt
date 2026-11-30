@@ -40,6 +40,8 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerRoundTables
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerRoundTablesToggleTag
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayersScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingControlScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayControl
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingDisplayPage
@@ -498,6 +500,13 @@ class AdminScreensScreenshotTest {
             RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false, showTopThree = false).reveal("players"))
         }
         RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = true)
+    }
+
+    /** The control of the projected QR before any projection opens: its theme and language, and "Open projection". */
+    @Test
+    fun tableQrControl() = adminScreenshots("table-qr-control") {
+        remember { TableQrDisplayLink.reset() }
+        TableQrControlScreen("Madrid Open 2026", "https://mts.mahjongmadrid.com/madridopen/my-table", onOpenProjection = {}, onBack = {})
     }
 
     /** The control of the projected ranking, while it shows the players with their third place revealed. */
