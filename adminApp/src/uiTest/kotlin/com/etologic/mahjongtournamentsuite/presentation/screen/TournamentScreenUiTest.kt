@@ -52,6 +52,7 @@ import com.etologic.mahjongtournamentsuite.presentation.ActivityRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
@@ -201,6 +202,7 @@ private class ScreenHarness(
                                 )
                             }
                             composable<RankingControlRoute> { Text("Ranking control of ${it.toRoute<RankingControlRoute>().tournamentId}") }
+                            composable<TimerControlRoute> { Text("Timer control of ${it.toRoute<TimerControlRoute>().tournamentId}") }
                             composable<RoundControlRoute> { entry ->
                                 val args = entry.toRoute<RoundControlRoute>()
                                 RoundControlScreen(args.tournamentId, args.round, onBack = { navController.popBackStack() })
@@ -933,10 +935,8 @@ class TournamentScreenUiTest {
         if (!rankingControlsInSeparateScreen) return@runComposeUiTest
         with(ScreenHarness()) {
             loadScreen()
-            listOf("Timer", "QR").forEach { name ->
-                onAllNodes((hasText(name) or hasContentDescription(name)) and hasClickAction()).onFirst().performClick()
-                waitForIdle()
-            }
+            onAllNodes((hasText("QR") or hasContentDescription("QR")) and hasClickAction()).onFirst().performClick()
+            waitForIdle()
             // The QR button opens a menu with the theme of the window first.
             onNodeWithTag("table_qr_show_light").performClick()
             waitForIdle()
@@ -945,6 +945,18 @@ class TournamentScreenUiTest {
             onAllNodes((hasText("Ranking") or hasContentDescription("Ranking")) and hasClickAction()).onFirst().performClick()
             waitForIdle()
             onNodeWithText("Ranking control of t1").assertExists()
+        }
+    }
+
+    @Test
+    fun theTimerButtonOpensTimerControl() = runComposeUiTest {
+        // The projections open from Timer control (Ernesto, 2026-11-30). On Android and iOS the Timer opens directly.
+        if (!timerControlsInSeparateScreen) return@runComposeUiTest
+        with(ScreenHarness()) {
+            loadScreen()
+            onAllNodes((hasText("Timer") or hasContentDescription("Timer")) and hasClickAction()).onFirst().performClick()
+            waitForIdle()
+            onNodeWithText("Timer control of t1").assertExists()
         }
     }
 

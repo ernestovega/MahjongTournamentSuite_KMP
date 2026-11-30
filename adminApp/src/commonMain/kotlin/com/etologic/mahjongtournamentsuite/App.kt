@@ -27,6 +27,7 @@ import com.etologic.mahjongtournamentsuite.presentation.PlayerBaseRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RegistrationsRoute
 import com.etologic.mahjongtournamentsuite.presentation.RolesRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
@@ -58,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPosi
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
 import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
+import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.screen
 import com.etologic.mahjongtournamentsuite.presentation.screen.ActivityScreen
@@ -80,6 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.SplashScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrProjectionScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentsScreen
@@ -277,6 +280,15 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                     screen<RoundControlRoute> { backStackEntry ->
                         val args = backStackEntry.toRoute<RoundControlRoute>()
                         RoundControlScreen(tournamentId = args.tournamentId, initialRound = args.round, onBack = { navController.popBackStack() })
+                    }
+                    screen<TimerControlRoute> { backStackEntry ->
+                        val args = backStackEntry.toRoute<TimerControlRoute>()
+                        TimerControlScreen(
+                            tournamentId = args.tournamentId,
+                            initialRound = args.round,
+                            onOpenProjection = { round -> openTimer(navController, args.tournamentId, round) },
+                            onBack = { navController.popBackStack() },
+                        )
                     }
                     screen<RankingControlRoute> { backStackEntry ->
                         val args = backStackEntry.toRoute<RankingControlRoute>()

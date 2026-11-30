@@ -54,6 +54,9 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerContent
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlContent
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentsScreen
@@ -176,6 +179,56 @@ class AdminScreensScreenshotTest {
             loadTables = { AppResult.Success(tables) },
             onBack = {},
         )
+    }
+
+    /**
+     * Timer control without a projection open (Ernesto, 2026-11-30): the notice with "Open projection", the rounds, the
+     * clock with the buttons of Round control and how the projections look.
+     */
+    @Test
+    fun timerControl() = adminScreenshots("timer-control", ready = { waitForText("2:00:00") }) {
+        TimerDisplayLink.reset()
+        TimerControlScreen(ONGOING, initialRound = 3, onOpenProjection = {}, onBack = {})
+    }
+
+    /** Timer control with a projection open while round 3 runs: "Open another projection", Pause and Stop. */
+    @Test
+    fun timerControlRunning() = adminScreenshots("timer-control-running", ready = { waitForText("1:30:00") }) {
+        val controller = remember {
+            TimerDisplayLink.reset()
+            TimerDisplayLink.opened(ONGOING, "screenshot")
+            RoundTimerController(RunningClockTournamentRepository(), ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS })
+        }
+        TimerControlContent(
+            controller = controller,
+            tournamentId = ONGOING,
+            loadTables = { AppResult.Success(ScreenshotData.tables(ONGOING)) },
+            onOpenProjection = {},
+            onBack = {},
+            deviceNowMs = { RUNNING_NOW_MS },
+        )
+    }
+
+    /** Timer control of the Timer without a tournament: no logos, no Stop. */
+    @Test
+    fun timerControlIndependent() = adminScreenshots("timer-control-independent", ready = { waitForText("2:00:00") }) {
+        TimerDisplayLink.reset()
+        TimerControlScreen(null, initialRound = 1, onOpenProjection = {}, onBack = {})
+    }
+
+    /** The projected Timer that Timer control runs: no buttons, only the round, the clock and the logos. */
+    @Test
+    fun timerProjection() = adminScreenshots(
+        "timer-projection",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerStandaloneScreen(ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS }, separateControls = true)
     }
 
     @Test
@@ -388,7 +441,7 @@ class AdminScreensScreenshotTest {
             Thread.sleep(1_500)
             waitForIdle()
         },
-    ) { TimerStandaloneScreen(ONGOING, initialRound = 3) }
+    ) { TimerStandaloneScreen(ONGOING, initialRound = 3, separateControls = false) }
 
     @Test
     fun timerRunning() = adminScreenshots("timer-running", ready = { waitForText("1:30:00") }) {
@@ -401,7 +454,7 @@ class AdminScreensScreenshotTest {
     }
 
     @Test
-    fun timerIndependent() = adminScreenshots("timer-independent") { TimerStandaloneScreen(null) }
+    fun timerIndependent() = adminScreenshots("timer-independent") { TimerStandaloneScreen(null, separateControls = false) }
 
     /**
      * The Timer of a tournament, stopped: the logos of its main organizer and of the EMA, each with the switch that keeps
@@ -418,7 +471,7 @@ class AdminScreensScreenshotTest {
             Thread.sleep(1_500)
             waitForIdle()
         },
-    ) { TimerStandaloneScreen(ONGOING, initialRound = 3) }
+    ) { TimerStandaloneScreen(ONGOING, initialRound = 3, separateControls = false) }
 
     /** The same Timer while the round runs: the logos stay and their switches hide. */
     @Test
@@ -431,7 +484,7 @@ class AdminScreensScreenshotTest {
             Thread.sleep(1_500)
             waitForIdle()
         },
-    ) { TimerStandaloneScreen(ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS }) }
+    ) { TimerStandaloneScreen(ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS }, separateControls = false) }
 
     /** The projected ranking, paused: the logos of the main organizer and of the EMA, each with its switch. */
     @Test

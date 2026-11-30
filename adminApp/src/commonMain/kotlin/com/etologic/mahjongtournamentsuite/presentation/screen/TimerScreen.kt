@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -136,6 +137,11 @@ fun TimerStandaloneScreen(
     initialRound: Int = 1,
     /** The time of this device. The screenshots fix it. */
     deviceNowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    /**
+     * True: the room sees the Timer with no buttons, and the Timer control in another window or tab runs it (Ernesto,
+     * 2026-11-30). False: the buttons are on the Timer itself, as on Android and iOS.
+     */
+    separateControls: Boolean = timerControlsInSeparateScreen,
 ) {
     val themeController = rememberScreenThemeController()
     val repository = koinInject<TournamentRepository>()
@@ -146,7 +152,19 @@ fun TimerStandaloneScreen(
     var showOrganizerLogo by rememberSaveable { mutableStateOf(true) }
     var showEmaLogo by rememberSaveable { mutableStateOf(true) }
 
-    MtsTheme(useDarkTheme = themeController.isDarkTheme) {
+    // The projection tells its control that it is open, and follows the round, the clock and the look that it sets.
+    val key = timerKey(tournamentId)
+    val projectionId = remember { newProjectionId() }
+    DisposableEffect(key) {
+        TimerDisplayLink.opened(key, projectionId)
+        onDispose { TimerDisplayLink.closed(key, projectionId) }
+    }
+    val linked by TimerDisplayLink.control.collectAsState()
+    val display = linked[key]
+    LaunchedEffect(display) { display?.let(controller::follow) }
+    val dark = if (separateControls) display?.dark ?: themeController.isDarkTheme else themeController.isDarkTheme
+
+    MtsTheme(useDarkTheme = dark) {
         // The room sees the color of the main organizer of the tournament, not the green of the suite.
         MtsBrandTheme(state.tournament?.let { organizationColor(it.primaryColor) }) {
             Surface(modifier = Modifier.fillMaxSize().appFocusGroup()) {
@@ -162,6 +180,7 @@ fun TimerStandaloneScreen(
                         } else {
                             null
                         },
+                        separateControls = separateControls,
                     )
                     // The logos of the main organizer (when it has one) and of the EMA: at the top corners on a wide
                     // screen, and at the bottom corners on a phone, where the round and its buttons fill the top.
@@ -169,10 +188,12 @@ fun TimerStandaloneScreen(
                         val compact = LocalCompactLayout.current
                         val logoSize = if (compact) TIMER_COMPACT_LOGO_SIZE else TIMER_LOGO_SIZE
                         val padding = if (compact) 16.dp else 24.dp
+                        // With the Timer control the room never sees the switches: they are there.
+                        val running = state.isRunning || separateControls
                         tournament.mainOrganizerLogo()?.let { logoUrl ->
                             ProjectionLogo(
-                                running = state.isRunning,
-                                showWhileRunning = showOrganizerLogo,
+                                running = running,
+                                showWhileRunning = if (separateControls) display?.showOrganizerLogo ?: true else showOrganizerLogo,
                                 onShowWhileRunningChange = { showOrganizerLogo = it },
                                 modifier = Modifier.align(if (compact) Alignment.BottomStart else Alignment.TopStart).padding(padding),
                             ) {
@@ -185,8 +206,8 @@ fun TimerStandaloneScreen(
                             }
                         }
                         ProjectionLogo(
-                            running = state.isRunning,
-                            showWhileRunning = showEmaLogo,
+                            running = running,
+                            showWhileRunning = if (separateControls) display?.showEmaLogo ?: true else showEmaLogo,
                             onShowWhileRunningChange = { showEmaLogo = it },
                             modifier = Modifier.align(if (compact) Alignment.BottomEnd else Alignment.TopEnd).padding(padding),
                         ) {
@@ -198,6 +219,9 @@ fun TimerStandaloneScreen(
         }
     }
 }
+
+/** A name for one open projection, so the control counts them apart. */
+internal fun newProjectionId(): String = kotlin.random.Random.nextLong().toULong().toString(36)
 
 /** Where the logos at the top of a wide screen start and how tall they are, so the round lines up with them. */
 internal class TimerLogoBand(val top: Dp, val height: Dp)
@@ -226,6 +250,11 @@ internal fun TimerContent(
     deviceNowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     /** The line of the logos at the top of a wide screen, or null when there are none there. */
     logoBand: TimerLogoBand? = null,
+    /**
+     * True: the room sees only the round, the clock and the bar, with no buttons, and the Timer control of another window
+     * or tab runs it ([TimerDisplayLink]). False: the buttons are on the Timer itself, as on Android and iOS.
+     */
+    separateControls: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val state by controller.state.collectAsState()
@@ -261,16 +290,16 @@ internal fun TimerContent(
     val canStop = isStarted && !hasFinished && !state.independent && state.canControl
     // Only a Timer without a tournament picks its round. The Timer of a tournament follows the tournament.
     // The round changes only while it is stopped, so a running round stays on screen.
-    val showRoundButtons = !isRunning || hasFinished
+    val showRoundButtons = !separateControls && (!isRunning || hasFinished)
     // Once the time is over, Pause and the gong have nothing to do. Reset and "Set time" stay, to fix the clock.
-    val showControls = !isRunning || hasFinished
+    val showControls = !separateControls && (!isRunning || hasFinished)
     // The first control takes the focus of the gong when the gong is hidden.
     val resetRequester = if (hasFinished) startFocusRequester else resetFocusRequester
 
     var dialog by remember { mutableStateOf<TimerDialog?>(null) }
 
     LaunchedEffect(Unit) {
-        startFocusRequester.requestFocus()
+        if (!separateControls) startFocusRequester.requestFocus()
     }
 
     val progress = if (maxTimeSeconds <= 0L) {
@@ -499,7 +528,8 @@ internal fun TimerContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        val lateStart = state.latePlannedStart(now)
+                        // The texts for the organizer go to the Timer control when it runs the Timer.
+                        val lateStart = if (separateControls) null else state.latePlannedStart(now)
                         val status = when {
                             state.loadFailed && state.tournament == null -> stringResource(Res.string.timer_load_failed)
                             state.tournamentCompleted -> stringResource(Res.string.timer_tournament_completed)
@@ -507,7 +537,7 @@ internal fun TimerContent(
                             hasFinished -> stringResource(Res.string.time_is_up)
                             isStarted && !isRunning -> stringResource(Res.string.timer_paused)
                             lateStart != null -> stringResource(Res.string.timer_late_start, lateStart)
-                            !isStarted && !state.independent -> stringResource(Res.string.timer_waiting_gong)
+                            !isStarted && !state.independent && !separateControls -> stringResource(Res.string.timer_waiting_gong)
                             else -> null
                         }
                         if (status != null) {
@@ -519,7 +549,7 @@ internal fun TimerContent(
                             )
                         }
                         // The plan B of the Timer: an admin decides by hand what the players can do in this round.
-                        if (!state.independent && state.control.isManual) {
+                        if (!state.independent && state.control.isManual && !separateControls) {
                             Text(
                                 text = stringResource(Res.string.timer_manual_warning),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -544,8 +574,8 @@ internal fun TimerContent(
                                 isRunning -> startFocusRequester
                                 else -> resetFocusRequester
                             }
-                            if (hasFinished) {
-                                // The time is over: no Pause and no gong.
+                            if (hasFinished || separateControls) {
+                                // The time is over, or the Timer control runs the Timer: no Pause and no gong.
                             } else if (isRunning) {
                                 FocusedIconButton(
                                     focusRequester = startFocusRequester,
@@ -588,7 +618,7 @@ internal fun TimerContent(
                                 }
                             }
 
-                            if (isRunning && canStop) {
+                            if (isRunning && canStop && !separateControls) {
                                 FocusedIconButton(
                                     focusRequester = stopFocusRequester,
                                     onClick = { dialog = TimerDialog.ConfirmStop },

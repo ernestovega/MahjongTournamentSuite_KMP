@@ -176,6 +176,23 @@ class RoundTimerController(
         if (result is AppResult.Success && mutableState.value.pending == null) apply(result.value, sentAt)
     }
 
+    /**
+     * A projection follows its Timer control ([TimerDisplayLink]): the round, and the clocks with the offset that the
+     * control measured, so a Play or a Pause shows at once. The tournament still loads here, for its logos and rounds.
+     */
+    fun follow(control: TimerDisplayControl) {
+        if (control.roundId != null) followRunningRound = false
+        mutableState.update { state ->
+            val loaded = state.independent || state.tournament != null
+            state.copy(
+                roundId = control.roundId?.let { if (loaded) it.coerceIn(1, state.numRounds.coerceAtLeast(1)) else it.coerceAtLeast(1) } ?: state.roundId,
+                clocks = control.clocks?.map { it.toRoundClock() } ?: state.clocks,
+                serverOffsetMs = if (control.clocks != null) control.serverOffsetMs else state.serverOffsetMs,
+                pending = if (control.clocks != null) null else state.pending,
+            )
+        }
+    }
+
     fun selectRound(roundId: Int) {
         followRunningRound = false
         mutableState.update { it.copy(roundId = roundId.coerceIn(1, it.numRounds.coerceAtLeast(1)), confirmReset = false) }

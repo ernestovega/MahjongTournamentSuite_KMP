@@ -46,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
@@ -69,8 +70,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackg
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentOptionalInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
-import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
+import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TableManagerPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TablesPresenter
@@ -105,6 +106,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.statistics
 import mahjongtournamentsuite.adminapp.generated.resources.table_qr_button
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
+import mahjongtournamentsuite.adminapp.generated.resources.round_n
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables
 import kotlin.time.Clock
 
 private sealed class RoundEditorAction {
@@ -132,6 +137,9 @@ fun TournamentScreen(
     // Tests replace these to control the clock and the polling pace.
     activity: ActivityTracker = remember { ActivityTracker() },
     pollSchedule: PollSchedule = PollSchedule.TOURNAMENT_SCREEN,
+    /** Where the tables control of the round goes in this screen (proposals of 2026-11-30). */
+    tablesControlStyle: TablesControlStyle = TablesControlStyle.NONE,
+    tablesControlInitiallySelected: Boolean = false,
 ) {
     val tablesPresenter = koinInject<TablesPresenter>()
     val tablePresenter = koinInject<TableManagerPresenter>()
@@ -155,6 +163,8 @@ fun TournamentScreen(
     val tournament = tournaments.firstOrNull { it.id == tournamentId }
 
     var selectedRoundId by rememberPersistentOptionalInt("round", tournamentId)
+    // The tables control of the round shows in place of a table (proposal 2 of 2026-11-30).
+    var tablesControlSelected by remember { mutableStateOf(tablesControlInitiallySelected) }
     var selectedTableId by rememberPersistentOptionalInt("table", tournamentId)
     // The tables and the rules that keep them in step with the server live in this object.
     val sync = remember(tournamentId) {
@@ -396,7 +406,10 @@ fun TournamentScreen(
                 selectedRoundId = action.roundId
                 loadRound(action.roundId)
             }
-            is RoundEditorAction.SelectTable -> selectedTableId = action.tableId
+            is RoundEditorAction.SelectTable -> {
+                selectedTableId = action.tableId
+                tablesControlSelected = false
+            }
             is RoundEditorAction.NextTable -> selectedTableId = nextTableToOpen(
                 tableIds = selectedRoundTables.map { it.tableId },
                 currentId = action.fromTableId,
@@ -429,21 +442,28 @@ fun TournamentScreen(
                     },
                 )
             }
-            RoundEditorAction.Timer -> openTimer(navController, tournamentId, tournament?.timerRound(allTables.roundsWithHands()) ?: 1)
+            // On the desktop and the web the Timer button opens Timer control, and the projections open from there
+            // (Ernesto, 2026-11-30). On Android and iOS the Timer opens over the app with its own buttons, as the ranking.
+            RoundEditorAction.Timer -> {
+                val round = tournament?.timerRound(allTables.roundsWithHands()) ?: 1
+                if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute(tournamentId, round)) else openTimer(navController, tournamentId, round)
+            }
             RoundEditorAction.Export -> scope.launch { exportResults() }
             RoundEditorAction.Activity -> navController.navigate(ActivityRoute(tournamentId))
             // A screen of its own, not a dialog: a table closed there does not show the "table changed" notice of this
             // editor behind it. Back here, the screen loads the tables again.
-            RoundEditorAction.RoundControl -> navController.navigate(
-                RoundControlRoute(tournamentId, tournament?.timerRound(allTables.roundsWithHands()) ?: 1),
-            )
+            RoundEditorAction.RoundControl -> if (tablesControlStyle == TablesControlStyle.NONE) {
+                navController.navigate(RoundControlRoute(tournamentId, tournament?.timerRound(allTables.roundsWithHands()) ?: 1))
+            } else {
+                tablesControlSelected = if (tablesControlStyle == TablesControlStyle.FOLDING) !tablesControlSelected else true
+            }
         }
     }
 
     fun requestAction(action: RoundEditorAction) {
         if (isLoading) return
         // Choosing the table that is already open changes nothing.
-        if (action is RoundEditorAction.SelectTable && action.tableId == selectedTableId) return
+        if (action is RoundEditorAction.SelectTable && action.tableId == selectedTableId && !tablesControlSelected) return
         // The user must save or discard the changes before leaving a table.
         if (hasUnsavedChanges) pendingAction = action else perform(action)
     }
@@ -553,6 +573,28 @@ fun TournamentScreen(
     // Pulling the content down loads the rounds and the tables again. Not while a table has unsaved changes, which the
     // load would drop: Save or Discard first.
     val pullToRefresh = rememberPullToRefresh { refresh(force = true) }
+    val repositoryForControl = koinInject<TournamentRepository>()
+    val controlTelemetry = LocalTelemetry.current
+    val tablesController = remember(tournamentId) { RoundTimerController(repositoryForControl, tournamentId, selectedRoundId ?: 1, telemetry = controlTelemetry) }
+    val tablesControl: (@Composable () -> Unit)? = if (tablesControlStyle == TablesControlStyle.NONE) {
+        null
+    } else {
+        {
+            RoundControlContent(
+                controller = tablesController,
+                loadTables = { mode -> repositoryForControl.listTournamentTables(tournamentId, null, mode) },
+                onBack = {},
+                parts = RoundControlParts.TABLES,
+                embedded = true,
+                round = selectedRoundId,
+                onSelectRound = { requestAction(RoundEditorAction.SelectRound(it)) },
+                onTablesChanged = { scope.launch { refresh(force = true) } },
+            )
+        }
+    }
+    val roundTablesNow = allTables.filter { it.roundId == selectedRoundId }
+    val tablesControlSummary = stringResource(Res.string.round_n, selectedRoundId ?: 1) + " · " + stringResource(Res.string.round_control_tables) +
+        " · ${roundTablesNow.count { !it.isCompleted }} / ${roundTablesNow.size}"
     Box(modifier = Modifier.trackActivity(activity)) {
         AppScaffold(
             pullToRefresh = pullToRefresh.takeIf { !hasUnsavedChanges },
@@ -654,6 +696,11 @@ fun TournamentScreen(
                             onSaveAndNext = { requestSave(RoundEditorAction.NextTable(it), listOf(it)) },
                             canResetTable = canHere(Permission.TOURNAMENT_RESET_TABLE),
                             onResetTable = { if (!isLoading) tableToReset = it },
+                            tablesControl = tablesControl,
+                            tablesControlStyle = tablesControlStyle,
+                            tablesControlSelected = tablesControlSelected,
+                            onSelectTablesControl = { requestAction(RoundEditorAction.RoundControl) },
+                            tablesControlSummary = tablesControlSummary,
                         )
                         if (dataStatus.isNotBlank() && !LocalCompactLayout.current) {
                             Text(

@@ -1,0 +1,193 @@
+package com.etologic.mahjongtournamentsuite.presentation.screen
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
+import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
+import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
+import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
+import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
+import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
+import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
+import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.ema_logo_on_screen
+import mahjongtournamentsuite.adminapp.generated.resources.open_another_projection
+import mahjongtournamentsuite.adminapp.generated.resources.open_projection
+import mahjongtournamentsuite.adminapp.generated.resources.organizer_logo_on_screen
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_display
+import mahjongtournamentsuite.adminapp.generated.resources.timer_control
+import mahjongtournamentsuite.adminapp.generated.resources.timer_control_not_open_message
+import mahjongtournamentsuite.adminapp.generated.resources.timer_control_not_open_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import kotlin.time.Clock
+
+/**
+ * Timer control (Ernesto, 2026-11-30): the Timer button opens it, as the ranking button opens Ranking control. The clock
+ * of the round is run from here, with the buttons of Round control, and the Timer opens from here in one projection or
+ * more, which show only the round and the clock. [tournamentId] null runs the Timer without a tournament, whose clock
+ * lives only on this computer.
+ */
+@Composable
+fun TimerControlScreen(
+    tournamentId: String?,
+    initialRound: Int,
+    /** Opens one more projection of the Timer, at [round]. */
+    onOpenProjection: (round: Int) -> Unit,
+    onBack: () -> Unit,
+) {
+    val repository = koinInject<TournamentRepository>()
+    val telemetry = LocalTelemetry.current
+    val controller = remember(tournamentId) { RoundTimerController(repository, tournamentId, initialRound, telemetry = telemetry) }
+    TimerControlContent(
+        controller = controller,
+        tournamentId = tournamentId,
+        loadTables = { mode ->
+            if (tournamentId == null) AppResult.Success(emptyList()) else repository.listTournamentTables(tournamentId, null, mode)
+        },
+        onOpenProjection = onOpenProjection,
+        onBack = onBack,
+    )
+}
+
+@Composable
+internal fun TimerControlContent(
+    controller: RoundTimerController,
+    tournamentId: String?,
+    loadTables: suspend (mode: RefreshMode) -> AppResult<List<TournamentTable>>,
+    onOpenProjection: (round: Int) -> Unit,
+    onBack: () -> Unit,
+    deviceNowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+) {
+    val key = timerKey(tournamentId)
+    val state by controller.state.collectAsState()
+    val projections by TimerDisplayLink.openProjections.collectAsState()
+    val open = !projections[key].isNullOrEmpty()
+    val controls by TimerDisplayLink.control.collectAsState()
+    val display = controls[key] ?: TimerDisplayControl()
+
+    // A projection that is already open says so; the look set before stays.
+    DisposableEffect(key) {
+        TimerDisplayLink.hello(key)
+        onDispose { }
+    }
+    // The projections follow the round and the clock of this screen at once, without waiting for the server.
+    LaunchedEffect(key, state.roundId, state.clocks, state.serverOffsetMs) {
+        TimerDisplayLink.updateControl(key) {
+            it.copy(roundId = state.roundId, clocks = state.clocks.map { clock -> clock.shared() }, serverOffsetMs = state.serverOffsetMs)
+        }
+    }
+    // The projection is counted as the screen view of the Timer, and the buttons of the clock as round_clock.
+    val openProjection = { onOpenProjection(state.roundId) }
+    fun change(update: (TimerDisplayControl) -> TimerDisplayControl) = TimerDisplayLink.updateControl(key, update)
+
+    RoundControlContent(
+        controller = controller,
+        loadTables = loadTables,
+        onBack = onBack,
+        deviceNowMs = deviceNowMs,
+        parts = RoundControlParts.CLOCK,
+        title = stringResource(Res.string.timer_control),
+        actions = {
+            // With a projection open, it opens one more: the room can have several screens.
+            AppTopBarButton(
+                text = stringResource(if (open) Res.string.open_another_projection else Res.string.open_projection),
+                icon = Icons.AutoMirrored.Filled.OpenInNew,
+                onClick = openProjection,
+            )
+        },
+        topContent = {
+            if (!open) {
+                SectionCard(
+                    modifier = Modifier.fillMaxWidth().testTag("timer_control_not_open"),
+                    title = stringResource(Res.string.timer_control_not_open_title),
+                ) {
+                    Text(stringResource(Res.string.timer_control_not_open_message))
+                    FocusedButton(onClick = openProjection) {
+                        ButtonText(stringResource(Res.string.open_projection))
+                    }
+                }
+            }
+        },
+        sideCard = { modifier -> TimerDisplayCard(display, showOrganizerLogo = state.tournament?.mainOrganizerLogo() != null, independent = state.independent, modifier = modifier, change = ::change) },
+    )
+}
+
+/** How the projections look: the logos, the theme and the language. */
+@Composable
+private fun TimerDisplayCard(
+    control: TimerDisplayControl,
+    showOrganizerLogo: Boolean,
+    independent: Boolean,
+    modifier: Modifier,
+    change: ((TimerDisplayControl) -> TimerDisplayControl) -> Unit,
+) {
+    SectionCard(
+        modifier = modifier,
+        title = stringResource(Res.string.ranking_control_display),
+        titleStyle = MaterialTheme.typography.titleLarge,
+        centerTitle = true,
+        verticalSpacing = 12.dp,
+    ) {
+        // A Timer without a tournament shows no logos.
+        if (!independent) {
+            if (showOrganizerLogo) {
+                MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
+                    Text(stringResource(Res.string.organizer_logo_on_screen), modifier = Modifier.weight(1f))
+                }
+            }
+            MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
+                Text(stringResource(Res.string.ema_logo_on_screen), modifier = Modifier.weight(1f))
+            }
+        }
+        // The theme of the projected Timer, not of this screen.
+        val preference = when (control.dark) {
+            null -> ThemePreference.System
+            false -> ThemePreference.Light
+            true -> ThemePreference.Dark
+        }
+        val select: (ThemePreference) -> Unit = { option ->
+            change {
+                it.copy(
+                    dark = when (option) {
+                        ThemePreference.System -> null
+                        ThemePreference.Light -> false
+                        ThemePreference.Dark -> true
+                    },
+                )
+            }
+        }
+        CompositionLocalProvider(
+            LocalThemeController provides ThemeController(
+                preference = preference,
+                isDarkTheme = control.dark == true,
+                onTogglePreference = { select(preference.next()) },
+                onSelectPreference = select,
+            ),
+        ) {
+            ThemeSelector()
+        }
+        // The language that the room reads, English by default (Ernesto, 2026-11-29).
+        ProjectionLanguageSelector(Projection.TIMER, Modifier.fillMaxWidth())
+    }
+}

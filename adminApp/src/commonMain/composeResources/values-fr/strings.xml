@@ -230,6 +230,11 @@
     <string name="remove_substitution">Supprimer le remplacement</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Minuteur</string>
+    <string name="timer_control">Contrôle du minuteur</string>
+    <string name="timer_control_not_open_title">Le minuteur n'est pas projeté</string>
+    <string name="timer_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous pilotez l'horloge d'ici.</string>
+    <string name="open_projection">Ouvrir la projection</string>
+    <string name="open_another_projection">Ouvrir une autre projection</string>
     <string name="rankings">Classements</string>
     <string name="schedule_round_invalid_date">Le tour %1$d a une date non valide.</string>
     <string name="schedule_round_outside_range">Le tour %1$d doit être dans la période du tournoi.</string>

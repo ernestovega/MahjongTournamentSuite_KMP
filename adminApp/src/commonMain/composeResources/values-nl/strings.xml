@@ -230,6 +230,11 @@
     <string name="remove_substitution">Vervanging verwijderen</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Timerbediening</string>
+    <string name="timer_control_not_open_title">De timer wordt niet geprojecteerd</string>
+    <string name="timer_control_not_open_message">Open hem en sleep het venster naar de projector. De klok bedien je van hieruit.</string>
+    <string name="open_projection">Projectie openen</string>
+    <string name="open_another_projection">Nog een projectie openen</string>
     <string name="rankings">Klassementen</string>
     <string name="schedule_round_invalid_date">Ronde %1$d heeft een ongeldige datum.</string>
     <string name="schedule_round_outside_range">Ronde %1$d moet binnen de toernooidata vallen.</string>

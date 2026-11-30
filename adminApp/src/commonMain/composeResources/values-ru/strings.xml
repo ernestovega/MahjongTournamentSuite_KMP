@@ -230,6 +230,11 @@
     <string name="remove_substitution">Отменить замену</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Таймер</string>
+    <string name="timer_control">Управление таймером</string>
+    <string name="timer_control_not_open_title">Таймер не выведен на проектор</string>
+    <string name="timer_control_not_open_message">Откройте его и перетащите окно на проектор. Часами управляйте отсюда.</string>
+    <string name="open_projection">Открыть проекцию</string>
+    <string name="open_another_projection">Открыть ещё одну проекцию</string>
     <string name="rankings">Рейтинги</string>
     <string name="schedule_round_invalid_date">У раунда %1$d неправильная дата.</string>
     <string name="schedule_round_outside_range">Раунд %1$d должен быть в пределах дат турнира.</string>

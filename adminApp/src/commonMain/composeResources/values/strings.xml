@@ -230,6 +230,11 @@
     <string name="remove_substitution">Remove substitution</string>
     <string name="mahjongtournamentsuite">MahjongTournamentSuite</string>
     <string name="timer">Timer</string>
+    <string name="timer_control">Timer control</string>
+    <string name="timer_control_not_open_title">The Timer is not projected</string>
+    <string name="timer_control_not_open_message">Open it and move its window to the projector. You run the clock from here.</string>
+    <string name="open_projection">Open projection</string>
+    <string name="open_another_projection">Open another projection</string>
     <string name="rankings">Rankings</string>
     <string name="schedule_round_invalid_date">Round %1$d has an invalid date.</string>
     <string name="schedule_round_outside_range">Round %1$d must be inside the tournament date range.</string>

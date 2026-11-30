@@ -120,6 +120,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.components.toTournamentColorOrNull
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.leaveAdminForPlayerApp
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
@@ -401,7 +402,7 @@ fun TournamentsScreen(
         },
         actions = {
             // A Timer without a tournament, for any use apart from a tournament. It changes no data.
-            AppTopBarTimerAction(onTimer = { openTimer(navController, tournamentId = null) })
+            AppTopBarTimerAction(onTimer = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) })
             AppTopBarActions(
                 onOrganizations = { navController.navigate(OrganizationsRoute) },
                 onPlayerBase = {
