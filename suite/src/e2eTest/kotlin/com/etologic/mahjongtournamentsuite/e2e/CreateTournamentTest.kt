@@ -16,17 +16,14 @@ class CreateTournamentTest : AdminE2eTest() {
     @AfterTest
     fun deleteCreatedTournaments() = onlyWithBackend { E2eApi.deleteTournamentsNamed("E2E created") }
 
-    /** The form shows its fields in tabs: General, Venue, Organizers and Schedule. */
-    private fun openTab(name: String) {
-        c.clickLastButton(name)
-    }
-
+    /** The form shows all its sections on one page, one under the other: no tabs to open. */
     private fun fillValidForm(players: String, rounds: String) {
         c.field("Name").performTextInputText("E2E created")
         c.field("Short name").performTextInputText("E2E")
         c.field("Players").performTextReplacementText(players)
         c.field("Rounds").performTextReplacementText(rounds)
-        openTab("Venue")
+        // The form has no default duration: the organizer types it.
+        c.field("Match duration (minutes)").performTextReplacementText("120")
         c.chooseInSelectField("Country", "Spain")
         c.field("City").performTextInputText("Madrid")
         c.field("Venue name").performTextInputText("E2E club")
@@ -34,14 +31,11 @@ class CreateTournamentTest : AdminE2eTest() {
         c.field("Contact email").performTextInputText("e2e@example.com")
         rounds.toIntOrNull()?.takeIf { it > 0 }?.let { fillRoundSchedules(it) }
         // A tournament needs a main organizer, which gives it its logo and color.
-        openTab("Organizers")
         c.chooseInSelectField("Main organizer", ORGANIZER)
-        openTab("General")
     }
 
     /** Every round needs a date and a start time. The rounds play today, one hour apart. */
     private fun fillRoundSchedules(rounds: Int, skipStartTimeOfRound: Int? = null) {
-        openTab("Schedule")
         c.waitForText("Round $rounds")
         val today = todayDdMmYyyy()
         val dates = c.onAllNodes(hasSetTextAction() and hasText("Date"))
@@ -71,11 +65,12 @@ class CreateTournamentTest : AdminE2eTest() {
     }
 
     @Test
-    fun formShowsDefaults() = e2e {
+    fun formShowsItsSectionsWithoutDefaultsForTheFormat() = e2e {
         openForm()
-        c.waitForText("60")
-        c.waitForText("7")
-        c.clickButton("Schedule")
+        listOf("Tournament", "Format", "Scoring", "Venue", "Organization", "Dates and schedule").forEach { c.waitForText(it) }
+        // No players, rounds or duration by default, so the schedule waits for the rounds.
+        c.waitForText("Enter a valid number of rounds to configure their start times.")
+        c.field("Rounds").performTextReplacementText("7")
         c.waitForText("Tournament schedule")
         c.waitForText("Round 7")
     }
@@ -108,7 +103,6 @@ class CreateTournamentTest : AdminE2eTest() {
     fun venueIsRequired() = e2e {
         openForm()
         c.clickButton("Create")
-        openTab("Venue")
         c.waitForText("Add a Google Maps link, or type the venue name and the address.")
     }
 
@@ -116,17 +110,14 @@ class CreateTournamentTest : AdminE2eTest() {
     fun contactEmailIsRequired() = e2e {
         openForm()
         c.clickButton("Create")
-        openTab("Venue")
         c.waitForText("Contact email is required.")
     }
 
     @Test
     fun contactEmailMustBeValid() = e2e {
         openForm()
-        openTab("Venue")
         c.field("Contact email").performTextInputText("not an email")
         c.clickButton("Create")
-        openTab("Venue")
         c.waitForText("Use a valid email address.")
     }
 
@@ -195,11 +186,10 @@ class CreateTournamentTest : AdminE2eTest() {
         .json().getJSONArray("tournaments").let { list -> (0 until list.length()).map { list.getJSONObject(it) }.first { it.getString("name") == name } }
 
     @Test
-    fun matchTimeFieldsShowTheDefaults() = e2e {
+    fun matchTimeFieldsAndTheTimeZoneOfTheDevice() = e2e {
         openForm()
-        listOf("Match duration (minutes)", "120", "Finish the hand in play").forEach { c.waitForText(it) }
+        listOf("Match duration (minutes)", "Finish the hand in play").forEach { c.waitForText(it) }
         c.assertNoText("Extra time (minutes)")
-        openTab("Venue")
         c.waitForText("Time zone")
         // The field shows the offset and the name, for example "UTC +0 · UTC".
         c.waitForText(expectedTimeZone(), substring = true)
