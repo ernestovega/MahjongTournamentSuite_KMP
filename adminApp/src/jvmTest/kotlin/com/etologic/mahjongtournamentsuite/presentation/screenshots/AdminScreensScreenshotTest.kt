@@ -544,7 +544,7 @@ class AdminScreensScreenshotTest {
             waitForIdle()
         },
     ) {
-        // Before the decisive round the top three shows: the organizer hid it for the reveal.
+        // Before the last round the top three shows: the organizer hid it for the reveal.
         RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = false, initialControl = RankingDisplayControl(playing = false, showTopThree = false))
     }
 

@@ -12,8 +12,10 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.syncHands
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class RankingPresenterTest {
     private fun server(): FakeTournamentRepository = FakeTournamentRepository().also {
@@ -68,6 +70,19 @@ class RankingPresenterTest {
         assertEquals(1, first.roundInPlay)
         assertSame(snapshot, presenter.upToRound(snapshot, null))
         assertSame(snapshot, presenter.upToRound(snapshot, 2))
+    }
+
+    @Test
+    fun thePodiumIsSecretOnlyOnceTheLastRoundHasResultsEvenWhenTheResultsHideEarlier() = runTest {
+        val repository = server().apply {
+            tournaments = tournaments.map { it.copy(hideResultsFromRound = 1) }
+            seed(syncTable(version = 3, roundId = 1, tableId = 1, isCompleted = true))
+        }
+        val presenter = presenter(repository)
+        assertFalse(assertIs<AppResult.Success<RankingSnapshot>>(presenter.load("t1")).value.podiumSecret)
+
+        repository.seed(syncTable(version = 4, roundId = 2, tableId = 1, isCompleted = true))
+        assertTrue(assertIs<AppResult.Success<RankingSnapshot>>(presenter.load("t1", force = true)).value.podiumSecret)
     }
 
     @Test
