@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -270,7 +271,7 @@ class RankingScreenUiTest {
 
         // The winner and the next two hide behind "???" until the organizer reveals them.
         assertTrue(!shown("PLAYER 1"))
-        // In the round that decides the prize giving the podium has the first screen to itself (Ernesto, 2026-11-30).
+        // In the last round the podium has the first screen to itself (Ernesto, 2026-11-30).
         assertTrue(!shown("PLAYER 2") && !shown("PLAYER 4"))
         onNodeWithText("Reveal 3rd place").performClick()
         pressClock += 1.seconds
@@ -445,6 +446,9 @@ class RankingScreenUiTest {
         runOnIdle { screen.shown(false) }
         waitForIdle()
         onNodeWithTag("ranking_control_projection_hidden").assertExists()
+        // The control shows it paused, and its play button waits for the projection.
+        onNodeWithTag("ranking_control_play").assertIsNotEnabled()
+        onAllNodesWithText("Paused", substring = true).onFirst().assertExists()
         val left = RankingDisplayLink.status.value.getValue("t1").remainingSeconds
         pass(30)
         assertEquals(left, RankingDisplayLink.status.value.getValue("t1").remainingSeconds, "the countdown went on out of sight")
@@ -452,6 +456,7 @@ class RankingScreenUiTest {
         runOnIdle { screen.shown(true) }
         waitForIdle()
         onAllNodesWithTag("ranking_control_projection_hidden").assertCountEquals(0)
+        onNodeWithTag("ranking_control_play").assertIsEnabled()
         pass(2)
         assertTrue(RankingDisplayLink.status.value.getValue("t1").remainingSeconds < left, "the countdown did not go on")
     }

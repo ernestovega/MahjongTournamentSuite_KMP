@@ -220,6 +220,9 @@ private fun PlaybackCard(
 ) {
     val pages = status.pages
     val current = pages.getOrNull(status.pageIndex)
+    // While the room cannot see the projection it waits, so this screen shows it paused and its button waits too; it
+    // goes on by itself when it shows again (Ernesto, 2026-11-30).
+    val running = control.playing && !status.hidden
     SectionCard(title = stringResource(Res.string.ranking_control_playback)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             // Back and on one screen, part by part and list by list (Ernesto, 2026-11-30).
@@ -231,11 +234,12 @@ private fun PlaybackCard(
             }
             FocusedIconButton(
                 onClick = { change { it.copy(playing = !it.playing) } },
+                enabled = !status.hidden,
                 buttonModifier = Modifier.size(56.dp).testTag("ranking_control_play"),
             ) {
                 Icon(
-                    imageVector = if (control.playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = stringResource(if (control.playing) Res.string.paging_pause else Res.string.paging_start),
+                    imageVector = if (running) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = stringResource(if (running) Res.string.paging_pause else Res.string.paging_start),
                     modifier = Modifier.size(40.dp),
                 )
             }
@@ -255,7 +259,7 @@ private fun PlaybackCard(
                 // The screen of a long list that the room sees, as "Part 1 of 3" (Ernesto, 2026-11-27).
                 val part = if (status.parts > 1) stringResource(Res.string.ranking_control_part, status.part, status.parts) + " · " else ""
                 Text(
-                    part + if (control.playing) {
+                    part + if (running) {
                         stringResource(Res.string.ranking_control_next_in, status.remainingSeconds)
                     } else {
                         stringResource(Res.string.ranking_control_paused)
@@ -346,7 +350,7 @@ private fun ListsCard(
         ) {
             Text(stringResource(Res.string.show_first_3))
         }
-        // By default in the round that decides the prize giving, as the hidden top three (Ernesto, 2026-11-30).
+        // By default only in the last round, as the hidden top three (Ernesto, 2026-11-30).
         MtsCheckboxRow(
             checked = control.podiumAlone(status.podiumSecret),
             onCheckedChange = { alone -> change { it.copy(podiumPage = alone) } },
