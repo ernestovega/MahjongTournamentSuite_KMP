@@ -469,11 +469,11 @@ class RankingScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
         val last = RankingDisplayLink.status.value.getValue("t1").roundsWithResults.last()
         assertEquals(last, RankingDisplayLink.status.value.getValue("t1").round)
-        onNodeWithTag("ranking_control_rounds").assertExists()
+        onNodeWithTag("round_tabs").assertExists()
         // A round with no results yet cannot be chosen.
-        RankingDisplayLink.status.value.getValue("t1").numRounds.takeIf { it > last }?.let { onNodeWithTag("round_chip_${last + 1}").assertIsNotEnabled() }
+        RankingDisplayLink.status.value.getValue("t1").numRounds.takeIf { it > last }?.let { onNodeWithTag("round_tab_${last + 1}").assertIsNotEnabled() }
 
-        onNodeWithTag("round_chip_$last").performClick()
+        onNodeWithTag("round_tab_$last").performClick()
         waitForIdle()
         assertEquals(null, RankingDisplayLink.control("t1").round, "the last round follows the new results")
     }

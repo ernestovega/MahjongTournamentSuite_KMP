@@ -10,13 +10,11 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
@@ -54,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
@@ -64,7 +63,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -87,6 +85,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.podium_place_2
 import mahjongtournamentsuite.adminapp.generated.resources.podium_place_3
 import mahjongtournamentsuite.adminapp.generated.resources.podium_place_revealed
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_auto_rows
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_auto_rows_help
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_display
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_hidden_message
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_lists
@@ -99,9 +99,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_part
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_paused
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_playback
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_podium_page
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_podium_page_help
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_previous_step
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_projection_hidden
-import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_projection_hidden_title
+import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_first_3_help
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_show_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_rows_per_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_seconds_per_page
@@ -166,49 +167,43 @@ fun RankingControlScreen(
         },
     ) {
         Column {
-            // The round whose ranking shows, as the round chips of the Timer control (Ernesto, 2026-11-30): the rounds with
-            // results can be chosen, and the last one follows the new results.
+            // The round whose ranking shows, as tabs joined to the top bar like in the tournament (Ernesto, 2026-11-30): the
+            // rounds with results can be chosen, and the last one follows the new results.
             if (status != null && status.numRounds > 0 && status.roundsWithResults.isNotEmpty()) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val last = status.roundsWithResults.last()
-                    // The first chip lines up with the cards under it.
-                    val side = maxOf(MtsTheme.spacing.lg, (maxWidth - RANKING_CONTROL_MAX_WIDTH) / 2 + MtsTheme.spacing.lg)
-                    RoundStrip(
-                        numRounds = status.numRounds,
-                        selected = status.round ?: last,
-                        runningRound = null,
-                        allTables = null,
-                        openTablesByRound = emptyMap(),
-                        contentPadding = PaddingValues(horizontal = side),
-                        modifier = Modifier.padding(top = MtsTheme.spacing.md).testTag("ranking_control_rounds"),
-                        enabled = { it <= last },
-                        onSelect = { round -> change { it.copy(round = round.takeIf { r -> r < last }, revealed = emptyMap()) } },
-                    )
-                }
+                val last = status.roundsWithResults.last()
+                ControlRoundTabs(
+                    numRounds = status.numRounds,
+                    selected = status.round ?: last,
+                    enabled = { it <= last },
+                    onSelect = { round -> change { it.copy(round = round.takeIf { r -> r < last }, revealed = emptyMap()) } },
+                )
             }
+            // The cards over the whole width, in columns that stack on a narrow screen, like the statistics
+            // (Ernesto, 2026-11-30).
             ScreenColumn(
                 modifier = Modifier.weight(1f),
-                maxWidth = RANKING_CONTROL_MAX_WIDTH,
+                maxWidth = Dp.Infinity,
                 scrollable = true,
-                contentPadding = PaddingValues(MtsTheme.spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                contentPadding = PaddingValues(0.dp),
             ) {
-                if (status == null) {
-                    SectionCard(
-                        modifier = Modifier.testTag("ranking_control_not_open"),
-                        title = stringResource(Res.string.ranking_control_not_open_title),
-                    ) {
-                        Text(stringResource(Res.string.ranking_control_not_open_message))
-                        FocusedButton(onClick = openProjection) {
-                            ButtonText(stringResource(Res.string.open_projection))
+                ControlCardsGrid {
+                    if (status == null) {
+                        SectionCard(
+                            modifier = Modifier.testTag("ranking_control_not_open"),
+                            title = stringResource(Res.string.ranking_control_not_open_title),
+                        ) {
+                            Text(stringResource(Res.string.ranking_control_not_open_message))
+                            FocusedButton(onClick = openProjection) {
+                                ButtonText(stringResource(Res.string.open_projection))
+                            }
                         }
+                    } else {
+                        PlaybackCard(control, status, ::change)
+                        if (status.resultsHidden) HiddenResultsCard(control, ::change)
+                        ListsCard(control, status, ::change)
                     }
-                } else {
-                    PlaybackCard(control, status, ::change)
-                    if (status.resultsHidden) HiddenResultsCard(control, ::change)
-                    ListsCard(control, status, ::change)
+                    DisplayCard(control, status, ::change)
                 }
-                DisplayCard(control, status, ::change)
             }
         }
     }
@@ -299,10 +294,7 @@ private fun OnScreenHeader(title: String, status: RankingDisplayStatus) {
     }
 }
 
-/**
- * Back, play and on, like a player: the screen before and the next one with their names, and the big round play in the
- * middle (Ernesto, 2026-11-30). On a phone the two sides keep only their icons.
- */
+/** Back, play and on, like a player: the big round play in the middle and only the icons at its sides (Ernesto, 2026-11-30). */
 @Composable
 private fun PlaybackButtons(
     control: RankingDisplayControl,
@@ -310,22 +302,20 @@ private fun PlaybackButtons(
     running: Boolean,
     change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
 ) {
-    val compact = LocalCompactLayout.current
+    // The play stays in the middle of the card, whatever the length of the texts at its sides (Ernesto, 2026-11-30).
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
     ) {
         val previous = stringResource(Res.string.ranking_control_previous_step)
         val next = stringResource(Res.string.ranking_control_next_step)
-        FocusedOutlinedButton(
-            onClick = { change { it.step(-1) } },
-            buttonModifier = Modifier.testTag("ranking_control_previous"),
-        ) {
-            Icon(Icons.Default.SkipPrevious, contentDescription = if (compact) previous else null)
-            if (!compact) {
-                Spacer(Modifier.width(MtsTheme.spacing.sm))
-                ButtonText(previous)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            FocusedOutlinedButton(
+                onClick = { change { it.step(-1) } },
+                buttonModifier = Modifier.testTag("ranking_control_previous"),
+            ) {
+                Icon(Icons.Default.SkipPrevious, contentDescription = previous)
             }
         }
         FocusedButton(
@@ -341,15 +331,13 @@ private fun PlaybackButtons(
                 modifier = Modifier.size(36.dp),
             )
         }
-        FocusedOutlinedButton(
-            onClick = { change { it.step(1) } },
-            buttonModifier = Modifier.testTag("ranking_control_next"),
-        ) {
-            if (!compact) {
-                ButtonText(next)
-                Spacer(Modifier.width(MtsTheme.spacing.sm))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            FocusedOutlinedButton(
+                onClick = { change { it.step(1) } },
+                buttonModifier = Modifier.testTag("ranking_control_next"),
+            ) {
+                Icon(Icons.Default.SkipNext, contentDescription = next)
             }
-            Icon(Icons.Default.SkipNext, contentDescription = if (compact) next else null)
         }
     }
 }
@@ -363,12 +351,14 @@ private fun ProjectionHiddenWarning() {
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().testTag("ranking_control_projection_hidden"),
     ) {
-        Row(Modifier.padding(MtsTheme.spacing.md), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+        // One short line (Ernesto, 2026-11-30).
+        Row(
+            Modifier.padding(MtsTheme.spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+        ) {
             Icon(Icons.Default.VisibilityOff, contentDescription = null)
-            Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-                Text(stringResource(Res.string.ranking_control_projection_hidden_title), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(Res.string.ranking_control_projection_hidden), style = MaterialTheme.typography.bodyMedium)
-            }
+            Text(stringResource(Res.string.ranking_control_projection_hidden), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -407,20 +397,21 @@ private fun ListsCard(
     change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
 ) {
     SectionCard(title = stringResource(Res.string.ranking_control_lists)) {
-        MtsCheckboxRow(
+        // Switches, each with what it does (Ernesto, 2026-11-30).
+        ExplainedSwitch(
+            text = stringResource(Res.string.show_first_3),
+            explanation = stringResource(Res.string.ranking_control_show_first_3_help),
             checked = control.showsTopThree(status.podiumSecret),
             onCheckedChange = { show -> change { it.withShowTopThree(show) } },
-        ) {
-            Text(stringResource(Res.string.show_first_3))
-        }
+        )
         // By default only in the last round, as the hidden top three (Ernesto, 2026-11-30).
-        MtsCheckboxRow(
+        ExplainedSwitch(
+            text = stringResource(Res.string.ranking_control_podium_page),
+            explanation = stringResource(Res.string.ranking_control_podium_page_help),
             checked = control.podiumAlone(status.podiumSecret),
             onCheckedChange = { alone -> change { it.copy(podiumPage = alone) } },
             modifier = Modifier.testTag("ranking_control_podium_page"),
-        ) {
-            Text(stringResource(Res.string.ranking_control_podium_page))
-        }
+        )
         // With the top three on screen there is nothing to reveal, so the lines of the reveal go (Ernesto, 2026-11-27).
         val revealLines = if (control.showsTopThree(status.podiumSecret)) emptyList() else status.pages
         val compact = LocalCompactLayout.current
@@ -556,8 +547,16 @@ private fun DisplayCard(
     change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
 ) {
     val maxRows = minOf(MAX_ROWS_PER_SCROLL, maxOf(MIN_ROWS_PER_SCROLL, status?.maxRowsPerScroll ?: MAX_ROWS_PER_SCROLL))
-    val rows = control.rowsPerScroll.coerceIn(MIN_ROWS_PER_SCROLL, maxRows)
+    // With the automatic rows the slider shows the rows of the list on show, and waits (Ernesto, 2026-11-30).
+    val rows = (if (control.autoRows) status?.rowsPerScroll ?: control.rowsPerScroll else control.rowsPerScroll).coerceIn(MIN_ROWS_PER_SCROLL, maxRows)
     SectionCard(title = stringResource(Res.string.ranking_control_display)) {
+        ExplainedSwitch(
+            text = stringResource(Res.string.ranking_control_auto_rows),
+            explanation = stringResource(Res.string.ranking_control_auto_rows_help),
+            checked = control.autoRows,
+            onCheckedChange = { auto -> change { it.copy(autoRows = auto, rowsPerScroll = if (auto) it.rowsPerScroll else rows) } },
+            modifier = Modifier.testTag("ranking_control_auto_rows"),
+        )
         // Sliders with their value, not steppers (Ernesto, 2026-11-27).
         SliderSetting(
             label = stringResource(Res.string.ranking_rows_per_screen),
@@ -566,6 +565,7 @@ private fun DisplayCard(
             valueText = { it.toString() },
             onValueChange = { value -> change { it.copy(rowsPerScroll = value) } },
             tag = "ranking_control_rows",
+            enabled = !control.autoRows,
         )
         SliderSetting(
             label = stringResource(Res.string.ranking_seconds_per_page),
@@ -626,9 +626,10 @@ private fun SliderSetting(
     valueText: @Composable (Int) -> String,
     onValueChange: (Int) -> Unit,
     tag: String,
+    enabled: Boolean = true,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val enabled = range.last > range.first
+    val canMove = enabled && range.last > range.first
     val valueLabel = valueText(value)
     // The chosen value over the thumb, and the minimum and the maximum at the ends (Ernesto, 2026-11-27).
     Column(Modifier.fillMaxWidth()) {
@@ -639,11 +640,11 @@ private fun SliderSetting(
                 value = value.toFloat(),
                 onValueChange = { onValueChange(it.roundToInt().coerceIn(range)) },
                 valueRange = range.first.toFloat()..range.last.toFloat().coerceAtLeast(range.first + 1f),
-                enabled = enabled,
+                enabled = canMove,
                 interactionSource = interactionSource,
                 thumb = {
                     Box(contentAlignment = Alignment.Center) {
-                        SliderDefaults.Thumb(interactionSource = interactionSource, enabled = enabled)
+                        SliderDefaults.Thumb(interactionSource = interactionSource, enabled = canMove)
                         ValueIndicator(valueLabel)
                     }
                 },
@@ -700,5 +701,19 @@ internal fun rankingControlActions(before: RankingDisplayControl, after: Ranking
     return actions
 }
 
-/** The width of the cards of the control screen. */
-private val RANKING_CONTROL_MAX_WIDTH = 760.dp
+/** A switch with its name and, under it, what it does (Ernesto, 2026-11-30). */
+@Composable
+private fun ExplainedSwitch(
+    text: String,
+    explanation: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MtsSwitchRow(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
+            Text(text)
+            Text(explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

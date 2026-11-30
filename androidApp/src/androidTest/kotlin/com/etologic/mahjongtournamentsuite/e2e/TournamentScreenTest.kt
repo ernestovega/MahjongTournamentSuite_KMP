@@ -1,6 +1,8 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import org.junit.Test
@@ -23,8 +25,8 @@ class TournamentScreenTest : AdminE2eTest() {
     @Test
     fun liveTournamentShowsTheTableNavigationButtons() {
         open("Test - Live ongoing tournament")
-        c.waitForText("Previous round")
-        c.waitForText("Next round")
+        c.waitForText("Round 1")
+        c.waitForText("Round 5")
         c.waitForText("Hands")
         c.waitForText("Total Scores")
     }
@@ -49,14 +51,12 @@ class TournamentScreenTest : AdminE2eTest() {
     }
 
     @Test
-    fun nextAndPreviousRoundChangeTheRound() {
+    fun theRoundTabsChangeTheRound() {
         open("Test - Live ongoing tournament")
-        c.clickButton("Previous round")
-        c.waitForText("Round 3")
-        c.clickButton("Next round")
-        c.waitForText("Round 4")
-        c.clickButton("Next round")
-        c.waitForText("Round 5")
+        c.goToRound(3)
+        c.onNode(hasTestTag("round_tab_3")).assertIsSelected()
+        c.goToRound(5)
+        c.onNode(hasTestTag("round_tab_5")).assertIsSelected()
     }
 
     @Test
@@ -70,7 +70,7 @@ class TournamentScreenTest : AdminE2eTest() {
     fun notStartedTournamentShowsEmptyTables() {
         open("Test - Registered, not started")
         c.waitForText("Round 1")
-        c.waitForText("Next round")
+        c.waitForText("Round 2")
     }
 
     @Test

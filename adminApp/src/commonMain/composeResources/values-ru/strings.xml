@@ -111,8 +111,7 @@
     <string name="next_ranking_list">Следующий список рейтинга</string>
     <string name="ranking_control_previous_step">Предыдущий экран</string>
     <string name="ranking_control_next_step">Следующий экран</string>
-    <string name="ranking_control_projection_hidden_title">Проекция не видна</string>
-    <string name="ranking_control_projection_hidden">Её вкладка в фоне или окно свёрнуто. Твои изменения и обратный отсчёт ждут, пока она снова станет видна.</string>
+    <string name="ranking_control_projection_hidden">Проекция не видна; она продолжится автоматически, когда снова станет видна</string>
     <string name="show_fewer_rows">Показать меньше строк</string>
     <string name="show_more_rows">Показать больше строк</string>
     <string name="use_a_shorter_page_interval">Сократить интервал смены страниц</string>
@@ -539,6 +538,7 @@
     <string name="timer_gong_start">Старт</string>
     <string name="timer_gong_resume">Продолжить</string>
     <string name="round_table_header">Раунд %1$d • Стол %2$d</string>
+    <string name="table_header">Стол %1$d</string>
     <string name="used_by">Используется: %1$s</string>
     <string name="showing_first_of">Показаны первые %1$d из %2$d. Введите больше, чтобы сузить список.</string>
     <string name="paging_pause">Приостановить автоматическое листание</string>
@@ -845,6 +845,7 @@
     <string name="round_control_closed">Закрыто</string>
     <string name="round_control_manual_warning">Этот раунд в ручном режиме: часы больше не решают, что могут делать игроки.\nТак будет, пока вы снова не поставите всё на По часам.</string>
     <string name="round_control_tables">Столы</string>
+    <string name="round_control_tables_completed">Завершено столов: %1$d из %2$d</string>
     <string name="round_control_tables_help">Статус (Идёт игра / Завершён)\nТа же отметка, что и переключатель Завершён в редакторе столов. Завершённый стол не принимает раздачи.\n\nВвод раздач\n• Как в раунде: использует режим раунда.\n• Открыто или Закрыто: важнее режима раунда.</string>
     <string name="round_control_table_completed">Завершён</string>
     <string name="round_control_table_all_hands_done">На этом столе сыграны все раздачи, поэтому он остаётся завершённым.\n\nЧтобы открыть его снова, измените одну из его раздач в редакторе столов.</string>
@@ -1325,6 +1326,10 @@
     <string name="ranking_control">Управление проецируемым рейтингом</string>
     <string name="ranking_control_button">Управление рейтингом</string>
     <string name="ranking_control_podium_page">Пьедестал на отдельном экране</string>
+    <string name="ranking_control_podium_page_help">Первый экран каждого списка показывает только первые три места, крупнее. Остальной список начинается со следующего экрана. Если выключено, пьедестал делит первый экран со следующими местами.</string>
+    <string name="ranking_control_show_first_3_help">Если выключено, первые три места каждого списка скрыты, и ты открываешь их по одному: третье, второе и первое.</string>
+    <string name="ranking_control_auto_rows">Строки под каждый список</string>
+    <string name="ranking_control_auto_rows_help">Каждый список занимает как можно меньше экранов, не более 30 строк на экран, и делит строки поровну между ними. Если выключено, строки выбираешь ты.</string>
     <string name="ranking_control_not_open_title">Проецируемый рейтинг не открыт</string>
     <string name="ranking_control_not_open_message">Откройте его и перетащите окно на проектор. Управляйте им отсюда.</string>
     <string name="open_projection">Открыть проекцию</string>

@@ -111,8 +111,7 @@
     <string name="next_ranking_list">Liste de classement suivante</string>
     <string name="ranking_control_previous_step">Écran précédent</string>
     <string name="ranking_control_next_step">Écran suivant</string>
-    <string name="ranking_control_projection_hidden_title">La projection n’est pas visible</string>
-    <string name="ranking_control_projection_hidden">Son onglet est en arrière-plan ou sa fenêtre est réduite. Vos changements et son compte à rebours attendent qu’elle soit de nouveau visible.</string>
+    <string name="ranking_control_projection_hidden">La projection n’est pas visible ; elle reprendra automatiquement quand elle sera de nouveau visible</string>
     <string name="show_fewer_rows">Afficher moins de lignes</string>
     <string name="show_more_rows">Afficher plus de lignes</string>
     <string name="use_a_shorter_page_interval">Utiliser un intervalle de page plus court</string>
@@ -533,6 +532,7 @@
     <string name="timer_gong_start">Démarrer</string>
     <string name="timer_gong_resume">Reprendre</string>
     <string name="round_table_header">Tour %1$d • Table %2$d</string>
+    <string name="table_header">Table %1$d</string>
     <string name="used_by">Utilisé par %1$s</string>
     <string name="showing_first_of">Affichage des %1$d premiers sur %2$d. Tapez plus pour réduire la liste.</string>
     <string name="paging_pause">Mettre en pause le défilement automatique</string>
@@ -827,6 +827,7 @@
     <string name="round_control_closed">Fermé</string>
     <string name="round_control_manual_warning">Ce tour est en mode manuel : l'horloge ne décide plus de ce que les joueurs peuvent faire.\nIl reste ainsi jusqu'à ce que vous remettiez tout sur Selon l'horloge.</string>
     <string name="round_control_tables">Tables</string>
+    <string name="round_control_tables_completed">%1$d tables terminées sur %2$d</string>
     <string name="round_control_tables_help">Statut (En jeu / Terminée)\nLa même marque que l'interrupteur Completed de l'éditeur de tables. Une table terminée n'accepte plus de mains.\n\nSaisie des mains\n• Comme le tour : utilise le mode du tour.\n• Ouvert ou Fermé : l'emporte sur le tour.</string>
     <string name="round_control_table_completed">Terminée</string>
     <string name="round_control_table_all_hands_done">Cette table a toutes ses mains faites, elle reste donc terminée.\n\nPour la rouvrir, modifiez une de ses mains dans l'éditeur de tables.</string>
@@ -1271,6 +1272,10 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control">Contrôle du classement projeté</string>
     <string name="ranking_control_button">Contrôle du classement</string>
     <string name="ranking_control_podium_page">Podium sur un écran à part</string>
+    <string name="ranking_control_podium_page_help">Le premier écran de chaque liste montre seulement ses trois premiers, en plus grand. Le reste de la liste commence à l’écran suivant. Désactivé, le podium partage le premier écran avec les places suivantes.</string>
+    <string name="ranking_control_show_first_3_help">Désactivé, les trois premiers de chaque liste restent cachés et vous les dévoilez un par un : troisième, deuxième et premier.</string>
+    <string name="ranking_control_auto_rows">Lignes adaptées à chaque liste</string>
+    <string name="ranking_control_auto_rows_help">Chaque liste prend le moins d’écrans possible, avec 30 lignes au plus par écran, et répartit ses lignes également entre eux. Désactivé, vous choisissez les lignes.</string>
     <string name="ranking_control_not_open_title">Le classement projeté n'est pas ouvert</string>
     <string name="ranking_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous le pilotez d'ici.</string>
     <string name="open_projection">Ouvrir la projection</string>

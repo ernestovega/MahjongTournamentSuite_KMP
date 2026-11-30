@@ -111,8 +111,7 @@
     <string name="next_ranking_list">Next ranking list</string>
     <string name="ranking_control_previous_step">Previous screen</string>
     <string name="ranking_control_next_step">Next screen</string>
-    <string name="ranking_control_projection_hidden_title">The projection is not on screen</string>
-    <string name="ranking_control_projection_hidden">Its tab is in the background or its window is minimized. Your changes and its countdown wait until it shows again.</string>
+    <string name="ranking_control_projection_hidden">The projection is not visible; it will resume automatically when it is visible again</string>
     <string name="show_fewer_rows">Show fewer rows</string>
     <string name="show_more_rows">Show more rows</string>
     <string name="use_a_shorter_page_interval">Use a shorter page interval</string>
@@ -533,6 +532,7 @@
     <string name="timer_gong_start">Start</string>
     <string name="timer_gong_resume">Resume</string>
     <string name="round_table_header">Round %1$d • Table %2$d</string>
+    <string name="table_header">Table %1$d</string>
     <string name="used_by">Used by %1$s</string>
     <string name="showing_first_of">Showing the first %1$d of %2$d. Type more to narrow the list.</string>
     <string name="paging_pause">Pause automatic paging</string>
@@ -827,6 +827,7 @@
     <string name="round_control_closed">Closed</string>
     <string name="round_control_manual_warning">This round is in manual mode: the clock no longer decides what the players can do.\nIt stays like this until you set everything back to Follow the clock.</string>
     <string name="round_control_tables">Tables</string>
+    <string name="round_control_tables_completed">%1$d of %2$d tables completed</string>
     <string name="round_control_tables_help">Status (In play / Completed)\nThe same mark as the Completed switch of the table editor. A completed table takes no hands.\n\nHand entry\n• Like the round: uses the mode of the round.\n• Open or Closed: wins over the round.</string>
     <string name="round_control_table_completed">Completed</string>
     <string name="round_control_table_all_hands_done">This table has every hand done, so it stays completed.\n\nTo open it again, change one of its hands in the table editor.</string>
@@ -1270,7 +1271,11 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="reveal_first_place">Reveal 1st place</string>
     <string name="ranking_control">Projected ranking control</string>
     <string name="ranking_control_button">Ranking Control</string>
-    <string name="ranking_control_podium_page">Podium on a screen of its own</string>
+    <string name="ranking_control_podium_page">Podium on a separate screen</string>
+    <string name="ranking_control_podium_page_help">The first screen of each list shows only its top three, bigger. The rest of the list starts on the next screen. Off, the podium shares the first screen with the next places.</string>
+    <string name="ranking_control_show_first_3_help">Off, the first three of each list stay hidden and you reveal them one by one: third, second and first.</string>
+    <string name="ranking_control_auto_rows">Rows to fit each list</string>
+    <string name="ranking_control_auto_rows_help">Each list takes as few screens as it can, with at most 30 rows each, and shares its rows evenly among them. Off, you choose the rows.</string>
     <string name="ranking_control_not_open_title">The projected ranking is not open</string>
     <string name="ranking_control_not_open_message">Open it and move its window to the projector. You run it from here.</string>
     <string name="open_projection">Open projection</string>

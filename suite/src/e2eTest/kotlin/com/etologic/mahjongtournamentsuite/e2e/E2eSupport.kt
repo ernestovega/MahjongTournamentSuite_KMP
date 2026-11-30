@@ -338,12 +338,14 @@ fun ComposeUiTest.openTournament(name: String) {
  */
 fun ComposeUiTest.selectTable(number: Int) {
     val chip = hasTestTag("table-chip-$number")
-    // The header over the table, "Round 3 • Table 6". "Table 1" must not match "Table 12".
+    // The title of the table card, "Table 6". "Table 1" must not match "Table 12".
     val header = SemanticsMatcher("header of table $number") { node ->
-        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text.endsWith("• Table $number") } == true
+        node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Table $number" } == true
     }
     waitUntil(timeoutMillis = WAIT_MS) {
         if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
+        // The chips are at the top of the card of the table, which scrolls with the screen.
+        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
         onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
             runCatching { onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(chip) }
         }
@@ -355,14 +357,13 @@ fun ComposeUiTest.selectTable(number: Int) {
     }
 }
 
-/** Goes from the first round to [round] with the Next round button, one round at a time. */
+/** Opens [round] with its tab, under the top bar. The tabs scroll sideways when they do not fit. */
 fun ComposeUiTest.goToRound(round: Int) {
-    for (next in 2..round) {
-        clickButton("Next round")
-        waitForText("Round $next")
-        // The button ignores a second press within 500 ms.
-        E2ePlatform.sleep(700)
-    }
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("round_tab_$round")).fetchSemanticsNodes().isNotEmpty() }
+    val tab = onNode(hasTestTag("round_tab_$round"))
+    runCatching { tab.performScrollTo() }
+    tab.performClick()
+    E2ePlatform.sleep(700)
 }
 
 /** Lets the app run for a while. The test clock only moves when the test moves it, so never use Thread.sleep alone. */
@@ -499,4 +500,14 @@ fun currentTimeMillis(): Long = kotlin.time.Clock.System.now().toEpochMillisecon
 /** Runs [block] only when the local backend runs. The normal test run has none, and the tests then do nothing. */
 fun onlyWithBackend(block: () -> Unit) {
     if (E2ePlatform.backendUrl != null) block()
+}
+
+/** Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). */
+fun ComposeUiTest.openRoundControl() {
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty() }
+    if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isEmpty()) {
+        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
+        onNode(hasTestTag("round_control_fold")).performClick()
+    }
+    waitForText("What the players can do")
 }
