@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,9 +13,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
@@ -26,6 +22,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The web offers the apps: a button that opens their page, and a notice that closes for this visit or for good. */
 @OptIn(ExperimentalTestApi::class)
@@ -39,16 +36,13 @@ class WebAppsUiTest {
     fun restore() = Locale.setDefault(original)
 
     @Test
-    fun theButtonOpensThePageOfTheAppsOnlyOnTheWeb() = runComposeUiTest {
+    fun theButtonOpensTheDialogOfTheAppsOnlyOnTheWeb() = runComposeUiTest {
         var web: WebApps? by mutableStateOf(null)
         setContent {
             MtsTheme(useDarkTheme = false) {
                 CompositionLocalProvider(LocalWebApps provides web) {
-                    val nav = rememberNavController()
-                    NavHost(nav, startDestination = "home") {
-                        composable("home") { AppsTopBarButton(nav) }
-                        composable<AppsRoute> { Text("Apps page") }
-                    }
+                    AppsTopBarButton()
+                    AppsDialog()
                 }
             }
         }
@@ -57,7 +51,13 @@ class WebAppsUiTest {
         waitForIdle()
         onNodeWithText("Get the app").performClick()
         waitForIdle()
-        onNodeWithText("Apps page").assertExists()
+        onNodeWithText("MTS apps").assertExists()
+        // Opened on purpose, it only closes: no "Don't show again", no hint of where to find it.
+        onAllNodesWithText("Don't show again").assertCountEquals(0)
+        onNodeWithText("Close", ignoreCase = true).performClick()
+        waitForIdle()
+        onAllNodesWithText("MTS apps").assertCountEquals(0)
+        assertTrue(web!!.showsNotice, "closing the requested dialog leaves the notice as it was")
     }
 
     @Test

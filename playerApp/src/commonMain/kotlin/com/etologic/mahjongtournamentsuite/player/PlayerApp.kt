@@ -208,6 +208,8 @@ private fun PlayerNavigation(
         MyTableReminder(navController, sessionStorage)
         // One time, when the app shows a language that was translated with AI.
         AiTranslationNotice(onContact = { navController.navigate(SupportRoute()) })
+        // The dialog of the apps that "Get the app" opens, on whatever screen it was pressed.
+        AppsDialog()
     }
 }
 
