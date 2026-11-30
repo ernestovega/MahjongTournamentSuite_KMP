@@ -8,13 +8,14 @@ import kotlin.test.Test
 /** Clear, substitute and team edit dialogs. These tests change the live tournament and restore it afterwards. */
 class PlayerAssignmentTest : AdminE2eTest() {
     @AfterTest
-    fun restoreData() = onlyWithBackend { E2eApi.reset("test-live-ongoing") }
+    fun restoreData() = onlyWithBackend { E2eApi.reset("test-live-ongoing", UPCOMING_ID) }
 
-    private fun openPlayers() {
+    private fun openPlayers(tournament: String = "Test - Live ongoing tournament") {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
-        c.openTournament("Test - Live ongoing tournament")
-        c.waitForTournamentScreen()
-        c.clickMoreMenuButton("Players")
+        c.openTournament(tournament)
+        // A tournament with open slots opens on its players.
+        c.waitForTournamentScreenOr("Tournament players")
+        if (c.isTournamentScreen()) c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
     }
 
@@ -35,33 +36,46 @@ class PlayerAssignmentTest : AdminE2eTest() {
         c.waitForText("Tournament teams")
     }
 
+    /**
+     * Once a tournament has started, its players are substituted, not cleared (Ernesto, 2026-11-30), so Clear is in the
+     * menu of a tournament that has not started.
+     */
     @Test
     fun clearAsksForConfirmation() = e2e {
-        openPlayers()
+        openPlayers(UPCOMING)
         chooseFromPlayerMenu("Clear")
         c.waitForText("Clear assignment?")
-        c.waitForText("Remove LUCIA PEREZ from tournament player 1?")
+        c.waitForText("from tournament player 1?", substring = true)
         c.waitForText("Clear assignment")
         c.waitForText("Cancel")
     }
 
     @Test
-    fun cancelKeepsThePlayer() = e2e {
+    fun clearIsNotOfferedOnceTheTournamentStarted() = e2e {
         openPlayers()
+        c.clickButton("Player actions")
+        c.waitForText("Substitute")
+        c.assertNoText("Clear")
+    }
+
+    @Test
+    fun cancelKeepsThePlayer() = e2e {
+        openPlayers(UPCOMING)
+        c.assertNoText("Not assigned")
         chooseFromPlayerMenu("Clear")
         c.waitForText("Clear assignment?")
         c.clickButton("Cancel")
         c.waitForNoText("Clear assignment?")
-        c.waitForText("Lucia PEREZ")
+        c.assertNoText("Not assigned")
     }
 
     @Test
     fun confirmedClearRemovesThePlayerFromTheSlot() = e2e {
-        openPlayers()
+        openPlayers(UPCOMING)
+        c.assertNoText("Not assigned")
         chooseFromPlayerMenu("Clear")
         c.waitForText("Clear assignment?")
         c.clickButton("Clear assignment")
-        c.waitForNoText("Lucia PEREZ")
         c.waitForText("Not assigned")
     }
 
@@ -118,5 +132,10 @@ class PlayerAssignmentTest : AdminE2eTest() {
         c.clickButton("Save team")
         c.waitForNoText("Edit team 1")
         c.waitForText("Aces renamed")
+    }
+
+    private companion object {
+        const val UPCOMING = "Test - Registered, not started"
+        const val UPCOMING_ID = "test-registration-open"
     }
 }
