@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.test.hasText
 import org.junit.After
 import org.junit.Test
 
@@ -16,6 +17,9 @@ class PlayerAssignmentTest : AdminE2eTest() {
         if (c.isTournamentScreen()) c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
     }
+
+    /** The rows that say "Not assigned": the open slots of the tournament (and the filter of the panel, when it shows). */
+    private fun notAssigned(): Int = c.onAllNodes(hasText("Not assigned")).fetchSemanticsNodes().size
 
     /** The Clear and Substitute actions are in the menu of the first assigned player. */
     private fun chooseFromPlayerMenu(action: String) {
@@ -59,22 +63,24 @@ class PlayerAssignmentTest : AdminE2eTest() {
     @Test
     fun cancelKeepsThePlayer() {
         openPlayers(UPCOMING)
-        c.assertNoText("Not assigned")
+        c.waitForText("Player actions")
+        val open = notAssigned()
         chooseFromPlayerMenu("Clear")
         c.waitForText("Clear assignment?")
         c.clickButton("Cancel")
         c.waitForNoText("Clear assignment?")
-        c.assertNoText("Not assigned")
+        check(notAssigned() == open) { "Cancel cleared a player" }
     }
 
     @Test
     fun confirmedClearRemovesThePlayerFromTheSlot() {
         openPlayers(UPCOMING)
-        c.assertNoText("Not assigned")
+        c.waitForText("Player actions")
+        val open = notAssigned()
         chooseFromPlayerMenu("Clear")
         c.waitForText("Clear assignment?")
         c.clickButton("Clear assignment")
-        c.waitForText("Not assigned")
+        c.waitUntil(30_000) { notAssigned() == open + 1 }
     }
 
     @Test
