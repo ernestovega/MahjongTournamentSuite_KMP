@@ -163,11 +163,11 @@ class RankingScreenUiTest {
         RankingDisplayLink.reset()
         ProjectionLanguages.reset()
         show(playedToday(), withControl = true)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
 
         // English by default; the organizer chooses Spanish for the room (Ernesto, 2026-11-29).
         ProjectionLanguages.set(Projection.RANKING, AppLanguage.Spanish)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Puntos de mesa").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Puntos").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodesWithText("Hide the top 3").fetchSemanticsNodes().isNotEmpty(), "the control stays in the language of the app")
 
         // The choice is saved on the device: back to English, so other runs start from the default.
@@ -265,7 +265,7 @@ class RankingScreenUiTest {
     fun aRankingWithResultsPagesByItself() = runComposeUiTest {
         val server = playedToday()
         show(server)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
 
         press("Start automatic paging")
         repeat(4) {
@@ -279,7 +279,7 @@ class RankingScreenUiTest {
     @Test
     fun thePrizeGivingRevealsTheTopThreeOneByOneFromTheThird() = runComposeUiTest {
         show(playedToday())
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
         fun shown(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
         // The winner and the next two hide behind "???" until the organizer reveals them.
@@ -305,7 +305,7 @@ class RankingScreenUiTest {
     fun theControlScreenRunsTheProjectedRankingThatHasNoButtons() = runComposeUiTest {
         RankingDisplayLink.reset()
         show(playedToday(), withControl = true)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
         fun shown(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         fun click(text: String) {
             onAllNodesWithText(text).onFirst().performClick()
@@ -383,7 +383,7 @@ class RankingScreenUiTest {
     @Test
     fun onAPhoneTheSettingsOpenInASheet() = runComposeUiTest {
         show(playedToday(), compact = true)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
 
         press("Settings")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Show first 3").fetchSemanticsNodes().isNotEmpty() }
@@ -400,7 +400,7 @@ class RankingScreenUiTest {
     fun onTheDayOfTheTournamentTheRankingChecksForNewHandsEvery15Seconds() = runComposeUiTest {
         val server = playedToday()
         show(server)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, server.checks())
 
         pass(14)
@@ -415,7 +415,7 @@ class RankingScreenUiTest {
     fun aHiddenRankingDoesNotCheckAndChecksAtOnceWhenItShowsAgain() = runComposeUiTest {
         val server = playedToday()
         show(server)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
 
         runOnIdle { screen.shown(false) }
         pass(60)
@@ -443,17 +443,17 @@ class RankingScreenUiTest {
         val server = playedToday().apply { tournaments = tournaments.map { it.copy(hideResultsFromRound = 1, resultsHiddenFromRound = 1) } }
         show(server)
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("The results are hidden from the public").fetchSemanticsNodes().isNotEmpty() }
-        onAllNodesWithText("Table points").assertCountEquals(0)
+        onAllNodesWithText("Points").assertCountEquals(0)
 
         onNodeWithText("Show here anyway").performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
     fun aProjectionOutOfSightWarnsTheControlAndItsCountdownWaits() = runComposeUiTest {
         RankingDisplayLink.reset()
         show(playedToday(), withControl = true)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithTag("ranking_control_projection_hidden").assertCountEquals(0)
 
         runOnIdle { screen.shown(false) }
@@ -478,7 +478,7 @@ class RankingScreenUiTest {
     fun theControlChoosesTheRoundWhoseRankingShows() = runComposeUiTest {
         RankingDisplayLink.reset()
         show(twoRoundsPlayedToday(), withControl = true)
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Table points").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
         val last = RankingDisplayLink.status.value.getValue("t1").roundsWithResults.last()
         assertEquals(last, RankingDisplayLink.status.value.getValue("t1").round)
         onNodeWithTag("round_tabs").assertExists()

@@ -435,7 +435,8 @@ private fun RankingStandaloneContent(
                             val bandScale = if (compact) (windowWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE) else 1f
                             val compactLogoSize = COMPACT_LOGO_SIZE * bandScale
                             // The switches of the logos are in the settings, never under the logos (Ernesto, 2026-12-01).
-                            val compactBand = compactLogoSize
+                            // The band of the title is as tall as the logos, and the dots of the parts under the title.
+                            val compactBand = compactLogoSize + COMPACT_DOTS_ROOM
                             val compactTop = if (hasLogos) COMPACT_LOGO_TOP + compactBand + MtsTheme.spacing.sm else MtsTheme.spacing.xl
                             // The bar of the buttons on the ranking goes over the list: it hides by itself, so the list keeps
                             // the bottom of the screen (Ernesto, 2026-12-01).
@@ -545,16 +546,6 @@ private fun RankingStandaloneContent(
                                             onMaxRowsChanged = { maxRowsPerScreen = it },
                                             modifier = Modifier.weight(1f).fillMaxWidth(),
                                         )
-                                        // Under the list of a phone: its part. On a wide screen it goes under the title, so the
-                                        // list has the whole bottom (Ernesto, 2026-12-01).
-                                        if (compact) {
-                                            RankingProjectionFooter(
-                                                part = part + 1,
-                                                parts = parts,
-                                                compact = true,
-                                                modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.sm),
-                                            )
-                                        }
                                     }
                                 }
                             }
@@ -586,6 +577,9 @@ private fun RankingStandaloneContent(
                                                 }
                                             }
                                             RankingTitleCarousel(pages.map { it.title }, pageIndex, compact = true, scale = bandScale, modifier = Modifier.fillMaxWidth())
+                                            // The dots keep their room with one part too: the rows that fit depend on the
+                                            // height left, and the parts on the rows.
+                                            RankingProjectionFooter(part = part + 1, parts = parts, compact = true, modifier = Modifier.padding(top = MtsTheme.spacing.xxs).height(COMPACT_DOTS_HEIGHT))
                                         }
                                     }
                                 }
@@ -1169,6 +1163,10 @@ private val COMPACT_LOGO_SIZE = 64.dp
 
 /** Where the small logos start on a phone: under the line that says which data the screen shows. */
 private val COMPACT_LOGO_TOP = 24.dp
+
+/** The height of the dots of the parts under the title of a phone, and the room they take with the gap over them. */
+private val COMPACT_DOTS_HEIGHT = 8.dp
+private val COMPACT_DOTS_ROOM = COMPACT_DOTS_HEIGHT + 2.dp
 
 /** The room the title keeps on each side beyond the logos and their switches. */
 private val COMPACT_TITLE_GAP = 40.dp
