@@ -275,96 +275,96 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
     ) {
         // The search and the country filter stay on top and hide when the cards scroll down, and show when they scroll up.
         HideOnScrollArea {
-                    ScreenColumn(
-                        maxWidth = 1200.dp,
-                        contentPadding = PaddingValues(start = MtsTheme.spacing.xl, top = MtsTheme.spacing.xl, end = MtsTheme.spacing.xl, bottom = 0.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        val scroll = rememberPersistentScrollState("organizations")
-                        ShowTabsAtTop(scroll)
-                    error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }
-                    val countryNameOf = rememberCountryNames()
-                    SectionCard(container = false) {
-                        val all = organizations
-                        val countryCodes = all.orEmpty().map { it.country.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
-                        val query = searchQuery.trim()
-                        val list = all?.filter { organization ->
-                            (selectedCountryCodes.isEmpty() || organization.country.uppercase() in selectedCountryCodes) &&
-                                (query.isEmpty() || organization.name.contains(query, ignoreCase = true))
-                        }
-                        if (!all.isNullOrEmpty()) {
-                                HideOnScrollTabs {
-                                                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-                                                    OutlinedTextField(
-                                                        value = searchQuery,
-                                                        onValueChange = { searchQuery = it },
-                                                        label = { Text(stringResource(Res.string.search)) },
-                                                        singleLine = true,
-                                                        trailingIcon = if (searchQuery.isNotEmpty()) {
-                                                            {
-                                                                IconButton(onClick = {
-                                                                    searchQuery = ""
-                                                                    searchFocusRequester.requestFocus()
-                                                                }) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search)) }
-                                                            }
-                                                        } else {
-                                                            null
-                                                        },
-                                                        modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+            ScreenColumn(
+                maxWidth = 1200.dp,
+                contentPadding = PaddingValues(start = MtsTheme.spacing.xl, top = MtsTheme.spacing.xl, end = MtsTheme.spacing.xl, bottom = 0.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                val scroll = rememberPersistentScrollState("organizations")
+                ShowTabsAtTop(scroll)
+                error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }
+                val countryNameOf = rememberCountryNames()
+                SectionCard(container = false) {
+                    val all = organizations
+                    val countryCodes = all.orEmpty().map { it.country.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
+                    val query = searchQuery.trim()
+                    val list = all?.filter { organization ->
+                        (selectedCountryCodes.isEmpty() || organization.country.uppercase() in selectedCountryCodes) &&
+                            (query.isEmpty() || organization.name.contains(query, ignoreCase = true))
+                    }
+                    if (!all.isNullOrEmpty()) {
+                        HideOnScrollTabs {
+                            Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                                OutlinedTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    label = { Text(stringResource(Res.string.search)) },
+                                    singleLine = true,
+                                    trailingIcon = if (searchQuery.isNotEmpty()) {
+                                        {
+                                            IconButton(onClick = {
+                                                searchQuery = ""
+                                                searchFocusRequester.requestFocus()
+                                            }) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search)) }
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+                                )
+                                if (countryCodes.isNotEmpty()) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().horizontalScrollWithIndicators(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        countryCodes.forEach { code ->
+                                            val isSelected = code in selectedCountryCodes
+                                            val count = all.count { it.country.uppercase() == code }
+                                            TextButton(
+                                                onClick = { selectedCountryCodes = if (isSelected) selectedCountryCodes - code else selectedCountryCodes + code },
+                                                shape = CircleShape,
+                                                colors = if (isSelected) {
+                                                    ButtonDefaults.textButtonColors(
+                                                        containerColor = MaterialTheme.colorScheme.primary,
+                                                        contentColor = MaterialTheme.colorScheme.onPrimary,
                                                     )
-                                                    if (countryCodes.isNotEmpty()) {
-                                                        Row(
-                                                            modifier = Modifier.fillMaxWidth().horizontalScrollWithIndicators(rememberScrollState()),
-                                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                        ) {
-                                                            countryCodes.forEach { code ->
-                                                                val isSelected = code in selectedCountryCodes
-                                                                val count = all.count { it.country.uppercase() == code }
-                                                                TextButton(
-                                                                    onClick = { selectedCountryCodes = if (isSelected) selectedCountryCodes - code else selectedCountryCodes + code },
-                                                                    shape = CircleShape,
-                                                                    colors = if (isSelected) {
-                                                                        ButtonDefaults.textButtonColors(
-                                                                            containerColor = MaterialTheme.colorScheme.primary,
-                                                                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                        )
-                                                                    } else {
-                                                                        ButtonDefaults.textButtonColors(
-                                                                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                        )
-                                                                    },
-                                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
-                                                                ) {
-                                                                    CountryFlag(code = code, contentDescription = stringResource(Res.string.filter_by_code, code), tooltip = false)
-                                                                    Spacer(Modifier.width(4.dp))
-                                                                    ButtonText("$code ($count)")
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                }
-                            }
-                            // The list reaches the edges of the window, so its shadows take the whole width; the margins go
-                            // inside, with room under the last organization so the floating button covers none.
-                            val listPadding = screenListPadding(bottom = FabClearance)
-                            Column(Modifier.weight(1f).fillMaxWidth().screenFullBleed().verticalScrollWithIndicators(scroll, MtsScrollbar.Overlay).padding(listPadding)) {
-                                when {
-                                    all != null && all.isNotEmpty() && list.isNullOrEmpty() -> Text(stringResource(Res.string.no_matches), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    list == null -> Unit // The logo with a progress covers it while it loads.
-                                    list.isEmpty() -> Text(stringResource(Res.string.organizations_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    else -> OrganizationsGrid(list) { organization ->
-                                        OrganizationCard(
-                                            organization = organization,
-                                            details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
-                                            enabled = !saving && organization.canEdit,
-                                            onClick = { editing = OrganizationEditing(organization.id, organization) },
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
+                                                } else {
+                                                    ButtonDefaults.textButtonColors(
+                                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
+                                            ) {
+                                                CountryFlag(code = code, contentDescription = stringResource(Res.string.filter_by_code, code), tooltip = false)
+                                                Spacer(Modifier.width(4.dp))
+                                                ButtonText("$code ($count)")
+                                            }
+                                        }
                                     }
                                 }
                             }
+                        }
+                    }
+                    // The list reaches the edges of the window, so its shadows take the whole width; the margins go
+                    // inside, with room under the last organization so the floating button covers none.
+                    val listPadding = screenListPadding(bottom = FabClearance)
+                    Column(Modifier.weight(1f).fillMaxWidth().screenFullBleed().verticalScrollWithIndicators(scroll, MtsScrollbar.Overlay).padding(listPadding)) {
+                        when {
+                            all != null && all.isNotEmpty() && list.isNullOrEmpty() -> Text(stringResource(Res.string.no_matches), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            list == null -> Unit // The logo with a progress covers it while it loads.
+                            list.isEmpty() -> Text(stringResource(Res.string.organizations_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else -> OrganizationsGrid(list) { organization ->
+                                OrganizationCard(
+                                    organization = organization,
+                                    details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
+                                    enabled = !saving && organization.canEdit,
+                                    onClick = { editing = OrganizationEditing(organization.id, organization) },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -538,6 +538,7 @@ internal fun OrganizationEditorDialog(
         },
         onError = { message -> onError(UiText.of(Res.string.error_star_prefix, message)) },
     )
+
     // The form reads its values when it is drawn and when Save is pressed: a click must never use the values of an
     // earlier drawing, so the checks are functions of the current state.
     fun currentTrimmedName() = name.trim()
@@ -708,7 +709,7 @@ internal fun OrganizationEditorDialog(
                         onPreviewClick = { showColorPicker = true },
                     )
                     FormHelpText(stringResource(Res.string.organization_color_info))
-                }
+                },
             )
             if (type == OrganizationType.CLUB) {
                 add(
@@ -742,7 +743,7 @@ internal fun OrganizationEditorDialog(
                             nameLabel = stringResource(Res.string.organization_place_name),
                             linkHint = stringResource(Res.string.organization_place_link_hint),
                         )
-                    }
+                    },
                 )
             }
             // An organization that exists shows its id, and the delete when the viewer may delete it, as a tournament.
@@ -770,7 +771,7 @@ internal fun OrganizationEditorDialog(
                                 modifier = Modifier.align(Alignment.CenterHorizontally),
                             ) { ButtonText(stringResource(Res.string.delete)) }
                         }
-                    }
+                    },
                 )
             }
         },

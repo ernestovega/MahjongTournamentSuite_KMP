@@ -226,6 +226,6 @@ class SmallComponentsUiTest {
                 }
             }
         }
-        assertEquals(4, onAllNodes(hasContentDescription("Best hand")).fetchSemanticsNodes().size)
+        assertEquals(4, onAllNodes(hasContentDescription("Best hand value")).fetchSemanticsNodes().size)
     }
 }

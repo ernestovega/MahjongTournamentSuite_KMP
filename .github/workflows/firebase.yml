@@ -133,6 +133,17 @@ jobs:
           :domain:jvmTest :data:jvmTest :designsystem:jvmTest :ui:jvmTest :adminApp:jvmTest :playerApp:jvmTest
           :androidApp:testDebugUnitTest
 
+      # The reports say why a test failed (the log only names the line), so a failure can be read without running it again.
+      - name: Upload the reports of the failed Kotlin tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kotlin-test-reports
+          path: |
+            */build/test-results/jvmTest/*.xml
+            */build/reports/tests/jvmTest/**
+          if-no-files-found: ignore
+
   scripts:
     name: Repository scripts, translations and web start tests
     runs-on: ubuntu-latest
