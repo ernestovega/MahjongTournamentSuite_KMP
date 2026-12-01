@@ -779,7 +779,7 @@
     <string name="activity_action_table_reset">Tisch zurückgesetzt</string>
     <string name="activity_action_table_conflict">Speichern abgelehnt: Der Tisch hatte sich geändert</string>
     <string name="activity_action_script_run">Wartungsskript ausgeführt</string>
-    <string name="timer_waiting_gong">Drücke Start, wenn der Startgong ertönt. Ab dann können die Spieler Hände eintragen.</string>
+    <string name="timer_waiting_gong">Schlage den Gong, wenn die Runde beginnt. Ab dann können die Spieler Hände eintragen.</string>
     <string name="timer_paused">Pausiert. Die Spieler können weiterhin Hände eintragen.</string>
     <string name="timer_offline">Keine Verbindung. Der Timer sendet die Änderung, sobald das Netz wieder da ist.</string>
     <string name="timer_load_failed">Das Turnier konnte nicht geladen werden. Der Timer versucht es erneut.</string>

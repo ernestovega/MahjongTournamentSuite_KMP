@@ -116,8 +116,8 @@ class TournamentJourneyTest : AdminE2eTest() {
             }
         }
         // The rounds are planned for 10:00 and 11:00 today. After that time the Timer says that the round should have
-        // started ("Press Start when the gong sounds"), before it "Press Start when the starting gong sounds".
-        c.waitForText("Press Start when the", substring = true)
+        // started ("Press Start when the gong sounds"), before it "Strike the gong when the round starts".
+        c.waitForText("the gong", substring = true)
         c.clickButton("Start timer")
         c.waitForText("Pause timer")
         check(JourneyApi.hasClock(tournamentId, round)) { "Round $round has no clock on the server" }

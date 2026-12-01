@@ -779,7 +779,7 @@
     <string name="activity_action_table_reset">Bord återställt</string>
     <string name="activity_action_table_conflict">Sparning avvisad: bordet hade ändrats</string>
     <string name="activity_action_script_run">Underhållsskript kört</string>
-    <string name="timer_waiting_gong">Tryck på Start när startgongen ljuder. Spelarna kan lägga till händer från och med då.</string>
+    <string name="timer_waiting_gong">Slå på gongen när omgången börjar. Spelarna kan lägga till händer från och med då.</string>
     <string name="timer_paused">Pausad. Spelarna kan fortfarande lägga till händer.</string>
     <string name="timer_offline">Ingen anslutning. Timern skickar ändringen när nätverket är tillbaka.</string>
     <string name="timer_load_failed">Turneringen kunde inte laddas. Timern försöker igen.</string>
