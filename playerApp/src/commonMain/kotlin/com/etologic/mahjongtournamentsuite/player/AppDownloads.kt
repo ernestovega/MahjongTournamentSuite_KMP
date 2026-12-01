@@ -80,7 +80,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
-import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
@@ -445,9 +444,16 @@ private val LocalCompactApps = staticCompositionLocalOf { false }
  * out yet only has the button disabled (Ernesto, 1-dec-2026).
  */
 @Composable
-private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit) {
+private fun AppTile(
+    platform: AppPlatform,
+    option: AppOption,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    /** True for half a row (the Macs): less padding around the icon and the text, so they fit on a phone. */
+    narrow: Boolean = false,
+) {
     val url = option.url
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         option.version?.let {
             Text(
                 stringResource(Res.string.apps_version, it),
@@ -459,15 +465,19 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
         OutlinedCard(
             onClick = { url?.let(onOpen) },
             enabled = url != null,
-            modifier = Modifier.fillMaxWidth(),
+            // Half a row: tall enough for a name in two lines, so both Macs keep the same height.
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (narrow) 72.dp else 0.dp),
             shape = ButtonDefaults.outlinedShape,
             // Like an outlined button: no fill, only the border, fainter while the app is not out.
             colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent),
             border = CardDefaults.outlinedCardBorder(enabled = url != null),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth().heightIn(min = if (narrow) 72.dp else 0.dp).padding(
+                    horizontal = if (narrow) MtsTheme.spacing.sm else MtsTheme.spacing.lg,
+                    vertical = MtsTheme.spacing.sm,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(if (narrow) MtsTheme.spacing.sm else MtsTheme.spacing.md, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Disabled, everything fades: the store or installer even more than the name (Ernesto, 30-nov-2026).
@@ -492,7 +502,7 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
     }
 }
 
-/** The other apps, one button per row. */
+/** The other apps, one button per row. The two Macs share theirs (Ernesto, 1-dec-2026). */
 @Composable
 private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
     Column(
@@ -500,14 +510,22 @@ private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, St
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
     ) {
         platforms.forEach { platform ->
-            platform.options(versions[platform], macIntelUrl).forEach { option -> AppTile(platform, option, onOpen) }
+            val options = platform.options(versions[platform], macIntelUrl)
+            if (options.size > 1) {
+                // The buttons at the same height, also when only one of them has a version over it.
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalAlignment = Alignment.Bottom) {
+                    options.forEach { option -> AppTile(platform, option, onOpen, Modifier.weight(1f), narrow = true) }
+                }
+            } else {
+                options.forEach { option -> AppTile(platform, option, onOpen) }
+            }
         }
     }
 }
 
 /**
  * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
- * under "Other systems". Without a known device every app is a row.
+ * under a line. Without a known device every app is a row.
  */
 @Composable
 internal fun AppList(
@@ -534,13 +552,8 @@ internal fun AppList(
     Column {
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
-            HorizontalDivider()
-            Text(
-                stringResource(Res.string.apps_other_systems),
-                modifier = Modifier.padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.xs),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // The others follow under the line, with no heading (Ernesto, 1-dec-2026).
+            HorizontalDivider(Modifier.padding(bottom = MtsTheme.spacing.sm))
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
         AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)
