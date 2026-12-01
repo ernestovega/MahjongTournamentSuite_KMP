@@ -933,13 +933,18 @@ internal fun TimerContent(
         val topPlaceable = topMeasurables.first().measure(loose)
         val bottomPlaceable = bottomMeasurables.first().measure(loose)
         val margin = maxOf(topPlaceable.height, bottomPlaceable.height)
-        val timeHeight = (constraints.maxHeight - 2 * margin).coerceAtLeast(0)
+        // The time centered on the screen, unless that leaves it less than half of the room between the round and the
+        // buttons (a huge font on a phone): then it takes all of that room.
+        val between = (constraints.maxHeight - topPlaceable.height - bottomPlaceable.height).coerceAtLeast(0)
+        val centered = constraints.maxHeight - 2 * margin
+        val timeTop = if (centered >= between / 2) margin else topPlaceable.height
+        val timeHeight = if (centered >= between / 2) centered else between
         val timePlaceable = timeMeasurables.first().measure(Constraints.fixed(constraints.maxWidth, timeHeight))
         layout(constraints.maxWidth, constraints.maxHeight) {
             topPlaceable.place((constraints.maxWidth - topPlaceable.width) / 2, 0)
             bottomPlaceable.place((constraints.maxWidth - bottomPlaceable.width) / 2, constraints.maxHeight - bottomPlaceable.height)
             // The time goes last, on top: the shade of its gong covers the round and the bar too.
-            timePlaceable.place(0, margin)
+            timePlaceable.place(0, timeTop)
         }
     }
 }
