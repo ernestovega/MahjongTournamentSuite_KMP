@@ -160,7 +160,8 @@ internal fun RankingProjectionBody(
                 onMaxRowsChanged(maxPerColumn * 2)
             }
             val rowHeight = ((height - headerHeight - gap * perColumn.toFloat()) / perColumn.toFloat()).coerceIn(MIN_ROW_HEIGHT, MAX_ROW_HEIGHT)
-            val fontSize = (rowHeight.value * 0.42f).coerceIn(14f, 34f).sp
+            // Smaller than the row allows, so that long names fit (Ernesto, 2026-12-01).
+            val fontSize = (rowHeight.value * 0.34f).coerceIn(14f, 28f).sp
             val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = false)
             val rows = page.rows.slice(rankingPartRows(page.rows.size, part, layout.firstRows, layout.perPart, layout.podiumPlaces))
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxxl)) {
@@ -278,23 +279,23 @@ private fun RankingCardRow(
         Text(row.position.toString(), style = textStyle, color = muted, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.width(positionWidth))
         if (page.showCountry) CountryFlag(row.country, width = (fontDp * 1.4f).coerceIn(20.dp, 56.dp))
         if (page.showPhoto) PlayerPhoto(row.photoUrl, row.name, size = sizes.rowHeight * 0.74f)
-        // The team goes after the name and a "·", smaller and in the middle of the height, on a wide screen
-        // (Ernesto, 2026-11-29 and 2026-11-30).
+        // The team goes under the name, smaller, on a wide screen, so the name has the whole width
+        // (Ernesto, 2026-12-01).
         val team = row.team?.takeIf { !sizes.compact && page.teamHeader != null && it.isNotBlank() }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
                 text = row.name,
                 style = textStyle.copy(textDecoration = if (row.isExcluded) TextDecoration.LineThrough else null),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
             )
             if (team != null) {
                 Text(
-                    text = "  ·  $team",
-                    style = textStyle.copy(fontSize = sizes.fontSize * 0.6f, lineHeight = sizes.fontSize * 0.72f, fontWeight = FontWeight.Medium),
+                    text = team,
+                    style = textStyle.copy(fontSize = sizes.fontSize * 0.62f, lineHeight = sizes.fontSize * 0.74f, fontWeight = FontWeight.Medium),
                     color = muted,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
