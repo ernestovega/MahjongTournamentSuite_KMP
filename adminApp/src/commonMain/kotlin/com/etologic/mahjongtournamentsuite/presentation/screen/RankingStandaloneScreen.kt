@@ -114,17 +114,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.best_hands
 import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores
+import mahjongtournamentsuite.adminapp.generated.resources.best_hands
 import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.country
-import mahjongtournamentsuite.adminapp.generated.resources.hand_score
 import mahjongtournamentsuite.adminapp.generated.resources.hand_value
 import mahjongtournamentsuite.adminapp.generated.resources.next_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.no_ranking_yet
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
 import mahjongtournamentsuite.adminapp.generated.resources.paging_start
+import mahjongtournamentsuite.adminapp.generated.resources.payout
 import mahjongtournamentsuite.adminapp.generated.resources.player
 import mahjongtournamentsuite.adminapp.generated.resources.player_n
 import mahjongtournamentsuite.adminapp.generated.resources.players
@@ -984,7 +984,7 @@ private fun rememberRankingLabels(): RankingLabels {
     val player = stringResource(Res.string.player)
     val team = stringResource(Res.string.team)
     val handValue = stringResource(Res.string.hand_value)
-    val handScore = stringResource(Res.string.hand_score)
+    val handScore = stringResource(Res.string.payout)
     val tableScore = stringResource(Res.string.table_score)
     val playerN = rememberTemplate(Res.string.player_n)
     val teamN = rememberTemplate(Res.string.team_n)

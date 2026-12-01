@@ -200,8 +200,8 @@
     <string name="skill_score_n">Färdighetspoäng %1$d</string>
     <string name="stat_rank">Rang</string>
     <string name="stat_best_table_score">Bästa bordsresultat</string>
-    <string name="stat_best_hand_score">Bästa handpoäng</string>
-    <string name="stat_best_hand">Bästa handvärde</string>
+    <string name="stat_best_hand_score">Största utbetalning</string>
+    <string name="stat_best_hand">Högsta hand</string>
     <string name="stat_chicken_hands">Kycklinghänder</string>
     <string name="stat_penalties">Straff</string>
     <string name="stat_penalties_info">Det här är antalet straff.\nTalet inom parentes är summan av förlorade poäng.</string>

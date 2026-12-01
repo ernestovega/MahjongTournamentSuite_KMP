@@ -201,8 +201,8 @@
     <string name="skill_score_n">Puntuación de habilidad %1$d</string>
     <string name="stat_rank">Puesto</string>
     <string name="stat_best_table_score">Mejor puntuación de mesa</string>
-    <string name="stat_best_hand_score">Mejor puntuación de mano</string>
-    <string name="stat_best_hand">Mejor valor de mano</string>
+    <string name="stat_best_hand_score">Mayor cobro</string>
+    <string name="stat_best_hand">Mano más alta</string>
     <string name="stat_chicken_hands">Manos del pollo</string>
     <string name="stat_penalties">Penalizaciones</string>
     <string name="stat_penalties_info">Este es el número de penalizaciones.\nEl número entre paréntesis es el total de puntos perdidos.</string>

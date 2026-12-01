@@ -78,7 +78,7 @@ class RankingTabsUiTest {
     fun theTabsShowOnlyTheRankingsThatTheTournamentHas() {
         show(view(teams = true, chicken = true, best = false))
         listOf("Players", "Teams", "Chicken").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
-        rule.onNodeWithText("Hand value").assertDoesNotExist()
+        rule.onNodeWithText("Highest").assertDoesNotExist()
     }
 
     @Test
@@ -92,7 +92,7 @@ class RankingTabsUiTest {
     fun aTabChangesTheRanking() {
         show(view(teams = true, chicken = true, best = true))
         rule.onNodeWithText("Player 1").assertIsDisplayed()
-        rule.onNodeWithText("Hand value").performClick()
+        rule.onNodeWithText("Highest").performClick()
         rule.onNodeWithText("80").assertIsDisplayed()
         rule.onNodeWithText("Chicken").performClick()
         rule.onNodeWithText("3").assertIsDisplayed()
@@ -101,14 +101,14 @@ class RankingTabsUiTest {
     @Test
     fun theBestHandScoresHaveTheirOwnTabOnlyWhenTheTournamentCountsThem() {
         show(view(teams = false, chicken = false, best = true))
-        rule.onNodeWithText("Hand score").assertDoesNotExist()
-        rule.onNodeWithText("Hand value").assertIsDisplayed()
+        rule.onNodeWithText("Payout").assertDoesNotExist()
+        rule.onNodeWithText("Highest").assertIsDisplayed()
     }
 
     @Test
     fun theBestHandScoresTabShowsWhatTheWinnerGotWithItsRoundAndTable() {
         show(view(teams = false, chicken = false, best = true, handScores = true))
-        rule.onNodeWithText("Hand score").performClick()
+        rule.onNodeWithText("Payout").performClick()
         rule.onNodeWithText("120").assertIsDisplayed()
         rule.onNodeWithText("Player 2").assertIsDisplayed()
         rule.onNodeWithText("Round 3 - Table 4").assertIsDisplayed()

@@ -183,7 +183,7 @@ class TournamentsScreenFlowsUiTest {
 
     /**
      * Presses the edit button of a row. The table scrolls sideways when its columns do not fit the window (1024 px with
-     * the Best hand scores column), so the button is pressed through its click action, not with the mouse.
+     * the Biggest payouts column), so the button is pressed through its click action, not with the mouse.
      */
     private fun ComposeUiTest.edit(name: String) {
         pressClock += 1.seconds

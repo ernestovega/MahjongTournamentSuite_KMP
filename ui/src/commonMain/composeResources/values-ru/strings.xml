@@ -204,8 +204,8 @@
     <string name="skill_score_n">Оценка мастерства %1$d</string>
     <string name="stat_rank">Место</string>
     <string name="stat_best_table_score">Лучший счёт за столом</string>
-    <string name="stat_best_hand_score">Лучший выигрыш за раздачу</string>
-    <string name="stat_best_hand">Лучшая стоимость раздачи</string>
+    <string name="stat_best_hand_score">Самый крупный выигрыш</string>
+    <string name="stat_best_hand">Самая дорогая раздача</string>
     <string name="stat_chicken_hands">Курицы</string>
     <string name="stat_penalties">Штрафы</string>
     <string name="stat_penalties_info">Это число штрафов.\nЧисло в скобках — сумма потерянных очков.</string>

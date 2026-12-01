@@ -730,7 +730,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.field("Players").performTextReplacement(plan.optInt("createWith", plan.getInt("players")).toString())
         c.field("Rounds").performTextReplacement(plan.getInt("rounds").toString())
         setSwitch("Teams", plan.getBoolean("isTeams"))
-        setSwitch("Best hand values", plan.getBoolean("countBestHands"))
+        setSwitch("Highest hands", plan.getBoolean("countBestHands"))
         setSwitch("Chicken hands", plan.getBoolean("countChickenHands"))
         c.field("Match duration (minutes)").performTextReplacement(plan.getInt("matchDurationMinutes").toString())
         // The extra time shows once the switch is on. The form has more switches now (Open registrations): the switch
