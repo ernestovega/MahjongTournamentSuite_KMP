@@ -1370,6 +1370,7 @@
     <string name="ranking_rows_per_screen">Строк на экране</string>
     <string name="ranking_seconds_per_page">Секунд на страницу</string>
     <string name="ranking_control_part">Часть %1$d из %2$d</string>
+    <string name="ranking_column_place">Место</string>
     <string name="regx_section">Дополнительные опции</string>
     <string name="regx_add">Добавить опцию</string>
     <string name="regx_empty">Спросите при регистрации то, что нужно, например обед или ужин. Каждый ответ может повысить или снизить сумму.</string>

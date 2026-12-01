@@ -206,7 +206,8 @@ private fun DrawScope.drawBit(center: Offset, bit: Bit, degrees: Float, piece: F
 }
 
 /** How far the halo of each place goes, in radii of its photo, and how bright it is: first, second, third. */
-private val HALO_REACH = floatArrayOf(2.1f, 1.75f, 1.55f)
+// The photo of the third is smaller: its halo goes further, so it is almost as wide as the one of the second (Ernesto, 2026-12-01).
+private val HALO_REACH = floatArrayOf(2.1f, 1.75f, 1.85f)
 private val HALO_ALPHA = floatArrayOf(0.5f, 0.38f, 0.3f)
 
 /** A halo of the medal color around the photo: a flash when the place shows, then a slow glow. */

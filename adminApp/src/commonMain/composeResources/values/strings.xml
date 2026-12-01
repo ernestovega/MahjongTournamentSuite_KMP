@@ -1316,6 +1316,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_rows_per_screen">Rows per screen</string>
     <string name="ranking_seconds_per_page">Seconds per page</string>
     <string name="ranking_control_part">Part %1$d of %2$d</string>
+    <string name="ranking_column_place">Rank</string>
     <string name="regx_section">Extra options</string>
     <string name="regx_add">Add option</string>
     <string name="regx_empty">Ask what you need when people register, such as the lunch or the dinner. Each answer can raise or lower the fee.</string>

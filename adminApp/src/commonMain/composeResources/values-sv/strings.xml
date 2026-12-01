@@ -1316,6 +1316,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ranking_rows_per_screen">Rader per skärm</string>
     <string name="ranking_seconds_per_page">Sekunder per sida</string>
     <string name="ranking_control_part">Del %1$d av %2$d</string>
+    <string name="ranking_column_place">Plats</string>
     <string name="regx_section">Extraval</string>
     <string name="regx_add">Lägg till val</string>
     <string name="regx_empty">Fråga det du behöver vid anmälan, som lunch eller middag. Varje svar kan höja eller sänka avgiften.</string>
