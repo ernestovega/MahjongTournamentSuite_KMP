@@ -1484,4 +1484,7 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="reg_phone">Telefoonnummer</string>
     <string name="reg_photo">Foto</string>
     <string name="reg_no_photo">Geen foto</string>
+    <string name="logo_change">Logo wijzigen</string>
+    <string name="organization_logo_hint">JPEG of PNG, tot 2 MB.</string>
+    <string name="organization_color_info">De toernooien van deze organisatie tonen haar logo en deze kleur.</string>
 </resources>

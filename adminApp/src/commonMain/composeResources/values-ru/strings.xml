@@ -1538,4 +1538,7 @@
     <string name="reg_phone">Телефон</string>
     <string name="reg_photo">Фото</string>
     <string name="reg_no_photo">Нет фото</string>
+    <string name="logo_change">Сменить логотип</string>
+    <string name="organization_logo_hint">JPEG или PNG, до 2 МБ.</string>
+    <string name="organization_color_info">Турниры этой организации показывают её логотип и этот цвет.</string>
 </resources>

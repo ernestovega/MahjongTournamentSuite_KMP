@@ -1484,4 +1484,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="reg_phone">Telefonnummer</string>
     <string name="reg_photo">Foto</string>
     <string name="reg_no_photo">Inget foto</string>
+    <string name="logo_change">Byt logotyp</string>
+    <string name="organization_logo_hint">JPEG eller PNG, upp till 2 MB.</string>
+    <string name="organization_color_info">Turneringarna som organisationen anordnar visar dess logotyp och denna färg.</string>
 </resources>

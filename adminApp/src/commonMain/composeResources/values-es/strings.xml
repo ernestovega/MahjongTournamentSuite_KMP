@@ -1484,4 +1484,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="reg_phone">Teléfono</string>
     <string name="reg_photo">Foto</string>
     <string name="reg_no_photo">Sin foto</string>
+    <string name="logo_change">Cambiar logo</string>
+    <string name="organization_logo_hint">JPEG o PNG, de hasta 2 MB.</string>
+    <string name="organization_color_info">Los torneos que organiza esta organización muestran su logo y este color.</string>
 </resources>
