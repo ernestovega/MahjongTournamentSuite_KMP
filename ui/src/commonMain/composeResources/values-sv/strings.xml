@@ -813,9 +813,6 @@ Den första som fungerar vinner</string>
     <string name="credits_title">Tack</string>
     <string name="credits_tiles_title">Brickor</string>
     <string name="credits_tiles_text">Av Martin Persson.</string>
-    <!-- A button under a credit that opens the screen where the work is used. -->
-    <string name="credits_open_combinations">Kombinationer</string>
-    <string name="credits_open_timer">Timer</string>
     <string name="credits_gong_title">Gongljud</string>
     <string name="credits_gong_text">”Gong or Bell, vibrant” av stephan. Allmän egendom, via Wikimedia Commons. Timern spelar det när en omgång börjar.</string>
     <string name="credits_twemoji_title">Flaggor och ikoner</string>

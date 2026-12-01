@@ -55,7 +55,7 @@ class RulesTopBarUiTest {
     /** A screen with the info buttons, as the list of tournaments: the draw explanation is a dialog of the screen. */
     @Composable
     private fun InfoScreen(nav: NavHostController) {
-        val infoDialogs = rememberInfoDialogsState(nav)
+        val infoDialogs = rememberInfoDialogsState()
         infoDialogs.Dialog()
         AppScaffold(title = "Tournaments", actions = { InfoTopBarButtons(nav, infoDialogs) }) {}
     }
@@ -133,20 +133,7 @@ class RulesTopBarUiTest {
         onNodeWithText("www.martinpersson.org").assertExists()
         onNodeWithText("github.com/jdecked/twemoji").assertExists()
         onNodeWithText("commons.wikimedia.org").assertExists()
-        // The player app has no Timer: the gong has no button to it.
-        button("Timer").assertDoesNotExist()
         onNodeWithContentDescription("Close").performClick()
-        onNodeWithText("www.martinpersson.org").assertDoesNotExist()
-    }
-
-    @Test
-    fun theTilesOfTheCreditsOpenTheCombinations() = runDesktopComposeUiTest(width = 1200, height = 1000) {
-        show { nav -> InfoScreen(nav) }
-        button("More").performClick()
-        button("Credits").performClick()
-        button("Combinations").performClick()
-        waitForIdle()
-        onNodeWithText("Combinations screen").assertExists()
         onNodeWithText("www.martinpersson.org").assertDoesNotExist()
     }
 
@@ -214,7 +201,7 @@ class RulesTopBarUiTest {
     fun aPlayerOfTheTournamentOpensTheirResultsFromTheMenu() = runDesktopComposeUiTest(width = 1200, height = 800) {
         var opened = 0
         show { nav ->
-            val infoDialogs = rememberInfoDialogsState(nav)
+            val infoDialogs = rememberInfoDialogsState()
             AppScaffold(title = "Madrid Open", actions = { InfoTopBarButtons(nav, infoDialogs, onMyResults = { opened++ }) }) {}
         }
         button("More").performClick()

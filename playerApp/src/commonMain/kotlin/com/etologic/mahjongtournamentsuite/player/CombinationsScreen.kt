@@ -352,7 +352,7 @@ fun CombinationsScreen(navController: NavHostController) {
     Combinations.firstOrNull { it.id == opened }?.let { combination ->
         CombinationDialog(combination, onDismiss = { opened = null })
     }
-    // The same credits as the More menu, without the button to the Combinations: they are this screen.
+    // The same credits as the More menu.
     if (showCredits) AppCreditsDialog(onDismiss = { showCredits = false })
 }
 

@@ -354,9 +354,7 @@ fun TournamentsScreen(
         }
     }
 
-    val openTimerHere: () -> Unit = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) }
-    // The gong links to the Timer. The admin app has no Combinations, so the tiles have no button.
-    if (creditsOpen) AppCreditsDialog(onDismiss = { creditsOpen = false }, onOpenTimer = openTimerHere)
+    if (creditsOpen) AppCreditsDialog(onDismiss = { creditsOpen = false })
     if (showCreateTournamentDialog) {
         CreateTournamentDialog(
             onDismiss = {
@@ -417,7 +415,7 @@ fun TournamentsScreen(
         actions = {
             // A Timer without a tournament, for any use apart from a tournament. It changes no data.
             AppTopBarTimerAction(
-                onTimer = openTimerHere,
+                onTimer = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) },
                 label = if (timerControlsInSeparateScreen) stringResource(Res.string.timer_control_button) else null,
             )
             AppTopBarActions(

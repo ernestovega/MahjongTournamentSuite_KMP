@@ -543,8 +543,7 @@ fun TournamentScreen(
     if (tablesIdsOpen && tournament != null) {
         TablesIdsDialog(tournament = tournament, onDismiss = { tablesIdsOpen = false })
     }
-    // The gong links to the Timer of this tournament, as the Timer button. The admin app has no Combinations.
-    if (creditsOpen) AppCreditsDialog(onDismiss = { creditsOpen = false }, onOpenTimer = { requestAction(RoundEditorAction.Timer) })
+    if (creditsOpen) AppCreditsDialog(onDismiss = { creditsOpen = false })
     if (scoreSheetsOpen && tournament != null) {
         ScoreSheetsDialog(tournament = tournament, onDismiss = { scoreSheetsOpen = false })
     }

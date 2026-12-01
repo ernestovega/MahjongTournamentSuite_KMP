@@ -131,9 +131,9 @@ class AdminDialogsScreenshotTest {
     @Test
     fun createTournament() = dialog("create-tournament") { CreateTournamentDialog(onDismiss = {}, onCreated = {}) }
 
-    /** The credits of the More menu: the tiles, the gong with its button to the Timer, and Twemoji. */
+    /** The credits of the More menu: the tiles, the gong and Twemoji. */
     @Test
-    fun credits() = dialog("credits") { AppCreditsDialog(onDismiss = {}, onOpenTimer = {}) }
+    fun credits() = dialog("credits") { AppCreditsDialog(onDismiss = {}) }
 
     @Test
     fun drawExplanation() = dialog("draw-explanation") { DrawExplanationDialog(onDismiss = {}) }

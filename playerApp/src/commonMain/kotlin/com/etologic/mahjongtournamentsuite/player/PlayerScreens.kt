@@ -303,7 +303,7 @@ fun InfoTopBarButtons(
  * out of the top bar: on a phone the buttons are in the three-dots menu, which leaves the screen when it closes. The
  * screen shows them with [Dialog].
  */
-class InfoDialogsState(private val navController: NavHostController) {
+class InfoDialogsState {
     private var drawExplanation by mutableStateOf(false)
     private var credits by mutableStateOf(false)
 
@@ -318,13 +318,12 @@ class InfoDialogsState(private val navController: NavHostController) {
     @Composable
     fun Dialog() {
         if (drawExplanation) DrawExplanationDialog(onDismiss = { drawExplanation = false })
-        // The tiles link to the Combinations. The player app has no Timer, so the gong has no button.
-        if (credits) AppCreditsDialog(onDismiss = { credits = false }, onOpenCombinations = { navController.navigate(CombinationsRoute) })
+        if (credits) AppCreditsDialog(onDismiss = { credits = false })
     }
 }
 
 @Composable
-fun rememberInfoDialogsState(navController: NavHostController) = remember(navController) { InfoDialogsState(navController) }
+fun rememberInfoDialogsState() = remember { InfoDialogsState() }
 
 /** Opens the contact form. The landing page has the contact button. The privacy policy also links the form at /support. */
 @Composable
