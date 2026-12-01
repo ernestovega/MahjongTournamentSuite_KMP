@@ -390,6 +390,9 @@ class RegistrationActionsUiTest {
         )
         show(repository, auth = account(signedIn = true, emaId = "10990004"))
         waitFor("Nobody has registered yet.")
+        // The account has an EMA number: "I have no EMA number" does not apply.
+        waitForIdle()
+        onNodeWithTag("registration-no-ema").assertDoesNotExist()
         onNodeWithTag("registration-register").scrollToAndClick()
         waitFor("Check your details")
         // Its data: the name, the EMA number and the email of the account, and the saved food with its consent.
@@ -447,6 +450,8 @@ class RegistrationActionsUiTest {
         val repository = RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())))
         show(repository)
         waitFor("Nobody has registered yet.")
+        // A guest may have no EMA number.
+        onNodeWithTag("registration-no-ema").assertExists()
         onNodeWithTag("registration-register").scrollToAndClick()
         waitForTag("registration-ema-search")
         onNodeWithTag("registration-ema-search").performTextInput("dani")
