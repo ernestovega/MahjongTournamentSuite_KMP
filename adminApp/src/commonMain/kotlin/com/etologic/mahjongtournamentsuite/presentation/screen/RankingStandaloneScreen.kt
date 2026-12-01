@@ -58,6 +58,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
+import com.etologic.mahjongtournamentsuite.domain.model.BestTableScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
@@ -105,9 +106,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.hand_score
+import mahjongtournamentsuite.adminapp.generated.resources.table_score
 import mahjongtournamentsuite.adminapp.generated.resources.next_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.no_ranking_yet
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
@@ -968,9 +971,11 @@ private data class RankingLabels(
     val teams: String,
     val chickenHands: String,
     val bestHands: String,
+    val bestTableScores: String,
     val player: String,
     val team: String,
     val handScore: String,
+    val tableScore: String,
     val playerN: (Any) -> String,
     val teamN: (Any) -> String,
     val substitution: (PlayerSubstitution) -> String,
@@ -982,14 +987,16 @@ private fun rememberRankingLabels(): RankingLabels {
     val teams = stringResource(Res.string.teams)
     val chickenHands = stringResource(Res.string.chicken_hands)
     val bestHands = stringResource(Res.string.best_hands)
+    val bestTableScores = stringResource(Res.string.best_table_scores)
     val player = stringResource(Res.string.player)
     val team = stringResource(Res.string.team)
     val handScore = stringResource(Res.string.hand_score)
+    val tableScore = stringResource(Res.string.table_score)
     val playerN = rememberTemplate(Res.string.player_n)
     val teamN = rememberTemplate(Res.string.team_n)
     val substitution = rememberSubstitutionLabel()
-    return remember(players, teams, chickenHands, bestHands, player, team, handScore, playerN, teamN, substitution) {
-        RankingLabels(players, teams, chickenHands, bestHands, player, team, handScore, playerN, teamN, substitution)
+    return remember(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution) {
+        RankingLabels(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution)
     }
 }
 
@@ -1046,6 +1053,19 @@ private fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
             },
         )
     }
+    if (tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) {
+        pages += RankingPage(
+            key = "best-table-scores",
+            title = labels.bestTableScores,
+            nameHeader = labels.player,
+            extraHeader = labels.tableScore,
+            showPoints = false,
+            showScore = false,
+            rows = rankings.bestTableScores.map {
+                it.toRow(slotsById, playersByEma, labels)
+            },
+        )
+    }
     return pages
 }
 
@@ -1095,6 +1115,17 @@ private fun BestHandRanking.toRow(slots: Map<Int, TournamentPlayer>, players: Ma
     position = position,
     name = displayName(playerId, slots, players, labels),
     extra = handScore.toString(),
+    points = points,
+    score = score,
+    country = displayCountry(playerId, slots, players),
+    photoUrl = displayPhoto(playerId, slots, players),
+)
+
+private fun BestTableScoreRanking.toRow(slots: Map<Int, TournamentPlayer>, players: Map<String, Player>, labels: RankingLabels) = RankingRow(
+    key = "table-score-$position-$playerId",
+    position = position,
+    name = displayName(playerId, slots, players, labels),
+    extra = tableScore.toString(),
     points = points,
     score = score,
     country = displayCountry(playerId, slots, players),

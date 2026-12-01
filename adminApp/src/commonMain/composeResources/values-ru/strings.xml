@@ -243,11 +243,12 @@
     <string name="timer_alert_best_hand_title">Новая лучшая раздача</string>
     <string name="timer_alert_chicken_hand_title">Курица</string>
     <string name="timer_alert_points">%1$d очков</string>
-    <string name="timer_alert_table">Стол %1$d</string>
     <string name="timer_alerts_title">Уведомления на экране</string>
     <string name="timer_alerts_message">На несколько секунд крупно появляются поверх часов.</string>
     <string name="timer_alerts_best_hand">Новая лучшая раздача турнира</string>
     <string name="timer_alerts_chicken_hand">Каждая курица</string>
+    <string name="timer_alert_best_table_title">Новый лучший результат за столом</string>
+    <string name="timer_alerts_best_table">Новый лучший результат за столом в турнире (когда стол закрыт)</string>
     <string name="rankings">Рейтинги</string>
     <string name="schedule_round_invalid_date">У раунда %1$d неправильная дата.</string>
     <string name="schedule_round_outside_range">Раунд %1$d должен быть в пределах дат турнира.</string>
@@ -1484,4 +1485,10 @@
     <string name="ranking_control_change_round_latest">Проецируемый рейтинг покажет результаты до раунда %1$d и будет следовать новым результатам по мере их поступления.</string>
     <string name="ranking_control_change_round_confirm">Сменить раунд</string>
     <string name="co_organizer_logo_on_screen">Логотип соорганизатора</string>
+    <string name="best_table_scores">Лучшие результаты за столом</string>
+    <string name="count_the_best_table_scores_and_show">Показывать в рейтинге самые высокие результаты игрока за одним столом, приз как за лучшие раздачи.\nМожно включить или выключить в любой момент турнира.</string>
+    <string name="table_score">Результат за столом</string>
+    <string name="best_table_scores_header">Лучший\nстол</string>
+    <string name="feature_table_score_on">Лучшие результаты за столом показываются</string>
+    <string name="feature_table_score_off">Лучшие результаты за столом не показываются</string>
 </resources>

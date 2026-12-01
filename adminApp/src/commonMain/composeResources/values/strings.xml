@@ -243,11 +243,12 @@
     <string name="timer_alert_best_hand_title">New best hand</string>
     <string name="timer_alert_chicken_hand_title">Chicken hand</string>
     <string name="timer_alert_points">%1$d points</string>
-    <string name="timer_alert_table">Table %1$d</string>
     <string name="timer_alerts_title">Alerts on screen</string>
     <string name="timer_alerts_message">They show big over the clock for a few seconds.</string>
     <string name="timer_alerts_best_hand">New best hand of the tournament</string>
     <string name="timer_alerts_chicken_hand">Every chicken hand</string>
+    <string name="timer_alert_best_table_title">New best table score</string>
+    <string name="timer_alerts_best_table">New best table score of the tournament (when the table closes)</string>
     <string name="rankings">Rankings</string>
     <string name="schedule_round_invalid_date">Round %1$d has an invalid date.</string>
     <string name="schedule_round_outside_range">Round %1$d must be inside the tournament date range.</string>
@@ -1430,4 +1431,10 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_control_change_round_latest">The projected ranking will change to show the results up to round %1$d, and will follow the new results as they come in.</string>
     <string name="ranking_control_change_round_confirm">Change round</string>
     <string name="co_organizer_logo_on_screen">Co-organizer logo</string>
+    <string name="best_table_scores">Best table scores</string>
+    <string name="count_the_best_table_scores_and_show">Show in the ranking the highest scores of a player in one table, a prize like the best hands.\nYou can turn it on or off at any time during the tournament.</string>
+    <string name="table_score">Table score</string>
+    <string name="best_table_scores_header">Best\ntable</string>
+    <string name="feature_table_score_on">Best table scores shown</string>
+    <string name="feature_table_score_off">Best table scores not shown</string>
 </resources>

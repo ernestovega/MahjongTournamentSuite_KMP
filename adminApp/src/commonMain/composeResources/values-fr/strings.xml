@@ -243,11 +243,12 @@
     <string name="timer_alert_best_hand_title">Nouvelle meilleure main</string>
     <string name="timer_alert_chicken_hand_title">Main poule</string>
     <string name="timer_alert_points">%1$d points</string>
-    <string name="timer_alert_table">Table %1$d</string>
     <string name="timer_alerts_title">Alertes à l'écran</string>
     <string name="timer_alerts_message">Elles s'affichent en grand sur l'horloge pendant quelques secondes.</string>
     <string name="timer_alerts_best_hand">Nouvelle meilleure main du tournoi</string>
     <string name="timer_alerts_chicken_hand">Chaque main poule</string>
+    <string name="timer_alert_best_table_title">Nouveau meilleur score de table</string>
+    <string name="timer_alerts_best_table">Nouveau meilleur score de table du tournoi (à la clôture de la table)</string>
     <string name="rankings">Classements</string>
     <string name="schedule_round_invalid_date">Le tour %1$d a une date non valide.</string>
     <string name="schedule_round_outside_range">Le tour %1$d doit être dans la période du tournoi.</string>
@@ -1430,4 +1431,10 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_control_change_round_latest">Le classement projeté affichera les résultats jusqu’au tour %1$d et suivra les nouveaux résultats au fur et à mesure.</string>
     <string name="ranking_control_change_round_confirm">Changer de tour</string>
     <string name="co_organizer_logo_on_screen">Logo du co-organisateur</string>
+    <string name="best_table_scores">Meilleurs scores de table</string>
+    <string name="count_the_best_table_scores_and_show">Afficher dans le classement les meilleurs scores d’un joueur à une table, un prix comme les meilleures mains.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
+    <string name="table_score">Score de table</string>
+    <string name="best_table_scores_header">Meilleure\ntable</string>
+    <string name="feature_table_score_on">Meilleurs scores de table affichés</string>
+    <string name="feature_table_score_off">Meilleurs scores de table non affichés</string>
 </resources>

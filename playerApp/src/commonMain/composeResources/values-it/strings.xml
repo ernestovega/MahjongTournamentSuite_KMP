@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Pollo</string>
     <string name="ranking_best_hands">Mani migliori</string>
     <string name="ranking_best_short">Mano migliore</string>
+    <string name="ranking_best_table_scores">Migliori punteggi al tavolo</string>
+    <string name="ranking_table_score_short">Miglior tavolo</string>
     <string name="field_search">Cerca</string>
     <string name="team_hide_players">Nascondi i giocatori</string>
     <string name="team_show_players">Mostra i giocatori</string>
@@ -339,7 +341,7 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Programma di installazione per Windows 10 e 11</string>
+    <string name="apps_windows_detail">Windows 10 e 11</string>
     <string name="apps_linux_detail">Debian e Ubuntu</string>
     <string name="apps_version">versione %1$s</string>
     <string name="apps_download">Scarica</string>

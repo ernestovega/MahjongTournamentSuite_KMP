@@ -20,6 +20,8 @@ data class TournamentRankings(
     val teams: List<TeamRanking>,
     val chickenHands: List<ChickenHandRanking>,
     val bestHands: List<BestHandRanking>,
+    /** The highest scores of a player in one table. See [BestTableScoreRanking]. */
+    val bestTableScores: List<BestTableScoreRanking> = emptyList(),
 ) {
     /**
      * Some player has points or score. Before the first hand every player has 0 of both, and a ranking would only list
@@ -57,6 +59,20 @@ data class BestHandRanking(
     val position: Int,
     val playerId: Int,
     val handScore: Int,
+    val points: Double,
+    val score: Int,
+)
+
+/**
+ * The score of a player in one table (the sum of the hands and penalties of that session), for the prize to the highest
+ * score in a table. A player can be in it several times, once per table.
+ */
+data class BestTableScoreRanking(
+    val position: Int,
+    val playerId: Int,
+    val roundId: Int,
+    val tableId: Int,
+    val tableScore: Int,
     val points: Double,
     val score: Int,
 )

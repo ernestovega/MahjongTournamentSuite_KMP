@@ -91,6 +91,7 @@ class TournamentsPresenter(
         isPublic: Boolean? = null,
         showTableDiffs: Boolean? = null,
         hideResultsFromRound: Int? = null,
+        countBestTableScores: Boolean? = null,
     ): AppResult<Tournament> = tournamentRepository.updateTournamentSettings(
         tournamentId = tournamentId,
         name = name,
@@ -112,6 +113,7 @@ class TournamentsPresenter(
         isPublic = isPublic,
         showTableDiffs = showTableDiffs,
         hideResultsFromRound = hideResultsFromRound,
+        countBestTableScores = countBestTableScores,
     ).trackAction(telemetry, TelemetryAction.TOURNAMENT_SETTINGS_UPDATED)
 
     /** The prize giving: reveals the hidden results of the tournament, or hides them again after a reveal by mistake. */

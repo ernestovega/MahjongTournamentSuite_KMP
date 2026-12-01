@@ -14,10 +14,11 @@ The screen cycles through these views:
 2. Team ranking, for team tournaments only.
 3. Chicken hands, when chicken hands exist.
 4. Best hands, when scored hands exist.
+5. Best table scores, when the tournament shows them and a table has a positive score.
 
 Each view is one scrollable list. Empty special-hand views are not included in the cycle.
 
-When automatic paging is active, the screen scrolls the current list by the selected row count. After the last subgroup, it changes to the next view and returns to Players after Best hands.
+When automatic paging is active, the screen scrolls the current list by the selected row count. After the last subgroup, it changes to the next view and returns to Players after the last view.
 
 ## Player ranking rules
 
@@ -60,6 +61,15 @@ appear more than once. Hands are sorted by:
 1. Hand score, from highest to lowest.
 2. Total tournament points of the winner, from highest to lowest.
 3. Total tournament score of the winner, from highest to lowest.
+
+## Best-table-score ranking rules
+
+The switch **Best table scores** (`countBestTableScores`, off by default and for old tournaments) adds a prize for
+the highest score of a player in one table: the sum of the hands and penalties of that session, as the table shows it
+(Ernesto, 2026-11-30). The list shows the ten highest; a player can appear once per table. Only tables with a result
+and positive scores count, and a table that a substitute played does not count for the person replaced. The order is
+the table score, then the total tournament points, then the total score of the player. The player app shows the round
+and the table of each score.
 
 Every tie of every ranking goes by table points, then score (Ernesto, 2026-11-29): no special tiebreak, so the apps
 do not explain them.

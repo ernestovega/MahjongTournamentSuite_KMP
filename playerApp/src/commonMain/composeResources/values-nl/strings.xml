@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Kip</string>
     <string name="ranking_best_hands">Beste handen</string>
     <string name="ranking_best_short">Beste hand</string>
+    <string name="ranking_best_table_scores">Beste tafelscores</string>
+    <string name="ranking_table_score_short">Beste tafel</string>
     <string name="field_search">Zoeken</string>
     <string name="team_hide_players">Spelers verbergen</string>
     <string name="team_show_players">Spelers tonen</string>
@@ -339,7 +341,7 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Installatieprogramma voor Windows 10 en 11</string>
+    <string name="apps_windows_detail">Windows 10 en 11</string>
     <string name="apps_linux_detail">Debian en Ubuntu</string>
     <string name="apps_version">versie %1$s</string>
     <string name="apps_download">Downloaden</string>

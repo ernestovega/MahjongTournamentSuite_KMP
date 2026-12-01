@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Pollo</string>
     <string name="ranking_best_hands">Mejores manos</string>
     <string name="ranking_best_short">Mejor mano</string>
+    <string name="ranking_best_table_scores">Mejores puntuaciones de mesa</string>
+    <string name="ranking_table_score_short">Mejor mesa</string>
     <string name="field_search">Buscar</string>
     <string name="team_hide_players">Ocultar jugadores</string>
     <string name="team_show_players">Mostrar jugadores</string>
@@ -339,7 +341,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Instalador para Windows 10 y 11</string>
+    <string name="apps_windows_detail">Windows 10 y 11</string>
     <string name="apps_linux_detail">Debian y Ubuntu</string>
     <string name="apps_version">versión %1$s</string>
     <string name="apps_download">Descargar</string>

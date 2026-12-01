@@ -102,6 +102,7 @@ export function tournamentsRouter(): Router {
       const isTeams = Boolean(body?.isTeams ?? false);
       const countBestHands = body?.countBestHands !== false;
       const countChickenHands = body?.countChickenHands !== false;
+      const countBestTableScores = body?.countBestTableScores === true;
 
       const numPlayersValue = body?.numPlayers;
       const numRoundsValue = body?.numRounds;
@@ -244,6 +245,7 @@ export function tournamentsRouter(): Router {
         isTeams,
         countBestHands,
         countChickenHands,
+        countBestTableScores,
         numPlayers: registration ? 0 : numPlayers,
         numRounds,
         numTries: registration ? 0 : numTries,
@@ -324,6 +326,7 @@ export function tournamentsRouter(): Router {
         ...venue,
         countBestHands: typeof body.countBestHands === "boolean" ? body.countBestHands : undefined,
         countChickenHands: typeof body.countChickenHands === "boolean" ? body.countChickenHands : undefined,
+        countBestTableScores: typeof body.countBestTableScores === "boolean" ? body.countBestTableScores : undefined,
         isPublic: typeof body.isPublic === "boolean" ? body.isPublic : undefined,
         showTableDiffs: typeof body.showTableDiffs === "boolean" ? body.showTableDiffs : undefined,
         hideResultsFromRound: body.hideResultsFromRound,
@@ -339,7 +342,8 @@ export function tournamentsRouter(): Router {
         target: name,
         details: {
           shortName, organizerIds: organizersChange ? organizerIds : undefined, eventStartDate, eventEndDate, hostCountry, hostCity,
-          countBestHands: body.countBestHands, countChickenHands: body.countChickenHands, isPublic: body.isPublic,
+          countBestHands: body.countBestHands, countChickenHands: body.countChickenHands,
+          countBestTableScores: body.countBestTableScores, isPublic: body.isPublic,
           showTableDiffs: body.showTableDiffs, hideResultsFromRound: body.hideResultsFromRound,
           matchDurationMinutes: body.matchDurationMinutes, matchEndMode: body.matchEndMode,
           matchExtraMinutes: body.matchExtraMinutes, timeZone: body.timeZone,

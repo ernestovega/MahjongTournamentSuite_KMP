@@ -243,11 +243,12 @@
     <string name="timer_alert_best_hand_title">Nueva mejor mano</string>
     <string name="timer_alert_chicken_hand_title">Mano del pollo</string>
     <string name="timer_alert_points">%1$d puntos</string>
-    <string name="timer_alert_table">Mesa %1$d</string>
     <string name="timer_alerts_title">Avisos en pantalla</string>
     <string name="timer_alerts_message">Salen en grande sobre el reloj durante unos segundos.</string>
     <string name="timer_alerts_best_hand">Nueva mejor mano del torneo</string>
     <string name="timer_alerts_chicken_hand">Cada mano del pollo</string>
+    <string name="timer_alert_best_table_title">Nueva mejor puntuación de mesa</string>
+    <string name="timer_alerts_best_table">Nueva mejor puntuación de mesa del torneo (al cerrar la mesa)</string>
     <string name="rankings">Clasificaciones</string>
     <string name="schedule_round_invalid_date">La ronda %1$d tiene una fecha no válida.</string>
     <string name="schedule_round_outside_range">La ronda %1$d debe estar dentro del rango de fechas del torneo.</string>
@@ -1430,4 +1431,10 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_control_change_round_latest">El ranking proyectado cambiará para mostrar los resultados hasta la ronda %1$d, y seguirá los nuevos resultados según lleguen.</string>
     <string name="ranking_control_change_round_confirm">Cambiar de ronda</string>
     <string name="co_organizer_logo_on_screen">Logo del coorganizador</string>
+    <string name="best_table_scores">Mejores puntuaciones de mesa</string>
+    <string name="count_the_best_table_scores_and_show">Muestra en la clasificación las puntuaciones más altas de un jugador en una mesa, un premio como el de las mejores manos.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
+    <string name="table_score">Puntuación de mesa</string>
+    <string name="best_table_scores_header">Mejor\nmesa</string>
+    <string name="feature_table_score_on">Se muestran las mejores puntuaciones de mesa</string>
+    <string name="feature_table_score_off">No se muestran las mejores puntuaciones de mesa</string>
 </resources>

@@ -160,6 +160,7 @@ private class GatedTournamentRepository(private val server: GatedServer) : Tourn
         isPublic: Boolean?,
         showTableDiffs: Boolean?,
         hideResultsFromRound: Int?,
+        countBestTableScores: Boolean?,
     ) = unusedFakeResult<Tournament>()
 
     override suspend fun generateTournamentIdCards(tournamentId: String, sheet: IdCardSheetLayout?) = unusedFakeResult<ByteArray>()

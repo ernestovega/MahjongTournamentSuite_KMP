@@ -10,6 +10,11 @@ data class Tournament(
     val countBestHands: Boolean = true,
     /** When false, the app does not count or show the chicken hands. */
     val countChickenHands: Boolean = true,
+    /**
+     * When true, the rankings show the highest scores of a player in one table, a prize like the best hands. Off by
+     * default: the tournaments made before the option do not show it.
+     */
+    val countBestTableScores: Boolean = false,
     val shortName: String = "",
     /** The organizations that own the tournament. The first one is the main organizer. */
     val organizerIds: List<String> = emptyList(),
@@ -89,6 +94,7 @@ data class CreateTournamentRequest(
     val numTries: Long,
     val countBestHands: Boolean = true,
     val countChickenHands: Boolean = true,
+    val countBestTableScores: Boolean = false,
     val players: List<TournamentPlayer>,
     val tables: List<TournamentTable>,
     val shortName: String,

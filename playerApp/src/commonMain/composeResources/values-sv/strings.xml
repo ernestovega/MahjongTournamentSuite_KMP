@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Kyckling</string>
     <string name="ranking_best_hands">Bästa händer</string>
     <string name="ranking_best_short">Bästa hand</string>
+    <string name="ranking_best_table_scores">Bästa bordsresultat</string>
+    <string name="ranking_table_score_short">Bästa bord</string>
     <string name="field_search">Sök</string>
     <string name="team_hide_players">Dölj spelare</string>
     <string name="team_show_players">Visa spelare</string>
@@ -339,7 +341,7 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Installationsprogram för Windows 10 och 11</string>
+    <string name="apps_windows_detail">Windows 10 och 11</string>
     <string name="apps_linux_detail">Debian och Ubuntu</string>
     <string name="apps_version">version %1$s</string>
     <string name="apps_download">Ladda ner</string>

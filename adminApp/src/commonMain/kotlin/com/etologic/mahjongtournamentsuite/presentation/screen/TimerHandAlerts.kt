@@ -1,6 +1,11 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -9,19 +14,24 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +45,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -47,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
@@ -64,11 +78,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.player_n
-import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_best_hand_title
+import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_best_table_title
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_chicken_hand_title
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_points
-import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_table
 import org.jetbrains.compose.resources.stringResource
 
 /*
@@ -82,6 +95,7 @@ import org.jetbrains.compose.resources.stringResource
 enum class TimerAlertKind(val key: String) {
     BEST_HAND("bestHand"),
     CHICKEN_HAND("chickenHand"),
+    BEST_TABLE_SCORE("bestTableScore"),
 }
 
 /** One alert for the room. */
@@ -98,6 +112,12 @@ sealed interface TimerHandAlert {
         override val kind: TimerAlertKind get() = TimerAlertKind.BEST_HAND
     }
 
+    /** A new highest score of a player at one table, when the table closes (Ernesto, 2026-12-01). */
+    data class BestTableScore(override val playerId: Int, override val roundId: Int, override val tableId: Int, val tableScore: Int) : TimerHandAlert {
+        override val id: String get() = "table-$roundId-$tableId-$playerId-$tableScore"
+        override val kind: TimerAlertKind get() = TimerAlertKind.BEST_TABLE_SCORE
+    }
+
     data class ChickenHand(override val playerId: Int, override val roundId: Int, override val tableId: Int, val handId: Int) : TimerHandAlert {
         override val id: String get() = "chicken-$roundId-$tableId-$handId"
         override val kind: TimerAlertKind get() = TimerAlertKind.CHICKEN_HAND
@@ -110,6 +130,7 @@ sealed interface TimerHandAlert {
  */
 class TimerHandAlertTracker {
     private var bestScore: Int? = null
+    private var bestTableScore: Int? = null
     private var seenChickens: MutableSet<String>? = null
 
     /** The new alerts since the last call, the oldest first. */
@@ -117,6 +138,7 @@ class TimerHandAlertTracker {
         val hands = countedHands(snapshot)
         val best = hands.filter { it.handScore != null }.maxByOrNull { it.handScore!! }
         val chickens = hands.filter { it.isChicken }
+        val bestTable = closedTableScores(snapshot).maxByOrNull { it.tableScore }
         val seen = seenChickens
         val alerts = mutableListOf<TimerHandAlert>()
         if (seen != null) {
@@ -129,10 +151,32 @@ class TimerHandAlertTracker {
             if (best != null && (previous == null || best.handScore!! > previous)) {
                 alerts += TimerHandAlert.BestHand(best.playerId, best.roundId, best.tableId, best.handId, best.handScore!!)
             }
+            // The same for the score of a player at a table: only a closed table, so it does not change hand by hand.
+            val previousTable = bestTableScore
+            if (bestTable != null && (previousTable == null || bestTable.tableScore > previousTable)) alerts += bestTable
         }
         bestScore = best?.handScore
+        bestTableScore = bestTable?.tableScore
         seenChickens = (seen ?: mutableSetOf()).apply { chickens.forEach { add(it.key) } }
         return alerts.takeLast(MAX_ALERTS_AT_ONCE)
+    }
+
+    /** The positive score of each player at each closed table, as in the ranking of the best table scores. */
+    private fun closedTableScores(snapshot: RankingSnapshot): List<TimerHandAlert.BestTableScore> {
+        val substitutions = snapshot.tournamentPlayers.mapNotNull { player -> player.substitution?.let { player.id to it } }.toMap()
+        val hiddenFrom = snapshot.tournament.resultsHiddenFromRound
+        return snapshot.rankingTables
+            .map { it.table }
+            .filter { it.isCompleted && (hiddenFrom == null || it.roundId < hiddenFrom) }
+            .flatMap { table ->
+                val seats = listOf(table.playerEastId, table.playerSouthId, table.playerWestId, table.playerNorthId)
+                seats.zip(table.seatScores).mapNotNull { (id, score) ->
+                    val playerId = id.trim().toIntOrNull() ?: return@mapNotNull null
+                    val value = score.trim().toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+                    if (substitutions[playerId]?.substitutePlays(table.roundId) == true) return@mapNotNull null
+                    TimerHandAlert.BestTableScore(playerId, table.roundId, table.tableId, value)
+                }
+            }
     }
 
     private class CountedHand(
@@ -185,6 +229,7 @@ class TimerHandAlertTracker {
 internal fun TimerHandAlert.countedBy(snapshot: RankingSnapshot): Boolean = when (kind) {
     TimerAlertKind.BEST_HAND -> snapshot.tournament.countBestHands
     TimerAlertKind.CHICKEN_HAND -> snapshot.tournament.countChickenHands
+    TimerAlertKind.BEST_TABLE_SCORE -> snapshot.tournament.countBestTableScores
 }
 
 /**
@@ -238,7 +283,7 @@ internal data class TimerAlertSettingMessage(val timerAlert: String, val on: Boo
 internal const val TIMER_ALERT_SHOW_MS = 4_500L
 
 /** How long the entrance and the exit take. */
-private const val TIMER_ALERT_EXIT_MS = 450
+private const val TIMER_ALERT_EXIT_MS = 700
 
 /** How often the Timer looks for new hands. */
 internal const val TIMER_ALERT_POLL_MS = 10_000L
@@ -308,87 +353,138 @@ internal fun TimerHandAlerts(
         queue.remove(current)
     }
     val reduceMotion = rememberReduceMotion()
-    AnimatedVisibility(
-        visibleState = visibility,
-        enter = if (reduceMotion) {
-            fadeIn(tween(200))
-        } else {
-            fadeIn(tween(250)) + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow), initialScale = 0.3f)
-        },
-        exit = if (reduceMotion) {
-            fadeOut(tween(200))
-        } else {
-            fadeOut(tween(TIMER_ALERT_EXIT_MS)) + scaleOut(tween(TIMER_ALERT_EXIT_MS), targetScale = 1.15f) +
-                slideOutVertically(tween(TIMER_ALERT_EXIT_MS)) { -it / 6 }
-        },
-    ) {
-        shown?.let { TimerAlertCard(it) }
+    // The scrim and the card each move on their own: the room sees the screen dim softly while the card rises into place.
+    AnimatedVisibility(visibleState = visibility, enter = EnterTransition.None, exit = ExitTransition.None) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .animateEnterExit(enter = fadeIn(tween(SCRIM_FADE_MS)), exit = fadeOut(tween(SCRIM_FADE_MS)))
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f)),
+        )
+        shown?.let { alert ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.animateEnterExit(
+                        enter = if (reduceMotion) {
+                            fadeIn(tween(300))
+                        } else {
+                            fadeIn(tween(CARD_IN_MS, easing = LinearOutSlowInEasing)) +
+                                scaleIn(tween(CARD_IN_MS, easing = EaseOutExpo), initialScale = 0.86f) +
+                                slideInVertically(tween(CARD_IN_MS, easing = EaseOutExpo)) { it / 10 }
+                        },
+                        exit = if (reduceMotion) {
+                            fadeOut(tween(300))
+                        } else {
+                            fadeOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutLinearInEasing)) +
+                                scaleOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutLinearInEasing), targetScale = 0.94f) +
+                                slideOutVertically(tween(TIMER_ALERT_EXIT_MS, easing = FastOutLinearInEasing)) { -it / 14 }
+                        },
+                    ),
+                ) {
+                    TimerAlertCard(alert, badgeModifier = if (reduceMotion) Modifier else Modifier.animateEnterExit(enter = fadeIn(tween(500, delayMillis = 250)) + scaleIn(spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow), initialScale = 0.4f), exit = ExitTransition.None))
+                }
+            }
+        }
     }
 }
 
-/** The alert: big, over the clock, in the color of the main organizer. */
+/** A quick start and a long, soft landing. */
+private val EaseOutExpo = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+
+/** How long the card takes to come in. */
+private const val CARD_IN_MS = 900
+
+/** How long the screen behind takes to dim and to light up again. */
+private const val SCRIM_FADE_MS = 700
+
+/**
+ * The alert, over the clock: a light card with a frame in the color of the main organizer and a thin frame inside it,
+ * one icon on top, the player and, for a best hand, the points (Ernesto, 2026-12-01).
+ */
 @Composable
-internal fun TimerAlertCard(shown: ShownTimerAlert) {
+internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Modifier) {
     val alert = shown.alert
-    // The scrim keeps the clock behind but quiet: the room reads the alert.
-    BoxWithConstraints(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f)).testTag("timer_alert_${alert.kind.key}"),
-        contentAlignment = Alignment.Center,
-    ) {
+    BoxWithConstraints(Modifier.fillMaxSize().testTag("timer_alert_${alert.kind.key}"), contentAlignment = Alignment.Center) {
         // A phone stands upright: everything goes in one column, as big as the width lets it.
         val narrow = maxWidth < 600.dp
-        val width = if (narrow) maxWidth * 0.92f else min(maxWidth * 0.88f, 1_300.dp)
+        val width = if (narrow) maxWidth * 0.9f else min(maxWidth * 0.78f, 1_150.dp)
         // Everything grows with the window: a phone, a laptop and a projector see the same alert.
-        val unit = if (narrow) width / 72f else (min(width, maxHeight * 1.6f) / 100f).coerceAtLeast(2.dp)
+        val unit = if (narrow) width / 72f else (min(width, maxHeight * 1.5f) / 100f).coerceAtLeast(2.dp)
+        val accent = MaterialTheme.colorScheme.primary
         val title = stringResource(
             when (alert) {
                 is TimerHandAlert.BestHand -> Res.string.timer_alert_best_hand_title
                 is TimerHandAlert.ChickenHand -> Res.string.timer_alert_chicken_hand_title
+                is TimerHandAlert.BestTableScore -> Res.string.timer_alert_best_table_title
             },
         ).uppercase()
         val name = shown.name ?: stringResource(Res.string.player_n, alert.playerId.toString()).uppercase()
-        val where = stringResource(Res.string.round_n, alert.roundId) + " · " + stringResource(Res.string.timer_alert_table, alert.tableId)
-        Surface(
-            modifier = Modifier.width(width),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            shadowElevation = 24.dp,
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = unit * 5, vertical = unit * 4),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(unit * 2),
+        val badge = unit * if (narrow) 18 else 13
+        Box(Modifier.width(width).padding(top = badge / 2), contentAlignment = Alignment.TopCenter) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = BorderStroke((unit * 0.7f).coerceAtLeast(3.dp), accent),
+                shadowElevation = 24.dp,
             ) {
-                if (narrow) {
-                    AlertIcon(alert, unit * 14)
-                    Text(title, fontSize = unit.fontSize(8f), lineHeight = unit.fontSize(9f), fontWeight = FontWeight.Black, textAlign = TextAlign.Center, maxLines = 3)
-                    AlertPhoto(shown, name, unit * 18, unit)
-                    Text(name, fontSize = unit.fontSize(7.5f), lineHeight = unit.fontSize(8.2f), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    AlertWhere(shown.country, where, unit, flagWidth = unit * 8, fontUnits = 4.6f)
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 2)) {
-                        AlertIcon(alert, unit * 9)
-                        Text(title, fontSize = unit.fontSize(6.5f), fontWeight = FontWeight.Black, textAlign = TextAlign.Center, maxLines = 2)
-                        AlertIcon(alert, unit * 9)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 2)) {
-                        AlertPhoto(shown, name, unit * 12, unit)
-                        Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(unit)) {
-                            Text(name, fontSize = unit.fontSize(6f), lineHeight = unit.fontSize(6.6f), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            AlertWhere(shown.country, where, unit, flagWidth = unit * 6, fontUnits = 3.4f)
+                // The frame inside the frame.
+                Box(Modifier.padding(unit * 1.6f).border((unit * 0.22f).coerceAtLeast(1.dp), accent.copy(alpha = 0.45f), MaterialTheme.shapes.large)) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(start = unit * 4, end = unit * 4, top = badge / 2 + unit * 2, bottom = unit * 4),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(unit * 2.4f),
+                    ) {
+                        Text(
+                            title,
+                            fontSize = unit.fontSize(if (narrow) 6.5f else 4.6f),
+                            lineHeight = unit.fontSize(if (narrow) 7.5f else 5.4f),
+                            letterSpacing = unit.fontSize(if (narrow) 0.5f else 0.4f),
+                            fontWeight = FontWeight.Black,
+                            color = accent,
+                            textAlign = TextAlign.Center,
+                            maxLines = 3,
+                        )
+                        Ornament(accent, unit)
+                        if (narrow) {
+                            AlertPhoto(shown, name, unit * 18, unit, accent)
+                            AlertName(shown, name, unit, fontUnits = 7.5f, flagWidth = unit * 9, centered = true)
+                        } else {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 3)) {
+                                AlertPhoto(shown, name, unit * 13, unit, accent)
+                                AlertName(shown, name, unit, fontUnits = 6f, flagWidth = unit * 7, centered = false, modifier = Modifier.weight(1f, fill = false))
+                            }
+                        }
+                        val points = when (alert) {
+                            is TimerHandAlert.BestHand -> alert.handScore
+                            is TimerHandAlert.BestTableScore -> alert.tableScore
+                            is TimerHandAlert.ChickenHand -> null
+                        }
+                        if (points != null) {
+                            Text(
+                                text = stringResource(Res.string.timer_alert_points, points),
+                                fontSize = unit.fontSize(if (narrow) 12f else 10f),
+                                lineHeight = unit.fontSize(if (narrow) 13f else 11f),
+                                fontWeight = FontWeight.Black,
+                                color = accent,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
                 }
-                if (alert is TimerHandAlert.BestHand) {
-                    Text(
-                        text = stringResource(Res.string.timer_alert_points, alert.handScore),
-                        fontSize = unit.fontSize(if (narrow) 12f else 11f),
-                        fontWeight = FontWeight.Black,
-                        lineHeight = unit.fontSize(if (narrow) 13f else 12f),
-                        textAlign = TextAlign.Center,
-                    )
-                }
+            }
+            // One icon, on a disc that sits on the top edge of the frame.
+            Box(
+                badgeModifier
+                    .offset(y = -badge / 2)
+                    .size(badge)
+                    .shadow(8.dp, CircleShape)
+                    .background(MaterialTheme.colorScheme.surface, CircleShape)
+                    .border((unit * 0.7f).coerceAtLeast(3.dp), accent, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                AlertIcon(alert, badge * 0.6f)
             }
         }
     }
@@ -401,20 +497,38 @@ internal fun TimerAlertCard(shown: ShownTimerAlert) {
 @Composable
 private fun Dp.fontSize(units: Float): TextUnit = with(LocalDensity.current) { (this@fontSize * units).toSp() }
 
-/** The photo of the player on a white ring, or a person when there is none. */
+/** A thin line with a diamond in the middle, between the title and the player. */
 @Composable
-private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp) {
-    Box(Modifier.background(Color.White, CircleShape).padding(unit * 0.5f)) {
+private fun Ornament(color: Color, unit: Dp) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 1.5f)) {
+        Box(Modifier.width(unit * 14).height((unit * 0.25f).coerceAtLeast(1.dp)).background(color.copy(alpha = 0.5f)))
+        Box(Modifier.size(unit * 1.4f).rotate(45f).background(color))
+        Box(Modifier.width(unit * 14).height((unit * 0.25f).coerceAtLeast(1.dp)).background(color.copy(alpha = 0.5f)))
+    }
+}
+
+/** The photo of the player in a ring of the accent color, or a person when there is none. */
+@Composable
+private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp, accent: Color) {
+    Box(Modifier.border((unit * 0.5f).coerceAtLeast(2.dp), accent, CircleShape).padding((unit * 0.8f).coerceAtLeast(3.dp))) {
         PlayerPhoto(shown.photoUrl, name, size = size)
     }
 }
 
-/** The flag of the player (🌐 without a country), the round and the table. */
+/** The name of the player with the flag (🌐 without a country). */
 @Composable
-private fun AlertWhere(country: String, where: String, unit: Dp, flagWidth: Dp, fontUnits: Float) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 1.5f)) {
-        CountryFlag(country, width = flagWidth)
-        Text(where, fontSize = unit.fontSize(fontUnits), color = LocalContentColor.current.copy(alpha = 0.85f))
+private fun AlertName(shown: ShownTimerAlert, name: String, unit: Dp, fontUnits: Float, flagWidth: Dp, centered: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start, verticalArrangement = Arrangement.spacedBy(unit * 1.2f)) {
+        Text(
+            name,
+            fontSize = unit.fontSize(fontUnits),
+            lineHeight = unit.fontSize(fontUnits * 1.1f),
+            fontWeight = FontWeight.Bold,
+            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+            maxLines = if (centered) 3 else 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        CountryFlag(shown.country, width = flagWidth)
     }
 }
 
@@ -422,9 +536,8 @@ private fun AlertWhere(country: String, where: String, unit: Dp, flagWidth: Dp, 
 private fun AlertIcon(alert: TimerHandAlert, size: Dp) {
     when (alert) {
         is TimerHandAlert.ChickenHand -> ChickenIcon(size = size)
-        // The gold of the first place, on a white disc so it reads on any color of organizer.
-        is TimerHandAlert.BestHand -> Box(Modifier.size(size).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-            BestHandIcon(place = 1, size = size * 0.62f, contentDescription = null)
-        }
+        // The gold of the first place.
+        is TimerHandAlert.BestHand -> BestHandIcon(place = 1, size = size, contentDescription = null)
+        is TimerHandAlert.BestTableScore -> BestTableScoreIcon(place = 1, size = size, contentDescription = null)
     }
 }
