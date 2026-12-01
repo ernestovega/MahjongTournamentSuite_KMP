@@ -73,6 +73,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
@@ -417,23 +418,59 @@ fun TeamsScreen(
                             contentPadding = screenListPadding(bottom = 24.dp),
                         ) {
                             itemsIndexed(filteredTeams, key = { _, team -> team.id }) { index, team ->
-                                val assignedPlayers = playersByTeamId[team.id].orEmpty()
-                                DataTableRow(
-                                    onClick = { editingTeamId = team.id },
-                                    clickFocusable = false,
-                                ) {
-                                    if (compact) {
-                                        // A phone shows the team name over its players, and the edit button as an icon.
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                ListItemMotion {
+                                    val assignedPlayers = playersByTeamId[team.id].orEmpty()
+                                    DataTableRow(
+                                        onClick = { editingTeamId = team.id },
+                                        clickFocusable = false,
+                                    ) {
+                                        if (compact) {
+                                            // A phone shows the team name over its players, and the edit button as an icon.
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Text(
+                                                    text = "#${team.id} · ${team.name}",
+                                                    style = MaterialTheme.typography.bodyLarge,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Column(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                                ) {
+                                                    assignedPlayers.forEach { player ->
+                                                        Row(
+                                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                        ) {
+                                                            Text(player.id.toString())
+                                                            CountryFlag(
+                                                                code = player.country,
+                                                                width = 16.dp,
+                                                                contentDescription = player.country.ifBlank { stringResource(Res.string.no_country) },
+                                                            )
+                                                            Text(
+                                                                text = player.name ?: stringResource(Res.string.not_assigned),
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
                                             Text(
-                                                text = "#${team.id} · ${team.name}",
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                fontWeight = FontWeight.SemiBold,
-                                                maxLines = 2,
+                                                text = team.id.toString(),
+                                                modifier = Modifier.width(90.dp),
+                                            )
+                                            Text(
+                                                text = team.name,
+                                                modifier = Modifier.weight(1f),
+                                                maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                             Column(
-                                                modifier = Modifier.fillMaxWidth(),
+                                                modifier = Modifier.weight(1.6f),
                                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
                                                 assignedPlayers.forEach { player ->
@@ -456,68 +493,34 @@ fun TeamsScreen(
                                                 }
                                             }
                                         }
-                                    } else {
-                                        Text(
-                                            text = team.id.toString(),
-                                            modifier = Modifier.width(90.dp),
-                                        )
-                                        Text(
-                                            text = team.name,
-                                            modifier = Modifier.weight(1f),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        Column(
-                                            modifier = Modifier.weight(1.6f),
-                                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                                        ) {
-                                            assignedPlayers.forEach { player ->
-                                                Row(
-                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                ) {
-                                                    Text(player.id.toString())
-                                                    CountryFlag(
-                                                        code = player.country,
-                                                        width = 16.dp,
-                                                        contentDescription = player.country.ifBlank { stringResource(Res.string.no_country) },
-                                                    )
-                                                    Text(
-                                                        text = player.name ?: stringResource(Res.string.not_assigned),
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                }
-                                            }
+                                        if (compact) {
+                                            FocusedIconButton(
+                                                onClick = { editingTeamId = team.id },
+                                                focusRequester = editFocusRequesters[index],
+                                            ) { Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit)) }
+                                        } else {
+                                            FocusedButton(
+                                                onClick = { editingTeamId = team.id },
+                                                focusRequester = editFocusRequesters[index],
+                                                buttonModifier = Modifier.onPreviewKeyEvent { event ->
+                                                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                                    when (event.key) {
+                                                        Key.DirectionUp -> {
+                                                            editFocusRequesters.getOrNull(index - 1)?.requestFocus()
+                                                            true
+                                                        }
+                                                        Key.DirectionDown -> {
+                                                            editFocusRequesters.getOrNull(index + 1)?.requestFocus()
+                                                            true
+                                                        }
+                                                        else -> false
+                                                    }
+                                                },
+                                            ) { ButtonText(stringResource(Res.string.edit)) }
                                         }
                                     }
-                                    if (compact) {
-                                        FocusedIconButton(
-                                            onClick = { editingTeamId = team.id },
-                                            focusRequester = editFocusRequesters[index],
-                                        ) { Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit)) }
-                                    } else {
-                                        FocusedButton(
-                                            onClick = { editingTeamId = team.id },
-                                            focusRequester = editFocusRequesters[index],
-                                            buttonModifier = Modifier.onPreviewKeyEvent { event ->
-                                                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                                when (event.key) {
-                                                    Key.DirectionUp -> {
-                                                        editFocusRequesters.getOrNull(index - 1)?.requestFocus()
-                                                        true
-                                                    }
-                                                    Key.DirectionDown -> {
-                                                        editFocusRequesters.getOrNull(index + 1)?.requestFocus()
-                                                        true
-                                                    }
-                                                    else -> false
-                                                }
-                                            },
-                                        ) { ButtonText(stringResource(Res.string.edit)) }
-                                    }
+                                    DataTableDivider()
                                 }
-                                DataTableDivider()
                             }
                         }
                     }

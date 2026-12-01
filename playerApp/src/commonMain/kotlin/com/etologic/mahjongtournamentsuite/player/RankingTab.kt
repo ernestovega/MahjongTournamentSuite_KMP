@@ -62,6 +62,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScor
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
@@ -70,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.positionColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
@@ -405,7 +407,9 @@ private fun RankingRows(
                     }
                 }
                 items(visible, key = { it.key }) { row ->
-                    RankingCard(row, onPlayerClick, narrow)
+                    ListItemMotion {
+                        RankingCard(row, onPlayerClick, narrow)
+                    }
                 }
             }
         }
@@ -426,7 +430,7 @@ private fun RankingCard(row: RankingRow, onPlayerClick: (Int) -> Unit, narrow: B
     }
     Card(
         // The ripple and the hover follow the round corners of the card.
-        if (onClick != null) Modifier.fillMaxWidth().clip(CardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth(),
+        Modifier.entrance().then(if (onClick != null) Modifier.fillMaxWidth().clip(CardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth()),
         border = if (row.mine) BorderStroke(2.dp, colors.primary) else null,
         colors = CardDefaults.cardColors(
             // Gold, silver and bronze for the first three places, softened so the text stays readable.

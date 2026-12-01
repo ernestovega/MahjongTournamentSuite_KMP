@@ -77,9 +77,14 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -579,12 +584,19 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(unit * 2.4f),
                     ) {
+                        // As big as it fits in three lines without cutting a word: a long title (German, Russian)
+                        // gets a little smaller. It shows once it fits.
+                        var titleScale by remember(title, narrow, unit) { mutableStateOf(1f) }
+                        var titleFits by remember(title, narrow, unit) { mutableStateOf(false) }
                         Text(
                             title,
-                            modifier = Modifier.rise(progress, 0.39f, 0.58f, unit * 3),
-                            fontSize = unit.fontSize(if (narrow) 6.5f else 4.6f),
-                            lineHeight = unit.fontSize(if (narrow) 7.5f else 5.4f),
-                            letterSpacing = unit.fontSize(if (narrow) 0.5f else 0.4f),
+                            modifier = Modifier.rise(progress, 0.39f, 0.58f, unit * 3).drawWithContent { if (titleFits) drawContent() },
+                            onTextLayout = { result ->
+                                if (result.cutsAWord(title) && titleScale > 0.4f) titleScale *= 0.9f else titleFits = true
+                            },
+                            fontSize = unit.fontSize((if (narrow) 8.5f else 7f) * titleScale),
+                            lineHeight = unit.fontSize((if (narrow) 9.5f else 7.8f) * titleScale),
+                            letterSpacing = unit.fontSize((if (narrow) 0.5f else 0.4f) * titleScale),
                             // The font of the clock: so big it reads well (Ernesto, 2026-12-01).
                             fontFamily = GangOfThreeFontFamily(),
                             style = LocalTextStyle.current.copy(shadow = unit.textShadow()),
@@ -624,7 +636,9 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                                 derivedStateOf { (points * stage(entrance.value, 0.55f, 0.83f)).roundToInt() }
                             }
                             Text(
-                                text = stringResource(Res.string.timer_alert_points, counted),
+                                // The word goes at half the size of the number: in capitals it would be as tall (Ernesto,
+                                // 2026-12-01).
+                                text = stringResource(Res.string.timer_alert_points, counted).withSmallWords(counted.toString(), unit.fontSize(if (narrow) 6f else 5f)),
                                 modifier = Modifier.graphicsLayer {
                                     val p = progress()
                                     alpha = stage(p, 0.55f, 0.67f)
@@ -779,6 +793,27 @@ private fun star(at: Offset, size: Float): Path = Path().apply {
     lineTo(at.x - size, at.y)
     lineTo(at.x - inner, at.y - inner)
     close()
+}
+
+/** Whether this layout of [text] overflows its lines or breaks a word in two. */
+private fun TextLayoutResult.cutsAWord(text: String): Boolean {
+    if (hasVisualOverflow) return true
+    return (0 until lineCount - 1).any { line ->
+        val end = getLineEnd(line)
+        end in 1 until text.length && !text[end - 1].isWhitespace() && !text[end].isWhitespace()
+    }
+}
+
+/** This text with everything but [number] at [size]. */
+private fun String.withSmallWords(number: String, size: TextUnit): AnnotatedString = buildAnnotatedString {
+    val at = this@withSmallWords.indexOf(number)
+    if (at < 0) {
+        append(this@withSmallWords)
+        return@buildAnnotatedString
+    }
+    withStyle(SpanStyle(fontSize = size)) { append(this@withSmallWords.substring(0, at)) }
+    append(number)
+    withStyle(SpanStyle(fontSize = size)) { append(this@withSmallWords.substring(at + number.length)) }
 }
 
 /** A very soft shadow under the texts of the card: enough to lift them, not so much that they blur on a projector. */

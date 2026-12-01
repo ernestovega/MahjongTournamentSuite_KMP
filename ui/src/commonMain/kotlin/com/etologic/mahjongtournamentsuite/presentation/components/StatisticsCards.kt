@@ -137,7 +137,8 @@ fun StatCard(
         border = border,
         // The same soft shadow under every card. An elevation shadow grows with the distance from the top of the
         // window, so the cards lower on the screen had a bigger shadow than the cards at the top.
-        modifier = modifier.dropShadow(shape, CardShadow),
+        // The card enters as a whole, so the rows inside it do not enter again on their own.
+        modifier = modifier.entrance().dropShadow(shape, CardShadow),
         shape = shape,
         // The color is opaque, so the shadow does not show through the card.
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface),
@@ -163,14 +164,14 @@ fun StatCard(
                     Column(
                         Modifier.padding(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) { content() }
+                    ) { NoEntrance { content() } }
                 }
             }
         } else {
             Column(Modifier.padding(MtsTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // A card that does not fold shows its title at the top of the card.
                 if (title != null) CardTitle(title, Modifier.padding(top = 4.dp), info)
-                content()
+                NoEntrance { content() }
             }
         }
     }

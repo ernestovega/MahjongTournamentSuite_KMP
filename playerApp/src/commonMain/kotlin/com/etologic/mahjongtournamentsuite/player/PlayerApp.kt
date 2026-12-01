@@ -31,6 +31,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppLogoO
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppVersion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFeatureFlags
+import com.etologic.mahjongtournamentsuite.presentation.components.ScreenTransitions
 import com.etologic.mahjongtournamentsuite.presentation.components.SupportForm
 import com.etologic.mahjongtournamentsuite.presentation.di.AppKoin
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
@@ -223,7 +224,12 @@ private fun PlayerNavHost(
     openRegistration: RegistrationLink?,
     openApps: Boolean,
 ) {
-    NavHost(navController = navController, startDestination = SplashRoute) {
+    NavHost(
+        navController = navController,
+        startDestination = SplashRoute,
+        enterTransition = { ScreenTransitions.enter },
+        exitTransition = { ScreenTransitions.exit },
+    ) {
         screen<SplashRoute> { SplashScreen(navController, openTournamentId, restoredRoutes, openSignIn, openSupport, openRegistration, openApps) }
         screen<SignInRoute> { entry ->
             val route = entry.toRoute<SignInRoute>()

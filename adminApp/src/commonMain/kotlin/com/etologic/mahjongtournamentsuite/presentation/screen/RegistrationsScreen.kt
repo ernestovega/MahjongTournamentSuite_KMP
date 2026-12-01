@@ -65,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
@@ -408,27 +409,29 @@ fun RegistrationsScreen(
                                 if (rows.isNotEmpty()) {
                                     item(key = "title-$status") { SectionTitle(status = status, title = title, count = rows.size) }
                                     items(rows, key = { "${it.status}-${it.emaId}" }) { registration ->
-                                        val player = playersByEma[registration.emaId]
-                                        RegistrationRow(
-                                            registration = registration,
-                                            displayName = player?.let { "${it.firstName} ${it.lastName}".trim() }?.ifBlank { null } ?: registration.name.ifBlank { registration.emaId },
-                                            photoUrl = registration.photoUrl ?: player?.photoUrl,
-                                            teamName = current.teamOf(registration)?.name,
-                                            isTeams = current.isTeams,
-                                            enabled = !busy,
-                                            onPaidChange = { paid ->
-                                                change { presenter.update(tournamentId, registration.emaId, RegistrationUpdate(paid = paid)) }
-                                            },
-                                            onEdit = { editing = registration },
-                                            onMove = { newStatus ->
-                                                change { presenter.update(tournamentId, registration.emaId, RegistrationUpdate(status = newStatus)) }
-                                            },
-                                            onRemove = { removing = registration },
-                                            settings = current.settings,
-                                            valuesLocked = !valuesEditable,
-                                            afterDraw = !current.drawPending,
-                                        )
-                                        DataTableDivider()
+                                        ListItemMotion {
+                                            val player = playersByEma[registration.emaId]
+                                            RegistrationRow(
+                                                registration = registration,
+                                                displayName = player?.let { "${it.firstName} ${it.lastName}".trim() }?.ifBlank { null } ?: registration.name.ifBlank { registration.emaId },
+                                                photoUrl = registration.photoUrl ?: player?.photoUrl,
+                                                teamName = current.teamOf(registration)?.name,
+                                                isTeams = current.isTeams,
+                                                enabled = !busy,
+                                                onPaidChange = { paid ->
+                                                    change { presenter.update(tournamentId, registration.emaId, RegistrationUpdate(paid = paid)) }
+                                                },
+                                                onEdit = { editing = registration },
+                                                onMove = { newStatus ->
+                                                    change { presenter.update(tournamentId, registration.emaId, RegistrationUpdate(status = newStatus)) }
+                                                },
+                                                onRemove = { removing = registration },
+                                                settings = current.settings,
+                                                valuesLocked = !valuesEditable,
+                                                afterDraw = !current.drawPending,
+                                            )
+                                            DataTableDivider()
+                                        }
                                     }
                                 }
                             }

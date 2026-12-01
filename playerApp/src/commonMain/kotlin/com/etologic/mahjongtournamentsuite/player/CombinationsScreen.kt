@@ -1,6 +1,9 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.Credit
+import com.etologic.mahjongtournamentsuite.presentation.components.CreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.twemojiCredit
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -73,10 +76,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
@@ -85,6 +90,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.allStringResources
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_close
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_credits
+import mahjongtournamentsuite.playerapp.generated.resources.credits_tiles_title
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_empty
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_examples
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_fold
@@ -328,17 +334,19 @@ fun CombinationsScreen(navController: NavHostController) {
                     shown.groupBy { it.points }.forEach { (points, group) ->
                         stickyHeader(key = "points-$points") { PointsHeader(points, rowModifier) }
                         items(group, key = { it.id }) { combination ->
-                            CombinationRow(
-                                combination = combination,
-                                name = names.getValue(combination.id),
-                                description = descriptions.getValue(combination.id),
-                                expanded = showAll != (combination.id in toggled),
-                                onFold = {
-                                    toggled = if (combination.id in toggled) toggled - combination.id else toggled + combination.id
-                                },
-                                onOpen = { opened = combination.id },
-                                modifier = rowModifier,
-                            )
+                            ListItemMotion {
+                                CombinationRow(
+                                    combination = combination,
+                                    name = names.getValue(combination.id),
+                                    description = descriptions.getValue(combination.id),
+                                    expanded = showAll != (combination.id in toggled),
+                                    onFold = {
+                                        toggled = if (combination.id in toggled) toggled - combination.id else toggled + combination.id
+                                    },
+                                    onOpen = { opened = combination.id },
+                                    modifier = rowModifier,
+                                )
+                            }
                         }
                     }
                 }
@@ -348,60 +356,29 @@ fun CombinationsScreen(navController: NavHostController) {
     Combinations.firstOrNull { it.id == opened }?.let { combination ->
         CombinationDialog(combination, onDismiss = { opened = null })
     }
-    if (showCredits) CreditsDialog(onDismiss = { showCredits = false })
+    if (showCredits) PlayerCreditsDialog(onDismiss = { showCredits = false })
 }
 
-/** The credits of the screen. The licence of the tiles asks for the link to the page of their author. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The credits of the player app: the tiles of Martin Persson, whose licence asks for the link to his page, and Twemoji.
+ * The Combinations screen and the More menu of the main screens open it.
+ */
 @Composable
-internal fun CreditsDialog(onDismiss: () -> Unit) {
-    val openSource = rememberOpenLink(TelemetryLink.COMBINATIONS_SOURCE)
-    TrackedDialog("CombinationsCredits") {
-        // A basic dialog and not an AlertDialog, whose fixed paddings around the text and the buttons are larger.
-        // It keeps the platform width of an AlertDialog; every line, the Close button and the bottom edge are 16 dp apart.
-        DialogBackHandler(onDismiss = onDismiss)
-        BasicAlertDialog(onDismissRequest = onDismiss) {
-            Surface(shape = AlertDialogDefaults.shape, color = AlertDialogDefaults.containerColor, tonalElevation = AlertDialogDefaults.TonalElevation) {
-                // No 48 dp touch target around the two compact buttons, so that their gaps look like the others.
-                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Text(
-                            stringResource(Res.string.combinations_credits),
-                            Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.headlineSmall,
-                            textAlign = TextAlign.Center,
-                        )
-                        // One tile of each kind as an example: characters, dots, bamboos, a wind, a dragon, a flower and a season.
-                        TileGroupsRow(CreditsExampleTiles, maxTileWidth = 32.dp, alignment = Alignment.TopCenter)
-                        Text(
-                            stringResource(Res.string.combinations_tiles_credit),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                        TextButton(
-                            onClick = { openSource(MARTIN_PERSSON_URL) },
-                            modifier = CompactButton,
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.tertiary),
-                            contentPadding = CompactButtonPadding,
-                        ) { ButtonText("www.martinpersson.org") }
-                        TextButton(onClick = onDismiss, modifier = CompactButton, contentPadding = CompactButtonPadding) {
-                            ButtonText(stringResource(Res.string.combinations_close))
-                        }
-                    }
-                }
-            }
-        }
-    }
+internal fun PlayerCreditsDialog(onDismiss: () -> Unit) {
+    CreditsDialog(credits = listOf(tilesCredit(), twemojiCredit()), onDismiss = onDismiss)
 }
 
-/** A text button only as tall as its text, so that its gap to the lines around it looks like the others. */
-private val CompactButton = Modifier.defaultMinSize(minHeight = 1.dp)
-private val CompactButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+/** The tiles of the Combinations and the rules, by Martin Persson. One of each kind as an example. */
+@Composable
+private fun tilesCredit() = Credit(
+    title = stringResource(Res.string.credits_tiles_title),
+    text = stringResource(Res.string.combinations_tiles_credit),
+    url = MARTIN_PERSSON_URL,
+    linkLabel = "www.martinpersson.org",
+    linkKind = TelemetryLink.COMBINATIONS_SOURCE,
+    // Characters, dots, bamboos, a wind, a dragon, a flower and a season.
+    illustration = { TileGroupsRow(CreditsExampleTiles, maxTileWidth = 32.dp, alignment = Alignment.TopCenter) },
+)
 
 private val CreditsExampleTiles = TileNotation.parse("1m 5p 9s E C 1f 1g")
 
@@ -552,7 +529,7 @@ private fun CombinationRow(
 ) {
     val turn by animateFloatAsState(if (expanded) 180f else 0f)
     Card(
-        modifier = modifier.testTag(COMBINATION_ROW_TAG),
+        modifier = modifier.entrance().testTag(COMBINATION_ROW_TAG),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         BoxWithConstraints {

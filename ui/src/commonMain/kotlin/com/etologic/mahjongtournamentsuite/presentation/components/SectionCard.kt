@@ -129,8 +129,9 @@ fun SectionCard(
         }
     }
     if (container) {
-        Card(modifier = modifier.fillMaxWidth(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-            body(Modifier.padding(screenLayout.cardPadding))
+        // The card enters as a whole, so its rows inside do not enter again on their own.
+        Card(modifier = modifier.entrance().fillMaxWidth(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+            NoEntrance { body(Modifier.padding(screenLayout.cardPadding)) }
         }
     } else {
         body(modifier.fillMaxWidth())

@@ -44,6 +44,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHead
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
@@ -136,98 +137,100 @@ internal fun UsersTable(
             }
         }
         itemsIndexed(users, key = { _, user -> user.uid }) { _, user ->
-            // Everyone opens player accounts and the own account. A club admin opens the staff of its organizations,
-            // and a super admin every account.
-            val canEdit = enabled && (isSuperAdmin || user.canManage || user.role == GlobalUserRole.PLAYER || user.uid == selfUid)
-            val emailText = if (user.emailHidden) stringResource(Res.string.email_hidden) else user.email
-            DataTableRow(
-                modifier = Modifier.focusRequester(rowFocusRequesters.getValue(user.uid)),
-                onClick = { if (canEdit) onEdit(user) },
-                clickFocusable = canEdit,
-            ) {
-                if (selectable) {
-                    Checkbox(
-                        checked = user.uid in selectedUids,
-                        onCheckedChange = { onToggleSelected(user.uid) },
-                        enabled = enabled,
-                        modifier = Modifier.width(UserCheckboxColumnWidth).semantics { contentDescription = user.email },
-                    )
-                }
-                val country = user.emaId?.let(countryByEmaId::get).orEmpty()
-                val roleLabel = user.roles.sorted().map { it.label() }.joinToString(" + ").ifBlank { user.role.label() }
-                val statusLabel = stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active)
-                // The own photo of the account, or the photo of its EMA player.
-                Box(
-                    modifier = Modifier.width(PlayerPhotoColumnWidth).height(PlayerPhotoSize),
-                    contentAlignment = Alignment.Center,
+            ListItemMotion {
+                // Everyone opens player accounts and the own account. A club admin opens the staff of its organizations,
+                // and a super admin every account.
+                val canEdit = enabled && (isSuperAdmin || user.canManage || user.role == GlobalUserRole.PLAYER || user.uid == selfUid)
+                val emailText = if (user.emailHidden) stringResource(Res.string.email_hidden) else user.email
+                DataTableRow(
+                    modifier = Modifier.focusRequester(rowFocusRequesters.getValue(user.uid)),
+                    onClick = { if (canEdit) onEdit(user) },
+                    clickFocusable = canEdit,
                 ) {
-                    val photoUrl = user.photoUrl
-                    if (photoUrl.isNullOrBlank()) {
-                        PlayerPhotoPlaceholder(PlayerPhotoSize)
-                    } else {
-                        AsyncImage(
-                            model = photoUrl,
-                            contentDescription = stringResource(Res.string.photo_of, user.alias.ifBlank { user.email }),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(PlayerPhotoSize),
+                    if (selectable) {
+                        Checkbox(
+                            checked = user.uid in selectedUids,
+                            onCheckedChange = { onToggleSelected(user.uid) },
+                            enabled = enabled,
+                            modifier = Modifier.width(UserCheckboxColumnWidth).semantics { contentDescription = user.email },
                         )
                     }
-                }
-                if (compact) {
-                    // A phone shows the alias over the email, and the other columns as one small line.
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val country = user.emaId?.let(countryByEmaId::get).orEmpty()
+                    val roleLabel = user.roles.sorted().map { it.label() }.joinToString(" + ").ifBlank { user.role.label() }
+                    val statusLabel = stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active)
+                    // The own photo of the account, or the photo of its EMA player.
+                    Box(
+                        modifier = Modifier.width(PlayerPhotoColumnWidth).height(PlayerPhotoSize),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val photoUrl = user.photoUrl
+                        if (photoUrl.isNullOrBlank()) {
+                            PlayerPhotoPlaceholder(PlayerPhotoSize)
+                        } else {
+                            AsyncImage(
+                                model = photoUrl,
+                                contentDescription = stringResource(Res.string.photo_of, user.alias.ifBlank { user.email }),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(PlayerPhotoSize),
+                            )
+                        }
+                    }
+                    if (compact) {
+                        // A phone shows the alias over the email, and the other columns as one small line.
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                user.alias.ifBlank { emailText },
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (user.alias.isNotBlank()) {
+                                Text(
+                                    emailText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (country.isNotBlank()) CountryFlag(code = country, contentDescription = stringResource(Res.string.country_n, country))
+                                Text(
+                                    listOfNotNull(roleLabel, user.emaId?.let { "EMA $it" }, statusLabel).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (user.disabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    } else {
+                        Box(modifier = Modifier.width(UserCountryColumnWidth), contentAlignment = Alignment.Center) {
+                            if (country.isBlank()) {
+                                Text("—")
+                            } else {
+                                CountryFlag(code = country, contentDescription = stringResource(Res.string.country_n, country))
+                            }
+                        }
+                        Text(user.alias.ifBlank { "—" }, modifier = Modifier.weight(0.25f), maxLines = 1)
                         Text(
-                            user.alias.ifBlank { emailText },
-                            style = MaterialTheme.typography.bodyLarge,
+                            emailText,
+                            modifier = Modifier.weight(0.3f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            color = if (user.emailHidden) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                         )
-                        if (user.alias.isNotBlank()) {
-                            Text(
-                                emailText,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (country.isNotBlank()) CountryFlag(code = country, contentDescription = stringResource(Res.string.country_n, country))
-                            Text(
-                                listOfNotNull(roleLabel, user.emaId?.let { "EMA $it" }, statusLabel).joinToString(" · "),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (user.disabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        Text(
+                            user.roles.sorted().map { it.label() }.joinToString(" + ").ifBlank { user.role.label() },
+                            modifier = Modifier.weight(0.2f),
+                            maxLines = 1,
+                        )
+                        Text(user.emaId ?: "—", modifier = Modifier.weight(0.12f), maxLines = 1)
+                        Text(stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active), modifier = Modifier.weight(0.13f))
                     }
-                } else {
-                    Box(modifier = Modifier.width(UserCountryColumnWidth), contentAlignment = Alignment.Center) {
-                        if (country.isBlank()) {
-                            Text("—")
-                        } else {
-                            CountryFlag(code = country, contentDescription = stringResource(Res.string.country_n, country))
-                        }
-                    }
-                    Text(user.alias.ifBlank { "—" }, modifier = Modifier.weight(0.25f), maxLines = 1)
-                    Text(
-                        emailText,
-                        modifier = Modifier.weight(0.3f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = if (user.emailHidden) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-                    )
-                    Text(
-                        user.roles.sorted().map { it.label() }.joinToString(" + ").ifBlank { user.role.label() },
-                        modifier = Modifier.weight(0.2f),
-                        maxLines = 1,
-                    )
-                    Text(user.emaId ?: "—", modifier = Modifier.weight(0.12f), maxLines = 1)
-                    Text(stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active), modifier = Modifier.weight(0.13f))
                 }
+                DataTableDivider()
             }
-            DataTableDivider()
         }
     }
 }

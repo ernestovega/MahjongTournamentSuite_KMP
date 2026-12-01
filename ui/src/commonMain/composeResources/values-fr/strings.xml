@@ -809,4 +809,11 @@ La première qui marche gagne</string>
     <string name="extras_required">Obligatoire</string>
     <string name="extras_locked">Elle ne peut plus être modifiée.</string>
     <string name="extras_change_until">Vous pouvez la modifier jusqu'au %1$s.</string>
+    <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
+    <string name="menu_credits">Crédits</string>
+    <string name="credits_title">Crédits</string>
+    <string name="credits_gong_title">Son du gong</string>
+    <string name="credits_gong_text">« Gong or Bell, vibrant » de stephan. Domaine public, via Wikimedia Commons. Le Timer le joue au début d’une manche.</string>
+    <string name="credits_twemoji_title">Drapeaux et icônes</string>
+    <string name="credits_twemoji_text">Twemoji, © Twitter, Inc et autres contributeurs. Licence CC-BY 4.0.</string>
 </resources>

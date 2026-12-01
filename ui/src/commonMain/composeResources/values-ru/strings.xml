@@ -814,4 +814,11 @@
     <string name="extras_required">Обязательно</string>
     <string name="extras_locked">Изменить уже нельзя.</string>
     <string name="extras_change_until">Можно изменить до %1$s.</string>
+    <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
+    <string name="menu_credits">Благодарности</string>
+    <string name="credits_title">Благодарности</string>
+    <string name="credits_gong_title">Звук гонга</string>
+    <string name="credits_gong_text">«Gong or Bell, vibrant», автор stephan. Общественное достояние, через Wikimedia Commons. Таймер играет его в начале раунда.</string>
+    <string name="credits_twemoji_title">Флаги и значки</string>
+    <string name="credits_twemoji_text">Twemoji, © Twitter, Inc и другие участники. Лицензия CC-BY 4.0.</string>
 </resources>

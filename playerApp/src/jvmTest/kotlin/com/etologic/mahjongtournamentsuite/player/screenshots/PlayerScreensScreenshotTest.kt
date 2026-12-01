@@ -42,7 +42,7 @@ import com.etologic.mahjongtournamentsuite.player.COMBINATION_DIALOG_TAG
 import com.etologic.mahjongtournamentsuite.player.CombinationDialog
 import com.etologic.mahjongtournamentsuite.player.Combinations
 import com.etologic.mahjongtournamentsuite.player.CombinationsScreen
-import com.etologic.mahjongtournamentsuite.player.CreditsDialog
+import com.etologic.mahjongtournamentsuite.player.PlayerCreditsDialog
 import com.etologic.mahjongtournamentsuite.player.LocalWebApps
 import com.etologic.mahjongtournamentsuite.player.MainTab
 import com.etologic.mahjongtournamentsuite.player.MyTableButton
@@ -109,12 +109,12 @@ class PlayerScreensScreenshotTest {
     }
 
     @Test
-    fun combinationsCredits() = playerScreenshots(
-        "dialogs/combinations-credits",
+    fun credits() = playerScreenshots(
+        "dialogs/credits",
         variants = dialogVariants,
         ready = { waitForText("www.martinpersson.org") },
     ) {
-        CreditsDialog(onDismiss = {})
+        PlayerCreditsDialog(onDismiss = {})
     }
 
     /** The dialog of a combination: its tiles, its detail and the examples of the Green Book. */
@@ -587,6 +587,8 @@ class PlayerScreensScreenshotTest {
             waitForText(playerText("comb_pure_double_chow"))
             onNode(hasText(playerText("combinations_fold_all")) or hasContentDescription(playerText("combinations_fold_all"))).performClick()
             onNode(hasText(runBlocking { getPluralString(Res.plurals.combinations_points, 24, 24) } + " (9)")).performScrollTo().performClick()
+            // The rows of the other values fade out, and the scrollbar of the chips fades after them.
+            mainClock.advanceTimeBy(3_000)
             waitForIdle()
         },
     ) { nav -> CombinationsScreen(nav) }

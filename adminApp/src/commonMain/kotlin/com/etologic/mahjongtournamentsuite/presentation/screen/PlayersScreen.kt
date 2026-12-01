@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import mahjongtournamentsuite.adminapp.generated.resources.no_email_warning
@@ -1109,263 +1110,265 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                     }
                                                 }
                                                 items(group.players, key = { it.slot.id }) { facts ->
-                                                    val slot = facts.slot
-                                                    val index = flatPositionBySlotId[slot.id] ?: 0
-                                                    val assigned = slot.assignedEmaId?.let(playersByEma::get)
-                                                    val playerName = assigned?.displayName
-                                                    val roundTables = roundTablesByPlayerId[slot.id].orEmpty()
-                                                    val state = slot.accountState()
-                                                    val selected = slot.id in selectedIds
-                                                    DataTableRow(
-                                                        // A slot with a player opens its details; an empty slot opens the search of its player.
-                                                        onClick = if (slot.isAssigned) ({ detailSlotId = slot.id }) else ({ openAssignment(slot.id) }),
-                                                        clickFocusable = false,
-                                                        highlighted = detailSlotId == slot.id || selected,
-                                                        // A phone keeps the room for the name.
-                                                        horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 12.dp),
-                                                        contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 12.dp, vertical = 8.dp),
-                                                        // Without room beside the name, the tables of every round go on a second line, under the name,
-                                                        // inside the row: its hover, its highlight and its click cover them too (Ernesto, 30-nov-2026).
-                                                        // The word Tables before them says what the numbers are.
-                                                        footer = if (roundTables.isNotEmpty() && !stripBeside && !tablesFolded) {
-                                                            {
-                                                                val stripStart = if (compact) PlayersStripStartCompact else PlayersStripStart
-                                                                Row(
-                                                                    Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.sm),
-                                                                    verticalAlignment = Alignment.CenterVertically,
-                                                                ) {
+                                                    ListItemMotion {
+                                                        val slot = facts.slot
+                                                        val index = flatPositionBySlotId[slot.id] ?: 0
+                                                        val assigned = slot.assignedEmaId?.let(playersByEma::get)
+                                                        val playerName = assigned?.displayName
+                                                        val roundTables = roundTablesByPlayerId[slot.id].orEmpty()
+                                                        val state = slot.accountState()
+                                                        val selected = slot.id in selectedIds
+                                                        DataTableRow(
+                                                            // A slot with a player opens its details; an empty slot opens the search of its player.
+                                                            onClick = if (slot.isAssigned) ({ detailSlotId = slot.id }) else ({ openAssignment(slot.id) }),
+                                                            clickFocusable = false,
+                                                            highlighted = detailSlotId == slot.id || selected,
+                                                            // A phone keeps the room for the name.
+                                                            horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 12.dp),
+                                                            contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 12.dp, vertical = 8.dp),
+                                                            // Without room beside the name, the tables of every round go on a second line, under the name,
+                                                            // inside the row: its hover, its highlight and its click cover them too (Ernesto, 30-nov-2026).
+                                                            // The word Tables before them says what the numbers are.
+                                                            footer = if (roundTables.isNotEmpty() && !stripBeside && !tablesFolded) {
+                                                                {
+                                                                    val stripStart = if (compact) PlayersStripStartCompact else PlayersStripStart
+                                                                    Row(
+                                                                        Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.sm),
+                                                                        verticalAlignment = Alignment.CenterVertically,
+                                                                    ) {
+                                                                        Text(
+                                                                            stringResource(Res.string.tables),
+                                                                            style = MaterialTheme.typography.labelMedium,
+                                                                            fontWeight = FontWeight.Bold,
+                                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                            textAlign = TextAlign.End,
+                                                                            maxLines = 1,
+                                                                            overflow = TextOverflow.Ellipsis,
+                                                                            modifier = Modifier.width(stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
+                                                                        )
+                                                                        Spacer(Modifier.width(8.dp))
+                                                                        PlayerRoundsStrip(
+                                                                            rounds = tableRounds,
+                                                                            roundTables = roundTables,
+                                                                            currentRound = currentRound,
+                                                                            modifier = Modifier.weight(1f),
+                                                                        )
+                                                                    }
+                                                                }
+                                                            } else {
+                                                                null
+                                                            },
+                                                        ) {
+                                                            val selectDescription = stringResource(Res.string.players_select_player, playerName ?: playerLabel(slot.id))
+                                                            Box(
+                                                                Modifier
+                                                                    .size(40.dp)
+                                                                    .clip(CircleShape)
+                                                                    .toggleable(
+                                                                        value = selected,
+                                                                        enabled = actionsEnabled,
+                                                                        role = Role.Checkbox,
+                                                                        onValueChange = { on -> selectedIds = selectedIds.toggle(slot.id, on) },
+                                                                    )
+                                                                    .semantics { contentDescription = selectDescription },
+                                                                contentAlignment = Alignment.Center,
+                                                            ) { Checkbox(checked = selected, onCheckedChange = null, enabled = actionsEnabled) }
+                                                            if (!compact) {
+                                                                Text(
+                                                                    text = slot.id.toString(),
+                                                                    modifier = Modifier.width(PlayersIdColumnWidth),
+                                                                    textAlign = TextAlign.Center,
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                    fontWeight = FontWeight.Bold,
+                                                                )
+                                                            }
+                                                            // In the groups by table, the wind of the seat of the player.
+                                                            if (grouping == PlayersGrouping.TABLE) {
+                                                                seats[slot.id]?.seat?.let { seat -> SeatWindIcons.getOrNull(seat) }?.let { wind ->
+                                                                    Image(
+                                                                        painter = painterResource(wind),
+                                                                        contentDescription = null,
+                                                                        modifier = Modifier.size(20.dp),
+                                                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
+                                                                    )
+                                                                }
+                                                            }
+                                                            TournamentPlayerPhoto(
+                                                                photoUrl = assigned?.publicPhotoUrl,
+                                                                playerName = playerName.orEmpty(),
+                                                                columnWidth = TournamentPlayerCompactLeadingWidth,
+                                                            )
+                                                            // The name, and under it the flag, the EMA number and what else matters.
+                                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                                Text(
+                                                                    text = (assigned?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned)) +
+                                                                        (slot.substitution?.let { " (${it.label()})" } ?: ""),
+                                                                    style = MaterialTheme.typography.bodyLarge,
+                                                                    color = if (assigned == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                                                    textDecoration = if (slot.substitution?.struckThrough == true) TextDecoration.LineThrough else null,
+                                                                    maxLines = 2,
+                                                                    overflow = TextOverflow.Ellipsis,
+                                                                )
+                                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                    if (assigned != null) CountryFlag(code = facts.country, width = 16.dp)
                                                                     Text(
-                                                                        stringResource(Res.string.tables),
-                                                                        style = MaterialTheme.typography.labelMedium,
-                                                                        fontWeight = FontWeight.Bold,
+                                                                        text = listOfNotNull(
+                                                                            if (compact) "#${slot.id}" else null,
+                                                                            assigned?.emaId?.let { "EMA $it" },
+                                                                            if (isTeamsTournament && grouping != PlayersGrouping.TEAM) teamNamesById[slot.team]?.ifBlank { null } ?: teamLabel(slot.team) else null,
+                                                                        ).joinToString(" · "),
+                                                                        style = MaterialTheme.typography.bodySmall,
                                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                        textAlign = TextAlign.End,
                                                                         maxLines = 1,
                                                                         overflow = TextOverflow.Ellipsis,
-                                                                        modifier = Modifier.width(stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
+                                                                        modifier = Modifier.weight(1f, fill = false),
                                                                     )
-                                                                    Spacer(Modifier.width(8.dp))
-                                                                    PlayerRoundsStrip(
-                                                                        rounds = tableRounds,
-                                                                        roundTables = roundTables,
-                                                                        currentRound = currentRound,
-                                                                        modifier = Modifier.weight(1f),
-                                                                    )
+                                                                    if (state == SlotAccountState.NO_EMAIL) {
+                                                                        Text(
+                                                                            stringResource(Res.string.no_email_warning),
+                                                                            style = MaterialTheme.typography.bodySmall,
+                                                                            fontWeight = FontWeight.SemiBold,
+                                                                            color = MaterialTheme.colorScheme.error,
+                                                                            maxLines = 1,
+                                                                        )
+                                                                    }
                                                                 }
                                                             }
-                                                        } else {
-                                                            null
-                                                        },
-                                                    ) {
-                                                        val selectDescription = stringResource(Res.string.players_select_player, playerName ?: playerLabel(slot.id))
-                                                        Box(
-                                                            Modifier
-                                                                .size(40.dp)
-                                                                .clip(CircleShape)
-                                                                .toggleable(
-                                                                    value = selected,
-                                                                    enabled = actionsEnabled,
-                                                                    role = Role.Checkbox,
-                                                                    onValueChange = { on -> selectedIds = selectedIds.toggle(slot.id, on) },
-                                                                )
-                                                                .semantics { contentDescription = selectDescription },
-                                                            contentAlignment = Alignment.Center,
-                                                        ) { Checkbox(checked = selected, onCheckedChange = null, enabled = actionsEnabled) }
-                                                        if (!compact) {
-                                                            Text(
-                                                                text = slot.id.toString(),
-                                                                modifier = Modifier.width(PlayersIdColumnWidth),
-                                                                textAlign = TextAlign.Center,
-                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                fontWeight = FontWeight.Bold,
-                                                            )
-                                                        }
-                                                        // In the groups by table, the wind of the seat of the player.
-                                                        if (grouping == PlayersGrouping.TABLE) {
-                                                            seats[slot.id]?.seat?.let { seat -> SeatWindIcons.getOrNull(seat) }?.let { wind ->
-                                                                Image(
-                                                                    painter = painterResource(wind),
-                                                                    contentDescription = null,
-                                                                    modifier = Modifier.size(20.dp),
-                                                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
-                                                                )
+                                                            // Fixed widths, so every column lines up under its title.
+                                                            if (stripBeside) {
+                                                                Box(Modifier.width(tablesColumnWidth)) {
+                                                                    if (roundTables.isNotEmpty()) {
+                                                                        PlayerRoundsStrip(rounds = tableRounds, roundTables = roundTables, currentRound = currentRound)
+                                                                    }
+                                                                }
                                                             }
-                                                        }
-                                                        TournamentPlayerPhoto(
-                                                            photoUrl = assigned?.publicPhotoUrl,
-                                                            playerName = playerName.orEmpty(),
-                                                            columnWidth = TournamentPlayerCompactLeadingWidth,
-                                                        )
-                                                        // The name, and under it the flag, the EMA number and what else matters.
-                                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                            Text(
-                                                                text = (assigned?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned)) +
-                                                                    (slot.substitution?.let { " (${it.label()})" } ?: ""),
-                                                                style = MaterialTheme.typography.bodyLarge,
-                                                                color = if (assigned == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                                                textDecoration = if (slot.substitution?.struckThrough == true) TextDecoration.LineThrough else null,
-                                                                maxLines = 2,
-                                                                overflow = TextOverflow.Ellipsis,
-                                                            )
-                                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                                if (assigned != null) CountryFlag(code = facts.country, width = 16.dp)
-                                                                Text(
-                                                                    text = listOfNotNull(
-                                                                        if (compact) "#${slot.id}" else null,
-                                                                        assigned?.emaId?.let { "EMA $it" },
-                                                                        if (isTeamsTournament && grouping != PlayersGrouping.TEAM) teamNamesById[slot.team]?.ifBlank { null } ?: teamLabel(slot.team) else null,
-                                                                    ).joinToString(" · "),
-                                                                    style = MaterialTheme.typography.bodySmall,
-                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                    maxLines = 1,
-                                                                    overflow = TextOverflow.Ellipsis,
-                                                                    modifier = Modifier.weight(1f, fill = false),
-                                                                )
-                                                                if (state == SlotAccountState.NO_EMAIL) {
-                                                                    Text(
-                                                                        stringResource(Res.string.no_email_warning),
-                                                                        style = MaterialTheme.typography.bodySmall,
-                                                                        fontWeight = FontWeight.SemiBold,
-                                                                        color = MaterialTheme.colorScheme.error,
-                                                                        maxLines = 1,
+                                                            Box(Modifier.width(if (compact) 24.dp else accountColumnWidth), contentAlignment = Alignment.Center) {
+                                                                if (state != SlotAccountState.NOT_ASSIGNED) {
+                                                                    Icon(
+                                                                        state.icon(),
+                                                                        contentDescription = stringResource(state.label()),
+                                                                        tint = state.tint(),
+                                                                        modifier = Modifier.size(20.dp),
                                                                     )
                                                                 }
                                                             }
-                                                        }
-                                                        // Fixed widths, so every column lines up under its title.
-                                                        if (stripBeside) {
-                                                            Box(Modifier.width(tablesColumnWidth)) {
-                                                                if (roundTables.isNotEmpty()) {
-                                                                    PlayerRoundsStrip(rounds = tableRounds, roundTables = roundTables, currentRound = currentRound)
+                                                            if (showPayment) {
+                                                                Box(Modifier.width(if (compact) 24.dp else paidColumnWidth), contentAlignment = Alignment.Center) {
+                                                                    if (facts.paid == false) NotPaidMark(stringResource(Res.string.players_not_paid), currency)
                                                                 }
                                                             }
-                                                        }
-                                                        Box(Modifier.width(if (compact) 24.dp else accountColumnWidth), contentAlignment = Alignment.Center) {
-                                                            if (state != SlotAccountState.NOT_ASSIGNED) {
-                                                                Icon(
-                                                                    state.icon(),
-                                                                    contentDescription = stringResource(state.label()),
-                                                                    tint = state.tint(),
-                                                                    modifier = Modifier.size(20.dp),
-                                                                )
-                                                            }
-                                                        }
-                                                        if (showPayment) {
-                                                            Box(Modifier.width(if (compact) 24.dp else paidColumnWidth), contentAlignment = Alignment.Center) {
-                                                                if (facts.paid == false) NotPaidMark(stringResource(Res.string.players_not_paid), currency)
-                                                            }
-                                                        }
-                                                        Box(
-                                                            modifier = if (compact) Modifier else Modifier.width(actionColumnWidth),
-                                                            contentAlignment = Alignment.CenterEnd,
-                                                        ) {
-                                                            if (!slot.isAssigned) {
-                                                                Box {
-                                                                    Button(
-                                                                        enabled = !loading && savingId == null,
-                                                                        onClick = { openAssignment(slot.id) },
-                                                                        modifier = Modifier
-                                                                            .focusRequester(assignFocusRequesters[filteredPlayerIndexes[index]])
-                                                                            .onPreviewKeyEvent { event ->
-                                                                                if (event.type != KeyEventType.KeyDown) {
-                                                                                    return@onPreviewKeyEvent false
-                                                                                }
-                                                                                when (event.key) {
-                                                                                    Key.DirectionLeft, Key.DirectionRight -> true
-                                                                                    Key.DirectionUp -> {
-                                                                                        requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index - 1) ?: -1)
-                                                                                        true
+                                                            Box(
+                                                                modifier = if (compact) Modifier else Modifier.width(actionColumnWidth),
+                                                                contentAlignment = Alignment.CenterEnd,
+                                                            ) {
+                                                                if (!slot.isAssigned) {
+                                                                    Box {
+                                                                        Button(
+                                                                            enabled = !loading && savingId == null,
+                                                                            onClick = { openAssignment(slot.id) },
+                                                                            modifier = Modifier
+                                                                                .focusRequester(assignFocusRequesters[filteredPlayerIndexes[index]])
+                                                                                .onPreviewKeyEvent { event ->
+                                                                                    if (event.type != KeyEventType.KeyDown) {
+                                                                                        return@onPreviewKeyEvent false
                                                                                     }
-                                                                                    Key.DirectionDown -> {
-                                                                                        requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index + 1) ?: -1)
-                                                                                        true
+                                                                                    when (event.key) {
+                                                                                        Key.DirectionLeft, Key.DirectionRight -> true
+                                                                                        Key.DirectionUp -> {
+                                                                                            requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index - 1) ?: -1)
+                                                                                            true
+                                                                                        }
+                                                                                        Key.DirectionDown -> {
+                                                                                            requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index + 1) ?: -1)
+                                                                                            true
+                                                                                        }
+                                                                                        else -> false
                                                                                     }
-                                                                                    else -> false
-                                                                                }
-                                                                            },
-                                                                    ) { ButtonText(stringResource(Res.string.assign), maxLines = 1, overflow = TextOverflow.Clip) }
+                                                                                },
+                                                                        ) { ButtonText(stringResource(Res.string.assign), maxLines = 1, overflow = TextOverflow.Clip) }
+                                                                    }
                                                                 }
-                                                            }
-                                                            if (slot.isAssigned) {
-                                                                var actionsMenuOpen by remember { mutableStateOf(false) }
-                                                                Box {
-                                                                    IconButton(
-                                                                        enabled = !loading && savingId == null,
-                                                                        onClick = { actionsMenuOpen = true },
-                                                                        modifier = Modifier
-                                                                            .focusRequester(clearFocusRequesters[filteredPlayerIndexes[index]])
-                                                                            .onPreviewKeyEvent { event ->
-                                                                                if (event.type != KeyEventType.KeyDown) {
-                                                                                    return@onPreviewKeyEvent false
-                                                                                }
-                                                                                when (event.key) {
-                                                                                    Key.DirectionLeft, Key.DirectionRight -> true
-                                                                                    Key.DirectionUp -> {
-                                                                                        requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index - 1) ?: -1)
-                                                                                        true
+                                                                if (slot.isAssigned) {
+                                                                    var actionsMenuOpen by remember { mutableStateOf(false) }
+                                                                    Box {
+                                                                        IconButton(
+                                                                            enabled = !loading && savingId == null,
+                                                                            onClick = { actionsMenuOpen = true },
+                                                                            modifier = Modifier
+                                                                                .focusRequester(clearFocusRequesters[filteredPlayerIndexes[index]])
+                                                                                .onPreviewKeyEvent { event ->
+                                                                                    if (event.type != KeyEventType.KeyDown) {
+                                                                                        return@onPreviewKeyEvent false
                                                                                     }
-                                                                                    Key.DirectionDown -> {
-                                                                                        requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index + 1) ?: -1)
-                                                                                        true
+                                                                                    when (event.key) {
+                                                                                        Key.DirectionLeft, Key.DirectionRight -> true
+                                                                                        Key.DirectionUp -> {
+                                                                                            requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index - 1) ?: -1)
+                                                                                            true
+                                                                                        }
+                                                                                        Key.DirectionDown -> {
+                                                                                            requestPlayerActionFocus(filteredPlayerIndexes.getOrNull(index + 1) ?: -1)
+                                                                                            true
+                                                                                        }
+                                                                                        else -> false
                                                                                     }
-                                                                                    else -> false
-                                                                                }
-                                                                            },
-                                                                    ) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.player_actions)) }
-                                                                    DropdownMenu(
-                                                                        expanded = actionsMenuOpen,
-                                                                        onDismissRequest = { actionsMenuOpen = false },
-                                                                    ) {
-                                                                        // Once the tournament has started, a player is substituted, not cleared (Ernesto, 30-nov-2026).
-                                                                        if (!tournamentStarted) {
-                                                                            DropdownMenuItem(
-                                                                                text = { Text(stringResource(Res.string.clear)) },
-                                                                                onClick = {
-                                                                                    actionsMenuOpen = false
-                                                                                    openClearAssignment(slot.id)
                                                                                 },
-                                                                            )
-                                                                        }
-                                                                        val accountActionsEnabled = !accountBusy && !loading && savingId == null
-                                                                        // Invitations and reminders go out from the Invitations dialog only. The menu keeps the edit
-                                                                        // of the email, because that dialog asks only for the emails that are missing.
-                                                                        if (slot.isAssigned && !slot.hasAccount) {
-                                                                            DropdownMenuItem(
-                                                                                enabled = accountActionsEnabled,
-                                                                                text = { Text(stringResource(Res.string.edit_email)) },
-                                                                                onClick = {
-                                                                                    actionsMenuOpen = false
-                                                                                    emailSlotId = slot.id
-                                                                                },
-                                                                            )
-                                                                        }
-                                                                        // Super admins and club admins edit an account. The edit dialog has the button to reset the password.
-                                                                        val accountUid = slot.accountUid
-                                                                        if (canEditAccounts && slot.hasAccount && accountUid != null) {
-                                                                            DropdownMenuItem(
-                                                                                enabled = accountActionsEnabled,
-                                                                                text = { Text(stringResource(Res.string.edit_account)) },
-                                                                                onClick = {
-                                                                                    actionsMenuOpen = false
-                                                                                    navController.navigate(UsersRoute(editUid = accountUid))
-                                                                                },
-                                                                            )
-                                                                        }
-                                                                        if (tournamentStarted) {
-                                                                            DropdownMenuItem(
-                                                                                text = { Text(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution)) },
-                                                                                onClick = {
-                                                                                    actionsMenuOpen = false
-                                                                                    substitutionSlotId = slot.id
-                                                                                },
-                                                                            )
+                                                                        ) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.player_actions)) }
+                                                                        DropdownMenu(
+                                                                            expanded = actionsMenuOpen,
+                                                                            onDismissRequest = { actionsMenuOpen = false },
+                                                                        ) {
+                                                                            // Once the tournament has started, a player is substituted, not cleared (Ernesto, 30-nov-2026).
+                                                                            if (!tournamentStarted) {
+                                                                                DropdownMenuItem(
+                                                                                    text = { Text(stringResource(Res.string.clear)) },
+                                                                                    onClick = {
+                                                                                        actionsMenuOpen = false
+                                                                                        openClearAssignment(slot.id)
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                            val accountActionsEnabled = !accountBusy && !loading && savingId == null
+                                                                            // Invitations and reminders go out from the Invitations dialog only. The menu keeps the edit
+                                                                            // of the email, because that dialog asks only for the emails that are missing.
+                                                                            if (slot.isAssigned && !slot.hasAccount) {
+                                                                                DropdownMenuItem(
+                                                                                    enabled = accountActionsEnabled,
+                                                                                    text = { Text(stringResource(Res.string.edit_email)) },
+                                                                                    onClick = {
+                                                                                        actionsMenuOpen = false
+                                                                                        emailSlotId = slot.id
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                            // Super admins and club admins edit an account. The edit dialog has the button to reset the password.
+                                                                            val accountUid = slot.accountUid
+                                                                            if (canEditAccounts && slot.hasAccount && accountUid != null) {
+                                                                                DropdownMenuItem(
+                                                                                    enabled = accountActionsEnabled,
+                                                                                    text = { Text(stringResource(Res.string.edit_account)) },
+                                                                                    onClick = {
+                                                                                        actionsMenuOpen = false
+                                                                                        navController.navigate(UsersRoute(editUid = accountUid))
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                            if (tournamentStarted) {
+                                                                                DropdownMenuItem(
+                                                                                    text = { Text(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution)) },
+                                                                                    onClick = {
+                                                                                        actionsMenuOpen = false
+                                                                                        substitutionSlotId = slot.id
+                                                                                    },
+                                                                                )
+                                                                            }
                                                                         }
                                                                     }
                                                                 }
                                                             }
                                                         }
+                                                        DataTableDivider()
                                                     }
-                                                    DataTableDivider()
                                                 }
                                             }
                                         }

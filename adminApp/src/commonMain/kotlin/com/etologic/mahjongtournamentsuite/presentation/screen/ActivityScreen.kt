@@ -65,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -640,62 +641,64 @@ private fun ColumnScope.ActivityTable(
             }
         }
         items(entries, key = { it.id }) { entry ->
-            DataTableRow(
-                modifier = rowFocusRequesters[entry.id]?.let { Modifier.focusRequester(it) } ?: Modifier,
-                onClick = { onOpen(entry) },
-            ) {
-                if (compact) {
-                    // A phone shows what happened first, then where, then when and who on one small line.
+            ListItemMotion {
+                DataTableRow(
+                    modifier = rowFocusRequesters[entry.id]?.let { Modifier.focusRequester(it) } ?: Modifier,
+                    onClick = { onOpen(entry) },
+                ) {
+                    if (compact) {
+                        // A phone shows what happened first, then where, then when and who on one small line.
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                actionLabel(entry.action),
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (entry.action == "table.conflict") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            val where = whereLabel(entry)
+                            if (where.isNotBlank()) {
+                                Text(where, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                            PlayersLine(entry)
+                            Text(
+                                listOf(dateTime(entry.at), personLabel(entry), originLabel(originOf(entry))).joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (entry.isTableSave && entry.changes.isNotEmpty()) {
+                                Text(pluralStringResource(Res.plurals.activity_changes_count, entry.changes.size, entry.changes.size), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        return@DataTableRow
+                    }
+                    Text(dateTime(entry.at), modifier = Modifier.width(WhenColumnWidth), style = MaterialTheme.typography.bodySmall)
+                    Column(Modifier.weight(0.6f)) {
+                        Text(personLabel(entry), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(originLabel(originOf(entry)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             actionLabel(entry.action),
                             fontWeight = FontWeight.SemiBold,
                             color = if (entry.action == "table.conflict") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         val where = whereLabel(entry)
                         if (where.isNotBlank()) {
-                            Text(where, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(where, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         PlayersLine(entry)
-                        Text(
-                            listOf(dateTime(entry.at), personLabel(entry), originLabel(originOf(entry))).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                         if (entry.isTableSave && entry.changes.isNotEmpty()) {
                             Text(pluralStringResource(Res.plurals.activity_changes_count, entry.changes.size, entry.changes.size), style = MaterialTheme.typography.bodySmall)
                         }
                     }
-                    return@DataTableRow
                 }
-                Text(dateTime(entry.at), modifier = Modifier.width(WhenColumnWidth), style = MaterialTheme.typography.bodySmall)
-                Column(Modifier.weight(0.6f)) {
-                    Text(personLabel(entry), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(originLabel(originOf(entry)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        actionLabel(entry.action),
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (entry.action == "table.conflict") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    val where = whereLabel(entry)
-                    if (where.isNotBlank()) {
-                        Text(where, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                    PlayersLine(entry)
-                    if (entry.isTableSave && entry.changes.isNotEmpty()) {
-                        Text(pluralStringResource(Res.plurals.activity_changes_count, entry.changes.size, entry.changes.size), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
+                DataTableDivider()
             }
-            DataTableDivider()
         }
         if (hasMore) {
             item {

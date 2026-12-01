@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -248,7 +249,7 @@ fun SignInScreen(navController: NavHostController, openTournamentId: String?) {
 }
 
 /**
- * The Rules button and the three-dots menu with How does the draw work?, Contact and Privacy, in the top bar.
+ * The Rules button and the three-dots menu with How does the draw work?, Contact, Privacy and Credits, in the top bar.
  * The list of tournaments and the screen of a tournament show them.
  *
  * On a phone the buttons are already inside the three-dots menu of the top bar, and a menu inside a menu is awkward.
@@ -257,7 +258,7 @@ fun SignInScreen(navController: NavHostController, openTournamentId: String?) {
 @Composable
 fun InfoTopBarButtons(
     navController: NavHostController,
-    drawExplanation: DrawExplanationState,
+    infoDialogs: InfoDialogsState,
     /** Opens the results of the signed-in player in this tournament. Null when the player does not play it. */
     onMyResults: (() -> Unit)? = null,
 ) {
@@ -266,7 +267,7 @@ fun InfoTopBarButtons(
     val options: @Composable () -> Unit = {
         onMyResults?.let { MyResultsTopBarButton(it) }
         // The same explanation of the draw as in the admin app, with its flowchart: public for every player.
-        DrawExplanationTopBarButton(onClick = drawExplanation::open)
+        DrawExplanationTopBarButton(onClick = infoDialogs::openDrawExplanation)
         ContactTopBarButton(navController)
         AppsTopBarButton()
         AppTopBarButton(
@@ -274,6 +275,8 @@ fun InfoTopBarButtons(
             icon = Icons.Default.Policy,
             onClick = openPrivacyPolicy,
         )
+        // The tiles of Martin Persson and the other works the app uses (Ernesto, 2026-12-01).
+        CreditsTopBarButton(onClick = infoDialogs::openCredits)
     }
     RulesTopBarButton(navController, dividerBelow = true)
     if (LocalTopBarMenu.current != null) {
@@ -295,24 +298,31 @@ fun InfoTopBarButtons(
 }
 
 /**
- * Whether "How does the draw work?" is open. It lives in the screen, out of the top bar: on a phone the button is in the
- * three-dots menu, which leaves the screen when it closes. The screen shows the dialog with [Dialog].
+ * The dialogs of the three-dots menu of the top bar: "How does the draw work?" and the Credits. They live in the screen,
+ * out of the top bar: on a phone the buttons are in the three-dots menu, which leaves the screen when it closes. The
+ * screen shows them with [Dialog].
  */
-class DrawExplanationState {
-    private var visible by mutableStateOf(false)
+class InfoDialogsState {
+    private var drawExplanation by mutableStateOf(false)
+    private var credits by mutableStateOf(false)
 
-    fun open() {
-        visible = true
+    fun openDrawExplanation() {
+        drawExplanation = true
+    }
+
+    fun openCredits() {
+        credits = true
     }
 
     @Composable
     fun Dialog() {
-        if (visible) DrawExplanationDialog(onDismiss = { visible = false })
+        if (drawExplanation) DrawExplanationDialog(onDismiss = { drawExplanation = false })
+        if (credits) PlayerCreditsDialog(onDismiss = { credits = false })
     }
 }
 
 @Composable
-fun rememberDrawExplanationState() = remember { DrawExplanationState() }
+fun rememberInfoDialogsState() = remember { InfoDialogsState() }
 
 /** Opens the contact form. The landing page has the contact button. The privacy policy also links the form at /support. */
 @Composable

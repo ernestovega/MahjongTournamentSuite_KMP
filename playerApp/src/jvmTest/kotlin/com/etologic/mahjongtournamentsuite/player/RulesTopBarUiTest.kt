@@ -55,9 +55,9 @@ class RulesTopBarUiTest {
     /** A screen with the info buttons, as the list of tournaments: the draw explanation is a dialog of the screen. */
     @Composable
     private fun InfoScreen(nav: NavHostController) {
-        val drawExplanation = rememberDrawExplanationState()
-        drawExplanation.Dialog()
-        AppScaffold(title = "Tournaments", actions = { InfoTopBarButtons(nav, drawExplanation) }) {}
+        val infoDialogs = rememberInfoDialogsState()
+        infoDialogs.Dialog()
+        AppScaffold(title = "Tournaments", actions = { InfoTopBarButtons(nav, infoDialogs) }) {}
     }
 
     private fun ComposeUiTest.button(label: String) = onNode(hasText(label) or hasContentDescription(label))
@@ -69,7 +69,9 @@ class RulesTopBarUiTest {
         show { CombinationsScreen(it) }
         button("Credits").performClick()
         onNodeWithText("www.martinpersson.org").assertExists()
-        onNodeWithText("Close").performClick()
+        // A cross in the top right corner closes it; there is no Close button.
+        onNodeWithText("Close").assertDoesNotExist()
+        onNodeWithContentDescription("Close").performClick()
         onNodeWithText("www.martinpersson.org").assertDoesNotExist()
     }
 
@@ -120,6 +122,26 @@ class RulesTopBarUiTest {
         button("Version").assertDoesNotExist()
         button("Support").performClick()
         onNodeWithText("Support form").assertExists()
+    }
+
+    /** The Credits of the More menu: the tiles of Martin Persson, with the link that their licence asks for, and Twemoji. */
+    @Test
+    fun onAWideScreenTheMoreMenuOpensTheCredits() = runDesktopComposeUiTest(width = 1200, height = 800) {
+        show { nav -> InfoScreen(nav) }
+        button("More").performClick()
+        button("Credits").performClick()
+        onNodeWithText("www.martinpersson.org").assertExists()
+        onNodeWithText("github.com/jdecked/twemoji").assertExists()
+        onNodeWithContentDescription("Close").performClick()
+        onNodeWithText("www.martinpersson.org").assertDoesNotExist()
+    }
+
+    @Test
+    fun onAPhoneTheCreditsAreInTheMenuAndStayOpenWhenItCloses() = runDesktopComposeUiTest(width = 400, height = 800) {
+        show { nav -> InfoScreen(nav) }
+        openMenu()
+        button("Credits").performClick()
+        onNodeWithText("www.martinpersson.org").assertExists()
     }
 
     @Test
@@ -178,8 +200,8 @@ class RulesTopBarUiTest {
     fun aPlayerOfTheTournamentOpensTheirResultsFromTheMenu() = runDesktopComposeUiTest(width = 1200, height = 800) {
         var opened = 0
         show { nav ->
-            val drawExplanation = rememberDrawExplanationState()
-            AppScaffold(title = "Madrid Open", actions = { InfoTopBarButtons(nav, drawExplanation, onMyResults = { opened++ }) }) {}
+            val infoDialogs = rememberInfoDialogsState()
+            AppScaffold(title = "Madrid Open", actions = { InfoTopBarButtons(nav, infoDialogs, onMyResults = { opened++ }) }) {}
         }
         button("More").performClick()
         button("My results").performClick()

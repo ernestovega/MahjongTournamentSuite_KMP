@@ -9,9 +9,10 @@
     <string name="combinations_unfold_all">Desplegar todas</string>
     <string name="combinations_fold_all">Plegar todas</string>
     <string name="combinations_unfold">Desplegar</string>
-    <string name="combinations_tiles_credit">Fichas de Martin Persson:</string>
+    <string name="combinations_tiles_credit">Fichas de Martin Persson.</string>
     <string name="combinations_examples">Ejemplos</string>
     <string name="combinations_close">Cerrar</string>
+    <string name="credits_tiles_title">Fichas</string>
     <string name="combinations_credits">Créditos</string>
     <string name="combinations_fold">Plegar</string>
     <plurals name="combinations_points">
