@@ -32,14 +32,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -54,6 +57,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
@@ -156,6 +160,8 @@ fun TimerStandaloneScreen(
     val controller = remember(tournamentId) { RoundTimerController(repository, tournamentId, initialRound, telemetry = telemetry, deviceNowMs = deviceNowMs) }
 
     val state by controller.state.collectAsState()
+    // How much the screen darkens behind the big gong: the logos darken with it, as the rest of the Timer does.
+    val gongShade = remember { mutableFloatStateOf(0f) }
     var showOrganizerLogo by rememberSaveable { mutableStateOf(true) }
     var showEmaLogo by rememberSaveable { mutableStateOf(true) }
 
@@ -188,6 +194,7 @@ fun TimerStandaloneScreen(
                             null
                         },
                         separateControls = separateControls,
+                        gongShade = gongShade,
                     )
                     // The logos of the main organizer (when it has one) and of the EMA: at the top corners on a wide
                     // screen, and at the bottom corners on a phone, where the round and its buttons fill the top.
@@ -202,7 +209,7 @@ fun TimerStandaloneScreen(
                                 running = running,
                                 showWhileRunning = if (separateControls) display?.showOrganizerLogo ?: true else showOrganizerLogo,
                                 onShowWhileRunningChange = { showOrganizerLogo = it },
-                                modifier = Modifier.align(if (compact) Alignment.BottomStart else Alignment.TopStart).padding(padding),
+                                modifier = Modifier.align(if (compact) Alignment.BottomStart else Alignment.TopStart).padding(padding).shadedBy(gongShade),
                             ) {
                                 OrganizationLogo(
                                     name = tournament.mainOrganizerName(),
@@ -216,7 +223,7 @@ fun TimerStandaloneScreen(
                             running = running,
                             showWhileRunning = if (separateControls) display?.showEmaLogo ?: true else showEmaLogo,
                             onShowWhileRunningChange = { showEmaLogo = it },
-                            modifier = Modifier.align(if (compact) Alignment.BottomEnd else Alignment.TopEnd).padding(padding),
+                            modifier = Modifier.align(if (compact) Alignment.BottomEnd else Alignment.TopEnd).padding(padding).shadedBy(gongShade),
                         ) {
                             EmaLogo(size = logoSize)
                         }
@@ -279,6 +286,8 @@ internal fun TimerContent(
      * or tab runs it ([TimerDisplayLink]). False: the buttons are on the Timer itself, as on Android and iOS.
      */
     separateControls: Boolean = false,
+    /** Set to how much the screen darkens behind the big gong, from 0 to 1, for what the Timer draws around it. */
+    gongShade: MutableFloatState? = null,
 ) {
     val scope = rememberCoroutineScope()
     val state by controller.state.collectAsState()
@@ -339,6 +348,11 @@ internal fun TimerContent(
         },
     )
     val gongShown = gong.visible
+    // The screen darkens around the gong like behind the alerts, and lights up again as the gong goes.
+    val shadeArea = remember { GongShadeArea() }
+    if (gongShade != null) {
+        LaunchedEffect(gong) { snapshotFlow { 1f - gong.reveal.value }.collect { gongShade.floatValue = it } }
+    }
 
     LaunchedEffect(gongShown) {
         if (!separateControls) runCatching { startFocusRequester.requestFocus() }
@@ -559,6 +573,7 @@ internal fun TimerContent(
                         reduceMotion = reduceMotion,
                         contentDescription = stringResource(Res.string.timer_start),
                         focusRequester = startFocusRequester,
+                        shadeArea = shadeArea,
                         onStrike = { controller.play() },
                         stillWaiting = { !controller.state.value.isStarted },
                         modifier = if (separateControls) {
@@ -786,7 +801,7 @@ internal fun TimerContent(
                 }
             },
         ),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().onPlaced { shadeArea.root = it },
     ) { (topMeasurables, timeMeasurables, bottomMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val topPlaceable = topMeasurables.first().measure(loose)
@@ -796,8 +811,9 @@ internal fun TimerContent(
         val timePlaceable = timeMeasurables.first().measure(Constraints.fixed(constraints.maxWidth, timeHeight))
         layout(constraints.maxWidth, constraints.maxHeight) {
             topPlaceable.place((constraints.maxWidth - topPlaceable.width) / 2, 0)
-            timePlaceable.place(0, margin)
             bottomPlaceable.place((constraints.maxWidth - bottomPlaceable.width) / 2, constraints.maxHeight - bottomPlaceable.height)
+            // The time goes last, on top: the shade of its gong covers the round and the bar too.
+            timePlaceable.place(0, margin)
         }
     }
 }
