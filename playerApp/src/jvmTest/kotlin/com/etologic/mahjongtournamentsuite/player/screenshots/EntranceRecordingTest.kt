@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.navigation.NavHostController
@@ -128,6 +129,8 @@ class EntranceRecordingTest {
             capture(dir, 800)
             onAllNodes(isRoot()).onFirst().performTouchInput { swipeUp() }
             capture(dir, 700)
+            onAllNodes(isRoot()).onFirst().performTouchInput { swipeDown() }
+            capture(dir, 500)
             tap("Players")
             capture(dir, 800)
             tap("Teams")

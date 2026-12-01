@@ -587,6 +587,8 @@ class PlayerScreensScreenshotTest {
             waitForText(playerText("comb_pure_double_chow"))
             onNode(hasText(playerText("combinations_fold_all")) or hasContentDescription(playerText("combinations_fold_all"))).performClick()
             onNode(hasText(runBlocking { getPluralString(Res.plurals.combinations_points, 24, 24) } + " (9)")).performScrollTo().performClick()
+            // The rows of the other values fade out, and the scrollbar of the chips fades after them.
+            mainClock.advanceTimeBy(3_000)
             waitForIdle()
         },
     ) { nav -> CombinationsScreen(nav) }
