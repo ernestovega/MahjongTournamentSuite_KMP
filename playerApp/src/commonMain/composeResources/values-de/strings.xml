@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Huhn</string>
     <string name="ranking_best_hands">Beste Hände</string>
     <string name="ranking_best_short">Beste Hand</string>
+    <string name="ranking_best_table_scores">Beste Tischergebnisse</string>
+    <string name="ranking_table_score_short">Bester Tisch</string>
     <string name="field_search">Suchen</string>
     <string name="team_hide_players">Spieler ausblenden</string>
     <string name="team_show_players">Spieler anzeigen</string>
@@ -337,9 +339,9 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="apps_ios">iPhone und iPad</string>
     <string name="apps_android_detail">Google Play</string>
     <string name="apps_ios_detail">App Store</string>
-    <string name="apps_mac_detail">Mac mit Apple silicon</string>
-    <string name="apps_mac_intel_detail">Mac mit Intel</string>
-    <string name="apps_windows_detail">Installationsprogramm für Windows 10 und 11</string>
+    <string name="apps_mac_detail">Apple Silicon</string>
+    <string name="apps_mac_intel_detail">Intel</string>
+    <string name="apps_windows_detail">Windows 10 und 11</string>
     <string name="apps_linux_detail">Debian und Ubuntu</string>
     <string name="apps_version">Version %1$s</string>
     <string name="apps_download">Herunterladen</string>

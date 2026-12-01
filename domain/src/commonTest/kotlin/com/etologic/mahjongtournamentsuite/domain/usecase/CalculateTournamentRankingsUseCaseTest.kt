@@ -278,6 +278,57 @@ class CalculateTournamentRankingsUseCaseTest {
         assertEquals(listOf(2), result.bestHands.map { it.playerId })
     }
 
+    @Test
+    fun bestTableScoresListThePositiveScoresOfEachTableFromTheHighest() {
+        val tables = listOf(
+            completedTable(1, listOf("120", "30", "-50", "-100")),
+            completedTable(2, listOf("-10", "150", "10", "-150")),
+        )
+
+        val result = calculate(fourPlayers, tables, includeTeams = false)
+
+        assertEquals(listOf(150, 120, 30, 10), result.bestTableScores.map { it.tableScore })
+        assertEquals(listOf(2, 1, 2, 3), result.bestTableScores.map { it.playerId })
+        assertEquals(listOf(1, 2, 3, 4), result.bestTableScores.map { it.position })
+        assertEquals(listOf(2, 1, 1, 2), result.bestTableScores.map { it.roundId })
+        // Each row has the totals of its player, for the ties.
+        val first = result.bestTableScores.first()
+        assertEquals(result.players.first { it.playerId == 2 }.points, first.points)
+        assertEquals(result.players.first { it.playerId == 2 }.score, first.score)
+    }
+
+    @Test
+    fun bestTableScoresKeepTheTenBestAndBreakTiesByTablePoints() {
+        val tables = (1..4).map { round -> completedTable(round, listOf("${round * 10 + 50}", "50", "40", "-200")) }
+
+        val result = calculate(fourPlayers, tables, includeTeams = false)
+
+        assertEquals(10, result.bestTableScores.size)
+        assertEquals(listOf(90, 80, 70, 60), result.bestTableScores.take(4).map { it.tableScore })
+        assertEquals(List(4) { 50 }, result.bestTableScores.drop(4).take(4).map { it.tableScore })
+        assertTrue(result.bestTableScores.drop(4).take(4).all { it.playerId == 2 })
+    }
+
+    @Test
+    fun bestTableScoresSkipTheRoundsOfASubstituteTablesWithoutResultsAndUnknownSlots() {
+        val players = fourPlayers.map {
+            if (it.id == 1) it.copy(substitution = PlayerSubstitution(SubstitutionReason.ILLNESS, fromRound = 2)) else it
+        }
+        val waiting = completedTable(3, listOf("", "", "", "")).let { it.copy(table = it.table.copy(isCompleted = false)) }
+        val unknown = completedTable(4, listOf("500", "1", "-1", "-500")).let { it.copy(table = it.table.copy(playerEastId = "9")) }
+        val tables = listOf(
+            completedTable(1, listOf("40", "20", "-20", "-40")),
+            completedTable(2, listOf("90", "10", "-50", "-50")),
+            waiting,
+            unknown,
+        )
+
+        val result = calculate(players, tables, includeTeams = false)
+
+        assertEquals(listOf(40 to 1, 20 to 1, 10 to 2, 1 to 4), result.bestTableScores.map { it.tableScore to it.roundId })
+        assertEquals(listOf(1, 2, 2, 2), result.bestTableScores.map { it.playerId })
+    }
+
     private fun hand(
         id: Int,
         winner: String,

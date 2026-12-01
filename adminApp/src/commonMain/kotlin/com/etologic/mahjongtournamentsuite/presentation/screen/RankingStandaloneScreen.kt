@@ -52,16 +52,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
+import com.etologic.mahjongtournamentsuite.domain.model.BestTableScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.TeamRanking
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
@@ -102,9 +106,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.hand_score
+import mahjongtournamentsuite.adminapp.generated.resources.table_score
 import mahjongtournamentsuite.adminapp.generated.resources.next_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.no_ranking_yet
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
@@ -386,6 +392,8 @@ private fun RankingStandaloneContent(
                             // On a phone the title goes between the logos (Ernesto, 2026-11-27), in the band they take: the
                             // logos and, while paused, their switches. The list starts under that band.
                             val hasLogos = snapshot?.tournament != null
+                            // The logos on the wider side, with the co-organizers: the title and the footer stay clear of them.
+                            val logosPerSide = if (compact) 1 else 1 + ((snapshot?.tournament?.coOrganizersWithLogo()?.size ?: 0) + 1) / 2
                             // On a tablet held upright the logos and the title between them grow with the width, as the
                             // rows do (Ernesto, 2026-11-29).
                             val bandScale = if (compact) (windowWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE) else 1f
@@ -481,7 +489,7 @@ private fun RankingStandaloneContent(
                                                 // On a wide screen in the middle of the row of the logos, halfway between the list and the
                                                 // bottom edge (Ernesto, 2026-11-30).
                                                 .padding(top = if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.xl)
-                                                .then(if (compact) Modifier else Modifier.padding(bottom = logoSwitchRoom).height(LOGO_SIZE).padding(horizontal = LOGO_SIZE + MtsTheme.spacing.xl)),
+                                                .then(if (compact) Modifier else Modifier.padding(bottom = logoSwitchRoom).height(LOGO_SIZE).padding(horizontal = logosWidth(LOGO_SIZE, logosPerSide) + MtsTheme.spacing.xl)),
                                         )
                                     }
                                 }
@@ -490,7 +498,7 @@ private fun RankingStandaloneContent(
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopCenter)
-                                        .padding(top = COMPACT_LOGO_TOP, start = compactLogoSize + COMPACT_TITLE_GAP, end = compactLogoSize + COMPACT_TITLE_GAP)
+                                        .padding(top = COMPACT_LOGO_TOP, start = logosWidth(compactLogoSize, logosPerSide) + COMPACT_TITLE_GAP, end = logosWidth(compactLogoSize, logosPerSide) + COMPACT_TITLE_GAP)
                                         .height(compactBand)
                                         .fillMaxWidth(),
                                     contentAlignment = Alignment.Center,
@@ -533,37 +541,63 @@ private fun RankingStandaloneContent(
                                 val logoSize = if (compact) compactLogoSize else LOGO_SIZE
                                 // On a wide screen in the bottom corners, beside the line of the parts and the lists.
                                 val wideLogoPadding = MtsTheme.spacing.xl
-                                tournament.mainOrganizerLogo()?.let { logoUrl ->
+                                val running = playing || separateControls
+                                // The co-organizers by turns beside the organizer and beside the EMA, so both sides keep
+                                // the same weight (Ernesto, 2026-11-30).
+                                // On a phone or an upright tablet the title between the logos has no room for more.
+                                val (leftCoOrganizers, rightCoOrganizers) = (if (compact) emptyList() else tournament.coOrganizersWithLogo()).splitBySides()
+                                val coOrganizerLogo: @Composable (TournamentOrganizer) -> Unit = { organizer ->
                                     ProjectionLogo(
-                                        // With the control screen the room never sees the switch: it is there.
-                                        running = playing || separateControls,
-                                        showWhileRunning = showOrganizerLogo,
-                                        onShowWhileRunningChange = { show -> change { it.copy(showOrganizerLogo = show) } },
-                                        modifier = if (compact) {
-                                            Modifier.align(Alignment.TopStart).padding(start = MtsTheme.spacing.sm, top = COMPACT_LOGO_TOP)
-                                        } else {
-                                            Modifier.align(Alignment.BottomStart).padding(start = wideLogoPadding, bottom = wideLogoPadding + controlsRoom)
-                                        },
+                                        running = running,
+                                        showWhileRunning = organizer.id !in control.hiddenCoOrganizerLogos,
+                                        onShowWhileRunningChange = { show -> change { it.withCoOrganizerLogo(organizer.id, show) } },
                                     ) {
-                                        OrganizationLogo(
-                                            name = tournament.mainOrganizerName(),
-                                            logoUrl = logoUrl,
-                                            primaryColor = tournament.primaryColor,
-                                            size = logoSize,
-                                        )
+                                        OrganizationLogo(organizer, size = logoSize)
                                     }
                                 }
-                                ProjectionLogo(
-                                    running = playing || separateControls,
-                                    showWhileRunning = showEmaLogo,
-                                    onShowWhileRunningChange = { show -> change { it.copy(showEmaLogo = show) } },
+                                Row(
+                                    modifier = if (compact) {
+                                        Modifier.align(Alignment.TopStart).padding(start = MtsTheme.spacing.sm, top = COMPACT_LOGO_TOP)
+                                    } else {
+                                        Modifier.align(Alignment.BottomStart).padding(start = wideLogoPadding, bottom = wideLogoPadding + controlsRoom)
+                                    },
+                                    horizontalArrangement = Arrangement.spacedBy(LOGO_GAP),
+                                    verticalAlignment = Alignment.Top,
+                                ) {
+                                    tournament.mainOrganizerLogo()?.let { logoUrl ->
+                                        ProjectionLogo(
+                                            // With the control screen the room never sees the switch: it is there.
+                                            running = running,
+                                            showWhileRunning = showOrganizerLogo,
+                                            onShowWhileRunningChange = { show -> change { it.copy(showOrganizerLogo = show) } },
+                                        ) {
+                                            OrganizationLogo(
+                                                name = tournament.mainOrganizerName(),
+                                                logoUrl = logoUrl,
+                                                primaryColor = tournament.primaryColor,
+                                                size = logoSize,
+                                            )
+                                        }
+                                    }
+                                    leftCoOrganizers.forEach { coOrganizerLogo(it) }
+                                }
+                                Row(
                                     modifier = if (compact) {
                                         Modifier.align(Alignment.TopEnd).padding(end = MtsTheme.spacing.sm, top = COMPACT_LOGO_TOP)
                                     } else {
                                         Modifier.align(Alignment.BottomEnd).padding(end = wideLogoPadding, bottom = wideLogoPadding + controlsRoom)
                                     },
+                                    horizontalArrangement = Arrangement.spacedBy(LOGO_GAP),
+                                    verticalAlignment = Alignment.Top,
                                 ) {
-                                    EmaLogo(size = logoSize)
+                                    rightCoOrganizers.asReversed().forEach { coOrganizerLogo(it) }
+                                    ProjectionLogo(
+                                        running = running,
+                                        showWhileRunning = showEmaLogo,
+                                        onShowWhileRunningChange = { show -> change { it.copy(showEmaLogo = show) } },
+                                    ) {
+                                        EmaLogo(size = logoSize)
+                                    }
                                 }
                             }
                             if (playing && !compact && showsPage) {
@@ -937,9 +971,11 @@ private data class RankingLabels(
     val teams: String,
     val chickenHands: String,
     val bestHands: String,
+    val bestTableScores: String,
     val player: String,
     val team: String,
     val handScore: String,
+    val tableScore: String,
     val playerN: (Any) -> String,
     val teamN: (Any) -> String,
     val substitution: (PlayerSubstitution) -> String,
@@ -951,14 +987,16 @@ private fun rememberRankingLabels(): RankingLabels {
     val teams = stringResource(Res.string.teams)
     val chickenHands = stringResource(Res.string.chicken_hands)
     val bestHands = stringResource(Res.string.best_hands)
+    val bestTableScores = stringResource(Res.string.best_table_scores)
     val player = stringResource(Res.string.player)
     val team = stringResource(Res.string.team)
     val handScore = stringResource(Res.string.hand_score)
+    val tableScore = stringResource(Res.string.table_score)
     val playerN = rememberTemplate(Res.string.player_n)
     val teamN = rememberTemplate(Res.string.team_n)
     val substitution = rememberSubstitutionLabel()
-    return remember(players, teams, chickenHands, bestHands, player, team, handScore, playerN, teamN, substitution) {
-        RankingLabels(players, teams, chickenHands, bestHands, player, team, handScore, playerN, teamN, substitution)
+    return remember(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution) {
+        RankingLabels(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution)
     }
 }
 
@@ -1011,6 +1049,19 @@ private fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
             showPoints = false,
             showScore = false,
             rows = rankings.bestHands.map {
+                it.toRow(slotsById, playersByEma, labels)
+            },
+        )
+    }
+    if (tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) {
+        pages += RankingPage(
+            key = "best-table-scores",
+            title = labels.bestTableScores,
+            nameHeader = labels.player,
+            extraHeader = labels.tableScore,
+            showPoints = false,
+            showScore = false,
+            rows = rankings.bestTableScores.map {
                 it.toRow(slotsById, playersByEma, labels)
             },
         )
@@ -1070,6 +1121,17 @@ private fun BestHandRanking.toRow(slots: Map<Int, TournamentPlayer>, players: Ma
     photoUrl = displayPhoto(playerId, slots, players),
 )
 
+private fun BestTableScoreRanking.toRow(slots: Map<Int, TournamentPlayer>, players: Map<String, Player>, labels: RankingLabels) = RankingRow(
+    key = "table-score-$position-$playerId",
+    position = position,
+    name = displayName(playerId, slots, players, labels),
+    extra = tableScore.toString(),
+    points = points,
+    score = score,
+    country = displayCountry(playerId, slots, players),
+    photoUrl = displayPhoto(playerId, slots, players),
+)
+
 private fun displayName(playerId: Int, slots: Map<Int, TournamentPlayer>, players: Map<String, Player>, labels: RankingLabels): String = slots[playerId]?.assignedEmaId?.let(players::get)?.displayName
     ?.takeIf { it.isNotBlank() }
     ?: labels.playerN(playerId).uppercase()
@@ -1097,6 +1159,18 @@ private val CONTROLS_BAR_ROOM = 80.dp
 
 /** The logos of the main organizer and of the EMA in the corners of the ranking: big on a wide screen, small on a phone. */
 private val LOGO_SIZE = 120.dp
+
+/** The room between two logos on the same side. */
+private val LOGO_GAP = 16.dp
+
+/** The width of [count] logos of [size] side by side. */
+private fun logosWidth(size: Dp, count: Int): Dp = size * count + LOGO_GAP * (count - 1)
+
+/** The co-organizers whose logo can show on a projection, after the main organizer. */
+internal fun Tournament.coOrganizersWithLogo(): List<TournamentOrganizer> = organizers.drop(1).filter { !it.logoUrl.isNullOrBlank() }
+
+/** The co-organizers by turns: the first beside the organizer (left), the second beside the EMA (right), and so on. */
+internal fun <T> List<T>.splitBySides(): Pair<List<T>, List<T>> = filterIndexed { index, _ -> index % 2 == 0 } to filterIndexed { index, _ -> index % 2 == 1 }
 private val COMPACT_LOGO_SIZE = 64.dp
 
 /** Where the small logos start on a phone: under the line that says which data the screen shows. */

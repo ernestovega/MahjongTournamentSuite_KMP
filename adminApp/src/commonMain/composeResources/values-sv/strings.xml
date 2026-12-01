@@ -240,6 +240,15 @@
     <string name="timer_control_button">Timerstyrning</string>
     <string name="timer_control_not_open_title">Timern visas inte på projektorn</string>
     <string name="timer_control_not_open_message">Öppna den och dra fönstret till projektorn. Klockan styr du härifrån.</string>
+    <string name="timer_alert_best_hand_title">Ny bästa hand</string>
+    <string name="timer_alert_chicken_hand_title">Kycklinghand</string>
+    <string name="timer_alert_points">%1$d poäng</string>
+    <string name="timer_alerts_title">Meddelanden på skärmen</string>
+    <string name="timer_alerts_message">De visas stort över klockan i några sekunder.</string>
+    <string name="timer_alerts_best_hand">Ny bästa hand i turneringen</string>
+    <string name="timer_alerts_chicken_hand">Varje kycklinghand</string>
+    <string name="timer_alert_best_table_title">Nytt bästa bordsresultat</string>
+    <string name="timer_alerts_best_table">Nytt bästa bordsresultat i turneringen (när bordet stängs)</string>
     <string name="rankings">Rankingar</string>
     <string name="schedule_round_invalid_date">Omgång %1$d har ett ogiltigt datum.</string>
     <string name="schedule_round_outside_range">Omgång %1$d måste ligga inom turneringens datum.</string>
@@ -1363,7 +1372,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="regx_col_total">Avgift</string>
     <string name="regx_money">%1$s väntat · %2$s betalt</string>
     <string name="ranking_round_of">Omgång %1$d av %2$d</string>
-    <string name="projection_language">Språk på skärmen</string>
+    <string name="projection_language">Projektionens språk</string>
     <string name="all_countries">Alla länder</string>
     <string name="search_country">Sök land</string>
     <string name="filters">Filter</string>
@@ -1417,4 +1426,15 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="player_detail_no_email">Ingen e-post än</string>
     <string name="player_detail_open">Öppna uppgifterna för %1$s</string>
     <string name="player_detail_with_team">Med %1$s</string>
+    <string name="ranking_control_change_round_title">Visa rankingen efter omgång %1$d?</string>
+    <string name="ranking_control_change_round_message">Den projicerade rankingen visar då resultaten i slutet av omgång %1$d och stannar på den omgången tills du väljer en annan.</string>
+    <string name="ranking_control_change_round_latest">Den projicerade rankingen visar då resultaten till och med omgång %1$d och följer de nya resultaten när de kommer in.</string>
+    <string name="ranking_control_change_round_confirm">Byt omgång</string>
+    <string name="co_organizer_logo_on_screen">Medarrangörens logotyp</string>
+    <string name="best_table_scores">Bästa bordsresultat</string>
+    <string name="count_the_best_table_scores_and_show">Visa i rankingen en spelares högsta resultat vid ett bord, ett pris som de bästa händerna.\nDu kan slå på eller av det när som helst under turneringen.</string>
+    <string name="table_score">Bordsresultat</string>
+    <string name="best_table_scores_header">Bästa\nbord</string>
+    <string name="feature_table_score_on">Bästa bordsresultat visas</string>
+    <string name="feature_table_score_off">Bästa bordsresultat visas inte</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.domain.usecase
 
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
+import com.etologic.mahjongtournamentsuite.domain.model.BestTableScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
@@ -133,11 +134,45 @@ class CalculateTournamentRankingsUseCase {
             .take(MAX_BEST_HANDS)
             .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
 
+        // Best table scores: the highest score of a player in one table, then table points, then score, like the best
+        // hands. Only a positive score is a prize, and a table that a substitute played does not count for the person
+        // that the substitute replaced.
+        val bestTableScores = tables
+            .filter { it.hasResult }
+            .flatMap { rankingTable ->
+                val table = rankingTable.table
+                val seatIds = listOf(table.playerEastId, table.playerSouthId, table.playerWestId, table.playerNorthId)
+                val scores = table.seatScores
+                seatIds.mapIndexedNotNull { seat, id ->
+                    val playerId = id.toIntOrNull() ?: return@mapIndexedNotNull null
+                    val tableScore = scores[seat].toIntOrNull()?.takeIf { it > 0 } ?: return@mapIndexedNotNull null
+                    if (substitutions[playerId]?.substitutePlays(table.roundId) == true) return@mapIndexedNotNull null
+                    val player = byPlayerId[playerId] ?: return@mapIndexedNotNull null
+                    BestTableScoreRanking(
+                        position = 0,
+                        playerId = playerId,
+                        roundId = table.roundId,
+                        tableId = table.tableId,
+                        tableScore = tableScore,
+                        points = player.points,
+                        score = player.score,
+                    )
+                }
+            }
+            .sortedWith(
+                compareByDescending<BestTableScoreRanking> { it.tableScore }
+                    .thenByDescending { it.points }
+                    .thenByDescending { it.score },
+            )
+            .take(MAX_BEST_TABLE_SCORES)
+            .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
+
         return TournamentRankings(
             players = playerRankings,
             teams = teamRankings,
             chickenHands = chickenRankings,
             bestHands = bestHands,
+            bestTableScores = bestTableScores,
         )
     }
 
@@ -160,5 +195,6 @@ class CalculateTournamentRankingsUseCase {
     private companion object {
         const val MAX_BEST_HANDS = 10
         const val MAX_CHICKEN_HANDS = 10
+        const val MAX_BEST_TABLE_SCORES = 10
     }
 }

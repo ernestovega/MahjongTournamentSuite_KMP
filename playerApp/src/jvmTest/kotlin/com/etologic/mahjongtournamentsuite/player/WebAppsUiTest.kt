@@ -8,10 +8,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
@@ -54,7 +56,7 @@ class WebAppsUiTest {
         onNodeWithText("MTS apps").assertExists()
         // Opened on purpose, it only closes: no "Don't show again", no hint of where to find it.
         onAllNodesWithText("Don't show again").assertCountEquals(0)
-        onNodeWithText("Close", ignoreCase = true).performClick()
+        onNodeWithText("Close", ignoreCase = true).performScrollTo().performClick()
         waitForIdle()
         onAllNodesWithText("MTS apps").assertCountEquals(0)
         assertTrue(web!!.showsNotice, "closing the requested dialog leaves the notice as it was")
@@ -70,7 +72,8 @@ class WebAppsUiTest {
             }
         }
         onNodeWithText("MTS apps").assertExists()
-        onNodeWithText("Don't show again").performClick()
+        // The buttons scroll with the apps: down to them first.
+        onNodeWithText("Don't show again").performScrollTo().performClick()
         waitForIdle()
         onAllNodesWithText("MTS apps").assertCountEquals(0)
         assertEquals(1, hidden)
@@ -102,19 +105,18 @@ class WebAppsUiTest {
         }
         waitForIdle()
         // The version goes over the button (Ernesto, 30-nov-2026), not in the line of the detail.
-        onNodeWithText("Google Play").assertExists()
+        onNodeWithText("Windows 10 and 11").assertExists()
         onNodeWithText("version 1.0.540").assertExists()
-        onNodeWithText("Installer for Windows 10 and 11").assertExists()
         onNodeWithText("version 1.0.535").assertExists()
-        onNodeWithText("Debian and Ubuntu").assertExists()
-        // A store opens its page; an installer downloads.
-        onNodeWithText("Go to Google Play").assertExists()
-        onAllNodesWithText("Download").assertCountEquals(3)
-        // The iPhone app is not out yet: no version beside "Coming soon", a disabled button.
-        onNodeWithText("App Store").assertExists()
-        // The iPhone and, until a release has its DMG, the Intel Mac.
-        onAllNodesWithText("Coming soon").assertCountEquals(2)
-        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
+        // The device has its big button; each other app is a card that is the button itself.
+        onAllNodesWithText("Download").assertCountEquals(1)
+        onNodeWithText("Google Play").assertIsEnabled()
+        onNodeWithText("Debian and Ubuntu").assertIsEnabled()
+        // The iPhone app is not out yet: no version, its card disabled and "Coming soon" under it.
+        onNodeWithText("App Store").assertIsNotEnabled()
+        // The iPhone and, until a release has its DMG, the Intel Mac: only their buttons disabled, no "Coming soon".
+        onAllNodesWithText("Coming soon").assertCountEquals(0)
+        onNodeWithText("Intel").assertIsNotEnabled()
         onAllNodesWithText("version 1.0.1").assertCountEquals(0)
     }
 
@@ -128,15 +130,15 @@ class WebAppsUiTest {
                 }
             }
         }
-        // Apple silicon and Intel on their own lines, each with its own button (Ernesto, 30-nov-2026).
-        onNodeWithText("Macs with Apple silicon").assertExists()
-        onNodeWithText("Macs with Intel").assertExists()
-        onAllNodesWithText("Download").assertCountEquals(4)
-        // The Mac as one of the other systems also offers it.
+        // Apple silicon and Intel, each with its own button (Ernesto, 30-nov-2026).
+        onNodeWithText("Apple Silicon").assertExists()
+        onNodeWithText("Intel").assertExists()
+        onAllNodesWithText("Download").assertCountEquals(2)
+        // The Mac as one of the other systems also offers it: a card for each.
         device = AppPlatform.WINDOWS
         waitForIdle()
-        onNodeWithText("Macs with Intel").assertExists()
-        onAllNodesWithText("Download").assertCountEquals(4)
+        onNodeWithText("Apple Silicon").assertIsEnabled()
+        onNodeWithText("Intel").assertIsEnabled()
     }
 
     @Test
@@ -148,10 +150,10 @@ class WebAppsUiTest {
                 }
             }
         }
-        onNodeWithText("Macs with Intel").assertExists()
-        // The Intel Mac and the iPhone.
-        onAllNodesWithText("Coming soon").assertCountEquals(2)
-        onAllNodesWithText("Coming soon")[0].assertIsNotEnabled()
+        onNodeWithText("Intel").assertExists()
+        // The Intel Mac is a disabled big "Coming soon"; the iPhone only has its button disabled.
+        onAllNodesWithText("Coming soon").assertCountEquals(1)
+        onNodeWithText("App Store").assertIsNotEnabled()
     }
 
     @Test
@@ -172,9 +174,8 @@ class WebAppsUiTest {
             }
         }
         onAllNodesWithText("Download")[0].performClick()
-        onNodeWithText("Go to Google Play").performClick()
-        // Windows, then Apple silicon and Intel in the block of the Mac.
-        onAllNodesWithText("Download")[2].performClick()
+        onNodeWithText("Google Play").performClick()
+        onNodeWithText("Intel").performClick()
         waitForIdle()
         assertEquals(
             listOf(
@@ -199,11 +200,12 @@ class WebAppsUiTest {
                 }
             }
         }
-        onNodeWithText("Close").performClick()
+        onNodeWithText("Close").performScrollTo().performClick()
         waitForIdle()
         shown = true
         waitForIdle()
-        onNodeWithText("Don't show again").performClick()
+        // The buttons scroll with the apps: down to them first.
+        onNodeWithText("Don't show again").performScrollTo().performClick()
         waitForIdle()
         assertEquals(listOf(mapOf("action" to "notice_closed"), mapOf("action" to "notice_hidden")), telemetry.apps)
     }

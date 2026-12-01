@@ -30,12 +30,12 @@ fun LanguageSelector(modifier: Modifier = Modifier) {
     )
 }
 
-/** The same dropdown for another language than the one of the app, such as the language of a projection. */
+/** The same dropdown for another language than the one of the app, such as the language of a projection. A null [label] leaves the field without one, for a title above it. */
 @Composable
 fun LanguageSelector(
     selected: AppLanguage,
     onSelect: (AppLanguage) -> Unit,
-    label: String,
+    label: String?,
     modifier: Modifier = Modifier,
 ) {
     // Each name in a font that has its letters: Gang of Three has no Cyrillic, so "Русский" would be empty.

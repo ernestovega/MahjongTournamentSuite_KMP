@@ -1,8 +1,8 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneIphone
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,9 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppPlatform
@@ -46,14 +45,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
-import com.etologic.mahjongtournamentsuite.presentation.components.buttonCaps
 import com.etologic.mahjongtournamentsuite.presentation.language.LocalLanguageController
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -349,7 +346,7 @@ private fun FeaturedButton(option: AppOption, onOpen: (String) -> Unit, modifier
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         AppVersion(option)
         if (url == null) {
-            ComingSoon(featured = true)
+            ComingSoon()
         } else {
             DebouncedButton(onClick = { onOpen(url) }, modifier = modifier) { ButtonText(option.buttonText) }
         }
@@ -368,22 +365,14 @@ private fun AppVersion(option: AppOption) {
     )
 }
 
-/** "Coming soon": the button of an app that is not out yet, disabled (Ernesto, 29-nov-2026). */
+/** "Coming soon": the big button of an app that is not out yet, disabled (Ernesto, 29-nov-2026). */
 @Composable
-private fun ComingSoon(featured: Boolean = false) {
-    val text = stringResource(Res.string.apps_soon)
-    if (featured) {
-        DebouncedButton(
-            onClick = {},
-            enabled = false,
-            modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
-        ) { ButtonText(text) }
-    } else {
-        // Disabled, but with the border of the other buttons, so it reads as a button (Ernesto, 30-nov-2026).
-        DebouncedOutlinedButton(onClick = {}, enabled = false, border = ButtonDefaults.outlinedButtonBorder(enabled = true)) {
-            ButtonText(text)
-        }
-    }
+private fun ComingSoon() {
+    DebouncedButton(
+        onClick = {},
+        enabled = false,
+        modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
+    ) { ButtonText(stringResource(Res.string.apps_soon)) }
 }
 
 /**
@@ -451,82 +440,70 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
 private val LocalCompactApps = staticCompositionLocalOf { false }
 
 /**
- * One of the other apps: its icon, the system, where it comes from, and its button (a disabled "Coming soon" while it is not out). The button goes
- * at the right when its text leaves [AppTextMinWidth] for the name of the system, and under the name when it does not:
- * a long button ("HERUNTERLADEN", "ALLER SUR GOOGLE PLAY") cut "Android" and "Windows" in pieces on a phone (29-nov).
+ * One download of the other apps as a long button across the row (Ernesto, 30-nov-2026): the icon at a side of the
+ * system (and the kind of Mac) and where it comes from, centered in it. Its version goes over it; an app that is not
+ * out yet only has the button disabled (Ernesto, 1-dec-2026).
  */
 @Composable
-private fun AppRow(platform: AppPlatform, version: String?, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    val options = platform.options(version, macIntelUrl)
-    val measurer = rememberTextMeasurer()
-    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-    val density = LocalDensity.current
-    val soon = stringResource(Res.string.apps_soon)
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val actionWidth = options.maxOf { option ->
-            val actionText = buttonCaps(if (option.url == null) soon else option.buttonText)
-            with(density) { measurer.measure(actionText, labelStyle).size.width.toDp() }
-        } + AppButtonPadding
-        // On a phone every button goes under its text, all alike (Ernesto, 29-nov-2026); on wider windows beside it,
-        // unless a long text leaves no room.
-        val besideTheName = !MtsTheme.windowWidth.isCompact &&
-            maxWidth - AppIconSize - MtsTheme.spacing.md * 2 - actionWidth >= AppTextMinWidth
-        val single = options.size == 1
-        // The version over the button: at the right with the button beside the name, at the left with it under.
-        val action: @Composable (AppOption) -> Unit = { option ->
-            val url = option.url
-            Column(horizontalAlignment = if (besideTheName) Alignment.End else Alignment.Start) {
-                AppVersion(option)
-                if (url == null) ComingSoon() else DebouncedOutlinedButton(onClick = { onOpen(url) }) { ButtonText(option.buttonText) }
-            }
+private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit) {
+    val url = option.url
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        option.version?.let {
+            Text(
+                stringResource(Res.string.apps_version, it),
+                modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
-            verticalAlignment = if (single) Alignment.CenterVertically else Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+        OutlinedCard(
+            onClick = { url?.let(onOpen) },
+            enabled = url != null,
+            modifier = Modifier.fillMaxWidth(),
+            shape = ButtonDefaults.outlinedShape,
+            // Like an outlined button: no fill, only the border, fainter while the app is not out.
+            colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent),
+            border = CardDefaults.outlinedCardBorder(enabled = url != null),
         ) {
-            Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(AppIconSize), tint = MaterialTheme.colorScheme.primary)
-            Column(Modifier.weight(1f)) {
-                Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-                options.forEachIndexed { index, option ->
-                    val detail: @Composable (Modifier) -> Unit = { modifier ->
-                        Text(
-                            option.detail,
-                            modifier = modifier,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    when {
-                        // The Mac on a wide window: each download on its own line, its button at the right.
-                        !single && besideTheName -> Row(
-                            modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.sm else 0.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-                        ) {
-                            detail(Modifier.weight(1f))
-                            action(option)
-                        }
-                        else -> {
-                            detail(Modifier.padding(top = if (index > 0) MtsTheme.spacing.sm else 0.dp))
-                            if (!besideTheName) Box(Modifier.padding(top = MtsTheme.spacing.sm)) { action(option) }
-                        }
-                    }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Disabled, everything fades: the store or installer even more than the name (Ernesto, 30-nov-2026).
+                val enabled = url != null
+                val onSurface = MaterialTheme.colorScheme.onSurface
+                Icon(
+                    painterResource(platform.icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    tint = if (enabled) MaterialTheme.colorScheme.primary else onSurface.copy(alpha = 0.38f),
+                )
+                Column {
+                    Text(platform.title(), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        option.detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else onSurface.copy(alpha = 0.24f),
+                    )
                 }
             }
-            if (single && besideTheName) action(options[0])
         }
     }
 }
 
-/** The icon of a system in its row of the list of apps. */
-private val AppIconSize = 32.dp
-
-/** The padding of an outlined button around its text, both sides together, with a little more for safety. */
-private val AppButtonPadding = 56.dp
-
-/** The least width that the name of a system and the line under it need, so that no word is cut in pieces. */
-private val AppTextMinWidth = 120.dp
+/** The other apps, one button per row. */
+@Composable
+private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+    ) {
+        platforms.forEach { platform ->
+            platform.options(versions[platform], macIntelUrl).forEach { option -> AppTile(platform, option, onOpen) }
+        }
+    }
+}
 
 /**
  * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
@@ -566,10 +543,7 @@ internal fun AppList(
             )
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
-        appsInOrder(device).filter { it != device }.forEachIndexed { index, platform ->
-            if (index > 0) HorizontalDivider()
-            AppRow(platform, version = versions[platform], macIntelUrl = macIntelUrl, onOpen = openOther)
-        }
+        AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)
     }
 }
 

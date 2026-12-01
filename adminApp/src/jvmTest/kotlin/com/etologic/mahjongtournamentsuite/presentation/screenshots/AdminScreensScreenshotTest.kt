@@ -51,15 +51,18 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.RolesScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundTimerController
+import com.etologic.mahjongtournamentsuite.presentation.screen.ShownTimerAlert
 import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrDisplayLink
 import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerAlertSettings
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerDisplayLink
+import com.etologic.mahjongtournamentsuite.presentation.screen.TimerHandAlert
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentsScreen
@@ -73,6 +76,7 @@ import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOI
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.teams
@@ -197,6 +201,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun timerControl() = adminScreenshots("timer-control", ready = { waitForText("2:00:00") }) {
         TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
         TimerControlScreen(ONGOING, initialRound = 3, onOpenProjection = {}, onBack = {})
     }
 
@@ -205,6 +210,7 @@ class AdminScreensScreenshotTest {
     fun timerControlRunning() = adminScreenshots("timer-control-running", ready = { waitForText("1:30:00") }) {
         val controller = remember {
             TimerDisplayLink.reset()
+            TimerAlertSettings.reset()
             TimerDisplayLink.opened(ONGOING, "screenshot")
             RoundTimerController(RunningClockTournamentRepository(), ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS })
         }
@@ -222,6 +228,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun timerControlIndependent() = adminScreenshots("timer-control-independent", ready = { waitForText("2:00:00") }) {
         TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
         TimerControlScreen(null, initialRound = 1, onOpenProjection = {}, onBack = {})
     }
 
@@ -237,7 +244,77 @@ class AdminScreensScreenshotTest {
         },
     ) {
         TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
         TimerStandaloneScreen(ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS }, separateControls = true)
+    }
+
+    /**
+     * A new best hand of the tournament, big over the projected Timer for a few seconds (Ernesto, 2026-11-30): the
+     * player with the photo and the flag, the round and the table, and the points.
+     */
+    @Test
+    fun timerProjectionBestHandAlert() = adminScreenshots(
+        "timer-projection-alert-best-hand",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
+        TimerStandaloneScreen(
+            ONGOING,
+            initialRound = 3,
+            deviceNowMs = { RUNNING_NOW_MS },
+            separateControls = true,
+            initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.BestHand(playerId = 12, roundId = 3, tableId = 4, handId = 7, handScore = 88), name = "Ana María Fernández", country = "ES", photoUrl = null)),
+        )
+    }
+
+    /** A new best table score over the projected Timer, when its table closes (Ernesto, 2026-12-01). */
+    @Test
+    fun timerProjectionBestTableScoreAlert() = adminScreenshots(
+        "timer-projection-alert-best-table-score",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
+        TimerStandaloneScreen(
+            ONGOING,
+            initialRound = 3,
+            deviceNowMs = { RUNNING_NOW_MS },
+            separateControls = true,
+            initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.BestTableScore(playerId = 7, roundId = 3, tableId = 2, tableScore = 214), name = "Kenji Watanabe", country = "JP", photoUrl = null)),
+        )
+    }
+
+    /** A chicken hand over the projected Timer. A player without an EMA player shows as "Player N". */
+    @Test
+    fun timerProjectionChickenHandAlert() = adminScreenshots(
+        "timer-projection-alert-chicken-hand",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
+        TimerStandaloneScreen(
+            ONGOING,
+            initialRound = 3,
+            deviceNowMs = { RUNNING_NOW_MS },
+            separateControls = true,
+            initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.ChickenHand(playerId = 23, roundId = 3, tableId = 6, handId = 2), name = null, country = "", photoUrl = null)),
+        )
     }
 
     @Test
@@ -634,7 +711,7 @@ class AdminScreensScreenshotTest {
             waitForIdle()
         },
     ) {
-        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands).map { stringResource(it) }
+        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands, Res.string.best_table_scores).map { stringResource(it) }
         remember {
             RankingDisplayLink.reset()
             RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false).reveal("players"))
@@ -646,6 +723,7 @@ class AdminScreensScreenshotTest {
                         RankingDisplayPage("teams", titles[1], 3),
                         RankingDisplayPage("chicken-hands", titles[2], 3),
                         RankingDisplayPage("best-hands", titles[3], 3),
+                        RankingDisplayPage("best-table-scores", titles[4], 3),
                     ),
                     pageIndex = 0,
                     remainingSeconds = 7,
@@ -665,7 +743,7 @@ class AdminScreensScreenshotTest {
             onOpenProjection = {},
             onBack = {},
             // The last round hidden from the players by default (Ernesto, 2026-11-30).
-            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+            loadTournament = { controlTournament() },
         )
     }
 
@@ -709,7 +787,7 @@ class AdminScreensScreenshotTest {
             onOpenProjection = {},
             onBack = {},
             // The last round hidden from the players by default (Ernesto, 2026-11-30).
-            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+            loadTournament = { controlTournament() },
         )
     }
 
@@ -754,7 +832,7 @@ class AdminScreensScreenshotTest {
             onOpenProjection = {},
             onBack = {},
             // The last round hidden from the players by default (Ernesto, 2026-11-30).
-            loadTournament = { Tournament(id = ONGOING, name = "Madrid Open 2026", isTeams = true, numPlayers = 16, numRounds = 4, hideResultsFromRound = 4) },
+            loadTournament = { controlTournament() },
         )
     }
 
@@ -784,7 +862,8 @@ private class BrandedTournamentRepository(
 ) : ScreenshotTournamentRepository(
     ScreenshotData.tournaments.map { tournament ->
         if (tournament.id != ONGOING) return@map tournament
-        val organizers = tournament.organizers.mapIndexed { index, organizer -> if (index == 0) organizer.copy(primaryColor = hex, logoUrl = logoUrl) else organizer }
+        // The co-organizer with a logo too, so its logo shows beside the one of the EMA (Ernesto, 2026-11-30).
+        val organizers = tournament.organizers.mapIndexed { index, organizer -> if (index == 0) organizer.copy(primaryColor = hex, logoUrl = logoUrl) else organizer.copy(logoUrl = logoUrl) }
         tournament.copy(primaryColor = hex, organizers = organizers)
     },
 ) {
@@ -796,6 +875,17 @@ private class HiddenResultsTournamentRepository :
     ScreenshotTournamentRepository(
         ScreenshotData.tournaments.map { if (it.id == ONGOING) it.copy(hideResultsFromRound = 3, resultsHiddenFromRound = 3) else it },
     )
+
+/** The tournament of the ranking control: the last round hidden by default, and an organizer and a co-organizer with logos. */
+private fun controlTournament() = Tournament(
+    id = ONGOING,
+    name = "Madrid Open 2026",
+    isTeams = true,
+    numPlayers = 16,
+    numRounds = 4,
+    hideResultsFromRound = 4,
+    organizers = ScreenshotData.tournaments.first { it.id == ONGOING }.organizers.map { it.copy(logoUrl = fakeClubLogo) },
+)
 
 /** A club logo on disk, so the screenshot needs no network. */
 private val fakeClubLogo: String = checkNotNull(BrandedTournamentRepository::class.java.getResource("/fake-club-logo.png")).toString()

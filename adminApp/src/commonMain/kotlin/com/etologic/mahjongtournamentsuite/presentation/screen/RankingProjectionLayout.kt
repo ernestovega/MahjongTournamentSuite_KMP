@@ -160,7 +160,8 @@ internal fun RankingProjectionBody(
                 onMaxRowsChanged(maxPerColumn * 2)
             }
             val rowHeight = ((height - headerHeight - gap * perColumn.toFloat()) / perColumn.toFloat()).coerceIn(MIN_ROW_HEIGHT, MAX_ROW_HEIGHT)
-            val fontSize = (rowHeight.value * 0.42f).coerceIn(14f, 34f).sp
+            // Smaller than the row allows, so that long names fit (Ernesto, 2026-12-01).
+            val fontSize = (rowHeight.value * 0.34f).coerceIn(14f, 28f).sp
             val sizes = RankingRowSizes(rowHeight, gap, headerHeight, fontSize, compact = false)
             val rows = page.rows.slice(rankingPartRows(page.rows.size, part, layout.firstRows, layout.perPart, layout.podiumPlaces))
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxxl)) {
@@ -172,7 +173,7 @@ internal fun RankingProjectionBody(
                     ) {
                         // Alone, the podium takes most of the width (Ernesto, 2026-11-30).
                         val podiumWidth = if (podiumAlone) minOf(this@BoxWithConstraints.maxWidth * 0.8f, 1600.dp) else minOf(this@BoxWithConstraints.maxWidth * 0.47f, 960.dp)
-                        RankingPodium(page, height = height, width = podiumWidth, compact = false, alone = podiumAlone)
+                        RankingPodium(page, height = height, width = podiumWidth, compact = false, alone = podiumAlone, listTextSize = fontSize)
                     }
                     if (rows.isNotEmpty()) RankingRowsColumn(page, rows, sizes, Modifier.weight(0.53f))
                 } else {
@@ -278,23 +279,23 @@ private fun RankingCardRow(
         Text(row.position.toString(), style = textStyle, color = muted, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.width(positionWidth))
         if (page.showCountry) CountryFlag(row.country, width = (fontDp * 1.4f).coerceIn(20.dp, 56.dp))
         if (page.showPhoto) PlayerPhoto(row.photoUrl, row.name, size = sizes.rowHeight * 0.74f)
-        // The team goes after the name and a "·", smaller and in the middle of the height, on a wide screen
-        // (Ernesto, 2026-11-29 and 2026-11-30).
+        // The team goes under the name, smaller, on a wide screen, so the name has the whole width
+        // (Ernesto, 2026-12-01).
         val team = row.team?.takeIf { !sizes.compact && page.teamHeader != null && it.isNotBlank() }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(
                 text = row.name,
                 style = textStyle.copy(textDecoration = if (row.isExcluded) TextDecoration.LineThrough else null),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
             )
             if (team != null) {
                 Text(
-                    text = "  ·  $team",
-                    style = textStyle.copy(fontSize = sizes.fontSize * 0.6f, lineHeight = sizes.fontSize * 0.72f, fontWeight = FontWeight.Medium),
+                    text = team,
+                    style = textStyle.copy(fontSize = sizes.fontSize * 0.62f, lineHeight = sizes.fontSize * 0.74f, fontWeight = FontWeight.Medium),
                     color = muted,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -333,6 +334,8 @@ internal fun RankingPodium(
     modifier: Modifier = Modifier,
     /** On a screen of its own: wider steps, and on a wide screen bigger photos and text (Ernesto, 2026-11-30). */
     alone: Boolean = false,
+    /** The size of the names in the list beside it: the podium is never smaller (Ernesto, 2026-12-01). */
+    listTextSize: TextUnit = TextUnit.Unspecified,
 ) {
     val top = page.rows.take(RANKING_PODIUM_PLACES)
     if (top.isEmpty()) return
@@ -359,7 +362,7 @@ internal fun RankingPodium(
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 listOf(1, 0, 2).mapNotNull { index -> top.getOrNull(index)?.let { index + 1 to it } }.forEach { (place, row) ->
-                    RankingPodiumStep(page, place, row, stepWidth, height, compact, big = alone && !compact, onAnchor = { anchors[place] = it })
+                    RankingPodiumStep(page, place, row, stepWidth, height, compact, big = alone && !compact, listTextSize = listTextSize, onAnchor = { anchors[place] = it })
                 }
             }
             // Only one place celebrates, [RankingPage.celebrate]: the best one revealed, or the first in the last round
@@ -385,6 +388,7 @@ private fun RankingPodiumStep(
     height: Dp,
     compact: Boolean,
     big: Boolean,
+    listTextSize: TextUnit,
     onAnchor: (Rect) -> Unit,
 ) {
     val grow = if (big) PODIUM_ALONE_SCALE else 1f
@@ -398,9 +402,12 @@ private fun RankingPodiumStep(
         else -> if (compact) 0.19f else 0.16f
     }
     val photoSize = height * grow * if (compact) (if (place == 1) 0.24f else 0.19f) else (if (place == 1) 0.17f else 0.135f)
-    val nameSize = (height * grow * if (compact) 0.05f else 0.034f).asSp()
-    val valueSize = (height * grow * if (compact) 0.06f else 0.044f).asSp()
-    val labelSize = maxOf((height * grow * if (compact) 0.028f else 0.014f).asSp().value, 9f).sp
+    // The names, teams and numbers of the podium are bigger than those of the list beside it (Ernesto, 2026-12-01).
+    val listSize = if (listTextSize.isSp) listTextSize.value else 0f
+    val nameSize = maxOf((height * grow * if (compact) 0.05f else 0.034f).asSp().value, listSize * 1.15f).sp
+    val valueSize = maxOf((height * grow * if (compact) 0.06f else 0.044f).asSp().value, listSize * 1.1f).sp
+    val labelSize = maxOf((height * grow * if (compact) 0.028f else 0.014f).asSp().value, 9f, listSize * 0.5f).sp
+    val teamSize = maxOf(labelSize.value * 1.25f, listSize * 0.8f).sp
     val ring = (photoSize * 0.05f).coerceAtLeast(2.dp)
     val placeLabel = stringResource(
         when (place) {
@@ -480,7 +487,7 @@ private fun RankingPodiumStep(
                 modifier = Modifier.alpha(if (row.isMasked) 1f else 0f),
             )
             row.team?.takeIf { !row.isMasked && !compact && page.teamHeader != null && it.isNotBlank() }?.let { team ->
-                Text(team, style = MaterialTheme.typography.bodyMedium.copy(fontSize = labelSize * 1.25f), color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(team, style = MaterialTheme.typography.bodyMedium.copy(fontSize = teamSize), color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         RankingPodiumValues(page, row, valueSize, labelSize, Modifier.alpha(if (row.isMasked) 0f else 1f))

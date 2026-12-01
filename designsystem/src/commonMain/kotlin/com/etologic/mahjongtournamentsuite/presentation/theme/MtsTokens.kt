@@ -151,8 +151,6 @@ data class MtsColors(
     /** Text and icons on the header (top bar, tabs). */
     val onHeader: Color,
     val onHeaderMuted: Color,
-    /** The text of the white ADMIN label of the admin app's top bar: the darkest green, 5.9:1 on white in both themes. */
-    val adminLabelInk: Color,
     /**
      * The name of the suite over the logo of the sign-in screen: the darkest grey of the palette.
      * In the dark theme it is white, like the logo, because the grey would not show on the dark background.
@@ -222,7 +220,6 @@ internal val LightMtsColors = MtsColors(
     header = MahjongGreenDark,
     onHeader = Color.White,
     onHeaderMuted = Color.White.copy(alpha = 0.85f),
-    adminLabelInk = MahjongGreenDarker,
     brandTitle = AppDarkGraySurface,
     levels = LevelColorsByLevel,
 )

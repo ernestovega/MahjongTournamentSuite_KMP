@@ -240,6 +240,15 @@
     <string name="timer_control_button">Timer Control</string>
     <string name="timer_control_not_open_title">The Timer is not projected</string>
     <string name="timer_control_not_open_message">Open it and move its window to the projector. You run the clock from here.</string>
+    <string name="timer_alert_best_hand_title">New best hand</string>
+    <string name="timer_alert_chicken_hand_title">Chicken hand</string>
+    <string name="timer_alert_points">%1$d points</string>
+    <string name="timer_alerts_title">Alerts on screen</string>
+    <string name="timer_alerts_message">They show big over the clock for a few seconds.</string>
+    <string name="timer_alerts_best_hand">New best hand of the tournament</string>
+    <string name="timer_alerts_chicken_hand">Every chicken hand</string>
+    <string name="timer_alert_best_table_title">New best table score</string>
+    <string name="timer_alerts_best_table">New best table score of the tournament (when the table closes)</string>
     <string name="rankings">Rankings</string>
     <string name="schedule_round_invalid_date">Round %1$d has an invalid date.</string>
     <string name="schedule_round_outside_range">Round %1$d must be inside the tournament date range.</string>
@@ -1363,7 +1372,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="regx_col_total">Fee</string>
     <string name="regx_money">%1$s expected · %2$s paid</string>
     <string name="ranking_round_of">Round %1$d of %2$d</string>
-    <string name="projection_language">Language on screen</string>
+    <string name="projection_language">Projection language</string>
     <string name="all_countries">All countries</string>
     <string name="search_country">Search country</string>
     <string name="filters">Filters</string>
@@ -1417,4 +1426,15 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="player_detail_no_email">No email yet</string>
     <string name="player_detail_open">Open the details of %1$s</string>
     <string name="player_detail_with_team">With %1$s</string>
+    <string name="ranking_control_change_round_title">Show the ranking after round %1$d?</string>
+    <string name="ranking_control_change_round_message">The projected ranking will change to show the results at the end of round %1$d, and will stay on that round until you choose another one.</string>
+    <string name="ranking_control_change_round_latest">The projected ranking will change to show the results up to round %1$d, and will follow the new results as they come in.</string>
+    <string name="ranking_control_change_round_confirm">Change round</string>
+    <string name="co_organizer_logo_on_screen">Co-organizer logo</string>
+    <string name="best_table_scores">Best table scores</string>
+    <string name="count_the_best_table_scores_and_show">Show in the ranking the highest scores of a player in one table, a prize like the best hands.\nYou can turn it on or off at any time during the tournament.</string>
+    <string name="table_score">Table score</string>
+    <string name="best_table_scores_header">Best\ntable</string>
+    <string name="feature_table_score_on">Best table scores shown</string>
+    <string name="feature_table_score_off">Best table scores not shown</string>
 </resources>

@@ -240,6 +240,15 @@
     <string name="timer_control_button">Timer-Steuerung</string>
     <string name="timer_control_not_open_title">Der Timer wird nicht projiziert</string>
     <string name="timer_control_not_open_message">Öffne ihn und zieh sein Fenster auf den Projektor. Die Uhr steuerst du von hier aus.</string>
+    <string name="timer_alert_best_hand_title">Neue beste Hand</string>
+    <string name="timer_alert_chicken_hand_title">Hühnerhand</string>
+    <string name="timer_alert_points">%1$d Punkte</string>
+    <string name="timer_alerts_title">Hinweise auf dem Bildschirm</string>
+    <string name="timer_alerts_message">Sie erscheinen ein paar Sekunden lang groß über der Uhr.</string>
+    <string name="timer_alerts_best_hand">Neue beste Hand des Turniers</string>
+    <string name="timer_alerts_chicken_hand">Jede Hühnerhand</string>
+    <string name="timer_alert_best_table_title">Neues bestes Tischergebnis</string>
+    <string name="timer_alerts_best_table">Neues bestes Tischergebnis des Turniers (wenn der Tisch schließt)</string>
     <string name="rankings">Ranglisten</string>
     <string name="schedule_round_invalid_date">Runde %1$d hat ein ungültiges Datum.</string>
     <string name="schedule_round_outside_range">Runde %1$d muss im Zeitraum des Turniers liegen.</string>
@@ -1363,7 +1372,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="regx_col_total">Betrag</string>
     <string name="regx_money">%1$s erwartet · %2$s bezahlt</string>
     <string name="ranking_round_of">Runde %1$d von %2$d</string>
-    <string name="projection_language">Sprache auf dem Bildschirm</string>
+    <string name="projection_language">Sprache der Projektion</string>
     <string name="all_countries">Alle Länder</string>
     <string name="search_country">Land suchen</string>
     <string name="filters">Filter</string>
@@ -1417,4 +1426,15 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="player_detail_no_email">Noch keine E-Mail</string>
     <string name="player_detail_open">Details von %1$s öffnen</string>
     <string name="player_detail_with_team">Mit %1$s</string>
+    <string name="ranking_control_change_round_title">Rangliste nach Runde %1$d zeigen?</string>
+    <string name="ranking_control_change_round_message">Die projizierte Rangliste zeigt dann die Ergebnisse am Ende von Runde %1$d und bleibt bei dieser Runde, bis du eine andere wählst.</string>
+    <string name="ranking_control_change_round_latest">Die projizierte Rangliste zeigt dann die Ergebnisse bis Runde %1$d und folgt den neuen Ergebnissen, sobald sie eintreffen.</string>
+    <string name="ranking_control_change_round_confirm">Runde wechseln</string>
+    <string name="co_organizer_logo_on_screen">Logo des Mitveranstalters</string>
+    <string name="best_table_scores">Beste Tischergebnisse</string>
+    <string name="count_the_best_table_scores_and_show">Die höchsten Ergebnisse eines Spielers an einem Tisch in der Rangliste anzeigen, ein Preis wie die besten Hände.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
+    <string name="table_score">Tischergebnis</string>
+    <string name="best_table_scores_header">Bester\nTisch</string>
+    <string name="feature_table_score_on">Beste Tischergebnisse werden angezeigt</string>
+    <string name="feature_table_score_off">Beste Tischergebnisse werden nicht angezeigt</string>
 </resources>

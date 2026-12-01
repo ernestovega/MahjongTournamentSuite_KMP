@@ -240,6 +240,15 @@
     <string name="timer_control_button">Contrôle du minuteur</string>
     <string name="timer_control_not_open_title">Le minuteur n'est pas projeté</string>
     <string name="timer_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous pilotez l'horloge d'ici.</string>
+    <string name="timer_alert_best_hand_title">Nouvelle meilleure main</string>
+    <string name="timer_alert_chicken_hand_title">Main poule</string>
+    <string name="timer_alert_points">%1$d points</string>
+    <string name="timer_alerts_title">Alertes à l'écran</string>
+    <string name="timer_alerts_message">Elles s'affichent en grand sur l'horloge pendant quelques secondes.</string>
+    <string name="timer_alerts_best_hand">Nouvelle meilleure main du tournoi</string>
+    <string name="timer_alerts_chicken_hand">Chaque main poule</string>
+    <string name="timer_alert_best_table_title">Nouveau meilleur score de table</string>
+    <string name="timer_alerts_best_table">Nouveau meilleur score de table du tournoi (à la clôture de la table)</string>
     <string name="rankings">Classements</string>
     <string name="schedule_round_invalid_date">Le tour %1$d a une date non valide.</string>
     <string name="schedule_round_outside_range">Le tour %1$d doit être dans la période du tournoi.</string>
@@ -1363,7 +1372,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="regx_col_total">Montant</string>
     <string name="regx_money">%1$s attendus · %2$s payés</string>
     <string name="ranking_round_of">Tour %1$d sur %2$d</string>
-    <string name="projection_language">Langue à l'écran</string>
+    <string name="projection_language">Langue de la projection</string>
     <string name="all_countries">Tous les pays</string>
     <string name="search_country">Rechercher un pays</string>
     <string name="filters">Filtres</string>
@@ -1417,4 +1426,15 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="player_detail_no_email">Pas encore d'e-mail</string>
     <string name="player_detail_open">Ouvrir la fiche de %1$s</string>
     <string name="player_detail_with_team">Avec %1$s</string>
+    <string name="ranking_control_change_round_title">Afficher le classement après le tour %1$d ?</string>
+    <string name="ranking_control_change_round_message">Le classement projeté affichera les résultats à la fin du tour %1$d et restera sur ce tour jusqu’à ce que vous en choisissiez un autre.</string>
+    <string name="ranking_control_change_round_latest">Le classement projeté affichera les résultats jusqu’au tour %1$d et suivra les nouveaux résultats au fur et à mesure.</string>
+    <string name="ranking_control_change_round_confirm">Changer de tour</string>
+    <string name="co_organizer_logo_on_screen">Logo du co-organisateur</string>
+    <string name="best_table_scores">Meilleurs scores de table</string>
+    <string name="count_the_best_table_scores_and_show">Afficher dans le classement les meilleurs scores d’un joueur à une table, un prix comme les meilleures mains.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
+    <string name="table_score">Score de table</string>
+    <string name="best_table_scores_header">Meilleure\ntable</string>
+    <string name="feature_table_score_on">Meilleurs scores de table affichés</string>
+    <string name="feature_table_score_off">Meilleurs scores de table non affichés</string>
 </resources>
