@@ -70,7 +70,7 @@ class RankingAndTimerTest : AdminE2eTest() {
         c.clickButton("Timer")
         c.waitForText("Round 1")
         c.waitForText("Start timer")
-        c.assertNoText("Press Start when the starting gong sounds", substring = true)
+        c.assertNoText("Strike the gong when the round starts", substring = true)
         c.clickButton("Increase round")
         c.waitForText("Round 2")
         c.clickButton("Decrease round")
@@ -80,9 +80,9 @@ class RankingAndTimerTest : AdminE2eTest() {
     @Test
     fun timerOfARoundNotStartedWaitsForTheGong() {
         openTimer()
-        listOf("Round 1", "2:00:00", "Start timer", "Reset timer", "The round started earlier", "Start")
+        listOf("Round 1", "2:00:00", "Start timer", "Reset timer", "The round started earlier")
             .forEach { c.waitForText(it) }
-        c.waitForText("Press Start when the starting gong sounds", substring = true)
+        c.waitForText("Strike the gong when the round starts", substring = true)
         // A stopped round lets the administrator pick another round.
         c.waitForText("Increase round")
     }
@@ -93,7 +93,7 @@ class RankingAndTimerTest : AdminE2eTest() {
         c.waitForText("2:00:00")
         c.clickButton("Start timer")
         c.waitForNoText("2:00:00")
-        c.waitForNoText("Press Start when the starting gong sounds", substring = true)
+        c.waitForNoText("Strike the gong when the round starts", substring = true)
         // The server keeps the clock: the tournament carries it for every Timer and every player.
         val clocks = E2eApi.call("GET", "/public/tournaments/$UPCOMING_ID/round-clocks", null).json().getJSONArray("roundClocks")
         check(clocks.length() == 1 && clocks.getJSONObject(0).getInt("roundId") == 1) { "Round 1 has no clock: $clocks" }

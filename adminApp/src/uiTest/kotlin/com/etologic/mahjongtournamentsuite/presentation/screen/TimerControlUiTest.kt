@@ -116,6 +116,6 @@ class TimerControlUiTest {
         onNodeWithText("Round 3").assertExists()
         onNodeWithText("1:30:00").assertExists()
         onNodeWithText("Start").assertDoesNotExist()
-        onNodeWithText("Press Start when the starting gong sounds", substring = true).assertDoesNotExist()
+        onNodeWithText("Strike the gong when the round starts", substring = true).assertDoesNotExist()
     }
 }

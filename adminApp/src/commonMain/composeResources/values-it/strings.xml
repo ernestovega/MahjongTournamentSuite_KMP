@@ -779,7 +779,7 @@
     <string name="activity_action_table_reset">Tavolo azzerato</string>
     <string name="activity_action_table_conflict">Salvataggio rifiutato: il tavolo era cambiato</string>
     <string name="activity_action_script_run">Script di manutenzione eseguito</string>
-    <string name="timer_waiting_gong">Premi Avvia al suono del gong iniziale. Da quel momento i giocatori possono aggiungere mani.</string>
+    <string name="timer_waiting_gong">Colpisci il gong all'inizio del turno. Da quel momento i giocatori possono aggiungere mani.</string>
     <string name="timer_paused">In pausa. I giocatori possono ancora aggiungere mani.</string>
     <string name="timer_offline">Nessuna connessione. Il timer invierà la modifica quando torna la rete.</string>
     <string name="timer_load_failed">Impossibile caricare il torneo. Il timer riprova.</string>

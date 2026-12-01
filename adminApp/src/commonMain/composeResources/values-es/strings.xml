@@ -779,7 +779,7 @@
     <string name="activity_action_table_reset">Mesa reiniciada</string>
     <string name="activity_action_table_conflict">Guardado rechazado: la mesa había cambiado</string>
     <string name="activity_action_script_run">Script de mantenimiento ejecutado</string>
-    <string name="timer_waiting_gong">Pulsa Iniciar cuando suene el gong inicial. Desde ese momento los jugadores pueden añadir manos.</string>
+    <string name="timer_waiting_gong">Golpea el gong cuando empiece la ronda. Desde ese momento los jugadores pueden añadir manos.</string>
     <string name="timer_paused">En pausa. Los jugadores pueden seguir añadiendo manos.</string>
     <string name="timer_offline">Sin conexión. El temporizador enviará el cambio cuando vuelva la red.</string>
     <string name="timer_load_failed">No se pudo cargar el torneo. El temporizador lo vuelve a intentar.</string>

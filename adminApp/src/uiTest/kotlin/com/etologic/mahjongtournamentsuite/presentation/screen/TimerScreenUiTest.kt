@@ -68,10 +68,10 @@ class TimerScreenUiTest {
     fun aRoundWithoutClockWaitsForTheGongAndShowsTheWholeMatch() = runComposeUiTest {
         show(server())
 
-        onNodeWithText("Press Start when the starting gong sounds", substring = true).assertExists()
+        onNodeWithText("Strike the gong when the round starts", substring = true).assertExists()
         onNodeWithText("2:00:00").assertExists()
-        // The gong starts the round.
-        onNodeWithText("Start").assertExists()
+        // The big gong over the time starts the round.
+        onNodeWithContentDescription("Start timer").assertExists()
         onNodeWithContentDescription("Reset timer").assertIsNotEnabled()
         onNodeWithContentDescription("The round started earlier").assertIsEnabled()
     }
@@ -134,7 +134,7 @@ class TimerScreenUiTest {
         waitForIdle()
 
         assertEquals(listOf<Pair<Int, RoundClockAction>>(1 to RoundClockAction.Start()), server.clockActions.toList())
-        onNodeWithText("Press Start when the starting gong sounds", substring = true).assertDoesNotExist()
+        onNodeWithText("Strike the gong when the round starts", substring = true).assertDoesNotExist()
         onNodeWithContentDescription("Pause timer").assertExists()
     }
 
@@ -208,7 +208,7 @@ class TimerScreenUiTest {
 
         assertEquals(RoundClockAction.Reset(force = true), server.clockActions.last().second)
         assertEquals(emptyList<RoundClock>(), server.roundClocks)
-        onNodeWithText("Press Start when the starting gong sounds", substring = true).assertExists()
+        onNodeWithText("Strike the gong when the round starts", substring = true).assertExists()
     }
 
     @Test
@@ -365,7 +365,8 @@ class TimerScreenUiTest {
         show(server)
 
         onNodeWithText("The tournament is completed. Its clocks cannot change.").assertExists()
-        onNodeWithContentDescription("Start timer").assertIsNotEnabled()
+        // No gong to strike: the round can no longer start.
+        onNodeWithContentDescription("Start timer").assertDoesNotExist()
     }
 
     @Test
@@ -386,7 +387,7 @@ class TimerScreenUiTest {
         val server = server()
         show(server, tournamentId = null)
 
-        onNodeWithText("Press Start when the starting gong sounds", substring = true).assertDoesNotExist()
+        onNodeWithText("Strike the gong when the round starts", substring = true).assertDoesNotExist()
         onNodeWithContentDescription("Increase round").performClick()
         mainClock.advanceTimeBy(600)
         waitForIdle()

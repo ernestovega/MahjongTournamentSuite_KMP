@@ -56,6 +56,11 @@ data class RoundTimerState(
     val loadFailed: Boolean = false,
     /** A Timer opened without a tournament. Its clock lives only on this device and touches no data. */
     val independent: Boolean = false,
+    /**
+     * True once the Timer knows the clocks of the server (or of its control, or of this device without a tournament).
+     * The clocks inside the tournament can be old: the big gong waits for this, so it never shows for a round in play.
+     */
+    val clocksLoaded: Boolean = independent,
 ) {
     val numRounds: Int get() = if (independent) MAX_INDEPENDENT_ROUNDS else tournament?.numRounds ?: 1
 
@@ -173,7 +178,12 @@ class RoundTimerController(
         }
         val sentAt = deviceNowMs()
         val result = repository.getRoundClocks(tournamentId)
-        if (result is AppResult.Success && mutableState.value.pending == null) apply(result.value, sentAt)
+        if (result is AppResult.Success && mutableState.value.pending == null) {
+            apply(result.value, sentAt)
+        } else if (result is AppResult.Failure) {
+            // Without network the Timer works with the clocks that it has.
+            mutableState.update { if (it.tournament != null) it.copy(clocksLoaded = true) else it }
+        }
     }
 
     /**
@@ -189,6 +199,7 @@ class RoundTimerController(
                 clocks = control.clocks?.map { it.toRoundClock() } ?: state.clocks,
                 serverOffsetMs = if (control.clocks != null) control.serverOffsetMs else state.serverOffsetMs,
                 pending = if (control.clocks != null) null else state.pending,
+                clocksLoaded = state.clocksLoaded || control.clocks != null,
             )
         }
     }
@@ -366,6 +377,7 @@ class RoundTimerController(
                 controls = clocks.controls,
                 serverOffsetMs = offset,
                 loadFailed = false,
+                clocksLoaded = true,
                 roundId = running?.coerceIn(1, state.numRounds.coerceAtLeast(1)) ?: state.roundId,
             )
         }
