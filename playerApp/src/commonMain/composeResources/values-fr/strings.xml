@@ -347,7 +347,6 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="apps_download">Télécharger</string>
     <string name="apps_go_to_store">Aller sur %1$s</string>
     <string name="apps_soon">Bientôt</string>
-    <string name="apps_other_systems">Autres systèmes</string>
     <string name="apps_notice_title">Apps MTS</string>
     <string name="apps_notice_later">Vous les retrouverez plus tard dans le menu Plus, sous Télécharger l'app.</string>
     <string name="apps_notice_close">Fermer</string>

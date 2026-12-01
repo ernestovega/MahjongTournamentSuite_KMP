@@ -227,12 +227,6 @@ class RankingDisplayControlTest {
     }
 
     @Test
-    fun theCoOrganizersGoByTurnsBesideTheOrganizerAndBesideTheEma() {
-        assertEquals(listOf("a", "c", "e") to listOf("b", "d"), listOf("a", "b", "c", "d", "e").splitBySides())
-        assertEquals(emptyList<String>() to emptyList(), emptyList<String>().splitBySides())
-    }
-
-    @Test
     fun eachCoOrganizerLogoHasItsOwnSwitch() {
         val hidden = RankingDisplayControl().withCoOrganizerLogo("fed", show = false)
         assertEquals(setOf("fed"), hidden.hiddenCoOrganizerLogos)

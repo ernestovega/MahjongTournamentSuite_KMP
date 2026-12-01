@@ -347,7 +347,6 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="apps_download">Scarica</string>
     <string name="apps_go_to_store">Vai su %1$s</string>
     <string name="apps_soon">Prossimamente</string>
-    <string name="apps_other_systems">Altri sistemi</string>
     <string name="apps_notice_title">App di MTS</string>
     <string name="apps_notice_later">Più tardi le trovi nel menu Altro, alla voce Scarica l'app.</string>
     <string name="apps_notice_close">Chiudi</string>

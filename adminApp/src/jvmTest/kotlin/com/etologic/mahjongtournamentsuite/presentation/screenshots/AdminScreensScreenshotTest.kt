@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -608,7 +607,10 @@ class AdminScreensScreenshotTest {
         },
     ) { TimerStandaloneScreen(ONGOING, initialRound = 3, deviceNowMs = { RUNNING_NOW_MS }, separateControls = false) }
 
-    /** The projected ranking, paused: the logos of the main organizer and of the EMA, each with its switch. */
+    /**
+     * The projected ranking on the desktop and the web, paused: the logos in their corners, with no switches, buttons or
+     * data line, which are in the Ranking control (Ernesto, 2026-12-01).
+     */
     @Test
     fun rankingStandaloneBrandedPaused() = adminScreenshots(
         "ranking-standalone-branded-paused",
@@ -619,9 +621,15 @@ class AdminScreensScreenshotTest {
             Thread.sleep(1_500)
             waitForIdle()
         },
-    ) { RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = false) }
+    ) {
+        remember {
+            RankingDisplayLink.reset()
+            RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false))
+        }
+        RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = true)
+    }
 
-    /** The projected ranking, playing: both logos stay, their switches hide. */
+    /** The projected ranking on the desktop and the web, playing: the logos stay. */
     @Test
     fun rankingStandaloneBranded() = adminScreenshots(
         "ranking-standalone-branded",
@@ -629,13 +637,17 @@ class AdminScreensScreenshotTest {
         variants = brandedVariants,
         ready = {
             waitForText("LUCÍA MARTÍN", substring = true)
-            onNodeWithContentDescription(adminText("paging_start")).performClick()
-            waitForIdle()
             // The logo loads from disk in the background.
             Thread.sleep(1_500)
             waitForIdle()
         },
-    ) { RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = false) }
+    ) {
+        remember {
+            RankingDisplayLink.reset()
+            RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = true))
+        }
+        RankingStandaloneScreen(ONGOING, clock = FixedClock, separateControls = true)
+    }
 
     /** The prize giving: the third place shows, the button reveals the second next (the first one waits). */
     @Test

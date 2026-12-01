@@ -824,38 +824,7 @@ private fun DisplayCard(
             onValueChange = { value -> change { it.copy(intervalSeconds = value) } },
             tag = "ranking_control_seconds",
         )
-        // A small copy of each logo beside its switch, so it is clear which one shows (Ernesto, 2026-11-30).
-        // Without a logo of the organizer there is nothing to show, so no switch either (Ernesto, 2026-11-30).
-        tournament?.mainOrganizerLogo()?.let { logoUrl ->
-            MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
-                OrganizationLogo(
-                    name = tournament.mainOrganizerName(),
-                    logoUrl = logoUrl,
-                    primaryColor = tournament.primaryColor,
-                    size = LOGO_THUMBNAIL_SIZE,
-                    modifier = Modifier.testTag("ranking_control_organizer_logo_thumbnail"),
-                )
-                Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            }
-        }
-        // One switch for each co-organizer with a logo (Ernesto, 2026-11-30).
-        tournament?.coOrganizersWithLogo()?.forEach { organizer ->
-            MtsSwitchRow(
-                checked = organizer.id !in control.hiddenCoOrganizerLogos,
-                onCheckedChange = { show -> change { it.withCoOrganizerLogo(organizer.id, show) } },
-                modifier = Modifier.testTag("ranking_control_co_organizer_logo_${organizer.id}"),
-            ) {
-                OrganizationLogo(organizer, size = LOGO_THUMBNAIL_SIZE)
-                Column(Modifier.weight(1f)) {
-                    Text(organizer.name, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(Res.string.co_organizer_logo_on_screen), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-        MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
-            EmaLogo(size = LOGO_THUMBNAIL_SIZE)
-            Text(stringResource(Res.string.ema_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        }
+        RankingLogoSwitches(control, change, tournament)
         // The theme of the projected ranking, not of this screen.
         val preference = when (control.dark) {
             null -> ThemePreference.System
@@ -885,6 +854,50 @@ private fun DisplayCard(
         }
         // The language of the projected ranking, not of this screen (Ernesto, 2026-11-29).
         ProjectionLanguageSelector(Projection.RANKING, Modifier.fillMaxWidth())
+    }
+}
+
+/**
+ * A switch for each logo of the projected ranking, with a small copy of the logo: in the Ranking control, and on
+ * Android and iOS in the settings of the ranking itself (Ernesto, 2026-12-01).
+ */
+@Composable
+internal fun RankingLogoSwitches(
+    control: RankingDisplayControl,
+    change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
+    tournament: Tournament?,
+) {
+    // A small copy of each logo beside its switch, so it is clear which one shows (Ernesto, 2026-11-30).
+    // Without a logo of the organizer there is nothing to show, so no switch either (Ernesto, 2026-11-30).
+    tournament?.mainOrganizerLogo()?.let { logoUrl ->
+        MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
+            OrganizationLogo(
+                name = tournament.mainOrganizerName(),
+                logoUrl = logoUrl,
+                primaryColor = tournament.primaryColor,
+                size = LOGO_THUMBNAIL_SIZE,
+                modifier = Modifier.testTag("ranking_control_organizer_logo_thumbnail"),
+            )
+            Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        }
+    }
+    // One switch for each co-organizer with a logo (Ernesto, 2026-11-30).
+    tournament?.coOrganizersWithLogo()?.forEach { organizer ->
+        MtsSwitchRow(
+            checked = organizer.id !in control.hiddenCoOrganizerLogos,
+            onCheckedChange = { show -> change { it.withCoOrganizerLogo(organizer.id, show) } },
+            modifier = Modifier.testTag("ranking_control_co_organizer_logo_${organizer.id}"),
+        ) {
+            OrganizationLogo(organizer, size = LOGO_THUMBNAIL_SIZE)
+            Column(Modifier.weight(1f)) {
+                Text(organizer.name, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(Res.string.co_organizer_logo_on_screen), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
+        EmaLogo(size = LOGO_THUMBNAIL_SIZE)
+        Text(stringResource(Res.string.ema_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
     }
 }
 
