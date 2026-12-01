@@ -596,7 +596,7 @@ class PlayerScreensScreenshotTest {
 
     /** The page of the apps of the web (`/download`), on a Windows browser: Windows goes first, with the versions. */
     @Test
-    fun apps() = playerScreenshots("apps", ready = { waitForText(playerText("apps_other_systems")) }) {
+    fun apps() = playerScreenshots("apps", ready = { waitForText(playerText("apps_linux_detail")) }) {
         val web = WebApps(AppPlatform.WINDOWS, { false }, {}, loadVersions = { publishedVersions(SCREENSHOT_ANDROID_TAGS, SCREENSHOT_DESKTOP_TAGS) })
         CompositionLocalProvider(LocalWebApps provides web) { AppsScreen() }
     }

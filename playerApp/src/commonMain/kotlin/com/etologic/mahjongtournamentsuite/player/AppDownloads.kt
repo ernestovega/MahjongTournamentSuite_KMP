@@ -80,7 +80,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
-import mahjongtournamentsuite.playerapp.generated.resources.apps_other_systems
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
@@ -507,7 +506,7 @@ private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, St
 
 /**
  * The apps. The one of the device of the browser goes first and big ([FeaturedApp]); the others follow, one per row,
- * under "Other systems". Without a known device every app is a row.
+ * under a line. Without a known device every app is a row.
  */
 @Composable
 internal fun AppList(
@@ -534,13 +533,8 @@ internal fun AppList(
     Column {
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
-            HorizontalDivider()
-            Text(
-                stringResource(Res.string.apps_other_systems),
-                modifier = Modifier.padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.xs),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // The others follow under the line, with no heading (Ernesto, 1-dec-2026).
+            HorizontalDivider(Modifier.padding(bottom = MtsTheme.spacing.sm))
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
         AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)
