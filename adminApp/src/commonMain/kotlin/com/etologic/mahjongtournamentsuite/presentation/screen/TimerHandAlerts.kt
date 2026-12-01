@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -449,11 +450,11 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Mo
                         Ornament(accent, unit)
                         if (narrow) {
                             AlertPhoto(shown, name, unit * 18, unit, accent)
-                            AlertName(shown, name, unit, fontUnits = 7.5f, flagWidth = unit * 9, centered = true)
+                            AlertName(name, unit, fontUnits = 7.5f, centered = true)
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 3)) {
                                 AlertPhoto(shown, name, unit * 13, unit, accent)
-                                AlertName(shown, name, unit, fontUnits = 6f, flagWidth = unit * 7, centered = false, modifier = Modifier.weight(1f, fill = false))
+                                AlertName(name, unit, fontUnits = 6f, centered = false, modifier = Modifier.weight(1f, fill = false))
                             }
                         }
                         val points = when (alert) {
@@ -507,29 +508,36 @@ private fun Ornament(color: Color, unit: Dp) {
     }
 }
 
-/** The photo of the player in a ring of the accent color, or a person when there is none. */
+/**
+ * The photo of the player in a ring of the accent color, or a person when there is none, with the flag (🌐 without a
+ * country) on its bottom corner, as on the podium of the ranking (Ernesto, 2026-12-01).
+ */
 @Composable
 private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp, accent: Color) {
-    Box(Modifier.border((unit * 0.5f).coerceAtLeast(2.dp), accent, CircleShape).padding((unit * 0.8f).coerceAtLeast(3.dp))) {
-        PlayerPhoto(shown.photoUrl, name, size = size)
+    Box {
+        Box(Modifier.border((unit * 0.5f).coerceAtLeast(2.dp), accent, CircleShape).padding((unit * 0.8f).coerceAtLeast(3.dp))) {
+            PlayerPhoto(shown.photoUrl, name, size = size)
+        }
+        // The box takes the corner: the flag itself sits in its tooltip.
+        Box(Modifier.align(Alignment.BottomEnd)) {
+            CountryFlag(shown.country, width = size * 0.42f, modifier = Modifier.clip(MaterialTheme.shapes.extraSmall))
+        }
     }
 }
 
-/** The name of the player with the flag (🌐 without a country). */
+/** The name of the player. */
 @Composable
-private fun AlertName(shown: ShownTimerAlert, name: String, unit: Dp, fontUnits: Float, flagWidth: Dp, centered: Boolean, modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start, verticalArrangement = Arrangement.spacedBy(unit * 1.2f)) {
-        Text(
-            name,
-            fontSize = unit.fontSize(fontUnits),
-            lineHeight = unit.fontSize(fontUnits * 1.1f),
-            fontWeight = FontWeight.Bold,
-            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-            maxLines = if (centered) 3 else 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        CountryFlag(shown.country, width = flagWidth)
-    }
+private fun AlertName(name: String, unit: Dp, fontUnits: Float, centered: Boolean, modifier: Modifier = Modifier) {
+    Text(
+        name,
+        modifier = modifier,
+        fontSize = unit.fontSize(fontUnits),
+        lineHeight = unit.fontSize(fontUnits * 1.1f),
+        fontWeight = FontWeight.Bold,
+        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+        maxLines = if (centered) 3 else 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
