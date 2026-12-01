@@ -164,10 +164,10 @@ class OrganizationsScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { shown("Paris Club") }
 
         tap("New organization")
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Save") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
-        tap("Save")
-        tap("Cancel")
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Save") and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Create") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        tap("Create")
+        waitUntil(timeoutMillis = 5_000) { shown("Write the name of the organization.") }
+        waitUntil(timeoutMillis = 5_000) { shown("Choose the country of the organization.") }
     }
 
     @Test

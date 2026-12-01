@@ -536,33 +536,35 @@ internal fun OrganizationEditorDialog(
         },
         onError = { message -> onError(UiText.of(Res.string.error_star_prefix, message)) },
     )
-    val trimmedName = name.trim()
-    val normalizedColor = color.trim().uppercase()
-    val nameError = trimmedName.isEmpty()
-    val countryError = country.isBlank()
-    val colorError = !Regex("^#[0-9A-F]{6}$").matches(normalizedColor)
+    // The form reads its values when it is drawn and when Save is pressed: a click must never use the values of an
+    // earlier drawing, so the checks are functions of the current state.
+    fun currentTrimmedName() = name.trim()
+    fun currentNormalizedColor() = color.trim().uppercase()
+    fun currentNameError() = currentTrimmedName().isEmpty()
+    fun currentCountryError() = country.isBlank()
+    fun currentColorError() = !Regex("^#[0-9A-F]{6}$").matches(currentNormalizedColor())
+
     // Only a club has premises. A federation saves none.
-    val place = if (type == OrganizationType.CLUB) {
+    fun currentPlace() = if (type == OrganizationType.CLUB) {
         OrganizationPlace(mapUrl = placeVenue.mapUrl.trim(), name = placeVenue.name.trim(), address = placeVenue.address.trim(), city = placeCity.trim())
     } else {
         OrganizationPlace()
     }
-    val placeError = !place.isComplete
-    val logoUrl: String? = newLogo?.dataUrl ?: organization?.logoUrl?.takeUnless { removeLogo }
-    val organizationError = nameError || countryError || colorError
+    fun currentPlaceError() = !currentPlace().isComplete
+    fun currentOrganizationError() = currentNameError() || currentCountryError() || currentColorError()
 
     fun save() {
         triedSave = true
         when {
-            organizationError -> scope.launch { formState.scrollTo(ORGANIZATION_SECTION_ORGANIZATION) }
-            placeError -> scope.launch { formState.scrollTo(ORGANIZATION_SECTION_PREMISES) }
+            currentOrganizationError() -> scope.launch { formState.scrollTo(ORGANIZATION_SECTION_ORGANIZATION) }
+            currentPlaceError() -> scope.launch { formState.scrollTo(ORGANIZATION_SECTION_PREMISES) }
             else -> onSave(
                 OrganizationDraft(
-                    name = trimmedName,
+                    name = currentTrimmedName(),
                     type = type,
                     country = country,
-                    primaryColor = normalizedColor,
-                    place = place,
+                    primaryColor = currentNormalizedColor(),
+                    place = currentPlace(),
                     logoContentType = newLogo?.contentType,
                     logoBytes = newLogo?.bytes,
                     removeLogo = removeLogo && newLogo == null,
@@ -570,6 +572,16 @@ internal fun OrganizationEditorDialog(
             )
         }
     }
+
+    val trimmedName = currentTrimmedName()
+    val normalizedColor = currentNormalizedColor()
+    val nameError = currentNameError()
+    val countryError = currentCountryError()
+    val colorError = currentColorError()
+    val place = currentPlace()
+    val placeError = currentPlaceError()
+    val organizationError = currentOrganizationError()
+    val logoUrl: String? = newLogo?.dataUrl ?: organization?.logoUrl?.takeUnless { removeLogo }
 
     TournamentFormDialog(
         trackingName = if (organization == null) "NewOrganization" else "EditOrganization",
@@ -743,7 +755,7 @@ internal fun OrganizationEditorDialog(
         },
         buttons = {
             FocusedButton(
-                onClick = ::save,
+                onClick = { save() },
                 enabled = !saving,
                 buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
             ) { ButtonText(stringResource(if (organization == null) Res.string.create else Res.string.save)) }
