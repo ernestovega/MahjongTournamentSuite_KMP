@@ -51,6 +51,17 @@ internal fun RankingCelebration(
     /** Only the halo, glowing from the start without its flash: every place of the podium has it (Ernesto, 2026-12-01). */
     steady: Boolean = false,
 ) {
+    if (steady) {
+        // A still glow: no endless animation, which would keep the clock of the screen busy for nothing.
+        val medal = when (place) {
+            1 -> MtsTheme.colors.medalGold
+            2 -> MtsTheme.colors.medalSilver
+            else -> MtsTheme.colors.medalBronze
+        }
+        val shine = MaterialTheme.colorScheme.surfaceContainerLowest
+        Canvas(modifier) { drawHalo(anchor, medal, shine, INTRO_SECONDS, twinkle = 0.25f, place) }
+        return
+    }
     val colors = listOf(
         MtsTheme.colors.medalGold,
         MaterialTheme.colorScheme.primary,
@@ -72,7 +83,7 @@ internal fun RankingCelebration(
     val rain = loops.animateFloat(0f, 1f, infiniteRepeatable(tween(RAIN_MILLIS, easing = LinearEasing), RepeatMode.Restart), label = "rain")
     val bits = remember(place) { celebrationBits(place) }
     Canvas(modifier.then(if (behind) Modifier else Modifier.testTag("ranking_celebration_$place"))) {
-        val time = if (steady) INTRO_SECONDS else intro.value * INTRO_SECONDS
+        val time = intro.value * INTRO_SECONDS
         val piece = 7.dp.toPx()
         if (behind) {
             // Every place has its halo, brighter the higher it is (Ernesto, 2026-11-30).

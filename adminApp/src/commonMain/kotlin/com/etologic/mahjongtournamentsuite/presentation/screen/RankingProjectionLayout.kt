@@ -1,10 +1,15 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +83,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import kotlinx.coroutines.delay
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.podium_place_1
 import mahjongtournamentsuite.adminapp.generated.resources.podium_place_2
@@ -114,6 +120,43 @@ internal fun RankingProjectionBody(
     compact: Boolean,
     /** How the list shows its top three: alone and bigger, beside the rows, or as rows (Ernesto, 2026-11-30). */
     podiumMode: RankingPodiumMode = RankingPodiumMode.WITH_LIST,
+    onLayout: (RankingPartLayout) -> Unit,
+    onMaxRowsChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // A new list or part comes in softly and quickly (Ernesto, 2026-12-01): the old one fades out a little to the left,
+    // the new one fades in while its rows slide in one after the other.
+    AnimatedContent(
+        targetState = RankingBodyState(page, part),
+        contentKey = { it.page.key to it.part },
+        transitionSpec = {
+            (fadeIn(tween(BODY_IN_MILLIS, delayMillis = BODY_OUT_MILLIS / 2)))
+                .togetherWith(fadeOut(tween(BODY_OUT_MILLIS)) + slideOutHorizontally(tween(BODY_OUT_MILLIS, easing = FastOutSlowInEasing)) { -it / 24 })
+        },
+        modifier = modifier,
+        label = "rankingBody",
+    ) { state ->
+        RankingProjectionBodyContent(state.page, state.part, rowsPerScreen, compact, podiumMode, onLayout, onMaxRowsChanged, Modifier.fillMaxSize())
+    }
+}
+
+private data class RankingBodyState(val page: RankingPage, val part: Int)
+
+private const val BODY_IN_MILLIS = 260
+private const val BODY_OUT_MILLIS = 200
+
+/** How long each row waits after the one above it to slide in, and how long it slides. */
+private const val ROW_STAGGER_MILLIS = 35L
+private const val ROW_SLIDE_MILLIS = 380
+private val ROW_SLIDE_DISTANCE = 40.dp
+
+@Composable
+private fun RankingProjectionBodyContent(
+    page: RankingPage,
+    part: Int,
+    rowsPerScreen: Int,
+    compact: Boolean,
+    podiumMode: RankingPodiumMode,
     onLayout: (RankingPartLayout) -> Unit,
     onMaxRowsChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -254,7 +297,7 @@ private fun RankingRowsColumn(page: RankingPage, rows: List<RankingRow>, sizes: 
                 )
             }
         }
-        rows.forEach { row -> RankingCardRow(page, row, sizes, textStyle, positionWidth, values, valueWidths) }
+        rows.forEachIndexed { index, row -> RankingCardRow(page, row, sizes, textStyle, positionWidth, values, valueWidths, appearOrder = index) }
     }
 }
 
@@ -267,11 +310,25 @@ private fun RankingCardRow(
     positionWidth: Dp,
     values: List<RankingValueColumn>,
     valueWidths: List<Dp>,
+    /** Its place in the column: the rows slide in one after the other. */
+    appearOrder: Int = 0,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val fontDp = with(LocalDensity.current) { sizes.fontSize.toDp() }
+    val density = LocalDensity.current
+    val fontDp = with(density) { sizes.fontSize.toDp() }
+    // Each row slides in from a little to the right with an easing, after the one above it (Ernesto, 2026-12-01).
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(ROW_STAGGER_MILLIS * appearOrder)
+        appear.animateTo(1f, tween(ROW_SLIDE_MILLIS, easing = FastOutSlowInEasing))
+    }
+    val slide = with(density) { ROW_SLIDE_DISTANCE.toPx() }
     Row(
         modifier = Modifier
+            .graphicsLayer {
+                translationX = (1f - appear.value) * slide
+                alpha = appear.value
+            }
             .fillMaxWidth()
             .height(sizes.rowHeight)
             .background(rankingRowColor(), MaterialTheme.shapes.medium)
@@ -416,7 +473,12 @@ private fun RankingPodiumStep(
         else -> if (compact) 0.19f else 0.16f
     }
     // Bigger photos beside a list on a wide screen (Ernesto, 2026-12-01). Alone they are already bigger, by [grow].
-    val photoSize = height * grow * if (compact) (if (place == 1) 0.24f else 0.19f) else if (big) (if (place == 1) 0.17f else 0.135f) else (if (place == 1) 0.22f else 0.175f)
+    val photoShare = when {
+        compact -> if (place == 1) 0.24f else 0.19f
+        big -> if (place == 1) 0.17f else 0.135f
+        else -> if (place == 1) 0.22f else 0.175f
+    }
+    val photoSize = height * grow * photoShare
     // The names, teams and numbers of the podium are bigger than those of the list beside it (Ernesto, 2026-12-01).
     val listSize = if (listTextSize.isSp) listTextSize.value else 0f
     val nameSize = maxOf((height * grow * if (compact) 0.05f else 0.034f).asSp().value, listSize * 1.15f).sp
