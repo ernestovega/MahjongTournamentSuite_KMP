@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.ButtonDefaults
@@ -45,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
@@ -595,16 +597,35 @@ internal fun OrganizationEditorDialog(
             Column(
                 modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
             ) {
-                // Without a logo it shows the first letter in the color of the organization, as the lists show it.
-                OrganizationLogo(
-                    name = trimmedName,
-                    logoUrl = logoUrl,
-                    primaryColor = normalizedColor,
-                    size = OrganizationFormLogoSize,
-                    modifier = Modifier.testTag("organizationLogo"),
-                )
+                if (logoUrl == null && trimmedName.isEmpty()) {
+                    // A new organization without a name yet: an empty circle with a picture icon, like a player without a photo.
+                    Box(
+                        modifier = Modifier
+                            .size(OrganizationFormLogoSize)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .testTag("organizationLogo"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Default.Image,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(OrganizationFormLogoSize * 0.5f),
+                        )
+                    }
+                } else {
+                    // Without a logo it shows the first letter in the color of the organization, as the lists show it.
+                    OrganizationLogo(
+                        name = trimmedName,
+                        logoUrl = logoUrl,
+                        primaryColor = normalizedColor,
+                        size = OrganizationFormLogoSize,
+                        modifier = Modifier.testTag("organizationLogo"),
+                    )
+                }
+                Spacer(Modifier.height(MtsTheme.spacing.xs))
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     FocusedTextButton(onClick = logoPicker::launch, enabled = !saving) {
                         ButtonText(stringResource(if (logoUrl == null) Res.string.logo_choose else Res.string.logo_change))
