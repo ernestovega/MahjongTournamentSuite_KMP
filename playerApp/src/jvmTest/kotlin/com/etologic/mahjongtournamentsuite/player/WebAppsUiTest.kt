@@ -105,7 +105,7 @@ class WebAppsUiTest {
         }
         waitForIdle()
         // The version goes over the button (Ernesto, 30-nov-2026), not in the line of the detail.
-        onNodeWithText("Installer for Windows 10 and 11").assertExists()
+        onNodeWithText("Windows 10 and 11").assertExists()
         onNodeWithText("version 1.0.540").assertExists()
         onNodeWithText("version 1.0.535").assertExists()
         // The device has its big button; each other app is a card that is the button itself.

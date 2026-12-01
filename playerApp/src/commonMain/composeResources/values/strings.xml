@@ -339,7 +339,7 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Installer for Windows 10 and 11</string>
+    <string name="apps_windows_detail">Windows 10 and 11</string>
     <string name="apps_linux_detail">Debian and Ubuntu</string>
     <string name="apps_version">version %1$s</string>
     <string name="apps_download">Download</string>

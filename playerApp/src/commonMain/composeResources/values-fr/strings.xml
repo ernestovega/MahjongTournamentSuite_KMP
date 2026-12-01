@@ -339,7 +339,7 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Installateur pour Windows 10 et 11</string>
+    <string name="apps_windows_detail">Windows 10 et 11</string>
     <string name="apps_linux_detail">Debian et Ubuntu</string>
     <string name="apps_version">version %1$s</string>
     <string name="apps_download">Télécharger</string>
