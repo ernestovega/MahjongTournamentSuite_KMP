@@ -5,12 +5,16 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -239,15 +243,19 @@ class ManageUserDialogUiTest {
         field("Email").performTextReplacement("free@example.test")
         field("Confirm email").performTextReplacement("free@example.test")
 
-        // Only letters and digits stay in the EMA ID.
-        field("EMA ID").performTextInput("02-000 002")
+        // The EMA field searches EMA players. The one that another account has shows who uses it and can't be picked.
+        onNodeWithTag("user-ema-search").performTextInput("smith")
         waitForIdle()
-        onNodeWithText("Another User already uses this EMA ID: taken@example.test.").assertExists()
+        onNodeWithText("Used by taken@example.test").assertExists()
+        onNodeWithTag("ema-suggestion-${ben.emaId}").assertIsNotEnabled()
         button("Save and Send password-reset email").assertIsNotEnabled()
 
-        field("EMA ID").performTextReplacement("01000001")
+        onNodeWithTag("user-ema-search").performTextReplacement("01000")
         waitForIdle()
-        onNodeWithText("EMA Player: ANA LOPEZ").assertExists()
+        onNodeWithTag("ema-suggestion-${ana.emaId}").performScrollTo().performClick()
+        waitForIdle()
+        onNode(hasTestTag("ema-picked") and hasAnyDescendant(hasText("01000001", substring = true))).assertExists()
+        assertEquals(0, count("A player account needs an EMA ID."))
         button("Save and Send password-reset email").assertIsEnabled().scrollToAndClick()
         waitForIdle()
         assertEquals(GlobalUserRole.PLAYER, host.saved.single().role)
@@ -256,15 +264,34 @@ class ManageUserDialogUiTest {
     }
 
     @Test
-    fun theEmaSearchFillsTheEmaId() = runComposeUiTest {
-        show()
-        onNode(hasClickAction() and hasContentDescription("Search EMA players")).scrollToAndClick()
+    fun theEmaSearchSuggestsPlayersByNameAndPicksOne() = runComposeUiTest {
+        val host = show()
+        onNodeWithTag("user-ema-search").performTextInput("zzz")
         waitForIdle()
-        onNodeWithText("Select EMA player").assertExists()
-        onNode(hasClickAction() and hasText(ana.emaId, substring = true)).scrollToAndClick()
+        onNodeWithText("No player found.").assertExists()
+
+        // Accents and case don't matter, as in the registration dialog.
+        onNodeWithTag("user-ema-search").performTextReplacement("ÁNA")
         waitForIdle()
-        onNodeWithText("Select EMA player").assertDoesNotExist()
-        onNodeWithText("EMA Player: ANA LOPEZ").assertExists()
+        assertEquals(0, onAllNodesWithTag("ema-suggestion-${ben.emaId}").fetchSemanticsNodes().size)
+        onNodeWithTag("ema-suggestion-${ana.emaId}").performScrollTo().performClick()
+        waitForIdle()
+        assertEquals(0, onAllNodesWithTag("user-ema-search").fetchSemanticsNodes().size)
+        onNode(hasTestTag("ema-picked") and hasAnyDescendant(hasText("01000001", substring = true))).assertExists()
+
+        // Change clears it and brings the search back.
+        onNodeWithTag("user-ema-change").performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag("user-ema-search").assertExists()
+        assertEquals(0, onAllNodesWithTag("ema-picked").fetchSemanticsNodes().size)
+        assertEquals(0, host.saved.size)
+    }
+
+    @Test
+    fun anExistingEmaIdIsShownWithItsPlayer() = runComposeUiTest {
+        show(original = ed.copy(emaId = ana.emaId))
+        onNode(hasTestTag("ema-picked") and hasAnyDescendant(hasText("01000001", substring = true))).assertExists()
+        onNodeWithTag("user-ema-change").assertExists()
     }
 
     @Test
@@ -355,7 +382,8 @@ class ManageUserDialogUiTest {
         assertEquals(0, count("Send password-reset email"))
         // Only a super admin changes the EMA ID of an account: here it is shown, without the search.
         onNodeWithText("07000007").assertExists()
-        assertEquals(0, onAllNodes(hasContentDescription("Search EMA players")).fetchSemanticsNodes().size)
+        assertEquals(0, onAllNodesWithTag("user-ema-search").fetchSemanticsNodes().size)
+        assertEquals(0, onAllNodesWithTag("user-ema-change").fetchSemanticsNodes().size)
         button("Save").scrollToAndClick()
         waitForIdle()
         assertEquals("", host.saved.single().email)

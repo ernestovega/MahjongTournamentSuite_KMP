@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.key
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -32,10 +29,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -46,8 +43,9 @@ import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
-import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -98,8 +96,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.editor_needs_tourname
 import mahjongtournamentsuite.adminapp.generated.resources.ema_id
 import mahjongtournamentsuite.adminapp.generated.resources.ema_needed_for_player
 import mahjongtournamentsuite.adminapp.generated.resources.ema_owner_other
-import mahjongtournamentsuite.adminapp.generated.resources.ema_player_n
 import mahjongtournamentsuite.adminapp.generated.resources.email
+import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
+import mahjongtournamentsuite.adminapp.generated.resources.used_by
 import mahjongtournamentsuite.adminapp.generated.resources.email_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.email_hidden_info
 import mahjongtournamentsuite.adminapp.generated.resources.enable_account
@@ -127,8 +126,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.tournament_assignment
 import mahjongtournamentsuite.adminapp.generated.resources.tournaments_selected
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 /** What the account dialog saves. */
@@ -236,7 +233,11 @@ internal fun ManageUserDialog(
         (!isPlayerRole || emaId.isNotBlank()) &&
         !editorWithoutTournament &&
         !clubAdminWithoutOrganization
-    var showEmaPicker by remember { mutableStateOf(false) }
+    var emaQuery by remember(original) { mutableStateOf("") }
+    // The email of the account that already has each EMA ID: those players can't be picked again.
+    val emaOwners = remember(accounts, original) {
+        accounts.filter { it.uid != original?.uid && it.emaId != null }.associate { it.emaId!! to it.email }
+    }
     LaunchedEffect(Unit) { emailFocus.requestFocus() }
     LaunchedEffect(showTournamentSelector, restoreTournamentSelectorFocus) {
         if (!showTournamentSelector && restoreTournamentSelectorFocus) {
@@ -320,34 +321,51 @@ internal fun ManageUserDialog(
                     )
                     // A new account gets its EMA ID here. Later only a super admin changes it, so the others see it only.
                     if (canChangeEmaId || emaId.isNotBlank()) {
-                        val emaPlayer = emaPlayers.firstOrNull { it.emaId == emaId.trim() }
-                        OutlinedTextField(
-                            value = emaId,
-                            onValueChange = { emaId = it.filter(Char::isLetterOrDigit) },
-                            label = { Text(stringResource(Res.string.ema_id)) },
-                            supportingText = {
-                                val message = when {
-                                    emaOwner != null -> stringResource(Res.string.ema_owner_other, emaOwner.email)
-                                    emaPlayer != null -> stringResource(Res.string.ema_player_n, emaPlayer.displayName)
-                                    isPlayerRole && emaId.isBlank() -> stringResource(Res.string.ema_needed_for_player)
-                                    else -> null
-                                }
-                                if (message != null) Text(message)
-                            },
-                            isError = emaOwner != null,
-                            trailingIcon = if (canChangeEmaId) {
-                                {
-                                    IconButton(onClick = { showEmaPicker = true }, enabled = !saving) {
-                                        Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.search_ema_players))
+                        // The same search as the registration dialog: typing a name or a number suggests EMA players.
+                        val emaHint = when {
+                            emaOwner != null -> stringResource(Res.string.ema_owner_other, emaOwner.email)
+                            isPlayerRole && emaId.isBlank() -> stringResource(Res.string.ema_needed_for_player)
+                            else -> null
+                        }
+                        if (emaId.isBlank()) {
+                            EmaPlayerSearchField(
+                                query = emaQuery,
+                                onQueryChange = { emaQuery = it },
+                                players = emaPlayers,
+                                onPick = {
+                                    emaId = it.emaId
+                                    emaQuery = ""
+                                },
+                                noMatchesText = stringResource(Res.string.no_player_found),
+                                label = stringResource(Res.string.ema_id),
+                                placeholder = stringResource(Res.string.search_ema_players),
+                                supportingText = emaHint,
+                                enabled = !saving,
+                                fieldTag = "user-ema-search",
+                                unavailableReason = { player -> emaOwners[player.emaId]?.let { stringResource(Res.string.used_by, it) } },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(stringResource(Res.string.ema_id), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                PickedEmaPlayerRow(emaId.trim(), emaPlayers.firstOrNull { it.emaId == emaId.trim() }) {
+                                    if (canChangeEmaId) {
+                                        FocusedTextButton(
+                                            onClick = { emaId = "" },
+                                            enabled = !saving,
+                                            buttonModifier = Modifier.testTag("user-ema-change"),
+                                        ) { ButtonText(stringResource(Res.string.change)) }
                                     }
                                 }
-                            } else {
-                                null
-                            },
-                            singleLine = true,
-                            enabled = !saving && canChangeEmaId,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                                if (emaHint != null) {
+                                    Text(
+                                        emaHint,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (emaOwner != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     }
                     if (original == null) {
                         OutlinedTextField(
@@ -520,18 +538,6 @@ internal fun ManageUserDialog(
                 }
             },
             confirmButton = ButtonsInContent,
-        )
-    }
-    if (showEmaPicker) {
-        EmaPlayerPickerDialog(
-            players = emaPlayers,
-            owners = accounts.filter { it.uid != original?.uid && it.emaId != null }.associate { it.emaId!! to it.email },
-            selectedEmaId = emaId.trim().ifBlank { null },
-            onSelect = {
-                emaId = it.emaId
-                showEmaPicker = false
-            },
-            onDismiss = { showEmaPicker = false },
         )
     }
 }

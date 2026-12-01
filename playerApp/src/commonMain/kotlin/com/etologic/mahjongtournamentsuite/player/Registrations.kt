@@ -10,7 +10,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -110,6 +109,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCom
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
@@ -951,42 +952,21 @@ private fun RegisterDialog(
                         val chosen = picked
                         if (chosen == null) Text(stringResource(Res.string.preg_register_info), style = MaterialTheme.typography.bodySmall)
                         if (chosen != null) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                CountryFlag(code = chosen.country, width = 20.dp)
-                                Text("${chosen.displayName} · ${chosen.emaId}", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            PickedEmaPlayerRow(chosen.emaId, chosen) {
                                 TextButton(onClick = { picked = null }, enabled = !busy, modifier = Modifier.testTag("registration-unpick")) { ButtonText(stringResource(Res.string.action_cancel)) }
                             }
                         } else {
                             RegistrationFieldTitle(stringResource(Res.string.preg_search_ema))
-                            OutlinedTextField(
-                                value = query,
-                                onValueChange = { query = it },
-                                placeholder = { Text(stringResource(Res.string.preg_pick_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().testTag("registration-ema-search"),
+                            EmaPlayerSearchField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                players = registry,
+                                onPick = { picked = it },
+                                noMatchesText = stringResource(Res.string.preg_no_matches),
+                                placeholder = stringResource(Res.string.preg_pick_hint),
+                                fieldTag = "registration-ema-search",
+                                modifier = Modifier.fillMaxWidth(),
                             )
-                            val terms = normalizeSearchText(query.trim()).split(' ').filter { it.isNotEmpty() }
-                            if (terms.isNotEmpty()) {
-                                val matches = registry.filter { player ->
-                                    val text = normalizeSearchText("${player.displayName} ${player.emaId}")
-                                    terms.all { it in text }
-                                }.take(8)
-                                Column(Modifier.heightIn(max = 280.dp)) {
-                                    matches.forEach { player ->
-                                        Row(
-                                            Modifier.fillMaxWidth().clickable { picked = player }.padding(vertical = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            CountryFlag(code = player.country, width = 20.dp)
-                                            Text(player.displayName, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                            Text(player.emaId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        }
-                                        HorizontalDivider()
-                                    }
-                                    if (matches.isEmpty()) Text(stringResource(Res.string.preg_no_matches), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
                         }
                         if (chosen != null && signInNeeded) {
                             SignInNeededCard(chosen, tournament.venue.contactEmail)
