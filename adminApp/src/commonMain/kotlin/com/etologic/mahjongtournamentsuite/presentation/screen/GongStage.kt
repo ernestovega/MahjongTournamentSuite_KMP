@@ -366,7 +366,6 @@ internal class GongGeometry(val origin: Offset, val s: Float) {
     }
 }
 
-
 private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit: Offset?, alpha: Float) {
     if (alpha <= 0f) return
     val s = g.s
