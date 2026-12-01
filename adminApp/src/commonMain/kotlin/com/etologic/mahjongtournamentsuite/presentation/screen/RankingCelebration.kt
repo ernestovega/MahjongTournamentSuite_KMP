@@ -48,7 +48,20 @@ internal fun RankingCelebration(
      * true draws only the halo, false all the rest.
      */
     behind: Boolean = false,
+    /** Only the halo, glowing from the start without its flash: every place of the podium has it (Ernesto, 2026-12-01). */
+    steady: Boolean = false,
 ) {
+    if (steady) {
+        // A still glow: no endless animation, which would keep the clock of the screen busy for nothing.
+        val medal = when (place) {
+            1 -> MtsTheme.colors.medalGold
+            2 -> MtsTheme.colors.medalSilver
+            else -> MtsTheme.colors.medalBronze
+        }
+        val shine = MaterialTheme.colorScheme.surfaceContainerLowest
+        Canvas(modifier) { drawHalo(anchor, medal, shine, INTRO_SECONDS, twinkle = 0.25f, place) }
+        return
+    }
     val colors = listOf(
         MtsTheme.colors.medalGold,
         MaterialTheme.colorScheme.primary,
