@@ -442,7 +442,7 @@ fun HandEntryPanel(
         TextButton(onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
     }
     fun backButton(to: WinStep): @Composable () -> Unit = {
-        TextButton(onClick = { winStep = to }) { ButtonText(stringResource(Res.string.entry_back)) }
+        OutlinedButton(onClick = { winStep = to }) { ButtonText(stringResource(Res.string.entry_back)) }
     }
     // A draw has nothing to ask: "Add draw" opens the check of the hand at once (Ernesto, 2026-11-25). An error of the
     // preview shows alone, and closing it ends the entry.

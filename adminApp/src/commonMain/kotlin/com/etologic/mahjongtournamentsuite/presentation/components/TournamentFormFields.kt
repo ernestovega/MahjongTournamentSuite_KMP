@@ -525,7 +525,7 @@ fun TournamentDatePickerDialog(
         MtsDatePickerDialog(
             onDismissRequest = onDismiss,
             buttons = {
-                FocusedTextButton(
+                FocusedButton(
                     enabled = state.selectedDateMillis != null,
                     onClick = {
                         state.selectedDateMillis?.let { onDateSelected(epochMillisToDisplayDate(it)) }
@@ -595,7 +595,7 @@ fun TournamentTimePickerDialog(
             },
             confirmButton = {
                 MtsDialogButtons {
-                    FocusedTextButton(
+                    FocusedButton(
                         onClick = {
                             onTimeSelected(
                                 "${state.hour.toString().padStart(2, '0')}:" +
@@ -733,7 +733,7 @@ fun TournamentDateRangePickerDialog(
                         )
                         // OK on top and Cancel under it, centered, like every dialog (Ernesto, 2026-12-01).
                         MtsDialogButtons(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-                            FocusedTextButton(
+                            FocusedButton(
                                 enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
                                 onClick = {
                                     val startMillis = state.selectedStartDateMillis

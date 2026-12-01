@@ -154,7 +154,7 @@ internal fun SeatsAssignment(
                     ) { ButtonText(stringResource(Res.string.seats_save)) }
 
                     // Cancel under Start again (Ernesto, 2026-11-25).
-                    if (picks.isNotEmpty()) TextButton(enabled = !busy, onClick = { picks.clear() }) { ButtonText(stringResource(Res.string.seats_restart)) }
+                    if (picks.isNotEmpty()) OutlinedButton(enabled = !busy, onClick = { picks.clear() }) { ButtonText(stringResource(Res.string.seats_restart)) }
                     TextButton(enabled = !busy, onClick = { close() }) { ButtonText(stringResource(Res.string.action_cancel)) }
                 }
             },
