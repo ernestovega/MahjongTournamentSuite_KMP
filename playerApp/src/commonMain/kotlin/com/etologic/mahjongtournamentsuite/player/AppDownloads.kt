@@ -444,9 +444,9 @@ private val LocalCompactApps = staticCompositionLocalOf { false }
  * out yet only has the button disabled (Ernesto, 1-dec-2026).
  */
 @Composable
-private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit) {
+private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
     val url = option.url
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         option.version?.let {
             Text(
                 stringResource(Res.string.apps_version, it),
@@ -491,15 +491,24 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
     }
 }
 
-/** The other apps, one button per row. */
+/** The other apps, one button per row. On a wide window the two Macs share theirs (Ernesto, 1-dec-2026). */
 @Composable
 private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
     ) {
+        val sideBySide = !MtsTheme.windowWidth.isCompact
         platforms.forEach { platform ->
-            platform.options(versions[platform], macIntelUrl).forEach { option -> AppTile(platform, option, onOpen) }
+            val options = platform.options(versions[platform], macIntelUrl)
+            if (sideBySide && options.size > 1) {
+                // The buttons at the same height, also when only one of them has a version over it.
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalAlignment = Alignment.Bottom) {
+                    options.forEach { option -> AppTile(platform, option, onOpen, Modifier.weight(1f)) }
+                }
+            } else {
+                options.forEach { option -> AppTile(platform, option, onOpen) }
+            }
         }
     }
 }
