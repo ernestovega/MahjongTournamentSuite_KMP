@@ -327,6 +327,8 @@ internal fun GongStage(
             val t = gong.sinceStrike.value
             val alpha = (1f - reveal).coerceIn(0f, 1f)
             drawShade(shadeArea, stage, scrim, alpha)
+            // With no room left (a huge font on a small phone) there is no gong to draw: a gong of size 0 draws garbage.
+            if (geometry.s < 1f) return@Canvas
             val gongScale = if (reduceMotion) 1f else 1f - 0.45f * reveal
             withTransform({
                 scale(gongScale, gongScale, pivot = geometry.discCenter)
