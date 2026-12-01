@@ -44,16 +44,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.Shape
@@ -62,8 +68,10 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -86,7 +94,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduc
 import com.etologic.mahjongtournamentsuite.presentation.language.ProjectionSettingStorage
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingSnapshot
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -103,6 +110,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_points
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -483,7 +491,6 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
         // Everything grows with the window: a phone, a laptop and a projector see the same alert.
         val unit = if (narrow) width / 72f else (min(width, maxHeight * 1.5f) / 100f).coerceAtLeast(2.dp)
         val accent = MaterialTheme.colorScheme.primary
-        val gold = MtsTheme.colors.medalGold
         val title = stringResource(
             when (alert) {
                 is TimerHandAlert.BestHand -> Res.string.timer_alert_best_hand_title
@@ -510,7 +517,7 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                         scaleX = 0.86f + 0.14f * part
                         scaleY = 0.86f + 0.14f * part
                         translationY = (1f - part) * size.height * 0.1f
-                    }.lightsAroundFrame(progress, shape, frame, gold),
+                    }.lightsAroundFrame(progress, shape, frame),
                 shape = shape,
                 color = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface,
@@ -540,7 +547,7 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                             AlertPhoto(shown, name, unit * 18, unit, accent, progress)
                             AlertName(name, unit, fontUnits = 7.5f, centered = true, modifier = Modifier.rise(progress, 0.53f, 0.72f, unit * 3))
                         } else {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 3)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 3, Alignment.CenterHorizontally)) {
                                 AlertPhoto(shown, name, unit * 13, unit, accent, progress)
                                 AlertName(
                                     name,
@@ -605,7 +612,7 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                         scaleY = scale
                         translationX = fromCenter.x * (1f - landing)
                         translationY = fromCenter.y * (1f - landing)
-                    }.drawBehind { burst(stage(progress(), 0.04f, 0.3f), accent, gold, unit.toPx() / bigScale.coerceAtLeast(1f) * 2f) },
+                    }.drawBehind { burst(stage(progress(), 0.04f, 0.3f), accent, unit.toPx() / bigScale.coerceAtLeast(1f) * 2f) },
                 contentAlignment = Alignment.Center,
             ) {
                 // The disc comes out with the icon, so the icon reads well over the clock.
@@ -616,17 +623,19 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                         .background(MaterialTheme.colorScheme.surface, CircleShape)
                         .border(frame, accent, CircleShape),
                 )
-                AlertIcon(alert, badge * 0.6f)
+                RaisedAlertIcon(alert, badge * 0.6f)
             }
         }
     }
 }
 
 /**
- * Two lights, white with a gold glow, leave the top of the frame where the icon sits, run around it in opposite directions
+ * Two white lights leave the top of the frame where the icon sits, run around it in opposite directions
  * with a soft trail and meet at the bottom, where the whole frame flashes once.
  */
-private fun Modifier.lightsAroundFrame(progress: () -> Float, shape: Shape, frame: Dp, glow: Color): Modifier = drawWithContent {
+private fun Modifier.lightsAroundFrame(progress: () -> Float, shape: Shape, frame: Dp): Modifier = drawWithContent {
+    // Only white: the shine is never yellow (Ernesto, 2026-12-01).
+    val glow = Color.White
     drawContent()
     val p = progress()
     val run = stage(p, 0.66f, 0.93f, FastOutSlowInEasing)
@@ -691,17 +700,18 @@ private fun Modifier.lightsAroundFrame(progress: () -> Float, shape: Shape, fram
 }
 
 /** A ring and a crown of small stars that fly out of the icon and fade, over [part] from 0 to 1. */
-private fun DrawScope.burst(part: Float, accent: Color, gold: Color, unit: Float) {
+private fun DrawScope.burst(part: Float, accent: Color, unit: Float) {
+    val white = Color.White
     if (part <= 0f || part >= 1f) return
     val radius = size.minDimension / 2
     val fade = 1f - part
-    drawCircle(gold.copy(alpha = fade * 0.8f), radius = radius * (1f + part * 1.3f), style = Stroke(width = unit * 0.7f * fade))
+    drawCircle(white.copy(alpha = fade * 0.8f), radius = radius * (1f + part * 1.3f), style = Stroke(width = unit * 0.7f * fade))
     repeat(SPARKS) { i ->
         val angle = i * 2 * PI / SPARKS + if (i % 2 == 0) 0.0 else 0.18
         val reach = radius * (1.15f + (1.2f + (i % 3) * 0.55f) * part)
         val at = Offset(center.x + cos(angle).toFloat() * reach, center.y + sin(angle).toFloat() * reach)
         val size = unit * (1.5f - (i % 3) * 0.35f) * (0.4f + fade * 0.6f)
-        drawPath(star(at, size), (if (i % 3 == 1) accent else gold).copy(alpha = fade))
+        drawPath(star(at, size), (if (i % 3 == 1) accent else white).copy(alpha = fade))
     }
 }
 
@@ -792,12 +802,23 @@ private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp,
     }
 }
 
-/** The name of the player. */
+/**
+ * The name of the player. A name that wraps takes only the width of its longest line, not the whole row, so the photo
+ * and the name stay centred together (Ernesto, 2026-12-01).
+ */
 @Composable
 private fun AlertName(name: String, unit: Dp, fontUnits: Float, centered: Boolean, modifier: Modifier = Modifier) {
+    var linesWidth by remember(name) { mutableStateOf<Int?>(null) }
     Text(
         name,
-        modifier = modifier,
+        modifier = modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            val width = linesWidth?.coerceAtMost(placeable.width) ?: placeable.width
+            layout(width, placeable.height) { placeable.place(0, 0) }
+        },
+        onTextLayout = { result ->
+            linesWidth = if (centered) null else ceil((0 until result.lineCount).maxOf { result.getLineRight(it) }).toInt()
+        },
         fontSize = unit.fontSize(fontUnits),
         lineHeight = unit.fontSize(fontUnits * 1.1f),
         fontWeight = FontWeight.Bold,
@@ -805,6 +826,33 @@ private fun AlertName(name: String, unit: Dp, fontUnits: Float, centered: Boolea
         maxLines = if (centered) 3 else 2,
         overflow = TextOverflow.Ellipsis,
     )
+}
+
+/**
+ * The icon with a soft shadow of its own shape under it, so a white icon (the chicken) stands out on the light disc
+ * (Ernesto, 2026-12-01).
+ */
+@Composable
+private fun RaisedAlertIcon(alert: TimerHandAlert, size: Dp) {
+    val lift = size * 0.07f
+    Box(contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .offset(y = lift)
+                .blur(lift, BlurredEdgeTreatment.Unbounded)
+                .drawWithContent {
+                    val shadow = Paint().apply { colorFilter = ColorFilter.tint(Color.Black.copy(alpha = 0.5f), BlendMode.SrcIn) }
+                    drawIntoCanvas { canvas ->
+                        canvas.saveLayer(Rect(Offset.Zero, this.size), shadow)
+                        drawContent()
+                        canvas.restore()
+                    }
+                },
+        ) {
+            AlertIcon(alert, size)
+        }
+        AlertIcon(alert, size)
+    }
 }
 
 @Composable
