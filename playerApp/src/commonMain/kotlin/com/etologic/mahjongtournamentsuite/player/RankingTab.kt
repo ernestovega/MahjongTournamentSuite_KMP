@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
@@ -83,6 +84,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.field_search
 import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
 import mahjongtournamentsuite.playerapp.generated.resources.jump_to_me
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hands
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_table_scores
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_table_score_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_chicken_hands
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_chicken_short
@@ -97,6 +100,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_after_
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_now
 import mahjongtournamentsuite.playerapp.generated.resources.scope_me
 import mahjongtournamentsuite.playerapp.generated.resources.scope_players
+import mahjongtournamentsuite.playerapp.generated.resources.stats_round_table
 import mahjongtournamentsuite.playerapp.generated.resources.team_hide_players
 import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import mahjongtournamentsuite.playerapp.generated.resources.team_show_players
@@ -110,6 +114,7 @@ private enum class RankingKind(val title: StringResource, val short: StringResou
     TEAMS(Res.string.ranking_teams, Res.string.ranking_teams),
     CHICKEN(Res.string.ranking_chicken_hands, Res.string.ranking_chicken_short),
     BEST(Res.string.ranking_best_hands, Res.string.ranking_best_short),
+    TABLE_SCORE(Res.string.ranking_best_table_scores, Res.string.ranking_table_score_short),
 }
 
 /** One line of a ranking list. The chip is the main number, outlined. The score is the plain number next to it. */
@@ -126,6 +131,8 @@ private data class RankingRow(
     val chipChicken: Boolean = false,
     /** A row of the best hands: the first three show a gold, silver or bronze hand instead of a trophy. */
     val bestHand: Boolean = false,
+    /** A row of the best table scores: the first three show a gold, silver or bronze table instead of a trophy. */
+    val bestTableScore: Boolean = false,
     val score: String? = null,
     val mine: Boolean = false,
     val playerId: Int? = null,
@@ -155,6 +162,7 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
         if (view.tournament.isTeams && rankings.teams.isNotEmpty()) add(RankingKind.TEAMS)
         if (view.tournament.countChickenHands && rankings.chickenHands.isNotEmpty()) add(RankingKind.CHICKEN)
         if (view.tournament.countBestHands && rankings.bestHands.isNotEmpty()) add(RankingKind.BEST)
+        if (view.tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) add(RankingKind.TABLE_SCORE)
     }
     var chosen by remember { mutableStateOf(RankingKind.PLAYERS) }
     val kind = chosen.takeIf { it in kinds } ?: RankingKind.PLAYERS
@@ -234,6 +242,21 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
                 playerId = row.playerId,
             )
         }
+        RankingKind.TABLE_SCORE -> rankings.bestTableScores.mapIndexed { index, row ->
+            RankingRow(
+                key = "s${index}_${row.playerId}",
+                position = row.position,
+                title = view.nameOf(row.playerId),
+                // Where the player made it: the round and the table.
+                subtitle = stringResource(Res.string.stats_round_table, row.roundId, row.tableId),
+                country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
+                photoUrl = view.players[row.playerId]?.photoUrl,
+                chip = "${row.tableScore}",
+                bestTableScore = true,
+                mine = row.playerId == view.mySlotId,
+                playerId = row.playerId,
+            )
+        }
     }
     val rows = if (started) allRows else emptyList()
 
@@ -278,6 +301,7 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
                                         // The one-color chicken, in the color of the other tab icons, so it does not stand out.
                                         RankingKind.CHICKEN -> Icon(painterResource(Res.drawable.icon_chicken_mono), contentDescription = null, Modifier.size(20.dp))
                                         RankingKind.BEST -> BestHandIcon(size = 20.dp, contentDescription = null)
+                                        RankingKind.TABLE_SCORE -> BestTableScoreIcon(size = 20.dp, contentDescription = null)
                                     }
                                 },
                             )
@@ -453,7 +477,11 @@ private fun RankingLine(row: RankingRow, compact: Boolean = false, trailing: Boo
                         Modifier.size(if (narrow) 30.dp else 34.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (row.bestHand) BestHandIcon(row.position, size = 24.dp) else PositionTrophy(row.position, size = 24.dp)
+                        when {
+                            row.bestHand -> BestHandIcon(row.position, size = 24.dp)
+                            row.bestTableScore -> BestTableScoreIcon(row.position, size = 24.dp)
+                            else -> PositionTrophy(row.position, size = 24.dp)
+                        }
                     }
                 } else {
                     Text("${row.position}", fontWeight = FontWeight.Bold)

@@ -62,6 +62,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
+import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_table_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.choose_end_date
@@ -188,6 +190,7 @@ fun EditTournamentDialog(
     var settingsVenue by remember(tournament.id) { mutableStateOf(tournament.venue) }
     var settingsCountBestHands by remember(tournament.id) { mutableStateOf(tournament.countBestHands) }
     var settingsCountChickenHands by remember(tournament.id) { mutableStateOf(tournament.countChickenHands) }
+    var settingsCountBestTableScores by remember(tournament.id) { mutableStateOf(tournament.countBestTableScores) }
     var settingsIsPublic by remember(tournament.id) { mutableStateOf(tournament.isPublic) }
     var settingsShowTableDiffs by remember(tournament.id) { mutableStateOf(tournament.showTableDiffs) }
     var settingsHideResults by remember(tournament.id) { mutableStateOf(tournament.hideResultsFromRound != null) }
@@ -381,6 +384,13 @@ fun EditTournamentDialog(
                     checked = settingsCountChickenHands,
                     enabled = !isLoading,
                     onCheckedChange = { settingsCountChickenHands = it },
+                )
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.best_table_scores),
+                    description = stringResource(Res.string.count_the_best_table_scores_and_show),
+                    checked = settingsCountBestTableScores,
+                    enabled = !isLoading,
+                    onCheckedChange = { settingsCountBestTableScores = it },
                 )
                 TournamentOptionSwitch(
                     label = stringResource(Res.string.public_tournament),
@@ -796,6 +806,7 @@ fun EditTournamentDialog(
                                 isPublic = settingsIsPublic,
                                 showTableDiffs = settingsShowTableDiffs,
                                 hideResultsFromRound = if (settingsHideResults) settingsHideFromRound else 0,
+                                countBestTableScores = settingsCountBestTableScores,
                             )
                         ) {
                             is AppResult.Success -> {

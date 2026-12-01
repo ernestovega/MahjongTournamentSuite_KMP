@@ -313,6 +313,19 @@ class PlayerScreensScreenshotTest {
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** The best table scores of the ranking: the highest scores of a player in one table, with its round and table. */
+    @Test
+    fun tournamentRankingTableScores() = playerScreenshots(
+        "tournament-ranking-table-scores",
+        ready = {
+            openTab(MainTab.RANKING)
+            val tab = playerText("ranking_table_score_short")
+            waitForText(tab)
+            onAllNodesWithText(tab).onFirst().performClick()
+            waitForIdle()
+        },
+    ) { nav -> TournamentScreen(nav, ONGOING) }
+
     /** The results are hidden from round 3 until the prize giving: the ranking after round 2 with its frozen notice. */
     @Test
     fun tournamentRankingHidden() = playerScreenshots(

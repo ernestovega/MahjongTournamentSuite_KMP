@@ -123,6 +123,7 @@ open class ScreenshotTournamentRepository(
         isPublic: Boolean?,
         showTableDiffs: Boolean?,
         hideResultsFromRound: Int?,
+        countBestTableScores: Boolean?,
     ): AppResult<Tournament> = noWrite()
 
     override suspend fun generateTournamentIdCards(tournamentId: String, sheet: IdCardSheetLayout?): AppResult<ByteArray> = noWrite()

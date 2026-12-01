@@ -1429,4 +1429,10 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_control_change_round_latest">The projected ranking will change to show the results up to round %1$d, and will follow the new results as they come in.</string>
     <string name="ranking_control_change_round_confirm">Change round</string>
     <string name="co_organizer_logo_on_screen">Co-organizer logo</string>
+    <string name="best_table_scores">Best table scores</string>
+    <string name="count_the_best_table_scores_and_show">Show in the ranking the highest scores of a player in one table, a prize like the best hands.\nYou can turn it on or off at any time during the tournament.</string>
+    <string name="table_score">Table score</string>
+    <string name="best_table_scores_header">Best\ntable</string>
+    <string name="feature_table_score_on">Best table scores shown</string>
+    <string name="feature_table_score_off">Best table scores not shown</string>
 </resources>

@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Huhn</string>
     <string name="ranking_best_hands">Beste Hände</string>
     <string name="ranking_best_short">Beste Hand</string>
+    <string name="ranking_best_table_scores">Beste Tischergebnisse</string>
+    <string name="ranking_table_score_short">Bester Tisch</string>
     <string name="field_search">Suchen</string>
     <string name="team_hide_players">Spieler ausblenden</string>
     <string name="team_show_players">Spieler anzeigen</string>

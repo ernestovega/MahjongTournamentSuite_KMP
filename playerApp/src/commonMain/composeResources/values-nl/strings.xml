@@ -101,6 +101,8 @@
     <string name="ranking_chicken_short">Kip</string>
     <string name="ranking_best_hands">Beste handen</string>
     <string name="ranking_best_short">Beste hand</string>
+    <string name="ranking_best_table_scores">Beste tafelscores</string>
+    <string name="ranking_table_score_short">Beste tafel</string>
     <string name="field_search">Zoeken</string>
     <string name="team_hide_players">Spelers verbergen</string>
     <string name="team_show_players">Spelers tonen</string>

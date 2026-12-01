@@ -333,6 +333,7 @@ internal class FakeTournamentRepository : TournamentRepository {
         isPublic: Boolean?,
         showTableDiffs: Boolean?,
         hideResultsFromRound: Int?,
+        countBestTableScores: Boolean?,
     ): AppResult<Tournament> {
         savedIsPublic = isPublic
         savedHideResultsFromRound = hideResultsFromRound

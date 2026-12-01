@@ -68,6 +68,8 @@ interface TournamentRepository {
         showTableDiffs: Boolean? = null,
         /** The first round with hidden results (see [Tournament.hideResultsFromRound]). 0 turns it off. Null keeps it. */
         hideResultsFromRound: Int? = null,
+        /** See [Tournament.countBestTableScores]. Null keeps the stored value. */
+        countBestTableScores: Boolean? = null,
     ): AppResult<Tournament>
 
     /**

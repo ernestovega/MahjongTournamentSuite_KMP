@@ -144,10 +144,13 @@ import mahjongtournamentsuite.adminapp.generated.resources.city
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.create_the_first_tournament_to_see
 import mahjongtournamentsuite.adminapp.generated.resources.edit_tournament_named
+import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores_header
 import mahjongtournamentsuite.adminapp.generated.resources.feature_best_off
 import mahjongtournamentsuite.adminapp.generated.resources.feature_best_on
 import mahjongtournamentsuite.adminapp.generated.resources.feature_chicken_off
 import mahjongtournamentsuite.adminapp.generated.resources.feature_chicken_on
+import mahjongtournamentsuite.adminapp.generated.resources.feature_table_score_off
+import mahjongtournamentsuite.adminapp.generated.resources.feature_table_score_on
 import mahjongtournamentsuite.adminapp.generated.resources.feature_individual
 import mahjongtournamentsuite.adminapp.generated.resources.feature_team
 import mahjongtournamentsuite.adminapp.generated.resources.from_to
@@ -731,6 +734,7 @@ private fun TournamentTableHeader(
             HeaderCell(text = stringResource(Res.string.teams), minWidth = TeamsColumnMinWidth, weight = TeamsWeight)
             HeaderCell(text = stringResource(Res.string.best_hands_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
             HeaderCell(text = stringResource(Res.string.chicken_hands_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
+            HeaderCell(text = stringResource(Res.string.best_table_scores_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
         }
         Text(
             text = "",
@@ -816,6 +820,13 @@ private fun TournamentTableRow(
                 enabled = tournament.countChickenHands,
                 enabledDescription = stringResource(Res.string.feature_chicken_on),
                 disabledDescription = stringResource(Res.string.feature_chicken_off),
+                minWidth = FeatureColumnMinWidth,
+                weight = FeatureWeight,
+            )
+            FeatureStateCell(
+                enabled = tournament.countBestTableScores,
+                enabledDescription = stringResource(Res.string.feature_table_score_on),
+                disabledDescription = stringResource(Res.string.feature_table_score_off),
                 minWidth = FeatureColumnMinWidth,
                 weight = FeatureWeight,
             )
@@ -1058,7 +1069,7 @@ private fun RowScope.FeatureStateCell(
     }
 }
 
-/** Minimum width of the Best hands and Chicken hands columns. It fits their titles. */
+/** Minimum width of the Best hands, Chicken hands and Best table scores columns. It fits their titles. */
 private val FeatureColumnMinWidth = 96.dp
 
 /** The name takes the width that the removed Open button left free. */
@@ -1066,10 +1077,10 @@ private const val NameWeight = 3.0f
 private const val TeamsWeight = .5f
 private const val FeatureWeight = .8f
 
-/** The Features group holds the Teams, Best hands and Chicken hands columns. Its weight is their sum. */
-private const val FeaturesGroupWeight = TeamsWeight + FeatureWeight * 2
+/** The Features group holds the Teams, Best hands, Chicken hands and Best table scores columns. Its weight is their sum. */
+private const val FeaturesGroupWeight = TeamsWeight + FeatureWeight * 3
 
-private fun featuresGroupMinWidth(cellMinWidth: Dp): Dp = TeamsColumnMinWidth + (FeatureColumnMinWidth * 2) + 24.dp
+private fun featuresGroupMinWidth(cellMinWidth: Dp): Dp = TeamsColumnMinWidth + (FeatureColumnMinWidth * 3) + 36.dp
 private val CountryColumnWidth = 76.dp
 private val ShortNameColumnWidth = 88.dp
 private val PlayersColumnMinWidth = 80.dp

@@ -76,6 +76,7 @@ import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOI
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.teams
@@ -688,7 +689,7 @@ class AdminScreensScreenshotTest {
             waitForIdle()
         },
     ) {
-        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands).map { stringResource(it) }
+        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands, Res.string.best_table_scores).map { stringResource(it) }
         remember {
             RankingDisplayLink.reset()
             RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false).reveal("players"))
@@ -700,6 +701,7 @@ class AdminScreensScreenshotTest {
                         RankingDisplayPage("teams", titles[1], 3),
                         RankingDisplayPage("chicken-hands", titles[2], 3),
                         RankingDisplayPage("best-hands", titles[3], 3),
+                        RankingDisplayPage("best-table-scores", titles[4], 3),
                     ),
                     pageIndex = 0,
                     remainingSeconds = 7,
