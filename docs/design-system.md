@@ -124,7 +124,8 @@ Ernesto's rule of 2026-11-19 (it replaces the scrollbars that showed only while 
 - **Dialog buttons one under the other** (Ernesto, 2026-12-01): the buttons of every dialog go in a centered column,
   the main one on top, on a phone and on a big window alike. They go in `MtsDialogButtons` (or `MtsDialogScrollButtons`
   when the content scrolls) in the confirm slot, and the dismiss slot stays empty, because Material puts it on the same
-  line. `DialogScrollButtonsConventionTest` (ui) fails on a dialog that breaks this.
+  line. A calendar goes in `MtsDatePickerDialog`. `DialogScrollButtonsConventionTest` (ui) fails on a dialog that breaks
+  this.
 - **Dialogs too**: the scrolling content of an AlertDialog reaches both sides of the dialog and keeps the 24 dp margins
   inside the scroll (`Modifier.dialogVerticalScroll()`, `inDialog = true` on `ScrollableColumnWithScrollbar` /
   `LazyColumnWithScrollbar`, or `dialogFullBleed()` with `dialogListPadding()` on a lazy list). The scrollbar goes over

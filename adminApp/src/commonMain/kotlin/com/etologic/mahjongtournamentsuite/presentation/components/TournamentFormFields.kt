@@ -28,7 +28,6 @@ import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.CalendarLocale
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DateRangePickerDefaults
@@ -523,21 +522,19 @@ fun TournamentDatePickerDialog(
 
     TrackedDialog("TournamentDatePicker") {
         DialogBackHandler(onDismiss = onDismiss)
-        DatePickerDialog(
+        MtsDatePickerDialog(
             onDismissRequest = onDismiss,
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedTextButton(
-                        enabled = state.selectedDateMillis != null,
-                        onClick = {
-                            state.selectedDateMillis?.let { onDateSelected(epochMillisToDisplayDate(it)) }
-                        },
-                    ) {
-                        ButtonText(stringResource(Res.string.ok))
-                    }
-                    FocusedTextButton(onClick = onDismiss) {
-                        ButtonText(stringResource(Res.string.cancel))
-                    }
+            buttons = {
+                FocusedTextButton(
+                    enabled = state.selectedDateMillis != null,
+                    onClick = {
+                        state.selectedDateMillis?.let { onDateSelected(epochMillisToDisplayDate(it)) }
+                    },
+                ) {
+                    ButtonText(stringResource(Res.string.ok))
+                }
+                FocusedTextButton(onClick = onDismiss) {
+                    ButtonText(stringResource(Res.string.cancel))
                 }
             },
         ) {

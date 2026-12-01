@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
  *
  * The buttons of every dialog also go one under the other and centered (Ernesto, 1-dec-2026): the dismiss slot of
  * Material puts its button on the same line as the confirm one, so it stays empty, and two or more buttons in the
- * confirm slot go in [MtsDialogButtons] (or a centered column).
+ * confirm slot go in [MtsDialogButtons] (or a centered column). A calendar goes in [MtsDatePickerDialog].
  */
 class DialogScrollButtonsConventionTest {
     private val scroll = Regex("""inDialog = true|dialogVerticalScroll\(|verticalScroll\(|LazyColumn\(|ScrollableColumnWithScrollbar\(|LazyColumnWithScrollbar\(""")
@@ -100,7 +100,9 @@ class DialogScrollButtonsConventionTest {
             val confirm = slot(source, call, "confirmButton")
             val stacked = confirm.contains("MtsDialogButtons") || confirm.contains("MtsDialogScrollButtons") || confirm.contains("Column(")
             val line = source.substring(0, match.range.first).count { it == '\n' } + 1
-            if (dismiss.isNotEmpty() || (button.findAll(confirm).count() > 1 && !stacked)) "${file.path}:$line" else null
+            // The DatePickerDialog of Material keeps only one line for its buttons: MtsDatePickerDialog stacks them.
+            val rawDatePicker = match.value.startsWith("DatePickerDialog")
+            if (rawDatePicker || dismiss.isNotEmpty() || (button.findAll(confirm).count() > 1 && !stacked)) "${file.path}:$line" else null
         }.toList()
     }
 
@@ -109,7 +111,7 @@ class DialogScrollButtonsConventionTest {
         assertEquals(
             emptyList(),
             sourceFiles().flatMap(::rowOffenders),
-            "Put the buttons of a dialog in MtsDialogButtons, in its confirm slot, and leave the dismiss slot empty.",
+            "Put the buttons of a dialog in MtsDialogButtons, in its confirm slot, and leave the dismiss slot empty. A calendar goes in MtsDatePickerDialog.",
         )
     }
 

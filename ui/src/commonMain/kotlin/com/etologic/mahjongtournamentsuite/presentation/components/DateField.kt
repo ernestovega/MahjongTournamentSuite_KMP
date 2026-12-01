@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
@@ -53,19 +52,17 @@ fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier
         val state = rememberDatePickerState(initialSelectedDateMillis = isoDateToEpochMillis(value))
         TrackedDialog("DatePicker") {
             DialogBackHandler(onDismiss = { open = false })
-            DatePickerDialog(
+            MtsDatePickerDialog(
                 onDismissRequest = { open = false },
-                confirmButton = {
-                    MtsDialogButtons {
-                        TextButton(
-                            enabled = state.selectedDateMillis != null,
-                            onClick = {
-                                state.selectedDateMillis?.let { onChange(epochMillisToIsoDate(it)) }
-                                open = false
-                            },
-                        ) { ButtonText(stringResource(Res.string.action_ok)) }
-                        TextButton(onClick = { open = false }) { ButtonText(stringResource(Res.string.action_cancel)) }
-                    }
+                buttons = {
+                    TextButton(
+                        enabled = state.selectedDateMillis != null,
+                        onClick = {
+                            state.selectedDateMillis?.let { onChange(epochMillisToIsoDate(it)) }
+                            open = false
+                        },
+                    ) { ButtonText(stringResource(Res.string.action_ok)) }
+                    TextButton(onClick = { open = false }) { ButtonText(stringResource(Res.string.action_cancel)) }
                 },
             ) { DatePicker(state = state) }
         }
