@@ -8,7 +8,7 @@ import {
   hasFourValidScores,
   calculateHandSummary,
 } from "./tournamentContentRules";
-import { canBeDone, seatIdsOf, tablePointsOf } from "./handScoring";
+import { canBeDone, isChickenHandNotAllowed, seatIdsOf, tablePointsOf } from "./handScoring";
 import { globalVersionUpdate, tableVersionKey, tableVersionUpdate } from "./dataVersionsService";
 import { prepareTableStats } from "./statisticsStore";
 import { buildConflictChangeEntry, buildResetChangeEntry, buildSaveChangeEntry, type ChangeActor } from "./changeLog";
@@ -433,6 +433,12 @@ export async function saveTableStateInTransaction(
   const seats = seatIdsOf(mergedTable);
   params.handPatches.forEach((item) => {
     const hand = handsAfter.get(String(item.handId)) as Data;
+    // A chicken hand is never self-drawn and has 16 points at most. Only a save that touches the mark or the result
+    // is refused, so an old hand saved before the rule can still get other changes.
+    const touchesChicken = ["isChickenHand", "playerWinnerId", "playerLooserId", "handScore"].some((field) => field in item.patch);
+    if (touchesChicken && isChickenHandNotAllowed(hand)) {
+      throw badRequest(`Hand ${item.handId} cannot be a chicken hand: it is self-drawn or has more than 16 points`);
+    }
     if (Boolean(hand.isDone) && (seats == null || !canBeDone(hand, seats))) {
       throw badRequest(`Hand ${item.handId} cannot be done: it needs a valid result and complete penalties`);
     }

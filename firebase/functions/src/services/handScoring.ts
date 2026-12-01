@@ -45,6 +45,17 @@ export function isResultSelectionInvalid(hand: Data): boolean {
   return false;
 }
 
+/**
+ * True when the hand is marked as a chicken hand but cannot be one: it is self-drawn (a winner and no loser) or has more
+ * than [MAX_CHICKEN_HAND_SCORE] points (Ernesto, 2026-12-01).
+ */
+export function isChickenHandNotAllowed(hand: Data): boolean {
+  if (!hand.isChickenHand) return false;
+  if (text(hand.playerWinnerId) !== "" && normalizedLoser(hand) === "") return true;
+  const score = text(hand.handScore);
+  return /^-?\d+$/.test(score) && Number(score) > MAX_CHICKEN_HAND_SCORE;
+}
+
 function isCompletelyEmpty(hand: Data): boolean {
   return text(hand.playerWinnerId) === "" && normalizedLoser(hand) === "" && text(hand.handScore) === ""
     && !hand.isChickenHand;

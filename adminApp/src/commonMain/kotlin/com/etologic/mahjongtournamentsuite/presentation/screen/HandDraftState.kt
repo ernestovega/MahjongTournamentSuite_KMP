@@ -194,21 +194,23 @@ internal class HandDraftState private constructor(
         playerWinnerId = trimmed
         if (trimmed.isNotEmpty() && normalizedLoserId == trimmed) {
             playerLooserId = "-"
-            isChickenHand = false
         }
+        if (!canBeChickenHand) isChickenHand = false
     }
 
     fun setLoserPlayerId(value: String) {
         playerLooserId = value.trim().ifBlank { "-" }
-        if (!hasLoserSelected) {
-            isChickenHand = false
-        }
+        if (!canBeChickenHand) isChickenHand = false
         markResultFieldsTouched()
     }
 
-    /** More than [MAX_CHICKEN_HAND_SCORE] points is never a chicken hand: the box turns off and clears. */
+    /**
+     * A self-drawn hand, or one with more than [MAX_CHICKEN_HAND_SCORE] points, is never a chicken hand: the box turns
+     * off and clears (Ernesto, 2026-12-01). A winner with no loser chosen shows as self-drawn.
+     */
     val canBeChickenHand: Boolean
-        get() = scoreCanBeChickenHand(handScore.trim().toWholeNumberOrNull())
+        get() = scoreCanBeChickenHand(handScore.trim().toWholeNumberOrNull()) &&
+            (playerWinnerId.trim().isEmpty() || hasLoserSelected)
 
     fun updateHandScore(value: String) {
         handScore = value.toSignedIntegerInput()

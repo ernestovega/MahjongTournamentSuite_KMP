@@ -596,6 +596,36 @@ class TableManagerEditorStateTest {
     }
 
     @Test
+    fun selfDrawnHandCannotBeAChickenHand() {
+        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "10"))
+        hand.updateChickenHand(true)
+        assertTrue(hand.isChickenHand)
+
+        // Self-draw: the box turns off and clears, and cannot be ticked again.
+        hand.setLoserPlayerId("")
+        assertFalse(hand.canBeChickenHand)
+        assertFalse(hand.isChickenHand)
+        hand.updateChickenHand(true)
+        assertFalse(hand.isChickenHand)
+
+        // A loser again: the box can be ticked.
+        hand.setLoserPlayerId("2")
+        assertTrue(hand.canBeChickenHand)
+    }
+
+    @Test
+    fun chickenHandBoxStaysOnUntilAWinnerIsChosen() {
+        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "", loser = "-", score = ""))
+        assertTrue(hand.canBeChickenHand)
+        hand.updateChickenHand(true)
+
+        // A winner with no loser shows as a self-draw.
+        hand.setWinnerPlayerId("1")
+        assertFalse(hand.isChickenHand)
+        assertFalse(hand.canBeChickenHand)
+    }
+
+    @Test
     fun savedChickenHandAboveSixteenStillShowsTheMaximumMessage() {
         val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "17").copy(isChickenHand = true))
 
