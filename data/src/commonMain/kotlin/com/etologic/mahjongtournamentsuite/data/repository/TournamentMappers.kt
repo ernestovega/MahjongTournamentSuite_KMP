@@ -31,6 +31,7 @@ internal fun TournamentDto.toDomain(): Tournament = Tournament(
     countBestHands = countBestHands,
     countChickenHands = countChickenHands,
     countBestTableScores = countBestTableScores,
+    countBestHandScores = countBestHandScores,
     numPlayers = numPlayers,
     numRounds = numRounds,
     shortName = shortName,

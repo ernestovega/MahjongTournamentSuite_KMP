@@ -200,7 +200,8 @@
     <string name="skill_score_n">Können-Wert %1$d</string>
     <string name="stat_rank">Rang</string>
     <string name="stat_best_table_score">Bester Tisch-Score</string>
-    <string name="stat_best_hand">Beste Hand</string>
+    <string name="stat_best_hand_score">Bestes Handergebnis</string>
+    <string name="stat_best_hand">Bester Handwert</string>
     <string name="stat_chicken_hands">Hühnerhände</string>
     <string name="stat_penalties">Strafen</string>
     <string name="stat_penalties_info">Das ist die Anzahl der Strafen.\nDie Zahl in Klammern ist die Summe der verlorenen Punkte.</string>

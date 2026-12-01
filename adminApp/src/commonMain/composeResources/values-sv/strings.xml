@@ -4,8 +4,8 @@
     <string name="tournament_name_is_required">Turneringens namn krävs.</string>
     <string name="max_10_characters">Max. 10 tecken</string>
     <string name="use_1_to_10_characters">Använd 1 till 10 tecken.</string>
-    <string name="best_hands">Bästa händer</string>
-    <string name="count_the_best_hands_and_show">Räkna de bästa händerna och visa dem i rankingen och på turneringsskärmarna.\nDu kan slå på eller av det när som helst under turneringen.</string>
+    <string name="best_hands">Bästa handvärden</string>
+    <string name="count_the_best_hands_and_show">Räkna de bästa handvärdena (bara handens värde) och visa dem i rankingen och på turneringsskärmarna.\nDu kan slå på eller av det när som helst under turneringen.</string>
     <string name="chicken_hands">Kycklinghänder</string>
     <string name="count_the_chicken_hands_and_show">Räkna kycklinghänderna och visa dem i rankingen och på turneringsskärmarna.\nDu kan slå på eller av det när som helst under turneringen.</string>
     <string name="logo">Logotyp</string>
@@ -240,12 +240,12 @@
     <string name="timer_control_button">Timerstyrning</string>
     <string name="timer_control_not_open_title">Timern visas inte på projektorn</string>
     <string name="timer_control_not_open_message">Öppna den och dra fönstret till projektorn. Klockan styr du härifrån.</string>
-    <string name="timer_alert_best_hand_title">Ny bästa hand</string>
+    <string name="timer_alert_best_hand_title">Nytt bästa handvärde</string>
     <string name="timer_alert_chicken_hand_title">Kycklinghand</string>
     <string name="timer_alert_points">%1$d poäng</string>
     <string name="timer_alerts_title">Meddelanden på skärmen</string>
     <string name="timer_alerts_message">De visas stort över klockan i några sekunder.</string>
-    <string name="timer_alerts_best_hand">Ny bästa hand i turneringen</string>
+    <string name="timer_alerts_best_hand">Nytt bästa handvärde i turneringen</string>
     <string name="timer_alerts_chicken_hand">Varje kycklinghand</string>
     <string name="timer_alert_best_table_title">Nytt bästa bordsresultat</string>
     <string name="timer_alerts_best_table">Nytt bästa bordsresultat i turneringen (när bordet stängs)</string>
@@ -446,12 +446,12 @@
     <string name="edit_tournament_named">Redigera %1$s</string>
     <string name="no_logo_for">Ingen logotyp för %1$s</string>
     <string name="open_profile">Öppna profil</string>
-    <string name="best_hands_header">Bästa\nhänder</string>
+    <string name="best_hands_header">Bästa\nhandvärde</string>
     <string name="chicken_hands_header">Kyckling-\nhänder</string>
     <string name="feature_team">Lagturnering</string>
     <string name="feature_individual">Individuell turnering</string>
-    <string name="feature_best_on">Bästa händer räknas</string>
-    <string name="feature_best_off">Bästa händer räknas inte</string>
+    <string name="feature_best_on">Bästa handvärden räknas</string>
+    <string name="feature_best_off">Bästa handvärden räknas inte</string>
     <string name="feature_chicken_on">Kycklinghänder räknas</string>
     <string name="feature_chicken_off">Kycklinghänder räknas inte</string>
     <string name="no_host_country">Inget värdland</string>
@@ -558,7 +558,7 @@
         <item quantity="other">%1$s · %2$d spelare</item>
     </plurals>
     <string name="hands_done_summary">%1$d av %2$d händer gjorda.</string>
-    <string name="tournament_best_hand_n">Turneringens bästa hand %1$d</string>
+    <string name="tournament_best_hand_n">Turneringens bästa handvärde %1$d</string>
     <string name="round_n_text">Omgång %1$s</string>
     <string name="add_penalty_to_hand">Lägg till straff för hand %1$d</string>
     <string name="entry_penalty_n">Straff %1$d</string>
@@ -1464,4 +1464,12 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="best_table_scores_header">Bästa\nbord</string>
     <string name="feature_table_score_on">Bästa bordsresultat visas</string>
     <string name="feature_table_score_off">Bästa bordsresultat visas inte</string>
+    <string name="hand_value">Handvärde</string>
+    <string name="best_hand_scores">Bästa handpoäng</string>
+    <string name="count_the_best_hand_scores_and_show">Visa i rankingen de händer som gav vinnaren flest poäng: värdet plus det de andra betalar, så en self-draw slår samma hand på en kasering.\nDu kan slå på eller av det när som helst under turneringen.</string>
+    <string name="best_hand_scores_header">Bästa\nhandpoäng</string>
+    <string name="feature_hand_score_on">Bästa handpoäng visas</string>
+    <string name="feature_hand_score_off">Bästa handpoäng visas inte</string>
+    <string name="timer_alert_best_hand_score_title">Ny bästa handpoäng</string>
+    <string name="timer_alerts_best_hand_score">Ny bästa handpoäng i turneringen (det de andra betalar)</string>
 </resources>

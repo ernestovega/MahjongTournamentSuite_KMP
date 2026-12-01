@@ -201,7 +201,8 @@
     <string name="skill_score_n">Score de compétence %1$d</string>
     <string name="stat_rank">Rang</string>
     <string name="stat_best_table_score">Meilleur score de table</string>
-    <string name="stat_best_hand">Meilleure main</string>
+    <string name="stat_best_hand_score">Meilleur score de main</string>
+    <string name="stat_best_hand">Meilleure valeur de main</string>
     <string name="stat_chicken_hands">Mains poule</string>
     <string name="stat_penalties">Pénalités</string>
     <string name="stat_penalties_info">Ceci est le nombre de pénalités.\nLe nombre entre parenthèses est le total des points perdus.</string>

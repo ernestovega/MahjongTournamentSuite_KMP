@@ -23,6 +23,7 @@ data class TournamentDto(
     val countBestHands: Boolean = true,
     val countChickenHands: Boolean = true,
     val countBestTableScores: Boolean = false,
+    val countBestHandScores: Boolean = false,
     val shortName: String = "",
     val organizerIds: List<String> = emptyList(),
     val organizers: List<TournamentOrganizerDto> = emptyList(),
@@ -85,6 +86,7 @@ data class CreateTournamentRequestDto(
     val countBestHands: Boolean = true,
     val countChickenHands: Boolean = true,
     val countBestTableScores: Boolean = false,
+    val countBestHandScores: Boolean = false,
     val players: List<TournamentPlayerDto>,
     val tables: List<TournamentTableDto>,
     val shortName: String,
@@ -128,6 +130,7 @@ data class UpdateTournamentSettingsRequestDto(
     val countBestHands: Boolean? = null,
     val countChickenHands: Boolean? = null,
     val countBestTableScores: Boolean? = null,
+    val countBestHandScores: Boolean? = null,
     val isPublic: Boolean? = null,
     val showTableDiffs: Boolean? = null,
     /** 0 turns the hidden results off, null keeps the setting. */

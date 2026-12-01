@@ -132,6 +132,7 @@ class DefaultTournamentRepository(
                 countBestHands = request.countBestHands,
                 countChickenHands = request.countChickenHands,
                 countBestTableScores = request.countBestTableScores,
+                countBestHandScores = request.countBestHandScores,
                 numPlayers = request.numPlayers,
                 numRounds = request.numRounds,
                 numTries = request.numTries,
@@ -219,6 +220,7 @@ class DefaultTournamentRepository(
         showTableDiffs: Boolean?,
         hideResultsFromRound: Int?,
         countBestTableScores: Boolean?,
+        countBestHandScores: Boolean?,
     ): AppResult<Tournament> = runCatching {
         withFreshIdToken { idToken ->
             val dto = backendApi.updateTournamentSettings(
@@ -248,6 +250,7 @@ class DefaultTournamentRepository(
                     showTableDiffs = showTableDiffs,
                     hideResultsFromRound = hideResultsFromRound,
                     countBestTableScores = countBestTableScores,
+                    countBestHandScores = countBestHandScores,
                 ),
             )
             val tournament = dto.toDomain()
