@@ -1,5 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -49,6 +51,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,7 +115,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.hand_score
-import mahjongtournamentsuite.adminapp.generated.resources.table_score
 import mahjongtournamentsuite.adminapp.generated.resources.next_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.no_ranking_yet
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
@@ -133,6 +137,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.show_fewer_rows
 import mahjongtournamentsuite.adminapp.generated.resources.show_first_3
 import mahjongtournamentsuite.adminapp.generated.resources.show_more_rows
 import mahjongtournamentsuite.adminapp.generated.resources.show_ranking_here_anyway
+import mahjongtournamentsuite.adminapp.generated.resources.table_score
 import mahjongtournamentsuite.adminapp.generated.resources.team
 import mahjongtournamentsuite.adminapp.generated.resources.team_n
 import mahjongtournamentsuite.adminapp.generated.resources.teams
@@ -379,7 +384,38 @@ private fun RankingStandaloneContent(
 
     // The room sees the color of the main organizer of the tournament, not the green of the suite.
     // A narrow window, such as a tablet held upright, gets the phone layout (Ernesto, 2026-11-29).
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // On Android and iOS the bar of the buttons hides a few seconds after the last touch, key or mouse move, and comes
+    // back with the next one, so the room sees only the ranking (Ernesto, 2026-12-01).
+    var lastInput by remember { mutableIntStateOf(0) }
+    var controlsShown by remember { mutableStateOf(true) }
+    LaunchedEffect(lastInput) {
+        controlsShown = true
+        delay(CONTROLS_HIDE_MILLIS)
+        controlsShown = false
+    }
+    val controlsAlpha by animateFloatAsState(if (controlsShown) 1f else 0f, tween(CONTROLS_FADE_MILLIS), label = "rankingControls")
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .then(
+                if (separateControls) {
+                    Modifier
+                } else {
+                    Modifier
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    awaitPointerEvent(PointerEventPass.Initial)
+                                    lastInput++
+                                }
+                            }
+                        }.onPreviewKeyEvent {
+                            lastInput++
+                            false
+                        }
+                },
+            ),
+    ) {
         val narrow = LocalCompactLayout.current || maxWidth < RankingWideMinWidth
         val windowWidth = maxWidth
         CompositionLocalProvider(LocalCompactLayout provides narrow) {
@@ -401,8 +437,8 @@ private fun RankingStandaloneContent(
                             // The switches of the logos are in the settings, never under the logos (Ernesto, 2026-12-01).
                             val compactBand = compactLogoSize
                             val compactTop = if (hasLogos) COMPACT_LOGO_TOP + compactBand + MtsTheme.spacing.sm else MtsTheme.spacing.xl
-                            // The bar of the buttons at the bottom, when they are on the ranking, covers nothing.
-                            val controlsRoom = if (separateControls) 0.dp else CONTROLS_BAR_ROOM
+                            // The bar of the buttons on the ranking goes over the list: it hides by itself, so the list keeps
+                            // the bottom of the screen (Ernesto, 2026-12-01).
                             val showsPage = currentPage != null && !(resultsHiddenNow && !showHiddenResults)
                             // Each logo shows as its switch says, also while paused: the switches are in the Ranking control,
                             // or on Android and iOS in the settings of the bar (Ernesto, 2026-12-01).
@@ -429,9 +465,9 @@ private fun RankingStandaloneContent(
                                     .fillMaxSize()
                                     .padding(
                                         if (compact) {
-                                            PaddingValues(start = MtsTheme.spacing.sm, top = compactTop, end = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.sm + controlsRoom)
+                                            PaddingValues(start = MtsTheme.spacing.sm, top = compactTop, end = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.sm)
                                         } else {
-                                            PaddingValues(start = MtsTheme.spacing.xxxl, top = MtsTheme.spacing.xl, end = MtsTheme.spacing.xxxl, bottom = MtsTheme.spacing.xl + controlsRoom)
+                                            PaddingValues(start = MtsTheme.spacing.xxxl, top = MtsTheme.spacing.xl, end = MtsTheme.spacing.xxxl, bottom = MtsTheme.spacing.xl)
                                         },
                                     )
                                     .appFocusGroup(),
@@ -603,7 +639,8 @@ private fun RankingStandaloneContent(
                                         },
                                         modifier = Modifier
                                             .align(Alignment.BottomCenter)
-                                            .padding(if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.lg),
+                                            .padding(if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.lg)
+                                            .alpha(controlsAlpha),
                                     )
                                 }
                             }
@@ -1108,8 +1145,9 @@ internal const val COMPACT_MAX_TEXT_SCALE = 2f
 /** The narrowest window with the wide layout: the podium beside the rows. A narrower one gets the phone layout. */
 private val RankingWideMinWidth = 1_100.dp
 
-/** The room the bar of the buttons takes at the bottom, when they are on the ranking. */
-private val CONTROLS_BAR_ROOM = 80.dp
+/** How long the bar of the buttons on the ranking stays after the last input, and how long it fades. */
+private const val CONTROLS_HIDE_MILLIS = 3_000L
+private const val CONTROLS_FADE_MILLIS = 400
 
 /** The logos of the organizers under the name of the tournament, on a wide screen. */
 private val HEADER_LOGO_SIZE = 88.dp
