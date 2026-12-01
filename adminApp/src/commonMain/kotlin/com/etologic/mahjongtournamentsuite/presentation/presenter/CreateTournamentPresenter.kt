@@ -96,7 +96,7 @@ class CreateTournamentPresenter(
                     isTeams = isTeams,
                     countBestHands = countBestHands,
                     countChickenHands = countChickenHands,
-                countBestTableScores = countBestTableScores,
+                    countBestTableScores = countBestTableScores,
                     numPlayers = 0,
                     numRounds = numRounds,
                     numTries = 0,
