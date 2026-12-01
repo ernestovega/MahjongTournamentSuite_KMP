@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -365,8 +366,12 @@ internal fun RankingPodium(
             top.forEachIndexed { index, row ->
                 val place = index + 1
                 val anchor = anchors[place]
-                if (place == page.celebrate && !row.isMasked && anchor != null) {
-                    key(page.key, place, "halo") { RankingCelebration(place, anchor.translate(-podiumOrigin), Modifier.matchParentSize(), behind = true) }
+                // Every place keeps the halo of its medal (Ernesto, 2026-12-01); the one that celebrates gets its flash.
+                if (anchor != null) {
+                    val celebrates = place == page.celebrate && !row.isMasked
+                    key(page.key, place, "halo", celebrates) {
+                        RankingCelebration(place, anchor.translate(-podiumOrigin), Modifier.matchParentSize(), behind = true, steady = !celebrates)
+                    }
                 }
             }
             Row(verticalAlignment = Alignment.Bottom) {
@@ -526,7 +531,11 @@ private fun RankingPodiumStep(
                     text = placeLabel.removePrefix(number),
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = numberSize * 0.42f, lineHeight = numberSize * 0.5f, fontWeight = FontWeight.ExtraBold).inTextFont(),
                     color = MtsTheme.colors.onMedal,
-                    modifier = Modifier.padding(top = with(density) { (numberSize * 0.12f).toDp() }),
+                    // The 1 of this font leaves room at its right that the 2 and the 3 do not: the ending moves into it,
+                    // so it sits as close to every number (Ernesto, 2026-12-01).
+                    modifier = Modifier
+                        .offset(x = with(density) { (numberSize * if (place == 1) -0.2f else 0f).toDp() })
+                        .padding(top = with(density) { (numberSize * 0.12f).toDp() }),
                 )
             }
         }
