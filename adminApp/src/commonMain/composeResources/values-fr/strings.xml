@@ -1459,4 +1459,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="best_table_scores_header">Meilleure\ntable</string>
     <string name="feature_table_score_on">Meilleurs scores de table affichés</string>
     <string name="feature_table_score_off">Meilleurs scores de table non affichés</string>
+    <string name="logo_change">Changer le logo</string>
+    <string name="organization_logo_hint">JPEG ou PNG, jusqu’à 2 Mo.</string>
+    <string name="organization_color_info">Les tournois organisés par cette organisation affichent son logo et cette couleur.</string>
 </resources>

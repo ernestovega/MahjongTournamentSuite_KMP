@@ -1459,4 +1459,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="best_table_scores_header">Bästa\nbord</string>
     <string name="feature_table_score_on">Bästa bordsresultat visas</string>
     <string name="feature_table_score_off">Bästa bordsresultat visas inte</string>
+    <string name="logo_change">Byt logotyp</string>
+    <string name="organization_logo_hint">JPEG eller PNG, upp till 2 MB.</string>
+    <string name="organization_color_info">Turneringarna som organisationen anordnar visar dess logotyp och denna färg.</string>
 </resources>

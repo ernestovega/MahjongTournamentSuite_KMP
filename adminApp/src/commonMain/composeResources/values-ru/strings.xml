@@ -1513,4 +1513,7 @@
     <string name="best_table_scores_header">Лучший\nстол</string>
     <string name="feature_table_score_on">Лучшие результаты за столом показываются</string>
     <string name="feature_table_score_off">Лучшие результаты за столом не показываются</string>
+    <string name="logo_change">Сменить логотип</string>
+    <string name="organization_logo_hint">JPEG или PNG, до 2 МБ.</string>
+    <string name="organization_color_info">Турниры этой организации показывают её логотип и этот цвет.</string>
 </resources>

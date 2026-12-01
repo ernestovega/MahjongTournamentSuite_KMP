@@ -1459,4 +1459,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="best_table_scores_header">Mejor\nmesa</string>
     <string name="feature_table_score_on">Se muestran las mejores puntuaciones de mesa</string>
     <string name="feature_table_score_off">No se muestran las mejores puntuaciones de mesa</string>
+    <string name="logo_change">Cambiar logo</string>
+    <string name="organization_logo_hint">JPEG o PNG, de hasta 2 MB.</string>
+    <string name="organization_color_info">Los torneos que organiza esta organización muestran su logo y este color.</string>
 </resources>

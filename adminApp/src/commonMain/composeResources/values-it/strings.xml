@@ -1459,4 +1459,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="best_table_scores_header">Miglior\ntavolo</string>
     <string name="feature_table_score_on">Migliori punteggi al tavolo mostrati</string>
     <string name="feature_table_score_off">Migliori punteggi al tavolo non mostrati</string>
+    <string name="logo_change">Cambia logo</string>
+    <string name="organization_logo_hint">JPEG o PNG, fino a 2 MB.</string>
+    <string name="organization_color_info">I tornei organizzati da questa organizzazione mostrano il suo logo e questo colore.</string>
 </resources>

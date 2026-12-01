@@ -1459,4 +1459,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="best_table_scores_header">Bester\nTisch</string>
     <string name="feature_table_score_on">Beste Tischergebnisse werden angezeigt</string>
     <string name="feature_table_score_off">Beste Tischergebnisse werden nicht angezeigt</string>
+    <string name="logo_change">Logo ändern</string>
+    <string name="organization_logo_hint">JPEG oder PNG, bis 2 MB.</string>
+    <string name="organization_color_info">Die Turniere dieser Organisation zeigen ihr Logo und diese Farbe.</string>
 </resources>
