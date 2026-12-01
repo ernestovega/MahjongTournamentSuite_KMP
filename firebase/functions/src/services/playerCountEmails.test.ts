@@ -3,7 +3,7 @@ import { afterEach, describe, it } from "node:test";
 
 import { LANGUAGES } from "./i18n";
 import { setMailTransportForTests, type OutgoingEmail } from "./mailService";
-import { leaveEmail, placeEmail, sendPlayerCountEmails, stayEmail } from "./playerCountEmails";
+import { duringLeaveEmail, duringStayEmail, leaveEmail, placeEmail, sendPlayerCountEmails, stayEmail } from "./playerCountEmails";
 
 const change = { tournament: "Open <Madrid>", from: 20, to: 16, link: "https://mts.example/?tournament=t1" };
 
@@ -50,5 +50,26 @@ describe("the emails of a change of the number of players", () => {
     assert.deepEqual(sent.map((each) => each.to).sort(), ["a@example.com", "b@example.com"]);
     assert.ok(sent.every((each) => each.replyTo === "org@example.com"));
     assert.deepEqual(await sendPlayerCountEmails([]), { sent: 0, noEmail: [], failed: [] });
+  });
+  it("has the emails of a change during the tournament in the eight languages: rounds, one round, new team, results", () => {
+    for (const language of LANGUAGES) {
+      const rounds = duringStayEmail(language, { tournament: change.tournament, firstRound: 3, lastRound: 5, link: change.link, newTeam: null });
+      const one = duringStayEmail(language, { tournament: change.tournament, firstRound: 5, lastRound: 5, link: change.link, newTeam: "Dragons <B>" });
+      const keeps = duringLeaveEmail(language, { tournament: change.tournament, fromRound: 3, keepsResults: true, contact: "org@example.com" });
+      const annulled = duringLeaveEmail(language, { tournament: change.tournament, fromRound: 3, keepsResults: false, contact: "" });
+      for (const email of [rounds, one, keeps, annulled]) {
+        assert.ok(email.subject.includes("Open <Madrid>"), `${language}: ${email.subject}`);
+        assert.ok(!email.html.includes("<Madrid>"), language);
+      }
+      assert.ok(/\b3\b/.test(rounds.text) && /\b5\b/.test(rounds.text) && rounds.text.includes(change.link), `${language}: ${rounds.text}`);
+      assert.ok(!rounds.text.includes("Dragons"), language);
+      assert.ok(/\b5\b/.test(one.text) && !/\b3\b/.test(one.text), `${language}: ${one.text}`);
+      assert.ok(one.text.includes("Dragons <B>") && !one.html.includes("<B>"), language);
+      assert.notEqual(keeps.text.replace("org@example.com", ""), annulled.text, language);
+      assert.ok(/\b3\b/.test(keeps.text) && keeps.text.includes("org@example.com") && !keeps.text.includes(change.link), language);
+      assert.ok(!annulled.text.includes("@"), language);
+    }
+    assert.match(duringStayEmail("en", { tournament: "T", firstRound: 2, lastRound: 4, link: "l", newTeam: null }).text, /the tables of rounds 2 to 4 were drawn again/);
+    assert.match(duringStayEmail("es", { tournament: "T", firstRound: 4, lastRound: 4, link: "l", newTeam: "A" }).text, /las mesas de la ronda 4 se han sorteado de nuevo/);
   });
 });

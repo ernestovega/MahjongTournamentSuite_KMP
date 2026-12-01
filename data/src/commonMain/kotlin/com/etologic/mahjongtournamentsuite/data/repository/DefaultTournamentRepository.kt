@@ -543,6 +543,7 @@ class DefaultTournamentRepository(
                     fromRound = request.fromRound,
                     keepResults = request.keepResults,
                     teamPointsByRound = request.teamPointsByRound,
+                    sendEmails = request.sendEmails,
                 ),
             )
             // The slots, the teams, the rounds and every table are new.

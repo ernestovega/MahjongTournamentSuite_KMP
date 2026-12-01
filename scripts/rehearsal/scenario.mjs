@@ -274,10 +274,13 @@ export async function makePlan(args) {
       ...(size.tie ? [{ kind: "tie", round: 1, table: 7 }] : []),
       // Corners only: last minute withdrawals and arrivals. The tournament is created with a table more. Before the
       // first hand the organizer takes 2 tables out in Players (Number of players), and then adds one back: two new
-      // draws, and the last one is for the players of the plan. Round 0: before the first round. Once the first round
-      // has a hand, the screen says the number of players cannot change any more (the substitution covers the changes
-      // during the tournament).
+      // draws, and the last one is for the players of the plan. Round 0: before the first round.
       ...(size.tableOut ? [{ kind: "player-count", round: 0, table: 0, from: size.players + 4, via: size.players - 4, to: size.players }] : []),
+      // Corners only: people leave during the tournament (Ernesto, 1-dic). Once round 1 has a hand, the 4 players of
+      // [table] of round 1 leave (with teams, a whole team with nobody at the late or the tie table). They keep their
+      // results of round 1 and stay in the rankings struck through; rounds 2 on are drawn again without them, without
+      // repeating the rivals of round 1. No emails: the organizer tells the room.
+      ...(size.tableOut ? [{ kind: "player-leave", round: 1, table: 5, fromRound: 2 }] : []),
       // Corners only: the clock of round 2, in Round control (docs/scenarios.md). The minutes are of play time (the
       // clock without its pause). The organizer pauses the clock for [seconds] and the tables go on saving hands, gives
       // the round 2 more minutes and then takes one back with Set time, tries to start round 3 while round 2 plays (the

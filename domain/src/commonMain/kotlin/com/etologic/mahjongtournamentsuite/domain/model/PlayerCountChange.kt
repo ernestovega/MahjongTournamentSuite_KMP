@@ -30,6 +30,8 @@ data class PlayerCountChangeRequest(
      * (else every round counts for the new team).
      */
     val teamPointsByRound: Boolean = true,
+    /** During the tournament: emails to the people who stay and the people who leave. Before it, everyone always gets one. */
+    val sendEmails: Boolean = false,
 )
 
 /** The rules of the change, shared by the dialog and its tests. The server checks them again. */

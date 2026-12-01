@@ -80,16 +80,27 @@ Decided with Ernesto on 22-nov, done on 1-dic (`services/playerCountDuring.ts`, 
 - **Teams.** The teams that lose people are completed in the step Teams as before. A person who changes team keeps
   the old one in `formerTeams` (`{team, untilRound}`), and the head referee chooses where the points of that person
   go: to the team of each round (default) or all to the new team (`teamPointsToCurrent`).
+- **Every team by hand** (Ernesto, 1-dic): besides **Propose**, the switch **Show every team** in the step Teams lists
+  every team, also the complete ones, so anyone can move between any teams with the menu or by dragging. A person
+  taken out of a complete team leaves room for someone else; **Continue** still needs every team with 4. The switch
+  works before the first hand too.
 - **The draw** (`DrawTournamentScheduleUseCase.roundsLeft`): only the rounds left, on the people who stay, with the
   rounds played as history, so nobody meets a rival of the rounds played again; with teams, four teams at each table
-  (by the teams of now). Each block has 3 tries of 5 s; if the last one fails, the limit of meetings goes up by one
-  and **Done** says so (`extraMeetings`). The server checks the draw again with the same rules
+  (by the teams of now). Each block searches with new tries for up to 2 minutes with the usual limit of meetings
+  (Ernesto, 1-dic: "at least a couple of minutes"); only then the limit goes up by one, and again every 2 minutes,
+  with 10 minutes in all (`roundsLeftStrictSearch`, `roundsLeftLimit`). **Done** says when someone meets a rival once
+  more than usual (`extraMeetings`). The server checks the draw again with the same rules
   (`roundsLeftProblem` in `tournamentDraw.ts`).
 - **The server** refuses a round to draw that already has data (`ROUND_STARTED`, a table that started meanwhile),
   replaces the tables of those rounds with a higher version, deletes the tables left over, writes the withdrawals and
-  team moves, sets the new number, and puts everything back on any failure. It sends no email: **Done** reminds the
-  organizer to tell the room, and the apps already show the new tables. The activity log records the change with
+  team moves, sets the new number, and puts everything back on any failure. The activity log records the change with
   `fromRound` and `keepResults`.
+- **Emails** (Ernesto, 1-dic: offered, never forced). Review asks "Emails": send one to the people who stay and the
+  people who leave (the default), or none. With emails (`sendEmails`), the people who stay get their new tables of
+  the rounds left, and their new team when it changed; the people who leave get the round they leave from and whether
+  their results still count (`duringStayEmail`, `duringLeaveEmail` in `playerCountEmails.ts`, in 8 languages, the
+  contact as reply-to). **Done** lists who got none. Without emails, **Done** reminds the organizer to tell the room,
+  and the apps already show the new tables.
 - People who left in an earlier change are not listed again; integrity checks (`tournamentIntegrity.ts`) count only
   active people and know which team each one had in each round.
 
@@ -124,12 +135,17 @@ text.
 
 ## Tests
 
-- Backend: `playerCountDuring.test.ts` and `playerCountDuring.integration.test.ts` (during the tournament), `playerCountChange.test.ts` (the plan of the change, with kept numbers and with the 1..N draws of older apps), `playerCountChange.integration.test.ts` (Firestore
+- Backend: `playerCountDuring.test.ts` and `playerCountDuring.integration.test.ts` (during the tournament, with and
+  without emails), `playerCountEmails.test.ts` (every email in 8 languages), `playerCountChange.test.ts` (the plan of the change, with kept numbers and with the 1..N draws of older apps), `playerCountChange.integration.test.ts` (Firestore
   emulator: data kept, teams, registrations, rollback, blocked states), `api/playerCount.integration.test.ts` (route,
   permissions, activity) and the matrix of `rolePermissions.integration.test.ts`.
-- App: `PlayerCountRulesTest`, `DrawOnSlotsTest`, `DrawRoundsLeftTest` and `CalculateTournamentRankingsUseCaseTest` (domain), `PlayerCountPresenterTest`, `PlayerCountUiTest` (the whole screen, the count of the marked people, added tables, back, teams,
-  waiting list, server errors, locked states, both entry points and permissions), `AdminActionTrackingTest`.
+- App: `PlayerCountRulesTest`, `DrawOnSlotsTest`, `DrawRoundsLeftTest`, `DrawRoundsInBlocksUseCaseTest` (the strict search for its time, then one more meeting, with a
+  clock of its own) and `CalculateTournamentRankingsUseCaseTest` (domain), `PlayerCountPresenterTest`, `PlayerCountUiTest` (the whole screen, the count of the marked people, added tables, back, teams,
+  waiting list, server errors, locked states, both entry points and permissions; during the tournament: whole
+  tables only, emails on and off, every team by hand with the points choice, people who left before), the request in
+  `DefaultTournamentRepositoryOrganizerCallsTest`, `AdminActionTrackingTest`.
 - Screenshots: `player-count-remove`, `player-count-search`, `player-count-add`, `player-count-confirm`,
   `player-count-working`, `player-count-done`, `player-count-locked` and `dialogs/player-count-sure`.
-- Game day: `corners` creates its tournament with 32 players and takes a table out before the first hand
-  (docs/scenarios.md).
+- Game day: `corners` creates its tournament with 32 players and takes a table out before the first hand, and after
+  round 1 four more people leave, without emails (docs/scenarios.md; the report checks that nobody who left sits at a
+  table of a later round).

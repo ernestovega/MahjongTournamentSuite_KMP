@@ -196,6 +196,8 @@ class PlayerCountPresenterTest {
         assertEquals(5, data.played.size)
         assertEquals(PlayerCountDuring(2, data.played, keepResults = false), PlayerCountDuring.of(data, keepResults = false, teamPointsByRound = true))
         assertNull(PlayerCountDuring.of(data.copy(firstRoundToDraw = 1), keepResults = true, teamPointsByRound = true))
+        assertTrue(PlayerCountDuring.of(data, keepResults = true, teamPointsByRound = true, sendEmails = true)!!.sendEmails)
+        assertFalse(PlayerCountDuring.of(data, keepResults = true, teamPointsByRound = true)!!.sendEmails)
     }
 
     @Test
@@ -212,12 +214,38 @@ class PlayerCountPresenterTest {
         assertEquals(2, request.fromRound)
         assertFalse(request.keepResults)
         assertFalse(request.teamPointsByRound)
+        assertFalse(request.sendEmails)
         assertEquals(listOf(2, 3), request.tables.map { it.roundId }.distinct().sorted())
         assertEquals(8, request.tables.size)
         val pairs = (played + request.tables).flatMap { table ->
             table.playerIds.filter { it !in 5..8 }.let { ids -> ids.flatMap { a -> ids.filter { it > a }.map { a to it } } }
         }
         assertEquals(pairs.size, pairs.toSet().size, "Nobody meets a rival of round 1 again")
+    }
+
+    @Test
+    fun duringTheTournamentTheEmailsGoOnlyWhenTheOrganizerAsks() = runTest {
+        val tournaments = FakeTournamentRepository().apply {
+            writesSucceed = true
+            playedRound1()
+        }
+        val during = PlayerCountDuring(fromRound = 2, played = tournaments.summaries(), sendEmails = true)
+        presenter(tournaments).change(individual, countSlots(20), 16, listOf(1, 2, 3, 4), emptyList(), during = during) {}
+        val request = tournaments.playerCountRequest!!
+        assertTrue(request.sendEmails)
+        assertTrue(request.keepResults)
+        assertTrue(request.teamPointsByRound)
+    }
+
+    @Test
+    fun beforeTheFirstHandTheRequestCarriesNoChoiceOfTheTournamentInPlay() = runTest {
+        val tournaments = FakeTournamentRepository().apply { writesSucceed = true }
+        presenter(tournaments).change(individual, countSlots(20), 16, listOf(1, 2, 3, 4), emptyList()) {}
+        val request = tournaments.playerCountRequest!!
+        assertNull(request.fromRound)
+        assertFalse(request.sendEmails)
+        assertTrue(request.keepResults)
+        assertTrue(request.teamPointsByRound)
     }
 
     @Test
