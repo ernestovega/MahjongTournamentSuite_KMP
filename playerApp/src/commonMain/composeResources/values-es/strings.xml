@@ -341,7 +341,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Instalador para Windows 10 y 11</string>
+    <string name="apps_windows_detail">Windows 10 y 11</string>
     <string name="apps_linux_detail">Debian y Ubuntu</string>
     <string name="apps_version">versión %1$s</string>
     <string name="apps_download">Descargar</string>
