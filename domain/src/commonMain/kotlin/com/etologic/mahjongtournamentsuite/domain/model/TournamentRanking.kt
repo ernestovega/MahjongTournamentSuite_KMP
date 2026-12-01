@@ -22,6 +22,8 @@ data class TournamentRankings(
     val bestHands: List<BestHandRanking>,
     /** The highest scores of a player in one table. See [BestTableScoreRanking]. */
     val bestTableScores: List<BestTableScoreRanking> = emptyList(),
+    /** The hands that gave their winner the most points. See [BestHandScoreRanking]. */
+    val bestHandScores: List<BestHandScoreRanking> = emptyList(),
 ) {
     /**
      * Some player has points or score. Before the first hand every player has 0 of both, and a ranking would only list
@@ -62,6 +64,7 @@ data class ChickenHandRanking(
     val score: Int,
 )
 
+/** A best hand value: only the value of the hand ([handScore]), whoever paid it. */
 data class BestHandRanking(
     val position: Int,
     val playerId: Int,
@@ -80,6 +83,23 @@ data class BestTableScoreRanking(
     val roundId: Int,
     val tableId: Int,
     val tableScore: Int,
+    val points: Double,
+    val score: Int,
+)
+
+/**
+ * A best hand score: the points that the winner of a hand got from the other players ([handScore]), so a self-drawn hand
+ * beats the same hand won on a discard (Ernesto, 2026-12-01). [handValue] is the value of the hand.
+ */
+data class BestHandScoreRanking(
+    val position: Int,
+    val playerId: Int,
+    val roundId: Int,
+    val tableId: Int,
+    val handId: Int,
+    val handValue: Int,
+    val handScore: Int,
+    val selfDraw: Boolean,
     val points: Double,
     val score: Int,
 )

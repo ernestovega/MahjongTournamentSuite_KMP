@@ -4,8 +4,8 @@
     <string name="tournament_name_is_required">De toernooinaam is verplicht.</string>
     <string name="max_10_characters">Max. 10 tekens</string>
     <string name="use_1_to_10_characters">Gebruik 1 tot 10 tekens.</string>
-    <string name="best_hands">Beste handen</string>
-    <string name="count_the_best_hands_and_show">Tel de beste handen en toon ze in het klassement en de toernooischermen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
+    <string name="best_hands">Beste handwaarden</string>
+    <string name="count_the_best_hands_and_show">Tel de beste handwaarden (alleen de waarde van de hand) en toon ze in het klassement en de toernooischermen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
     <string name="chicken_hands">Kippenhanden</string>
     <string name="count_the_chicken_hands_and_show">Tel de kippenhanden en toon ze in het klassement en de toernooischermen.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
     <string name="logo">Logo</string>
@@ -240,12 +240,12 @@
     <string name="timer_control_button">Timerbediening</string>
     <string name="timer_control_not_open_title">De timer wordt niet geprojecteerd</string>
     <string name="timer_control_not_open_message">Open hem en sleep het venster naar de projector. De klok bedien je van hieruit.</string>
-    <string name="timer_alert_best_hand_title">Nieuwe beste hand</string>
+    <string name="timer_alert_best_hand_title">Nieuwe beste handwaarde</string>
     <string name="timer_alert_chicken_hand_title">Kippenhand</string>
     <string name="timer_alert_points">%1$d punten</string>
     <string name="timer_alerts_title">Meldingen op het scherm</string>
     <string name="timer_alerts_message">Ze verschijnen een paar seconden groot over de klok.</string>
-    <string name="timer_alerts_best_hand">Nieuwe beste hand van het toernooi</string>
+    <string name="timer_alerts_best_hand">Nieuwe beste handwaarde van het toernooi</string>
     <string name="timer_alerts_chicken_hand">Elke kippenhand</string>
     <string name="timer_alert_best_table_title">Nieuwe beste tafelscore</string>
     <string name="timer_alerts_best_table">Nieuwe beste tafelscore van het toernooi (als de tafel sluit)</string>
@@ -446,12 +446,12 @@
     <string name="edit_tournament_named">%1$s bewerken</string>
     <string name="no_logo_for">Geen logo voor %1$s</string>
     <string name="open_profile">Profiel openen</string>
-    <string name="best_hands_header">Beste\nhanden</string>
+    <string name="best_hands_header">Beste\nhandwaarde</string>
     <string name="chicken_hands_header">Kippen-\nhanden</string>
     <string name="feature_team">Teamtoernooi</string>
     <string name="feature_individual">Individueel toernooi</string>
-    <string name="feature_best_on">Beste handen geteld</string>
-    <string name="feature_best_off">Beste handen niet geteld</string>
+    <string name="feature_best_on">Beste handwaarden geteld</string>
+    <string name="feature_best_off">Beste handwaarden niet geteld</string>
     <string name="feature_chicken_on">Kippenhanden geteld</string>
     <string name="feature_chicken_off">Kippenhanden niet geteld</string>
     <string name="no_host_country">Geen gastland</string>
@@ -558,7 +558,7 @@
         <item quantity="other">%1$s · %2$d spelers</item>
     </plurals>
     <string name="hands_done_summary">%1$d van %2$d handen klaar.</string>
-    <string name="tournament_best_hand_n">Beste hand van het toernooi %1$d</string>
+    <string name="tournament_best_hand_n">Beste handwaarde van het toernooi %1$d</string>
     <string name="round_n_text">Ronde %1$s</string>
     <string name="add_penalty_to_hand">Straf toevoegen aan hand %1$d</string>
     <string name="entry_penalty_n">Straf %1$d</string>
@@ -1459,4 +1459,12 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="best_table_scores_header">Beste\ntafel</string>
     <string name="feature_table_score_on">Beste tafelscores getoond</string>
     <string name="feature_table_score_off">Beste tafelscores niet getoond</string>
+    <string name="hand_value">Handwaarde</string>
+    <string name="best_hand_scores">Beste handscores</string>
+    <string name="count_the_best_hand_scores_and_show">Toon in het klassement de handen die hun winnaar de meeste punten gaven: de waarde plus wat de anderen betalen, dus een self-draw verslaat dezelfde hand op een afgooi.\nJe kunt het op elk moment van het toernooi aan- of uitzetten.</string>
+    <string name="best_hand_scores_header">Beste\nhandscore</string>
+    <string name="feature_hand_score_on">Beste handscores getoond</string>
+    <string name="feature_hand_score_off">Beste handscores niet getoond</string>
+    <string name="timer_alert_best_hand_score_title">Nieuwe beste handscore</string>
+    <string name="timer_alerts_best_hand_score">Nieuwe beste handscore van het toernooi (wat de anderen betalen)</string>
 </resources>

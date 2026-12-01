@@ -201,7 +201,8 @@
     <string name="skill_score_n">Punteggio di abilità %1$d</string>
     <string name="stat_rank">Posizione</string>
     <string name="stat_best_table_score">Miglior punteggio di tavolo</string>
-    <string name="stat_best_hand">Mano migliore</string>
+    <string name="stat_best_hand_score">Miglior punteggio di mano</string>
+    <string name="stat_best_hand">Miglior valore di mano</string>
     <string name="stat_chicken_hands">Mani pollo</string>
     <string name="stat_penalties">Penalità</string>
     <string name="stat_penalties_info">Questo è il numero di penalità.\nIl numero tra parentesi è il totale dei punti persi.</string>
