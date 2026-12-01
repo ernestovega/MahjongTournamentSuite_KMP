@@ -1430,7 +1430,7 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
 /** The rounds of [rounds] after "the tables": "of rounds 3 to 5", or "of round 5" when it is only one. */
 @Composable
 private fun roundsText(rounds: IntRange): String = if (rounds.first == rounds.last) {
-        stringResource(Res.string.pc_round_one, rounds.first)
-    } else {
-        stringResource(Res.string.pc_rounds_span, rounds.first, rounds.last)
-    }
+    stringResource(Res.string.pc_round_one, rounds.first)
+} else {
+    stringResource(Res.string.pc_rounds_span, rounds.first, rounds.last)
+}

@@ -641,7 +641,7 @@ class PlayerCountUiTest {
         click("playerCountContinue")
         see("playerCountTeamsStatus").assertTextEquals("Incomplete teams: 2.")
         // Only the incomplete teams, until every team is shown.
-        assertTrue(onAllNodesWithTag("playerCountTeam-3").fetchSemanticsNodes().isEmpty())
+        if (onAllNodesWithTag("playerCountTeam-3").fetchSemanticsNodes().isNotEmpty()) throw AssertionError("team 3 shown")
         click("playerCountTeamsAll")
         see("playerCountTeamsAll").assertIsOn()
         see("playerCountTeam-3").assertExists()
@@ -667,16 +667,14 @@ class PlayerCountUiTest {
         waitForDone()
 
         val request = world.server.playerCountRequest!!
-        assertEquals(false, request.teamPointsByRound)
-        assertEquals(2, request.fromRound)
+        if (request.teamPointsByRound) throw AssertionError("teamPointsByRound")
+        if (request.fromRound != 2) throw AssertionError("fromRound ${request.fromRound}")
         val teamOf = request.players.associate { it.id to it.team }
-        assertEquals(1, teamOf[9])
-        assertEquals(3, teamOf[4])
-        listOf(6, 7, 8).forEach { assertEquals(1, teamOf[it]) }
-        assertEquals(listOf(4, 4, 4, 4), request.players.groupBy { it.team }.values.map { it.size })
+        if (listOf(teamOf[9], teamOf[4], teamOf[6], teamOf[7], teamOf[8]) != listOf(1, 3, 1, 1, 1)) throw AssertionError("teams $teamOf")
+        if (request.players.groupBy { it.team }.values.map { it.size } != listOf(4, 4, 4, 4)) throw AssertionError("sizes $teamOf")
         // Teammates never share a table, also in the rounds drawn again.
-        request.tables.forEach { table -> assertEquals(4, table.playerIds.map { teamOf[it] }.toSet().size, "$table") }
-        assertEquals(listOf(2, 3), request.tables.map { it.roundId }.distinct().sorted())
+        request.tables.forEach { table -> if (table.playerIds.map { teamOf[it] }.toSet().size != 4) throw AssertionError("$table $teamOf") }
+        if (request.tables.map { it.roundId }.distinct().sorted() != listOf(2, 3)) throw AssertionError("rounds ${request.tables}")
     }
 
     @Test
