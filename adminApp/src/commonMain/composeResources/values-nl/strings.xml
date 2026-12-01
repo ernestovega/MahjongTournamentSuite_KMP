@@ -247,6 +247,8 @@
     <string name="timer_alerts_message">Ze verschijnen een paar seconden groot over de klok.</string>
     <string name="timer_alerts_best_hand">Nieuwe beste hand van het toernooi</string>
     <string name="timer_alerts_chicken_hand">Elke kippenhand</string>
+    <string name="timer_alert_best_table_title">Nieuwe beste tafelscore</string>
+    <string name="timer_alerts_best_table">Nieuwe beste tafelscore van het toernooi (als de tafel sluit)</string>
     <string name="rankings">Klassementen</string>
     <string name="schedule_round_invalid_date">Ronde %1$d heeft een ongeldige datum.</string>
     <string name="schedule_round_outside_range">Ronde %1$d moet binnen de toernooidata vallen.</string>

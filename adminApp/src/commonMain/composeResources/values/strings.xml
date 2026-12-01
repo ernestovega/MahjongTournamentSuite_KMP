@@ -247,6 +247,8 @@
     <string name="timer_alerts_message">They show big over the clock for a few seconds.</string>
     <string name="timer_alerts_best_hand">New best hand of the tournament</string>
     <string name="timer_alerts_chicken_hand">Every chicken hand</string>
+    <string name="timer_alert_best_table_title">New best table score</string>
+    <string name="timer_alerts_best_table">New best table score of the tournament (when the table closes)</string>
     <string name="rankings">Rankings</string>
     <string name="schedule_round_invalid_date">Round %1$d has an invalid date.</string>
     <string name="schedule_round_outside_range">Round %1$d must be inside the tournament date range.</string>

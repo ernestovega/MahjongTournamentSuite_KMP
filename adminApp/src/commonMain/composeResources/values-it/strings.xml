@@ -247,6 +247,8 @@
     <string name="timer_alerts_message">Compaiono in grande sopra l'orologio per qualche secondo.</string>
     <string name="timer_alerts_best_hand">Nuova mano migliore del torneo</string>
     <string name="timer_alerts_chicken_hand">Ogni mano pollo</string>
+    <string name="timer_alert_best_table_title">Nuovo miglior punteggio al tavolo</string>
+    <string name="timer_alerts_best_table">Nuovo miglior punteggio al tavolo del torneo (alla chiusura del tavolo)</string>
     <string name="rankings">Classifiche</string>
     <string name="schedule_round_invalid_date">Il turno %1$d ha una data non valida.</string>
     <string name="schedule_round_outside_range">Il turno %1$d deve essere nell'intervallo di date del torneo.</string>

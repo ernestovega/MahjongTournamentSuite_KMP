@@ -247,6 +247,8 @@
     <string name="timer_alerts_message">De visas stort över klockan i några sekunder.</string>
     <string name="timer_alerts_best_hand">Ny bästa hand i turneringen</string>
     <string name="timer_alerts_chicken_hand">Varje kycklinghand</string>
+    <string name="timer_alert_best_table_title">Nytt bästa bordsresultat</string>
+    <string name="timer_alerts_best_table">Nytt bästa bordsresultat i turneringen (när bordet stängs)</string>
     <string name="rankings">Rankingar</string>
     <string name="schedule_round_invalid_date">Omgång %1$d har ett ogiltigt datum.</string>
     <string name="schedule_round_outside_range">Omgång %1$d måste ligga inom turneringens datum.</string>

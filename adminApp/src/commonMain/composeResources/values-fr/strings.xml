@@ -247,6 +247,8 @@
     <string name="timer_alerts_message">Elles s'affichent en grand sur l'horloge pendant quelques secondes.</string>
     <string name="timer_alerts_best_hand">Nouvelle meilleure main du tournoi</string>
     <string name="timer_alerts_chicken_hand">Chaque main poule</string>
+    <string name="timer_alert_best_table_title">Nouveau meilleur score de table</string>
+    <string name="timer_alerts_best_table">Nouveau meilleur score de table du tournoi (à la clôture de la table)</string>
     <string name="rankings">Classements</string>
     <string name="schedule_round_invalid_date">Le tour %1$d a une date non valide.</string>
     <string name="schedule_round_outside_range">Le tour %1$d doit être dans la période du tournoi.</string>

@@ -85,6 +85,35 @@ class TimerHandAlertsTest {
     }
 
     @Test
+    fun aBestTableScoreShowsWhenAClosedTableBeatsTheHighest() {
+        val tracker = TimerHandAlertTracker()
+        tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40))))
+        assertEquals(emptyList(), tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-50, 200, -75, -75), completed = false))), "an open table does not count yet")
+        assertEquals(emptyList(), tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-40, 120, -40, -40)))), "a tie does not beat it")
+        val alerts = tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-50, 200, -75, -75))))
+        assertEquals(listOf<TimerHandAlert>(TimerHandAlert.BestTableScore(playerId = 2, roundId = 1, tableId = 2, tableScore = 200)), alerts)
+        assertEquals("table-1-2-2-200", alerts.single().id)
+        assertEquals(TimerAlertKind.BEST_TABLE_SCORE, alerts.single().kind)
+    }
+
+    @Test
+    fun theTableScoresOfSubstitutesAndHiddenRoundsDoNotCount() {
+        val tracker = TimerHandAlertTracker()
+        val players = listOf(TournamentPlayer(id = 1, name = "", team = 1, substitution = PlayerSubstitution(SubstitutionReason.ILLNESS, fromRound = 2)))
+        tracker.update(snapshot(players = players, tournament = tournament(hiddenFrom = 3)))
+        val alerts = tracker.update(
+            snapshot(
+                scoredTable(2, 1, listOf(300, -100, -100, -100)),
+                scoredTable(3, 1, listOf(-100, 400, -150, -150)),
+                scoredTable(1, 1, listOf(-10, -10, 50, -30)),
+                players = players,
+                tournament = tournament(hiddenFrom = 3),
+            ),
+        )
+        assertEquals(listOf("table-1-1-3-50"), alerts.map { it.id })
+    }
+
+    @Test
     fun aLongTimeOfflineShowsOnlyTheLastFew() {
         val tracker = TimerHandAlertTracker()
         tracker.update(snapshot())
@@ -99,6 +128,9 @@ class TimerHandAlertsTest {
         assertTrue(alert.countedBy(snapshot()))
         assertFalse(alert.countedBy(snapshot(tournament = tournament().copy(countChickenHands = false))))
         assertFalse(best.countedBy(snapshot(tournament = tournament().copy(countBestHands = false))))
+        val table = TimerHandAlert.BestTableScore(1, 1, 1, 200)
+        assertFalse(table.countedBy(snapshot()), "the tournaments do not count them by default")
+        assertTrue(table.countedBy(snapshot(tournament = tournament().copy(countBestTableScores = true))))
     }
 
     @Test
@@ -149,7 +181,9 @@ class TimerHandAlertsTest {
         rankingTables = tables.toList(),
     )
 
-    private fun table(round: Int, table: Int, vararg hands: TableHand) = RankingTable(
+    private fun table(round: Int, table: Int, vararg hands: TableHand) = scoredTable(round, table, emptyList(), completed = false, hands = hands)
+
+    private fun scoredTable(round: Int, table: Int, scores: List<Int>, completed: Boolean = true, vararg hands: TableHand) = RankingTable(
         table = TableState(
             roundId = round,
             tableId = table,
@@ -158,11 +192,11 @@ class TimerHandAlertsTest {
             playerSouthId = "2",
             playerWestId = "3",
             playerNorthId = "4",
-            playerEastScore = "",
-            playerSouthScore = "",
-            playerWestScore = "",
-            playerNorthScore = "",
-            isCompleted = false,
+            playerEastScore = scores.getOrNull(0)?.toString().orEmpty(),
+            playerSouthScore = scores.getOrNull(1)?.toString().orEmpty(),
+            playerWestScore = scores.getOrNull(2)?.toString().orEmpty(),
+            playerNorthScore = scores.getOrNull(3)?.toString().orEmpty(),
+            isCompleted = completed,
             useTotalsOnly = false,
         ),
         hands = hands.toList(),

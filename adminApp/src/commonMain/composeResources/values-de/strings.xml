@@ -247,6 +247,8 @@
     <string name="timer_alerts_message">Sie erscheinen ein paar Sekunden lang groß über der Uhr.</string>
     <string name="timer_alerts_best_hand">Neue beste Hand des Turniers</string>
     <string name="timer_alerts_chicken_hand">Jede Hühnerhand</string>
+    <string name="timer_alert_best_table_title">Neues bestes Tischergebnis</string>
+    <string name="timer_alerts_best_table">Neues bestes Tischergebnis des Turniers (wenn der Tisch schließt)</string>
     <string name="rankings">Ranglisten</string>
     <string name="schedule_round_invalid_date">Runde %1$d hat ein ungültiges Datum.</string>
     <string name="schedule_round_outside_range">Runde %1$d muss im Zeitraum des Turniers liegen.</string>

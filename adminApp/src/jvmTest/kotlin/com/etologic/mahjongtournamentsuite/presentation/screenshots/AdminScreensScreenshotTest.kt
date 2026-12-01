@@ -273,6 +273,28 @@ class AdminScreensScreenshotTest {
         )
     }
 
+    /** A new best table score over the projected Timer, when its table closes (Ernesto, 2026-12-01). */
+    @Test
+    fun timerProjectionBestTableScoreAlert() = adminScreenshots(
+        "timer-projection-alert-best-table-score",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
+        TimerStandaloneScreen(
+            ONGOING,
+            initialRound = 3,
+            deviceNowMs = { RUNNING_NOW_MS },
+            separateControls = true,
+            initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.BestTableScore(playerId = 7, roundId = 3, tableId = 2, tableScore = 214), name = "Kenji Watanabe", country = "JP", photoUrl = null)),
+        )
+    }
+
     /** A chicken hand over the projected Timer. A player without an EMA player shows as "Player N". */
     @Test
     fun timerProjectionChickenHandAlert() = adminScreenshots(

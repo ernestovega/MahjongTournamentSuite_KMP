@@ -247,6 +247,8 @@
     <string name="timer_alerts_message">На несколько секунд крупно появляются поверх часов.</string>
     <string name="timer_alerts_best_hand">Новая лучшая раздача турнира</string>
     <string name="timer_alerts_chicken_hand">Каждая курица</string>
+    <string name="timer_alert_best_table_title">Новый лучший результат за столом</string>
+    <string name="timer_alerts_best_table">Новый лучший результат за столом в турнире (когда стол закрыт)</string>
     <string name="rankings">Рейтинги</string>
     <string name="schedule_round_invalid_date">У раунда %1$d неправильная дата.</string>
     <string name="schedule_round_outside_range">Раунд %1$d должен быть в пределах дат турнира.</string>
