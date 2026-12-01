@@ -45,9 +45,10 @@ test("a hand below the minimum does not count", () => {
   assert.equal(handSeatScores(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "7" }), ["1", "2", "3", "4"]), null);
 });
 
-test("a chicken hand cannot score more than 12", () => {
-  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "13", isChickenHand: true })), true);
-  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "12", isChickenHand: true })), false);
+test("a chicken hand cannot score more than 16 (8 points and 8 flowers)", () => {
+  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "17", isChickenHand: true })), true);
+  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "16", isChickenHand: true })), false);
+  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "13", isChickenHand: true })), false);
 });
 
 test("only done hands count unless the table is completed", () => {

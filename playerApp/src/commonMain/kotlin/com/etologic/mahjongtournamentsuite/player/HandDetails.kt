@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.etologic.mahjongtournamentsuite.domain.model.MAX_CHICKEN_HAND_SCORE
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.toWholeNumberOrNull
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
@@ -68,7 +69,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val MIN_HAND_SCORE = 8
 private const val LOSER_COUNT = 3
-private const val MAX_CHICKEN_HAND_SCORE = 12
 
 /**
  * The penalties of a hand. Each ";" separated part of the seat texts is one penalty.

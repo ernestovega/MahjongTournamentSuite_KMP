@@ -16,7 +16,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.topHandScores
 
 internal const val MIN_HAND_SCORE = 8
 
-internal const val MAX_CHICKEN_HAND_SCORE = 12
 
 /**
  * Holds the editable values for one table.

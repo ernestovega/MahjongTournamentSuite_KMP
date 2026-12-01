@@ -4,6 +4,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -584,19 +586,25 @@ class HandEntryPanelUiTest {
     }
 
     @Test
-    fun aChickenHandIsSavedAsOneAndCannotBeAboveTwelve() = runComposeUiTest {
+    fun aChickenHandIsSavedAsOneAndCannotBeAboveSixteen() = runComposeUiTest {
         val repository = RecordingHandRepository()
         show(MatchEndMode.FINISH_HAND, "11:00", repository)
 
-        enterWin("Player 1", "Player 2", "13")
+        // 8 points of the hand and 8 flowers: still a chicken hand.
+        enterWin("Player 1", "Player 2", "16")
         onNodeWithText("Chicken hand").performClick()
-        onNodeWithText("Review").assertIsNotEnabled()
-        onNodeWithText("Back").performClick()
-        onAllNodesWithText("Player 2").onFirst().performClick()
-        awaitText("Hand score")
-        // Back to the score step: the score and the chicken box stay, so only the score changes.
+        onNodeWithText("Chicken hand").assertIsOn()
+        // One point more: the box turns off and clears.
+        onAllNodes(hasSetTextAction()).onFirst().performTextClearance()
+        onAllNodes(hasSetTextAction()).onFirst().performTextInput("17")
+        onNodeWithText("Chicken hand").assertIsOff().assertIsNotEnabled()
+        onNodeWithText("Chicken hand").performClick()
+        onNodeWithText("Chicken hand").assertIsOff()
+        onNodeWithText("Review").assertIsEnabled()
+        // Back under the limit, the box can be ticked again.
         onAllNodes(hasSetTextAction()).onFirst().performTextClearance()
         onAllNodes(hasSetTextAction()).onFirst().performTextInput("9")
+        onNodeWithText("Chicken hand").assertIsEnabled().performClick()
         onNodeWithText("Review").performClick()
         awaitText("Check hand")
         onNodeWithText("Confirm").performClick()

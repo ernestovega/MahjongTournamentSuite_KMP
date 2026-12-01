@@ -140,7 +140,7 @@
     <string name="entry_self_draw">Dal muro</string>
     <string name="entry_loser">Chi ha scartato?</string>
     <string name="entry_hand_score">Punteggio della mano</string>
-    <string name="entry_chicken_limit">Una mano pollo ha 12 punti o meno.</string>
+    <string name="entry_chicken_limit">Una mano pollo ha 16 punti o meno.</string>
     <string name="chicken_hand">Mano pollo</string>
     <string name="entry_last_hand">Ultima mano del tavolo</string>
     <string name="entry_back">Indietro</string>

@@ -1,5 +1,14 @@
 package com.etologic.mahjongtournamentsuite.domain.model
 
+/**
+ * The highest score of a chicken hand: 8 points of the hand and up to 8 flowers (Ernesto, 2026-12-01). The server has the
+ * same limit in `handScoring.ts`.
+ */
+const val MAX_CHICKEN_HAND_SCORE = 16
+
+/** A hand with [score] points can be a chicken hand. A score not written yet does not rule it out. */
+fun canBeChickenHand(score: Int?): Boolean = score == null || score <= MAX_CHICKEN_HAND_SCORE
+
 /** The values of a hand that a player writes down. A null loser means a self-drawn hand. A null winner means a draw. */
 data class HandProposal(
     val winnerSlotId: Int?,

@@ -469,7 +469,7 @@
     <string name="hand_loser_without_winner">A loser cannot be selected without a winner.</string>
     <string name="hand_score_whole">The score must be a whole number.</string>
     <string name="hand_score_minimum">The minimum score to win a hand is 8.</string>
-    <string name="hand_chicken_maximum">A chicken hand cannot score more than 12 points.</string>
+    <string name="hand_chicken_maximum">A chicken hand cannot score more than 16 points.</string>
     <string name="hand_self_draw">Self-draw</string>
     <string name="chicken_hand_two_lines">Chicken\nhand</string>
     <string name="penalty_incomplete">Penalty %1$d is incomplete: one player needs a negative value, alone or shared by the other three so that it adds up to zero.</string>

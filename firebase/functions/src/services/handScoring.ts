@@ -4,7 +4,8 @@
  */
 
 export const MIN_HAND_SCORE = 8;
-export const MAX_CHICKEN_HAND_SCORE = 12;
+/** 8 points of the hand and up to 8 flowers (Ernesto, 2026-12-01). */
+export const MAX_CHICKEN_HAND_SCORE = 16;
 const LOSER_COUNT = 3;
 
 export type SeatValues = [number, number, number, number];
