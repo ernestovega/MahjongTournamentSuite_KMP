@@ -114,8 +114,8 @@ class WebAppsUiTest {
         onNodeWithText("Debian and Ubuntu").assertIsEnabled()
         // The iPhone app is not out yet: no version, its card disabled and "Coming soon" under it.
         onNodeWithText("App Store").assertIsNotEnabled()
-        // The iPhone and, until a release has its DMG, the Intel Mac.
-        onAllNodesWithText("Coming soon").assertCountEquals(2)
+        // The iPhone and, until a release has its DMG, the Intel Mac: only their buttons disabled, no "Coming soon".
+        onAllNodesWithText("Coming soon").assertCountEquals(0)
         onNodeWithText("Intel").assertIsNotEnabled()
         onAllNodesWithText("version 1.0.1").assertCountEquals(0)
     }
@@ -151,8 +151,8 @@ class WebAppsUiTest {
             }
         }
         onNodeWithText("Intel").assertExists()
-        // The Intel Mac (a disabled big button) and the iPhone (a disabled card with the words under it).
-        onAllNodesWithText("Coming soon").assertCountEquals(2)
+        // The Intel Mac is a disabled big "Coming soon"; the iPhone only has its button disabled.
+        onAllNodesWithText("Coming soon").assertCountEquals(1)
         onNodeWithText("App Store").assertIsNotEnabled()
     }
 
