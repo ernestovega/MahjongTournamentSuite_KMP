@@ -175,7 +175,11 @@ class TournamentsScreenFlowsUiTest {
 
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size
     private fun ComposeUiTest.click(text: String) {
-        onNode(hasClickAction() and (hasText(text) or hasContentDescription(text))).performClick()
+        val node = onNode(hasClickAction() and (hasText(text) or hasContentDescription(text)))
+        // The table scrolls sideways when its columns do not fit the window, as the edit button of a row at 1024 px.
+        runCatching { node.performScrollTo() }
+        waitForIdle()
+        node.performClick()
         waitForIdle()
     }
 

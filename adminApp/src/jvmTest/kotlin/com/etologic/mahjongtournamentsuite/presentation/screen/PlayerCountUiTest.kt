@@ -170,9 +170,16 @@ class PlayerCountUiTest {
         return onNodeWithTag(tag)
     }
 
+    /**
+     * Clicks the node of [tag] with the mouse. A node inside a scrolling column (the review, the teams) is scrolled into
+     * view first: the stacked buttons of a dialog leave less room, so a choice can be under the edge of its scroll.
+     */
     private fun ComposeUiTest.click(tag: String) {
         press()
-        see(tag).performClick()
+        val node = see(tag)
+        runCatching { node.performScrollTo() }
+        waitForIdle()
+        node.performClick()
         waitForIdle()
     }
 
