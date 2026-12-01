@@ -465,14 +465,15 @@ private fun AppTile(
         OutlinedCard(
             onClick = { url?.let(onOpen) },
             enabled = url != null,
-            modifier = Modifier.fillMaxWidth(),
+            // Half a row: tall enough for a name in two lines, so both Macs keep the same height.
+            modifier = Modifier.fillMaxWidth().heightIn(min = if (narrow) 72.dp else 0.dp),
             shape = ButtonDefaults.outlinedShape,
             // Like an outlined button: no fill, only the border, fainter while the app is not out.
             colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent),
             border = CardDefaults.outlinedCardBorder(enabled = url != null),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(
+                modifier = Modifier.fillMaxWidth().heightIn(min = if (narrow) 72.dp else 0.dp).padding(
                     horizontal = if (narrow) MtsTheme.spacing.sm else MtsTheme.spacing.lg,
                     vertical = MtsTheme.spacing.sm,
                 ),
