@@ -1316,6 +1316,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ranking_rows_per_screen">Zeilen pro Bildschirm</string>
     <string name="ranking_seconds_per_page">Sekunden pro Seite</string>
     <string name="ranking_control_part">Teil %1$d von %2$d</string>
+    <string name="ranking_column_place">Platz</string>
     <string name="regx_section">Zusatzoptionen</string>
     <string name="regx_add">Option hinzufügen</string>
     <string name="regx_empty">Frag bei der Anmeldung, was du brauchst, etwa Mittag- oder Abendessen. Jede Antwort kann den Betrag erhöhen oder senken.</string>

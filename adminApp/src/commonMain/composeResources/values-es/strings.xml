@@ -1316,6 +1316,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_rows_per_screen">Filas por pantalla</string>
     <string name="ranking_seconds_per_page">Segundos por página</string>
     <string name="ranking_control_part">Parte %1$d de %2$d</string>
+    <string name="ranking_column_place">Puesto</string>
     <string name="regx_section">Opciones extra</string>
     <string name="regx_add">Añadir opción</string>
     <string name="regx_empty">Pregunta lo que necesites al inscribirse, como la comida o la cena. Cada respuesta puede subir o bajar el importe.</string>

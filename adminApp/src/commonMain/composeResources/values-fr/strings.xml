@@ -1316,6 +1316,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ranking_rows_per_screen">Lignes par écran</string>
     <string name="ranking_seconds_per_page">Secondes par page</string>
     <string name="ranking_control_part">Partie %1$d sur %2$d</string>
+    <string name="ranking_column_place">Rang</string>
     <string name="regx_section">Options supplémentaires</string>
     <string name="regx_add">Ajouter une option</string>
     <string name="regx_empty">Demandez ce dont vous avez besoin à l'inscription, comme le déjeuner ou le dîner. Chaque réponse peut augmenter ou baisser le montant.</string>
