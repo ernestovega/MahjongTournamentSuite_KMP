@@ -469,7 +469,7 @@
     <string name="hand_loser_without_winner">No se puede elegir un perdedor sin un ganador.</string>
     <string name="hand_score_whole">La puntuación debe ser un número entero.</string>
     <string name="hand_score_minimum">La puntuación mínima para ganar una mano es 8.</string>
-    <string name="hand_chicken_maximum">Una mano del pollo no puede valer más de 12 puntos.</string>
+    <string name="hand_chicken_maximum">Una mano del pollo no puede valer más de 16 puntos.</string>
     <string name="hand_self_draw">Del muro</string>
     <string name="chicken_hand_two_lines">Mano\npollo</string>
     <string name="penalty_incomplete">La penalización %1$d está incompleta: un jugador necesita un valor negativo, solo o repartido entre los otros tres para que sume cero.</string>

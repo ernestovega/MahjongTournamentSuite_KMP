@@ -192,6 +192,9 @@ describe("hand entry by a player", () => {
     await rejects(previewHand({ ...at(fixture), uid: fixture.uid, input: hand("9", "1") }), 400);
     assert.throws(() => parseHandInput({ playerWinnerId: "1", playerLooserId: "4", handScore: "7" }), HttpError);
     assert.throws(() => parseHandInput({ playerWinnerId: "1", playerLooserId: "", handScore: "10", isChickenHand: true }), HttpError);
+    // A chicken hand has 16 points at most: 8 of the hand and 8 flowers.
+    assert.throws(() => parseHandInput({ playerWinnerId: "1", playerLooserId: "4", handScore: "17", isChickenHand: true }), HttpError);
+    assert.equal(parseHandInput({ playerWinnerId: "1", playerLooserId: "4", handScore: "16", isChickenHand: true }).isChickenHand, true);
   });
 
   it("marks the table completed when the player flags the last hand", async () => {

@@ -37,8 +37,8 @@ function randomHand(seats) {
   const score = String(pick(SCORES));
   if (roll < 0.55) return { playerWinnerId: winner, playerLooserId: "", handScore: score };
   const loser = pick(seats.filter((seat) => seat !== winner));
-  // A chicken hand is won on a discard with 8 to 12 points. The players mark about a third of those.
-  const isChickenHand = Number(score) <= 12 && Math.random() < 0.35;
+  // A chicken hand is won on a discard with 8 to 16 points. The players mark about a third of those.
+  const isChickenHand = Number(score) <= 16 && Math.random() < 0.35;
   return { playerWinnerId: winner, playerLooserId: loser, handScore: score, ...(isChickenHand ? { isChickenHand: true } : {}) };
 }
 

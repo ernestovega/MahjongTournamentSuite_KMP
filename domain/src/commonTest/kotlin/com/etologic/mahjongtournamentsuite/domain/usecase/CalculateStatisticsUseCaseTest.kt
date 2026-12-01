@@ -137,7 +137,7 @@ class CalculateStatisticsUseCaseTest {
             hand(2, winner = "", loser = "", score = "0", chicken = true),
             hand(3, winner = "1", loser = "2", score = ""),
             hand(4, winner = "1", loser = "2", score = "ten"),
-            hand(5, winner = "1", loser = "", score = "16", chicken = true),
+            hand(5, winner = "1", loser = "", score = "17", chicken = true),
             hand(6, winner = "one", loser = "2", score = "10"),
             hand(7, winner = "1", loser = "two", score = "10"),
             hand(8, winner = "1", loser = "9", score = "10"),

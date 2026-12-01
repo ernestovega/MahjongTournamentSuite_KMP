@@ -71,6 +71,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.HandPreview
+import com.etologic.mahjongtournamentsuite.domain.model.canBeChickenHand
 import com.etologic.mahjongtournamentsuite.domain.model.HandProposal
 import com.etologic.mahjongtournamentsuite.domain.model.PenaltyEntry
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
@@ -236,7 +237,14 @@ fun HandEntryPanel(
     var awaitingKey by remember { mutableStateOf<Int?>(null) }
 
     val parsed = score.trim().toIntOrNull()
-    val chickenTooHigh = chicken && parsed != null && parsed > 12
+    val chickenAllowed = canBeChickenHand(parsed)
+
+    // More than 16 points is never a chicken hand: the box turns off and clears (Ernesto, 2026-12-01).
+    fun updateScore(value: String) {
+        score = value
+        if (!canBeChickenHand(value.trim().toIntOrNull())) chicken = false
+    }
+    val chickenTooHigh = chicken && !chickenAllowed
     val penaltyEntries = penaltyDrafts.map { it.toEntry() }
     val valid = isDraw ||
         winner != null &&
@@ -497,7 +505,7 @@ fun HandEntryPanel(
                                 val numpad = LocalNumpadEntry.current
                                 OutlinedTextField(
                                     value = score,
-                                    onValueChange = { score = it.filter(Char::isDigit) },
+                                    onValueChange = { updateScore(it.filter(Char::isDigit)) },
                                     label = { Text(stringResource(Res.string.entry_hand_score)) },
                                     singleLine = true,
                                     readOnly = numpad,
@@ -523,9 +531,11 @@ fun HandEntryPanel(
                                         boxLast = true,
                                         modifier = Modifier.align(Alignment.CenterHorizontally),
                                         fillWidth = false,
-                                    ) { chicken = it }
+                                        // More than 16 points is never a chicken hand (Ernesto, 2026-12-01).
+                                        enabled = chickenAllowed,
+                                    ) { chicken = it && chickenAllowed }
                                 }
-                                if (numpad) ScoreNumpad(score) { score = it }
+                                if (numpad) ScoreNumpad(score) { updateScore(it) }
                             }
                         }
                         message?.let { AppErrorDialog(it, onDismiss = { message = null }) }
@@ -948,11 +958,13 @@ private fun CheckRow(
     boxLast: Boolean = false,
     modifier: Modifier = Modifier,
     fillWidth: Boolean = true,
+    enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) {
     MtsCheckboxRow(
         checked = checked,
         onCheckedChange = onChange,
+        enabled = enabled,
         modifier = if (fillWidth) modifier.fillMaxWidth() else modifier,
         gap = MtsTheme.spacing.none,
         contentPadding = if (boxLast) PaddingValues(start = MtsTheme.spacing.md) else PaddingValues(),

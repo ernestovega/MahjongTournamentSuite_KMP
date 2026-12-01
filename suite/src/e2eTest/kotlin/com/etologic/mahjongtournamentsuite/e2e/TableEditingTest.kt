@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import kotlin.test.AfterTest
 import kotlin.test.Test
 
@@ -232,7 +235,7 @@ class TableEditingTest : AdminE2eTest() {
     }
 
     @Test
-    fun chickenHandAboveTwelvePointsShowsMessage() = e2e {
+    fun chickenHandBoxTurnsOffAboveSixteenPoints() = e2e {
         // Table 8 of round 4 has four players and no hands.
         val players = E2eApi.tableSeats("test-live-ongoing", 4, 8)
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
@@ -242,11 +245,19 @@ class TableEditingTest : AdminE2eTest() {
         c.waitForText("0 of 16 hands done.")
         chooseWinner(players[0], hand = 1)
         chooseLoser(players[1], hand = 1)
-        typeScore("13", hand = 1)
+        // 8 points of the hand and 8 flowers: still a chicken hand.
+        typeScore("16", hand = 1)
         // The tag is on a row around the box: the click goes to the box inside it.
-        c.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState) and hasAnyAncestor(hasTestTag("hand-1-chicken")), useUnmergedTree = true)
-            .performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        c.scrollListTo("A chicken hand cannot score more than 12 points.", substring = true)
+        val chickenBox = c.onNode(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState) and hasAnyAncestor(hasTestTag("hand-1-chicken")),
+            useUnmergedTree = true,
+        )
+        chickenBox.performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        c.waitUntil(timeoutMillis = 5_000) { runCatching { chickenBox.assertIsOn() }.isSuccess }
+        // One point more: the box turns off and clears.
+        c.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("hand-1-score")), useUnmergedTree = true)
+            .performScrollTo().performTextReplacement("17")
+        c.waitUntil(timeoutMillis = 5_000) { runCatching { chickenBox.assertIsOff().assertIsNotEnabled() }.isSuccess }
     }
 
     private companion object {

@@ -1524,7 +1524,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         clearPlayer(handId, "loser", before.optString("playerLooserId"))
     }
 
-    /** Another score that is valid for any hand, also a chicken hand (8 to 12). */
+    /** Another score that is valid for any hand, also a chicken hand (8 to 16). */
     private fun newScoreOf(before: JSONObject) = if (before.optString("handScore") == "11") "10" else "11"
 
     private fun editHand(handId: Int, before: JSONObject) {

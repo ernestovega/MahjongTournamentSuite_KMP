@@ -4,7 +4,8 @@
  */
 
 export const MIN_HAND_SCORE = 8;
-export const MAX_CHICKEN_HAND_SCORE = 12;
+/** 8 points of the hand and up to 8 flowers (Ernesto, 2026-12-01). */
+export const MAX_CHICKEN_HAND_SCORE = 16;
 const LOSER_COUNT = 3;
 
 export type SeatValues = [number, number, number, number];
@@ -42,6 +43,17 @@ export function isResultSelectionInvalid(hand: Data): boolean {
   if (parsed < MIN_HAND_SCORE) return true;
   if (isChicken && parsed > MAX_CHICKEN_HAND_SCORE) return true;
   return false;
+}
+
+/**
+ * True when the hand is marked as a chicken hand but cannot be one: it is self-drawn (a winner and no loser) or has more
+ * than [MAX_CHICKEN_HAND_SCORE] points (Ernesto, 2026-12-01).
+ */
+export function isChickenHandNotAllowed(hand: Data): boolean {
+  if (!hand.isChickenHand) return false;
+  if (text(hand.playerWinnerId) !== "" && normalizedLoser(hand) === "") return true;
+  const score = text(hand.handScore);
+  return /^-?\d+$/.test(score) && Number(score) > MAX_CHICKEN_HAND_SCORE;
 }
 
 function isCompletelyEmpty(hand: Data): boolean {

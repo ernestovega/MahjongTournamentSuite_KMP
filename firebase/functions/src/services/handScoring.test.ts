@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { handScoreTotals, handSeatScores, isResultSelectionInvalid, penaltyRowsOf, pointsFromScores, seatIdsOf, tablePointsOf, tableTotalsPatch } from "./handScoring";
+import { handScoreTotals, handSeatScores, isChickenHandNotAllowed, isResultSelectionInvalid, penaltyRowsOf, pointsFromScores, seatIdsOf, tablePointsOf, tableTotalsPatch } from "./handScoring";
 
 const table = {
   playerEastId: "1", playerSouthId: "2", playerWestId: "3", playerNorthId: "4",
@@ -45,9 +45,20 @@ test("a hand below the minimum does not count", () => {
   assert.equal(handSeatScores(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "7" }), ["1", "2", "3", "4"]), null);
 });
 
-test("a chicken hand cannot score more than 12", () => {
-  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "13", isChickenHand: true })), true);
-  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "12", isChickenHand: true })), false);
+test("a chicken hand cannot score more than 16 (8 points and 8 flowers)", () => {
+  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "17", isChickenHand: true })), true);
+  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "16", isChickenHand: true })), false);
+  assert.equal(isResultSelectionInvalid(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "13", isChickenHand: true })), false);
+});
+
+test("a self-drawn hand or one above 16 points cannot be marked as a chicken hand", () => {
+  assert.equal(isChickenHandNotAllowed(hand({ playerWinnerId: "1", playerLooserId: "", handScore: "10", isChickenHand: true })), true);
+  assert.equal(isChickenHandNotAllowed(hand({ playerWinnerId: "1", playerLooserId: "-", handScore: "10", isChickenHand: true })), true);
+  assert.equal(isChickenHandNotAllowed(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "17", isChickenHand: true })), true);
+  assert.equal(isChickenHandNotAllowed(hand({ playerWinnerId: "1", playerLooserId: "2", handScore: "16", isChickenHand: true })), false);
+  assert.equal(isChickenHandNotAllowed(hand({ playerWinnerId: "1", playerLooserId: "", handScore: "30", isChickenHand: false })), false);
+  // The mark alone, before the result is written, is not refused here: the result rules handle it.
+  assert.equal(isChickenHandNotAllowed(hand({ playerWinnerId: "", playerLooserId: "", handScore: "", isChickenHand: true })), false);
 });
 
 test("only done hands count unless the table is completed", () => {

@@ -148,7 +148,7 @@
     <string name="entry_self_draw">Со стены</string>
     <string name="entry_loser">Кто сбросил?</string>
     <string name="entry_hand_score">Стоимость руки</string>
-    <string name="entry_chicken_limit">Курица — это рука стоимостью 12 очков или меньше.</string>
+    <string name="entry_chicken_limit">Курица — это рука стоимостью 16 очков или меньше.</string>
     <string name="chicken_hand">Курица</string>
     <string name="entry_last_hand">Последняя раздача стола</string>
     <string name="entry_back">Назад</string>

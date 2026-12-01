@@ -579,25 +579,79 @@ class TableManagerEditorStateTest {
     }
 
     @Test
-    fun chickenHandCannotExceedTwelvePointsWhenSelected() {
-        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "13"))
+    fun chickenHandBoxIsOffAboveSixteenPoints() {
+        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "17"))
 
+        assertFalse(hand.canBeChickenHand)
         hand.updateChickenHand(true)
 
-        assertTrue(hand.showValidationError)
-        assertTrue(hand.isResultSelectionInvalid)
-        assertEquals(UiText.of(Res.string.hand_invalid), hand.validationErrorMessage)
-        assertEquals(listOf(UiText.of(Res.string.hand_chicken_maximum)), hand.validationDetailMessages)
+        assertFalse(hand.isChickenHand)
+        assertFalse(hand.isResultSelectionInvalid)
     }
 
     @Test
-    fun raisingScoreAboveTwelveInvalidatesAlreadySelectedChickenHand() {
+    fun chickenHandCanScoreSixteenPoints() {
+        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "16"))
+
+        assertTrue(hand.canBeChickenHand)
+        hand.updateChickenHand(true)
+
+        assertTrue(hand.isChickenHand)
+        assertFalse(hand.isResultSelectionInvalid)
+        assertTrue(hand.validationDetailMessages.isEmpty())
+    }
+
+    @Test
+    fun raisingScoreAboveSixteenClearsTheChickenHand() {
         val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "8"))
 
         hand.updateChickenHand(true)
-        hand.updateHandScore("13")
+        hand.updateHandScore("17")
 
-        assertTrue(hand.showValidationError)
+        assertFalse(hand.isChickenHand)
+        assertFalse(hand.canBeChickenHand)
+        assertFalse(hand.isResultSelectionInvalid)
+
+        // Back to a lower score, the box can be ticked again, but it stays as the user left it.
+        hand.updateHandScore("12")
+        assertTrue(hand.canBeChickenHand)
+        assertFalse(hand.isChickenHand)
+    }
+
+    @Test
+    fun selfDrawnHandCannotBeAChickenHand() {
+        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "10"))
+        hand.updateChickenHand(true)
+        assertTrue(hand.isChickenHand)
+
+        // Self-draw: the box turns off and clears, and cannot be ticked again.
+        hand.setLoserPlayerId("")
+        assertFalse(hand.canBeChickenHand)
+        assertFalse(hand.isChickenHand)
+        hand.updateChickenHand(true)
+        assertFalse(hand.isChickenHand)
+
+        // A loser again: the box can be ticked.
+        hand.setLoserPlayerId("2")
+        assertTrue(hand.canBeChickenHand)
+    }
+
+    @Test
+    fun chickenHandBoxStaysOnUntilAWinnerIsChosen() {
+        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "", loser = "-", score = ""))
+        assertTrue(hand.canBeChickenHand)
+        hand.updateChickenHand(true)
+
+        // A winner with no loser shows as a self-draw.
+        hand.setWinnerPlayerId("1")
+        assertFalse(hand.isChickenHand)
+        assertFalse(hand.canBeChickenHand)
+    }
+
+    @Test
+    fun savedChickenHandAboveSixteenStillShowsTheMaximumMessage() {
+        val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "17").copy(isChickenHand = true))
+
         assertTrue(hand.isResultSelectionInvalid)
         assertEquals(UiText.of(Res.string.hand_invalid), hand.validationErrorMessage)
         assertEquals(listOf(UiText.of(Res.string.hand_chicken_maximum)), hand.validationDetailMessages)

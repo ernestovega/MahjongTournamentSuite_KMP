@@ -142,7 +142,7 @@
     <string name="entry_self_draw">Självdragen</string>
     <string name="entry_loser">Vem kastade?</string>
     <string name="entry_hand_score">Handens värde</string>
-    <string name="entry_chicken_limit">En kycklinghand har 12 poäng eller mindre.</string>
+    <string name="entry_chicken_limit">En kycklinghand har 16 poäng eller mindre.</string>
     <string name="chicken_hand">Kycklinghand</string>
     <string name="entry_last_hand">Bordets sista hand</string>
     <string name="entry_back">Tillbaka</string>

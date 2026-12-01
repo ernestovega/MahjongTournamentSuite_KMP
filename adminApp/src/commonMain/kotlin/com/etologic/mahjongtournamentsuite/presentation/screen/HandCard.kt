@@ -388,7 +388,7 @@ private fun ColumnScope.HandEditor(
             Text(
                 text = stringResource(Res.string.chicken_hand_two_lines),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (rowEnabled) 1f else 0.5f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (rowEnabled && (hand.canBeChickenHand || hand.isChickenHand)) 1f else 0.5f),
                 textAlign = TextAlign.End,
                 lineHeight = MaterialTheme.typography.bodySmall.fontSize,
                 maxLines = 2,
@@ -399,7 +399,8 @@ private fun ColumnScope.HandEditor(
                     width = 44.dp,
                     label = null,
                     checked = hand.isChickenHand,
-                    enabled = rowEnabled,
+                    // A saved mark that no longer fits can still be cleared.
+                    enabled = rowEnabled && (hand.canBeChickenHand || hand.isChickenHand),
                     isChanged = hand.hasChickenHandChanged,
                     onCheckedChange = { hand.updateChickenHand(it) },
                     focusRequester = navigation.chicken,

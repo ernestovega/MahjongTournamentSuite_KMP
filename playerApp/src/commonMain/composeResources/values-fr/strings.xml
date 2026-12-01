@@ -142,7 +142,7 @@
     <string name="entry_self_draw">Du mur</string>
     <string name="entry_loser">Qui a défaussé ?</string>
     <string name="entry_hand_score">Score de la main</string>
-    <string name="entry_chicken_limit">Une main poule a 12 points ou moins.</string>
+    <string name="entry_chicken_limit">Une main poule a 16 points ou moins.</string>
     <string name="chicken_hand">Main poule</string>
     <string name="entry_last_hand">Dernière main de la table</string>
     <string name="entry_back">Retour</string>

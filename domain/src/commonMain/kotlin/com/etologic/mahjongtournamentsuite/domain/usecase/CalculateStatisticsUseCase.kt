@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.domain.usecase
 
 import com.etologic.mahjongtournamentsuite.domain.model.HandRun
+import com.etologic.mahjongtournamentsuite.domain.model.MAX_CHICKEN_HAND_SCORE
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
 import com.etologic.mahjongtournamentsuite.domain.model.RivalTally
@@ -325,7 +326,6 @@ class CalculateStatisticsUseCase {
 
     private companion object {
         const val MIN_HAND_SCORE = 8
-        const val MAX_CHICKEN_HAND_SCORE = 12
         const val LOSER_COUNT = 3
     }
 }

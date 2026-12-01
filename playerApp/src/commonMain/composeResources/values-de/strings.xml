@@ -142,7 +142,7 @@
     <string name="entry_self_draw">Selbst gezogen</string>
     <string name="entry_loser">Wer hat abgeworfen?</string>
     <string name="entry_hand_score">Handwert</string>
-    <string name="entry_chicken_limit">Eine Hühnerhand hat 12 Punkte oder weniger.</string>
+    <string name="entry_chicken_limit">Eine Hühnerhand hat 16 Punkte oder weniger.</string>
     <string name="chicken_hand">Hühnerhand</string>
     <string name="entry_last_hand">Letzte Hand des Tisches</string>
     <string name="entry_back">Zurück</string>

@@ -469,7 +469,7 @@
     <string name="hand_loser_without_winner">Un perdant ne peut pas être sélectionné sans gagnant.</string>
     <string name="hand_score_whole">Le score doit être un nombre entier.</string>
     <string name="hand_score_minimum">Le score minimum pour gagner une main est 8.</string>
-    <string name="hand_chicken_maximum">Une main poule ne peut pas valoir plus de 12 points.</string>
+    <string name="hand_chicken_maximum">Une main poule ne peut pas valoir plus de 16 points.</string>
     <string name="hand_self_draw">Du mur</string>
     <string name="chicken_hand_two_lines">Main\npoule</string>
     <string name="penalty_incomplete">La pénalité %1$d est incomplète : un joueur doit avoir une valeur négative, seule ou partagée entre les trois autres pour que la somme fasse zéro.</string>

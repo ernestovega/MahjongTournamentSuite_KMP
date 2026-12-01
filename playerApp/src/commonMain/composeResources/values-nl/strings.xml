@@ -142,7 +142,7 @@
     <string name="entry_self_draw">Zelf getrokken</string>
     <string name="entry_loser">Wie gooide af?</string>
     <string name="entry_hand_score">Waarde van de hand</string>
-    <string name="entry_chicken_limit">Een kippenhand heeft 12 punten of minder.</string>
+    <string name="entry_chicken_limit">Een kippenhand heeft 16 punten of minder.</string>
     <string name="chicken_hand">Kippenhand</string>
     <string name="entry_last_hand">Laatste hand van de tafel</string>
     <string name="entry_back">Terug</string>

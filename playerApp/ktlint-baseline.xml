@@ -13,8 +13,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="24" column="1" source="standard:no-unused-imports" />
         <error line="25" column="1" source="standard:no-unused-imports" />
-        <error line="81" column="1" source="standard:no-unused-imports" />
-        <error line="174" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="82" column="1" source="standard:no-unused-imports" />
+        <error line="175" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/player/MatchTime.kt">
         <error line="41" column="48" source="standard:function-signature" />
@@ -124,9 +124,6 @@
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/player/AllTextsResolveTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/player/HandEntryPanelUiTest.kt">
-        <error line="14" column="1" source="standard:no-unused-imports" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/player/PlayerAccountActionsUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
