@@ -484,21 +484,82 @@ class DefaultRegistrationRepositoryTest {
     }
 
     @Test
-    fun aPersonWithoutAnEmaNumberWritesToTheOrganizer() = runTest {
-        val repository = repository(auth = NoSession()) { ok("""{"ok":true}""") }
+    fun aPersonWithoutAnEmaNumberIsRegisteredWithTheDetailsForTheFederation() = runTest {
+        val repository = repository(auth = NoSession()) { ok("""{"status":"PENDING","emailHint":"a***@b.c","manageToken":"token-ema"}""") }
 
-        val result = repository.requestWithoutEmaNumber(
-            "t-1",
-            com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest(name = " Ana ", country = " ES ", email = " a@b.c ", message = " Hi "),
+        val result = assertIs<AppResult.Success<*>>(
+            repository.registerWithoutEma(
+                "t-1",
+                com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest(
+                    name = " Ana ",
+                    country = " ESP ",
+                    email = " a@b.c ",
+                    foodRestrictions = " Vegan ",
+                    consent = true,
+                    extras = mapOf("lunch" to RegistrationExtraAnswer(listOf("yes"))),
+                    nationalId = " 1X ",
+                    address = " Calle 1 ",
+                    postalCode = " 28001 ",
+                    phone = " 600 ",
+                    photo = com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhoto("image/jpeg", byteArrayOf(1, 2, 3)),
+                ),
+            ),
+        ).value as com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/functions/registrations/t-1/no-ema", request.url.encodedPath)
+        val json = request.json
+        assertEquals(
+            listOf("Ana", "ESP", "a@b.c", "Vegan", "1X", "Calle 1", "28001", "600"),
+            listOf("name", "country", "email", "foodRestrictions", "nationalId", "address", "postalCode", "phone").map { json[it]?.jsonPrimitive?.content },
         )
+        assertEquals(JsonPrimitive(true), json["register"])
+        assertEquals(JsonPrimitive(true), json["consent"])
+        assertTrue(json["extras"] is JsonObject)
+        val photo = json["photo"]!!.jsonObject
+        assertEquals("image/jpeg", photo["contentType"]?.jsonPrimitive?.content)
+        assertEquals("AQID", photo["dataBase64"]?.jsonPrimitive?.content)
+        assertEquals(RegistrationStatus.PENDING, result.status)
+        assertEquals("token-ema", tokens.values["registration-token.t-1"])
 
-        assertEquals(AppResult.Success(Unit), result)
-        val json = requests.single().json
-        assertEquals(listOf("Ana", "ES", "a@b.c", "Hi"), listOf("name", "country", "email", "message").map { json[it]?.jsonPrimitive?.content })
         assertIs<AppResult.Failure>(
             repository(auth = NoSession()) { HttpStatusCode.TooManyRequests to "{}" }
-                .requestWithoutEmaNumber("t-1", com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest("A", "ES", "a@b.c", "")),
+                .registerWithoutEma(
+                    "t-1",
+                    com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest("A", "FRA", "a@b.c", "", consent = false),
+                ),
         )
+    }
+
+    @Test
+    fun aPersonWithoutAPhotoOrExtrasSendsNeither() = runTest {
+        repository(auth = NoSession()) { ok("""{"status":"CONFIRMED"}""") }.registerWithoutEma(
+            "t-1",
+            com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest("Ana", "FRA", "a@b.c", "", consent = false),
+        )
+
+        val json = requests.single().json
+        assertTrue(json["photo"] == null || json["photo"] is kotlinx.serialization.json.JsonNull)
+        assertTrue(json["extras"] == null || json["extras"] is kotlinx.serialization.json.JsonNull)
+        assertNull(tokens.values["registration-token.t-1"])
+    }
+
+    @Test
+    fun thePersonWritesTheirOwnEmaNumberWithTheTokenOfTheTournament() = runTest {
+        tokens.values["registration-token.t-1"] = "token-old"
+
+        val saved = assertIs<AppResult.Success<*>>(
+            repository(auth = NoSession()) { ok(own) }.setOwnEmaNumber("t-1", " 10990001 "),
+        ).value as com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Put, request.method)
+        assertEquals("/functions/registrations/t-1/me/ema", request.url.encodedPath)
+        assertEquals("token-old", request.headers[REGISTRATION_TOKEN_HEADER])
+        assertEquals("10990001", request.json["emaId"]?.jsonPrimitive?.content)
+        assertEquals("10990001", saved.emaId)
+        assertIs<AppResult.Failure>(repository(auth = NoSession()) { HttpStatusCode.Conflict to """{"code":"HAS_EMA_NUMBER"}""" }.setOwnEmaNumber("t-1", "1"))
     }
 
     @Test

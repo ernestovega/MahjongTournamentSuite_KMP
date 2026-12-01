@@ -70,6 +70,8 @@ interface TournamentRepository {
         hideResultsFromRound: Int? = null,
         /** See [Tournament.countBestTableScores]. Null keeps the stored value. */
         countBestTableScores: Boolean? = null,
+        /** See [Tournament.countBestHandScores]. Null keeps the stored value. */
+        countBestHandScores: Boolean? = null,
     ): AppResult<Tournament>
 
     /**

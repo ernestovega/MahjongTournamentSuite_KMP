@@ -6,7 +6,7 @@ data class Tournament(
     val isTeams: Boolean,
     val numPlayers: Int,
     val numRounds: Int,
-    /** When false, the app does not count or show the best hands. */
+    /** When false, the app does not count or show the best hands (the best hand values: only the value of the hand). */
     val countBestHands: Boolean = true,
     /** When false, the app does not count or show the chicken hands. */
     val countChickenHands: Boolean = true,
@@ -15,6 +15,12 @@ data class Tournament(
      * default: the tournaments made before the option do not show it.
      */
     val countBestTableScores: Boolean = false,
+    /**
+     * When true, the rankings show the best hand scores: the points that the winner of a hand gets from the other
+     * players, so a self-drawn hand beats the same hand won on a discard (Ernesto, 2026-12-01). The best hands
+     * ([countBestHands]) are the best hand values: only the value of the hand. Off by default.
+     */
+    val countBestHandScores: Boolean = false,
     val shortName: String = "",
     /** The organizations that own the tournament. The first one is the main organizer. */
     val organizerIds: List<String> = emptyList(),
@@ -95,6 +101,7 @@ data class CreateTournamentRequest(
     val countBestHands: Boolean = true,
     val countChickenHands: Boolean = true,
     val countBestTableScores: Boolean = false,
+    val countBestHandScores: Boolean = false,
     val players: List<TournamentPlayer>,
     val tables: List<TournamentTable>,
     val shortName: String,

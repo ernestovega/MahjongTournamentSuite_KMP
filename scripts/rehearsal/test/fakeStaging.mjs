@@ -70,6 +70,13 @@ export class FakeStaging {
       const slot = Math.max(...this.tables.get(`${item.round}_${item.table}`).playerIds);
       this.players.find((player) => player.id === slot).substitution = { reason: item.reason, fromRound: item.round };
     }
+    // The organizer takes the people of a table of the round out from [fromRound] on (the corner case "player-leave"):
+    // the draws of the test already leave them out of those rounds.
+    for (const item of plan.cornerCases.filter((each) => each.kind === "player-leave")) {
+      for (const slot of this.tables.get(`${item.round}_${item.table}`).playerIds) {
+        this.players.find((player) => player.id === slot).withdrawal = { fromRound: item.fromRound, keepsResults: true };
+      }
+    }
   }
 
   /** Play: as the server, a round starts only once the round before is over, so its clock stops first. */

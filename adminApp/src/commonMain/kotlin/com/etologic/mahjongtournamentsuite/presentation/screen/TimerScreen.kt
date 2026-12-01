@@ -267,9 +267,9 @@ fun TimerStandaloneScreen(
                             presenter = if (initialAlerts.isEmpty()) koinInject<RankingPresenter>() else null,
                             initialAlerts = initialAlerts,
                             holdForever = initialAlerts.isNotEmpty() && holdInitialAlerts,
-                            remainingMs = {
-                                state.clock?.takeIf { !it.isPaused }?.remainingMs(state.durationMinutes, state.serverNow(deviceNowMs()))
-                            },
+                            // Below zero after the end, so an alert waits only a few seconds past it: the clock stays at
+                            // 0:00 once the time is over, and a remaining time held at zero kept every alert waiting.
+                            remainingMs = { state.alertRemainingMs(deviceNowMs()) },
                         )
                     }
                 }

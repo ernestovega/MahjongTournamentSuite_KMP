@@ -4,8 +4,8 @@
     <string name="tournament_name_is_required">Der Turniername ist erforderlich.</string>
     <string name="max_10_characters">Max. 10 Zeichen</string>
     <string name="use_1_to_10_characters">Verwende 1 bis 10 Zeichen.</string>
-    <string name="best_hands">Beste Hände</string>
-    <string name="count_the_best_hands_and_show">Die besten Hände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
+    <string name="best_hands">Beste Handwerte</string>
+    <string name="count_the_best_hands_and_show">Die besten Handwerte (nur der Wert der Hand) zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="chicken_hands">Hühnerhände</string>
     <string name="count_the_chicken_hands_and_show">Die Hühnerhände zählen und in der Rangliste und den Turnierbildschirmen anzeigen.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
     <string name="logo">Logo</string>
@@ -240,12 +240,12 @@
     <string name="timer_control_button">Timer-Steuerung</string>
     <string name="timer_control_not_open_title">Der Timer wird nicht projiziert</string>
     <string name="timer_control_not_open_message">Öffne ihn und zieh sein Fenster auf den Projektor. Die Uhr steuerst du von hier aus.</string>
-    <string name="timer_alert_best_hand_title">Neue beste Hand</string>
+    <string name="timer_alert_best_hand_title">Neuer bester Handwert</string>
     <string name="timer_alert_chicken_hand_title">Hühnerhand</string>
     <string name="timer_alert_points">%1$d Punkte</string>
     <string name="timer_alerts_title">Hinweise auf dem Bildschirm</string>
     <string name="timer_alerts_message">Sie erscheinen ein paar Sekunden lang groß über der Uhr.</string>
-    <string name="timer_alerts_best_hand">Neue beste Hand des Turniers</string>
+    <string name="timer_alerts_best_hand">Neuer bester Handwert des Turniers</string>
     <string name="timer_alerts_chicken_hand">Jede Hühnerhand</string>
     <string name="timer_alert_best_table_title">Neues bestes Tischergebnis</string>
     <string name="timer_alerts_best_table">Neues bestes Tischergebnis des Turniers (wenn der Tisch schließt)</string>
@@ -446,12 +446,12 @@
     <string name="edit_tournament_named">%1$s bearbeiten</string>
     <string name="no_logo_for">Kein Logo für %1$s</string>
     <string name="open_profile">Profil öffnen</string>
-    <string name="best_hands_header">Beste\nHände</string>
+    <string name="best_hands_header">Bester\nHandwert</string>
     <string name="chicken_hands_header">Hühner-\nhände</string>
     <string name="feature_team">Teamturnier</string>
     <string name="feature_individual">Einzelturnier</string>
-    <string name="feature_best_on">Beste Hände werden gezählt</string>
-    <string name="feature_best_off">Beste Hände werden nicht gezählt</string>
+    <string name="feature_best_on">Beste Handwerte werden gezählt</string>
+    <string name="feature_best_off">Beste Handwerte werden nicht gezählt</string>
     <string name="feature_chicken_on">Hühnerhände werden gezählt</string>
     <string name="feature_chicken_off">Hühnerhände werden nicht gezählt</string>
     <string name="no_host_country">Kein Gastgeberland</string>
@@ -558,7 +558,7 @@
         <item quantity="other">%1$s · %2$d Spieler</item>
     </plurals>
     <string name="hands_done_summary">%1$d von %2$d Händen erledigt.</string>
-    <string name="tournament_best_hand_n">Beste Hand des Turniers %1$d</string>
+    <string name="tournament_best_hand_n">Bester Handwert des Turniers %1$d</string>
     <string name="round_n_text">Runde %1$s</string>
     <string name="add_penalty_to_hand">Strafe zu Hand %1$d hinzufügen</string>
     <string name="entry_penalty_n">Strafe %1$d</string>
@@ -1185,6 +1185,8 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="pc_teams_propose">Teams vervollständigen</string>
     <string name="pc_teams_propose_info">Teams vervollständigen macht so wenige Wechsel wie möglich:\n• Das unvollständige Team mit den meisten Spielern nimmt die Spieler des Teams mit den wenigsten auf.\n• Das geht weiter, bis jedes Team 4 hat.\nDanach kannst du es von Hand ändern oder auf Rückgängig tippen.</string>
     <string name="pc_teams_reset">Rückgängig</string>
+    <string name="pc_teams_all">Alle Teams zeigen</string>
+    <string name="pc_teams_all_info">Verschiebe jede Person von Hand in jedes Team. Wer ein volles Team verlässt, macht Platz für jemand anderen. Zum Weitermachen braucht jedes Team 4.</string>
     <string name="pc_team_count">%1$s (%2$d von 4)</string>
     <string name="pc_team_changes">Die Personen, die das Team wechseln:</string>
     <string name="pc_removed_registrations">Ihre Anmeldungen.</string>
@@ -1238,7 +1240,10 @@ Die Änderung steht in der Aktivität.</string>
     <string name="pc_points_team_title">Punkte derer, die das Team wechseln</string>
     <string name="pc_points_team_by_round">Jede Runde für das Team, mit dem sie gespielt wurde</string>
     <string name="pc_points_team_new">Alle Runden für das neue Team</string>
-    <string name="pc_note_during">Niemand bekommt eine E-Mail: Die Apps zeigen die neuen Tische sofort.</string>
+    <string name="pc_note_during">Die Apps zeigen die neuen Tische sofort.</string>
+    <string name="pc_emails_title">E-Mails</string>
+    <string name="pc_emails_send">Eine E-Mail an alle, die bleiben, und alle, die gehen</string>
+    <string name="pc_emails_skip">Keine E-Mails: Ich sage es im Saal</string>
     <string name="pc_locked_completed">Das Turnier ist beendet.</string>
     <string name="pc_locked_pending">Das Turnier hat noch keine Auslosung.
 Ändere die Plätze unter Anmeldungen.</string>
@@ -1459,4 +1464,24 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="best_table_scores_header">Bester\nTisch</string>
     <string name="feature_table_score_on">Beste Tischergebnisse werden angezeigt</string>
     <string name="feature_table_score_off">Beste Tischergebnisse werden nicht angezeigt</string>
+    <string name="hand_value">Handwert</string>
+    <string name="best_hand_scores">Beste Handergebnisse</string>
+    <string name="count_the_best_hand_scores_and_show">Die Hände mit den meisten Punkten für ihren Gewinner in der Rangliste anzeigen: der Wert plus was die anderen zahlen, also schlägt ein Self-Draw dieselbe Hand auf Abwurf.\nDu kannst es während des Turniers jederzeit ein- oder ausschalten.</string>
+    <string name="best_hand_scores_header">Bestes\nHandergebnis</string>
+    <string name="feature_hand_score_on">Beste Handergebnisse werden angezeigt</string>
+    <string name="feature_hand_score_off">Beste Handergebnisse werden nicht angezeigt</string>
+    <string name="timer_alert_best_hand_score_title">Neues bestes Handergebnis</string>
+    <string name="timer_alerts_best_hand_score">Neues bestes Handergebnis des Turniers (was die anderen zahlen)</string>
+    <string name="reg_ema_pending">EMA ausstehend</string>
+    <string name="reg_problem_ema_pending">EMA-Nummer ausstehend.</string>
+    <string name="reg_choose_new_ema">Neuen EMA-Spieler wählen</string>
+    <string name="reg_ema_request_title">Daten für die EMA-Anmeldung</string>
+    <string name="reg_ema_request_hint">Schick sie an den Verband. Sobald die Nummer da ist, lege die Person in den EMA-Spielern an und wähle sie hier: Sie bekommt eine E-Mail mit der Nummer.</string>
+    <string name="reg_ema_self_managed">Aus einem anderen Land: Die Person bekommt die EMA-Nummer über ihren eigenen Verein oder Verband. Kommt sie nicht vor dem Anmeldeschluss, wird die Anmeldung automatisch entfernt.</string>
+    <string name="reg_national_id">Ausweisnummer</string>
+    <string name="reg_address">Adresse</string>
+    <string name="reg_postal_code">Postleitzahl</string>
+    <string name="reg_phone">Telefonnummer</string>
+    <string name="reg_photo">Foto</string>
+    <string name="reg_no_photo">Kein Foto</string>
 </resources>

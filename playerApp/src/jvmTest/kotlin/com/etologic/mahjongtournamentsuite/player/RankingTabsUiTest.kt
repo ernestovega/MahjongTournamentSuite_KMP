@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.platform.testTag
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
+import com.etologic.mahjongtournamentsuite.domain.model.BestHandScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.TeamRanking
@@ -37,10 +38,16 @@ class RankingTabsUiTest {
 
     private val count = 40
 
-    private fun view(teams: Boolean, chicken: Boolean, best: Boolean, started: Boolean = true): PlayerTournamentView {
+    private fun view(teams: Boolean, chicken: Boolean, best: Boolean, started: Boolean = true, handScores: Boolean = false): PlayerTournamentView {
         val tournament = Tournament(
-            id = "t", name = "T", isTeams = teams, numPlayers = count, numRounds = 1,
-            countChickenHands = chicken, countBestHands = best,
+            id = "t",
+            name = "T",
+            isTeams = teams,
+            numPlayers = count,
+            numRounds = 1,
+            countChickenHands = chicken,
+            countBestHands = best,
+            countBestHandScores = handScores,
         )
         val slots = (1..count).map { TournamentPlayer(id = it, name = "Player $it", team = (it - 1) % 2 + 1) }
         val rankings = TournamentRankings(
@@ -48,6 +55,7 @@ class RankingTabsUiTest {
             teams = if (teams) listOf(TeamRanking(1, 1, 50.0, 500), TeamRanking(2, 2, 40.0, 400)) else emptyList(),
             chickenHands = if (chicken) listOf(ChickenHandRanking(1, 1, 3, 90.0, 900)) else emptyList(),
             bestHands = if (best) listOf(BestHandRanking(1, 1, 80, 90.0, 900)) else emptyList(),
+            bestHandScores = listOf(BestHandScoreRanking(1, 2, 3, 4, 5, 32, 120, true, 89.0, 899)),
         )
         return buildPlayerTournamentView(tournament, slots, emptyList(), emptyList(), rankings, myEmaId = null)
             .copy(mySlotId = 30)
@@ -70,7 +78,7 @@ class RankingTabsUiTest {
     fun theTabsShowOnlyTheRankingsThatTheTournamentHas() {
         show(view(teams = true, chicken = true, best = false))
         listOf("Players", "Teams", "Chicken").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
-        rule.onNodeWithText("Best hand").assertDoesNotExist()
+        rule.onNodeWithText("Hand value").assertDoesNotExist()
     }
 
     @Test
@@ -84,10 +92,26 @@ class RankingTabsUiTest {
     fun aTabChangesTheRanking() {
         show(view(teams = true, chicken = true, best = true))
         rule.onNodeWithText("Player 1").assertIsDisplayed()
-        rule.onNodeWithText("Best hand").performClick()
+        rule.onNodeWithText("Hand value").performClick()
         rule.onNodeWithText("80").assertIsDisplayed()
         rule.onNodeWithText("Chicken").performClick()
         rule.onNodeWithText("3").assertIsDisplayed()
+    }
+
+    @Test
+    fun theBestHandScoresHaveTheirOwnTabOnlyWhenTheTournamentCountsThem() {
+        show(view(teams = false, chicken = false, best = true))
+        rule.onNodeWithText("Hand score").assertDoesNotExist()
+        rule.onNodeWithText("Hand value").assertIsDisplayed()
+    }
+
+    @Test
+    fun theBestHandScoresTabShowsWhatTheWinnerGotWithItsRoundAndTable() {
+        show(view(teams = false, chicken = false, best = true, handScores = true))
+        rule.onNodeWithText("Hand score").performClick()
+        rule.onNodeWithText("120").assertIsDisplayed()
+        rule.onNodeWithText("Player 2").assertIsDisplayed()
+        rule.onNodeWithText("Round 3 - Table 4").assertIsDisplayed()
     }
 
     @Test

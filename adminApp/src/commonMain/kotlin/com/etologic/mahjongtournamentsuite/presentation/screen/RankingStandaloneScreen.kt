@@ -64,6 +64,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
+import com.etologic.mahjongtournamentsuite.domain.model.BestHandScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.BestTableScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.Player
@@ -114,10 +115,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores
 import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.hand_score
+import mahjongtournamentsuite.adminapp.generated.resources.hand_value
 import mahjongtournamentsuite.adminapp.generated.resources.next_ranking_list
 import mahjongtournamentsuite.adminapp.generated.resources.no_ranking_yet
 import mahjongtournamentsuite.adminapp.generated.resources.paging_pause
@@ -958,8 +961,10 @@ private data class RankingLabels(
     val chickenHands: String,
     val bestHands: String,
     val bestTableScores: String,
+    val bestHandScores: String,
     val player: String,
     val team: String,
+    val handValue: String,
     val handScore: String,
     val tableScore: String,
     val playerN: (Any) -> String,
@@ -975,16 +980,18 @@ private fun rememberRankingLabels(): RankingLabels {
     val chickenHands = stringResource(Res.string.chicken_hands)
     val bestHands = stringResource(Res.string.best_hands)
     val bestTableScores = stringResource(Res.string.best_table_scores)
+    val bestHandScores = stringResource(Res.string.best_hand_scores)
     val player = stringResource(Res.string.player)
     val team = stringResource(Res.string.team)
+    val handValue = stringResource(Res.string.hand_value)
     val handScore = stringResource(Res.string.hand_score)
     val tableScore = stringResource(Res.string.table_score)
     val playerN = rememberTemplate(Res.string.player_n)
     val teamN = rememberTemplate(Res.string.team_n)
     val substitution = rememberSubstitutionLabel()
     val withdrawal = rememberWithdrawalLabel()
-    return remember(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution, withdrawal) {
-        RankingLabels(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution, withdrawal)
+    return remember(players, teams, chickenHands, bestHands, bestTableScores, bestHandScores, player, team, handValue, handScore, tableScore, playerN, teamN, substitution, withdrawal) {
+        RankingLabels(players, teams, chickenHands, bestHands, bestTableScores, bestHandScores, player, team, handValue, handScore, tableScore, playerN, teamN, substitution, withdrawal)
     }
 }
 
@@ -1033,7 +1040,7 @@ private fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
             key = "best-hands",
             title = labels.bestHands,
             nameHeader = labels.player,
-            extraHeader = labels.handScore,
+            extraHeader = labels.handValue,
             showPoints = false,
             showScore = false,
             rows = rankings.bestHands.map {
@@ -1050,6 +1057,19 @@ private fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
             showPoints = false,
             showScore = false,
             rows = rankings.bestTableScores.map {
+                it.toRow(slotsById, playersByEma, labels)
+            },
+        )
+    }
+    if (tournament.countBestHandScores && rankings.bestHandScores.isNotEmpty()) {
+        pages += RankingPage(
+            key = "best-hand-scores",
+            title = labels.bestHandScores,
+            nameHeader = labels.player,
+            extraHeader = labels.handScore,
+            showPoints = false,
+            showScore = false,
+            rows = rankings.bestHandScores.map {
                 it.toRow(slotsById, playersByEma, labels)
             },
         )
@@ -1118,6 +1138,17 @@ private fun BestTableScoreRanking.toRow(slots: Map<Int, TournamentPlayer>, playe
     position = position,
     name = displayName(playerId, slots, players, labels),
     extra = tableScore.toString(),
+    points = points,
+    score = score,
+    country = displayCountry(playerId, slots, players),
+    photoUrl = displayPhoto(playerId, slots, players),
+)
+
+private fun BestHandScoreRanking.toRow(slots: Map<Int, TournamentPlayer>, players: Map<String, Player>, labels: RankingLabels) = RankingRow(
+    key = "hand-score-$position-$playerId",
+    position = position,
+    name = displayName(playerId, slots, players, labels),
+    extra = handScore.toString(),
     points = points,
     score = score,
     country = displayCountry(playerId, slots, players),

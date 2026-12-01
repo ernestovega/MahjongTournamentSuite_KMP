@@ -232,3 +232,48 @@ test("a table opened again passes when it ends completed and the next round star
   assert.ok(!ok(cornerCaseVerdicts(plan, run([]), checkWith({ "2_6": { table: { isCompleted: false }, hands: [] } }, started))));
   assert.ok(!ok(cornerCaseVerdicts(plan, run([]), checkWith({ "2_6": { table: { isCompleted: true }, hands: [] } }))));
 });
+
+test("the check counts the rounds that a person who left played, or none when the results were annulled", async () => {
+  const seats = { playerEastId: "1", playerSouthId: "2", playerWestId: "3", playerNorthId: "4" };
+  const table = (roundId, scores, points) => ({
+    table: { roundId, tableId: 1, isCompleted: true, ...seats, ...Object.fromEntries(["East", "South", "West", "North"].flatMap((name, index) => [[`player${name}Score`, String(scores[index])], [`player${name}Points`, String(points[index])]])) },
+    hands: [{ handId: 1, isDone: true, playerWinnerId: "1", playerLooserId: "4", handScore: "10", playerEastPenalty: "", playerSouthPenalty: "-5", playerWestPenalty: "", playerNorthPenalty: "" }],
+  });
+  const apiWith = (withdrawals) => ({
+    async call(method, path) {
+      if (path.endsWith("/tables-with-hands")) return { status: 200, json: { tables: [table(1, [34, -13, -8, -18], [4, 1, 2, 0]), table(2, [34, -13, -8, -18], [4, 1, 2, 0])] } };
+      if (path.endsWith("/players")) return { status: 200, json: { players: withdrawals.map(([id, withdrawal]) => ({ id, withdrawal })) } };
+      return { status: 404, json: null };
+    },
+  });
+  const kept = await checkTournament(apiWith([[4, { fromRound: 2, keepsResults: true }]]), "t1", []);
+  assert.deepEqual(kept.ranking.find((entry) => entry.playerId === "4"), { playerId: "4", points: 0, score: -18 });
+  assert.deepEqual(kept.withdrawals, { 4: { fromRound: 2, keepsResults: true } });
+  const annulled = await checkTournament(apiWith([[3, { fromRound: 2, keepsResults: false }]]), "t1", []);
+  assert.equal(annulled.ranking.find((entry) => entry.playerId === "3"), undefined);
+  assert.deepEqual(annulled.ranking.find((entry) => entry.playerId === "1"), { playerId: "1", points: 8, score: 68 });
+});
+
+test("people who leave pass when they played the rounds before, sit nowhere after, and stay ranked", () => {
+  const plan = { rounds: 2, cornerCases: [{ kind: "player-leave", round: 1, table: 2, fromRound: 2 }] };
+  const leftAt2 = { 5: { fromRound: 2, keepsResults: true }, 6: { fromRound: 2, keepsResults: true }, 7: { fromRound: 2, keepsResults: true }, 8: { fromRound: 2, keepsResults: true } };
+  const ranking = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((slot) => ({ playerId: String(slot), points: 1, score: 0 }));
+  const with3 = (rounds, extra) => Object.assign(drawOf(rounds), { ranking, withdrawals: leftAt2, ...extra });
+  const good = with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 12]]]);
+  const verdict = cornerCaseVerdicts(plan, run([]), good);
+  assert.ok(ok(verdict), verdict.join("\n"));
+  assert.ok(verdict[0].includes("4 people left (5, 6, 7, 8)"), verdict[0]);
+
+  // Someone who left still at a table of round 2, a withdrawal from another round, the results annulled, nobody left,
+  // or a person who left missing from the ranking fail.
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([]), with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 5]]]))));
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([]), with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 12]]], { withdrawals: { ...leftAt2, 8: { fromRound: 1, keepsResults: true } } }))));
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([]), with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 12]]], { withdrawals: { ...leftAt2, 8: { fromRound: 2, keepsResults: false } } }))));
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([]), with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 12]]], { withdrawals: {} }))));
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([]), with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 12]]], { ranking: ranking.filter((row) => row.playerId !== "6") }))));
+
+  // The check of the last draw leaves the people who left out of the rounds after their withdrawal.
+  const count = { rounds: 2, cornerCases: [{ kind: "player-count", round: 0, table: 0, from: 16, to: 12 }] };
+  assert.ok(ok(cornerCaseVerdicts(count, run([]), good)));
+  assert.ok(!ok(cornerCaseVerdicts(count, run([]), with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 12]]], { withdrawals: {} }))));
+});

@@ -188,7 +188,8 @@ export type PlayerCountResult = {
   emails: PlayerCountEmailsResult;
 };
 
-function playerAppUrl(): string {
+/** The web of the player app, for the links of the emails. */
+export function playerAppUrl(): string {
   return (process.env.PLAYER_APP_URL ?? "https://mts.mahjongmadrid.com").replace(/\/$/, "");
 }
 

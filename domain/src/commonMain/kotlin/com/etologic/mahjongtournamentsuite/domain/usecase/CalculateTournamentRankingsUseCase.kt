@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.domain.usecase
 
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
+import com.etologic.mahjongtournamentsuite.domain.model.BestHandScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.BestTableScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
@@ -11,6 +12,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRankings
+import com.etologic.mahjongtournamentsuite.domain.model.isSelfDraw
+import com.etologic.mahjongtournamentsuite.domain.model.winnerPoints
 
 class CalculateTournamentRankingsUseCase {
     /** The rankings at the end of each of [rounds]: only the tables of that round and of the rounds before it count. */
@@ -92,12 +95,15 @@ class CalculateTournamentRankingsUseCase {
         }
 
         // A hand won by a substitute does not count for the person that the substitute replaced.
-        val playedHands = tables.flatMap { rankingTable ->
-            rankingTable.hands.filterNot { hand ->
-                val winner = hand.playerWinnerId.toIntOrNull()
-                winner != null && substitutions[winner]?.substitutePlays(rankingTable.table.roundId) == true
-            }
+        val playedTableHands = tables.flatMap { rankingTable ->
+            rankingTable.hands
+                .filterNot { hand ->
+                    val winner = hand.playerWinnerId.toIntOrNull()
+                    winner != null && substitutions[winner]?.substitutePlays(rankingTable.table.roundId) == true
+                }
+                .map { rankingTable.table to it }
         }
+        val playedHands = playedTableHands.map { it.second }
 
         // Chicken hands: the most, then table points, then score. Every tie goes by table points, then score
         // (Ernesto, 2026-11-29).
@@ -182,12 +188,43 @@ class CalculateTournamentRankingsUseCase {
             .take(MAX_BEST_TABLE_SCORES)
             .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
 
+        // Best hand scores: the points that the winner got from the others (a self-draw is paid by three), then table
+        // points, then score (Ernesto, 2026-12-01).
+        val bestHandScores = playedTableHands
+            .filter { (_, hand) -> hand.isDone }
+            .mapNotNull { (table, hand) ->
+                val playerId = hand.playerWinnerId.toIntOrNull() ?: return@mapNotNull null
+                val handValue = hand.handScore.toIntOrNull() ?: return@mapNotNull null
+                val handScore = hand.winnerPoints ?: return@mapNotNull null
+                val player = byPlayerId[playerId] ?: return@mapNotNull null
+                BestHandScoreRanking(
+                    position = 0,
+                    playerId = playerId,
+                    roundId = table.roundId,
+                    tableId = table.tableId,
+                    handId = hand.handId,
+                    handValue = handValue,
+                    handScore = handScore,
+                    selfDraw = hand.isSelfDraw,
+                    points = player.points,
+                    score = player.score,
+                )
+            }
+            .sortedWith(
+                compareByDescending<BestHandScoreRanking> { it.handScore }
+                    .thenByDescending { it.points }
+                    .thenByDescending { it.score },
+            )
+            .take(MAX_BEST_HANDS)
+            .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
+
         return TournamentRankings(
             players = playerRankings,
             teams = teamRankings,
             chickenHands = chickenRankings,
             bestHands = bestHands,
             bestTableScores = bestTableScores,
+            bestHandScores = bestHandScores,
         )
     }
 

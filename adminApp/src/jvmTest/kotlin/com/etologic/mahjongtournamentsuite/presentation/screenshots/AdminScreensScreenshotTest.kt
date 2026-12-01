@@ -74,6 +74,7 @@ import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
 import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
@@ -291,6 +292,28 @@ class AdminScreensScreenshotTest {
             deviceNowMs = { RUNNING_NOW_MS },
             separateControls = true,
             initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.BestTableScore(playerId = 7, roundId = 3, tableId = 2, tableScore = 214), name = "Kenji Watanabe", country = "JP", photoUrl = null)),
+        )
+    }
+
+    /** A new best hand score over the projected Timer: what the winner got from the others (Ernesto, 2026-12-01). */
+    @Test
+    fun timerProjectionBestHandScoreAlert() = adminScreenshots(
+        "timer-projection-alert-best-hand-score",
+        modules = { adminModules(tournaments = RunningClockTournamentRepository()) },
+        ready = {
+            waitForText("1:30:00")
+            Thread.sleep(1_500)
+            waitForIdle()
+        },
+    ) {
+        TimerDisplayLink.reset()
+        TimerAlertSettings.reset()
+        TimerStandaloneScreen(
+            ONGOING,
+            initialRound = 3,
+            deviceNowMs = { RUNNING_NOW_MS },
+            separateControls = true,
+            initialAlerts = listOf(ShownTimerAlert(TimerHandAlert.BestHandScore(playerId = 12, roundId = 3, tableId = 4, handId = 7, handScore = 144), name = "Ana María Fernández", country = "ES", photoUrl = null)),
         )
     }
 
@@ -723,7 +746,7 @@ class AdminScreensScreenshotTest {
             waitForIdle()
         },
     ) {
-        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands, Res.string.best_table_scores).map { stringResource(it) }
+        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands, Res.string.best_table_scores, Res.string.best_hand_scores).map { stringResource(it) }
         remember {
             RankingDisplayLink.reset()
             RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false).reveal("players"))
@@ -736,6 +759,7 @@ class AdminScreensScreenshotTest {
                         RankingDisplayPage("chicken-hands", titles[2], 3),
                         RankingDisplayPage("best-hands", titles[3], 3),
                         RankingDisplayPage("best-table-scores", titles[4], 3),
+                        RankingDisplayPage("best-hand-scores", titles[5], 3),
                     ),
                     pageIndex = 0,
                     remainingSeconds = 7,

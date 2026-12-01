@@ -3,10 +3,15 @@ import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../firebase";
 import { badRequest, conflict, notFound } from "../api/httpError";
 import { bumpGlobalDataVersion, tableVersionKey, tournamentVersionUpdate } from "./dataVersionsService";
+import { loadAccountsByEmaId } from "./playerAccountsService";
+import { duringLeaveEmail, duringStayEmail, sendPlayerCountEmails, type PlayerCountEmailsResult, type PlayerCountRecipient } from "./playerCountEmails";
 import { readFormerTeams, readWithdrawal, type FormerTeam } from "./playerWithdrawal";
+import { organizationLanguage } from "./registrationEmails";
+import { listStored, loadTournament } from "./registrationsService";
 import { refreshTournamentStats } from "./statisticsStore";
 import { isValidPlayerCount } from "./tournamentContentRules";
 import { roundsLeftProblem, type DrawPlayer, type DrawTable } from "./tournamentDraw";
+import { playerAppUrl } from "./playerCountChange";
 import { getTournament, tournamentContentWrites, type Tournament } from "./tournamentsService";
 
 /**
@@ -23,7 +28,9 @@ import { getTournament, tournamentContentWrites, type Tournament } from "./tourn
  *   stay too: they played.
  * - With teams, the people who stay keep 4 per team: the organizer moves people between the teams that lost someone.
  *   A person who changes team keeps the team of before in `formerTeams`.
- * - Nobody gets an email: the people are at the venue and the apps show the new tables at once.
+ * - Emails only when the organizer asks for them (Ernesto, 1-dic: the option exists and is offered): the players who
+ *   stay get the rounds drawn again and their new team, the people who leave from which round and what happens to
+ *   their results. Without them the organizer tells the room, and the apps show the new tables at once.
  */
 
 export type ActiveSlot = { id: number; team: number };
@@ -95,6 +102,7 @@ export type WithdrawalResult = {
   previousPlayers: number;
   fromRound: number;
   removed: Array<{ slotId: number; emaId: string | null; name: string }>;
+  emails: PlayerCountEmailsResult;
 };
 
 const WRITES_PER_BATCH = 400;
@@ -126,6 +134,8 @@ export async function withdrawPlayers(params: {
   removedSlotIds: number[];
   keepResults: boolean;
   teamPointsByRound: boolean;
+  /** Emails to the people who stay and the people who leave. None when left out. */
+  sendEmails?: boolean;
   uid: string | null;
 }): Promise<WithdrawalResult> {
   const ref = db.collection("tournaments").doc(params.tournamentId);
@@ -242,7 +252,71 @@ export async function withdrawPlayers(params: {
   await bumpGlobalDataVersion("tournaments");
   const tournament = await getTournament(params.tournamentId);
   if (tournament == null) throw conflict("The tournament disappeared", { code: "TOURNAMENT_GONE" });
-  return { tournament, previousPlayers, fromRound, removed: removedPeople };
+  const emails = params.sendEmails === true
+    ? await sendWithdrawalEmails({
+      snapshot, tournament, fromRound, numRounds, keepResults: params.keepResults, slotById, teamDocs: teamDocs.docs,
+      staying: active.filter((slot) => !removedSet.has(slot.id)).map((slot) => ({ slotId: slot.id, newTeam: plan.teamMoves.get(slot.id) ?? null })),
+      removed: removedPeople,
+    })
+    : { sent: 0, noEmail: [], failed: [] };
+  return { tournament, previousPlayers, fromRound, removed: removedPeople, emails };
+}
+
+/**
+ * The emails of a change during the tournament, in the language of the registration or of the organization, with the
+ * contact email as reply-to. A person without an address is listed so the organizer tells them.
+ */
+async function sendWithdrawalEmails(p: {
+  snapshot: FirebaseFirestore.DocumentSnapshot;
+  tournament: Tournament;
+  fromRound: number;
+  numRounds: number;
+  keepResults: boolean;
+  slotById: Map<number, FirebaseFirestore.QueryDocumentSnapshot>;
+  teamDocs: FirebaseFirestore.QueryDocumentSnapshot[];
+  staying: Array<{ slotId: number; newTeam: number | null }>;
+  removed: Array<{ slotId: number; emaId: string | null }>;
+}): Promise<PlayerCountEmailsResult> {
+  const emaIdOf = (slotId: number) => {
+    const value = p.slotById.get(slotId)?.get("assignedEmaId");
+    return typeof value === "string" && value !== "" ? value : null;
+  };
+  const staying = p.staying.flatMap((person) => {
+    const emaId = emaIdOf(person.slotId);
+    return emaId == null ? [] : [{ ...person, emaId }];
+  });
+  const leaving = p.removed.flatMap((person) => (person.emaId == null ? [] : [{ slotId: person.slotId, emaId: person.emaId }]));
+  const stored = p.snapshot.get("registration") != null ? await listStored(await loadTournament(p.tournament.id)) : [];
+  const registrationByEma = new Map(stored.map((registration) => [registration.emaId, registration]));
+  const accounts = await loadAccountsByEmaId([...staying, ...leaving].map((person) => person.emaId));
+  const pendingEmail = (slotId: number) => {
+    const value = p.slotById.get(slotId)?.get("email");
+    return typeof value === "string" && value !== "" ? value : null;
+  };
+  const addressOf = (emaId: string, slotId: number) =>
+    accounts.get(emaId)?.email ?? pendingEmail(slotId) ?? (registrationByEma.get(emaId)?.email || null);
+  const organization = organizationLanguage(String(p.snapshot.get("hostCountry") ?? ""));
+  const languageOf = (emaId: string) => registrationByEma.get(emaId)?.language ?? organization;
+  const teamName = new Map(p.teamDocs.map((doc) => [Number(doc.get("id") ?? doc.id), String(doc.get("name") ?? "").trim()]));
+  const nameOfTeam = (team: number) => teamName.get(team) || `${team}`;
+  const contact = String(p.snapshot.get("contactEmail") ?? "").trim();
+  const link = `${playerAppUrl()}/?tournament=${encodeURIComponent(p.tournament.id)}`;
+  const recipients: PlayerCountRecipient[] = [
+    ...staying.map((person) => ({
+      emaId: person.emaId,
+      to: addressOf(person.emaId, person.slotId),
+      email: duringStayEmail(languageOf(person.emaId), {
+        tournament: p.tournament.name, firstRound: p.fromRound, lastRound: p.numRounds, link,
+        newTeam: person.newTeam == null ? null : nameOfTeam(person.newTeam),
+      }),
+    })),
+    ...leaving.map((person) => ({
+      emaId: person.emaId,
+      to: addressOf(person.emaId, person.slotId),
+      email: duringLeaveEmail(languageOf(person.emaId), { tournament: p.tournament.name, fromRound: p.fromRound, keepsResults: p.keepResults, contact }),
+    })),
+  ];
+  return sendPlayerCountEmails(recipients, contact);
 }
 
 /** Writes the slots and the tables of the rounds left back, and deletes the new tables they did not have. Best effort. */

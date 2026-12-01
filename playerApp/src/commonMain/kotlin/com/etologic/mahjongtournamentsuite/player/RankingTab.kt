@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
@@ -86,7 +87,9 @@ import mahjongtournamentsuite.playerapp.generated.resources.field_search
 import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
 import mahjongtournamentsuite.playerapp.generated.resources.jump_to_me
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hands
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hand_scores
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_table_scores
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_hand_score_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_table_score_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_chicken_hands
@@ -117,6 +120,7 @@ private enum class RankingKind(val title: StringResource, val short: StringResou
     CHICKEN(Res.string.ranking_chicken_hands, Res.string.ranking_chicken_short),
     BEST(Res.string.ranking_best_hands, Res.string.ranking_best_short),
     TABLE_SCORE(Res.string.ranking_best_table_scores, Res.string.ranking_table_score_short),
+    HAND_SCORE(Res.string.ranking_best_hand_scores, Res.string.ranking_hand_score_short),
 }
 
 /** One line of a ranking list. The chip is the main number, outlined. The score is the plain number next to it. */
@@ -135,6 +139,8 @@ private data class RankingRow(
     val bestHand: Boolean = false,
     /** A row of the best table scores: the first three show a gold, silver or bronze table instead of a trophy. */
     val bestTableScore: Boolean = false,
+    /** A row of the best hand scores: the first three show a gold, silver or bronze coin instead of a trophy. */
+    val bestHandScore: Boolean = false,
     val score: String? = null,
     val mine: Boolean = false,
     val playerId: Int? = null,
@@ -165,6 +171,7 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
         if (view.tournament.countChickenHands && rankings.chickenHands.isNotEmpty()) add(RankingKind.CHICKEN)
         if (view.tournament.countBestHands && rankings.bestHands.isNotEmpty()) add(RankingKind.BEST)
         if (view.tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) add(RankingKind.TABLE_SCORE)
+        if (view.tournament.countBestHandScores && rankings.bestHandScores.isNotEmpty()) add(RankingKind.HAND_SCORE)
     }
     var chosen by remember { mutableStateOf(RankingKind.PLAYERS) }
     val kind = chosen.takeIf { it in kinds } ?: RankingKind.PLAYERS
@@ -261,6 +268,21 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
                 playerId = row.playerId,
             )
         }
+        RankingKind.HAND_SCORE -> rankings.bestHandScores.mapIndexed { index, row ->
+            RankingRow(
+                key = "h${index}_${row.playerId}",
+                position = row.position,
+                title = view.nameOf(row.playerId),
+                // Where the player made it: the round and the table.
+                subtitle = stringResource(Res.string.stats_round_table, row.roundId, row.tableId),
+                country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
+                photoUrl = view.players[row.playerId]?.photoUrl,
+                chip = "${row.handScore}",
+                bestHandScore = true,
+                mine = row.playerId == view.mySlotId,
+                playerId = row.playerId,
+            )
+        }
     }
     val rows = if (started) allRows else emptyList()
 
@@ -306,6 +328,7 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
                                         RankingKind.CHICKEN -> Icon(painterResource(Res.drawable.icon_chicken_mono), contentDescription = null, Modifier.size(20.dp))
                                         RankingKind.BEST -> BestHandIcon(size = 20.dp, contentDescription = null)
                                         RankingKind.TABLE_SCORE -> BestTableScoreIcon(size = 20.dp, contentDescription = null)
+                                        RankingKind.HAND_SCORE -> BestHandScoreIcon(size = 20.dp, contentDescription = null)
                                     }
                                 },
                             )
@@ -486,6 +509,7 @@ private fun RankingLine(row: RankingRow, compact: Boolean = false, trailing: Boo
                         when {
                             row.bestHand -> BestHandIcon(row.position, size = 24.dp)
                             row.bestTableScore -> BestTableScoreIcon(row.position, size = 24.dp)
+                            row.bestHandScore -> BestHandScoreIcon(row.position, size = 24.dp)
                             else -> PositionTrophy(row.position, size = 24.dp)
                         }
                     }

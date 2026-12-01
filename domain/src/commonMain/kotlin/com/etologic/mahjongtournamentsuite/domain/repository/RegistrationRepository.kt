@@ -5,7 +5,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
-import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
+import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
@@ -60,7 +60,11 @@ interface RegistrationRepository {
 
     suspend fun removeTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration>
 
-    suspend fun requestWithoutEmaNumber(tournamentId: String, request: NoEmaNumberRequest): AppResult<Unit>
+    /** Registers a person without an EMA number, with the number pending. See [NoEmaRegistrationRequest]. */
+    suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult>
+
+    /** The person from another country writes the EMA number that its federation gave it. */
+    suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration>
 
     // The organizers.
 

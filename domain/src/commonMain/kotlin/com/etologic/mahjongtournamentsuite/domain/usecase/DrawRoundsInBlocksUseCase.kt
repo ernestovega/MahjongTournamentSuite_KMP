@@ -8,6 +8,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /**
  * The draw of more rounds than fit without repeats (docs/draw.md), or of the rounds left of a tournament that already
@@ -29,6 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 class DrawRoundsInBlocksUseCase(
     private val swaps: GenerateScheduleBySwapsUseCase = GenerateScheduleBySwapsUseCase(),
     private val blockTry: Duration = 5.seconds,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     suspend operator fun invoke(
         /** The slots that play. A multiple of 4. */
@@ -41,6 +43,12 @@ class DrawRoundsInBlocksUseCase(
         history: List<TournamentTable> = emptyList(),
         maxConcurrency: Int = 1,
         seed: Long = Random.Default.nextLong(),
+        /**
+         * When set, each block by swaps keeps trying new seeds for this long before it allows one more meeting, and
+         * again for this long at each new limit, until the caller's timeout. Null: [TRIES_PER_BLOCK] tries, the last
+         * one with one more meeting.
+         */
+        strictSearch: Duration? = null,
         onProgress: (TournamentScheduleCalcProgress) -> Unit = {},
     ): BlocksResult? {
         val count = playerIds.size
@@ -62,26 +70,41 @@ class DrawRoundsInBlocksUseCase(
             // The pattern only fits on blocks of the pattern: with tables played, the pairs that met are any.
             val pattern = if (history.isEmpty()) fromPattern(playerIds, ids, teamOf, isTeams, random) else null
             val tables = pattern ?: run {
-                var found: BySwapsResult? = null
-                for (attempt in 0 until TRIES_PER_BLOCK) {
-                    // The last try allows one more meeting, and so do the blocks after it.
-                    if (attempt == TRIES_PER_BLOCK - 1) raised++
+                suspend fun tryOnce(meetLimit: Int): BySwapsResult? {
                     val seedOfTry = random.nextLong()
-                    found = withContext(Dispatchers.Default) {
+                    return withContext(Dispatchers.Default) {
                         withTimeoutOrNull(blockTry) {
                             swaps(
                                 playerIds = playerIds,
                                 roundIds = ids,
                                 teamOf = teamOf,
                                 alreadyMet = met,
-                                meetLimit = block + 1 + raised,
+                                meetLimit = meetLimit,
                                 maxConcurrency = maxConcurrency,
                                 seed = seedOfTry,
                                 onProgress = { onProgress(it.copy(tried = swapsMade + it.tried)) },
                             )
                         }
                     }
-                    if (found != null) break
+                }
+                var found: BySwapsResult? = null
+                if (strictSearch == null) {
+                    for (attempt in 0 until TRIES_PER_BLOCK) {
+                        // The last try allows one more meeting, and so do the blocks after it.
+                        if (attempt == TRIES_PER_BLOCK - 1) raised++
+                        found = tryOnce(block + 1 + raised)
+                        if (found != null) break
+                    }
+                } else {
+                    // Tries with new seeds for [strictSearch] at each limit, and only then one more meeting.
+                    var mark = timeSource.markNow()
+                    while (found == null) {
+                        if (mark.elapsedNow() >= strictSearch) {
+                            raised++
+                            mark = timeSource.markNow()
+                        }
+                        found = tryOnce(block + 1 + raised)
+                    }
                 }
                 val result = found ?: return null
                 swapsMade += result.swaps

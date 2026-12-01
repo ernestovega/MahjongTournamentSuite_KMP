@@ -4,8 +4,8 @@
     <string name="tournament_name_is_required">Le nom du tournoi est obligatoire.</string>
     <string name="max_10_characters">10 caractères maximum</string>
     <string name="use_1_to_10_characters">Utilisez de 1 à 10 caractères.</string>
-    <string name="best_hands">Meilleures mains</string>
-    <string name="count_the_best_hands_and_show">Compter les meilleures mains et les afficher dans le classement et dans les écrans du tournoi.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
+    <string name="best_hands">Meilleures valeurs de main</string>
+    <string name="count_the_best_hands_and_show">Compter les meilleures valeurs de main (seulement la valeur de la main) et les afficher dans le classement et dans les écrans du tournoi.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
     <string name="chicken_hands">Mains poule</string>
     <string name="count_the_chicken_hands_and_show">Compter les mains poule et les afficher dans le classement et dans les écrans du tournoi.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
     <string name="logo">Logo</string>
@@ -240,12 +240,12 @@
     <string name="timer_control_button">Contrôle du minuteur</string>
     <string name="timer_control_not_open_title">Le minuteur n'est pas projeté</string>
     <string name="timer_control_not_open_message">Ouvrez-le et placez sa fenêtre sur le projecteur. Vous pilotez l'horloge d'ici.</string>
-    <string name="timer_alert_best_hand_title">Nouvelle meilleure main</string>
+    <string name="timer_alert_best_hand_title">Nouvelle meilleure valeur de main</string>
     <string name="timer_alert_chicken_hand_title">Main poule</string>
     <string name="timer_alert_points">%1$d points</string>
     <string name="timer_alerts_title">Alertes à l'écran</string>
     <string name="timer_alerts_message">Elles s'affichent en grand sur l'horloge pendant quelques secondes.</string>
-    <string name="timer_alerts_best_hand">Nouvelle meilleure main du tournoi</string>
+    <string name="timer_alerts_best_hand">Nouvelle meilleure valeur de main du tournoi</string>
     <string name="timer_alerts_chicken_hand">Chaque main poule</string>
     <string name="timer_alert_best_table_title">Nouveau meilleur score de table</string>
     <string name="timer_alerts_best_table">Nouveau meilleur score de table du tournoi (à la clôture de la table)</string>
@@ -446,12 +446,12 @@
     <string name="edit_tournament_named">Modifier %1$s</string>
     <string name="no_logo_for">Aucun logo pour %1$s</string>
     <string name="open_profile">Ouvrir le profil</string>
-    <string name="best_hands_header">Meilleures\nmains</string>
+    <string name="best_hands_header">Meilleure\nvaleur</string>
     <string name="chicken_hands_header">Mains\npoule</string>
     <string name="feature_team">Tournoi par équipes</string>
     <string name="feature_individual">Tournoi individuel</string>
-    <string name="feature_best_on">Meilleures mains comptées</string>
-    <string name="feature_best_off">Meilleures mains non comptées</string>
+    <string name="feature_best_on">Meilleures valeurs de main comptées</string>
+    <string name="feature_best_off">Meilleures valeurs de main non comptées</string>
     <string name="feature_chicken_on">Mains poule comptées</string>
     <string name="feature_chicken_off">Mains poule non comptées</string>
     <string name="no_host_country">Aucun pays hôte</string>
@@ -558,7 +558,7 @@
         <item quantity="other">%1$s · %2$d joueurs</item>
     </plurals>
     <string name="hands_done_summary">%1$d mains faites sur %2$d.</string>
-    <string name="tournament_best_hand_n">Meilleure main du tournoi %1$d</string>
+    <string name="tournament_best_hand_n">Meilleure valeur de main du tournoi %1$d</string>
     <string name="round_n_text">Tour %1$s</string>
     <string name="add_penalty_to_hand">Ajouter une pénalité à la main %1$d</string>
     <string name="entry_penalty_n">Pénalité %1$d</string>
@@ -1185,6 +1185,8 @@ Attribuez-lui un tournoi comme éditeur et il sera réactivé à l'enregistremen
     <string name="pc_teams_propose">Compléter les équipes</string>
     <string name="pc_teams_propose_info">Compléter les équipes fait le moins de changements possible :\n• L’équipe incomplète qui a le plus de joueurs reçoit ceux de l’équipe qui en a le moins.\n• Cela continue jusqu’à ce que chaque équipe en ait 4.\nTu peux ensuite le modifier à la main, ou appuyer sur Annuler.</string>
     <string name="pc_teams_reset">Annuler</string>
+    <string name="pc_teams_all">Afficher toutes les équipes</string>
+    <string name="pc_teams_all_info">Déplacez à la main n'importe qui entre n'importe quelles équipes. Sortir quelqu'un d'une équipe complète laisse la place à une autre personne. Pour continuer, chaque équipe doit avoir 4 joueurs.</string>
     <string name="pc_team_count">%1$s (%2$d sur 4)</string>
     <string name="pc_team_changes">Les personnes qui changent d'équipe :</string>
     <string name="pc_removed_registrations">Leurs inscriptions.</string>
@@ -1238,7 +1240,10 @@ Le changement est enregistré dans l'activité.</string>
     <string name="pc_points_team_title">Points de ceux qui changent d'équipe</string>
     <string name="pc_points_team_by_round">Chaque manche pour l'équipe avec laquelle elle a été jouée</string>
     <string name="pc_points_team_new">Toutes les manches pour la nouvelle équipe</string>
-    <string name="pc_note_during">Personne ne reçoit d'e-mail : les applis montrent les nouvelles tables tout de suite.</string>
+    <string name="pc_note_during">Les apps affichent les nouvelles tables tout de suite.</string>
+    <string name="pc_emails_title">E-mails</string>
+    <string name="pc_emails_send">Envoyer un e-mail à ceux qui restent et à ceux qui partent</string>
+    <string name="pc_emails_skip">Pas d'e-mails : je préviens la salle</string>
     <string name="pc_locked_completed">Le tournoi est terminé.</string>
     <string name="pc_locked_pending">Le tournoi n'a pas encore de tirage.
 Change les places dans Inscriptions.</string>
@@ -1459,4 +1464,24 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="best_table_scores_header">Meilleure\ntable</string>
     <string name="feature_table_score_on">Meilleurs scores de table affichés</string>
     <string name="feature_table_score_off">Meilleurs scores de table non affichés</string>
+    <string name="hand_value">Valeur de la main</string>
+    <string name="best_hand_scores">Meilleurs scores de main</string>
+    <string name="count_the_best_hand_scores_and_show">Afficher dans le classement les mains qui ont rapporté le plus de points à leur gagnant : la valeur plus ce que paient les autres, donc un self-draw bat la même main sur défausse.\nVous pouvez l’activer ou le désactiver à tout moment du tournoi.</string>
+    <string name="best_hand_scores_header">Meilleur\nscore main</string>
+    <string name="feature_hand_score_on">Meilleurs scores de main affichés</string>
+    <string name="feature_hand_score_off">Meilleurs scores de main non affichés</string>
+    <string name="timer_alert_best_hand_score_title">Nouveau meilleur score de main</string>
+    <string name="timer_alerts_best_hand_score">Nouveau meilleur score de main du tournoi (ce que paient les autres)</string>
+    <string name="reg_ema_pending">EMA en attente</string>
+    <string name="reg_problem_ema_pending">Numéro EMA en attente.</string>
+    <string name="reg_choose_new_ema">Choisir le nouveau joueur EMA</string>
+    <string name="reg_ema_request_title">Données pour l'inscription à l'EMA</string>
+    <string name="reg_ema_request_hint">Envoyez-les à la fédération. Quand le numéro arrive, ajoutez la personne dans les joueurs EMA et choisissez-la ici : elle reçoit un e-mail avec son numéro.</string>
+    <string name="reg_ema_self_managed">D'un autre pays : la personne obtient le numéro EMA auprès de sa propre association ou fédération. S'il n'arrive pas avant la clôture des inscriptions, l'inscription est retirée automatiquement.</string>
+    <string name="reg_national_id">Pièce d'identité</string>
+    <string name="reg_address">Adresse</string>
+    <string name="reg_postal_code">Code postal</string>
+    <string name="reg_phone">Téléphone</string>
+    <string name="reg_photo">Photo</string>
+    <string name="reg_no_photo">Pas de photo</string>
 </resources>

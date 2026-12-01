@@ -208,6 +208,14 @@ export type HourlyDecision = {
   weeklyReport: boolean;
 };
 
+/**
+ * The registrations closed on their last day ([closesOn]) and the people from another country without an EMA number
+ * have not gone away yet: once per close date ([doneFor]), also when the organizer closed them earlier by hand.
+ */
+export function emaCleanupDue(params: { now: LocalTime; closesOn: string | null; doneFor: string | null }): boolean {
+  return params.closesOn != null && params.now.date > params.closesOn && params.doneFor !== params.closesOn;
+}
+
 export function hourlyDecision(params: {
   now: LocalTime;
   status: RegistrationPhase;

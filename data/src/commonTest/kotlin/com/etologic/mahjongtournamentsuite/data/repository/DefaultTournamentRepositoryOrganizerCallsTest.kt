@@ -186,6 +186,34 @@ class DefaultTournamentRepositoryOrganizerCallsTest {
     }
 
     @Test
+    fun aChangeDuringTheTournamentSendsTheChoiceOfTheHeadReferee() = runTest {
+        val server = Server()
+        val repository = repository(server)
+
+        assertIs<AppResult.Success<PlayerCountOutcome>>(
+            repository.changePlayerCount(
+                PlayerCountChangeRequest(
+                    tournamentId = "t1",
+                    numTries = 1,
+                    players = listOf(TournamentPlayer(id = 1, name = "", team = 0)),
+                    tables = emptyList(),
+                    removedSlotIds = listOf(2),
+                    fromRound = 2,
+                    keepResults = false,
+                    teamPointsByRound = false,
+                    sendEmails = true,
+                ),
+            ),
+        )
+
+        val sent = server.body("POST /tournaments/t1/player-count")
+        assertTrue(""""fromRound":2""" in sent, sent)
+        assertTrue(""""keepResults":false""" in sent, sent)
+        assertTrue(""""teamPointsByRound":false""" in sent, sent)
+        assertTrue(""""sendEmails":true""" in sent, sent)
+    }
+
+    @Test
     fun aVenueLinkGivesThePlaceWhenTheServerFindsOne() = runTest {
         val server = Server()
         val repository = repository(server)
