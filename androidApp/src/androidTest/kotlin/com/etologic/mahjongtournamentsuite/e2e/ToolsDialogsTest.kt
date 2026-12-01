@@ -33,7 +33,7 @@ class ToolsDialogsTest : AdminE2eTest() {
     }
 
     @Test
-    fun selectAllShownSelectsThePlayersAndOffersTheirInvitations() = e2e {
+    fun selectAllShownSelectsThePlayersAndOffersTheirInvitations() {
         openPlayers()
         c.waitForText("40 players")
         c.clickButton("Select all shown (40)")
