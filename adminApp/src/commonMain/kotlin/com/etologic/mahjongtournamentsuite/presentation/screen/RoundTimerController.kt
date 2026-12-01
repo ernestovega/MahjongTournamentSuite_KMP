@@ -102,6 +102,14 @@ data class RoundTimerState(
         return tournament.roundSchedules.firstOrNull { it.roundId == roundId }?.startTime?.trim()?.ifEmpty { null } ?: "00:00"
     }
 
+    /**
+     * The milliseconds left of the match time for the alerts of the Timer: below zero once the time is over (the clock
+     * shows 0:00 then), and null while the clock is paused or not started, because then no moment of the clock comes.
+     */
+    fun alertRemainingMs(deviceNowMs: Long): Long? = clock?.takeIf { !it.isPaused }?.let { clock ->
+        clock.durationMs(durationMinutes) - clock.elapsedMs(serverNow(deviceNowMs))
+    }
+
     fun totalSeconds(): Long = (clock?.durationMs(durationMinutes) ?: (durationMinutes * 60_000L)) / 1000
 }
 

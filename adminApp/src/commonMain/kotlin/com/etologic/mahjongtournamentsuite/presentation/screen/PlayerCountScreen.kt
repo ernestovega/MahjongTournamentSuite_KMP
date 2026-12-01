@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -68,9 +66,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountRules
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawBackupRunningNote
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationDialog
@@ -88,6 +88,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -132,7 +133,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.pc_drawn_again_rounds
 import mahjongtournamentsuite.adminapp.generated.resources.pc_during_notice
 import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_failed
 import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_none
+import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_send
 import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_sent
+import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_skip
+import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_title
 import mahjongtournamentsuite.adminapp.generated.resources.pc_empty_slot
 import mahjongtournamentsuite.adminapp.generated.resources.pc_from_to
 import mahjongtournamentsuite.adminapp.generated.resources.pc_info
@@ -187,6 +191,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.pc_sure_text
 import mahjongtournamentsuite.adminapp.generated.resources.pc_sure_text_during
 import mahjongtournamentsuite.adminapp.generated.resources.pc_team_changes
 import mahjongtournamentsuite.adminapp.generated.resources.pc_team_count
+import mahjongtournamentsuite.adminapp.generated.resources.pc_teams_all
+import mahjongtournamentsuite.adminapp.generated.resources.pc_teams_all_info
 import mahjongtournamentsuite.adminapp.generated.resources.pc_teams_complete
 import mahjongtournamentsuite.adminapp.generated.resources.pc_teams_incomplete
 import mahjongtournamentsuite.adminapp.generated.resources.pc_teams_propose
@@ -294,6 +300,7 @@ fun PlayerCountScreen(
                     emailFailed = changed.emailFailed.map { names[it] ?: it },
                     during = loaded?.takeIf { it.duringTournament }?.let { it.firstRoundToDraw..tournament.numRounds },
                     extraMeetings = changed.extraMeetings,
+                    emailsAsked = form.sendEmails,
                     onClose = onBack,
                 )
             }
@@ -342,7 +349,7 @@ fun PlayerCountScreen(
                 scope.launch {
                     val removed = PlayerCountRules.removedSlots(form.chosen)
                     val target = form.targetOf(tournament)
-                    val during = PlayerCountDuring.of(loaded, form.keepResults, form.teamPointsByRound)
+                    val during = PlayerCountDuring.of(loaded, form.keepResults, form.teamPointsByRound, form.sendEmails)
                     val changed = presenter.change(tournament, loaded.slots, target, removed, form.waiting, form.teamMoves, during) {
                         tries = it.tried
                         backup = it.backup
@@ -382,6 +389,8 @@ internal data class PlayerCountForm(
     val keepResults: Boolean = true,
     /** During the tournament, with teams: the points of a person who changes team go to the team of each round. */
     val teamPointsByRound: Boolean = true,
+    /** During the tournament: emails to the people who stay and the people who leave (Ernesto, 1-dic). */
+    val sendEmails: Boolean = true,
 ) {
     /** True when, with teams, some team stays incomplete after the removal: the step Teams shows. */
     fun needsTeams(tournament: Tournament, data: PlayerCountData): Boolean =
@@ -421,6 +430,7 @@ internal data class PlayerCountForm(
                     it.teamMoves.flatMap { (slot, team) -> listOf(slot, team) },
                     it.keepResults,
                     it.teamPointsByRound,
+                    it.sendEmails,
                 )
             },
             restore = { saved ->
@@ -433,6 +443,7 @@ internal data class PlayerCountForm(
                     teamMoves = (values[4] as List<*>).map { it as Int }.chunked(2).associate { it[0] to it[1] },
                     keepResults = values.getOrNull(5) as? Boolean ?: true,
                     teamPointsByRound = values.getOrNull(6) as? Boolean ?: true,
+                    sendEmails = values.getOrNull(7) as? Boolean ?: true,
                 )
             },
         )
@@ -862,11 +873,14 @@ internal fun ColumnScope.TeamsContent(
     val players = data.players()
     val teamNames = data.teams.associate { it.id to it.name }
     fun nameOf(team: Int) = teamNames[team] ?: "Team $team"
+    // By hand, every team can take part (Ernesto, 1-dic): a person of a complete team leaves room for another one.
+    var allTeams by rememberSaveable { mutableStateOf(false) }
     // The teams in play: the incomplete ones, and the ones a move touched (complete now, or left without people).
     val involved = (
         PlayerCountRules.incompleteTeams(players, form.chosen).keys +
             form.teamMoves.values +
-            data.slots.filter { it.id in form.teamMoves }.map { it.team }
+            data.slots.filter { it.id in form.teamMoves }.map { it.team } +
+            (if (allTeams) PlayerCountRules.teamsAfter(players, form.chosen, form.teamMoves).keys else emptySet())
         ).distinct().sorted()
     val after = PlayerCountRules.teamsAfter(players, form.chosen, form.teamMoves).filterKeys { it in involved }
     val open = PlayerCountRules.incompleteTeams(players, form.chosen, form.teamMoves)
@@ -907,6 +921,14 @@ internal fun ColumnScope.TeamsContent(
                 enabled = form.teamMoves.isNotEmpty(),
                 modifier = Modifier.testTag("playerCountTeamsReset"),
             ) { ButtonText(stringResource(Res.string.pc_teams_reset)) }
+        }
+        MtsSwitchRow(
+            checked = allTeams,
+            onCheckedChange = { allTeams = it },
+            modifier = Modifier.fillMaxWidth().testTag("playerCountTeamsAll"),
+        ) {
+            Text(stringResource(Res.string.pc_teams_all), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            InfoTooltipIcon(stringResource(Res.string.pc_teams_all_info))
         }
         after.forEach { (team, members) ->
             val from = dragged?.let { id -> after.entries.first { id in it.value }.key }
@@ -1203,6 +1225,14 @@ private fun ColumnScope.DuringReviewContent(
                 onChoose = { onFormChange(form.copy(teamPointsByRound = it)) },
             )
         }
+        PointsChoice(
+            title = stringResource(Res.string.pc_emails_title),
+            first = stringResource(Res.string.pc_emails_send),
+            second = stringResource(Res.string.pc_emails_skip),
+            firstChosen = form.sendEmails,
+            tag = "playerCountSendEmails",
+            onChoose = { onFormChange(form.copy(sendEmails = it)) },
+        )
         Text(
             stringResource(Res.string.pc_note_during),
             modifier = Modifier.fillMaxWidth(),
@@ -1324,8 +1354,10 @@ internal fun ColumnScope.DoneContent(
     noEmail: List<String>,
     emailFailed: List<String>,
     onClose: () -> Unit,
-    /** During the tournament, the rounds drawn again: nobody got an email. */
+    /** During the tournament, the rounds drawn again. */
     during: IntRange? = null,
+    /** During the tournament: the organizer asked for the emails; without them, a reminder to tell the room. */
+    emailsAsked: Boolean = true,
     /** The meetings allowed beyond the rule to draw the rounds left in time. */
     extraMeetings: Int = 0,
 ) {
@@ -1348,10 +1380,13 @@ internal fun ColumnScope.DoneContent(
         if (during != null) {
             MtsDialogText(stringResource(Res.string.pc_done_text_during, roundsText(during)))
             if (extraMeetings > 0) InfoNotice(stringResource(Res.string.pc_done_extra_meetings), Modifier.testTag("playerCountExtraMeetings"))
-            MtsDialogText(stringResource(Res.string.pc_done_tell_room), modifier = Modifier.testTag("playerCountTellRoom"))
-            return@ScrollableColumnWithScrollbar
+            if (!emailsAsked) {
+                MtsDialogText(stringResource(Res.string.pc_done_tell_room), modifier = Modifier.testTag("playerCountTellRoom"))
+                return@ScrollableColumnWithScrollbar
+            }
+        } else {
+            MtsDialogText(stringResource(Res.string.pc_done_text, now))
         }
-        MtsDialogText(stringResource(Res.string.pc_done_text, now))
         MtsDialogText(pluralStringResource(Res.plurals.pc_emails_sent, emailsSent, emailsSent), modifier = Modifier.testTag("playerCountEmailsSent"))
         // The organizer tells these people by hand: they have no email, or the email failed.
         if (noEmail.isNotEmpty()) BulletGroup(stringResource(Res.string.pc_emails_none), noEmail, "playerCountNoEmail")
@@ -1395,7 +1430,7 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
 /** The rounds of [rounds] after "the tables": "of rounds 3 to 5", or "of round 5" when it is only one. */
 @Composable
 private fun roundsText(rounds: IntRange): String = if (rounds.first == rounds.last) {
-        stringResource(Res.string.pc_round_one, rounds.first)
-    } else {
-        stringResource(Res.string.pc_rounds_span, rounds.first, rounds.last)
-    }
+    stringResource(Res.string.pc_round_one, rounds.first)
+} else {
+    stringResource(Res.string.pc_rounds_span, rounds.first, rounds.last)
+}

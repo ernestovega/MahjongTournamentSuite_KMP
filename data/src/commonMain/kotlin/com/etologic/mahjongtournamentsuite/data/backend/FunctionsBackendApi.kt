@@ -30,7 +30,8 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.ManagedUserDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.ManagedUsersResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.MembersResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.MyTournamentsResponseDto
-import com.etologic.mahjongtournamentsuite.data.backend.dto.NoEmaNumberRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.NoEmaRegistrationRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.OwnEmaNumberRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.OkResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.OwnRegistrationDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.PasswordResetRequestDto
@@ -993,7 +994,9 @@ class FunctionsBackendApi(
         null,
     )
 
-    suspend fun requestWithoutEmaNumber(tournamentId: String, request: NoEmaNumberRequestDto): OkResponseDto = registrationCall(HttpMethod.Post, "/registrations/${tournamentId.encodeURLPath()}/no-ema", null, null, request)
+    suspend fun registerWithoutEma(idToken: String?, tournamentId: String, request: NoEmaRegistrationRequestDto): RegisterResultDto = registrationCall(HttpMethod.Post, "/registrations/${tournamentId.encodeURLPath()}/no-ema", idToken, null, request)
+
+    suspend fun setOwnEmaNumber(idToken: String?, token: String?, tournamentId: String, emaId: String): OwnRegistrationDto = registrationCall(HttpMethod.Put, "/registrations/${tournamentId.encodeURLPath()}/me/ema", idToken, token, OwnEmaNumberRequestDto(emaId))
 
     suspend fun adminRegistrations(idToken: String, tournamentId: String): AdminRegistrationsDto = get(path = "/tournaments/$tournamentId/registrations", idToken = idToken)
 

@@ -167,6 +167,7 @@ class PlayerCountPresenter(
                 fromRound = during?.fromRound,
                 keepResults = during?.keepResults ?: true,
                 teamPointsByRound = during?.teamPointsByRound ?: true,
+                sendEmails = during?.sendEmails ?: false,
             ),
         ).trackAction(telemetry, TelemetryAction.PLAYER_COUNT_CHANGED)
         return when (changed) {
@@ -187,9 +188,11 @@ data class PlayerCountDuring(
     val keepResults: Boolean = true,
     /** With teams, the points of a person who changes team go to the team of each round; false: all to the new team. */
     val teamPointsByRound: Boolean = true,
+    /** Emails to the people who stay and the people who leave (Ernesto, 1-dic: offered, never forced). */
+    val sendEmails: Boolean = false,
 ) {
     companion object {
         /** The choice for [data], or null before the first hand. */
-        fun of(data: PlayerCountData, keepResults: Boolean, teamPointsByRound: Boolean): PlayerCountDuring? = if (!data.duringTournament) null else PlayerCountDuring(data.firstRoundToDraw, data.played, keepResults, teamPointsByRound)
+        fun of(data: PlayerCountData, keepResults: Boolean, teamPointsByRound: Boolean, sendEmails: Boolean = false): PlayerCountDuring? = if (!data.duringTournament) null else PlayerCountDuring(data.firstRoundToDraw, data.played, keepResults, teamPointsByRound, sendEmails)
     }
 }

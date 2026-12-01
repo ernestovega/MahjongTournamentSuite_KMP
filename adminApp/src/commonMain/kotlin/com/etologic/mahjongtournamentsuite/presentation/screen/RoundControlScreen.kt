@@ -1235,7 +1235,7 @@ internal fun ConfirmDialog(
             text = { MtsDialogText(message) },
             confirmButton = {
                 // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
-                MtsDialogButtons(stacked = true) {
+                MtsDialogButtons {
                     FocusedButton(onClick = onConfirm) { ButtonText(confirm) }
                     FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                 }

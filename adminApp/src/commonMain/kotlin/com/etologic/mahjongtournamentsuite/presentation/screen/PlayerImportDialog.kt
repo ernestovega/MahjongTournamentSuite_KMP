@@ -258,13 +258,13 @@ fun PlayerImportDialog(
                             // The buttons go at the end of the table, inside its scroll (Ernesto, 29-nov-2026).
                             Box(Modifier.weight(1f)) {
                                 ImportPreviewContent(preview = preview, playerNameOf = playerNameOf) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
-                                        TextButton(onClick = picker::launch) { ButtonText(stringResource(Res.string.import_choose_other_file)) }
+                                    MtsDialogButtons {
                                         Button(
                                             enabled = preview.canApply,
                                             onClick = { if (preview.existingPlayers > 0) confirming = true else apply(current) },
                                         ) { ButtonText(stringResource(Res.string.import_apply_count, preview.importedPlayers)) }
+                                        TextButton(onClick = picker::launch) { ButtonText(stringResource(Res.string.import_choose_other_file)) }
+                                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                                     }
                                 }
                             }

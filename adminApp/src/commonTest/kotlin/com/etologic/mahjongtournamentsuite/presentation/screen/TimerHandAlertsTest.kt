@@ -1,8 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_MATCH_DURATION_MINUTES
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
+import com.etologic.mahjongtournamentsuite.domain.model.RoundClock
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
@@ -27,35 +29,35 @@ class TimerHandAlertsTest {
     @Test
     fun theFirstLoadOnlyLearnsWhatIsThere() {
         val tracker = TimerHandAlertTracker()
-        assertEquals(emptyList(), tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40, chicken = false), hand(2, winner = 2, score = 8, chicken = true)))))
+        assertEquals(emptyList(), tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 40, chicken = false), hand(2, winner = 2, score = 8, chicken = true)))))
     }
 
     @Test
     fun aBestHandShowsOnlyWhenItBeatsTheHighest() {
         val tracker = TimerHandAlertTracker()
-        tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40))))
-        assertEquals(emptyList(), tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40), hand(2, winner = 2, score = 40)))), "a tie does not beat it")
-        val alerts = tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40), hand(2, winner = 2, score = 40), hand(3, winner = 3, score = 64))))
+        tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 40))))
+        assertEquals(emptyList(), tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 40), hand(2, winner = 2, score = 40)))), "a tie does not beat it")
+        val alerts = tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 40), hand(2, winner = 2, score = 40), hand(3, winner = 3, score = 64))))
         assertEquals(listOf<TimerHandAlert>(TimerHandAlert.BestHand(playerId = 3, roundId = 1, tableId = 1, handId = 3, handScore = 64)), alerts)
         assertEquals("best-1-1-3-64", alerts.single().id)
         assertEquals(TimerAlertKind.BEST_HAND, alerts.single().kind)
-        assertEquals(emptyList(), tracker.update(snapshot(table(1, 1, hand(3, winner = 3, score = 64)))), "the same hand again says nothing")
+        assertEquals(emptyList(), tracker.seen(snapshot(table(1, 1, hand(3, winner = 3, score = 64)))), "the same hand again says nothing")
     }
 
     @Test
     fun aHandCorrectedDownLowersTheHighest() {
         val tracker = TimerHandAlertTracker()
-        tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 88))))
-        tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 30))))
-        val alerts = tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 30)), table(1, 2, hand(1, winner = 5, score = 50))))
+        tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 88))))
+        tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 30))))
+        val alerts = tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 30)), table(1, 2, hand(1, winner = 5, score = 50))))
         assertEquals(50, (alerts.single() as TimerHandAlert.BestHand).handScore)
     }
 
     @Test
     fun everyNewChickenHandShowsInTheOrderItWasDone() {
         val tracker = TimerHandAlertTracker()
-        tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 8, chicken = true))))
-        val alerts = tracker.update(
+        tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 8, chicken = true))))
+        val alerts = tracker.seen(
             snapshot(
                 table(1, 1, hand(1, winner = 1, score = 8, chicken = true), hand(2, winner = 2, score = 8, chicken = true, doneAt = 2_000)),
                 table(1, 2, hand(1, winner = 6, score = 8, chicken = true, doneAt = 1_000)),
@@ -70,8 +72,8 @@ class TimerHandAlertsTest {
     fun handsNotDoneWonByASubstituteOrInHiddenRoundsDoNotCount() {
         val tracker = TimerHandAlertTracker()
         val players = listOf(TournamentPlayer(id = 4, name = "", team = 1, substitution = PlayerSubstitution(SubstitutionReason.ILLNESS, fromRound = 2)))
-        tracker.update(snapshot(players = players, tournament = tournament(hiddenFrom = 3)))
-        val alerts = tracker.update(
+        tracker.seen(snapshot(players = players, tournament = tournament(hiddenFrom = 3)))
+        val alerts = tracker.seen(
             snapshot(
                 table(1, 1, hand(1, winner = 1, score = 8, chicken = true, done = false), hand(2, winner = 0, score = 10, chicken = true)),
                 table(2, 1, hand(1, winner = 4, score = 90, chicken = true)),
@@ -87,10 +89,10 @@ class TimerHandAlertsTest {
     @Test
     fun aBestTableScoreShowsWhenAClosedTableBeatsTheHighest() {
         val tracker = TimerHandAlertTracker()
-        tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40))))
-        assertEquals(emptyList(), tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-50, 200, -75, -75), completed = false))), "an open table does not count yet")
-        assertEquals(emptyList(), tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-40, 120, -40, -40)))), "a tie does not beat it")
-        val alerts = tracker.update(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-50, 200, -75, -75))))
+        tracker.seen(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40))))
+        assertEquals(emptyList(), tracker.seen(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-50, 200, -75, -75), completed = false))), "an open table does not count yet")
+        assertEquals(emptyList(), tracker.seen(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-40, 120, -40, -40)))), "a tie does not beat it")
+        val alerts = tracker.seen(snapshot(scoredTable(1, 1, listOf(120, -40, -40, -40)), scoredTable(1, 2, listOf(-50, 200, -75, -75))))
         assertEquals(listOf<TimerHandAlert>(TimerHandAlert.BestTableScore(playerId = 2, roundId = 1, tableId = 2, tableScore = 200)), alerts)
         assertEquals("table-1-2-2-200", alerts.single().id)
         assertEquals(TimerAlertKind.BEST_TABLE_SCORE, alerts.single().kind)
@@ -100,8 +102,8 @@ class TimerHandAlertsTest {
     fun theTableScoresOfSubstitutesAndHiddenRoundsDoNotCount() {
         val tracker = TimerHandAlertTracker()
         val players = listOf(TournamentPlayer(id = 1, name = "", team = 1, substitution = PlayerSubstitution(SubstitutionReason.ILLNESS, fromRound = 2)))
-        tracker.update(snapshot(players = players, tournament = tournament(hiddenFrom = 3)))
-        val alerts = tracker.update(
+        tracker.seen(snapshot(players = players, tournament = tournament(hiddenFrom = 3)))
+        val alerts = tracker.seen(
             snapshot(
                 scoredTable(2, 1, listOf(300, -100, -100, -100)),
                 scoredTable(3, 1, listOf(-100, 400, -150, -150)),
@@ -116,14 +118,36 @@ class TimerHandAlertsTest {
     @Test
     fun manyAtOnceAllShowInTheOrderTheyHappened() {
         val tracker = TimerHandAlertTracker()
-        tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40))))
-        val alerts = tracker.update(
+        tracker.seen(snapshot(table(1, 1, hand(1, winner = 1, score = 40))))
+        val alerts = tracker.seen(
             snapshot(
                 table(1, 1, hand(1, winner = 1, score = 40), *Array(5) { hand(it + 2, winner = 2, score = 8, chicken = true, doneAt = 10L + it * 10) }),
                 table(1, 2, hand(1, winner = 5, score = 64, doneAt = 25)),
             ),
         )
         assertEquals(listOf("chicken-1-1-2", "chicken-1-1-3", "best-1-2-1-64", "chicken-1-1-4", "chicken-1-1-5", "chicken-1-1-6"), alerts.map { it.id })
+    }
+
+    @Test
+    fun aBestHandScoreShowsWhenWhatTheWinnerGotBeatsTheHighest() {
+        val tracker = TimerHandAlertTracker()
+        // 40 on a discard: 40 + 24 = 64.
+        tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40, loser = 2))))
+        // 24 by self-draw: (24 + 8) x 3 = 96. A higher hand score but not a higher hand value: only its own alert.
+        val selfDraw = tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40, loser = 2), hand(2, winner = 3, score = 24, doneAt = 5))))
+        assertEquals(listOf<TimerHandAlert>(TimerHandAlert.BestHandScore(playerId = 3, roundId = 1, tableId = 1, handId = 2, handScore = 96)), selfDraw)
+        assertEquals("hand-score-1-1-2-96", selfDraw.single().id)
+        assertEquals(TimerAlertKind.BEST_HAND_SCORE, selfDraw.single().kind)
+        // 72 on a discard pays 96: a tie, so no hand score alert, but a new best hand value.
+        val tie = tracker.update(
+            snapshot(table(1, 1, hand(1, winner = 1, score = 40, loser = 2), hand(2, winner = 3, score = 24), hand(3, winner = 4, score = 72, loser = 1))),
+        )
+        assertEquals(listOf("best-1-1-3-72"), tie.map { it.id })
+        // 88 on a discard pays 112: both alerts, the hand value first.
+        val both = tracker.update(
+            snapshot(table(1, 1, hand(1, winner = 1, score = 40, loser = 2), hand(2, winner = 3, score = 24), hand(3, winner = 4, score = 72, loser = 1), hand(4, winner = 2, score = 88, loser = 1))),
+        )
+        assertEquals(listOf("best-1-1-4-88", "hand-score-1-1-4-112"), both.map { it.id })
     }
 
     @Test
@@ -137,9 +161,24 @@ class TimerHandAlertsTest {
         assertEquals(0, timerAlertWaitMs(5 * 60_000L - 4_000))
         assertEquals(14_000, timerAlertWaitMs(10_000), "the end of the time")
         assertEquals(4_000, timerAlertWaitMs(0))
+        assertEquals(0, timerAlertWaitMs(-4_000), "the time is over: alerts show again a few seconds after the end")
+        assertEquals(0, timerAlertWaitMs(-3_600_000))
         assertEquals(20_000, timerAlertWaitMs(60 * 60_000L + 16_000), "the hour")
         assertEquals(10_000, timerAlertWaitMs(15 * 60_000L + 6_000))
         assertEquals(10_000, timerAlertWaitMs(30 * 60_000L + 6_000))
+    }
+
+    @Test
+    fun aClockWhoseTimeIsOverHoldsNoAlert() {
+        // A finished round stays at 0:00 with its clock running: the alerts must show again (Ernesto, 2026-12-01).
+        val clock = RoundClock(roundId = 1, startedAtMs = 0)
+        val state = RoundTimerState(tournament = tournament(), roundId = 1, clocks = listOf(clock))
+        val end = DEFAULT_MATCH_DURATION_MINUTES * 60_000L
+        assertEquals(30_000, state.alertRemainingMs(end - 30_000))
+        assertEquals(-60_000, state.alertRemainingMs(end + 60_000))
+        assertEquals(0, timerAlertWaitMs(state.alertRemainingMs(end + 60_000)))
+        assertEquals(null, state.copy(clocks = listOf(clock.copy(pausedAtMs = 1_000))).alertRemainingMs(end), "a paused clock")
+        assertEquals(null, RoundTimerState(tournament = tournament(), roundId = 1).alertRemainingMs(end), "a round not started")
     }
 
     @Test
@@ -152,6 +191,9 @@ class TimerHandAlertsTest {
         val table = TimerHandAlert.BestTableScore(1, 1, 1, 200)
         assertFalse(table.countedBy(snapshot()), "the tournaments do not count them by default")
         assertTrue(table.countedBy(snapshot(tournament = tournament().copy(countBestTableScores = true))))
+        val paid = TimerHandAlert.BestHandScore(1, 1, 1, 1, 96)
+        assertFalse(paid.countedBy(snapshot()), "the tournaments do not count them by default")
+        assertTrue(paid.countedBy(snapshot(tournament = tournament().copy(countBestHandScores = true))))
     }
 
     @Test
@@ -223,10 +265,13 @@ class TimerHandAlertsTest {
         hands = hands.toList(),
     )
 
-    private fun hand(id: Int, winner: Int, score: Int, chicken: Boolean = false, done: Boolean = true, doneAt: Long? = null) = TableHand(
+    /** The alerts of the tests written before the best hand scores, which every hand with a winner also gives. */
+    private fun TimerHandAlertTracker.seen(snapshot: RankingSnapshot) = update(snapshot).filter { it.kind != TimerAlertKind.BEST_HAND_SCORE }
+
+    private fun hand(id: Int, winner: Int, score: Int, chicken: Boolean = false, done: Boolean = true, doneAt: Long? = null, loser: Int? = null) = TableHand(
         handId = id,
         playerWinnerId = if (winner < 0) "" else winner.toString(),
-        playerLooserId = "",
+        playerLooserId = loser?.toString().orEmpty(),
         handScore = score.toString(),
         isChickenHand = chicken,
         isDone = done,

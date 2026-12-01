@@ -39,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountOutcome
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
@@ -573,21 +574,143 @@ class PlayerCountUiTest {
         onNodeWithText("The tables of rounds 2 to 3.").assertExists()
         click("playerCountKeepResults-false")
         see("playerCountKeepResults-false").assertIsSelected()
+        // Emails are offered, sent by default, and skipped here (Ernesto, 1-dic).
+        see("playerCountSendEmails-true").assertIsSelected()
+        click("playerCountSendEmails-false")
+        see("playerCountSendEmails-false").assertIsSelected()
         click("playerCountConfirmButton")
         onNodeWithText("The tables of rounds 2 to 3 are drawn again.", substring = true).assertIsDisplayed()
         click("playerCountSureButton")
         waitForDone()
-        see("playerCountTellRoom").assertIsDisplayed()
+        onNodeWithText("Nobody got an email: tell the room. The apps already show the new tables.").assertIsDisplayed()
+        assertTrue(onAllNodesWithTag("playerCountEmailsSent").fetchSemanticsNodes().isEmpty())
 
         val request = world.server.playerCountRequest!!
         assertEquals(2, request.fromRound)
         assertEquals(false, request.keepResults)
+        assertEquals(false, request.sendEmails)
         assertEquals(listOf(5, 6, 7, 8), request.removedSlotIds)
         // Only rounds 2 and 3, 4 tables each, and nobody meets a rival of round 1 again.
         assertEquals(listOf(2, 3), request.tables.map { it.roundId }.distinct().sorted())
         assertEquals(8, request.tables.size)
         val round1 = (1..5).map { table -> (1..4).map { (table - 1) * 4 + it }.toSet() }
         request.tables.forEach { table -> assertTrue(round1.none { it.intersect(table.playerIds.toSet()).size > 1 }, "$table") }
+    }
+
+    @Test
+    fun duringTheTournamentTheEmailsGoByDefaultAndTheResultSaysWhoGotNone() = runComposeUiTest {
+        val world = World(individual.copy(numRounds = 3, hasTableData = true), slots(20)).apply {
+            played(1)
+            server.playerCountEmails = server.playerCountEmails.copy(emailsSent = 15, noEmail = listOf("10000005"), emailFailed = listOf("10000007"))
+        }
+        showScreen(world, started = true)
+        listOf(1, 5, 9, 13).forEach { click("playerCountSlot-$it") }
+        click("playerCountContinue")
+        onNodeWithText("Send an email to the people who stay and the people who leave").assertExists()
+        see("playerCountKeepResults-true").assertIsSelected()
+        makeTheDraw()
+        waitForDone()
+        onNodeWithText("The tables of rounds 2 to 3 have a new draw. The people who left stay in the rankings, struck through.").assertIsDisplayed()
+        onNodeWithText("15 people got an email.").assertIsDisplayed()
+        onNodeWithText("#5 · Name 5").assertIsDisplayed()
+        onNodeWithText("#7 · Name 7").assertIsDisplayed()
+        assertTrue(onAllNodesWithTag("playerCountTellRoom").fetchSemanticsNodes().isEmpty())
+
+        val request = world.server.playerCountRequest!!
+        assertEquals(true, request.sendEmails)
+        assertEquals(true, request.keepResults)
+        assertEquals(listOf(1, 5, 9, 13), request.removedSlotIds)
+        // A whole table of round 1 never sits again: everyone left meets new rivals.
+        val round1 = (1..5).map { table -> (1..4).map { (table - 1) * 4 + it }.toSet() }
+        request.tables.forEach { table -> assertTrue(round1.none { it.intersect(table.playerIds.toSet()).size > 1 }, "$table") }
+    }
+
+    @Test
+    fun duringTheTournamentEveryTeamCanBeReorganizedByHand() = runComposeUiTest {
+        val teamsTournament = individual.copy(isTeams = true, numRounds = 3, hasTableData = true)
+        val teams = (1..5).map { TournamentTeam(it, "Team $it", (1..4).map { slot -> (it - 1) * 4 + slot }) }
+        val world = World(teamsTournament, slots(20, isTeams = true), teams).apply {
+            // Round 1 with people of 4 different teams at every table: table t has the slots t, t + 5, t + 10 and t + 15.
+            (1..5).forEach { table ->
+                val ids = (0 until 4).map { seat -> seat * 5 + table }
+                server.seed(syncTable(roundId = 1, tableId = table, eastScore = "10").copy(playerIds = ids), syncHands("10"))
+            }
+        }
+        showScreen(world, started = true)
+        listOf(1, 2, 3, 5).forEach { click("playerCountSlot-$it") }
+        click("playerCountContinue")
+        see("playerCountTeamsStatus").assertTextEquals("Incomplete teams: 2.")
+        // Only the incomplete teams, until every team is shown.
+        if (onAllNodesWithTag("playerCountTeam-3").fetchSemanticsNodes().isNotEmpty()) throw AssertionError("team 3 shown")
+        click("playerCountTeamsAll")
+        see("playerCountTeamsAll").assertIsOn()
+        see("playerCountTeam-3").assertExists()
+        see("playerCountTeam-5").assertExists()
+        // A person of a complete team goes to team 1, and team 3 is incomplete now too.
+        click("playerCountMove-9")
+        click("playerCountMoveTo-9-1")
+        see("playerCountTeamsStatus").assertTextEquals("Incomplete teams: 3.")
+        // The 4 completes team 3, and the 6, 7 and 8 complete team 1: every team has 4.
+        click("playerCountMove-4")
+        click("playerCountMoveTo-4-3")
+        listOf(6, 7, 8).forEach {
+            click("playerCountMove-$it")
+            click("playerCountMoveTo-$it-1")
+        }
+        see("playerCountTeamsStatus").assertTextEquals("Every team has 4 players.")
+        click("playerCountTeamsContinue")
+        // The head referee chooses where the points of a person who changes team go.
+        see("playerCountTeamPoints-true").assertIsSelected()
+        // The review is long with the team changes: its choices are scrolled into view first.
+        listOf("playerCountTeamPoints-false", "playerCountSendEmails-false").forEach {
+            press()
+            onNodeWithTag(it).performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithTag(it).assertIsSelected()
+        }
+        makeTheDraw()
+        waitForDone()
+
+        val request = world.server.playerCountRequest!!
+        if (request.teamPointsByRound) throw AssertionError("teamPointsByRound")
+        if (request.fromRound != 2) throw AssertionError("fromRound ${request.fromRound}")
+        val teamOf = request.players.associate { it.id to it.team }
+        if (listOf(teamOf[9], teamOf[4], teamOf[6], teamOf[7], teamOf[8]) != listOf(1, 3, 1, 1, 1)) throw AssertionError("teams $teamOf")
+        if (request.players.groupBy { it.team }.values.map { it.size } != listOf(4, 4, 4, 4)) throw AssertionError("sizes $teamOf")
+        // Teammates never share a table, also in the rounds drawn again.
+        request.tables.forEach { table -> if (table.playerIds.map { teamOf[it] }.toSet().size != 4) throw AssertionError("$table $teamOf") }
+        if (request.tables.map { it.roundId }.distinct().sorted() != listOf(2, 3)) throw AssertionError("rounds ${request.tables}")
+    }
+
+    @Test
+    fun thePeopleWhoLeftBeforeAreNotListedAgain() = runComposeUiTest {
+        val players = slots(24).map { if (it.id > 20) it.copy(withdrawal = PlayerWithdrawal(fromRound = 2)) else it }
+        val world = World(individual.copy(numRounds = 3, hasTableData = true), players).apply { played(1, players = 24) }
+        showScreen(world, started = true)
+        see("playerCountSlot-20").assertExists()
+        (21..24).forEach { assertTrue(onAllNodesWithTag("playerCountSlot-$it").fetchSemanticsNodes().isEmpty(), "slot $it") }
+        listOf(17, 18, 19, 20).forEach { click("playerCountSlot-$it") }
+        see("playerCountChosen").assertTextEquals("Marked: 4. Tables that leave: 1.")
+        click("playerCountContinue")
+        click("playerCountSendEmails-false")
+        makeTheDraw()
+        waitForDone()
+        val request = world.server.playerCountRequest!!
+        assertEquals((1..16).toList(), request.players.map { it.id }.sorted())
+        assertEquals(listOf(17, 18, 19, 20), request.removedSlotIds)
+    }
+
+    @Test
+    fun duringTheTournamentPeopleOnlyLeaveInWholeTables() = runComposeUiTest {
+        val world = World(individual.copy(numRounds = 3, hasTableData = true), slots(20)).apply { played(1) }
+        showScreen(world, started = true)
+        listOf(1, 2, 3).forEach { click("playerCountSlot-$it") }
+        see("playerCountContinue").assertIsNotEnabled()
+        click("playerCountSlot-4")
+        see("playerCountContinue").assertIsEnabled()
+        // 16 is the minimum: nobody else can leave.
+        see("playerCountSlot-5").assertIsNotEnabled()
+        assertTrue(onAllNodesWithTag("playerCountMore").fetchSemanticsNodes().isEmpty())
     }
 
     @Test

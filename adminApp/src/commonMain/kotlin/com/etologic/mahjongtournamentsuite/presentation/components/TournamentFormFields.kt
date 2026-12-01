@@ -28,7 +28,6 @@ import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.CalendarLocale
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DateRangePickerDefaults
@@ -523,9 +522,9 @@ fun TournamentDatePickerDialog(
 
     TrackedDialog("TournamentDatePicker") {
         DialogBackHandler(onDismiss = onDismiss)
-        DatePickerDialog(
+        MtsDatePickerDialog(
             onDismissRequest = onDismiss,
-            confirmButton = {
+            buttons = {
                 FocusedTextButton(
                     enabled = state.selectedDateMillis != null,
                     onClick = {
@@ -534,8 +533,6 @@ fun TournamentDatePickerDialog(
                 ) {
                     ButtonText(stringResource(Res.string.ok))
                 }
-            },
-            dismissButton = {
                 FocusedTextButton(onClick = onDismiss) {
                     ButtonText(stringResource(Res.string.cancel))
                 }
@@ -734,15 +731,8 @@ fun TournamentDateRangePickerDialog(
                                 }
                             },
                         )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            FocusedTextButton(onClick = onDismiss) {
-                                ButtonText(stringResource(Res.string.cancel))
-                            }
+                        // OK on top and Cancel under it, centered, like every dialog (Ernesto, 2026-12-01).
+                        MtsDialogButtons(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                             FocusedTextButton(
                                 enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
                                 onClick = {
@@ -757,6 +747,9 @@ fun TournamentDateRangePickerDialog(
                                 },
                             ) {
                                 ButtonText(stringResource(Res.string.ok))
+                            }
+                            FocusedTextButton(onClick = onDismiss) {
+                                ButtonText(stringResource(Res.string.cancel))
                             }
                         }
                     }

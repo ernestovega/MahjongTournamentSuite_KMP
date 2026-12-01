@@ -54,7 +54,8 @@ object RegistrationsCsv {
                 registration.email,
                 firstName,
                 lastName,
-                registration.emaId,
+                // Without an EMA number yet the column stays empty: the id of the registration means nothing outside.
+                if (registration.emaPending) "" else registration.emaId,
                 registration.country,
                 if (data.isTeams) data.teamOf(registration)?.name.orEmpty() else "",
                 registration.foodRestrictions,

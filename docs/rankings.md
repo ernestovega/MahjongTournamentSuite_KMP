@@ -13,8 +13,9 @@ The screen cycles through these views:
 1. Player ranking.
 2. Team ranking, for team tournaments only.
 3. Chicken hands, when chicken hands exist.
-4. Best hands, when scored hands exist.
+4. Best hand values, when scored hands exist.
 5. Best table scores, when the tournament shows them and a table has a positive score.
+6. Best hand scores, when the tournament shows them and a hand has a winner.
 
 Each view is one scrollable list. Empty special-hand views are not included in the cycle.
 
@@ -53,9 +54,10 @@ Players are sorted by:
 
 Players without a chicken hand do not appear in this view. The view shows the ten best players, like Best hands.
 
-## Best-hand ranking rules
+## Best-hand-value ranking rules
 
-The calculation uses hands with a valid winner and numeric hand score. It shows the ten highest hands; a player can
+The best hands were renamed **best hand values** (Ernesto, 2026-12-01): only the value of the hand counts, whoever paid
+it. The code keeps the names `countBestHands` and `bestHands`. The calculation uses hands with a valid winner and numeric hand score. It shows the ten highest hands; a player can
 appear more than once. Hands are sorted by:
 
 1. Hand score, from highest to lowest.
@@ -70,6 +72,17 @@ the highest score of a player in one table: the sum of the hands and penalties o
 and positive scores count, and a table that a substitute played does not count for the person replaced. The order is
 the table score, then the total tournament points, then the total score of the player. The player app shows the round
 and the table of each score.
+
+## Best-hand-score ranking rules
+
+The switch **Best hand scores** (`countBestHandScores`, off by default and for old tournaments) adds a prize for the
+points that the winner of a hand gets from the other players, without penalties (Ernesto, 2026-12-01): on a discard,
+the value plus 8 from the discarder and 8 from each of the other two (value + 24); by self-draw, the value plus 8 from
+each of the three ((value + 8) x 3). So the same hand by self-draw beats it on a discard. `TableHand.winnerPoints`
+(domain) computes it. The list shows the ten highest; a player can appear more than once. Hands won by a substitute do
+not count for the person replaced. The order is the hand score, then the total tournament points, then the total score
+of the winner. The player app shows the round and the table of each hand. The projected Timer has its own alert, "New
+best hand score", with its switch in Timer control.
 
 Every tie of every ranking goes by table points, then score (Ernesto, 2026-11-29): no special tiebreak, so the apps
 do not explain them.

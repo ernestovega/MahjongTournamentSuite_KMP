@@ -19,7 +19,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
-import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
+import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
@@ -101,7 +101,8 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     override suspend fun leaveTeam(tournamentId: String) = AppResult.Success(own!!)
     override suspend fun addTeamMember(tournamentId: String, emaId: String) = AppResult.Success(own!!)
     override suspend fun removeTeamMember(tournamentId: String, emaId: String) = AppResult.Success(own!!)
-    override suspend fun requestWithoutEmaNumber(tournamentId: String, request: NoEmaNumberRequest) = AppResult.Success(Unit)
+    override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = AppResult.Success(RegisterResult(RegistrationStatus.CONFIRMED, null, "", null))
+    override suspend fun setOwnEmaNumber(tournamentId: String, emaId: String) = AppResult.Success(own!!)
     override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> = error("admin")
     override suspend fun adminAdd(tournamentId: String, registration: NewRegistration): AppResult<AdminRegistration> = error("admin")
     override suspend fun adminUpdate(tournamentId: String, emaId: String, update: RegistrationUpdate): AppResult<AdminRegistration> = error("admin")

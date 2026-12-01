@@ -1,13 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 
-import { auth, db } from "../firebase";
+import { auth, db, storage } from "../firebase";
 import { badRequest, conflict, forbidden, HttpError, notFound } from "../api/httpError";
 import { bumpGlobalDataVersion } from "./dataVersionsService";
 import type { Language } from "./i18n";
 import { LANGUAGES } from "./i18n";
 import { sendEmail } from "./mailService";
-import { EMA_PLAYER_REGISTRY_COLLECTION, publicPhotoOf, readAccountPhoto, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
+import { EMA_PLAYER_REGISTRY_COLLECTION, publicPhotoOf, readAccountPhoto, storePhotoFile, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
+import { threeLetterCountryCodeToIso2, WORLD_COUNTRY_CODES } from "./countryCodes";
 import { readSpreadsheetRecords } from "./playerImport";
 import {
   isValidEmail,
@@ -29,6 +30,15 @@ import {
   type ExtraAnswers,
   type ExtraField,
 } from "./registrationExtras";
+import {
+  emaAssignedEmail,
+  emaPendingParagraph,
+  emaRemovedEmail,
+  emaRequestEmail,
+  organizationEmaRemovedEmail,
+  organizationEmaSentEmail,
+  type EmaRequestDetails,
+} from "./registrationEmaEmails";
 import {
   extrasAddedEmail,
   leftEmail,
@@ -81,15 +91,34 @@ export type StoredRegistration = {
   fileEmaId: string | null;
   /** The answers to the extra options, as the document keeps them: [readExtraAnswers] checks them against the fields. */
   extras: unknown;
+  /**
+   * Registered without an EMA number ([EMA_PENDING] in [problems]) by a person from another country than the
+   * tournament: it gets the number itself, and loses the place when the registrations close without it.
+   */
+  emaSelfManaged: boolean;
+  /** The details for the EMA registration of a person from the country of the tournament. Only the organizers see them. */
+  emaRequest: EmaRequestDetails | null;
 };
 
-/** The problems that stop the draw: the person has no EMA number to play with. */
-export const EMA_PROBLEMS = ["INVALID_EMA", "DUPLICATE_EMA", "EMA_NOT_FOUND"];
+/**
+ * The person registered without an EMA number and waits for it: the place is kept, and the draw waits for the number
+ * (docs/registrations.md, "Without an EMA number").
+ */
+export const EMA_PENDING = "EMA_PENDING";
 
-/** The id of a registration: its EMA number, or `row-<line>` for a row of an import without a valid one. */
+/** The problems that stop the draw: the person has no EMA number to play with. */
+export const EMA_PROBLEMS = ["INVALID_EMA", "DUPLICATE_EMA", "EMA_NOT_FOUND", EMA_PENDING];
+
+/** The id of a registration without an EMA number: `noema-` and random letters and digits. */
+const NO_EMA_ID = /^noema-[a-z0-9]{8,24}$/;
+
+/**
+ * The id of a registration: its EMA number, `row-<line>` for a row of an import without a valid one, or `noema-...` for
+ * a person who registered without one.
+ */
 export function validateRegistrationId(value: unknown): string {
   const id = String(value ?? "").trim();
-  return /^row-\d{1,4}$/.test(id) ? id : validateEmaId(id);
+  return /^row-\d{1,4}$/.test(id) || NO_EMA_ID.test(id) ? id : validateEmaId(id);
 }
 
 /** What everyone sees: no email, no payment, no food restrictions. */
@@ -103,6 +132,8 @@ export type PublicRegistration = {
   teamId: string | null;
   /** The photo of the account of the person, or else the photo of its EMA player. Both are public. */
   photoUrl?: string | null;
+  /** Only when true: the person registered without an EMA number and waits for it. Then [emaId] is `noema-...`. */
+  emaPending?: boolean;
 };
 
 export type RegistrationTeamView = { id: string; name: string; captainEmaId: string; members: string[] };
@@ -130,6 +161,9 @@ export type AdminRegistration = Omit<PublicRegistration, "status"> & {
   fileEmaId: string | null;
   /** The answers to the extra options. Private. */
   extras: ExtraAnswers;
+  /** Only with [emaPending]: see [StoredRegistration.emaSelfManaged] and [StoredRegistration.emaRequest]. */
+  emaSelfManaged?: boolean;
+  emaRequest?: EmaRequestDetails | null;
 };
 
 export type OwnRegistration = Omit<PublicRegistration, "status"> & {
@@ -142,6 +176,8 @@ export type OwnRegistration = Omit<PublicRegistration, "status"> & {
   sharedEmail: boolean;
   /** The answers to the extra options. Private. */
   extras: ExtraAnswers;
+  /** Only with [emaPending]: the person gets its EMA number itself, and writes it here when it has it. */
+  emaSelfManaged?: boolean;
 };
 
 const REGISTRATIONS = "registrations";
@@ -200,7 +236,26 @@ function toStored(doc: FirebaseFirestore.DocumentSnapshot): StoredRegistration {
     problems: Array.isArray(doc.get("problems")) ? (doc.get("problems") as unknown[]).map(String) : [],
     fileEmaId: typeof doc.get("fileEmaId") === "string" ? String(doc.get("fileEmaId")) : null,
     extras: doc.get("extras") ?? null,
+    emaSelfManaged: doc.get("emaSelfManaged") === true,
+    emaRequest: readEmaRequest(doc.get("emaRequest")),
   };
+}
+
+function readEmaRequest(value: unknown): EmaRequestDetails | null {
+  if (value == null || typeof value !== "object") return null;
+  const map = value as Record<string, unknown>;
+  return {
+    nationalId: String(map.nationalId ?? ""),
+    address: String(map.address ?? ""),
+    postalCode: String(map.postalCode ?? ""),
+    phone: String(map.phone ?? ""),
+    photoUrl: typeof map.photoUrl === "string" && map.photoUrl !== "" ? map.photoUrl : null,
+  };
+}
+
+/** True while the person waits for its EMA number. */
+export function isEmaPending(registration: { problems: string[] }): boolean {
+  return registration.problems.includes(EMA_PENDING);
 }
 
 /** The local date of the venue today, yyyy-MM-dd. */
@@ -285,6 +340,7 @@ function toPublic(registration: StoredRegistration & { position: number }): Publ
     status: registration.status === "WAITING" ? "WAITING" : "CONFIRMED",
     position: registration.position,
     teamId: registration.teamId,
+    ...(isEmaPending(registration) ? { emaPending: true } : {}),
   };
 }
 
@@ -422,6 +478,7 @@ export async function adminRegistrations(tournamentId: string): Promise<{
         problems: registration.problems,
         fileEmaId: registration.fileEmaId,
         extras: answersOf(tournament, registration),
+        ...(isEmaPending(registration) ? { emaSelfManaged: registration.emaSelfManaged, emaRequest: registration.emaRequest } : {}),
       };
     }),
     teams: await listTeams(tournament, nonPending),
@@ -733,6 +790,7 @@ async function ownView(tournament: TournamentForRegistrations, registration: Sto
     manageToken: registration.manageToken,
     sharedEmail: registration.email !== "" && all.some((other) => other.emaId !== registration.emaId && other.email === registration.email),
     extras: answersOf(tournament, registration),
+    ...(isEmaPending(registration) ? { emaSelfManaged: registration.emaSelfManaged } : {}),
   };
 }
 
@@ -757,9 +815,28 @@ export async function confirmRegistration(params: { tournamentId: string; token:
   await logChange(tournament, "registered", registration);
   await sendSafely(registration.email, registeredEmail(registration.language, {
     tournament: tournament.name, person: registration.name, link: manageLink(tournament.ref.id, registration.manageToken),
-    waitingPosition: placed.status === "WAITING" ? placed.position : null,
+    waitingPosition: placed.status === "WAITING" ? placed.position : null, note: emaNoteOf(tournament, registration),
   }));
+  if (isEmaPending(registration)) await sendEmaRequest(tournament, registration);
   return ownView(tournament, { ...registration, status: placed.status });
+}
+
+/** The paragraph about the pending EMA number in the emails of the person, or nothing. */
+function emaNoteOf(tournament: TournamentForRegistrations, registration: StoredRegistration): string | undefined {
+  if (!isEmaPending(registration)) return undefined;
+  return emaPendingParagraph(registration.language, { selfManaged: registration.emaSelfManaged, closesOn: tournament.settings.closesOn });
+}
+
+/** The organization learns that a person without an EMA number has a place, with the details for the federation. */
+async function sendEmaRequest(tournament: TournamentForRegistrations, registration: StoredRegistration): Promise<void> {
+  await sendSafely(tournament.contactEmail, emaRequestEmail(organizationLanguage(tournament.hostCountry), {
+    tournament: tournament.name,
+    person: registration.name,
+    country: registration.country,
+    email: registration.email,
+    selfManaged: registration.emaSelfManaged,
+    details: registration.emaSelfManaged ? null : registration.emaRequest,
+  }), registration.email);
 }
 
 /**
@@ -813,6 +890,7 @@ export async function cancelOwnRegistration(params: { tournamentId: string; uid:
   assertBeforeDraw(tournament);
   await leaveTeamOf(tournament, registration);
   await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).delete();
+  await deleteEmaRequestPhoto(tournament.ref.id, registration.emaId);
   if (registration.status === "PENDING") return;
   await logChange(tournament, "left", registration);
   // The place that is free goes to the first of the waiting list: the organization reads both in one email.
@@ -946,6 +1024,199 @@ export async function requestWithoutEmaNumber(params: {
   if (!sent) throw new HttpError(502, "email_failed", "The email could not be sent. Try again.");
 }
 
+/** The longest text of each detail for the EMA registration. */
+const MAX_EMA_DETAIL = { nationalId: 40, address: 200, postalCode: 20, phone: 40 };
+/** The photo for the EMA registration: the app sends a small square image, so 1.5 MB is plenty. */
+const MAX_EMA_PHOTO_BYTES = 1_500_000;
+
+/** The two-letter code of a country (the host country of a tournament) from the three-letter code of a person. */
+export function sameCountry(personCountry: string, hostCountry: string): boolean {
+  const iso2 = threeLetterCountryCodeToIso2[personCountry.trim().toUpperCase()] ?? "";
+  return iso2 !== "" && iso2 === hostCountry.trim().toUpperCase();
+}
+
+function emaDetail(value: unknown, max: number, code: string): string {
+  const text = String(value ?? "").trim().replace(/\s+/g, " ");
+  if (text === "") throw badRequest("Write all the details for the EMA registration", { code });
+  return text.slice(0, max);
+}
+
+/**
+ * A person without an EMA number registers (Ernesto, 2026-12-01). The place is kept with the EMA number pending, so the
+ * draw waits for it (EMA_PENDING). Only the federation of the country of the person registers it at the EMA:
+ * - From the country of the tournament: the person gives the details that the federation needs (national ID, address,
+ *   postal code, phone and an optional photo). The organization gets them in an email, asks the federation, and writes
+ *   the number in the registration when it arrives: the person gets it in an email.
+ * - From another country ([StoredRegistration.emaSelfManaged]): the person gets the number from its own association or
+ *   federation, and writes it in its registration. When the registrations close without it, the registration goes
+ *   away (runRegistrationsHour).
+ * As any registration without an account, it waits for the link of the email. A signed-in account confirms at once
+ * with the email of the account.
+ */
+export async function registerWithoutEma(params: {
+  tournamentId: string;
+  uid: string | null;
+  name: unknown;
+  country: unknown;
+  email: unknown;
+  foodRestrictions: unknown;
+  consent: boolean;
+  extras?: unknown;
+  nationalId?: unknown;
+  address?: unknown;
+  postalCode?: unknown;
+  phone?: unknown;
+  photo?: unknown;
+  language: Language;
+}): Promise<RegisterResult> {
+  const tournament = await loadTournament(params.tournamentId);
+  assertOpen(tournament);
+  const extras = parseExtraAnswers(tournament.settings.extras, params.extras ?? {}, true);
+  const name = String(params.name ?? "").trim().replace(/\s+/g, " ").slice(0, 100);
+  if (name.length < 2) throw badRequest("Write your name", { code: "INVALID_NAME" });
+  const country = String(params.country ?? "").trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(country) || threeLetterCountryCodeToIso2[country] == null || !WORLD_COUNTRY_CODES.has(threeLetterCountryCodeToIso2[country])) {
+    throw badRequest("Choose your country", { code: "INVALID_COUNTRY" });
+  }
+  const food = normalizeFoodRestrictions(params.foodRestrictions);
+  if (food !== "" && !params.consent) throw badRequest("The food restrictions need the consent", { code: "CONSENT_REQUIRED" });
+  const accountEmail = params.uid == null ? null : (await auth.getUser(params.uid).catch(() => null))?.email?.toLowerCase() ?? null;
+  const email = accountEmail ?? normalizedEmail(params.email);
+  const selfManaged = !sameCountry(country, tournament.hostCountry);
+  let details: Omit<EmaRequestDetails, "photoUrl"> | null = null;
+  let photo: { contentType: string; dataBase64: string } | null = null;
+  if (!selfManaged) {
+    details = {
+      nationalId: emaDetail(params.nationalId, MAX_EMA_DETAIL.nationalId, "INVALID_NATIONAL_ID"),
+      address: emaDetail(params.address, MAX_EMA_DETAIL.address, "INVALID_ADDRESS"),
+      postalCode: emaDetail(params.postalCode, MAX_EMA_DETAIL.postalCode, "INVALID_POSTAL_CODE"),
+      phone: emaDetail(params.phone, MAX_EMA_DETAIL.phone, "INVALID_PHONE"),
+    };
+    if (params.photo != null && typeof params.photo === "object") {
+      const raw = params.photo as Record<string, unknown>;
+      const dataBase64 = String(raw.dataBase64 ?? "").trim();
+      if (dataBase64 !== "") {
+        if (Buffer.byteLength(dataBase64, "base64") > MAX_EMA_PHOTO_BYTES) throw badRequest("The photo is too big", { code: "PHOTO_TOO_BIG" });
+        photo = { contentType: String(raw.contentType ?? "").trim().toLowerCase(), dataBase64 };
+      }
+    }
+  }
+  // One person, one registration: the same email and name without an EMA number count as the same person.
+  const all = (await tournament.ref.collection(REGISTRATIONS).get()).docs.map(toStored);
+  const same = all.find((other) => isEmaPending(other) && other.email === email && other.name.toLowerCase() === name.toLowerCase());
+  if (same != null && same.status !== "PENDING") throw conflict("You are already registered", { code: "ALREADY_REGISTERED" });
+  const id = same?.emaId ?? `noema-${randomBytes(9).toString("hex").slice(0, 16)}`;
+  const photoUrl = photo == null ? null : await storePhotoFile({ folder: EMA_REQUEST_PHOTOS, id: `${tournament.ref.id}_${id}`, ...photo });
+  const sharedEmail = all.some((other) => other.emaId !== id && other.email === email);
+  const token = newToken();
+  const base = {
+    emaId: id,
+    name,
+    country,
+    email,
+    paid: false,
+    teamId: null,
+    language: params.language,
+    source: "SELF",
+    manageToken: token,
+    extras,
+    problems: [EMA_PENDING],
+    emaSelfManaged: selfManaged,
+    emaRequest: details == null ? FieldValue.delete() : { ...details, photoUrl },
+    ...(params.uid != null ? { uid: params.uid } : {}),
+    ...(same == null ? { createdAt: FieldValue.serverTimestamp() } : {}),
+  };
+  const registration: StoredRegistration = {
+    emaId: id, name, country, email, status: "PENDING", order: 0, paid: false, teamId: null, language: params.language,
+    source: "SELF", manageToken: token, pendingUntil: null, problems: [EMA_PENDING], fileEmaId: null, extras,
+    emaSelfManaged: selfManaged, emaRequest: details == null ? null : { ...details, photoUrl },
+  };
+  if (accountEmail != null) {
+    await saveFoodRestrictions(id, food, params.consent);
+    const placed = await placeRegistration(tournament, id, base);
+    await refreshCounters(tournament);
+    await logChange(tournament, "registered", registration);
+    await sendSafely(email, registeredEmail(params.language, {
+      tournament: tournament.name, person: name, link: manageLink(tournament.ref.id, token),
+      waitingPosition: placed.status === "WAITING" ? placed.position : null, sharedEmail, note: emaNoteOf(tournament, registration),
+    }));
+    await sendEmaRequest(tournament, registration);
+    return { status: placed.status, position: placed.position, emailHint: emailHint(email), manageToken: token };
+  }
+  await tournament.ref.collection(REGISTRATIONS).doc(id).set({
+    ...base,
+    status: "PENDING",
+    order: Date.now(),
+    pendingUntil: Date.now() + PENDING_HOURS * 3_600_000,
+    pendingFood: food,
+    pendingConsent: params.consent,
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  const sent = await sendSafely(email, verifyEmail(params.language, {
+    tournament: tournament.name, person: name, link: manageLink(tournament.ref.id, token), sharedEmail,
+  }));
+  if (!sent) throw new HttpError(502, "email_failed", "The email could not be sent. Try again.");
+  return { status: "PENDING", position: null, emailHint: emailHint(email), manageToken: null };
+}
+
+/** The folder of the photos for the EMA registration: `<tournamentId>_<registrationId>.<extension>`. */
+const EMA_REQUEST_PHOTOS = "emaRequestPhotos";
+
+/** Deletes the photo for the EMA registration of a registration, if it has one. */
+export async function deleteEmaRequestPhoto(tournamentId: string, registrationId: string): Promise<void> {
+  if (!registrationId.startsWith("noema-")) return;
+  try {
+    await storage.deleteFiles({ prefix: `${EMA_REQUEST_PHOTOS}/${tournamentId}_${registrationId}.` });
+  } catch (error) {
+    console.error("Deleting the photo for an EMA registration failed", error);
+  }
+}
+
+/**
+ * The person from another country writes the EMA number that its federation gave it. The registration moves to the
+ * number, with the name and country of the EMA registry, and the organization gets an email to check it.
+ */
+export async function setOwnEmaNumber(params: { tournamentId: string; uid: string | null; token: string | null; emaId: unknown }): Promise<OwnRegistration> {
+  const { tournament, registration } = await resolveOwnRegistration(params);
+  assertBeforeDraw(tournament);
+  if (!isEmaPending(registration)) throw conflict("The registration has an EMA number", { code: "HAS_EMA_NUMBER" });
+  if (registration.status === "PENDING") throw conflict("Confirm the registration first", { code: "PENDING" });
+  const newId = await changeEmaNumber(tournament, registration.emaId, params.emaId);
+  const moved = toStored(await tournament.ref.collection(REGISTRATIONS).doc(newId).get());
+  await sendSafely(tournament.contactEmail, organizationEmaSentEmail(organizationLanguage(tournament.hostCountry), {
+    tournament: tournament.name, person: registration.name, emaId: newId, registryName: moved.name,
+  }), registration.email);
+  return ownView(tournament, moved);
+}
+
+/**
+ * The registrations closed: the people from another country who still have no EMA number lose their registration,
+ * each with an email, and the organization gets one email with all of them. Their places go to the waiting list.
+ * Returns how many went away.
+ */
+export async function removeUnresolvedEma(tournament: TournamentForRegistrations): Promise<number> {
+  const all = (await tournament.ref.collection(REGISTRATIONS).get()).docs.map(toStored);
+  const unresolved = all.filter((registration) => isEmaPending(registration) && registration.emaSelfManaged).sort(byOrder);
+  if (unresolved.length === 0) return 0;
+  for (const registration of unresolved) {
+    await leaveTeamOf(tournament, registration);
+    await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).delete();
+    await deleteEmaRequestPhoto(tournament.ref.id, registration.emaId);
+    if (registration.status === "PENDING") continue;
+    await logChange(tournament, "removed", registration);
+    await sendSafely(registration.email, emaRemovedEmail(registration.language, { tournament: tournament.name, contact: tournament.contactEmail || "—" }));
+  }
+  const removed = unresolved.filter((registration) => registration.status !== "PENDING");
+  await refreshCounters(tournament);
+  if (removed.length > 0) {
+    await sendSafely(tournament.contactEmail, organizationEmaRemovedEmail(organizationLanguage(tournament.hostCountry), {
+      tournament: tournament.name, removed: removed.map((registration) => registration.name),
+    }));
+  }
+  if (removed.some((registration) => registration.status === "CONFIRMED")) await promoteFromWaitingList(tournament);
+  return removed.length;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Organizers.
 
@@ -1038,7 +1309,16 @@ export async function adminUpdateRegistration(params: {
   if (changesTheDraw) assertBeforeDraw(tournament);
   let emaId = validateRegistrationId(params.emaId);
   if (params.newEmaId != null && String(params.newEmaId).trim() !== "" && String(params.newEmaId).trim() !== emaId) {
+    const old = await tournament.ref.collection(REGISTRATIONS).doc(emaId).get();
+    const wasPending = old.exists && isEmaPending(toStored(old));
     emaId = await changeEmaNumber(tournament, emaId, params.newEmaId);
+    if (wasPending) {
+      // The EMA number arrived: the person gets it (Ernesto, 2026-12-01).
+      const moved = toStored(await tournament.ref.collection(REGISTRATIONS).doc(emaId).get());
+      await sendSafely(moved.email, emaAssignedEmail(moved.language, {
+        tournament: tournament.name, person: moved.name, emaId, link: manageLink(tournament.ref.id, moved.manageToken),
+      }));
+    }
   }
   const ref = tournament.ref.collection(REGISTRATIONS).doc(emaId);
   const doc = await ref.get();
@@ -1084,9 +1364,12 @@ async function changeEmaNumber(tournament: TournamentForRegistrations, id: strin
   const [oldDoc, taken] = await Promise.all([oldRef.get(), newRef.get()]);
   if (!oldDoc.exists) throw missing("Registration not found", { code: "REGISTRATION_NOT_FOUND" });
   if (taken.exists) throw conflict("This EMA number is already registered", { code: "ALREADY_REGISTERED" });
-  const { fileEmaId: _fileEmaId, importFood: _importFood, ...data } = oldDoc.data() as FirebaseFirestore.DocumentData;
+  const {
+    fileEmaId: _fileEmaId, importFood: _importFood, emaSelfManaged: _selfManaged, emaRequest: _emaRequest, ...data
+  } = oldDoc.data() as FirebaseFirestore.DocumentData;
   const problems = toStored(oldDoc).problems.filter((problem) => !EMA_PROBLEMS.includes(problem));
-  const food = typeof _importFood === "string" ? _importFood : "";
+  // A person without an EMA number kept its food restrictions under the id of the registration.
+  const food = typeof _importFood === "string" ? _importFood : id.startsWith("noema-") ? await foodRestrictionsOf(id) : "";
   const batch = db.batch();
   batch.set(newRef, {
     ...data, emaId: person.emaId, name: person.name, country: person.country, problems, updatedAt: FieldValue.serverTimestamp(),
@@ -1097,8 +1380,10 @@ async function changeEmaNumber(tournament: TournamentForRegistrations, id: strin
     const team = await tournament.ref.collection(TEAMS).doc(teamId).get();
     if (team.exists && team.get("captainEmaId") === id) batch.update(team.ref, { captainEmaId: person.emaId });
   }
+  if (id.startsWith("noema-")) batch.delete(db.doc(`${PERSON_PRIVATE}/${id}`));
   await batch.commit();
   if (food !== "") await saveFoodRestrictions(person.emaId, food, true);
+  await deleteEmaRequestPhoto(tournament.ref.id, id);
   return person.emaId;
 }
 
@@ -1112,6 +1397,7 @@ export async function adminRemoveRegistration(params: { tournamentId: string; em
   const registration = toStored(doc);
   await leaveTeamOf(tournament, registration);
   await doc.ref.delete();
+  await deleteEmaRequestPhoto(tournament.ref.id, registration.emaId);
   await refreshCounters(tournament);
   if (registration.status === "PENDING") return;
   await logChange(tournament, "removed", registration);
@@ -1251,6 +1537,7 @@ export async function removeExpiredPending(tournament: TournamentForRegistration
   const batch = db.batch();
   expired.forEach((doc) => batch.delete(doc.ref));
   await batch.commit();
+  for (const doc of expired) await deleteEmaRequestPhoto(tournament.ref.id, doc.id);
   return expired.length;
 }
 

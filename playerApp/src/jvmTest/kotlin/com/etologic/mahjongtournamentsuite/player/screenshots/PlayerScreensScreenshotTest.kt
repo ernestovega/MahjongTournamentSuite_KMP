@@ -326,6 +326,19 @@ class PlayerScreensScreenshotTest {
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** The best hand scores of the ranking: what the winner got from the others, a self-draw paid by three. */
+    @Test
+    fun tournamentRankingHandScores() = playerScreenshots(
+        "tournament-ranking-hand-scores",
+        ready = {
+            openTab(MainTab.RANKING)
+            val tab = playerText("ranking_hand_score_short")
+            waitForText(tab)
+            onAllNodesWithText(tab).onFirst().performClick()
+            waitForIdle()
+        },
+    ) { nav -> TournamentScreen(nav, ONGOING) }
+
     /** The results are hidden from round 3 until the prize giving: the ranking after round 2 with its frozen notice. */
     @Test
     fun tournamentRankingHidden() = playerScreenshots(

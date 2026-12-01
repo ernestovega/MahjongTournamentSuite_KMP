@@ -1464,8 +1464,9 @@ function buildTournament(spec: TournamentSpec, registry: Registry, avoidStored: 
     isTeams: spec.isTeams,
     countBestHands: spec.countBestHands,
     countChickenHands: spec.countChickenHands,
-    // The test tournaments that count the best hands also show the best table scores.
+    // The test tournaments that count the best hands also show the best table and hand scores.
     countBestTableScores: spec.countBestHands,
+    countBestHandScores: spec.countBestHands,
     ...(spec.match ? {
       matchDurationMinutes: spec.match.durationMinutes,
       matchEndMode: spec.match.endMode,
@@ -1585,8 +1586,9 @@ function buildRegistrationTournament(spec: TournamentSpec, registry: Registry, a
     isTeams: spec.isTeams,
     countBestHands: spec.countBestHands,
     countChickenHands: spec.countChickenHands,
-    // The test tournaments that count the best hands also show the best table scores.
+    // The test tournaments that count the best hands also show the best table and hand scores.
     countBestTableScores: spec.countBestHands,
+    countBestHandScores: spec.countBestHands,
     ...(spec.match ? {
       matchDurationMinutes: spec.match.durationMinutes,
       matchEndMode: spec.match.endMode,

@@ -36,8 +36,35 @@ the player app, and the import of the old Google Form.
   The link of the emails (`/registration?t=<tournament>&k=<token>`, the old `/inscripcion/gestionar?...` still works) confirms the email and keeps a token in
   the app (the web leaves it out of the address at once). With that token the person manages its registration without
   an account.
-- **No EMA number:** "I have no EMA number" sends a message to the organization, which creates the EMA player in the
-  admin app and registers the person. The registrations never create accounts or EMA players.
+- **No EMA number:** "I have no EMA number" registers the person with the number pending (see "Without an EMA
+  number"). The registrations never create accounts or EMA players.
+
+## Without an EMA number
+
+Asked by Ernesto on 2026-12-01. The person registers like everyone else (name, country, email, food, extra options)
+and keeps the place while the EMA number is pending. Only the federation of the person's own country can register it at
+the EMA, so the form depends on the country (`sameCountryAs`: the three-letter code of the person against the two-letter
+`hostCountry` of the tournament):
+
+- **Same country as the tournament:** the person also gives national ID, address, postal code, phone and, optionally, a
+  photo (at most 1.5 MB, in Storage at `emaRequestPhotos/<tournament>_<id>`). Once the registration is confirmed the
+  organization gets an email with those details (reply-to the person) to send them to the federation. In the admin app
+  the Edit of the registration shows them in a card ("Details for the EMA registration") that can be selected and
+  copied. When the number arrives the organizer adds the EMA player and picks it with "Choose the new EMA player": the
+  registration takes the number (`changeEmaNumber`) and the person gets an email with it. Its details and photo are
+  deleted then.
+- **Another country:** no details. The person reads that it must get the number from its local association or its
+  federation and write it in "Your registration" ("I have my EMA number", `PUT /registrations/{id}/me/ema`) or send it to
+  the organization; the number must be in the EMA registry and the organization gets an email to check it. If it still
+  has no number when the registrations close (the day after `closesOn`), the hourly job removes it
+  (`removeUnresolvedEma`, once per close date: `registration.emaCleanupDoneFor`), emails the person and the
+  organization, and the waiting list moves up. Same-country registrations are never removed this way.
+
+The registration id is `noema-<16 hex>`; `problems` holds `EMA_PENDING`, which blocks the draw like the other EMA
+problems. The public list and the CSV show "EMA pending" / an empty EMA number. Without an account the email link is
+still needed (`PENDING` until it is opened); the same email and name reuse the pending registration, and an email
+registers at most 5 people an hour per tournament. Route: `POST /registrations/{id}/no-ema` with `register: true` (the
+apps before 2026-12 send no `register` and only write a message to the organization, which still works).
 - **Food restrictions** (allergies, intolerances, diets) are private: only the organizers and the person see them.
   They can be health data, so the app asks for an explicit consent. They are stored in `personPrivate/{emaId}`, so they
   belong to the person and its account, and not to one tournament.
@@ -206,6 +233,7 @@ A link name cannot be a page of the site (`admin`, `api`, `api-docs`, `privacy`,
 `Registrations.kt`). A new top-level page of the site must go in both lists. The organizer can change
 it later in the Public link tile of the Registrations screen.
 | `personPrivate/{emaId}` | the food restrictions and their consent |
+| `registrations/{noema-id}.emaRequest`, `emaRequestPhotos/` (Storage) | the details for the EMA registration of a person without an EMA number, deleted when the number arrives or with the purge |
 
 The scheduled function `registrationsHourly` deletes the expired pending registrations, closes on the last day, sends
 the team reminders and the weekly report. Cloud Scheduler does not exist in Madrid, so the schedule runs in Belgium
@@ -217,7 +245,7 @@ account of the functions can run it (`registrationHourRelay.ts`).
 
 The privacy policy promises it (section "Tournament registrations"). Every night at 03:00 UTC the hourly job runs
 `purgeFinishedRegistrations` (`registrationJobs.ts`): 30 days after `eventEndDate` each registration loses its email and
-its `manageToken`, `registrationLog` is deleted, and `personPrivate/{emaId}` is deleted for a person without an account
+its `manageToken` (and a pending EMA number its `emaRequest` and photo), `registrationLog` is deleted, and `personPrivate/{emaId}` is deleted for a person without an account
 who is not registered in a tournament that ended less than 30 days ago. The tournament gets `registrationsPurgedAt`, so
 it is done once. An account keeps its food restrictions in its profile.
 
