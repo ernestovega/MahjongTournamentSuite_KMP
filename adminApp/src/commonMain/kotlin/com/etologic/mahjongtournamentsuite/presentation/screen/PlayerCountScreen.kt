@@ -77,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconBu
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
@@ -585,14 +586,16 @@ internal fun ColumnScope.ChooseContent(
             val shown = data.waiting.filter { it.matches(form.query) }
             if (shown.isEmpty() && form.query.isNotBlank()) item(key = "waiting-none") { Hint(stringResource(Res.string.pc_no_match)) }
             items(shown, key = { "waiting-${it.emaId}" }) { person ->
-                ChoiceRow(
-                    title = "${person.position}. ${person.name}",
-                    detail = person.emaId,
-                    checked = person.emaId in form.waiting,
-                    enabled = true,
-                    tag = "playerCountWaiting-${person.emaId}",
-                    onToggle = { onFormChange(form.toggleWaiting(person.emaId, newSlots)) },
-                )
+                ListItemMotion {
+                    ChoiceRow(
+                        title = "${person.position}. ${person.name}",
+                        detail = person.emaId,
+                        checked = person.emaId in form.waiting,
+                        enabled = true,
+                        tag = "playerCountWaiting-${person.emaId}",
+                        onToggle = { onFormChange(form.toggleWaiting(person.emaId, newSlots)) },
+                    )
+                }
             }
         }
         item(key = "leave") {
@@ -613,17 +616,19 @@ internal fun ColumnScope.ChooseContent(
             val shown = data.slots.filter { it.matches(form.query, teamNames[it.team]) }
             if (shown.isEmpty() && form.query.isNotBlank()) item(key = "slots-none") { Hint(stringResource(Res.string.pc_no_match)) }
             items(shown, key = { "slot-${it.id}" }) { slot ->
-                val checked = slot.id in form.chosen
-                // With teams, the team of each person under the name, so the organizer sees which teams break.
-                val team = if (isTeams) teamNames[slot.team] ?: "Team ${slot.team}" else null
-                ChoiceRow(
-                    title = if (slot.emaId == null) stringResource(Res.string.pc_empty_slot, slot.id) else slot.label(),
-                    detail = listOfNotNull(team, slot.emaId).joinToString(" · ").ifEmpty { null },
-                    checked = checked,
-                    enabled = checked || !full,
-                    tag = "playerCountSlot-${slot.id}",
-                    onToggle = { onFormChange(form.toggleChosen(slot.id, maxChosen)) },
-                )
+                ListItemMotion {
+                    val checked = slot.id in form.chosen
+                    // With teams, the team of each person under the name, so the organizer sees which teams break.
+                    val team = if (isTeams) teamNames[slot.team] ?: "Team ${slot.team}" else null
+                    ChoiceRow(
+                        title = if (slot.emaId == null) stringResource(Res.string.pc_empty_slot, slot.id) else slot.label(),
+                        detail = listOfNotNull(team, slot.emaId).joinToString(" · ").ifEmpty { null },
+                        checked = checked,
+                        enabled = checked || !full,
+                        tag = "playerCountSlot-${slot.id}",
+                        onToggle = { onFormChange(form.toggleChosen(slot.id, maxChosen)) },
+                    )
+                }
             }
         }
     }

@@ -73,10 +73,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
@@ -328,17 +330,19 @@ fun CombinationsScreen(navController: NavHostController) {
                     shown.groupBy { it.points }.forEach { (points, group) ->
                         stickyHeader(key = "points-$points") { PointsHeader(points, rowModifier) }
                         items(group, key = { it.id }) { combination ->
-                            CombinationRow(
-                                combination = combination,
-                                name = names.getValue(combination.id),
-                                description = descriptions.getValue(combination.id),
-                                expanded = showAll != (combination.id in toggled),
-                                onFold = {
-                                    toggled = if (combination.id in toggled) toggled - combination.id else toggled + combination.id
-                                },
-                                onOpen = { opened = combination.id },
-                                modifier = rowModifier,
-                            )
+                            ListItemMotion {
+                                CombinationRow(
+                                    combination = combination,
+                                    name = names.getValue(combination.id),
+                                    description = descriptions.getValue(combination.id),
+                                    expanded = showAll != (combination.id in toggled),
+                                    onFold = {
+                                        toggled = if (combination.id in toggled) toggled - combination.id else toggled + combination.id
+                                    },
+                                    onOpen = { opened = combination.id },
+                                    modifier = rowModifier,
+                                )
+                            }
                         }
                     }
                 }
@@ -552,7 +556,7 @@ private fun CombinationRow(
 ) {
     val turn by animateFloatAsState(if (expanded) 180f else 0f)
     Card(
-        modifier = modifier.testTag(COMBINATION_ROW_TAG),
+        modifier = modifier.entrance().testTag(COMBINATION_ROW_TAG),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         BoxWithConstraints {

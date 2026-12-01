@@ -39,10 +39,12 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
@@ -187,7 +189,7 @@ private fun TeamList(view: PlayerTournamentView, onSelect: (Int) -> Unit) {
                 )
             }
         }
-        items(shown, key = { it.teamId }) { row -> TeamListCard(row) { onSelect(row.teamId) } }
+        items(shown, key = { it.teamId }) { row -> ListItemMotion { TeamListCard(row) { onSelect(row.teamId) } } }
     }
 }
 
@@ -196,7 +198,7 @@ private fun TeamListCard(row: TeamListRow, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.entrance().fillMaxWidth(),
         border = if (row.mine) BorderStroke(2.dp, colors.primary) else null,
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -309,7 +311,7 @@ private fun ColumnScope.TeamDetail(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalFabClearance.current),
             ) {
-                items(rows, key = { it.slotId }) { row -> PlayerListCard(row.copy(team = null)) { onOpenPlayer(row.slotId) } }
+                items(rows, key = { it.slotId }) { row -> ListItemMotion { PlayerListCard(row.copy(team = null)) { onOpenPlayer(row.slotId) } } }
             }
         }
     }

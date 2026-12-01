@@ -60,6 +60,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -475,12 +476,46 @@ private fun ErrorGroupsTable(
             }
         }
         items(groups, key = { it.id }) { group ->
-            DataTableRow(
-                modifier = Modifier.focusRequesterFor(rowFocusRequesters[group.id]),
-                onClick = { onOpen(group) },
-            ) {
-                if (compact) {
-                    // A phone shows the problem first and puts when, where and how many times on one small line.
+            ListItemMotion {
+                DataTableRow(
+                    modifier = Modifier.focusRequesterFor(rowFocusRequesters[group.id]),
+                    onClick = { onOpen(group) },
+                ) {
+                    if (compact) {
+                        // A phone shows the problem first and puts when, where and how many times on one small line.
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(group.errorType, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                Text(
+                                    kindLabel(group.lastKind),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (group.lastKind == "crash") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (group.message.isNotBlank()) {
+                                Text(group.message, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                            Text(
+                                listOf(relativeTime(group.lastSeen, now), appLabel(group.lastApp), platformLabel(group.lastPlatform), group.lastVersion)
+                                    .filter { it.isNotBlank() }
+                                    .joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Text("×${group.count}", fontWeight = FontWeight.Bold)
+                        return@DataTableRow
+                    }
+                    Column(Modifier.width(LastSeenColumnWidth)) {
+                        Text(relativeTime(group.lastSeen, now), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            dateTime(group.lastSeen),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(group.errorType, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -490,58 +525,26 @@ private fun ErrorGroupsTable(
                                 color = if (group.lastKind == "crash") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        if (group.area.isNotBlank()) {
+                            Text(group.area, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                         if (group.message.isNotBlank()) {
                             Text(group.message, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
+                    }
+                    Column(Modifier.weight(0.4f)) {
+                        Text(appLabel(group.lastApp), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                         Text(
-                            listOf(relativeTime(group.lastSeen, now), appLabel(group.lastApp), platformLabel(group.lastPlatform), group.lastVersion)
-                                .filter { it.isNotBlank() }
-                                .joinToString(" · "),
+                            listOf(platformLabel(group.lastPlatform), group.lastVersion).filter { it.isNotBlank() }.joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Text("×${group.count}", fontWeight = FontWeight.Bold)
-                    return@DataTableRow
+                    Text(group.count.toString(), modifier = Modifier.width(CountColumnWidth), fontWeight = FontWeight.Bold)
                 }
-                Column(Modifier.width(LastSeenColumnWidth)) {
-                    Text(relativeTime(group.lastSeen, now), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        dateTime(group.lastSeen),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(group.errorType, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                        Text(
-                            kindLabel(group.lastKind),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (group.lastKind == "crash") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (group.area.isNotBlank()) {
-                        Text(group.area, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    if (group.message.isNotBlank()) {
-                        Text(group.message, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                Column(Modifier.weight(0.4f)) {
-                    Text(appLabel(group.lastApp), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                    Text(
-                        listOf(platformLabel(group.lastPlatform), group.lastVersion).filter { it.isNotBlank() }.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
-                Text(group.count.toString(), modifier = Modifier.width(CountColumnWidth), fontWeight = FontWeight.Bold)
+                DataTableDivider()
             }
-            DataTableDivider()
         }
     }
 }

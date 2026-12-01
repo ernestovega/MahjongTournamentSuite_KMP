@@ -93,6 +93,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TournamentLog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentPlaceFields
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.organizationColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
@@ -392,7 +393,7 @@ private fun OrganizationsGrid(organizations: List<Organization>, card: @Composab
 @Composable
 private fun OrganizationCard(organization: Organization, details: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
-    FocusHighlightContainer(modifier = modifier, interactionSource = interactionSource, shape = CardDefaults.shape) {
+    FocusHighlightContainer(modifier = modifier.entrance(), interactionSource = interactionSource, shape = CardDefaults.shape) {
         // The card is the button, so its hover and its ripple follow its round corners.
         Card(
             onClick = onClick,

@@ -93,6 +93,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCom
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
@@ -109,6 +110,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationE
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -450,14 +452,16 @@ internal fun RegistrationsTab(tournament: Tournament) {
                     )
                 }
                 items(rows, key = { "$status-${it.emaId}" }) { row ->
-                    val isMe = row.emaId == own?.emaId
-                    RegistrationLine(
-                        row,
-                        current?.teamOf(row)?.name,
-                        isTeams = current?.isTeams == true,
-                        isMe = isMe,
-                        onEdit = if (isMe && own?.status != RegistrationStatus.PENDING) ({ managing = true }) else null,
-                    )
+                    ListItemMotion {
+                        val isMe = row.emaId == own?.emaId
+                        RegistrationLine(
+                            row,
+                            current?.teamOf(row)?.name,
+                            isTeams = current?.isTeams == true,
+                            isMe = isMe,
+                            onEdit = if (isMe && own?.status != RegistrationStatus.PENDING) ({ managing = true }) else null,
+                        )
+                    }
                 }
             }
         }
@@ -540,7 +544,7 @@ private val CompactSummaryWidth = 600.dp
  */
 @Composable
 private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
-    Card(Modifier.fillMaxWidth().testTag("registration-summary"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    Card(Modifier.entrance().fillMaxWidth().testTag("registration-summary"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val compact = maxWidth < CompactSummaryWidth
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
@@ -634,7 +638,7 @@ private fun OwnRegistrationCard(
     // The color of the state: green with a place, amber on the waiting list.
     val accent = if (own?.status == RegistrationStatus.WAITING) MtsTheme.colors.warning else MtsTheme.colors.link
     Card(
-        Modifier.fillMaxWidth().testTag("registration-own"),
+        Modifier.entrance().fillMaxWidth().testTag("registration-own"),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         border = if (own == null || own.status == RegistrationStatus.PENDING) null else BorderStroke(1.dp, accent),
     ) {
@@ -699,7 +703,7 @@ private fun OwnRegistrationCard(
 @Composable
 private fun TeamMissingCard(onSetUp: () -> Unit) {
     Card(
-        Modifier.fillMaxWidth().testTag("registration-team-missing"),
+        Modifier.entrance().fillMaxWidth().testTag("registration-team-missing"),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
     ) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -741,7 +745,7 @@ private val RegistrationPhotoSize = 36.dp
 private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams: Boolean, isMe: Boolean, onEdit: (() -> Unit)? = null) {
     val content = if (isMe) Color.White else MaterialTheme.colorScheme.onSurface
     Card(
-        Modifier.fillMaxWidth(),
+        Modifier.entrance().fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
             contentColor = content,
@@ -1156,7 +1160,7 @@ internal fun OwnRegistrationInfoCard(tournament: Tournament) {
         (presenter.loadOwn(tournament.id) as? AppResult.Success)?.let { own = it.value }
     }
     val mine = own?.takeIf { it.status != RegistrationStatus.PENDING } ?: return
-    Card(Modifier.fillMaxWidth().testTag("registration-own-info"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+    Card(Modifier.entrance().fillMaxWidth().testTag("registration-own-info"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 Icon(Icons.Default.HowToReg, contentDescription = null, tint = MtsTheme.colors.link)

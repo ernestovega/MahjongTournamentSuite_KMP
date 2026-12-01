@@ -77,7 +77,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -87,6 +89,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePullTo
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
@@ -299,69 +302,74 @@ fun TournamentsScreen(navController: NavHostController) {
                         }
                     }
                 }
-                Column(
-                    Modifier.weight(1f).align(Alignment.CenterHorizontally).hideOnScroll(hideOnScroll)
-                        .then(if (tab == StartTab.STATS) Modifier.fillMaxWidth() else Modifier.widthIn(max = 720.dp).fillMaxWidth()),
-                ) {
-                    if (tab == StartTab.STATS) {
-                        MyStatisticsTab { statisticsLoading = it }
-                        return@Column
-                    }
-                    message?.let { AppErrorDialog(it, onDismiss = { message = null }) }
-                    val list = items
-                    when {
-                        list == null -> Unit
-                        list.isEmpty() -> Box(Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)) {
-                            EmptyState(Icons.Default.EmojiEvents, stringResource(Res.string.tournaments_empty_title), stringResource(Res.string.tournaments_empty_message))
+                // The cards of a tab enter when the tab opens.
+                EntranceScope(key = tab) {
+                    Column(
+                        Modifier.weight(1f).align(Alignment.CenterHorizontally).hideOnScroll(hideOnScroll)
+                            .then(if (tab == StartTab.STATS) Modifier.fillMaxWidth() else Modifier.widthIn(max = 720.dp).fillMaxWidth()),
+                    ) {
+                        if (tab == StartTab.STATS) {
+                            MyStatisticsTab { statisticsLoading = it }
+                            return@Column
                         }
-                        // The padding is inside the list, so the list ends at the tabs and at the bottom of the screen.
-                        else -> {
-                            val liveOnly = tab == StartTab.LIVE
-                            val mineOnlyLive = liveMineOnly ?: ownLive
-                            val shown = if (liveOnly) {
-                                // The In play tab: the tournaments in play, only the own ones while its chip is on.
-                                list.filter { statusOf(it) == TournamentStatus.IN_PROGRESS && (!mineOnlyLive || it.id in mine) }.sortedForList(mine, ::statusOf)
-                            } else {
-                                list.filter { filter.accepts(it, statusOf(it), mine) }.sortedForList(mine, ::statusOf)
+                        message?.let { AppErrorDialog(it, onDismiss = { message = null }) }
+                        val list = items
+                        when {
+                            list == null -> Unit
+                            list.isEmpty() -> Box(Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)) {
+                                EmptyState(Icons.Default.EmojiEvents, stringResource(Res.string.tournaments_empty_title), stringResource(Res.string.tournaments_empty_message))
                             }
-                            // Each tab keeps its own scroll.
-                            val listState = rememberPersistentLazyListState(if (liveOnly) "tournaments-live" else "tournaments")
-                            ShowTabsAtTop(listState)
-                            Box(Modifier.weight(1f)) {
-                                LazyColumn(
-                                    state = listState,
-                                    // The draggable scrollbar below is the scrollbar of this list.
-                                    modifier = Modifier.fillMaxSize().scrollIndicators(listState, scrollbar = MtsScrollbar.None),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
-                                ) {
-                                    item(key = "filters") {
-                                        if (liveOnly) {
-                                            // Only the chip of the own tournaments. Without an account there is nothing to filter.
-                                            if (signedIn) {
-                                                Chip(stringResource(Res.string.scope_my_tournaments), mineOnlyLive) { liveMineOnly = !mineOnlyLive }
-                                            }
-                                        } else {
-                                            TournamentFilterBar(
-                                                filter = filter,
-                                                onChange = { filterText = it.encode() },
-                                                tournaments = list,
-                                                signedIn = signedIn,
-                                            )
-                                        }
-                                    }
-                                    if (shown.isEmpty()) {
-                                        item(key = "no-match") {
-                                            EmptyState(Icons.Default.EmojiEvents, stringResource(Res.string.tournaments_no_match), "")
-                                        }
-                                    }
-                                    items(shown, key = { it.id }) { tournament ->
-                                        TournamentCard(tournament, standings[tournament.id], mark = marks[tournament.id]) {
-                                            navController.navigate(TournamentRoute(tournament.id))
-                                        }
-                                    }
+                            // The padding is inside the list, so the list ends at the tabs and at the bottom of the screen.
+                            else -> {
+                                val liveOnly = tab == StartTab.LIVE
+                                val mineOnlyLive = liveMineOnly ?: ownLive
+                                val shown = if (liveOnly) {
+                                    // The In play tab: the tournaments in play, only the own ones while its chip is on.
+                                    list.filter { statusOf(it) == TournamentStatus.IN_PROGRESS && (!mineOnlyLive || it.id in mine) }.sortedForList(mine, ::statusOf)
+                                } else {
+                                    list.filter { filter.accepts(it, statusOf(it), mine) }.sortedForList(mine, ::statusOf)
                                 }
-                                DraggableScrollbar(listState, Modifier.align(Alignment.CenterEnd))
+                                // Each tab keeps its own scroll.
+                                val listState = rememberPersistentLazyListState(if (liveOnly) "tournaments-live" else "tournaments")
+                                ShowTabsAtTop(listState)
+                                Box(Modifier.weight(1f)) {
+                                    LazyColumn(
+                                        state = listState,
+                                        // The draggable scrollbar below is the scrollbar of this list.
+                                        modifier = Modifier.fillMaxSize().scrollIndicators(listState, scrollbar = MtsScrollbar.None),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
+                                    ) {
+                                        item(key = "filters") {
+                                            if (liveOnly) {
+                                                // Only the chip of the own tournaments. Without an account there is nothing to filter.
+                                                if (signedIn) {
+                                                    Chip(stringResource(Res.string.scope_my_tournaments), mineOnlyLive) { liveMineOnly = !mineOnlyLive }
+                                                }
+                                            } else {
+                                                TournamentFilterBar(
+                                                    filter = filter,
+                                                    onChange = { filterText = it.encode() },
+                                                    tournaments = list,
+                                                    signedIn = signedIn,
+                                                )
+                                            }
+                                        }
+                                        if (shown.isEmpty()) {
+                                            item(key = "no-match") {
+                                                EmptyState(Icons.Default.EmojiEvents, stringResource(Res.string.tournaments_no_match), "")
+                                            }
+                                        }
+                                        items(shown, key = { it.id }) { tournament ->
+                                            ListItemMotion {
+                                                TournamentCard(tournament, standings[tournament.id], mark = marks[tournament.id]) {
+                                                    navController.navigate(TournamentRoute(tournament.id))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    DraggableScrollbar(listState, Modifier.align(Alignment.CenterEnd))
+                                }
                             }
                         }
                     }
@@ -566,7 +574,7 @@ internal fun TournamentCard(
     val hasCity = tournament.hostCity.isNotBlank() || tournament.hostCountry.isNotBlank()
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.entrance().fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         // No border (Ernesto, 20-nov): the status and the Open button keep the color of the status.

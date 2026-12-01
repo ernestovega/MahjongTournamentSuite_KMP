@@ -74,8 +74,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LastPlaceIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -87,6 +89,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatLevelMedal
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
@@ -254,86 +257,89 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                         }
                     }
                 }
-                Column(
-                    Modifier.weight(1f).align(Alignment.CenterHorizontally).hideOnScroll(hideOnScroll)
-                        .then(if (shownTab == MainTab.STATISTICS) Modifier.fillMaxWidth() else Modifier.widthIn(max = TournamentColumnWidth).fillMaxWidth()),
-                ) {
-                    MessageDialog(message)
-                    val open: (PlayerTable) -> Unit = { navController.navigate(TableRoute(tournamentId, it.roundId, it.tableId)) }
-                    when (shownTab) {
-                        MainTab.TABLES -> {
-                            HideOnScrollTabs(tablesTab) {
-                                MtsTabRow(
-                                    selectedTabIndex = tablesTab,
-                                ) {
-                                    tablesTabs.forEachIndexed { index, id ->
-                                        val title = when (id) {
-                                            0 -> stringResource(Res.string.tab_tables_me)
-                                            2 -> stringResource(Res.string.tab_tables_team)
-                                            else -> stringResource(Res.string.tab_tables_all)
+                // The rows and cards of a tab enter when the tab opens.
+                EntranceScope(key = listOf(shownTab, tablesTabId, selectedTeam, teamTab)) {
+                    Column(
+                        Modifier.weight(1f).align(Alignment.CenterHorizontally).hideOnScroll(hideOnScroll)
+                            .then(if (shownTab == MainTab.STATISTICS) Modifier.fillMaxWidth() else Modifier.widthIn(max = TournamentColumnWidth).fillMaxWidth()),
+                    ) {
+                        MessageDialog(message)
+                        val open: (PlayerTable) -> Unit = { navController.navigate(TableRoute(tournamentId, it.roundId, it.tableId)) }
+                        when (shownTab) {
+                            MainTab.TABLES -> {
+                                HideOnScrollTabs(tablesTab) {
+                                    MtsTabRow(
+                                        selectedTabIndex = tablesTab,
+                                    ) {
+                                        tablesTabs.forEachIndexed { index, id ->
+                                            val title = when (id) {
+                                                0 -> stringResource(Res.string.tab_tables_me)
+                                                2 -> stringResource(Res.string.tab_tables_team)
+                                                else -> stringResource(Res.string.tab_tables_all)
+                                            }
+                                            CompactTab(
+                                                selected = tablesTab == index,
+                                                onClick = { chosenTablesTab = id },
+                                                title = title,
+                                                trackingName = when (id) {
+                                                    0 -> "TablesMe"
+                                                    2 -> "TablesTeam"
+                                                    else -> "TablesAll"
+                                                },
+                                            )
                                         }
-                                        CompactTab(
-                                            selected = tablesTab == index,
-                                            onClick = { chosenTablesTab = id },
-                                            title = title,
-                                            trackingName = when (id) {
-                                                0 -> "TablesMe"
-                                                2 -> "TablesTeam"
-                                                else -> "TablesAll"
-                                            },
-                                        )
                                     }
                                 }
+                                if (signedIn == null && tablesTabId != 1) {
+                                    Unit
+                                } else if (signedIn == false && tablesTabId != 1) {
+                                    // A guest has no own tables or team. The tab says how to get them.
+                                    SignInPrompt(
+                                        message = stringResource(if (tablesTabId == 0) Res.string.tables_me_sign_in else Res.string.tables_team_sign_in),
+                                        onSignIn = { navController.navigate(SignInRoute()) },
+                                    )
+                                } else if (tablesTabId == 0) {
+                                    TableList(
+                                        view,
+                                        view.myTables,
+                                        if (view.mySlotId == null) {
+                                            stringResource(Res.string.tables_not_linked)
+                                        } else {
+                                            stringResource(Res.string.tables_mine_empty)
+                                        },
+                                        open,
+                                        stickyRounds = false,
+                                    )
+                                } else if (tablesTabId == 2) {
+                                    TableList(
+                                        view,
+                                        view.teamTables,
+                                        stringResource(Res.string.tables_team_empty),
+                                        open,
+                                        filterName = "team",
+                                    )
+                                } else {
+                                    TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all")
+                                }
                             }
-                            if (signedIn == null && tablesTabId != 1) {
-                                Unit
-                            } else if (signedIn == false && tablesTabId != 1) {
-                                // A guest has no own tables or team. The tab says how to get them.
-                                SignInPrompt(
-                                    message = stringResource(if (tablesTabId == 0) Res.string.tables_me_sign_in else Res.string.tables_team_sign_in),
-                                    onSignIn = { navController.navigate(SignInRoute()) },
-                                )
-                            } else if (tablesTabId == 0) {
-                                TableList(
-                                    view,
-                                    view.myTables,
-                                    if (view.mySlotId == null) {
-                                        stringResource(Res.string.tables_not_linked)
-                                    } else {
-                                        stringResource(Res.string.tables_mine_empty)
-                                    },
-                                    open,
-                                    stickyRounds = false,
-                                )
-                            } else if (tablesTabId == 2) {
-                                TableList(
-                                    view,
-                                    view.teamTables,
-                                    stringResource(Res.string.tables_team_empty),
-                                    open,
-                                    filterName = "team",
-                                )
-                            } else {
-                                TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all")
-                            }
+                            MainTab.RANKING -> RankingTab(view) { openPlayer(it) }
+                            MainTab.PLAYERS -> if (inRegistration) RegistrationsTab(view.tournament) else PlayersTab(view) { openPlayer(it) }
+                            MainTab.TEAMS -> TeamsTab(
+                                view = view,
+                                selectedTeam = selectedTeam,
+                                teamTab = teamTab,
+                                onTeamTabChange = { teamTab = it },
+                                onSelect = {
+                                    selectedTeam = it
+                                    teamTab = 0
+                                },
+                                onOpenPlayer = { openPlayer(it) },
+                                onOpenTable = open,
+                                onStatisticsLoading = { statisticsLoading = it },
+                            )
+                            MainTab.STATISTICS -> TournamentStatisticsTab(tournamentId) { statisticsLoading = it }
+                            else -> TournamentInfoTab(view)
                         }
-                        MainTab.RANKING -> RankingTab(view) { openPlayer(it) }
-                        MainTab.PLAYERS -> if (inRegistration) RegistrationsTab(view.tournament) else PlayersTab(view) { openPlayer(it) }
-                        MainTab.TEAMS -> TeamsTab(
-                            view = view,
-                            selectedTeam = selectedTeam,
-                            teamTab = teamTab,
-                            onTeamTabChange = { teamTab = it },
-                            onSelect = {
-                                selectedTeam = it
-                                teamTab = 0
-                            },
-                            onOpenPlayer = { openPlayer(it) },
-                            onOpenTable = open,
-                            onStatisticsLoading = { statisticsLoading = it },
-                        )
-                        MainTab.STATISTICS -> TournamentStatisticsTab(tournamentId) { statisticsLoading = it }
-                        else -> TournamentInfoTab(view)
                     }
                 }
             }
@@ -460,7 +466,9 @@ internal fun TableList(
                         item(key = "round_$roundId") { RoundHeader(roundId, view.roundStartOf(roundId)) }
                     }
                     items(roundTables, key = { "${it.roundId}_${it.tableId}" }) { table ->
-                        TableSummaryCard(view, table, highlightSlot = view.mySlotId, onClick = { onOpen(table) })
+                        ListItemMotion {
+                            TableSummaryCard(view, table, highlightSlot = view.mySlotId, onClick = { onOpen(table) })
+                        }
                     }
                 }
             }
@@ -556,7 +564,7 @@ internal fun TableSummaryCard(
     }
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.entrance().fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),

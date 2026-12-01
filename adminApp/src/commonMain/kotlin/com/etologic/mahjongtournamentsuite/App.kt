@@ -20,6 +20,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.myTableQrLink
 import com.etologic.mahjongtournamentsuite.data.network.PublicSite
+import com.etologic.mahjongtournamentsuite.presentation.components.ScreenTransitions
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
 import com.etologic.mahjongtournamentsuite.domain.model.FeatureFlags
 import com.etologic.mahjongtournamentsuite.domain.repository.FeatureFlagsRepository
@@ -238,6 +239,8 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                     navController = navController,
                     startDestination = SplashRoute,
                     modifier = Modifier.fillMaxSize(),
+                    enterTransition = { ScreenTransitions.enter },
+                    exitTransition = { ScreenTransitions.exit },
                 ) {
                     screen<SplashRoute> { SplashScreen(navController = navController, restoredRoutes = restoredRoutes) }
                     screen<SignInRoute> { SignInScreen(navController = navController) }

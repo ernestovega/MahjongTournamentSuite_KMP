@@ -143,6 +143,7 @@ fun DataTableRow(
     if (footer == null) {
         Row(
             modifier = modifier
+                .entrance()
                 .fillMaxWidth()
                 .background(resolvedBackgroundColor)
                 .then(interactiveModifier)
@@ -154,6 +155,7 @@ fun DataTableRow(
     } else {
         Column(
             modifier = modifier
+                .entrance()
                 .fillMaxWidth()
                 .background(resolvedBackgroundColor)
                 .then(interactiveModifier),

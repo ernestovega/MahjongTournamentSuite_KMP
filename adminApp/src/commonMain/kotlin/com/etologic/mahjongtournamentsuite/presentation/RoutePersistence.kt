@@ -7,6 +7,7 @@ import androidx.navigation.NavGraph
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollScope
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedScreen
@@ -22,7 +23,7 @@ internal inline fun <reified T : Any> NavGraphBuilder.screen(
     val screenName = T::class.simpleName.orEmpty().removeSuffix("Route")
     composable<T> { entry ->
         TrackedScreen(screenName) {
-            ScrollScope(entry.destination.route.orEmpty()) { content(entry) }
+            ScrollScope(entry.destination.route.orEmpty()) { EntranceScope { content(entry) } }
         }
     }
 }

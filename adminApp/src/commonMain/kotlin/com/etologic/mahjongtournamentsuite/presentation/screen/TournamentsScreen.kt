@@ -103,6 +103,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DevMenuActions
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.EditTournamentDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
@@ -111,6 +112,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.SignOutConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
 import com.etologic.mahjongtournamentsuite.presentation.components.emaCountryFlagCode
+import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
@@ -461,27 +463,29 @@ fun TournamentsScreen(
                         contentPadding = PaddingValues(start = sideMargin, top = 12.dp, end = sideMargin, bottom = FabClearance),
                     ) {
                         itemsIndexed(tournaments, key = { _, tournament -> tournament.id }) { index, tournament ->
-                            CompactTournamentCard(
-                                modifier = Modifier
-                                    .then(tournamentFocusRequesters.getOrNull(index)?.let { Modifier.focusRequester(it) } ?: Modifier)
-                                    .onFocusChanged {
-                                        if (it.isFocused) lastFocusedTournamentId = tournament.id
-                                        if (it.isFocused) lastFocusedControl = "tournament"
+                            ListItemMotion {
+                                CompactTournamentCard(
+                                    modifier = Modifier
+                                        .then(tournamentFocusRequesters.getOrNull(index)?.let { Modifier.focusRequester(it) } ?: Modifier)
+                                        .onFocusChanged {
+                                            if (it.isFocused) lastFocusedTournamentId = tournament.id
+                                            if (it.isFocused) lastFocusedControl = "tournament"
+                                        },
+                                    tournament = tournament,
+                                    enabled = !isLoading,
+                                    showEdit = canEditTournament(tournament),
+                                    onClick = {
+                                        lastFocusedTournamentId = tournament.id
+                                        lastFocusedControl = "tournament"
+                                        openTournament(tournament)
                                     },
-                                tournament = tournament,
-                                enabled = !isLoading,
-                                showEdit = canEditTournament(tournament),
-                                onClick = {
-                                    lastFocusedTournamentId = tournament.id
-                                    lastFocusedControl = "tournament"
-                                    openTournament(tournament)
-                                },
-                                onEdit = {
-                                    lastFocusedTournamentId = tournament.id
-                                    lastFocusedControl = "tournament"
-                                    editDialogTournament = tournament
-                                },
-                            )
+                                    onEdit = {
+                                        lastFocusedTournamentId = tournament.id
+                                        lastFocusedControl = "tournament"
+                                        editDialogTournament = tournament
+                                    },
+                                )
+                            }
                         }
                     }
                 } else {
@@ -863,7 +867,7 @@ private fun CompactTournamentCard(
 ) {
     val accent = tournament.primaryColor.toTournamentColorOrNull() ?: MaterialTheme.colorScheme.primary
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.entrance().fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         onClick = onClick,
         enabled = enabled,
