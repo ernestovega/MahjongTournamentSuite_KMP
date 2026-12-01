@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
@@ -94,6 +96,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduc
 import com.etologic.mahjongtournamentsuite.presentation.language.ProjectionSettingStorage
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingSnapshot
+import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -171,25 +174,27 @@ class TimerHandAlertTracker {
         val chickens = hands.filter { it.isChicken }
         val bestTable = closedTableScores(snapshot).maxByOrNull { it.tableScore }
         val seen = seenChickens
-        val alerts = mutableListOf<TimerHandAlert>()
+        // Each alert with the time its hand was done, so they show one after the other in the order they happened
+        // (Ernesto, 2026-12-01). A table closes after its last hand: its alert goes last.
+        val alerts = mutableListOf<Pair<Long, TimerHandAlert>>()
         if (seen != null) {
             // Every chicken hand that was not there before.
-            chickens.filter { it.key !in seen }.sortedBy { it.doneAtMs ?: Long.MAX_VALUE }.forEach {
-                alerts += TimerHandAlert.ChickenHand(it.playerId, it.roundId, it.tableId, it.handId)
+            chickens.filter { it.key !in seen }.forEach {
+                alerts += (it.doneAtMs ?: Long.MAX_VALUE) to TimerHandAlert.ChickenHand(it.playerId, it.roundId, it.tableId, it.handId)
             }
             // A best hand only when it beats the highest one before. A hand corrected down lowers the highest.
             val previous = bestScore
             if (best != null && (previous == null || best.handScore!! > previous)) {
-                alerts += TimerHandAlert.BestHand(best.playerId, best.roundId, best.tableId, best.handId, best.handScore!!)
+                alerts += (best.doneAtMs ?: Long.MAX_VALUE) to TimerHandAlert.BestHand(best.playerId, best.roundId, best.tableId, best.handId, best.handScore!!)
             }
             // The same for the score of a player at a table: only a closed table, so it does not change hand by hand.
             val previousTable = bestTableScore
-            if (bestTable != null && (previousTable == null || bestTable.tableScore > previousTable)) alerts += bestTable
+            if (bestTable != null && (previousTable == null || bestTable.tableScore > previousTable)) alerts += Long.MAX_VALUE to bestTable
         }
         bestScore = best?.handScore
         bestTableScore = bestTable?.tableScore
         seenChickens = (seen ?: mutableSetOf()).apply { chickens.forEach { add(it.key) } }
-        return alerts.takeLast(MAX_ALERTS_AT_ONCE)
+        return alerts.sortedBy { it.first }.map { it.second }
     }
 
     /** The positive score of each player at each closed table, as in the ranking of the best table scores. */
@@ -248,11 +253,6 @@ class TimerHandAlertTracker {
                     )
                 }
             }
-    }
-
-    private companion object {
-        /** After a long time offline the room sees only the last few, not a queue of minutes. */
-        const val MAX_ALERTS_AT_ONCE = 3
     }
 }
 
@@ -316,6 +316,35 @@ internal const val TIMER_ALERT_SHOW_MS = 7_000L
 /** How long the exit takes: the card leaves slowly. */
 private const val TIMER_ALERT_EXIT_MS = 1_300
 
+/**
+ * The moments of the clock that an alert never covers, in seconds left: the end of the time and 5, 15, 30 and 60
+ * minutes left (Ernesto, 2026-12-01).
+ */
+internal val TIMER_ALERT_QUIET_MOMENTS_S = listOf(0L, 5 * 60L, 15 * 60L, 30 * 60L, 60 * 60L)
+
+/** An alert waits from this long before one of those moments... */
+internal const val TIMER_ALERT_QUIET_BEFORE_MS = 30_000L
+
+/** ...until this long after it. */
+internal const val TIMER_ALERT_QUIET_AFTER_MS = 4_000L
+
+/**
+ * How long an alert that would come in now waits, in milliseconds, so it never covers one of the quiet moments of a
+ * clock with [remainingMs] left: 0 when it can come in now. A clock that is paused or not started ([remainingMs] null)
+ * never reaches a moment, so it never holds an alert.
+ */
+internal fun timerAlertWaitMs(remainingMs: Long?): Long {
+    if (remainingMs == null) return 0
+    return TIMER_ALERT_QUIET_MOMENTS_S.maxOf { moment ->
+        val momentMs = moment * 1_000
+        if (remainingMs > momentMs + TIMER_ALERT_QUIET_BEFORE_MS || remainingMs <= momentMs - TIMER_ALERT_QUIET_AFTER_MS) {
+            0L
+        } else {
+            remainingMs - (momentMs - TIMER_ALERT_QUIET_AFTER_MS)
+        }
+    }
+}
+
 /** How often the Timer looks for new hands. */
 internal const val TIMER_ALERT_POLL_MS = 10_000L
 
@@ -348,6 +377,7 @@ internal fun TimerHandAlerts(
     presenter: RankingPresenter?,
     initialAlerts: List<ShownTimerAlert> = emptyList(),
     holdForever: Boolean = false,
+    remainingMs: () -> Long? = { null },
 ) {
     val switches by TimerAlertSettings.all.collectAsState()
     val queue = remember { mutableStateListOf<ShownTimerAlert>().apply { addAll(initialAlerts) } }
@@ -375,6 +405,14 @@ internal fun TimerHandAlerts(
     var shown by remember { mutableStateOf(initialAlerts.firstOrNull()) }
     LaunchedEffect(current?.alert?.id) {
         if (current == null) return@LaunchedEffect
+        // Near the end of the time or a warning of the clock, the alert waits until a few seconds after it.
+        if (!holdForever) {
+            while (true) {
+                val wait = timerAlertWaitMs(remainingMs())
+                if (wait <= 0) break
+                delay(wait.coerceAtMost(1_000))
+            }
+        }
         shown = current
         visibility.targetState = true
         if (holdForever) return@LaunchedEffect
@@ -390,14 +428,24 @@ internal fun TimerHandAlerts(
             Modifier
                 .fillMaxSize()
                 .animateEnterExit(enter = fadeIn(tween(SCRIM_FADE_MS)), exit = fadeOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutSlowInEasing)))
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f))
-                // A soft spotlight behind the card.
+                // Dark at the edges and light in the middle, a spotlight on the card, in both themes (Ernesto,
+                // 2026-12-01).
                 .drawBehind {
+                    val scrim = Color.Black
                     drawRect(
                         Brush.radialGradient(
-                            listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
+                            0f to scrim.copy(alpha = 0.3f),
+                            0.55f to scrim.copy(alpha = 0.55f),
+                            1f to scrim.copy(alpha = 0.85f),
                             center = center,
-                            radius = size.maxDimension * 0.45f,
+                            radius = size.maxDimension * 0.62f,
+                        ),
+                    )
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(Color.White.copy(alpha = 0.14f), Color.Transparent),
+                            center = center,
+                            radius = size.maxDimension * 0.4f,
                         ),
                     )
                 },
@@ -537,7 +585,9 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                             fontSize = unit.fontSize(if (narrow) 6.5f else 4.6f),
                             lineHeight = unit.fontSize(if (narrow) 7.5f else 5.4f),
                             letterSpacing = unit.fontSize(if (narrow) 0.5f else 0.4f),
-                            fontWeight = FontWeight.Black,
+                            // The font of the clock: so big it reads well (Ernesto, 2026-12-01).
+                            fontFamily = GangOfThreeFontFamily(),
+                            style = LocalTextStyle.current.copy(shadow = unit.textShadow()),
                             color = accent,
                             textAlign = TextAlign.Center,
                             maxLines = 3,
@@ -584,7 +634,9 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                                 },
                                 fontSize = unit.fontSize(if (narrow) 12f else 10f),
                                 lineHeight = unit.fontSize(if (narrow) 13f else 11f),
-                                fontWeight = FontWeight.Black,
+                                // The font of the clock: so big it reads well (Ernesto, 2026-12-01).
+                                fontFamily = GangOfThreeFontFamily(),
+                                style = LocalTextStyle.current.copy(shadow = unit.textShadow()),
                                 color = accent,
                                 textAlign = TextAlign.Center,
                             )
@@ -729,6 +781,12 @@ private fun star(at: Offset, size: Float): Path = Path().apply {
     close()
 }
 
+/** A very soft shadow under the texts of the card: enough to lift them, not so much that they blur on a projector. */
+@Composable
+private fun Dp.textShadow(): Shadow = with(LocalDensity.current) {
+    Shadow(Color.Black.copy(alpha = 0.18f), offset = Offset(0f, (this@textShadow * 0.25f).toPx()), blurRadius = (this@textShadow * 0.6f).toPx())
+}
+
 /**
  * A text size of [units] times this unit, the same on every device: the alert grows with the window, not with the font
  * size of the system, so a big font never pushes it off the screen.
@@ -785,7 +843,14 @@ private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp,
             alpha = stage(progress(), 0.47f, 0.56f, LinearEasing)
         },
     ) {
-        Box(Modifier.border((unit * 0.5f).coerceAtLeast(2.dp), accent, CircleShape).padding((unit * 0.8f).coerceAtLeast(3.dp))) {
+        // Raised a little, like the icon (Ernesto, 2026-12-01).
+        Box(
+            Modifier
+                .shadow(unit * 1.2f, CircleShape)
+                .background(MaterialTheme.colorScheme.surface, CircleShape)
+                .border((unit * 0.5f).coerceAtLeast(2.dp), accent, CircleShape)
+                .padding((unit * 0.8f).coerceAtLeast(3.dp)),
+        ) {
             PlayerPhoto(shown.photoUrl, name, size = size)
         }
         // The box takes the corner: the flag itself sits in its tooltip.
@@ -797,7 +862,13 @@ private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp,
                 rotationZ = (1f - part) * -25f
             },
         ) {
-            CountryFlag(shown.country, width = size * 0.42f, modifier = Modifier.clip(MaterialTheme.shapes.extraSmall))
+            // A real flag is raised too; the 🌐 of a player without a country has no card to lift.
+            val raised = shown.country.isNotBlank() && !shown.country.equals("EU", ignoreCase = true)
+            CountryFlag(
+                shown.country,
+                width = size * 0.42f,
+                modifier = (if (raised) Modifier.shadow(unit * 0.6f, MaterialTheme.shapes.extraSmall) else Modifier).clip(MaterialTheme.shapes.extraSmall),
+            )
         }
     }
 }
@@ -822,6 +893,7 @@ private fun AlertName(name: String, unit: Dp, fontUnits: Float, centered: Boolea
         fontSize = unit.fontSize(fontUnits),
         lineHeight = unit.fontSize(fontUnits * 1.1f),
         fontWeight = FontWeight.Bold,
+        style = LocalTextStyle.current.copy(shadow = unit.textShadow()),
         textAlign = if (centered) TextAlign.Center else TextAlign.Start,
         maxLines = if (centered) 3 else 2,
         overflow = TextOverflow.Ellipsis,
