@@ -95,6 +95,34 @@ describe("player accounts and EMA players that fail", () => {
     assert.equal((refused[0].reason as { details?: { code?: string } }).details?.code, "EMA_ID_TAKEN");
   });
 
+  it("frees an EMA id whose index names a deleted account, or an account that no longer holds it", async () => {
+    const emaId = randomEmaId();
+    await registryPlayer(emaId);
+    // A bot of a game day, deleted without releasing its EMA id: the index stays behind.
+    const bot = await createAccount({ role: "PLAYER" });
+    await playerAccountsService.setAccountEmaId({ uid: bot.uid, emaId });
+    await auth.deleteUser(bot.uid);
+    const person = await createAccount({ role: "SUPER_ADMIN" });
+    await playerAccountsService.assertEmaIdAvailable(emaId, person.uid);
+    await playerAccountsService.setAccountEmaId({ uid: person.uid, emaId });
+    assert.equal((await db.doc(`emaIdIndex/${emaId}`).get()).get("uid"), person.uid);
+    assert.equal((await db.doc(`users/${person.uid}`).get()).get("emaId"), emaId);
+    // An index whose account lives but whose profile lost the EMA id is stale too.
+    const other = randomEmaId();
+    await registryPlayer(other);
+    const stale = await createAccount({ role: "PLAYER" });
+    await db.doc(`emaIdIndex/${other}`).set({ uid: stale.uid });
+    const second = await createAccount({ role: "PLAYER" });
+    await playerAccountsService.setAccountEmaId({ uid: second.uid, emaId: other });
+    assert.equal((await db.doc(`emaIdIndex/${other}`).get()).get("uid"), second.uid);
+    // An empty uid in the index frees it as well; a live owner still keeps it.
+    const blank = randomEmaId();
+    await registryPlayer(blank);
+    await db.doc(`emaIdIndex/${blank}`).set({ uid: "" });
+    await playerAccountsService.assertEmaIdAvailable(blank);
+    await assert.rejects(playerAccountsService.assertEmaIdAvailable(emaId), (error: { details?: { code?: string } }) => error.details?.code === "EMA_ID_TAKEN");
+  });
+
   it("tells the clients about the EMA players when an account with its own photo gets an EMA id", async () => {
     const account = await createAccount({ role: "PLAYER" });
     const emaId = randomEmaId();
