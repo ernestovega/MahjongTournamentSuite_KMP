@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.TableRestaurant
-import androidx.compose.material.icons.filled.Toll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -76,7 +75,7 @@ fun BestTableScoreIcon(
 }
 
 /**
- * The icon of the best hand scores (the points that the winner of a hand got from the others): coins. Like
+ * The icon of the best hand scores (the points that the winner of a hand got from the others): a palm-up hand. Like
  * [BestHandIcon], it is gold, silver or bronze for the first three places and has the color of the content otherwise.
  */
 @Composable
@@ -88,7 +87,7 @@ fun BestHandScoreIcon(
 ) {
     val content = LocalContentColor.current
     Icon(
-        Icons.Default.Toll,
+        PalmUpHand,
         contentDescription = contentDescription,
         modifier = modifier.size(size),
         tint = if (place != null && place in 1..3) MtsTheme.colors.position(place, content) else content,

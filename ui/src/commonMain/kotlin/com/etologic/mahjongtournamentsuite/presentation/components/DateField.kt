@@ -9,6 +9,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -55,7 +56,7 @@ fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier
             MtsDatePickerDialog(
                 onDismissRequest = { open = false },
                 buttons = {
-                    TextButton(
+                    Button(
                         enabled = state.selectedDateMillis != null,
                         onClick = {
                             state.selectedDateMillis?.let { onChange(epochMillisToIsoDate(it)) }
