@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
@@ -175,11 +177,17 @@ class TournamentsScreenFlowsUiTest {
 
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size
     private fun ComposeUiTest.click(text: String) {
-        val node = onNode(hasClickAction() and (hasText(text) or hasContentDescription(text)))
-        // The table scrolls sideways when its columns do not fit the window, as the edit button of a row at 1024 px.
-        runCatching { node.performScrollTo() }
+        onNode(hasClickAction() and (hasText(text) or hasContentDescription(text))).performClick()
         waitForIdle()
-        node.performClick()
+    }
+
+    /**
+     * Presses the edit button of a row. The table scrolls sideways when its columns do not fit the window (1024 px with
+     * the Best hand scores column), so the button is pressed through its click action, not with the mouse.
+     */
+    private fun ComposeUiTest.edit(name: String) {
+        pressClock += 1.seconds
+        onNode(hasClickAction() and hasContentDescription("Edit $name")).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
 
@@ -251,7 +259,7 @@ class TournamentsScreenFlowsUiTest {
     fun theEditDialogOpensFromTheRowAndLeadsToTheChangeOfPlayers() = runComposeUiTest {
         show(World(listOf(open)))
         awaitText("Open Madrid")
-        click("Edit Open Madrid")
+        edit("Open Madrid")
         onNodeWithText("Edit tournament").assertExists()
         onNodeWithTag("changePlayerCount").performScrollTo().performClick()
         waitForIdle()
@@ -262,7 +270,7 @@ class TournamentsScreenFlowsUiTest {
     fun theEditDialogClosesWithTheBackArrow() = runComposeUiTest {
         show(World(listOf(open)))
         awaitText("Open Madrid")
-        click("Edit Open Madrid")
+        edit("Open Madrid")
         onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
         waitForIdle()
         assertEquals(0, count("Edit tournament"))
@@ -342,7 +350,7 @@ class TournamentsScreenFlowsUiTest {
         awaitText("Open Madrid")
         awaitText("5 / 8 (+2)")
 
-        click("Edit Open Madrid")
+        edit("Open Madrid")
         onNodeWithText("Edit tournament").assertExists()
         onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
         waitForIdle()
