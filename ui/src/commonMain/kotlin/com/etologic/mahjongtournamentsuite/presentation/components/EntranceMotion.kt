@@ -12,7 +12,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -106,10 +106,13 @@ fun LazyItemScope.listItemMotion(): Modifier {
     )
 }
 
-/** A row of a lazy list that fades in and out with the list: see [listItemMotion]. */
+/**
+ * A row of a lazy list that fades in and out with the list: see [listItemMotion]. Its content goes in a column, as in
+ * the item of a lazy list itself, so a row and its divider stay one under the other.
+ */
 @Composable
 fun LazyItemScope.ListItemMotion(content: @Composable () -> Unit) {
-    Box(listItemMotion()) { content() }
+    Column(listItemMotion()) { content() }
 }
 
 private const val ListItemFadeMillis = 180
