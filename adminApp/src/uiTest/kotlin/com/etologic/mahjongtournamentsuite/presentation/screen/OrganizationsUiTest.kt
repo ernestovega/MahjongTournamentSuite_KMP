@@ -135,6 +135,8 @@ class OrganizationsUiTest {
         var saved: OrganizationDraft? = null
         showEditor(organization = club, onSave = { saved = it })
 
+        // Save shows once the form changed: a space after the name, which the save trims.
+        typeInto("Name", " ")
         onNodeWithText("Save").scrollToAndClick()
         assertTrue(assertNotNull(saved).place.isEmpty)
     }
@@ -146,6 +148,7 @@ class OrganizationsUiTest {
         showEditor(organization = federation, onSave = { saved = it })
 
         assertEquals(0, onAllNodesWithText("Club premises").fetchSemanticsNodes().size)
+        typeInto("Name", " ")
         onNodeWithText("Save").scrollToAndClick()
         assertTrue(assertNotNull(saved).place.isEmpty, "a federation saves no place")
     }
@@ -192,6 +195,9 @@ class OrganizationsUiTest {
 
         assertEquals(0, onAllNodesWithText("Save").fetchSemanticsNodes().size)
         assertEquals(0, onAllNodesWithText("Delete").fetchSemanticsNodes().size, "a new organization has no data section")
+        // Create shows only once something is typed.
+        assertEquals(0, onAllNodesWithText("Create").fetchSemanticsNodes().size)
+        typeInto("Name", " ")
         onNodeWithText("Create").scrollToAndClick()
         awaitText("Write the name of the organization.")
         awaitText("Choose the country of the organization.")

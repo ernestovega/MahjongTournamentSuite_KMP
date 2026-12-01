@@ -5,14 +5,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepositor
 import com.etologic.mahjongtournamentsuite.domain.usecase.DrawTournamentScheduleUseCase
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.SELECT_SEARCH_TAG
+import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.IdCardProofPresenter
 import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
@@ -52,6 +57,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -139,7 +145,8 @@ class CreateTournamentDialogFlowsUiTest {
     /** Buttons ignore a second press within 500 ms: each press of Create comes later on the clock of the buttons. */
     private fun ComposeUiTest.create() {
         pressClock += 1.seconds
-        click("Create")
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
+        waitForIdle()
     }
 
     /** The dates of the tournament and the date and time of its one round. */
@@ -359,9 +366,62 @@ class CreateTournamentDialogFlowsUiTest {
     @Test
     fun theBackArrowClosesTheForm() = runComposeUiTest {
         val world = show()
+        back()
+        assertEquals(1, world.dismissed)
+        assertEquals(0, count("Unsaved changes"))
+    }
+
+    private fun ComposeUiTest.back() {
         onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
         waitForIdle()
+    }
+
+    private fun ComposeUiTest.hasCreateButton() = onAllNodesWithTag(TOURNAMENT_FORM_SAVE_TAG).fetchSemanticsNodes().isNotEmpty()
+
+    @Test
+    fun createShowsOnlyOnceSomethingIsTyped() = runComposeUiTest {
+        show()
+        // The guess of the host country from the organizer is not a change of the organizer.
+        assertFalse(hasCreateButton())
+        assertEquals(0, onAllNodes(hasClickAction() and hasText("Create")).fetchSemanticsNodes().size)
+        field("Name").performTextInput("Open Madrid")
+        waitForIdle()
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).assertIsDisplayed().assert(hasText("Create"))
+        field("Name").performTextReplacement("")
+        waitForIdle()
+        assertFalse(hasCreateButton())
+    }
+
+    @Test
+    fun leavingAStartedFormAsksAndDiscardCloses() = runComposeUiTest {
+        val world = show()
+        field("Name").performTextInput("Open Madrid")
+        back()
+        onNodeWithText("Unsaved changes").assertExists()
+        // The warning offers Create in place of Save.
+        onAllNodes(hasClickAction() and hasText("Create") and !hasTestTag(TOURNAMENT_FORM_SAVE_TAG)).assertCountEquals(1)
+        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        waitForIdle()
+        assertEquals(0, world.dismissed)
+        // The back arrow ignores a second press within 500 ms.
+        pressClock += 1.seconds
+        back()
+        click("Discard")
         assertEquals(1, world.dismissed)
+        assertEquals(emptyList(), world.requests)
+    }
+
+    @Test
+    fun createFromTheWarningChecksTheFormFirst() = runComposeUiTest {
+        val world = show()
+        field("Name").performTextInput("Open Madrid")
+        back()
+        onAllNodes(hasClickAction() and hasText("Create") and !hasTestTag(TOURNAMENT_FORM_SAVE_TAG)).onFirst().performClick()
+        waitForIdle()
+        onNodeWithText("Use 1 to 10 characters.").assertExists()
+        assertEquals(0, count("Unsaved changes"))
+        assertEquals(0, world.dismissed)
+        assertEquals(emptyList(), world.requests)
     }
 
     @Test

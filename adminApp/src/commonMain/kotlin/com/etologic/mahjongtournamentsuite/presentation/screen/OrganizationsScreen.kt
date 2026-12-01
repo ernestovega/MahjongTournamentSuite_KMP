@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -92,7 +91,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentColorField
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentColorPickerDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormButtonMinWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
@@ -586,6 +584,11 @@ internal fun OrganizationEditorDialog(
     val organizationError = currentOrganizationError()
     val logoUrl: String? = newLogo?.dataUrl ?: organization?.logoUrl?.takeUnless { removeLogo }
 
+    // What the form shows, to tell whether something changed since it opened.
+    fun formSnapshot(): List<Any?> = listOf(name, placeVenue, placeCity, type, country, color, newLogo, removeLogo)
+    val openedWith = remember(organization) { formSnapshot() }
+    val hasChanges = formSnapshot() != openedWith
+
     TournamentFormDialog(
         trackingName = if (organization == null) "NewOrganization" else "EditOrganization",
         title = stringResource(if (organization == null) Res.string.organization_new else Res.string.organization_edit),
@@ -775,13 +778,11 @@ internal fun OrganizationEditorDialog(
                 )
             }
         },
-        buttons = {
-            FocusedButton(
-                onClick = { save() },
-                enabled = !saving,
-                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
-            ) { ButtonText(stringResource(if (organization == null) Res.string.create else Res.string.save)) }
-        },
+        // Save (Create in a new one) floats in the corner while the form has changes, and leaving with changes asks
+        // first, as in the tournament form (Ernesto, 1-dic-2026).
+        hasChanges = hasChanges,
+        saveLabel = stringResource(if (organization == null) Res.string.create else Res.string.save),
+        onSave = { save() },
     )
 
     if (showColorPicker) {

@@ -5,12 +5,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -51,6 +55,7 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -158,7 +163,26 @@ class EditTournamentDialogFlowsUiTest {
         button(text).scrollToAndClick()
         waitForIdle()
     }
-    private fun ComposeUiTest.save() = click("Save")
+    private fun ComposeUiTest.saveButton() = onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG)
+    private fun ComposeUiTest.hasSaveButton() = onAllNodesWithTag(TOURNAMENT_FORM_SAVE_TAG).fetchSemanticsNodes().isNotEmpty()
+
+    /**
+     * Presses the floating Save. It shows only once the form changed: a test that saves the tournament as it came first
+     * types a space after its name, which the save trims away.
+     */
+    private fun ComposeUiTest.save() {
+        if (!hasSaveButton()) {
+            field("Tournament name").performTextInput(" ")
+            waitForIdle()
+        }
+        pressClock += 1.seconds
+        saveButton().performClick()
+        waitForIdle()
+    }
+    private fun ComposeUiTest.back() {
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
+        waitForIdle()
+    }
     private fun ComposeUiTest.tab(title: String) = click(title)
 
     @Test
@@ -342,9 +366,69 @@ class EditTournamentDialogFlowsUiTest {
     @Test
     fun theBackArrowClosesTheDialog() = runComposeUiTest {
         val world = show()
-        onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
-        waitForIdle()
+        back()
         assertEquals(1, world.dismissed)
+        assertEquals(0, count("Unsaved changes"))
+    }
+
+    @Test
+    fun theSaveButtonShowsOnlyWhileTheFormHasChanges() = runComposeUiTest {
+        show()
+        // Nothing changed: no Save, neither floating nor at the end of the form.
+        assertFalse(hasSaveButton())
+        assertEquals(0, onAllNodes(hasClickAction() and hasText("Save")).fetchSemanticsNodes().size)
+        field("Short name").performTextReplacement("OPEN26")
+        waitForIdle()
+        saveButton().assertIsDisplayed()
+        // Undoing the change hides it again.
+        field("Short name").performTextReplacement("OPEN")
+        waitForIdle()
+        assertFalse(hasSaveButton())
+    }
+
+    @Test
+    fun leavingWithChangesAsksAndCancelStaysOnTheForm() = runComposeUiTest {
+        val world = show()
+        field("Tournament name").performTextReplacement("Open 2026")
+        back()
+        onNodeWithText("Unsaved changes").assertExists()
+        onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
+        waitForIdle()
+        assertEquals(0, count("Unsaved changes"))
+        assertEquals(0, world.dismissed)
+        field("Tournament name").assert(hasText("Open 2026"))
+    }
+
+    @Test
+    fun leavingWithChangesCanDiscardThem() = runComposeUiTest {
+        val world = show()
+        field("Tournament name").performTextReplacement("Open 2026")
+        back()
+        click("Discard")
+        assertEquals(1, world.dismissed)
+        assertNull(world.server.savedIsPublic)
+    }
+
+    @Test
+    fun leavingWithChangesCanSaveThem() = runComposeUiTest {
+        val world = show()
+        field("Tournament name").performTextReplacement("Open 2026")
+        back()
+        onAllNodes(hasClickAction() and hasText("Save") and !hasTestTag(TOURNAMENT_FORM_SAVE_TAG)).onFirst().performClick()
+        waitUntil(timeoutMillis = 5_000) { world.dismissed == 1 }
+        assertEquals(true, world.server.savedIsPublic)
+    }
+
+    @Test
+    fun savingAWrongFormFromTheWarningKeepsTheFormWithItsErrors() = runComposeUiTest {
+        val world = show()
+        field("Short name").performTextReplacement("")
+        back()
+        onAllNodes(hasClickAction() and hasText("Save") and !hasTestTag(TOURNAMENT_FORM_SAVE_TAG)).onFirst().performClick()
+        waitForIdle()
+        onNodeWithText("Use 1 to 10 characters.").assertExists()
+        assertEquals(0, count("Unsaved changes"))
+        assertEquals(0, world.dismissed)
     }
 
     @Test
