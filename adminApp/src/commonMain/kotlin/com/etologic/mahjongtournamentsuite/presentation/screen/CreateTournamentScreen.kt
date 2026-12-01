@@ -757,18 +757,18 @@ fun CreateTournamentDialog(
                 )
 
                 TournamentOptionSwitch(
-                    label = stringResource(Res.string.best_table_scores),
-                    description = stringResource(Res.string.count_the_best_table_scores_and_show),
-                    checked = countBestTableScores,
-                    enabled = !isLoading,
-                    onCheckedChange = { countBestTableScores = it },
-                )
-                TournamentOptionSwitch(
                     label = stringResource(Res.string.best_hand_scores),
                     description = stringResource(Res.string.count_the_best_hand_scores_and_show),
                     checked = countBestHandScores,
                     enabled = !isLoading,
                     onCheckedChange = { countBestHandScores = it },
+                )
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.best_table_scores),
+                    description = stringResource(Res.string.count_the_best_table_scores_and_show),
+                    checked = countBestTableScores,
+                    enabled = !isLoading,
+                    onCheckedChange = { countBestTableScores = it },
                 )
             },
             TournamentFormSection(

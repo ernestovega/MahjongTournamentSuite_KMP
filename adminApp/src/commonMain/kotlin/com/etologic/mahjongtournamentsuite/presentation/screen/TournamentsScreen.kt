@@ -751,8 +751,8 @@ private fun TournamentTableHeader(
             HeaderCell(text = stringResource(Res.string.teams), minWidth = TeamsColumnMinWidth, weight = TeamsWeight)
             HeaderCell(text = stringResource(Res.string.best_hands_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
             HeaderCell(text = stringResource(Res.string.chicken_hands_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
-            HeaderCell(text = stringResource(Res.string.best_table_scores_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
             HeaderCell(text = stringResource(Res.string.best_hand_scores_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
+            HeaderCell(text = stringResource(Res.string.best_table_scores_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
         }
         Text(
             text = "",
@@ -842,16 +842,16 @@ private fun TournamentTableRow(
                 weight = FeatureWeight,
             )
             FeatureStateCell(
-                enabled = tournament.countBestTableScores,
-                enabledDescription = stringResource(Res.string.feature_table_score_on),
-                disabledDescription = stringResource(Res.string.feature_table_score_off),
+                enabled = tournament.countBestHandScores,
+                enabledDescription = stringResource(Res.string.feature_hand_score_on),
+                disabledDescription = stringResource(Res.string.feature_hand_score_off),
                 minWidth = FeatureColumnMinWidth,
                 weight = FeatureWeight,
             )
             FeatureStateCell(
-                enabled = tournament.countBestHandScores,
-                enabledDescription = stringResource(Res.string.feature_hand_score_on),
-                disabledDescription = stringResource(Res.string.feature_hand_score_off),
+                enabled = tournament.countBestTableScores,
+                enabledDescription = stringResource(Res.string.feature_table_score_on),
+                disabledDescription = stringResource(Res.string.feature_table_score_off),
                 minWidth = FeatureColumnMinWidth,
                 weight = FeatureWeight,
             )

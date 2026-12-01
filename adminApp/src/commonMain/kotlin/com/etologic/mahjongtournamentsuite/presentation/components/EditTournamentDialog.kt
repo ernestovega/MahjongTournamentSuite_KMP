@@ -541,18 +541,18 @@ fun EditTournamentDialog(
                     onCheckedChange = { settingsCountChickenHands = it },
                 )
                 TournamentOptionSwitch(
-                    label = stringResource(Res.string.best_table_scores),
-                    description = stringResource(Res.string.count_the_best_table_scores_and_show),
-                    checked = settingsCountBestTableScores,
-                    enabled = !isLoading,
-                    onCheckedChange = { settingsCountBestTableScores = it },
-                )
-                TournamentOptionSwitch(
                     label = stringResource(Res.string.best_hand_scores),
                     description = stringResource(Res.string.count_the_best_hand_scores_and_show),
                     checked = settingsCountBestHandScores,
                     enabled = !isLoading,
                     onCheckedChange = { settingsCountBestHandScores = it },
+                )
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.best_table_scores),
+                    description = stringResource(Res.string.count_the_best_table_scores_and_show),
+                    checked = settingsCountBestTableScores,
+                    enabled = !isLoading,
+                    onCheckedChange = { settingsCountBestTableScores = it },
                 )
                 TournamentOptionSwitch(
                     label = stringResource(Res.string.public_tournament),

@@ -119,8 +119,8 @@ private enum class RankingKind(val title: StringResource, val short: StringResou
     TEAMS(Res.string.ranking_teams, Res.string.ranking_teams),
     CHICKEN(Res.string.ranking_chicken_hands, Res.string.ranking_chicken_short),
     BEST(Res.string.ranking_best_hands, Res.string.ranking_best_short),
-    TABLE_SCORE(Res.string.ranking_best_table_scores, Res.string.ranking_table_score_short),
     HAND_SCORE(Res.string.ranking_best_hand_scores, Res.string.ranking_hand_score_short),
+    TABLE_SCORE(Res.string.ranking_best_table_scores, Res.string.ranking_table_score_short),
 }
 
 /** One line of a ranking list. The chip is the main number, outlined. The score is the plain number next to it. */
@@ -170,8 +170,8 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
         if (view.tournament.isTeams && rankings.teams.isNotEmpty()) add(RankingKind.TEAMS)
         if (view.tournament.countChickenHands && rankings.chickenHands.isNotEmpty()) add(RankingKind.CHICKEN)
         if (view.tournament.countBestHands && rankings.bestHands.isNotEmpty()) add(RankingKind.BEST)
-        if (view.tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) add(RankingKind.TABLE_SCORE)
         if (view.tournament.countBestHandScores && rankings.bestHandScores.isNotEmpty()) add(RankingKind.HAND_SCORE)
+        if (view.tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) add(RankingKind.TABLE_SCORE)
     }
     var chosen by remember { mutableStateOf(RankingKind.PLAYERS) }
     val kind = chosen.takeIf { it in kinds } ?: RankingKind.PLAYERS

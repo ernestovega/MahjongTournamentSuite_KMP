@@ -1048,19 +1048,6 @@ private fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
             },
         )
     }
-    if (tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) {
-        pages += RankingPage(
-            key = "best-table-scores",
-            title = labels.bestTableScores,
-            nameHeader = labels.player,
-            extraHeader = labels.tableScore,
-            showPoints = false,
-            showScore = false,
-            rows = rankings.bestTableScores.map {
-                it.toRow(slotsById, playersByEma, labels)
-            },
-        )
-    }
     if (tournament.countBestHandScores && rankings.bestHandScores.isNotEmpty()) {
         pages += RankingPage(
             key = "best-hand-scores",
@@ -1070,6 +1057,19 @@ private fun RankingSnapshot.toPages(labels: RankingLabels): List<RankingPage> {
             showPoints = false,
             showScore = false,
             rows = rankings.bestHandScores.map {
+                it.toRow(slotsById, playersByEma, labels)
+            },
+        )
+    }
+    if (tournament.countBestTableScores && rankings.bestTableScores.isNotEmpty()) {
+        pages += RankingPage(
+            key = "best-table-scores",
+            title = labels.bestTableScores,
+            nameHeader = labels.player,
+            extraHeader = labels.tableScore,
+            showPoints = false,
+            showScore = false,
+            rows = rankings.bestTableScores.map {
                 it.toRow(slotsById, playersByEma, labels)
             },
         )

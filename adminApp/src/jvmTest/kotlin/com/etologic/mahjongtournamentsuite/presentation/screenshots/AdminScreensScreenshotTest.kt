@@ -746,7 +746,7 @@ class AdminScreensScreenshotTest {
             waitForIdle()
         },
     ) {
-        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands, Res.string.best_table_scores, Res.string.best_hand_scores).map { stringResource(it) }
+        val titles = listOf(Res.string.players, Res.string.teams, Res.string.chicken_hands, Res.string.best_hands, Res.string.best_hand_scores, Res.string.best_table_scores).map { stringResource(it) }
         remember {
             RankingDisplayLink.reset()
             RankingDisplayLink.setControl(ONGOING, RankingDisplayControl(playing = false).reveal("players"))
@@ -758,8 +758,8 @@ class AdminScreensScreenshotTest {
                         RankingDisplayPage("teams", titles[1], 3),
                         RankingDisplayPage("chicken-hands", titles[2], 3),
                         RankingDisplayPage("best-hands", titles[3], 3),
-                        RankingDisplayPage("best-table-scores", titles[4], 3),
-                        RankingDisplayPage("best-hand-scores", titles[5], 3),
+                        RankingDisplayPage("best-hand-scores", titles[4], 3),
+                        RankingDisplayPage("best-table-scores", titles[5], 3),
                     ),
                     pageIndex = 0,
                     remainingSeconds = 7,
