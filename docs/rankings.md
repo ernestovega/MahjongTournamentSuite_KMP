@@ -14,8 +14,9 @@ The screen cycles through these views:
 2. Team ranking, for team tournaments only.
 3. Chicken hands, when chicken hands exist.
 4. Best hand values, when scored hands exist.
-5. Best table scores, when the tournament shows them and a table has a positive score.
-6. Best hand scores, when the tournament shows them and a hand has a winner.
+5. Best hand scores, when the tournament shows them and a hand has a winner.
+6. Best table scores, when the tournament shows them and a table has a positive score. Always the last list (Ernesto,
+   2026-12-01).
 
 Each view is one scrollable list. Empty special-hand views are not included in the cycle.
 

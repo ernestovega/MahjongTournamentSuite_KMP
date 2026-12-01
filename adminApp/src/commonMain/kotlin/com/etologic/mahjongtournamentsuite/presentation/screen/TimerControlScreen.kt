@@ -145,8 +145,8 @@ internal fun TimerControlContent(
                     val kinds = buildList {
                         if (tournament.countBestHands) add(TimerAlertKind.BEST_HAND)
                         if (tournament.countChickenHands) add(TimerAlertKind.CHICKEN_HAND)
-                        if (tournament.countBestTableScores) add(TimerAlertKind.BEST_TABLE_SCORE)
                         if (tournament.countBestHandScores) add(TimerAlertKind.BEST_HAND_SCORE)
+                        if (tournament.countBestTableScores) add(TimerAlertKind.BEST_TABLE_SCORE)
                     }
                     if (!state.independent && kinds.isNotEmpty()) TimerAlertsCard(kinds, Modifier.fillMaxWidth())
                 }
