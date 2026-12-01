@@ -24,6 +24,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -35,7 +36,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -365,9 +366,10 @@ fun ComposeUiTest.goToRound(round: Int) {
     // A tab pressed while the tournament loads does nothing, so the press repeats until the tab is the selected one.
     waitUntil(timeoutMillis = WAIT_MS) {
         if (onAllNodes(tag).fetchSemanticsNodes().isEmpty()) return@waitUntil false
-        if (onAllNodes(tag and isSelected()).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
-        runCatching { onNode(tag).performScrollTo() }
-        runCatching { onNode(tag).performClick() }
+        if (runCatching { onAllNodes(tag).onFirst().assertIsSelected() }.isSuccess) return@waitUntil true
+        // Round control in the tournament has tabs of its own: the first ones are those under the top bar.
+        runCatching { onAllNodes(tag).onFirst().performScrollTo() }
+        runCatching { onAllNodes(tag).onFirst().performClick() }
         false
     }
 }
