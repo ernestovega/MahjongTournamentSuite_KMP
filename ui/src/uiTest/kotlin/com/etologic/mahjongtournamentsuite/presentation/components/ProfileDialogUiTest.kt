@@ -1,6 +1,12 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -33,6 +39,35 @@ class ProfileDialogUiTest {
         onNodeWithText("ada@example.test").assertExists()
         onNodeWithText("10001").assertExists()
         onNodeWithText("EMA number").assertExists()
+    }
+
+    @Test
+    fun withoutAnEmaNumberThePlayerAppSaysSoAndTheAdminAppHidesTheField() = runComposeUiTest {
+        val noEma = player.copy(emaId = null)
+        var always by mutableStateOf(true)
+        setContent {
+            TestTheme {
+                ProfileDialog(profile = noEma, onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") }, onSaved = {}, onDismiss = {}, alwaysShowEmaNumber = always)
+            }
+        }
+
+        onNodeWithText("EMA number").assertExists()
+        onNodeWithText("No EMA number").assertExists()
+        always = false
+        waitForIdle()
+        onNodeWithText("EMA number").assertDoesNotExist()
+        onNodeWithText("No EMA number").assertDoesNotExist()
+    }
+
+    @Test
+    fun theEmaNumberCannotBeEdited() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                ProfileDialog(profile = player, onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") }, onSaved = {}, onDismiss = {}, alwaysShowEmaNumber = true)
+            }
+        }
+
+        onNodeWithText("10001").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
     }
 
     @Test

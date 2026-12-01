@@ -10,7 +10,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
@@ -139,7 +141,7 @@ class GlobalUsersScreenFlowsUiTest {
                             single<AuthRepository> { world.auth }
                             single<PlayerRepository> {
                                 if (!world.everythingFails) {
-                                    FakePlayerRepository()
+                                    FakePlayerRepository(listOf(Player(emaId = "55", firstName = "Nina", lastName = "New")))
                                 } else {
                                     object : PlayerRepository by FakePlayerRepository() {
                                         override suspend fun listPlayers(refreshMode: RefreshMode): AppResult<List<Player>> = AppResult.Failure(AppError.Network)
@@ -196,7 +198,9 @@ class GlobalUsersScreenFlowsUiTest {
         waitForIdle()
         onAllNodesWithText("Player").onLast().scrollToAndClick()
         waitForIdle()
-        onNode(hasSetTextAction() and hasText("EMA ID")).performTextInput("55")
+        onNodeWithTag("user-ema-search").performTextInput("55")
+        waitForIdle()
+        onNodeWithTag("ema-suggestion-55").performScrollTo().performClick()
         waitForIdle()
         click("Save and Send password-reset email")
 
@@ -219,7 +223,9 @@ class GlobalUsersScreenFlowsUiTest {
         waitForIdle()
         onAllNodesWithText("Player").onLast().scrollToAndClick()
         waitForIdle()
-        onNode(hasSetTextAction() and hasText("EMA ID")).performTextInput("55")
+        onNodeWithTag("user-ema-search").performTextInput("55")
+        waitForIdle()
+        onNodeWithTag("ema-suggestion-55").performScrollTo().performClick()
         waitForIdle()
         click("Save and Send password-reset email")
         awaitText("Network request failed.")
