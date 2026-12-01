@@ -6,19 +6,13 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -56,17 +50,21 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -104,6 +102,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_chicken_h
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_points
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -303,11 +302,11 @@ object TimerAlertSettings {
 @Serializable
 internal data class TimerAlertSettingMessage(val timerAlert: String, val on: Boolean)
 
-/** How long an alert stays on screen, between its entrance and its exit. */
-internal const val TIMER_ALERT_SHOW_MS = 4_500L
+/** How long an alert stays on screen, from the start of its entrance (about 3.6 s) to the start of its exit. */
+internal const val TIMER_ALERT_SHOW_MS = 7_000L
 
-/** How long the entrance and the exit take. */
-private const val TIMER_ALERT_EXIT_MS = 700
+/** How long the exit takes: the card leaves slowly. */
+private const val TIMER_ALERT_EXIT_MS = 1_300
 
 /** How often the Timer looks for new hands. */
 internal const val TIMER_ALERT_POLL_MS = 10_000L
@@ -382,7 +381,7 @@ internal fun TimerHandAlerts(
         Box(
             Modifier
                 .fillMaxSize()
-                .animateEnterExit(enter = fadeIn(tween(SCRIM_FADE_MS)), exit = fadeOut(tween(SCRIM_FADE_MS)))
+                .animateEnterExit(enter = fadeIn(tween(SCRIM_FADE_MS)), exit = fadeOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutSlowInEasing)))
                 .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f))
                 // A soft spotlight behind the card.
                 .drawBehind {
@@ -399,24 +398,19 @@ internal fun TimerHandAlerts(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.animateEnterExit(
-                        enter = if (reduceMotion) {
-                            fadeIn(tween(300))
-                        } else {
-                            // Solid soon, so the clock does not show through it while it rises.
-                            fadeIn(tween(CARD_FADE_IN_MS, easing = LinearOutSlowInEasing)) +
-                                scaleIn(tween(CARD_IN_MS, easing = EaseOutExpo), initialScale = 0.86f) +
-                                slideInVertically(tween(CARD_IN_MS, easing = EaseOutExpo)) { it / 10 }
-                        },
+                        // The card makes its own entrance (TimerAlertCard), unless the system asks for less motion.
+                        enter = if (reduceMotion) fadeIn(tween(300)) else EnterTransition.None,
                         exit = if (reduceMotion) {
                             fadeOut(tween(300))
                         } else {
-                            fadeOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutLinearInEasing)) +
-                                scaleOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutLinearInEasing), targetScale = 0.94f) +
-                                slideOutVertically(tween(TIMER_ALERT_EXIT_MS, easing = FastOutLinearInEasing)) { -it / 14 }
+                            // It fades away slowly, drifting up a little and getting a touch smaller.
+                            fadeOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutSlowInEasing)) +
+                                scaleOut(tween(TIMER_ALERT_EXIT_MS, easing = FastOutSlowInEasing), targetScale = 0.92f) +
+                                slideOutVertically(tween(TIMER_ALERT_EXIT_MS, easing = FastOutSlowInEasing)) { -it / 12 }
                         },
                     ),
                 ) {
-                    TimerAlertCard(alert, animate = !reduceMotion && !holdForever, badgeModifier = if (reduceMotion) Modifier else Modifier.animateEnterExit(enter = fadeIn(tween(500, delayMillis = 250)) + scaleIn(spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow), initialScale = 0.4f), exit = ExitTransition.None))
+                    TimerAlertCard(alert, animate = !reduceMotion && !holdForever)
                 }
             }
         }
@@ -426,22 +420,19 @@ internal fun TimerHandAlerts(
 /** A quick start and a long, soft landing. */
 private val EaseOutExpo = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
-/** How long the card takes to come in. */
-private const val CARD_IN_MS = 900
-
-/** How long the card takes to become solid. */
-private const val CARD_FADE_IN_MS = 300
-
 /** How long the screen behind takes to dim and to light up again. */
 private const val SCRIM_FADE_MS = 700
 
-/** How long the pieces of the card take to come in, one after the other, from the moment the card starts to rise. */
-private const val CARD_STAGES_MS = 2_600
+/**
+ * How long the entrance takes, from the icon coming out big in the middle of the screen until the light has gone
+ * around the frame.
+ */
+private const val CARD_STAGES_MS = 3_600
 
-/** How many sparks fly out of the icon when the card comes in. */
+/** How many sparks fly out of the icon when it comes out. */
 private const val SPARKS = 14
 
-/** A landing that goes a little past its place and comes back, for the photo. */
+/** A landing that goes a little past its place and comes back. */
 private val EaseOutBack = Easing { t ->
     val back = 1.70158f
     val x = t - 1f
@@ -462,19 +453,30 @@ private fun Modifier.rise(progress: () -> Float, from: Float, to: Float, distanc
  * The alert, over the clock: a light card with a frame in the color of the main organizer and a thin frame inside it,
  * one icon on top, the player and, for a best hand, the points (Ernesto, 2026-12-01).
  *
- * With [animate], its pieces come in one after the other once the card starts to rise: sparks out of the icon, the
- * title, the ornament opening from its diamond, the photo, the name, the points counting up, and a glint across the
- * card. Without it (the screenshots, or a system that asks for less motion) everything is already in place.
+ * With [animate] it comes in in steps (Ernesto, 2026-12-01): the icon comes out big in the middle of the screen with a
+ * burst of sparks, then shrinks into its disc on the top edge while the card rises under it; the title, the ornament,
+ * the photo, the name and the points (counting up) come in one after the other, and two lights run around the frame
+ * from the icon and meet at the bottom, where the frame flashes once. Without [animate] (the screenshots, or a system
+ * that asks for less motion) everything is already in place.
  */
 @Composable
-internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Modifier, animate: Boolean = false) {
+internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
     val alert = shown.alert
     val entrance = remember(alert.id) { Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(alert.id, animate) {
         if (animate) entrance.animateTo(1f, tween(CARD_STAGES_MS, easing = LinearEasing))
     }
     val progress: () -> Float = { entrance.value }
-    BoxWithConstraints(Modifier.fillMaxSize().testTag("timer_alert_${alert.kind.key}"), contentAlignment = Alignment.Center) {
+    // Where the icon goes from the middle of the screen to its disc: measured once the card is laid out.
+    var screen by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    var fromCenter by remember { mutableStateOf(Offset.Zero) }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .onPlaced { screen = it }
+            .testTag("timer_alert_${alert.kind.key}"),
+        contentAlignment = Alignment.Center,
+    ) {
         // A phone stands upright: everything goes in one column, as big as the width lets it.
         val narrow = maxWidth < 600.dp
         val width = if (narrow) maxWidth * 0.9f else min(maxWidth * 0.78f, 1_150.dp)
@@ -491,29 +493,40 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Mo
         ).uppercase()
         val name = shown.name ?: stringResource(Res.string.player_n, alert.playerId.toString()).uppercase()
         val badge = unit * if (narrow) 18 else 13
+        // How big the icon first comes out: about a third of the screen.
+        val bigScale = min(maxWidth, maxHeight) * 0.36f / badge
         val shape = MaterialTheme.shapes.extraLarge
+        val frame = (unit * 0.7f).coerceAtLeast(3.dp)
         Box(Modifier.width(width).padding(top = badge / 2), contentAlignment = Alignment.TopCenter) {
             Surface(
-                modifier = Modifier.fillMaxWidth().glint(progress, shape),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        // The card rises under the icon while the icon lands, and is solid soon so the clock does not
+                        // show through it.
+                        val p = progress()
+                        alpha = stage(p, 0.25f, 0.3f, LinearEasing)
+                        val part = stage(p, 0.25f, 0.5f)
+                        scaleX = 0.86f + 0.14f * part
+                        scaleY = 0.86f + 0.14f * part
+                        translationY = (1f - part) * size.height * 0.1f
+                    }.lightsAroundFrame(progress, shape, frame, gold),
                 shape = shape,
                 color = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                border = BorderStroke((unit * 0.7f).coerceAtLeast(3.dp), accent),
+                border = BorderStroke(frame, accent),
                 shadowElevation = 24.dp,
             ) {
-                // The frame inside the frame, with a small diamond on each side.
-                Box(Modifier.padding(unit * 1.6f)) {
-                    Box(Modifier.matchParentSize().border((unit * 0.22f).coerceAtLeast(1.dp), accent.copy(alpha = 0.45f), MaterialTheme.shapes.large))
-                    Diamond(gold, unit * 1.3f, Modifier.align(Alignment.CenterStart).offset(x = -unit * 0.65f))
-                    Diamond(gold, unit * 1.3f, Modifier.align(Alignment.CenterEnd).offset(x = unit * 0.65f))
+                // The frame inside the frame.
+                Box(Modifier.padding(unit * 1.6f).border((unit * 0.22f).coerceAtLeast(1.dp), accent.copy(alpha = 0.45f), MaterialTheme.shapes.large)) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(start = unit * 4, end = unit * 4, top = badge / 2 + unit * 2, bottom = unit * 3),
+                        modifier = Modifier.fillMaxWidth().padding(start = unit * 4, end = unit * 4, top = badge / 2 + unit * 2, bottom = unit * 4),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(unit * 2.4f),
                     ) {
                         Text(
                             title,
-                            modifier = Modifier.rise(progress, 0.08f, 0.38f, unit * 3),
+                            modifier = Modifier.rise(progress, 0.39f, 0.58f, unit * 3),
                             fontSize = unit.fontSize(if (narrow) 6.5f else 4.6f),
                             lineHeight = unit.fontSize(if (narrow) 7.5f else 5.4f),
                             letterSpacing = unit.fontSize(if (narrow) 0.5f else 0.4f),
@@ -522,10 +535,10 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Mo
                             textAlign = TextAlign.Center,
                             maxLines = 3,
                         )
-                        Ornament(accent, gold, unit, progress)
+                        Ornament(accent, unit, progress)
                         if (narrow) {
                             AlertPhoto(shown, name, unit * 18, unit, accent, progress)
-                            AlertName(name, unit, fontUnits = 7.5f, centered = true, modifier = Modifier.rise(progress, 0.34f, 0.62f, unit * 3))
+                            AlertName(name, unit, fontUnits = 7.5f, centered = true, modifier = Modifier.rise(progress, 0.53f, 0.72f, unit * 3))
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 3)) {
                                 AlertPhoto(shown, name, unit * 13, unit, accent, progress)
@@ -536,7 +549,7 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Mo
                                     centered = false,
                                     modifier = Modifier.weight(1f, fill = false).graphicsLayer {
                                         // The name slides in from beside the photo.
-                                        val part = stage(progress(), 0.34f, 0.62f)
+                                        val part = stage(progress(), 0.53f, 0.72f)
                                         alpha = part
                                         translationX = (1f - part) * (unit * 6).toPx()
                                     },
@@ -551,14 +564,14 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Mo
                         if (points != null) {
                             // The points count up to their value, and give a small beat when they get there.
                             val counted by remember(alert.id, points) {
-                                derivedStateOf { (points * stage(entrance.value, 0.42f, 0.82f)).roundToInt() }
+                                derivedStateOf { (points * stage(entrance.value, 0.55f, 0.83f)).roundToInt() }
                             }
                             Text(
                                 text = stringResource(Res.string.timer_alert_points, counted),
                                 modifier = Modifier.graphicsLayer {
                                     val p = progress()
-                                    alpha = stage(p, 0.42f, 0.55f)
-                                    val beat = sin(PI.toFloat() * stage(p, 0.8f, 0.94f, LinearEasing)) * 0.12f
+                                    alpha = stage(p, 0.55f, 0.67f)
+                                    val beat = sin(PI.toFloat() * stage(p, 0.8f, 0.92f, LinearEasing)) * 0.12f
                                     scaleX = 1f + beat
                                     scaleY = 1f + beat
                                 },
@@ -569,48 +582,110 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, badgeModifier: Modifier = Mo
                                 textAlign = TextAlign.Center,
                             )
                         }
-                        Flourish(gold, unit, Modifier.rise(progress, 0.5f, 0.75f, unit * 2))
                     }
                 }
             }
-            // The sparks and the ring that open out of the icon, behind it.
+            // One icon, on a disc that sits on the top edge of the frame. It first comes out big in the middle of the
+            // screen, alone, and then lands in its disc.
             Box(
                 Modifier
                     .offset(y = -badge / 2)
                     .size(badge)
-                    .drawBehind { burst(stage(progress(), 0.1f, 0.62f), accent, gold, unit.toPx()) },
-            )
-            // One icon, on a disc that sits on the top edge of the frame.
-            Box(
-                badgeModifier
-                    .offset(y = -badge / 2)
-                    .size(badge)
-                    .shadow(8.dp, CircleShape)
-                    .background(MaterialTheme.colorScheme.surface, CircleShape)
-                    .border((unit * 0.7f).coerceAtLeast(3.dp), accent, CircleShape),
+                    .onPlaced { placed ->
+                        val parent = screen ?: return@onPlaced
+                        val at = parent.localPositionOf(placed, Offset.Zero)
+                        val half = placed.size.width / 2f
+                        fromCenter = Offset(parent.size.width / 2f - at.x - half, parent.size.height / 2f - at.y - half)
+                    }.graphicsLayer {
+                        val p = progress()
+                        val pop = stage(p, 0f, 0.17f, EaseOutBack)
+                        val landing = stage(p, 0.25f, 0.47f, FastOutSlowInEasing)
+                        val scale = pop * (bigScale + (1f - bigScale) * landing)
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = fromCenter.x * (1f - landing)
+                        translationY = fromCenter.y * (1f - landing)
+                    }.drawBehind { burst(stage(progress(), 0.04f, 0.3f), accent, gold, unit.toPx() / bigScale.coerceAtLeast(1f) * 2f) },
                 contentAlignment = Alignment.Center,
             ) {
+                // The disc comes out with the icon, so the icon reads well over the clock.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .shadow(8.dp, CircleShape)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
+                        .border(frame, accent, CircleShape),
+                )
                 AlertIcon(alert, badge * 0.6f)
             }
         }
     }
 }
 
-/** A band of light that crosses the card once, when its pieces are in. */
-private fun Modifier.glint(progress: () -> Float, shape: Shape): Modifier = drawWithContent {
+/**
+ * Two lights, white with a gold glow, leave the top of the frame where the icon sits, run around it in opposite directions
+ * with a soft trail and meet at the bottom, where the whole frame flashes once.
+ */
+private fun Modifier.lightsAroundFrame(progress: () -> Float, shape: Shape, frame: Dp, glow: Color): Modifier = drawWithContent {
     drawContent()
-    val part = stage(progress(), 0.6f, 0.92f, FastOutSlowInEasing)
-    if (part <= 0f || part >= 1f) return@drawWithContent
-    val band = size.width * 0.14f
-    val x = -band * 2 + (size.width + band * 4) * part
-    val clip = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithContent)) }
-    clipPath(clip) {
-        drawRect(
-            Brush.linearGradient(
-                listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent),
-                start = Offset(x - band, 0f),
-                end = Offset(x + band, size.height * 0.35f),
-            ),
+    val p = progress()
+    val run = stage(p, 0.66f, 0.93f, FastOutSlowInEasing)
+    val flash = sin(PI.toFloat() * stage(p, 0.9f, 1f, LinearEasing))
+    if ((run <= 0f || run >= 1f) && flash <= 0f) return@drawWithContent
+    val stroke = frame.toPx()
+    val inset = stroke / 2
+    val outline = shape.createOutline(Size(size.width - stroke, size.height - stroke), layoutDirection, this)
+    val path = Path().apply {
+        addOutline(outline)
+        translate(Offset(inset, inset))
+    }
+    val measure = PathMeasure().apply { setPath(path, false) }
+    val length = measure.length
+    if (length <= 0f) return@drawWithContent
+    if (flash > 0f) drawPath(path, glow.copy(alpha = 0.7f * flash), style = Stroke(width = stroke * 1.4f))
+    if (run <= 0f || run >= 1f) return@drawWithContent
+    // Where the top centre is along the path.
+    var top = 0f
+    var nearest = Float.MAX_VALUE
+    for (i in 0 until 200) {
+        val d = length * i / 200f
+        val at = measure.getPosition(d)
+        val gap = abs(at.x - size.width / 2) + at.y
+        if (gap < nearest) {
+            nearest = gap
+            top = d
+        }
+    }
+    val trail = length * 0.22f
+    val head = run * length / 2
+    val fade = 1f - stage(run, 0.8f, 1f, LinearEasing)
+    for (direction in listOf(1f, -1f)) {
+        val steps = 16
+        for (i in 0 until steps) {
+            val from = head - trail * (i + 1) / steps
+            val to = head - trail * i / steps
+            if (to <= 0f) continue
+            val segment = Path()
+            val start = top + direction * from.coerceAtLeast(0f)
+            val end = top + direction * to
+            val a = minOf(start, end).let { ((it % length) + length) % length }
+            val b = a + abs(end - start)
+            if (b <= length) {
+                measure.getSegment(a, b, segment, true)
+            } else {
+                measure.getSegment(a, length, segment, true)
+                measure.getSegment(0f, b - length, segment, true)
+            }
+            val strength = (1f - i / steps.toFloat()) * fade
+            drawPath(segment, glow.copy(alpha = 0.45f * strength), style = Stroke(width = stroke * 3.5f, cap = StrokeCap.Butt))
+            drawPath(segment, Color.White.copy(alpha = 0.9f * strength), style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Butt))
+        }
+        // The head of the light, a soft glow.
+        val at = measure.getPosition(((top + direction * head) % length + length) % length)
+        drawCircle(
+            Brush.radialGradient(listOf(Color.White.copy(alpha = fade), glow.copy(alpha = 0.6f * fade), Color.Transparent), center = at, radius = stroke * 6f),
+            radius = stroke * 6f,
+            center = at,
         )
     }
 }
@@ -651,19 +726,13 @@ private fun star(at: Offset, size: Float): Path = Path().apply {
 @Composable
 private fun Dp.fontSize(units: Float): TextUnit = with(LocalDensity.current) { (this@fontSize * units).toSp() }
 
-/** A diamond of [size]. */
+/** Thin lines with a diamond in the middle and a dot at each end, all in the accent color, between the title and the player. */
 @Composable
-private fun Diamond(color: Color, size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).rotate(45f).background(color))
-}
-
-/** Thin lines with a gold diamond in the middle and a dot at each end, between the title and the player. */
-@Composable
-private fun Ornament(accent: Color, gold: Color, unit: Dp, progress: () -> Float) {
+private fun Ornament(accent: Color, unit: Dp, progress: () -> Float) {
     val line = (unit * 0.25f).coerceAtLeast(1.dp)
     // The lines open out of the diamond, which turns into place.
     val opening: GraphicsLayerScope.(TransformOrigin) -> Unit = { origin ->
-        val part = stage(progress(), 0.22f, 0.55f)
+        val part = stage(progress(), 0.44f, 0.64f)
         transformOrigin = origin
         scaleX = part
         alpha = part
@@ -676,28 +745,18 @@ private fun Ornament(accent: Color, gold: Color, unit: Dp, progress: () -> Float
         Box(
             Modifier
                 .graphicsLayer {
-                    val part = stage(progress(), 0.16f, 0.5f, EaseOutBack)
+                    val part = stage(progress(), 0.42f, 0.62f, EaseOutBack)
                     scaleX = part
                     scaleY = part
                     rotationZ = (1f - part) * 180f
-                }.size(unit * 1.6f)
+                }.size(unit * 1.4f)
                 .rotate(45f)
-                .background(gold),
+                .background(accent),
         )
         Row(Modifier.graphicsLayer { opening(TransformOrigin(0f, 0.5f)) }, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(unit * 14).height(line).background(accent.copy(alpha = 0.5f)))
             Box(Modifier.size(unit * 0.7f).background(accent, CircleShape))
         }
-    }
-}
-
-/** Three small diamonds that close the card. */
-@Composable
-private fun Flourish(gold: Color, unit: Dp, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(unit * 1.2f)) {
-        Diamond(gold.copy(alpha = 0.6f), unit * 0.8f)
-        Diamond(gold, unit * 1.1f)
-        Diamond(gold.copy(alpha = 0.6f), unit * 0.8f)
     }
 }
 
@@ -710,10 +769,10 @@ private fun Flourish(gold: Color, unit: Dp, modifier: Modifier = Modifier) {
 private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp, accent: Color, progress: () -> Float) {
     Box(
         Modifier.graphicsLayer {
-            val part = stage(progress(), 0.26f, 0.58f, EaseOutBack)
+            val part = stage(progress(), 0.47f, 0.69f, EaseOutBack)
             scaleX = 0.4f + 0.6f * part
             scaleY = 0.4f + 0.6f * part
-            alpha = stage(progress(), 0.26f, 0.4f, LinearEasing)
+            alpha = stage(progress(), 0.47f, 0.56f, LinearEasing)
         },
     ) {
         Box(Modifier.border((unit * 0.5f).coerceAtLeast(2.dp), accent, CircleShape).padding((unit * 0.8f).coerceAtLeast(3.dp))) {
@@ -722,7 +781,7 @@ private fun AlertPhoto(shown: ShownTimerAlert, name: String, size: Dp, unit: Dp,
         // The box takes the corner: the flag itself sits in its tooltip.
         Box(
             Modifier.align(Alignment.BottomEnd).graphicsLayer {
-                val part = stage(progress(), 0.42f, 0.66f, EaseOutBack)
+                val part = stage(progress(), 0.58f, 0.74f, EaseOutBack)
                 scaleX = part
                 scaleY = part
                 rotationZ = (1f - part) * -25f
@@ -752,8 +811,9 @@ private fun AlertName(name: String, unit: Dp, fontUnits: Float, centered: Boolea
 private fun AlertIcon(alert: TimerHandAlert, size: Dp) {
     when (alert) {
         is TimerHandAlert.ChickenHand -> ChickenIcon(size = size)
-        // The gold of the first place.
-        is TimerHandAlert.BestHand -> BestHandIcon(place = 1, size = size, contentDescription = null)
+        // The gold of the first place. The palm of the hand sits right and low in its glyph, with the thumb out to the
+        // left: the icon moves up and left so the hand looks centred in its disc (Ernesto, 2026-12-01).
+        is TimerHandAlert.BestHand -> BestHandIcon(place = 1, size = size, modifier = Modifier.offset(x = -size * 0.08f, y = -size * 0.06f), contentDescription = null)
         is TimerHandAlert.BestTableScore -> BestTableScoreIcon(place = 1, size = size, contentDescription = null)
     }
 }
