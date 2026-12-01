@@ -332,6 +332,12 @@ class PlayerRegistrationPresenter(
 
     suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = repository.loadOwn(tournamentId)
 
+    /** Whether the signed-in account has an EMA number: then "I have no EMA number" does not apply to the person. */
+    suspend fun hasOwnEmaNumber(): Boolean {
+        if (authRepository.currentSession() == null) return false
+        return (authRepository.getMe(RefreshMode.IF_CHANGED) as? AppResult.Success)?.value?.emaId?.isNotBlank() == true
+    }
+
     /** The EMA player of the signed-in account, or null without an account or without an EMA number. */
     suspend fun loadMe(registry: List<Player>): Player? {
         if (authRepository.currentSession() == null) return null
@@ -415,6 +421,9 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
     var registering by remember { mutableStateOf(false) }
     var managing by remember { mutableStateOf(false) }
     var noEma by remember { mutableStateOf(false) }
+    // A signed-in account with an EMA number has no use for "I have no EMA number" (Ernesto, 2-dic).
+    var hasOwnEma by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { hasOwnEma = presenter.hasOwnEmaNumber() }
     var emaNumber by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<UiText?>(null) }
     var query by remember { mutableStateOf("") }
@@ -481,7 +490,7 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
                         settings = settings,
                         onManage = { managing = true },
                         onRegister = { registering = true },
-                        onNoEma = { noEma = true },
+                        onNoEma = if (hasOwnEma) null else ({ noEma = true }),
                         onEmaNumber = { emaNumber = true },
                     )
                 }
@@ -717,7 +726,8 @@ private fun OwnRegistrationCard(
     settings: RegistrationSettings?,
     onManage: () -> Unit,
     onRegister: () -> Unit,
-    onNoEma: () -> Unit,
+    /** Null hides "I have no EMA number": the signed-in account has one. */
+    onNoEma: (() -> Unit)?,
     onEmaNumber: () -> Unit,
 ) {
     // The color of the state: green with a place, amber on the waiting list.
@@ -778,7 +788,7 @@ private fun OwnRegistrationCard(
                         Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp))
                         ButtonText(stringResource(Res.string.preg_register), Modifier.padding(start = 8.dp))
                     }
-                    TextButton(onClick = onNoEma) { ButtonText(stringResource(Res.string.preg_no_ema)) }
+                    if (onNoEma != null) TextButton(onClick = onNoEma, modifier = Modifier.testTag("registration-no-ema")) { ButtonText(stringResource(Res.string.preg_no_ema)) }
                 }
             }
         }
