@@ -339,7 +339,7 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Installatieprogramma voor Windows 10 en 11</string>
+    <string name="apps_windows_detail">Windows 10 en 11</string>
     <string name="apps_linux_detail">Debian en Ubuntu</string>
     <string name="apps_version">versie %1$s</string>
     <string name="apps_download">Downloaden</string>

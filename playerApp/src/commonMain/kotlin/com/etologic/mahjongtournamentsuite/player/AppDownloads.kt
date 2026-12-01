@@ -442,7 +442,7 @@ private val LocalCompactApps = staticCompositionLocalOf { false }
 /**
  * One download of the other apps as a long button across the row (Ernesto, 30-nov-2026): the icon at a side of the
  * system (and the kind of Mac) and where it comes from, centered in it. Its version goes over it; an app that is not
- * out yet has the button disabled and "Coming soon" under it.
+ * out yet only has the button disabled (Ernesto, 1-dec-2026).
  */
 @Composable
 private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit) {
@@ -488,15 +488,6 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
                     )
                 }
             }
-        }
-        if (url == null) {
-            Text(
-                stringResource(Res.string.apps_soon),
-                modifier = Modifier.padding(top = MtsTheme.spacing.xs),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }
