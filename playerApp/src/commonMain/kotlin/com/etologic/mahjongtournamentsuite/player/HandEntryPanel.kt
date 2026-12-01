@@ -238,6 +238,12 @@ fun HandEntryPanel(
 
     val parsed = score.trim().toIntOrNull()
     val chickenAllowed = canBeChickenHand(parsed)
+
+    // More than 16 points is never a chicken hand: the box turns off and clears (Ernesto, 2026-12-01).
+    fun updateScore(value: String) {
+        score = value
+        if (!canBeChickenHand(value.trim().toIntOrNull())) chicken = false
+    }
     val chickenTooHigh = chicken && !chickenAllowed
     val penaltyEntries = penaltyDrafts.map { it.toEntry() }
     val valid = isDraw ||
@@ -499,7 +505,7 @@ fun HandEntryPanel(
                                 val numpad = LocalNumpadEntry.current
                                 OutlinedTextField(
                                     value = score,
-                                    onValueChange = { score = it.filter(Char::isDigit) },
+                                    onValueChange = { updateScore(it.filter(Char::isDigit)) },
                                     label = { Text(stringResource(Res.string.entry_hand_score)) },
                                     singleLine = true,
                                     readOnly = numpad,
@@ -529,7 +535,7 @@ fun HandEntryPanel(
                                         enabled = chickenAllowed,
                                     ) { chicken = it && chickenAllowed }
                                 }
-                                if (numpad) ScoreNumpad(score) { score = it }
+                                if (numpad) ScoreNumpad(score) { updateScore(it) }
                             }
                         }
                         message?.let { AppErrorDialog(it, onDismiss = { message = null }) }

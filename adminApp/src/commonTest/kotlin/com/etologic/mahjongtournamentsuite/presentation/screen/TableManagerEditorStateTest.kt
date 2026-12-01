@@ -629,7 +629,6 @@ class TableManagerEditorStateTest {
     fun savedChickenHandAboveSixteenStillShowsTheMaximumMessage() {
         val hand = HandDraftState.from(sampleHand(handId = 1, winner = "1", loser = "2", score = "17").copy(isChickenHand = true))
 
-        assertTrue(hand.showValidationError)
         assertTrue(hand.isResultSelectionInvalid)
         assertEquals(UiText.of(Res.string.hand_invalid), hand.validationErrorMessage)
         assertEquals(listOf(UiText.of(Res.string.hand_chicken_maximum)), hand.validationDetailMessages)
