@@ -361,6 +361,7 @@ export function registerRegistrationRoutes(router: Router): void {
           removedSlotIds,
           keepResults: body.keepResults !== false,
           teamPointsByRound: body.teamPointsByRound !== false,
+          sendEmails: body.sendEmails === true,
           uid,
         });
         await recordActivity({
@@ -370,10 +371,12 @@ export function registerRegistrationRoutes(router: Router): void {
             to: withdrawn.tournament.numPlayers,
             fromRound: withdrawn.fromRound,
             keepResults: body.keepResults !== false,
+            notified: withdrawn.emails.sent,
+            notNotified: [...withdrawn.emails.noEmail, ...withdrawn.emails.failed],
             removed: withdrawn.removed.map((person) => person.emaId ?? `#${person.slotId}`),
           },
         });
-        res.status(200).json({ tournament: withdrawn.tournament, emails: { sent: 0, noEmail: [], failed: [] } });
+        res.status(200).json({ tournament: withdrawn.tournament, emails: withdrawn.emails });
         return;
       }
       const result = await changePlayerCount({

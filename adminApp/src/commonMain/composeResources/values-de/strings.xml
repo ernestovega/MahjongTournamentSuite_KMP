@@ -1185,6 +1185,8 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="pc_teams_propose">Teams vervollständigen</string>
     <string name="pc_teams_propose_info">Teams vervollständigen macht so wenige Wechsel wie möglich:\n• Das unvollständige Team mit den meisten Spielern nimmt die Spieler des Teams mit den wenigsten auf.\n• Das geht weiter, bis jedes Team 4 hat.\nDanach kannst du es von Hand ändern oder auf Rückgängig tippen.</string>
     <string name="pc_teams_reset">Rückgängig</string>
+    <string name="pc_teams_all">Alle Teams zeigen</string>
+    <string name="pc_teams_all_info">Verschiebe jede Person von Hand in jedes Team. Wer ein volles Team verlässt, macht Platz für jemand anderen. Zum Weitermachen braucht jedes Team 4.</string>
     <string name="pc_team_count">%1$s (%2$d von 4)</string>
     <string name="pc_team_changes">Die Personen, die das Team wechseln:</string>
     <string name="pc_removed_registrations">Ihre Anmeldungen.</string>
@@ -1238,7 +1240,10 @@ Die Änderung steht in der Aktivität.</string>
     <string name="pc_points_team_title">Punkte derer, die das Team wechseln</string>
     <string name="pc_points_team_by_round">Jede Runde für das Team, mit dem sie gespielt wurde</string>
     <string name="pc_points_team_new">Alle Runden für das neue Team</string>
-    <string name="pc_note_during">Niemand bekommt eine E-Mail: Die Apps zeigen die neuen Tische sofort.</string>
+    <string name="pc_note_during">Die Apps zeigen die neuen Tische sofort.</string>
+    <string name="pc_emails_title">E-Mails</string>
+    <string name="pc_emails_send">Eine E-Mail an alle, die bleiben, und alle, die gehen</string>
+    <string name="pc_emails_skip">Keine E-Mails: Ich sage es im Saal</string>
     <string name="pc_locked_completed">Das Turnier ist beendet.</string>
     <string name="pc_locked_pending">Das Turnier hat noch keine Auslosung.
 Ändere die Plätze unter Anmeldungen.</string>

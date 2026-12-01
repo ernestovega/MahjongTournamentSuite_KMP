@@ -1185,6 +1185,8 @@ Ge det en turnering som redaktör så aktiveras det igen när du sparar.</string
     <string name="pc_teams_propose">Fyll på lagen</string>
     <string name="pc_teams_propose_info">Fyll på lagen gör så få byten som möjligt:\n• Det ofullständiga laget med flest spelare tar emot spelarna från laget med minst.\n• Det fortsätter tills varje lag har 4.\nSedan kan du ändra för hand, eller trycka på Ångra.</string>
     <string name="pc_teams_reset">Ångra</string>
+    <string name="pc_teams_all">Visa alla lag</string>
+    <string name="pc_teams_all_info">Flytta vem som helst mellan alla lag för hand. Den som lämnar ett fullt lag ger plats åt någon annan. För att fortsätta behöver varje lag 4.</string>
     <string name="pc_team_count">%1$s (%2$d av 4)</string>
     <string name="pc_team_changes">Personerna som byter lag:</string>
     <string name="pc_removed_registrations">Deras anmälningar.</string>
@@ -1238,7 +1240,10 @@ Ge det en turnering som redaktör så aktiveras det igen när du sparar.</string
     <string name="pc_points_team_title">Poäng för dem som byter lag</string>
     <string name="pc_points_team_by_round">Varje omgång till laget de spelade den med</string>
     <string name="pc_points_team_new">Alla omgångar till det nya laget</string>
-    <string name="pc_note_during">Ingen får något mejl: apparna visar de nya borden direkt.</string>
+    <string name="pc_note_during">Apparna visar de nya borden direkt.</string>
+    <string name="pc_emails_title">E-post</string>
+    <string name="pc_emails_send">Skicka e-post till dem som stannar och dem som lämnar</string>
+    <string name="pc_emails_skip">Ingen e-post: jag säger det i salen</string>
     <string name="pc_locked_completed">Turneringen är avslutad.</string>
     <string name="pc_locked_pending">Turneringen har ingen lottning än.
 Ändra platserna under Anmälningar.</string>

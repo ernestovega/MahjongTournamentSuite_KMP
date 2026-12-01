@@ -843,16 +843,48 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     }
 
     /**
-     * Corners only, during the tournament: once a table has a hand, Number of players shows that the number cannot
-     * change any more, and Close goes back to Players. A late player is replaced with Substitute instead.
+     * Corners only, during the tournament (plan.cornerCases kind player-leave, Ernesto, 1-dic): once round 1 has a hand,
+     * four people leave. Without teams, the players of one table of round 1 ([table] of the case, no other case of
+     * round 1 needs them later); with teams, a whole team with nobody at the late table or at the tie table, so no team
+     * stays incomplete. The organizer marks them in Number of players, keeps their results, sends no emails and
+     * confirms: rounds 2 and 3 are drawn again without them, and they stay in the rankings struck through. The report
+     * checks the draw and the withdrawal.
      */
-    private fun theNumberOfPlayersIsLocked() {
+    private fun fourPeopleLeave(tournamentId: String, round: Int, tables: org.json.JSONArray) {
+        val cases = plan.optJSONArray("cornerCases") ?: return
+        val item = (0 until cases.length()).map { cases.getJSONObject(it) }.firstOrNull { it.getString("kind") == "player-leave" } ?: return
+        fun playersOf(table: Int): List<Int> = (0 until tables.length()).map { tables.getJSONObject(it) }
+            .firstOrNull { it.getInt("tableId") == table }?.optJSONArray("playerIds")?.let { ids -> (0 until ids.length()).map { ids.getInt(it) } }.orEmpty()
+        val leaving = if (plan.getBoolean("isTeams")) {
+            val avoid = (playersOf(3) + playersOf(7)).toSet()
+            val all = plan.getJSONArray("slots").let { list -> (0 until list.length()).map { list.getJSONObject(it) } }
+            all.groupBy { it.getInt("team") }.entries.sortedByDescending { it.key }
+                .first { (_, members) -> members.none { it.getInt("slot") in avoid } }.value.map { it.getInt("slot") }
+        } else {
+            playersOf(item.getInt("table"))
+        }
+        check(leaving.size == 4) { "No 4 people to leave in round $round: $leaving" }
         c.clickButton("Number of players")
-        c.waitForText("The number of players cannot change", timeoutMs = 60_000)
-        c.waitForText("The number of players can only change before the first hand.", substring = true)
+        c.waitForText("The tournament is in play.", substring = true, timeoutMs = 60_000)
+        leaving.forEach { slot ->
+            val tag = "playerCountSlot-$slot"
+            runCatching { c.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasTestTag(tag)) }
+            c.onNode(hasTestTag(tag)).tap()
+        }
+        runCatching { c.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasTestTag("playerCountChosen")) }
+        c.waitForText("Marked: 4. Tables that leave: 1.")
+        c.clickButton("Continue")
+        c.waitForText("Make a new draw?", timeoutMs = 30_000)
+        // The room is at the venue: no emails, the Done step reminds to tell it.
+        clickTagged("playerCountSendEmails-false")
+        c.clickButton("Make the new draw")
+        c.waitForText("This cannot be undone.", substring = true)
+        c.clickLastButton("Make the new draw")
+        c.waitForText("have a new draw.", substring = true, timeoutMs = 600_000)
+        c.waitForText("Nobody got an email: tell the room.", substring = true)
         c.clickLastButton("Close")
         c.waitForText("Tournament players", timeoutMs = 60_000)
-        log("during the tournament the number of players is locked: the screen says so")
+        log("during round $round, ${leaving.joinToString()} left: rounds ${round + 1} to ${plan.getInt("rounds")} drawn again without them")
     }
 
     private fun chooseCountry(name: String) {
@@ -1331,7 +1363,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         }
         c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players", timeoutMs = 60_000)
-        if (plan.has("createWith")) theNumberOfPlayersIsLocked()
+        fourPeopleLeave(tournamentId, round, list)
         // The search finds the slot by its EMA number. The email of the slot is the other key that only it has: it is
         // tried when the EMA number shows no single row.
         val oneRow = { c.onAllNodes(hasContentDescription("Player actions") and hasClickAction()).fetchSemanticsNodes().size == 1 }

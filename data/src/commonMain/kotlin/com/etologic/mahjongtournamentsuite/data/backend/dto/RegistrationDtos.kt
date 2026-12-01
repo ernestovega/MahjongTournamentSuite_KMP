@@ -313,6 +313,7 @@ data class PlayerCountRequestDto(
     val fromRound: Int? = null,
     val keepResults: Boolean = true,
     val teamPointsByRound: Boolean = true,
+    val sendEmails: Boolean = false,
 )
 
 /** The answer of POST /tournaments/{id}/player-count: the tournament, and who got no email (EMA numbers). */

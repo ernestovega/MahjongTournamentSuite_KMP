@@ -10,6 +10,7 @@ import kotlin.math.roundToLong
 import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -39,6 +40,10 @@ class DrawTournamentScheduleUseCase(
     private val secondLimit: (tables: Int, rounds: Int) -> Duration = ::secondDrawLimit,
     /** Time for the draw in blocks: the same as the second way. */
     private val blocksLimit: (tables: Int, rounds: Int) -> Duration = ::secondDrawLimit,
+    /** During the tournament: how long each block of the rounds left searches before it allows one more meeting. */
+    private val roundsLeftStrictSearch: Duration = 2.minutes,
+    /** During the tournament: the whole time for the rounds left, several limits of [roundsLeftStrictSearch]. */
+    private val roundsLeftLimit: Duration = 10.minutes,
 ) {
     suspend operator fun invoke(
         numPlayers: Int,
@@ -135,7 +140,7 @@ class DrawTournamentScheduleUseCase(
      * numbers and teams. [played] are the tables of the rounds before [fromRound]: two people who met there do not meet
      * again while the rounds fit without repeats, and teammates never share a table. It goes by blocks with that history
      * ([DrawRoundsInBlocksUseCase]): when the rounds left cannot finish without a repeat in time, it allows one more
-     * meeting ([TournamentScheduleCalcResult.extraMeetings]). Null when nothing is found in [blocksLimit].
+     * meeting ([TournamentScheduleCalcResult.extraMeetings]). Null when nothing is found in [roundsLeftLimit].
      */
     suspend fun roundsLeft(
         slots: List<TournamentPlayer>,
@@ -152,7 +157,7 @@ class DrawTournamentScheduleUseCase(
         val roundIds = (fromRound..numRounds).toList()
         val seed = Random.Default.nextLong()
         val found = withContext(Dispatchers.Default) {
-            withTimeoutOrNull(blocksLimit(count / 4, roundIds.size)) {
+            withTimeoutOrNull(roundsLeftLimit) {
                 blocks(
                     playerIds = players.map { it.id },
                     roundIds = roundIds,
@@ -160,6 +165,8 @@ class DrawTournamentScheduleUseCase(
                     history = played.filter { it.roundId < fromRound },
                     maxConcurrency = maxConcurrency,
                     seed = seed,
+                    // The room waits, but a draw without repeats is worth it (Ernesto, 1-dic: "a couple of minutes").
+                    strictSearch = roundsLeftStrictSearch,
                     onProgress = { onProgress(it.copy(backup = true)) },
                 )
             }

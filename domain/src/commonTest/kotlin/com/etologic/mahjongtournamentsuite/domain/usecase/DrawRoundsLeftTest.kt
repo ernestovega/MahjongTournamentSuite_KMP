@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The draw of the rounds left when people leave during the tournament (docs/player-count-change.md, "During the
@@ -71,5 +72,42 @@ class DrawRoundsLeftTest {
         assertNull(draw.roundsLeft(stay, round1, fromRound = 0, numRounds = 4, isTeams = false, maxConcurrency = 1) {})
         assertNull(draw.roundsLeft(stay.drop(1), round1, fromRound = 2, numRounds = 4, isTeams = false, maxConcurrency = 1) {})
         assertNull(draw.roundsLeft(stay.dropLast(1) + stay.first(), round1, fromRound = 2, numRounds = 4, isTeams = false, maxConcurrency = 1) {})
+    }
+
+    @Test
+    fun whenNoDrawFitsTheLimitItAllowsOneMoreMeetingAfterItsSearchAndSaysSo() = runTest {
+        // Two groups of 4 that met twice: round 2 cannot avoid a third meeting.
+        val metTwice = (1..2).flatMap {
+            listOf(listOf(1, 2, 3, 4), listOf(5, 6, 7, 8)).mapIndexed { index, ids ->
+                TournamentTable(roundId = 1, tableId = index + 1, playerIds = ids, isCompleted = true, useTotalsOnly = false, hasProgress = true)
+            }
+        }
+        val quick = DrawTournamentScheduleUseCase(
+            blocks = DrawRoundsInBlocksUseCase(blockTry = 50.milliseconds),
+            roundsLeftStrictSearch = 200.milliseconds,
+        )
+        val stay = (1..8).map { TournamentPlayer(id = it, name = "", team = 0) }
+
+        val result = assertNotNull(quick.roundsLeft(stay, metTwice, fromRound = 2, numRounds = 2, isTeams = false, maxConcurrency = 1) {})
+
+        assertEquals(2, result.tables.size)
+        assertTrue(result.extraMeetings >= 1)
+    }
+
+    @Test
+    fun aSearchThatRunsOutOfItsWholeTimeGivesNoDraw() = runTest {
+        val metTwice = (1..2).flatMap {
+            listOf(listOf(1, 2, 3, 4), listOf(5, 6, 7, 8)).mapIndexed { index, ids ->
+                TournamentTable(roundId = 1, tableId = index + 1, playerIds = ids, isCompleted = true, useTotalsOnly = false, hasProgress = true)
+            }
+        }
+        val noTime = DrawTournamentScheduleUseCase(
+            blocks = DrawRoundsInBlocksUseCase(blockTry = 50.milliseconds),
+            roundsLeftStrictSearch = 10_000.milliseconds,
+            roundsLeftLimit = 300.milliseconds,
+        )
+        val stay = (1..8).map { TournamentPlayer(id = it, name = "", team = 0) }
+
+        assertNull(noTime.roundsLeft(stay, metTwice, fromRound = 2, numRounds = 2, isTeams = false, maxConcurrency = 1) {})
     }
 }

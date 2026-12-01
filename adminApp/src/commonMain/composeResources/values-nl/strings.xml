@@ -1185,6 +1185,8 @@ Geef het een toernooi als editor en het wordt weer ingeschakeld bij het opslaan.
     <string name="pc_teams_propose">Teams aanvullen</string>
     <string name="pc_teams_propose_info">Teams aanvullen doet zo weinig mogelijk wissels:\n• Het onvolledige team met de meeste spelers krijgt de spelers van het team met de minste.\n• Dat gaat door tot elk team er 4 heeft.\nDaarna kun je het met de hand aanpassen, of op Herstellen drukken.</string>
     <string name="pc_teams_reset">Herstellen</string>
+    <string name="pc_teams_all">Alle teams tonen</string>
+    <string name="pc_teams_all_info">Verplaats iedereen met de hand tussen alle teams. Wie uit een volledig team gaat, maakt plaats voor iemand anders. Om verder te gaan heeft elk team er 4 nodig.</string>
     <string name="pc_team_count">%1$s (%2$d van 4)</string>
     <string name="pc_team_changes">De personen die van team wisselen:</string>
     <string name="pc_removed_registrations">Hun inschrijvingen.</string>
@@ -1238,7 +1240,10 @@ De wijziging staat in de activiteit.</string>
     <string name="pc_points_team_title">Punten van wie van team wisselt</string>
     <string name="pc_points_team_by_round">Elke ronde voor het team waarmee ze die speelden</string>
     <string name="pc_points_team_new">Alle rondes voor het nieuwe team</string>
-    <string name="pc_note_during">Niemand krijgt een e-mail: de apps tonen de nieuwe tafels meteen.</string>
+    <string name="pc_note_during">De apps tonen de nieuwe tafels meteen.</string>
+    <string name="pc_emails_title">E-mails</string>
+    <string name="pc_emails_send">Een e-mail sturen naar wie blijft en wie vertrekt</string>
+    <string name="pc_emails_skip">Geen e-mails: ik zeg het in de zaal</string>
     <string name="pc_locked_completed">Het toernooi is afgelopen.</string>
     <string name="pc_locked_pending">Het toernooi heeft nog geen loting.
 Wijzig de plaatsen bij Inschrijvingen.</string>

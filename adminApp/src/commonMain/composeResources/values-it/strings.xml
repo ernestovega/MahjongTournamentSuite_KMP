@@ -1185,6 +1185,8 @@ Assegnagli un torneo come editor e verrà riattivato al salvataggio.</string>
     <string name="pc_teams_propose">Completa le squadre</string>
     <string name="pc_teams_propose_info">Completa le squadre fa il minor numero di cambi:\n• La squadra incompleta con più giocatori riceve quelli della squadra che ne ha meno.\n• Continua finché ogni squadra ne ha 4.\nDopo puoi cambiarlo a mano, o premere Annulla.</string>
     <string name="pc_teams_reset">Annulla</string>
+    <string name="pc_teams_all">Mostra tutte le squadre</string>
+    <string name="pc_teams_all_info">Sposta a mano chiunque tra qualsiasi squadra. Togliere qualcuno da una squadra completa lascia posto a un altro. Per continuare ogni squadra deve averne 4.</string>
     <string name="pc_team_count">%1$s (%2$d su 4)</string>
     <string name="pc_team_changes">Le persone che cambiano squadra:</string>
     <string name="pc_removed_registrations">Le loro iscrizioni.</string>
@@ -1238,7 +1240,10 @@ La modifica resta registrata nell'attività.</string>
     <string name="pc_points_team_title">Punti di chi cambia squadra</string>
     <string name="pc_points_team_by_round">Ogni turno per la squadra con cui è stato giocato</string>
     <string name="pc_points_team_new">Tutti i turni per la nuova squadra</string>
-    <string name="pc_note_during">Nessuno riceve un'email: le app mostrano subito i nuovi tavoli.</string>
+    <string name="pc_note_during">Le app mostrano subito i nuovi tavoli.</string>
+    <string name="pc_emails_title">Email</string>
+    <string name="pc_emails_send">Inviare un’email a chi resta e a chi esce</string>
+    <string name="pc_emails_skip">Nessuna email: avviso io la sala</string>
     <string name="pc_locked_completed">Il torneo è terminato.</string>
     <string name="pc_locked_pending">Il torneo non ha ancora un sorteggio.
 Cambia i posti in Iscrizioni.</string>

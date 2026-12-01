@@ -1185,6 +1185,8 @@ Give it a tournament as an editor and it is enabled again when you save.</string
     <string name="pc_teams_propose">Complete the teams</string>
     <string name="pc_teams_propose_info">Complete the teams makes the fewest moves:\n• The incomplete team with the most players takes the players of the one with the fewest.\n• It goes on until every team has 4.\nYou can change it by hand afterwards, or press Undo.</string>
     <string name="pc_teams_reset">Undo</string>
+    <string name="pc_teams_all">Show every team</string>
+    <string name="pc_teams_all_info">Move anyone between any teams by hand. Taking a person out of a complete team leaves room for someone else. Continue needs every team with 4.</string>
     <string name="pc_team_count">%1$s (%2$d of 4)</string>
     <string name="pc_team_changes">The people who change team:</string>
     <string name="pc_removed_registrations">Their registrations.</string>
@@ -1238,7 +1240,10 @@ The change is recorded in the activity.</string>
     <string name="pc_points_team_title">Points of the people who change team</string>
     <string name="pc_points_team_by_round">Each round for the team they played it with</string>
     <string name="pc_points_team_new">Every round for the new team</string>
-    <string name="pc_note_during">Nobody gets an email: the apps show the new tables at once.</string>
+    <string name="pc_note_during">The apps show the new tables at once.</string>
+    <string name="pc_emails_title">Emails</string>
+    <string name="pc_emails_send">Send an email to the people who stay and the people who leave</string>
+    <string name="pc_emails_skip">No emails: I tell the room</string>
     <string name="pc_locked_completed">The tournament is finished.</string>
     <string name="pc_locked_pending">The tournament has no draw yet.
 Change the places in Registrations.</string>

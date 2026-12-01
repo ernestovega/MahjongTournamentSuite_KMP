@@ -1229,6 +1229,8 @@
     <string name="pc_teams_propose">Дополнить команды</string>
     <string name="pc_teams_propose_info">«Дополнить команды» делает как можно меньше перестановок:\n• Неполная команда с наибольшим числом игроков получает игроков команды, где их меньше всего.\n• Так продолжается, пока в каждой команде не будет 4.\nПотом можно поправить вручную или нажать «Отменить».</string>
     <string name="pc_teams_reset">Отменить</string>
+    <string name="pc_teams_all">Показать все команды</string>
+    <string name="pc_teams_all_info">Перемещайте любого игрока между любыми командами вручную. Если убрать игрока из полной команды, освободится место для другого. Чтобы продолжить, в каждой команде должно быть 4.</string>
     <string name="pc_team_count">%1$s (%2$d из 4)</string>
     <string name="pc_team_changes">Игроки, которые меняют команду:</string>
     <string name="pc_removed_registrations">Их регистрации.</string>
@@ -1288,7 +1290,10 @@
     <string name="pc_points_team_title">Очки сменивших команду</string>
     <string name="pc_points_team_by_round">Каждый раунд — команде, за которую он сыгран</string>
     <string name="pc_points_team_new">Все раунды — новой команде</string>
-    <string name="pc_note_during">Никто не получает письмо: приложения сразу показывают новые столы.</string>
+    <string name="pc_note_during">Приложения сразу показывают новые столы.</string>
+    <string name="pc_emails_title">Письма</string>
+    <string name="pc_emails_send">Отправить письмо оставшимся и ушедшим</string>
+    <string name="pc_emails_skip">Без писем: я сообщу в зале</string>
     <string name="pc_locked_completed">Турнир завершён.</string>
     <string name="pc_locked_pending">У турнира ещё нет жеребьёвки.
 Измени число мест в разделе «Регистрация».</string>

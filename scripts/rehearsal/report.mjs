@@ -65,9 +65,14 @@ export async function checkTournament(api, tournamentId, botReports = []) {
   const players = await api.call("GET", `/public/tournaments/${tournamentId}/players`, { label: "GET players" });
   const substitutionOf = new Map((players.json?.players ?? []).filter((player) => player.substitution != null)
     .map((player) => [String(player.id), player.substitution]));
+  // A person who left during the tournament plays no round from then on, and with the results annulled none counts.
+  const withdrawalOf = new Map((players.json?.players ?? []).filter((player) => player.withdrawal != null)
+    .map((player) => [String(player.id), player.withdrawal]));
   const ignored = (slot, roundId) => {
     const substitution = substitutionOf.get(String(slot));
-    return substitution != null && (substitution.reason === "DISQUALIFIED" || roundId >= Number(substitution.fromRound));
+    const withdrawal = withdrawalOf.get(String(slot));
+    return (substitution != null && (substitution.reason === "DISQUALIFIED" || roundId >= Number(substitution.fromRound)))
+      || (withdrawal != null && (withdrawal.keepsResults === false || roundId >= Number(withdrawal.fromRound)));
   };
   const byKey = new Map(tables.map((item) => [`${item.table.roundId}_${item.table.tableId}`, item]));
   const scoreProblems = [];
@@ -159,6 +164,7 @@ export async function checkTournament(api, tournamentId, botReports = []) {
     raceDuplicates: raceDuplicates.length,
     ranking: sorted,
     substitutions: Object.fromEntries(substitutionOf),
+    withdrawals: Object.fromEntries(withdrawalOf),
     chickenBySlot: Object.fromEntries(chickenBySlot),
     bestBySlotTable,
     roundClocks: clocks.status === 200 ? (clocks.json?.roundClocks ?? []) : [],
@@ -367,12 +373,28 @@ export function cornerCaseVerdicts(plan, botReports, check = null) {
         round.push(seats);
         rounds.set(data.table.roundId, round);
       }
-      const expected = Array.from({ length: item.to }, (_, index) => index + 1).join(",");
-      const wrong = [...rounds].filter(([, tables]) => tables.length !== item.to / 4
-        || tables.flat().sort((a, b) => a - b).join(",") !== expected).map(([round]) => round);
+      // People who left during the tournament (the case player-leave) are not in the rounds from their withdrawal on.
+      const withdrawals = Object.entries(check?.withdrawals ?? {});
+      const expectedIn = (round) => Array.from({ length: item.to }, (_, index) => index + 1)
+        .filter((slot) => !withdrawals.some(([left, withdrawal]) => Number(left) === slot && round >= Number(withdrawal.fromRound)));
+      const wrong = [...rounds].filter(([round, tables]) => tables.length !== expectedIn(round).length / 4
+        || tables.flat().sort((a, b) => a - b).join(",") !== expectedIn(round).join(",")).map(([round]) => round);
       const ok = rounds.size === plan.rounds && wrong.length === 0;
       add(ok,
         `The tournament was created with ${item.from} players and before the first hand the organizer ${item.via == null ? "took a table out" : `took ${(item.from - item.via) / 4} tables out (${item.via} players) and added ${(item.to - item.via) / 4} back`}: the last draw has ${item.to / 4} tables in each of its ${rounds.size} rounds, with the ${item.to} players once each${wrong.length ? ` (wrong in round ${wrong.join(", ")})` : ""}.`);
+    } else if (item.kind === "player-leave") {
+      // During round [round] four people left: they keep round [round] and the rounds before, are in no table from
+      // [fromRound] on, and stay in the ranking with the points of the rounds they played.
+      const left = Object.entries(check?.withdrawals ?? {}).map(([slot, withdrawal]) => ({ slot, ...withdrawal }));
+      const seated = (slot, test) => [...(check?.tablesByKey?.values() ?? [])].some((data) => test(Number(data.table.roundId))
+        && SEATS.some((name) => text(data.table[`player${name}Id`]) === slot));
+      const playedBefore = left.every((person) => seated(person.slot, (round) => round < item.fromRound));
+      const notAfter = left.every((person) => !seated(person.slot, (round) => round >= item.fromRound));
+      const ranked = left.every((person) => (check?.ranking ?? []).some((entry) => entry.playerId === person.slot));
+      const ok = left.length === 4 && left.every((person) => Number(person.fromRound) === item.fromRound && person.keepsResults === true)
+        && playedBefore && notAfter && ranked;
+      add(ok,
+        `During round ${item.round} ${left.length} people left (${left.map((person) => person.slot).join(", ") || "nobody"}): they played the rounds before ${item.fromRound}, sit at no table from round ${item.fromRound} on (${notAfter ? "none" : "some do"}), and stay in the ranking with their points (${ranked ? "ranked" : "missing"}).`);
     } else if (item.kind === "pause") {
       const clock = clockOf(item.round);
       const paused = events.filter((event) => event.kind === "clock-paused-seen" && event.round === item.round);

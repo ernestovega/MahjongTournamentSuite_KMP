@@ -1185,6 +1185,8 @@ Attribuez-lui un tournoi comme éditeur et il sera réactivé à l'enregistremen
     <string name="pc_teams_propose">Compléter les équipes</string>
     <string name="pc_teams_propose_info">Compléter les équipes fait le moins de changements possible :\n• L’équipe incomplète qui a le plus de joueurs reçoit ceux de l’équipe qui en a le moins.\n• Cela continue jusqu’à ce que chaque équipe en ait 4.\nTu peux ensuite le modifier à la main, ou appuyer sur Annuler.</string>
     <string name="pc_teams_reset">Annuler</string>
+    <string name="pc_teams_all">Afficher toutes les équipes</string>
+    <string name="pc_teams_all_info">Déplacez à la main n'importe qui entre n'importe quelles équipes. Sortir quelqu'un d'une équipe complète laisse la place à une autre personne. Pour continuer, chaque équipe doit avoir 4 joueurs.</string>
     <string name="pc_team_count">%1$s (%2$d sur 4)</string>
     <string name="pc_team_changes">Les personnes qui changent d'équipe :</string>
     <string name="pc_removed_registrations">Leurs inscriptions.</string>
@@ -1238,7 +1240,10 @@ Le changement est enregistré dans l'activité.</string>
     <string name="pc_points_team_title">Points de ceux qui changent d'équipe</string>
     <string name="pc_points_team_by_round">Chaque manche pour l'équipe avec laquelle elle a été jouée</string>
     <string name="pc_points_team_new">Toutes les manches pour la nouvelle équipe</string>
-    <string name="pc_note_during">Personne ne reçoit d'e-mail : les applis montrent les nouvelles tables tout de suite.</string>
+    <string name="pc_note_during">Les apps affichent les nouvelles tables tout de suite.</string>
+    <string name="pc_emails_title">E-mails</string>
+    <string name="pc_emails_send">Envoyer un e-mail à ceux qui restent et à ceux qui partent</string>
+    <string name="pc_emails_skip">Pas d'e-mails : je préviens la salle</string>
     <string name="pc_locked_completed">Le tournoi est terminé.</string>
     <string name="pc_locked_pending">Le tournoi n'a pas encore de tirage.
 Change les places dans Inscriptions.</string>
