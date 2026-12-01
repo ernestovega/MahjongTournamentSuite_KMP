@@ -1,0 +1,192 @@
+package com.etologic.mahjongtournamentsuite.presentation.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberCopyTracking
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import kotlinx.coroutines.delay
+import mahjongtournamentsuite.ui.generated.resources.Res
+import mahjongtournamentsuite.ui.generated.resources.copied_to_clipboard
+import mahjongtournamentsuite.ui.generated.resources.copy_to_clipboard
+import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/** What a copied value is, for the analytics (`value_copied`). */
+enum class CopiedValue(val key: String) {
+    APP_VERSION("app_version"),
+    DATA_REVISION("data_revision"),
+    TABLE_VERSION("table_version"),
+    REPORT_ID("report_id"),
+    USER_ID("user_id"),
+}
+
+/** Puts a text in the clipboard of the system. Tests replace it to read what was copied. */
+fun interface ClipboardWriter {
+    fun write(text: String)
+}
+
+/** The clipboard of the app. Null uses the one of Compose ([rememberSystemClipboardWriter]). */
+val LocalClipboardWriter = staticCompositionLocalOf<ClipboardWriter?> { null }
+
+/** How long the "Copied" notice stays. */
+val CopiedNoticeDuration: Duration = 2.seconds
+
+/**
+ * A version or an ID that goes to the clipboard with a tap, a click or Enter, with a short notice at the bottom of the
+ * window: "Copied: r123" (Ernesto, 2026-12-01). The same in both apps and on every platform.
+ *
+ * [value] is what is copied, which can be shorter than what [content] shows ("r123" from "Results r123 · checked …").
+ * A blank [value] shows [content] without the click. The notice is a popup of this control, so it shows over a dialog
+ * when the control is in one.
+ */
+@Composable
+fun CopyOnClick(
+    value: String,
+    kind: CopiedValue,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    if (value.isBlank()) {
+        Box(modifier) { content() }
+        return
+    }
+    val writer = LocalClipboardWriter.current ?: rememberSystemClipboardWriter()
+    val track = rememberCopyTracking(kind.key)
+    // Each copy restarts the time of the notice. 0 hides it.
+    var notice by remember { mutableIntStateOf(0) }
+    val copy: () -> Unit = {
+        writer.write(value)
+        notice++
+        track()
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    FocusHighlightContainer(modifier = modifier, interactionSource = interactionSource, lightsUpContent = true) {
+        Box(
+            Modifier
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClickLabel = stringResource(Res.string.copy_to_clipboard),
+                    onClick = copy,
+                )
+                .activateOnEnter(enabled = true, onClick = copy),
+        ) { content() }
+    }
+    if (notice > 0) {
+        CopiedNotice(value)
+        LaunchedEffect(notice) {
+            delay(CopiedNoticeDuration)
+            notice = 0
+        }
+    }
+}
+
+/** A small text that is copied with a tap: [text] on the screen, [value] (the whole [text] by default) in the clipboard. */
+@Composable
+fun CopyableText(
+    text: String,
+    kind: CopiedValue,
+    modifier: Modifier = Modifier,
+    value: String = text,
+    textModifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodySmall,
+    color: Color = Color.Unspecified,
+    fontFamily: FontFamily? = null,
+    fontWeight: FontWeight? = null,
+) {
+    CopyOnClick(value = value, kind = kind, modifier = modifier) {
+        Text(text, modifier = textModifier, style = style, color = color, fontFamily = fontFamily, fontWeight = fontWeight)
+    }
+}
+
+/** The clipboard of Compose: Android, iOS, the desktop and the browser. */
+@Suppress("DEPRECATION")
+@Composable
+fun rememberSystemClipboardWriter(): ClipboardWriter {
+    val clipboard = LocalClipboardManager.current
+    return remember(clipboard) { ClipboardWriter { clipboard.setText(AnnotatedString(it)) } }
+}
+
+/** The dark pill at the bottom center of the window, like a toast of Android, on every platform. */
+@Composable
+private fun CopiedNotice(value: String) {
+    val bottom = with(LocalDensity.current) { CopiedNoticeBottomMargin.roundToPx() }
+    val position = remember(bottom) { BottomCenterOfWindow(bottom) }
+    Popup(popupPositionProvider = position, properties = PopupProperties(focusable = false)) {
+        Surface(
+            shape = MtsTheme.shapes.pill,
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            shadowElevation = 6.dp,
+            modifier = Modifier
+                .padding(horizontal = MtsTheme.spacing.lg)
+                .widthIn(max = 480.dp)
+                .testTag(CopiedNoticeTag)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            Text(
+                text = stringResource(Res.string.copied_to_clipboard, value),
+                modifier = Modifier.padding(horizontal = MtsTheme.spacing.xl, vertical = MtsTheme.spacing.md),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The test tag of the "Copied" notice. */
+const val CopiedNoticeTag = "copied-notice"
+
+/** Room under the notice, over the navigation bar of a phone and the FABs. */
+private val CopiedNoticeBottomMargin = 88.dp
+
+/** Places a popup centered at the bottom of the window, wherever its control is. */
+internal class BottomCenterOfWindow(private val bottomMargin: Int) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset = IntOffset(
+        x = ((windowSize.width - popupContentSize.width) / 2).coerceAtLeast(0),
+        y = (windowSize.height - popupContentSize.height - bottomMargin).coerceAtLeast(0),
+    )
+}

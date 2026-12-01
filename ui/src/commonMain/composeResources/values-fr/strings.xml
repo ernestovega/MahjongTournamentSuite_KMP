@@ -832,4 +832,6 @@ La première qui marche gagne</string>
     <string name="registration_error_invalid_postal_code">Écrivez votre code postal.</string>
     <string name="registration_error_invalid_phone">Écrivez votre numéro de téléphone.</string>
     <string name="registration_error_photo_too_big">La photo est trop grande. Choisissez-en une plus petite.</string>
+    <string name="copy_to_clipboard">Copier</string>
+    <string name="copied_to_clipboard">Copié : %1$s</string>
 </resources>

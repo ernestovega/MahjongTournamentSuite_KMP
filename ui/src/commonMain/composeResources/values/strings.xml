@@ -832,4 +832,7 @@ The first one that works wins</string>
     <string name="registration_error_invalid_postal_code">Write your postal code.</string>
     <string name="registration_error_invalid_phone">Write your phone number.</string>
     <string name="registration_error_photo_too_big">The photo is too big. Choose a smaller one.</string>
+    <!-- A version or an ID copied with a tap -->
+    <string name="copy_to_clipboard">Copy</string>
+    <string name="copied_to_clipboard">Copied: %1$s</string>
 </resources>

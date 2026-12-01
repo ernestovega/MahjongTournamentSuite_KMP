@@ -832,4 +832,6 @@ Gana el primero que sale bien</string>
     <string name="registration_error_invalid_postal_code">Escribe tu código postal.</string>
     <string name="registration_error_invalid_phone">Escribe tu teléfono.</string>
     <string name="registration_error_photo_too_big">La foto es demasiado grande. Elige una más pequeña.</string>
+    <string name="copy_to_clipboard">Copiar</string>
+    <string name="copied_to_clipboard">Copiado: %1$s</string>
 </resources>

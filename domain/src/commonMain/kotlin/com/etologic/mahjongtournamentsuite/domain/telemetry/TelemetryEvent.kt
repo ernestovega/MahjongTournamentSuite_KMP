@@ -116,6 +116,13 @@ object TelemetryEvent {
      */
     const val LIST_REFRESHED = "list_refreshed"
 
+    /**
+     * The person tapped a version or an ID and it went to the clipboard (both apps, every platform).
+     * [TelemetryParam.KIND] is what was copied (`app_version`, `data_revision`, `table_version`, `report_id`, `user_id`)
+     * and [TelemetryParam.SCREEN] the open screen.
+     */
+    const val VALUE_COPIED = "value_copied"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(
         REGISTRATION,
@@ -153,6 +160,7 @@ object TelemetryEvent {
         RESULTS_SHARED,
         RANKING_SHARED,
         LIST_REFRESHED,
+        VALUE_COPIED,
     )
 }
 

@@ -50,6 +50,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCom
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
+import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderText
@@ -711,7 +713,7 @@ private fun ErrorReportRow(report: ErrorReportEntry) {
                 fontWeight = FontWeight.SemiBold,
             )
             if (report.reportId.isNotBlank()) {
-                Text(stringResource(Res.string.errors_report_id, report.reportId), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                CopyableText(stringResource(Res.string.errors_report_id, report.reportId), kind = CopiedValue.REPORT_ID, value = report.reportId, fontFamily = FontFamily.Monospace)
             }
             val reason = listOfNotNull(report.reason.takeIf { it.isNotBlank() }, report.httpStatus?.toString()).joinToString(" ")
             if (reason.isNotBlank()) Text(stringResource(Res.string.errors_report_reason, reason), style = MaterialTheme.typography.bodySmall)

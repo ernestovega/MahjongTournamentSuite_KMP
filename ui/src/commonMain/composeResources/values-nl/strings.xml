@@ -831,4 +831,6 @@ De eerste die lukt, wint</string>
     <string name="registration_error_invalid_postal_code">Vul je postcode in.</string>
     <string name="registration_error_invalid_phone">Vul je telefoonnummer in.</string>
     <string name="registration_error_photo_too_big">De foto is te groot. Kies een kleinere.</string>
+    <string name="copy_to_clipboard">Kopiëren</string>
+    <string name="copied_to_clipboard">Gekopieerd: %1$s</string>
 </resources>
