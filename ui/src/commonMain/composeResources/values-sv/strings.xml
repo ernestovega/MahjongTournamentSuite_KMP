@@ -613,6 +613,7 @@
     <string name="registration_error_consent_required">Kryssa i rutan för samtycke för att spara dina matrestriktioner.</string>
     <string name="registration_error_draw_made">Lottningen för den här turneringen är redan gjord.</string>
     <string name="registration_error_ema_not_found">Det här EMA-numret finns inte i EMA-registret.</string>
+    <string name="registration_error_sign_in_required">Det här EMA-numret har ett konto i appen. Logga in med det för att anmäla dig.</string>
     <string name="registration_error_empty_file">Filen är tom.</string>
     <string name="registration_error_food_too_long">Matrestriktionerna får ha högst 300 tecken.</string>
     <string name="registration_error_import_problems">Några personer med plats har inget giltigt EMA-nummer ännu. Välj rätt person i listan före lottningen.\nUtan EMA-nummer: %1$s.</string>

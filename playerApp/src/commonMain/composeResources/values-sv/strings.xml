@@ -292,8 +292,14 @@
     <string name="preg_done_place">Du är anmäld, med plats %1$d.\nVi har mejlat dig länken för att hantera din anmälan.</string>
     <string name="preg_done_waiting">Platserna är fulla.\nDu är nummer %1$d på väntelistan. När en plats blir ledig går den direkt till den första på listan, och du får ett mejl.</string>
     <string name="preg_register_title">Anmälan</string>
-    <string name="preg_register_as">Du anmäler dig som %1$s (EMA %2$s).</string>
     <string name="preg_register_info">Sök upp dig i EMA-registret med namn eller EMA-nummer.\nSkriv sedan din e-post: du får en länk för att bekräfta anmälan.</string>
+    <string name="preg_register_check">Kontrollera dina uppgifter, ändra det som behövs och bekräfta.</string>
+    <string name="preg_confirm">Bekräfta</string>
+    <string name="preg_has_account_title">%1$s har redan ett konto i appen</string>
+    <string name="preg_has_account">Logga in med det för att anmäla dig: dina uppgifter finns redan där, så du behöver inte fylla i dem igen.</string>
+    <string name="preg_has_account_forgot">Kommer du inte ihåg ditt konto? Skriv din e-post på inloggningsskärmen och byt lösenord, eller kontakta organisationen.</string>
+    <string name="preg_sign_in">Logga in</string>
+    <string name="preg_contact_organization">Kontakta organisationen</string>
     <string name="preg_pick_hint">Namn eller EMA-nummer</string>
     <string name="preg_email">E-post</string>
     <string name="preg_email_hint">Bara arrangören ser den.</string>

@@ -230,15 +230,44 @@ describe("registrations", () => {
     assert.equal((again.body as { details: { code: string } }).details.code, "ALREADY_REGISTERED");
   });
 
-  it("sends the link to the account of the EMA number, not to a typed email", async () => {
+  it("asks an EMA number with an account to sign in, and sends no email; tells which numbers have one", async () => {
     const id = await createTournament();
+    // Its own address, so that its calls leave the limit of the address to the other tests.
+    const headers = { "x-forwarded-for": "10.7.1.1" };
     const account = await createAccount({ role: "PLAYER" });
     const emaId = await newEma();
     await giveEmaIdToAccount(account.uid, emaId);
-    const response = await server.request("POST", `/registrations/${id}`, { body: { emaId, email: "intruder@example.test" } });
-    assert.equal(response.status, 200);
-    assert.equal(sent.length, 1);
-    assert.equal(sent[0].to, account.email.toLowerCase());
+    await db.doc(`personPrivate/${emaId}`).set({ foodRestrictions: "Celiac" });
+    // The form knows it as soon as the person picks the EMA number, without the email or anything of the account.
+    const check = await server.request("GET", `/registrations/${id}/account/${emaId}`, { headers });
+    assert.equal(check.status, 200, JSON.stringify(check.body));
+    assert.deepEqual(check.body, { hasAccount: true, foodRestrictions: null });
+    // The account itself gets its saved food restrictions, to start the form with them.
+    const own = await server.request("GET", `/registrations/${id}/account/${emaId}`, { headers, token: account.token });
+    assert.deepEqual(own.body, { hasAccount: true, foodRestrictions: "Celiac" });
+    // Another signed-in account gets nothing of it either.
+    const stranger = await createAccount({ role: "PLAYER" });
+    assert.deepEqual((await server.request("GET", `/registrations/${id}/account/${emaId}`, { headers, token: stranger.token })).body, { hasAccount: true, foodRestrictions: null });
+    // Without the account, the registration is refused, with or without another account signed in.
+    const guest = await server.request("POST", `/registrations/${id}`, { headers, body: { emaId, email: "intruder@example.test" } });
+    assert.equal(guest.status, 409);
+    assert.equal((guest.body as { details: { code: string } }).details.code, "SIGN_IN_REQUIRED");
+    assert.equal(JSON.stringify(guest.body).includes("@"), false);
+    const other = await server.request("POST", `/registrations/${id}`, { headers, token: stranger.token, body: { emaId, email: "intruder@example.test" } });
+    assert.equal(other.status, 409);
+    assert.equal((other.body as { details: { code: string } }).details.code, "SIGN_IN_REQUIRED");
+    assert.equal(sent.length, 0);
+    assert.equal((await db.doc(`tournaments/${id}/registrations/${emaId}`).get()).exists, false);
+    // Signed in, it registers at once.
+    const signedIn = await server.request("POST", `/registrations/${id}`, { headers, token: account.token, body: {} });
+    assert.equal(signedIn.status, 200, JSON.stringify(signedIn.body));
+    assert.equal((signedIn.body as { status: string }).status, "CONFIRMED");
+    // An EMA number without an account has none, and an unknown one is refused. (The same tournament: the admin of
+    // this file has a limit of writes a minute.)
+    assert.deepEqual((await server.request("GET", `/registrations/${id}/account/${await newEma()}`, { headers })).body, { hasAccount: false, foodRestrictions: null });
+    const unknown = await server.request("GET", `/registrations/${id}/account/99999998`, { headers });
+    assert.equal(unknown.status, 404);
+    assert.equal((unknown.body as { details: { code: string } }).details.code, "EMA_NOT_FOUND");
   });
 
   it("refuses an unknown EMA number and a closed registration", async () => {

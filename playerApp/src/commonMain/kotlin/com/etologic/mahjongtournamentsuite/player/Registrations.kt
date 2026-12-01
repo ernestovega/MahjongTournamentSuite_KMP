@@ -32,8 +32,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.HowToReg
@@ -62,11 +64,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
@@ -80,6 +84,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.REGISTRATION_TEAM_SIZE
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationAccount
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
@@ -94,6 +100,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationReposit
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRegistrationAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.track
@@ -124,6 +131,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -172,7 +180,9 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed_detail
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closes_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closes_until
+import mahjongtournamentsuite.playerapp.generated.resources.preg_confirm
 import mahjongtournamentsuite.playerapp.generated.resources.preg_consent
+import mahjongtournamentsuite.playerapp.generated.resources.preg_contact_organization
 import mahjongtournamentsuite.playerapp.generated.resources.preg_create_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_done_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_done_place
@@ -186,6 +196,9 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_extras_until
 import mahjongtournamentsuite.playerapp.generated.resources.preg_fee_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food_hint
+import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account
+import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_forgot
+import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_join_detail
 import mahjongtournamentsuite.playerapp.generated.resources.preg_join_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_leave_team
@@ -211,7 +224,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_places_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_places_value
 import mahjongtournamentsuite.playerapp.generated.resources.preg_places_value_no_limit
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
-import mahjongtournamentsuite.playerapp.generated.resources.preg_register_as
+import mahjongtournamentsuite.playerapp.generated.resources.preg_register_check
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register_info
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_remove_member
@@ -219,6 +232,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_rename_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_save
 import mahjongtournamentsuite.playerapp.generated.resources.preg_search_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_shared_email_note
+import mahjongtournamentsuite.playerapp.generated.resources.preg_sign_in
 import mahjongtournamentsuite.playerapp.generated.resources.preg_status_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_status_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_team
@@ -325,6 +339,15 @@ class PlayerRegistrationPresenter(
         return registry.firstOrNull { it.emaId == emaId } ?: Player(emaId, "", "")
     }
 
+    /** The email of the signed-in account, which the registration shows to the person among its data. */
+    suspend fun loadMyEmail(): String? {
+        if (authRepository.currentSession() == null) return null
+        return (authRepository.getMe(RefreshMode.IF_CHANGED) as? AppResult.Success)?.value?.email?.takeIf { it.isNotBlank() }
+    }
+
+    /** Whether an account owns [emaId], and for the own account its saved food restrictions. See [RegistrationAccount]. */
+    suspend fun loadAccount(tournamentId: String, emaId: String): AppResult<RegistrationAccount> = repository.loadAccount(tournamentId, emaId)
+
     suspend fun loadRegistry(): AppResult<List<Player>> = playerRepository.listPlayers(RefreshMode.IF_CHANGED)
 
     suspend fun resolveLink(link: RegistrationLink): AppResult<String> {
@@ -382,7 +405,7 @@ private const val REGISTRATIONS_REFRESH_MS = 60_000L
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-internal fun RegistrationsTab(tournament: Tournament) {
+internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {}) {
     val presenter = koinInject<PlayerRegistrationPresenter>()
     val scope = rememberCoroutineScope()
     var list by remember(tournament.id) { mutableStateOf<TournamentRegistrations?>(null) }
@@ -517,6 +540,10 @@ internal fun RegistrationsTab(tournament: Tournament) {
                     RegistrationStatus.CONFIRMED -> UiText.of(Res.string.preg_done_place, result.position ?: 0)
                 }
                 reload++
+            },
+            onSignIn = {
+                registering = false
+                onSignIn()
             },
             onDismiss = { registering = false },
         )
@@ -845,17 +872,31 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
 }
 
 /**
- * The registration. With an account that has an EMA number the person registers itself at once. Without one, the
- * person picks its EMA number and writes an email, which gets a link to confirm.
+ * The registration.
+ * - With an account that has an EMA number the person sees its data (name, EMA number, email, and its saved food
+ *   restrictions), changes what it needs, and confirms: nothing to fill in.
+ * - Without one, the person picks its EMA number and writes an email, which gets a link to confirm. When an account
+ *   owns the picked EMA number, the form asks to sign in instead (Ernesto, 1-dic): the data is in the account, and
+ *   nobody registers another person. It never shows anything of that account, such as its email.
  */
 @Composable
-private fun RegisterDialog(tournament: Tournament, settings: RegistrationSettings?, onDone: (RegisterResult) -> Unit, onDismiss: () -> Unit) {
+private fun RegisterDialog(
+    tournament: Tournament,
+    settings: RegistrationSettings?,
+    onDone: (RegisterResult) -> Unit,
+    onSignIn: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val presenter = koinInject<PlayerRegistrationPresenter>()
     val scope = rememberCoroutineScope()
     var registry by remember { mutableStateOf<List<Player>>(emptyList()) }
     var me by remember { mutableStateOf<Player?>(null) }
+    var myEmail by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<Player?>(null) }
+    // The EMA numbers that an account owns, as the server told them: the form asks to sign in for them.
+    var withAccount by remember { mutableStateOf(emptySet<String>()) }
+    var checking by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var food by remember { mutableStateOf("") }
@@ -867,34 +908,53 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
     LaunchedEffect(Unit) {
         val players = (presenter.loadRegistry() as? AppResult.Success)?.value.orEmpty()
         registry = players
-        me = presenter.loadMe(players)
+        val signedIn = presenter.loadMe(players)
+        if (signedIn != null) {
+            myEmail = presenter.loadMyEmail()
+            // The saved food restrictions of the account: the person consented to them already.
+            (presenter.loadAccount(tournament.id, signedIn.emaId) as? AppResult.Success)?.value?.foodRestrictions?.takeIf { it.isNotBlank() }?.let {
+                food = it
+                consent = true
+            }
+        }
+        me = signedIn
         loaded = true
+    }
+    LaunchedEffect(picked) {
+        val chosen = picked ?: return@LaunchedEffect
+        if (me != null || chosen.emaId in withAccount) return@LaunchedEffect
+        checking = true
+        // Without an answer the form goes on: the server refuses the registration all the same.
+        (presenter.loadAccount(tournament.id, chosen.emaId) as? AppResult.Success)?.value?.let { if (it.hasAccount) withAccount = withAccount + chosen.emaId }
+        checking = false
     }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val person = me ?: picked
+    val signInNeeded = me == null && picked?.let { it.emaId in withAccount } == true
     TrackedDialog("Register") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
             title = { MtsDialogTitle(stringResource(Res.string.preg_register_title), subtitle = tournament.name) },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // The first load shows the logo with a progress. A save shows the bar.
+                    // The first load shows the logo with a progress. A check or a save shows the bar.
                     if (!loaded) {
                         AppLoadingCompact()
-                    } else if (busy) {
+                    } else if (busy || checking) {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
                     val signedInPerson = me
                     if (signedInPerson != null) {
-                        MtsDialogText(stringResource(Res.string.preg_register_as, signedInPerson.displayName.ifBlank { signedInPerson.emaId }, signedInPerson.emaId))
+                        MtsDialogText(stringResource(Res.string.preg_register_check))
+                        OwnDataCard(signedInPerson, myEmail)
                     } else if (loaded) {
-                        Text(stringResource(Res.string.preg_register_info), style = MaterialTheme.typography.bodySmall)
                         val chosen = picked
+                        if (chosen == null) Text(stringResource(Res.string.preg_register_info), style = MaterialTheme.typography.bodySmall)
                         if (chosen != null) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 CountryFlag(code = chosen.country, width = 20.dp)
                                 Text("${chosen.displayName} · ${chosen.emaId}", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { picked = null }) { ButtonText(stringResource(Res.string.action_cancel)) }
+                                TextButton(onClick = { picked = null }, enabled = !busy, modifier = Modifier.testTag("registration-unpick")) { ButtonText(stringResource(Res.string.action_cancel)) }
                             }
                         } else {
                             RegistrationFieldTitle(stringResource(Res.string.preg_search_ema))
@@ -928,47 +988,119 @@ private fun RegisterDialog(tournament: Tournament, settings: RegistrationSetting
                                 }
                             }
                         }
-                        RegistrationFieldTitle(stringResource(Res.string.preg_email))
-                        OutlinedTextField(
-                            value = email,
-                            onValueChange = { email = it.trim() },
-                            supportingText = { Text(stringResource(Res.string.preg_email_hint)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("registration-email"),
-                        )
+                        if (chosen != null && signInNeeded) {
+                            SignInNeededCard(chosen, tournament.venue.contactEmail)
+                        } else {
+                            RegistrationFieldTitle(stringResource(Res.string.preg_email))
+                            OutlinedTextField(
+                                value = email,
+                                onValueChange = { email = it.trim() },
+                                supportingText = { Text(stringResource(Res.string.preg_email_hint)) },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().testTag("registration-email"),
+                            )
+                        }
                     }
-                    if (loaded && fields.isNotEmpty()) {
-                        HorizontalDivider()
-                        RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
+                    if (loaded && !signInNeeded) {
+                        if (fields.isNotEmpty()) {
+                            HorizontalDivider()
+                            RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
+                        }
+                        FoodFields(food, { food = it }, consent, { consent = it })
+                        if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     }
-                    if (loaded) FoodFields(food, { food = it }, consent, { consent = it })
-                    if (loaded && settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     MtsDialogScrollButtons {
-                        Button(
-                            enabled = !busy &&
-                                person != null &&
-                                (me != null || email.contains('@')) &&
-                                (food.isBlank() || consent) &&
-                                RegistrationExtras.firstMissing(fields, extras) == null,
-                            onClick = {
-                                val chosen = person ?: return@Button
-                                busy = true
-                                scope.launch {
-                                    when (val result = presenter.register(tournament.id, RegisterRequest(chosen.emaId, email, food, consent, RegistrationExtras.clean(fields, extras)))) {
-                                        is AppResult.Success -> onDone(result.value)
-                                        is AppResult.Failure -> error = result.error.toUiText()
+                        if (signInNeeded) {
+                            Button(onClick = onSignIn, modifier = Modifier.testTag("registration-sign-in")) { ButtonText(stringResource(Res.string.preg_sign_in)) }
+                        } else {
+                            Button(
+                                enabled = !busy &&
+                                    !checking &&
+                                    person != null &&
+                                    (me != null || email.contains('@')) &&
+                                    (food.isBlank() || consent) &&
+                                    RegistrationExtras.firstMissing(fields, extras) == null,
+                                onClick = {
+                                    val chosen = person ?: return@Button
+                                    busy = true
+                                    scope.launch {
+                                        when (val result = presenter.register(tournament.id, RegisterRequest(chosen.emaId, email, food, consent, RegistrationExtras.clean(fields, extras)))) {
+                                            is AppResult.Success -> onDone(result.value)
+                                            is AppResult.Failure -> {
+                                                val refusal = result.error as? AppError.Registration
+                                                // The account showed up after the check: the form asks to sign in, with no error.
+                                                if (refusal?.code == RegistrationErrorCode.SIGN_IN_REQUIRED && me == null) {
+                                                    withAccount = withAccount + chosen.emaId
+                                                } else {
+                                                    error = result.error.toUiText()
+                                                }
+                                            }
+                                        }
+                                        busy = false
                                     }
-                                    busy = false
-                                }
-                            },
-                            modifier = Modifier.testTag("registration-submit"),
-                        ) { ButtonText(stringResource(Res.string.preg_register)) }
+                                },
+                                modifier = Modifier.testTag("registration-submit"),
+                            ) { ButtonText(stringResource(if (me != null) Res.string.preg_confirm else Res.string.preg_register)) }
+                        }
                         TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 }
             },
             confirmButton = ButtonsInContent,
         )
+    }
+}
+
+/** The data of the signed-in person that the registration takes from its account. It changes in the profile. */
+@Composable
+private fun OwnDataCard(person: Player, email: String?) {
+    Card(
+        Modifier.fillMaxWidth().testTag("registration-own-data"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (person.country.isNotBlank()) CountryFlag(code = person.country, width = 20.dp)
+                Text(person.displayName.ifBlank { person.emaId }, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            }
+            Text(stringResource(Res.string.preg_ema, person.emaId), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The app font has no @ sign, so the email uses the system font.
+            if (!email.isNullOrBlank()) Text(email, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Default, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * The picked EMA number has an account: the person signs in to register. If it does not remember the account, it
+ * changes the password from the sign-in screen, or writes to the organization. Nothing of the account shows here.
+ */
+@Composable
+private fun SignInNeededCard(person: Player, contactEmail: String) {
+    val openEmail = rememberOpenLink(TelemetryLink.ORGANIZER_EMAIL)
+    Card(
+        Modifier.fillMaxWidth().testTag("registration-sign-in-needed"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(1.dp, MtsTheme.colors.link),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.AccountCircle, contentDescription = null, tint = MtsTheme.colors.link)
+                Text(
+                    stringResource(Res.string.preg_has_account_title, person.displayName.ifBlank { person.emaId }),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(stringResource(Res.string.preg_has_account), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(Res.string.preg_has_account_forgot), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (contactEmail.isNotBlank()) {
+                TextButton(onClick = { openEmail("mailto:$contactEmail") }, modifier = Modifier.testTag("registration-contact")) {
+                    Icon(Icons.Default.Email, contentDescription = null, Modifier.size(18.dp))
+                    ButtonText(stringResource(Res.string.preg_contact_organization), Modifier.padding(start = 8.dp))
+                }
+            }
+        }
     }
 }
 

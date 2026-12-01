@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -28,6 +30,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationAccount
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
@@ -41,6 +45,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
@@ -58,6 +63,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private val openSettings = RegistrationSettings(status = RegistrationPhase.OPEN, maxPlayers = null, closesOn = "2027-01-31", slug = "mo-2027", confirmed = 2, waiting = 0)
 
@@ -81,6 +87,8 @@ private class RecordingRegistrations(
     var list: AppResult<TournamentRegistrations> = AppResult.Success(teamsList),
     private val failing: Boolean = false,
     private val registerAnswer: RegisterResult = RegisterResult(RegistrationStatus.WAITING, 3, "da***@example.com", "token"),
+    private val accountAnswer: RegistrationAccount = RegistrationAccount(hasAccount = false),
+    private val refusal: RegistrationErrorCode? = null,
 ) : RegistrationRepository {
     val calls = mutableListOf<String>()
 
@@ -94,9 +102,17 @@ private class RecordingRegistrations(
         calls += "resolve:$slug"
         return AppResult.Success("from-$slug")
     }
+    override suspend fun loadAccount(tournamentId: String, emaId: String): AppResult<RegistrationAccount> {
+        calls += "account:$emaId"
+        return AppResult.Success(accountAnswer)
+    }
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> {
-        calls += "register:${request.emaId}"
-        return if (failing) AppResult.Failure(AppError.Network) else AppResult.Success(registerAnswer)
+        calls += "register:${request.emaId}:${request.foodRestrictions}"
+        return when {
+            refusal != null -> AppResult.Failure(AppError.Registration(refusal, emptyList()))
+            failing -> AppResult.Failure(AppError.Network)
+            else -> AppResult.Success(registerAnswer)
+        }
     }
     override suspend fun confirm(tournamentId: String, token: String): AppResult<OwnRegistration> {
         calls += "confirm:$token"
@@ -367,15 +383,105 @@ class RegistrationActionsUiTest {
     }
 
     @Test
-    fun aSignedInPlayerRegistersAsItselfAndGetsTheWaitingList() = runComposeUiTest {
-        val repository = RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())))
+    fun aSignedInPlayerSeesItsDataWithItsSavedFoodAndOnlyConfirms() = runComposeUiTest {
+        val repository = RecordingRegistrations(
+            list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())),
+            accountAnswer = RegistrationAccount(hasAccount = true, foodRestrictions = "Celiac"),
+        )
         show(repository, auth = account(signedIn = true, emaId = "10990004"))
         waitFor("Nobody has registered yet.")
         onNodeWithTag("registration-register").scrollToAndClick()
-        waitFor("You register as DANI SOL (EMA 10990004).")
-        onNodeWithTag("registration-submit").scrollToAndClick()
+        waitFor("Check your details")
+        // Its data: the name, the EMA number and the email of the account, and the saved food with its consent.
+        onNodeWithTag("registration-own-data").assertExists()
+        waitFor("DANI SOL")
+        waitFor("EMA 10990004")
+        waitFor("dani@x.es")
+        onNode(hasTestTag("registration-food") and hasSetTextAction()).assertTextContains("Celiac")
+        onNodeWithTag("registration-email").assertDoesNotExist()
+        onNodeWithTag("registration-ema-search").assertDoesNotExist()
+        // One press is enough.
+        onNodeWithTag("registration-submit").assertTextContains("CONFIRM", ignoreCase = true).scrollToAndClick()
         waitFor("You are number 3 on the waiting list")
-        assertEquals(listOf("register:10990004"), repository.calls)
+        assertEquals(listOf("account:10990004", "register:10990004:Celiac"), repository.calls)
+    }
+
+    @Test
+    fun aGuestWhoPicksAnEmaNumberWithAnAccountIsAskedToSignInAndNothingOfTheAccountShows() = runComposeUiTest {
+        val repository = RecordingRegistrations(
+            list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())),
+            accountAnswer = RegistrationAccount(hasAccount = true),
+        )
+        var signIns = 0
+        setContent {
+            KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, account(signedIn = false), emaRegistry) } }) }) {
+                MtsTheme(useDarkTheme = false) {
+                    Column(Modifier.fillMaxSize()) { RegistrationsTab(teamsTournament.copy(venue = TournamentVenue(contactEmail = "org@x.es")), onSignIn = { signIns++ }) }
+                }
+            }
+        }
+        waitFor("Nobody has registered yet.")
+        onNodeWithTag("registration-register").scrollToAndClick()
+        waitForTag("registration-ema-search")
+        onNodeWithTag("registration-ema-search").performTextInput("dani")
+        waitFor("DANI SOL")
+        click("DANI SOL")
+        waitForTag("registration-sign-in-needed")
+        waitFor("DANI SOL already has an account in the app")
+        waitFor("change the password, or contact the organization")
+        onNodeWithTag("registration-contact").assertExists()
+        // No email of the account, and no form to fill in.
+        assertTrue(onAllNodes(hasText("@", substring = true)).fetchSemanticsNodes().isEmpty())
+        onNodeWithTag("registration-email").assertDoesNotExist()
+        onNodeWithTag("registration-food").assertDoesNotExist()
+        onNodeWithTag("registration-submit").assertDoesNotExist()
+        onNodeWithTag("registration-sign-in").scrollToAndClick()
+        waitUntil { signIns == 1 }
+        // The dialog closes on the way to the sign-in.
+        onNodeWithTag("registration-sign-in-needed").assertDoesNotExist()
+        assertEquals(listOf("account:10990004"), repository.calls)
+    }
+
+    @Test
+    fun aGuestPicksAnEmaNumberWithoutAccountAndFillsInTheForm() = runComposeUiTest {
+        val repository = RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())))
+        show(repository)
+        waitFor("Nobody has registered yet.")
+        onNodeWithTag("registration-register").scrollToAndClick()
+        waitForTag("registration-ema-search")
+        onNodeWithTag("registration-ema-search").performTextInput("dani")
+        waitFor("DANI SOL")
+        click("DANI SOL")
+        waitForTag("registration-email")
+        onNodeWithTag("registration-sign-in-needed").assertDoesNotExist()
+        onNodeWithTag("registration-submit").assertTextContains("REGISTER", ignoreCase = true)
+        // Cancelling the pick and picking again asks the server again.
+        onNodeWithTag("registration-unpick").scrollToAndClick()
+        // The search keeps its text, so the same person shows again.
+        waitForTag("registration-ema-search")
+        waitFor("DANI SOL")
+        click("DANI SOL")
+        waitUntil { repository.calls == listOf("account:10990004", "account:10990004") }
+    }
+
+    @Test
+    fun anAccountThatTheServerFindsOnRegisteringAlsoAsksToSignIn() = runComposeUiTest {
+        val repository = RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())), refusal = RegistrationErrorCode.SIGN_IN_REQUIRED)
+        show(repository)
+        waitFor("Nobody has registered yet.")
+        onNodeWithTag("registration-register").scrollToAndClick()
+        waitForTag("registration-ema-search")
+        onNodeWithTag("registration-ema-search").performTextInput("dani")
+        waitFor("DANI SOL")
+        click("DANI SOL")
+        waitForTag("registration-email")
+        onNode(hasTestTag("registration-email") and hasSetTextAction()).performTextInput("dani@example.com")
+        onNodeWithTag("registration-submit").scrollToAndClick()
+        // No error dialog: the form asks to sign in.
+        waitForTag("registration-sign-in-needed")
+        onNodeWithText("OK").assertDoesNotExist()
+        onNodeWithTag("registration-contact").assertDoesNotExist()
+        assertEquals(listOf("account:10990004", "register:10990004:"), repository.calls)
     }
 
     @Test
@@ -386,7 +492,7 @@ class RegistrationActionsUiTest {
         field("Search").performTextInput("nobody")
         waitFor("Nobody matches the search.")
         onNodeWithTag("registration-register").scrollToAndClick()
-        waitFor("(EMA 10990009)")
+        waitFor("EMA 10990009")
         onNodeWithTag("registration-submit").scrollToAndClick()
         waitFor("with place 4")
     }
@@ -397,11 +503,11 @@ class RegistrationActionsUiTest {
         show(repository, auth = account(signedIn = true, emaId = "10990004"))
         waitFor("Nobody has registered yet.")
         onNodeWithTag("registration-register").scrollToAndClick()
-        waitFor("(EMA 10990004)")
+        waitFor("EMA 10990004")
         onNodeWithTag("registration-submit").scrollToAndClick()
         waitFor("OK")
         click("OK")
-        assertEquals(listOf("register:10990004"), repository.calls)
+        assertEquals(listOf("account:10990004", "register:10990004:"), repository.calls)
     }
 
     @Test
@@ -439,6 +545,9 @@ class RegistrationActionsUiTest {
         assertNull(presenter.loadMe(emptyList()))
         assertNull(PlayerRegistrationPresenter(repository, account(signedIn = false), emaRegistry).loadMe(emptyList()))
         assertEquals(Player("10990007", "", ""), PlayerRegistrationPresenter(repository, account(signedIn = true, emaId = "10990007"), emaRegistry).loadMe(emptyList()))
+        // The email of the account shows only to the account itself.
+        assertEquals("dani@x.es", presenter.loadMyEmail())
+        assertNull(PlayerRegistrationPresenter(repository, account(signedIn = false), emaRegistry).loadMyEmail())
     }
 
     @Test

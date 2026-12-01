@@ -58,6 +58,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.RefreshRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RefreshResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegisterRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegisterResultDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationAccountDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationImportDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationImportRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationLinkDto
@@ -967,6 +968,8 @@ class FunctionsBackendApi(
     suspend fun publicRegistrations(tournamentId: String): PublicRegistrationsDto = get(path = "/public/tournaments/${tournamentId.encodeURLPath()}/registrations")
 
     suspend fun registrationLink(slug: String): RegistrationLinkDto = get(path = "/public/registration-links/${slug.encodeURLPath()}")
+
+    suspend fun registrationAccount(idToken: String?, tournamentId: String, emaId: String): RegistrationAccountDto = registrationCall<RegistrationAccountDto, Unit>(HttpMethod.Get, "/registrations/${tournamentId.encodeURLPath()}/account/${emaId.encodeURLPath()}", idToken, null, null)
 
     suspend fun register(idToken: String?, tournamentId: String, request: RegisterRequestDto): RegisterResultDto = registrationCall(HttpMethod.Post, "/registrations/${tournamentId.encodeURLPath()}", idToken, null, request)
 

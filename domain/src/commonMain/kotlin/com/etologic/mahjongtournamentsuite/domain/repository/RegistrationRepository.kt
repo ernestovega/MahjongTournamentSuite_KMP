@@ -9,6 +9,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationAccount
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
@@ -31,6 +32,9 @@ interface RegistrationRepository {
 
     /** The tournament of a public link, `/<slug>` (or the old `/inscripcion/<slug>`). */
     suspend fun resolveLink(slug: String): AppResult<String>
+
+    /** Whether an account owns [emaId]: then the person must sign in to register it. See [RegistrationAccount]. */
+    suspend fun loadAccount(tournamentId: String, emaId: String): AppResult<RegistrationAccount>
 
     suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult>
 

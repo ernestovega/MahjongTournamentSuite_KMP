@@ -153,6 +153,12 @@ data class RegisterRequestDto(
 )
 
 @Serializable
+data class RegistrationAccountDto(
+    val hasAccount: Boolean = false,
+    val foodRestrictions: String? = null,
+)
+
+@Serializable
 data class RegisterResultDto(
     val status: String = "PENDING",
     val position: Int? = null,

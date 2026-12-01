@@ -292,8 +292,14 @@
     <string name="preg_done_place">You are registered, with place %1$d.\nWe sent you an email with the link to manage your registration.</string>
     <string name="preg_done_waiting">The places are full.\nYou are number %1$d on the waiting list. When a place frees up, it goes to the first of the list at once, and you get an email.</string>
     <string name="preg_register_title">Register</string>
-    <string name="preg_register_as">You register as %1$s (EMA %2$s).</string>
     <string name="preg_register_info">Find yourself in the EMA registry by name or EMA number.\nThen write your email: you will get a link to confirm the registration.</string>
+    <string name="preg_register_check">Check your details, change what you need, and confirm.</string>
+    <string name="preg_confirm">Confirm</string>
+    <string name="preg_has_account_title">%1$s already has an account in the app</string>
+    <string name="preg_has_account">Sign in with it to register: your details are already there, so you don't fill them in again.</string>
+    <string name="preg_has_account_forgot">Don't remember your account? On the sign-in screen, write your email and change the password, or contact the organization.</string>
+    <string name="preg_sign_in">Sign in</string>
+    <string name="preg_contact_organization">Contact the organization</string>
     <string name="preg_pick_hint">Name or EMA number</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Only the organization sees it.</string>

@@ -40,6 +40,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationAccount
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
@@ -95,6 +96,10 @@ class DefaultRegistrationRepository(
 
     override suspend fun resolveLink(slug: String): AppResult<String> = call("Opening a registration link") {
         backendApi.registrationLink(slug.trim().lowercase()).tournamentId
+    }
+
+    override suspend fun loadAccount(tournamentId: String, emaId: String): AppResult<RegistrationAccount> = personCall(tournamentId, "Checking the account of an EMA number") { idToken, _ ->
+        backendApi.registrationAccount(idToken, tournamentId, emaId.trim()).let { RegistrationAccount(it.hasAccount, it.foodRestrictions) }
     }
 
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> = personCall(tournamentId, "Registering") { idToken, _ ->

@@ -292,8 +292,14 @@
     <string name="preg_done_place">Sei iscritto, con il posto %1$d.\nTi abbiamo inviato un'email con il link per gestire l'iscrizione.</string>
     <string name="preg_done_waiting">I posti sono esauriti.\nSei il numero %1$d della lista d'attesa. Quando si libera un posto, va subito al primo della lista, e ricevi un'email.</string>
     <string name="preg_register_title">Iscrizione</string>
-    <string name="preg_register_as">Ti iscrivi come %1$s (EMA %2$s).</string>
     <string name="preg_register_info">Cercati nel registro EMA per nome o numero EMA.\nPoi scrivi la tua email: riceverai un link per confermare l'iscrizione.</string>
+    <string name="preg_register_check">Controlla i tuoi dati, cambia ciò che serve e conferma.</string>
+    <string name="preg_confirm">Conferma</string>
+    <string name="preg_has_account_title">%1$s ha già un account nell'app</string>
+    <string name="preg_has_account">Accedi con quell'account per iscriverti: i tuoi dati sono già lì e non devi compilarli di nuovo.</string>
+    <string name="preg_has_account_forgot">Non ricordi il tuo account? Nella schermata di accesso scrivi la tua email e cambia la password, oppure contatta l'organizzazione.</string>
+    <string name="preg_sign_in">Accedi</string>
+    <string name="preg_contact_organization">Contatta l'organizzazione</string>
     <string name="preg_pick_hint">Nome o numero EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">La vede solo l'organizzazione.</string>

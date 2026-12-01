@@ -114,6 +114,7 @@ import mahjongtournamentsuite.ui.generated.resources.registration_error_partial_
 import mahjongtournamentsuite.ui.generated.resources.registration_error_pending
 import mahjongtournamentsuite.ui.generated.resources.registration_error_round_started
 import mahjongtournamentsuite.ui.generated.resources.registration_error_same_player_count
+import mahjongtournamentsuite.ui.generated.resources.registration_error_sign_in_required
 import mahjongtournamentsuite.ui.generated.resources.registration_error_slug_taken
 import mahjongtournamentsuite.ui.generated.resources.registration_error_team_full
 import mahjongtournamentsuite.ui.generated.resources.registration_error_team_name_taken
@@ -192,6 +193,7 @@ fun AppError.toUiText(): UiText = when (this) {
         RegistrationErrorCode.REGISTRATION_OPEN -> UiText.of(Res.string.registration_error_open)
         RegistrationErrorCode.ROUND_STARTED -> UiText.of(Res.string.registration_error_round_started, args.firstOrNull().orEmpty())
         RegistrationErrorCode.SAME_PLAYER_COUNT -> UiText.of(Res.string.registration_error_same_player_count)
+        RegistrationErrorCode.SIGN_IN_REQUIRED -> UiText.of(Res.string.registration_error_sign_in_required)
         RegistrationErrorCode.SLUG_TAKEN -> UiText.of(Res.string.registration_error_slug_taken)
         RegistrationErrorCode.TEAM_FULL -> UiText.of(Res.string.registration_error_team_full)
         RegistrationErrorCode.TEAM_NAME_TAKEN -> UiText.of(Res.string.registration_error_team_name_taken)

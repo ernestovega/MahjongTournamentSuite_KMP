@@ -157,6 +157,7 @@ class CacheCoverageTest {
         "registrationLink" to Live("Resolves a link once."),
         "adminRegistrations" to Live("The admin list loads when it opens and after each change."),
         "ownRegistration" to Live("The own registration polls with the public list."),
+        "registrationAccount" to Live("Asked once, when the person picks an EMA number in the registration form."),
         "register" to Write(),
         "confirmRegistration" to Write(),
         "cancelOwnRegistration" to Write(),

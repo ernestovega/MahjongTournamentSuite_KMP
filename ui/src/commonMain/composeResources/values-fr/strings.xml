@@ -614,6 +614,7 @@
     <string name="registration_error_consent_required">Pour enregistrer vos restrictions alimentaires, cochez la case de consentement.</string>
     <string name="registration_error_draw_made">Le tirage de ce tournoi est déjà fait.</string>
     <string name="registration_error_ema_not_found">Ce numéro EMA n'est pas dans le registre de l'EMA.</string>
+    <string name="registration_error_sign_in_required">Ce numéro EMA a un compte dans l'app. Connecte-toi avec ce compte pour t'inscrire.</string>
     <string name="registration_error_empty_file">Le fichier est vide.</string>
     <string name="registration_error_food_too_long">Les restrictions alimentaires font au plus 300 caractères.</string>
     <string name="registration_error_import_problems">Certaines personnes avec une place n'ont pas encore de numéro EMA valide. Choisissez la bonne personne dans la liste avant le tirage.\nSans numéro EMA : %1$s.</string>

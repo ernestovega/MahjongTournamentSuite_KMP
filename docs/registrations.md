@@ -30,7 +30,15 @@ the player app, and the import of the old Google Form.
 
 ## The person who registers
 
-- **With an account that has an EMA number:** Register, and the place or the waiting list comes at once.
+- **With an account that has an EMA number:** Register shows the data of the account (name, EMA number, email) and its
+  saved food restrictions, already with their consent. The person changes what it needs and confirms: the place or the
+  waiting list comes at once.
+- **An EMA number that has an account, without signing in** (Ernesto, 1-dic): as soon as the person picks it, the form
+  asks to sign in instead of asking for an email (`GET /registrations/{t}/account/{emaId}` says `hasAccount`, and
+  nothing else of the account; only to the account itself it gives its saved `foodRestrictions`). Who does not
+  remember the account changes the password from the sign-in screen, or writes to the organization (the contact of the
+  tournament). The server refuses it anyway with `SIGN_IN_REQUIRED` (409), also from another signed-in account, and
+  sends no email.
 - **Without an account:** the person finds itself in the EMA registry, writes an email, and gets a link to confirm.
   Until it opens the link the registration is `PENDING`: nobody else sees it, and it is deleted after 48 hours.
   The link of the emails (`/registration?t=<tournament>&k=<token>`, the old `/inscripcion/gestionar?...` still works) confirms the email and keeps a token in

@@ -192,6 +192,16 @@ data class RegisterRequest(
     val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
 )
 
+/**
+ * What the registration form learns of an EMA number when the person picks it: whether an account owns it (then the
+ * person signs in to register), and, only for that account itself, its saved food restrictions.
+ */
+data class RegistrationAccount(
+    val hasAccount: Boolean,
+    /** Null unless the signed-in account owns the EMA number. */
+    val foodRestrictions: String? = null,
+)
+
 data class RegisterResult(
     /** PENDING: the person must open the link of the email. */
     val status: RegistrationStatus,
@@ -344,6 +354,7 @@ enum class RegistrationErrorCode {
     REGISTRATION_OPEN,
     ROUND_STARTED,
     SAME_PLAYER_COUNT,
+    SIGN_IN_REQUIRED,
     SLUG_TAKEN,
     TEAM_FULL,
     TEAM_NAME_TAKEN,

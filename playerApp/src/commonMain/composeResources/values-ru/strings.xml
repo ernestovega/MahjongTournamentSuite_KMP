@@ -300,8 +300,14 @@
     <string name="preg_done_place">Вы зарегистрированы, место %1$d.\nМы отправили письмо со ссылкой для управления регистрацией.</string>
     <string name="preg_done_waiting">Мест нет.\nВы номер %1$d в листе ожидания. Освободившееся место сразу получает первый в листе, и ему приходит письмо.</string>
     <string name="preg_register_title">Регистрация</string>
-    <string name="preg_register_as">Вы регистрируетесь как %1$s (EMA %2$s).</string>
     <string name="preg_register_info">Найдите себя в реестре EMA по имени или номеру.\nЗатем укажите email: придёт ссылка для подтверждения.</string>
+    <string name="preg_register_check">Проверь свои данные, измени то, что нужно, и подтверди.</string>
+    <string name="preg_confirm">Подтвердить</string>
+    <string name="preg_has_account_title">У %1$s уже есть аккаунт в приложении</string>
+    <string name="preg_has_account">Войди в него, чтобы зарегистрироваться: твои данные уже там, заполнять их снова не нужно.</string>
+    <string name="preg_has_account_forgot">Не помнишь свой аккаунт? На экране входа введи свой email и смени пароль или свяжись с организаторами.</string>
+    <string name="preg_sign_in">Войти</string>
+    <string name="preg_contact_organization">Связаться с организаторами</string>
     <string name="preg_pick_hint">Имя или номер EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Видят только организаторы.</string>
