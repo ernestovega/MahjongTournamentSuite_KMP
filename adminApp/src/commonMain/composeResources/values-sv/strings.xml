@@ -1129,10 +1129,19 @@ Ge det en turnering som redaktör så aktiveras det igen när du sparar.</string
     <string name="reg_col_food">Mat</string>
     <string name="activity_action_registration_update">Ändrade anmälningarna</string>
     <string name="activity_action_registration_draw">Gjorde lottningen av anmälningarna</string>
-    <string name="hands_not_done_title">Händer utan Gjord</string>
-    <string name="hands_not_done_text">De här händerna har ett giltigt resultat, men Gjord är av.\nDe räknas inte förrän de markeras som gjorda.\nDet kan vara avsiktligt. Om inte, gå tillbaka och markera dem.</string>
-    <string name="hands_not_done_line">Omgång %1$d · Bord %2$d · Hand %3$d</string>
-    <string name="hands_not_done_save">Spara ändå</string>
+    <plurals name="hands_not_done_title">
+        <item quantity="one">Markera den som gjord?</item>
+        <item quantity="other">Markera dem som gjorda?</item>
+    </plurals>
+    <plurals name="hands_not_done_text">
+        <item quantity="one">Den här handen har ett giltigt resultat, men räknas inte förrän den är markerad som gjord.</item>
+        <item quantity="other">De här händerna har ett giltigt resultat, men räknas inte förrän de är markerade som gjorda.</item>
+    </plurals>
+    <plurals name="hands_not_done_mark_and_save">
+        <item quantity="one">Markera som gjord och spara</item>
+        <item quantity="other">Markera som gjorda och spara</item>
+    </plurals>
+    <string name="hands_not_done_save">Spara utan att markera</string>
     <string name="pc_title">Ändra antalet spelare</string>
     <string name="pc_top_bar">Antal spelare</string>
     <string name="pc_step_choose">Vem går eller kommer</string>

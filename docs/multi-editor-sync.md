@@ -10,8 +10,10 @@ Several people can edit one tournament at the same time. This page describes how
 - **A user must save or discard before leaving a table.** At most one table can have unsaved changes.
 - **A hand without Done is confirmed.** A changed hand with a valid result (winner and score) and Done off does not
   count. That can be on purpose, or a Done that the editor forgot to mark again after a correction, so Save first shows
-  "Hands without Done" with each hand (round, table and hand) and the buttons "Save anyway" and "Cancel"
-  (`HandsNotDoneDialog`, `TableManagerEditorState.changedValidHandsNotDone`). A hand cleared to delete it, a completed
+  "Mark them as done?" with the hands grouped by round and table, and three buttons: "Mark as done and save" (the
+  main one: it ticks Done on those hands and saves; off when a hand cannot be done, such as a half filled penalty),
+  "Save without marking" and "Cancel" (`HandsNotDoneDialog`, `TableManagerEditorState.changedValidHandsNotDone`,
+  `TableManagerEditorState.markHandsDone`). A hand cleared to delete it, a completed
   table and a table with Manual scores are not asked about.
 
 ## How the app finds changes

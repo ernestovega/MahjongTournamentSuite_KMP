@@ -18,11 +18,13 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -41,6 +43,7 @@ import androidx.navigation.toRoute
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
+import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
@@ -1058,8 +1061,9 @@ class TournamentScreenUiTest {
         onNode(hasAnyAncestor(hasTestTag("hand-1-done")) and isToggleable()).performScrollTo().performClick()
         waitForIdle()
         onNodeWithText("Save").performClick()
-        waitForText("Hands without Done")
-        onNodeWithText("Round 1 · Table 1 · Hand 1").assertExistsOnScreen()
+        waitForText("Mark it as done?")
+        onNodeWithText("Round 1 · Table 1").assertExistsOnScreen()
+        onNodeWithText("Hand 1").assertExistsOnScreen()
     }
 
     @Test
@@ -1069,7 +1073,33 @@ class TournamentScreenUiTest {
 
         onNodeWithTag("handsNotDoneSave").performClick()
         waitUntil(timeoutMillis = 5_000) { harness.server.calls.any { it.startsWith("save 1/1 v1") } }
-        onAllNodesWithText("Hands without Done").assertCountEquals(0)
+        onAllNodesWithText("Mark it as done?").assertCountEquals(0)
+        assertEquals(false, harness.server.tables.getValue(TableKey(1, 1)).second.first().isDone)
+    }
+
+    @Test
+    fun markingTheHandsAsDoneSavesThemDone() = runComposeUiTest {
+        val harness = ScreenHarness()
+        // A correction: Done off, a new score, and the Done forgotten.
+        with(harness) {
+            val hands = syncHands().mapIndexed { i, h ->
+                if (i == 0) h.copy(playerWinnerId = "1", playerLooserId = "2", handScore = "24", isDone = true) else h
+            }
+            server.seed(syncTable(version = 1, roundId = 1, tableId = 1), hands)
+            loadScreen()
+        }
+        onNode(hasAnyAncestor(hasTestTag("hand-1-done")) and isToggleable()).performScrollTo().performClick()
+        onNode(hasAnyAncestor(hasTestTag("hand-1-score")) and hasSetTextAction()).performTextReplacement("32")
+        waitForIdle()
+        onNodeWithText("Save").performClick()
+        waitForText("Mark it as done?")
+
+        onNodeWithTag("handsNotDoneMarkAndSave").assertIsEnabled().performClick()
+        waitUntil(timeoutMillis = 5_000) { harness.server.calls.any { it.startsWith("save 1/1 v1") } }
+        val saved = harness.server.tables.getValue(TableKey(1, 1)).second.first()
+        assertEquals("32", saved.handScore)
+        assertEquals(true, saved.isDone)
+        onAllNodesWithText("Mark it as done?").assertCountEquals(0)
     }
 
     @Test
@@ -1077,9 +1107,9 @@ class TournamentScreenUiTest {
         val harness = ScreenHarness()
         untickTheDoneOfTheFirstHand(harness)
 
-        onNodeWithText("Cancel").performClick()
+        onNodeWithTag("handsNotDoneCancel").performClick()
         waitForIdle()
-        onAllNodesWithText("Hands without Done").assertCountEquals(0)
+        onAllNodesWithText("Mark it as done?").assertCountEquals(0)
         assertTrue(harness.server.calls.none { it.startsWith("save ") })
         onNodeWithText("Save").assertExistsOnScreen()
     }

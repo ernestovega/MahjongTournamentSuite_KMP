@@ -1129,10 +1129,19 @@ Asígnale un torneo como editor y se reactivará al guardar.</string>
     <string name="reg_col_food">Comida</string>
     <string name="activity_action_registration_update">Cambió las inscripciones</string>
     <string name="activity_action_registration_draw">Hizo el sorteo de las inscripciones</string>
-    <string name="hands_not_done_title">Manos sin marcar como hechas</string>
-    <string name="hands_not_done_text">Estas manos tienen un resultado válido, pero Hecha está desmarcada.\nNo cuentan hasta que se marquen como hechas.\nPuede ser a propósito. Si no, vuelve y márcalas.</string>
-    <string name="hands_not_done_line">Ronda %1$d · Mesa %2$d · Mano %3$d</string>
-    <string name="hands_not_done_save">Guardar igualmente</string>
+    <plurals name="hands_not_done_title">
+        <item quantity="one">¿Marcarla como hecha?</item>
+        <item quantity="other">¿Marcarlas como hechas?</item>
+    </plurals>
+    <plurals name="hands_not_done_text">
+        <item quantity="one">Esta mano tiene un resultado válido, pero no cuenta hasta que se marque como hecha.</item>
+        <item quantity="other">Estas manos tienen un resultado válido, pero no cuentan hasta que se marquen como hechas.</item>
+    </plurals>
+    <plurals name="hands_not_done_mark_and_save">
+        <item quantity="one">Marcar como hecha y guardar</item>
+        <item quantity="other">Marcar como hechas y guardar</item>
+    </plurals>
+    <string name="hands_not_done_save">Guardar sin marcar</string>
     <string name="pc_title">Cambiar el número de jugadores</string>
     <string name="pc_top_bar">Número de jugadores</string>
     <string name="pc_step_choose">Quién sale o entra</string>

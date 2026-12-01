@@ -131,6 +131,29 @@ class TableManagerEditorStateTest {
     }
 
     @Test
+    fun markHandsDoneTicksDoneOnTheHandsThatCanBeDone() {
+        val editor = TableManagerEditorState.from(
+            table = sampleTableState(useTotalsOnly = false),
+            hands = listOf(
+                sampleHand(handId = 1, winner = "1", loser = "2", score = "16").copy(isDone = true),
+                sampleHand(handId = 2, winner = "1", score = "12"),
+                sampleHand(handId = 3, winner = "9", loser = "2", score = "16"),
+            ),
+        )
+        editor.hands[0].updateDoneState(false)
+        editor.hands[0].updateHandScore("24")
+
+        // Hand 2 is valid; hand 3 has a winner who does not sit at the table; hand 9 does not exist.
+        assertEquals(listOf(3, 9), editor.markHandsDone(listOf(1, 2, 3, 9)))
+        assertTrue(editor.hands[0].isDone)
+        assertTrue(editor.hands[1].isDone)
+        assertFalse(editor.hands[2].isDone)
+        assertEquals(emptyList<Int>(), editor.changedValidHandsNotDone())
+        // A hand already done stays done.
+        assertEquals(emptyList<Int>(), editor.markHandsDone(listOf(1)))
+    }
+
+    @Test
     fun handsThatAreNotAskedBeforeSaving() {
         val editor = TableManagerEditorState.from(
             table = sampleTableState(useTotalsOnly = false),

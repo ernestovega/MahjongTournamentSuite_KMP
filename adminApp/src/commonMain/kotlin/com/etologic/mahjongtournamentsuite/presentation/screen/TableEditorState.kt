@@ -349,6 +349,16 @@ internal class TableManagerEditorState private constructor(
     fun changedValidHandsNotDone(): List<Int> =
         if (isCompleted || useTotalsOnly) emptyList() else hands.filter { it.isChangedValidButNotDone }.map { it.handId }
 
+    /**
+     * Marks Done on the hands with these ids, as the user would tick it, when [canMarkDone] allows it. Returns the ids it
+     * could not mark.
+     */
+    fun markHandsDone(handIds: Collection<Int>): List<Int> = handIds.filter { id ->
+        val hand = hands.firstOrNull { it.handId == id } ?: return@filter true
+        if (!hand.isDone && canMarkDone(hand)) hand.updateDoneState(true)
+        !hand.isDone
+    }
+
     fun buildHandPatches(): List<Pair<Int, Map<String, Any?>>> {
         return hands.mapNotNull { draft ->
             val patch = draft.buildPatch()

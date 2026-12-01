@@ -1167,10 +1167,25 @@
     <string name="reg_col_food">Еда</string>
     <string name="activity_action_registration_update">Изменил регистрацию</string>
     <string name="activity_action_registration_draw">Провёл жеребьёвку по регистрации</string>
-    <string name="hands_not_done_title">Руки без отметки «Готово»</string>
-    <string name="hands_not_done_text">У этих рук верный результат, но «Готово» не отмечено.\nОни не считаются, пока их не отметят как готовые.\nЭто может быть намеренно. Если нет, вернитесь и отметьте их.</string>
-    <string name="hands_not_done_line">Раунд %1$d · Стол %2$d · Рука %3$d</string>
-    <string name="hands_not_done_save">Всё равно сохранить</string>
+    <plurals name="hands_not_done_title">
+        <item quantity="one">Отметить как готовую?</item>
+        <item quantity="few">Отметить как готовые?</item>
+        <item quantity="many">Отметить как готовые?</item>
+        <item quantity="other">Отметить как готовые?</item>
+    </plurals>
+    <plurals name="hands_not_done_text">
+        <item quantity="one">У этой руки верный результат, но она не считается, пока её не отметят как готовую.</item>
+        <item quantity="few">У этих рук верный результат, но они не считаются, пока их не отметят как готовые.</item>
+        <item quantity="many">У этих рук верный результат, но они не считаются, пока их не отметят как готовые.</item>
+        <item quantity="other">У этих рук верный результат, но они не считаются, пока их не отметят как готовые.</item>
+    </plurals>
+    <plurals name="hands_not_done_mark_and_save">
+        <item quantity="one">Отметить как готовую и сохранить</item>
+        <item quantity="few">Отметить как готовые и сохранить</item>
+        <item quantity="many">Отметить как готовые и сохранить</item>
+        <item quantity="other">Отметить как готовые и сохранить</item>
+    </plurals>
+    <string name="hands_not_done_save">Сохранить без отметки</string>
     <string name="pc_title">Изменить число игроков</string>
     <string name="pc_top_bar">Число игроков</string>
     <string name="pc_step_choose">Кто уходит или приходит</string>

@@ -433,7 +433,12 @@ class AdminDialogsScreenshotTest {
 
     @Test
     fun handsNotDone() = dialog("hands-not-done") {
-        HandsNotDoneDialog(hands = listOf(HandNotDone(1, 5, 4), HandNotDone(1, 6, 3)), onSave = {}, onDismiss = {})
+        HandsNotDoneDialog(
+            hands = listOf(HandNotDone(4, 1, 3), HandNotDone(4, 1, 7), HandNotDone(4, 6, 2)),
+            onMarkDoneAndSave = {},
+            onSave = {},
+            onDismiss = {},
+        )
     }
 
     @Test

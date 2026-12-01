@@ -477,7 +477,10 @@ fun TournamentScreen(
         if (!confirmedNotDone) {
             val notDone = targets.sorted().flatMap { tableId ->
                 val editor = tableEditors[tableId] ?: return@flatMap emptyList()
-                editor.changedValidHandsNotDone().map { HandNotDone(editor.roundId, tableId, it) }
+                editor.changedValidHandsNotDone().map { handId ->
+                    val canMark = editor.hands.firstOrNull { it.handId == handId }?.let(editor::canMarkDone) == true
+                    HandNotDone(editor.roundId, tableId, handId, canMark)
+                }
             }
             if (notDone.isNotEmpty()) {
                 handsNotDoneSave = HandsNotDoneSave(action, tableIds, notDone)
@@ -497,6 +500,13 @@ fun TournamentScreen(
     handsNotDoneSave?.let { pending ->
         HandsNotDoneDialog(
             hands = pending.hands,
+            onMarkDoneAndSave = {
+                handsNotDoneSave = null
+                pending.hands.groupBy { it.tableId }.forEach { (tableId, hands) ->
+                    tableEditors[tableId]?.markHandsDone(hands.map { it.handId })
+                }
+                requestSave(pending.action, pending.tableIds, confirmedNotDone = true)
+            },
             onSave = {
                 handsNotDoneSave = null
                 requestSave(pending.action, pending.tableIds, confirmedNotDone = true)

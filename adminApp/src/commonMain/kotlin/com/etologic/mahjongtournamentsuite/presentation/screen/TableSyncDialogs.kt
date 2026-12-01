@@ -4,6 +4,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.shape.CircleShape
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -34,12 +38,13 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.enter_these_values_again_if_they
-import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_line
-import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_save
+import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_mark_and_save
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_text
 import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_title
+import mahjongtournamentsuite.adminapp.generated.resources.cancel
+import mahjongtournamentsuite.adminapp.generated.resources.enter_these_values_again_if_they
+import mahjongtournamentsuite.adminapp.generated.resources.activity_hand
+import mahjongtournamentsuite.adminapp.generated.resources.hands_not_done_save
 import mahjongtournamentsuite.adminapp.generated.resources.lost_change_line
 import mahjongtournamentsuite.adminapp.generated.resources.ok
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
@@ -56,6 +61,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.table_headline_replac
 import mahjongtournamentsuite.adminapp.generated.resources.table_notice_where
 import mahjongtournamentsuite.adminapp.generated.resources.table_updated
 import mahjongtournamentsuite.adminapp.generated.resources.tables_updated
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
@@ -125,37 +131,98 @@ internal fun TableUpdatesDialog(
     }
 }
 
-/** One hand with a valid result and Done off, in the warning before a save. */
-internal data class HandNotDone(val roundId: Int, val tableId: Int, val handId: Int)
+/**
+ * One hand with a valid result and Done off, in the warning before a save. [canMarkDone] is false when the dialog
+ * cannot mark it for the user, for example a penalty row left half filled.
+ */
+internal data class HandNotDone(val roundId: Int, val tableId: Int, val handId: Int, val canMarkDone: Boolean = true)
 
 /**
  * Asks before saving hands that have a valid result but Done off: they will not count. It can be on purpose, or a
- * Done that the editor forgot to mark again after a correction.
+ * Done that the editor forgot to mark again after a correction. The main button marks them done and saves; the hands
+ * go in a card, one line for each table with its hands as small pills.
  */
 @Composable
 internal fun HandsNotDoneDialog(
     hands: List<HandNotDone>,
+    onMarkDoneAndSave: () -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val canMarkAll = hands.all { it.canMarkDone }
     TrackedDialog("HandsNotDone") {
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.hands_not_done_title)) },
+            title = { MtsDialogTitle(pluralStringResource(Res.plurals.hands_not_done_title, hands.size)) },
             text = {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(Res.string.hands_not_done_text), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                    LostChangesCard(hands.map { stringResource(Res.string.hands_not_done_line, it.roundId, it.tableId, it.handId) })
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text(
+                        pluralStringResource(Res.plurals.hands_not_done_text, hands.size),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                    HandsNotDoneCard(hands)
                 }
             },
             confirmButton = {
                 MtsDialogButtons {
-                    Button(onClick = onSave, modifier = Modifier.testTag("handsNotDoneSave")) { ButtonText(stringResource(Res.string.hands_not_done_save)) }
-                    TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                    // A hand that the dialog cannot mark (a penalty left half filled) leaves the main button off.
+                    Button(onClick = onMarkDoneAndSave, enabled = canMarkAll, modifier = Modifier.testTag("handsNotDoneMarkAndSave")) {
+                        ButtonText(pluralStringResource(Res.plurals.hands_not_done_mark_and_save, hands.size))
+                    }
+                    OutlinedButton(onClick = onSave, modifier = Modifier.testTag("handsNotDoneSave")) {
+                        ButtonText(stringResource(Res.string.hands_not_done_save))
+                    }
+                    TextButton(onClick = onDismiss, modifier = Modifier.testTag("handsNotDoneCancel")) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )
+    }
+}
+
+/** The hands without Done, grouped by round and table: the table in a small title and its hands as pills under it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun HandsNotDoneCard(hands: List<HandNotDone>) {
+    val groups = hands.groupBy { it.roundId to it.tableId }
+    Surface(
+        Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            groups.forEach { (key, tableHands) ->
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(Res.string.table_notice_where, key.first, key.second),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MtsTheme.colors.link,
+                        textAlign = TextAlign.Center,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        tableHands.forEach { hand ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = CircleShape,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            ) {
+                                Text(
+                                    stringResource(Res.string.activity_hand, hand.handId),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

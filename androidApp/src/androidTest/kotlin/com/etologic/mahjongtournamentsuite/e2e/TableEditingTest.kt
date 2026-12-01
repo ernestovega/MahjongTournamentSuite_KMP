@@ -124,7 +124,7 @@ class TableEditingTest : AdminE2eTest() {
         openLastTable()
         enterLastHand(done = false)
         // The app asks first, because a hand with a valid result and Done off does not count.
-        saveAndWaitForTheServer(confirm = "Save anyway")
+        saveAndWaitForTheServer(confirm = "Save without marking")
         c.waitForText("15 of 16 hands done.")
     }
 

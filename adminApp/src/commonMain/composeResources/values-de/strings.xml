@@ -1129,10 +1129,19 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="reg_col_food">Essen</string>
     <string name="activity_action_registration_update">Hat die Anmeldungen geändert</string>
     <string name="activity_action_registration_draw">Hat die Auslosung der Anmeldungen gemacht</string>
-    <string name="hands_not_done_title">Hände nicht erledigt</string>
-    <string name="hands_not_done_text">Diese Hände haben ein gültiges Ergebnis, aber Erledigt ist aus.\nSie zählen erst, wenn sie als erledigt markiert sind.\nDas kann Absicht sein. Wenn nicht, geh zurück und markiere sie.</string>
-    <string name="hands_not_done_line">Runde %1$d · Tisch %2$d · Hand %3$d</string>
-    <string name="hands_not_done_save">Trotzdem speichern</string>
+    <plurals name="hands_not_done_title">
+        <item quantity="one">Als erledigt markieren?</item>
+        <item quantity="other">Als erledigt markieren?</item>
+    </plurals>
+    <plurals name="hands_not_done_text">
+        <item quantity="one">Diese Hand hat ein gültiges Ergebnis, zählt aber erst, wenn sie als erledigt markiert ist.</item>
+        <item quantity="other">Diese Hände haben ein gültiges Ergebnis, zählen aber erst, wenn sie als erledigt markiert sind.</item>
+    </plurals>
+    <plurals name="hands_not_done_mark_and_save">
+        <item quantity="one">Als erledigt markieren und speichern</item>
+        <item quantity="other">Als erledigt markieren und speichern</item>
+    </plurals>
+    <string name="hands_not_done_save">Ohne Markieren speichern</string>
     <string name="pc_title">Spielerzahl ändern</string>
     <string name="pc_top_bar">Spielerzahl</string>
     <string name="pc_step_choose">Wer geht oder kommt</string>

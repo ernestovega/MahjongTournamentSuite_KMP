@@ -1129,10 +1129,19 @@ Geef het een toernooi als editor en het wordt weer ingeschakeld bij het opslaan.
     <string name="reg_col_food">Eten</string>
     <string name="activity_action_registration_update">Wijzigde de inschrijvingen</string>
     <string name="activity_action_registration_draw">Maakte de loting van de inschrijvingen</string>
-    <string name="hands_not_done_title">Handen zonder Klaar</string>
-    <string name="hands_not_done_text">Deze handen hebben een geldig resultaat, maar Klaar staat uit.\nZe tellen pas mee als ze als klaar zijn gemarkeerd.\nDat kan de bedoeling zijn. Zo niet, ga terug en markeer ze.</string>
-    <string name="hands_not_done_line">Ronde %1$d · Tafel %2$d · Hand %3$d</string>
-    <string name="hands_not_done_save">Toch opslaan</string>
+    <plurals name="hands_not_done_title">
+        <item quantity="one">Als klaar markeren?</item>
+        <item quantity="other">Als klaar markeren?</item>
+    </plurals>
+    <plurals name="hands_not_done_text">
+        <item quantity="one">Deze hand heeft een geldig resultaat, maar telt pas mee als hij als klaar is gemarkeerd.</item>
+        <item quantity="other">Deze handen hebben een geldig resultaat, maar tellen pas mee als ze als klaar zijn gemarkeerd.</item>
+    </plurals>
+    <plurals name="hands_not_done_mark_and_save">
+        <item quantity="one">Als klaar markeren en opslaan</item>
+        <item quantity="other">Als klaar markeren en opslaan</item>
+    </plurals>
+    <string name="hands_not_done_save">Opslaan zonder markeren</string>
     <string name="pc_title">Aantal spelers wijzigen</string>
     <string name="pc_top_bar">Aantal spelers</string>
     <string name="pc_step_choose">Wie gaat weg of komt erbij</string>
