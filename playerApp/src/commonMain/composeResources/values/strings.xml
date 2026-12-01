@@ -369,8 +369,8 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_no_ema_same">The organization will send these details to the federation to register you at the EMA. Your registration is saved now, with the EMA number pending.\nWhen the registration arrives, we will tell you by email, with your EMA number, and your registration will show it.</string>
     <string name="preg_no_ema_other_title">You get your EMA number yourself</string>
     <string name="preg_no_ema_other">Only the federation of your own country can register you at the EMA, and this tournament is in another country, so the organization cannot do it.\nAsk your local association, or your federation directly, for your EMA number. When you have it, write it in your registration or send it to the organization.</string>
-    <string name="preg_no_ema_other_deadline">If you do not have it when the registrations close (%1$s), you will be removed from the list of participants.</string>
-    <string name="preg_no_ema_other_deadline_open">If you do not have it when the registrations close, you will be removed from the list of participants.</string>
+    <string name="preg_no_ema_other_deadline">If you do not have it when the registrations close (%1$s), the organization may remove you from the list of participants.</string>
+    <string name="preg_no_ema_other_deadline_open">If you do not have it when the registrations close, the organization may remove you from the list of participants.</string>
     <string name="preg_national_id">National ID</string>
     <string name="preg_address">Address</string>
     <string name="preg_postal_code">Postal code</string>
@@ -379,7 +379,7 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_private_details">Private: only the organization and the federation see them.</string>
     <string name="preg_ema_pending">EMA pending</string>
     <string name="preg_mine_ema_same">Your EMA number is pending: the organization is asking the federation for it. We will write to you when it arrives.</string>
-    <string name="preg_mine_ema_other">Your EMA number is pending. Get it from your association or your federation and write it here before the registrations close, or you will be removed from the list.</string>
+    <string name="preg_mine_ema_other">Your EMA number is pending. Get it from your association or your federation and write it here before the registrations close, or the organization may remove you from the list.</string>
     <string name="preg_ema_number_have">I have my EMA number</string>
     <string name="preg_ema_number_title">My EMA number</string>
     <string name="preg_ema_number_info">Write the EMA number that your federation gave you. Your registration takes the name of the EMA registry, and the organization gets an email to check it.</string>

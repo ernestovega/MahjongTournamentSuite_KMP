@@ -148,10 +148,10 @@ data class AdminRegistrations(
     /**
      * Who takes the place of [registration] when it leaves: the first of the waiting list, as the server does
      * (docs/registrations.md, "Waiting list"). Null when the person has no place, the tournament has no number of
-     * places, or nobody waits.
+     * places, nobody waits, or the registrations are closed: then nobody comes in on its own (Ernesto, 2026-12-02).
      */
     fun takesThePlaceOf(registration: AdminRegistration): AdminRegistration? {
-        if (registration.status != RegistrationStatus.CONFIRMED) return null
+        if (registration.status != RegistrationStatus.CONFIRMED || settings.status != RegistrationPhase.OPEN) return null
         val places = settings.maxPlayers ?: return null
         val placed = registrations.count { it.status == RegistrationStatus.CONFIRMED }
         if (placed - 1 >= places) return null

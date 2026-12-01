@@ -209,7 +209,7 @@ describe("registrations without an EMA number", () => {
     assert.equal(again.status, 409);
   });
 
-  it("removes at the close the people of another country without a number, once, and gives their places to the waiting list", async () => {
+  it("at the close moves nobody: the organization gets who has no EMA number and the waiting list, once", async () => {
     const id = await createTournament(4, "Close Open");
     const adminAdd = async () => {
       const emaId = await newEma();
@@ -218,7 +218,7 @@ describe("registrations without an EMA number", () => {
       })).status, 200);
       return emaId;
     };
-    await registerAndConfirm(id, french());
+    const jean = await registerAndConfirm(id, french());
     await registerAndConfirm(id, spanish());
     await adminAdd();
     await adminAdd();
@@ -228,25 +228,45 @@ describe("registrations without an EMA number", () => {
     sent.length = 0;
 
     const results = await runRegistrationsHour(new Date("2027-03-02T10:00:00Z"));
-    assert.equal(results.find((result) => result.tournamentId === id)?.emaRemoved, 2);
-    // The person of the country waits for the federation and keeps its place; the waiting list takes the free one.
+    const result = results.find((one) => one.tournamentId === id)!;
+    assert.deepEqual([result.closed, result.closeReport], [true, true]);
+    // Nobody leaves and nobody comes in: the organizer decides.
     const rows = await publicList(id);
-    assert.deepEqual(rows.map((row) => row.status), ["CONFIRMED", "CONFIRMED", "CONFIRMED", "CONFIRMED"]);
-    assert.ok(rows.some((row) => row.name === "Lucía Pérez" && row.emaPending === true));
-    assert.ok(rows.some((row) => row.emaId === waiting));
-    assert.equal(rows.some((row) => row.name === "Jean Martin" || row.name === "Marie Durand"), false);
-    for (const person of ["jean@example.test", "marie@example.test"]) {
-      assert.match(sent.find((email) => email.to === person)?.subject ?? "", /Your registration in Close Open was removed/);
-    }
-    assert.ok(sent.some((email) => email.to === `${waiting}@example.test` && /You have a place/.test(email.subject)));
-    const organization = sent.filter((email) => email.to === "org@example.test");
-    assert.ok(organization.some((email) => /Inscripciones sin número EMA quitadas en Close Open/.test(email.subject)
-      && email.text.includes("• Jean Martin") && email.text.includes("• Marie Durand")));
+    assert.deepEqual(rows.map((row) => [row.name, row.status]).slice(0, 2), [["Jean Martin", "CONFIRMED"], ["Lucía Pérez", "CONFIRMED"]]);
+    assert.deepEqual(rows.map((row) => row.status), ["CONFIRMED", "CONFIRMED", "CONFIRMED", "CONFIRMED", "WAITING", "WAITING"]);
+    assert.equal(sent.filter((email) => email.to !== "org@example.test").length, 0, "no email to the people");
+    const report = sent.filter((email) => email.to === "org@example.test");
+    assert.equal(report.length, 1);
+    assert.match(report[0].subject, /Inscripciones de Close Open cerradas: decide antes del sorteo/);
+    assert.ok(report[0].text.includes("• Jean Martin · jean@example.test · de otro país, lo gestiona él mismo"), report[0].text);
+    assert.ok(report[0].text.includes("• Lucía Pérez · lucia@example.test · pendiente de la federación"), report[0].text);
+    assert.ok(report[0].text.includes("1. Marie Durand\n2. "), report[0].text);
+    assert.ok(report[0].text.includes(waiting) && report[0].text.includes("Plazas ocupadas: 4 de 4."), report[0].text);
 
     sent.length = 0;
     const second = await runRegistrationsHour(new Date("2027-03-02T11:00:00Z"));
-    assert.equal(second.find((result) => result.tournamentId === id)?.emaRemoved, 0, "once per close date");
+    assert.equal(second.find((one) => one.tournamentId === id)?.closeReport, false, "once per close date");
     assert.equal(sent.filter((email) => email.subject.includes("Close Open")).length, 0);
+
+    // A person with a place leaves after the close: the place stays free, and the organization reads who is first.
+    const left = await server.request("DELETE", `/registrations/${id}/me`, { headers: { "x-registration-token": jean } });
+    assert.equal(left.status, 200, JSON.stringify(left.body));
+    const after = await publicList(id);
+    assert.deepEqual(after.map((row) => row.status), ["CONFIRMED", "CONFIRMED", "CONFIRMED", "WAITING", "WAITING"]);
+    const organization = sent.find((email) => email.to === "org@example.test")!;
+    assert.ok(organization.text.includes("nadie ocupa la plaza solo. La primera persona de la lista de espera es Marie Durand"), organization.text);
+    assert.equal(sent.some((email) => /You have a place|Tienes plaza/.test(email.subject)), false);
+  });
+
+  it("sends nothing at the close when there is nothing to decide", async () => {
+    const id = await createTournament(null, "Quiet Open");
+    const emaId = await newEma();
+    await server.request("POST", `/tournaments/${id}/registrations`, { token: admin.token, body: { emaId, email: "a@example.test", notify: false } });
+    await db.doc(`tournaments/${id}`).update({ "registration.closesOn": "2027-03-01" });
+    sent.length = 0;
+    const results = await runRegistrationsHour(new Date("2027-03-02T10:00:00Z"));
+    assert.equal(results.find((one) => one.tournamentId === id)?.closeReport, false);
+    assert.equal(sent.filter((email) => email.subject.includes("Quiet Open")).length, 0);
   });
 
   it("registers a signed-in account without an EMA number at once, with the email of the account", async () => {

@@ -369,8 +369,8 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="preg_no_ema_same">Die Organisation schickt diese Daten an den Verband, damit er dich bei der EMA anmeldet. Deine Anmeldung ist schon gespeichert, mit ausstehender EMA-Nummer.\nSobald die Anmeldung da ist, sagen wir dir per E-Mail deine EMA-Nummer, und deine Anmeldung zeigt sie.</string>
     <string name="preg_no_ema_other_title">Deine EMA-Nummer besorgst du selbst</string>
     <string name="preg_no_ema_other">Nur der Verband deines eigenen Landes kann dich bei der EMA anmelden, und dieses Turnier ist in einem anderen Land, daher kann die Organisation das nicht tun.\nFrag deinen örtlichen Verein oder direkt deinen Verband nach deiner EMA-Nummer. Sobald du sie hast, trag sie in deine Anmeldung ein oder schick sie der Organisation.</string>
-    <string name="preg_no_ema_other_deadline">Hast du sie beim Anmeldeschluss (%1$s) nicht, wirst du von der Teilnehmerliste entfernt.</string>
-    <string name="preg_no_ema_other_deadline_open">Hast du sie beim Anmeldeschluss nicht, wirst du von der Teilnehmerliste entfernt.</string>
+    <string name="preg_no_ema_other_deadline">Hast du sie beim Anmeldeschluss (%1$s) nicht, kann die Organisation dich von der Teilnehmerliste nehmen.</string>
+    <string name="preg_no_ema_other_deadline_open">Hast du sie beim Anmeldeschluss nicht, kann die Organisation dich von der Teilnehmerliste nehmen.</string>
     <string name="preg_national_id">Ausweisnummer</string>
     <string name="preg_address">Adresse</string>
     <string name="preg_postal_code">Postleitzahl</string>
@@ -379,7 +379,7 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="preg_private_details">Privat: Nur die Organisation und der Verband sehen sie.</string>
     <string name="preg_ema_pending">EMA ausstehend</string>
     <string name="preg_mine_ema_same">Deine EMA-Nummer steht aus: Die Organisation fragt den Verband danach. Wir schreiben dir, sobald sie da ist.</string>
-    <string name="preg_mine_ema_other">Deine EMA-Nummer steht aus. Hol sie dir bei deinem Verein oder Verband und trag sie vor dem Anmeldeschluss hier ein, sonst wirst du von der Liste entfernt.</string>
+    <string name="preg_mine_ema_other">Deine EMA-Nummer steht aus. Hol sie dir bei deinem Verein oder Verband und trag sie vor dem Anmeldeschluss hier ein, sonst kann die Organisation dich von der Liste nehmen.</string>
     <string name="preg_ema_number_have">Ich habe meine EMA-Nummer</string>
     <string name="preg_ema_number_title">Meine EMA-Nummer</string>
     <string name="preg_ema_number_info">Trag die EMA-Nummer ein, die dir dein Verband gegeben hat. Deine Anmeldung übernimmt den Namen aus dem EMA-Register, und die Organisation bekommt eine E-Mail, um sie zu prüfen.</string>

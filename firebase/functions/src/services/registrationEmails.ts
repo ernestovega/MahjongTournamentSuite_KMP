@@ -506,11 +506,12 @@ export function teamReminderEmail(language: Language, p: { tournament: string; c
 /** A cancellation. [promoted] are the people of the waiting list who took the free place, if any. */
 export function organizationLeftEmail(
   language: Language,
-  p: { tournament: string; person: string; promoted?: string[]; confirmed: number; waiting: number },
+  p: { tournament: string; person: string; promoted?: string[]; confirmed: number; waiting: number; note?: string },
 ): BuiltRegistrationEmail {
   const t = TEXTS[language];
   const paragraphs = [t.orgLeftBody(p.tournament, p.person)];
   if (p.promoted != null && p.promoted.length > 0) paragraphs.push(promotedParagraph(t, p.promoted));
+  if (p.note != null) paragraphs.push(p.note);
   paragraphs.push(t.orgCounts(p.confirmed, p.waiting));
   return build({ subject: t.orgLeftSubject(p.tournament, p.person), paragraphs });
 }
