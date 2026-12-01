@@ -42,7 +42,6 @@ import com.etologic.mahjongtournamentsuite.player.COMBINATION_DIALOG_TAG
 import com.etologic.mahjongtournamentsuite.player.CombinationDialog
 import com.etologic.mahjongtournamentsuite.player.Combinations
 import com.etologic.mahjongtournamentsuite.player.CombinationsScreen
-import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.player.LocalWebApps
 import com.etologic.mahjongtournamentsuite.player.MainTab
 import com.etologic.mahjongtournamentsuite.player.MyTableButton
@@ -67,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.player.TournamentStanding
 import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
 import com.etologic.mahjongtournamentsuite.player.WebApps
 import com.etologic.mahjongtournamentsuite.player.publishedVersions
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.screenshots.ScreenSize

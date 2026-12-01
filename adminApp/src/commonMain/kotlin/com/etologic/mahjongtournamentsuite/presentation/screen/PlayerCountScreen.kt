@@ -414,8 +414,13 @@ internal data class PlayerCountForm(
         val Saver: Saver<PlayerCountForm, Any> = Saver(
             save = {
                 listOf(
-                    it.chosen.toList(), it.addedTables, it.waiting, it.query, it.teamMoves.flatMap { (slot, team) -> listOf(slot, team) },
-                    it.keepResults, it.teamPointsByRound,
+                    it.chosen.toList(),
+                    it.addedTables,
+                    it.waiting,
+                    it.query,
+                    it.teamMoves.flatMap { (slot, team) -> listOf(slot, team) },
+                    it.keepResults,
+                    it.teamPointsByRound,
                 )
             },
             restore = { saved ->
@@ -608,31 +613,33 @@ internal fun ColumnScope.ChooseContent(
                 )
             }
         }
-        if (!during) item(key = "come") {
-            Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                HorizontalDivider()
-                SectionTitle(stringResource(Res.string.pc_come_title))
-                AddTables(
-                    added = form.addedTables,
-                    canAdd = form.chosen.isEmpty() && PlayerCountRules.canAddTable(current, form.addedTables),
-                    // Why − and + do nothing, on the button itself: − only takes back the tables added here.
-                    lessDisabledReason = if (maxChosen == 0) {
-                        stringResource(Res.string.pc_minimum, current)
-                    } else {
-                        stringResource(Res.string.pc_less_disabled)
-                    },
-                    moreDisabledReason = if (form.chosen.isNotEmpty()) stringResource(Res.string.pc_add_locked) else null,
-                    onChange = { onFormChange(form.withAddedTables(it)) },
-                )
-                when {
-                    form.chosen.isNotEmpty() -> InfoNotice(stringResource(Res.string.pc_add_locked), Modifier.testTag("playerCountAddLocked"))
-                    adding -> Hint(
-                        if (isTeams) {
-                            pluralStringResource(Res.plurals.pc_new_teams, newSlots / PlayerCountRules.STEP, newSlots / PlayerCountRules.STEP)
+        if (!during) {
+            item(key = "come") {
+                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    HorizontalDivider()
+                    SectionTitle(stringResource(Res.string.pc_come_title))
+                    AddTables(
+                        added = form.addedTables,
+                        canAdd = form.chosen.isEmpty() && PlayerCountRules.canAddTable(current, form.addedTables),
+                        // Why − and + do nothing, on the button itself: − only takes back the tables added here.
+                        lessDisabledReason = if (maxChosen == 0) {
+                            stringResource(Res.string.pc_minimum, current)
                         } else {
-                            pluralStringResource(Res.plurals.pc_new_slots, newSlots, newSlots)
+                            stringResource(Res.string.pc_less_disabled)
                         },
+                        moreDisabledReason = if (form.chosen.isNotEmpty()) stringResource(Res.string.pc_add_locked) else null,
+                        onChange = { onFormChange(form.withAddedTables(it)) },
                     )
+                    when {
+                        form.chosen.isNotEmpty() -> InfoNotice(stringResource(Res.string.pc_add_locked), Modifier.testTag("playerCountAddLocked"))
+                        adding -> Hint(
+                            if (isTeams) {
+                                pluralStringResource(Res.plurals.pc_new_teams, newSlots / PlayerCountRules.STEP, newSlots / PlayerCountRules.STEP)
+                            } else {
+                                pluralStringResource(Res.plurals.pc_new_slots, newSlots, newSlots)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -1387,8 +1394,7 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
 
 /** The rounds of [rounds] after "the tables": "of rounds 3 to 5", or "of round 5" when it is only one. */
 @Composable
-private fun roundsText(rounds: IntRange): String =
-    if (rounds.first == rounds.last) {
+private fun roundsText(rounds: IntRange): String = if (rounds.first == rounds.last) {
         stringResource(Res.string.pc_round_one, rounds.first)
     } else {
         stringResource(Res.string.pc_rounds_span, rounds.first, rounds.last)

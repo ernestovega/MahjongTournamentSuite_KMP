@@ -30,8 +30,7 @@ class PlayerCountRulesTest {
 
     @Test
     fun theFirstRoundToDrawFollowsTheLastRoundWithData() {
-        fun table(round: Int, progress: Boolean = false, completed: Boolean = false) =
-            TournamentTable(roundId = round, tableId = 1, playerIds = listOf(1, 2, 3, 4), isCompleted = completed, useTotalsOnly = false, hasProgress = progress)
+        fun table(round: Int, progress: Boolean = false, completed: Boolean = false) = TournamentTable(roundId = round, tableId = 1, playerIds = listOf(1, 2, 3, 4), isCompleted = completed, useTotalsOnly = false, hasProgress = progress)
         assertEquals(1, PlayerCountRules.firstRoundToDraw(emptyList()))
         assertEquals(1, PlayerCountRules.firstRoundToDraw(listOf(table(1), table(2))))
         assertEquals(2, PlayerCountRules.firstRoundToDraw(listOf(table(1, progress = true), table(2))))

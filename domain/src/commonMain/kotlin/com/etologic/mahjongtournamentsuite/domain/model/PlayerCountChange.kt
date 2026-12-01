@@ -53,8 +53,7 @@ object PlayerCountRules {
      * The first round that a change draws again: the round after the last one where some table has data (a hand, a
      * total or a completed table), or 1 before the first hand. The rounds before it stay as they were played.
      */
-    fun firstRoundToDraw(tables: List<TournamentTable>): Int =
-        (tables.filter { it.hasProgress || it.isCompleted }.maxOfOrNull { it.roundId } ?: 0) + 1
+    fun firstRoundToDraw(tables: List<TournamentTable>): Int = (tables.filter { it.hasProgress || it.isCompleted }.maxOfOrNull { it.roundId } ?: 0) + 1
 
     /** True when the change happens during the tournament: some round already has data. */
     fun isDuringTournament(firstRoundToDraw: Int): Boolean = firstRoundToDraw > 1

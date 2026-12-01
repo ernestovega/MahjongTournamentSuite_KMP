@@ -190,7 +190,6 @@ data class PlayerCountDuring(
 ) {
     companion object {
         /** The choice for [data], or null before the first hand. */
-        fun of(data: PlayerCountData, keepResults: Boolean, teamPointsByRound: Boolean): PlayerCountDuring? =
-            if (!data.duringTournament) null else PlayerCountDuring(data.firstRoundToDraw, data.played, keepResults, teamPointsByRound)
+        fun of(data: PlayerCountData, keepResults: Boolean, teamPointsByRound: Boolean): PlayerCountDuring? = if (!data.duringTournament) null else PlayerCountDuring(data.firstRoundToDraw, data.played, keepResults, teamPointsByRound)
     }
 }

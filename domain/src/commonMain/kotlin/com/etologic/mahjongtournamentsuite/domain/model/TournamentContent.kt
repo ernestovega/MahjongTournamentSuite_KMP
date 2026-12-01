@@ -96,8 +96,7 @@ data class PlayerWithdrawal(
 data class FormerTeam(val team: Int, val untilRound: Int)
 
 /** The team of the person in [roundId]: a former team for the rounds it covers, else [TournamentPlayer.team]. */
-fun TournamentPlayer.teamIn(roundId: Int): Int =
-    formerTeams.sortedBy { it.untilRound }.firstOrNull { roundId <= it.untilRound }?.team ?: team
+fun TournamentPlayer.teamIn(roundId: Int): Int = formerTeams.sortedBy { it.untilRound }.firstOrNull { roundId <= it.untilRound }?.team ?: team
 
 /** The team that gets the points of the person in [roundId]: the team of that round, or always the current one. */
 fun TournamentPlayer.pointsTeamIn(roundId: Int): Int = if (teamPointsToCurrent) team else teamIn(roundId)

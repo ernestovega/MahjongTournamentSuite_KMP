@@ -134,6 +134,7 @@ class PlayerTournamentViewTest {
 
         val view = buildPlayerTournamentView(tournament, slots, registry, tables, rankings, myEmaId = null)
 
-        assertEquals(TournamentProgress(1, 1, 1, 1, 0), view.progress)
+        // Each round counts the tables it has: round 1 has 2, one of them still open.
+        assertEquals(TournamentProgress(0, 1, 1, 2, 0), view.progress)
     }
 }

@@ -44,8 +44,7 @@ fun rememberSubstitutionLabel(): (PlayerSubstitution) -> String {
 
 /** A short text for a person who left during the tournament, for lists and rankings, in the language of the app. */
 @Composable
-fun PlayerWithdrawal.label(): String =
-    stringResource(if (keepsResults) Res.string.withdrawal_left else Res.string.withdrawal_left_annulled, fromRound)
+fun PlayerWithdrawal.label(): String = stringResource(if (keepsResults) Res.string.withdrawal_left else Res.string.withdrawal_left_annulled, fromRound)
 
 /** The same text as [PlayerWithdrawal.label], as a function for code that is not a composable. */
 @Composable

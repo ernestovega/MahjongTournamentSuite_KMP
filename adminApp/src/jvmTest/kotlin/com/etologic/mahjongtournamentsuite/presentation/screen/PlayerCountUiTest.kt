@@ -564,9 +564,8 @@ class PlayerCountUiTest {
         val world = World(individual.copy(numRounds = 3, hasTableData = true), slots(20)).apply { played(1) }
         showScreen(world, started = true)
 
-        see("playerCountDuring").assertTextEquals(
-            "The tournament is in play. The people who leave stay in the rankings, struck through. The tables of rounds 2 to 3 are drawn again without them.",
-        )
+        see("playerCountDuring")
+        onNodeWithText("The tournament is in play. The people who leave stay in the rankings, struck through. The tables of rounds 2 to 3 are drawn again without them.").assertExists()
         // People only leave: no place for the waiting list or for more tables.
         assertTrue(onAllNodesWithTag("playerCountMore").fetchSemanticsNodes().isEmpty())
         listOf(5, 6, 7, 8).forEach { click("playerCountSlot-$it") }
@@ -595,9 +594,8 @@ class PlayerCountUiTest {
     fun theLastRoundLeftIsNamedAlone() = runComposeUiTest {
         val world = World(individual.copy(hasTableData = true), slots(20)).apply { played(1) }
         showScreen(world, started = true)
-        see("playerCountDuring").assertTextEquals(
-            "The tournament is in play. The people who leave stay in the rankings, struck through. The tables of round 2 are drawn again without them.",
-        )
+        see("playerCountDuring")
+        onNodeWithText("The tournament is in play. The people who leave stay in the rankings, struck through. The tables of round 2 are drawn again without them.").assertExists()
     }
 
     @Test

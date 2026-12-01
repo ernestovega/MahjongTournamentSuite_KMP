@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -34,9 +33,9 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLi
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_close
 import mahjongtournamentsuite.ui.generated.resources.credits_gong_text
+import mahjongtournamentsuite.ui.generated.resources.credits_gong_title
 import mahjongtournamentsuite.ui.generated.resources.credits_tiles_text
 import mahjongtournamentsuite.ui.generated.resources.credits_tiles_title
-import mahjongtournamentsuite.ui.generated.resources.credits_gong_title
 import mahjongtournamentsuite.ui.generated.resources.credits_title
 import mahjongtournamentsuite.ui.generated.resources.credits_twemoji_text
 import mahjongtournamentsuite.ui.generated.resources.credits_twemoji_title
@@ -46,6 +45,7 @@ import mahjongtournamentsuite.ui.generated.resources.icon_trophy
 import mahjongtournamentsuite.ui.generated.resources.menu_credits
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /**
  * One work of somebody else that the apps use, with its author, its licence and the page it comes from.
