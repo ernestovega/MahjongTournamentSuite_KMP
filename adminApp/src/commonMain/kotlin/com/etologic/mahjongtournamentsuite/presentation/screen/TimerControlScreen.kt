@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
@@ -33,10 +34,8 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.ema_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.open_another_projection
 import mahjongtournamentsuite.adminapp.generated.resources.open_projection
-import mahjongtournamentsuite.adminapp.generated.resources.organizer_logo_on_screen
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_display
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_best_hand
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_best_table
@@ -139,7 +138,7 @@ internal fun TimerControlContent(
         },
         sideCard = { modifier ->
             Column(modifier, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-                TimerDisplayCard(display, showOrganizerLogo = state.tournament?.mainOrganizerLogo() != null, independent = state.independent, modifier = Modifier.fillMaxWidth(), change = ::change)
+                TimerDisplayCard(display, tournament = state.tournament, independent = state.independent, modifier = Modifier.fillMaxWidth(), change = ::change)
                 // The alerts of the hands: only the kinds that the tournament counts (Ernesto, 2026-11-30).
                 state.tournament?.let { tournament ->
                     val kinds = buildList {
@@ -191,7 +190,7 @@ private fun TimerAlertsCard(kinds: List<TimerAlertKind>, modifier: Modifier) {
 @Composable
 private fun TimerDisplayCard(
     control: TimerDisplayControl,
-    showOrganizerLogo: Boolean,
+    tournament: Tournament?,
     independent: Boolean,
     modifier: Modifier,
     change: ((TimerDisplayControl) -> TimerDisplayControl) -> Unit,
@@ -204,15 +203,19 @@ private fun TimerDisplayCard(
         verticalSpacing = 12.dp,
     ) {
         // A Timer without a tournament shows no logos.
+        // The same switches as in the Ranking control: each logo with a small copy, the co-organizers too (Ernesto,
+        // 2026-12-01).
         if (!independent) {
-            if (showOrganizerLogo) {
-                MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
-                    Text(stringResource(Res.string.organizer_logo_on_screen), modifier = Modifier.weight(1f))
-                }
-            }
-            MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
-                Text(stringResource(Res.string.ema_logo_on_screen), modifier = Modifier.weight(1f))
-            }
+            ProjectionLogoSwitches(
+                tournament = tournament,
+                showOrganizerLogo = control.showOrganizerLogo,
+                onShowOrganizerLogo = { show -> change { it.copy(showOrganizerLogo = show) } },
+                hiddenCoOrganizerLogos = control.hiddenCoOrganizerLogos,
+                onShowCoOrganizerLogo = { id, show -> change { it.withCoOrganizerLogo(id, show) } },
+                showEmaLogo = control.showEmaLogo,
+                onShowEmaLogo = { show -> change { it.copy(showEmaLogo = show) } },
+                testTagPrefix = "timer_control",
+            )
         }
         // The theme of the projected Timer, not of this screen.
         val preference = when (control.dark) {

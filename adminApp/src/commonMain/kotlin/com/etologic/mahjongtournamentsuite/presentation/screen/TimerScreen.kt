@@ -3,8 +3,11 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
@@ -22,6 +26,9 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.em
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -189,7 +196,9 @@ fun TimerStandaloneScreen(
                         onToggleTheme = themeController.onTogglePreference,
                         deviceNowMs = deviceNowMs,
                         logoBand = if (state.tournament != null && !LocalCompactLayout.current) {
-                            TimerLogoBand(top = 24.dp, height = TIMER_LOGO_SIZE)
+                            // The projection has the header of the projected ranking: the name of the tournament over
+                            // the logos of its organizers. The round lines up with the whole of it.
+                            TimerLogoBand(top = 24.dp, height = if (separateControls) TIMER_HEADER_HEIGHT else TIMER_LOGO_SIZE)
                         } else {
                             null
                         },
@@ -198,7 +207,13 @@ fun TimerStandaloneScreen(
                     )
                     // The logos of the main organizer (when it has one) and of the EMA: at the top corners on a wide
                     // screen, and at the bottom corners on a phone, where the round and its buttons fill the top.
-                    state.tournament?.let { tournament ->
+                    val wideProjection = separateControls && !LocalCompactLayout.current
+                    if (wideProjection) {
+                        state.tournament?.let { tournament ->
+                            TimerProjectionHeader(tournament, display ?: TimerDisplayControl(), gongShade)
+                        }
+                    }
+                    state.tournament?.takeIf { !wideProjection }?.let { tournament ->
                         val compact = LocalCompactLayout.current
                         val logoSize = if (compact) TIMER_COMPACT_LOGO_SIZE else TIMER_LOGO_SIZE
                         val padding = if (compact) 16.dp else 24.dp
@@ -243,6 +258,52 @@ fun TimerStandaloneScreen(
         }
     }
 }
+
+/**
+ * The top corners of the projected Timer, as in the projected ranking (Ernesto, 2026-12-01): the tournament in the
+ * upper left corner with the logos of its organizer and co-organizers under it, and the logo of the EMA in the upper
+ * right corner. The switches of each logo are in the Timer control.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BoxScope.TimerProjectionHeader(tournament: Tournament, display: TimerDisplayControl, gongShade: MutableFloatState) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 32.dp, top = 24.dp)
+                .widthIn(max = maxWidth * 0.3f)
+                .shadedBy(gongShade),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+        ) {
+            Text(
+                text = tournament.name.trim(),
+                style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 0.08.em),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("timer_tournament_line"),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                tournament.mainOrganizerLogo()?.takeIf { display.showOrganizerLogo }?.let { logoUrl ->
+                    OrganizationLogo(name = tournament.mainOrganizerName(), logoUrl = logoUrl, primaryColor = tournament.primaryColor, size = TIMER_HEADER_LOGO_SIZE)
+                }
+                tournament.coOrganizersWithLogo()
+                    .filter { it.id !in display.hiddenCoOrganizerLogos }
+                    .forEach { OrganizationLogo(it, size = TIMER_HEADER_LOGO_SIZE) }
+            }
+        }
+        if (display.showEmaLogo) {
+            Box(Modifier.align(Alignment.TopEnd).padding(24.dp).shadedBy(gongShade)) { EmaLogo(size = TIMER_LOGO_SIZE) }
+        }
+    }
+}
+
+/** The logos of the organizers under the name of the tournament, as in the projected ranking. */
+private val TIMER_HEADER_LOGO_SIZE = 88.dp
+
+/** The name of the tournament and the logos under it: the band where the round lines up. */
+private val TIMER_HEADER_HEIGHT = 128.dp
 
 /** A name for one open projection, so the control counts them apart. */
 internal fun newProjectionId(): String = kotlin.random.Random.nextLong().toULong().toString(36)
