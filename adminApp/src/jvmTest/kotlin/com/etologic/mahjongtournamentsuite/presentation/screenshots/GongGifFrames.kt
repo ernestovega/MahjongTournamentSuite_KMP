@@ -82,10 +82,16 @@ class GongGifFrames {
                         shot()
                     }
                     repeat(6) { shot() }
-                    onAllNodes(isRoot()).onFirst().performMouseInput { press(); release() }
+                    onAllNodes(isRoot()).onFirst().performMouseInput {
+                        press()
+                        release()
+                    }
                 } else {
                     repeat(10) { shot() }
-                    onAllNodes(isRoot()).onFirst().performTouchInput { down(target); up() }
+                    onAllNodes(isRoot()).onFirst().performTouchInput {
+                        down(target)
+                        up()
+                    }
                 }
                 repeat(95) { shot() }
             }

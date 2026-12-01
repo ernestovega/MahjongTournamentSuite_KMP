@@ -365,7 +365,8 @@ class TimerScreenUiTest {
         show(server)
 
         onNodeWithText("The tournament is completed. Its clocks cannot change.").assertExists()
-        onNodeWithContentDescription("Start timer").assertIsNotEnabled()
+        // No gong to strike: the round can no longer start.
+        onNodeWithContentDescription("Start timer").assertDoesNotExist()
     }
 
     @Test

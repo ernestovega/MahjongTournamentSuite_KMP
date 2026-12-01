@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -45,18 +46,18 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.material3.MaterialTheme
 import com.etologic.mahjongtournamentsuite.presentation.components.keyboardInUse
 import com.etologic.mahjongtournamentsuite.presentation.platform.hideSystemPointer
 import com.etologic.mahjongtournamentsuite.presentation.platform.playGongSound
 import com.etologic.mahjongtournamentsuite.presentation.platform.prepareGongSound
+import com.etologic.mahjongtournamentsuite.presentation.theme.GongPalette
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -151,7 +152,10 @@ internal class GongStageState(waiting: Boolean, private val scope: CoroutineScop
                 playGongSound()
                 val started = async { start?.invoke() }
                 if (!reduceMotion) {
-                    launch { sinceStrike.snapTo(0f); sinceStrike.animateTo(RING_SECONDS, tween((RING_SECONDS * 1000).toInt(), easing = LinearEasing)) }
+                    launch {
+                        sinceStrike.snapTo(0f)
+                        sinceStrike.animateTo(RING_SECONDS, tween((RING_SECONDS * 1000).toInt(), easing = LinearEasing))
+                    }
                     // The mallet bounces back off the gong and fades.
                     launch { malletAngle.animateTo(MALLET_RECOIL_DEGREES, tween(RECOIL_MS, easing = FastOutSlowInEasing)) }
                     launch { malletScale.animateTo(1.06f, tween(RECOIL_MS, easing = FastOutSlowInEasing)) }
@@ -362,15 +366,6 @@ internal class GongGeometry(val origin: Offset, val s: Float) {
     }
 }
 
-private val WoodLight = Color(0xFF9A5530)
-private val WoodMid = Color(0xFF6B3219)
-private val WoodDark = Color(0xFF3F1C0C)
-private val Lacquer = Color(0xFFB0281F)
-private val Brass = Color(0xFFE2B04F)
-private val BronzeLight = Color(0xFFFFEAB0)
-private val BronzeMid = Color(0xFFE6AE48)
-private val BronzeDeep = Color(0xFFB57A27)
-private val BronzeEdge = Color(0xFF6E4514)
 
 private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit: Offset?, alpha: Float) {
     if (alpha <= 0f) return
@@ -382,7 +377,7 @@ private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit:
             val p = ((t - i * 0.28f) / 1.5f)
             if (p in 0f..1f) {
                 drawCircle(
-                    color = Brass,
+                    color = GongPalette.Brass,
                     radius = g.r * (1.05f + 0.9f * p),
                     center = g.discCenter,
                     style = Stroke(width = s * 0.014f * (1f - p)),
@@ -395,7 +390,7 @@ private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit:
     // The stand: two posts on their feet, a bar low between them and a beam with upturned ends.
     fun post(x: Float) {
         drawRect(
-            brush = Brush.horizontalGradient(listOf(WoodLight, WoodMid, WoodDark), startX = g.p(x, 0f).x, endX = g.p(x + 0.055f, 0f).x),
+            brush = Brush.horizontalGradient(listOf(GongPalette.WoodLight, GongPalette.WoodMid, GongPalette.WoodDark), startX = g.p(x, 0f).x, endX = g.p(x + 0.055f, 0f).x),
             topLeft = g.p(x, 0.12f),
             size = Size(0.055f * s, 0.83f * s),
             alpha = alpha,
@@ -404,7 +399,7 @@ private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit:
     post(0.10f)
     post(0.845f)
     drawRoundRect(
-        brush = Brush.verticalGradient(listOf(WoodLight, WoodDark), startY = g.p(0f, 0.885f).y, endY = g.p(0f, 0.915f).y),
+        brush = Brush.verticalGradient(listOf(GongPalette.WoodLight, GongPalette.WoodDark), startY = g.p(0f, 0.885f).y, endY = g.p(0f, 0.915f).y),
         topLeft = g.p(0.15f, 0.885f),
         size = Size(0.70f * s, 0.03f * s),
         cornerRadius = CornerRadius(s * 0.008f),
@@ -412,7 +407,7 @@ private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit:
     )
     for (x in floatArrayOf(0.045f, 0.775f)) {
         drawRoundRect(
-            brush = Brush.verticalGradient(listOf(WoodMid, WoodDark), startY = g.p(0f, 0.94f).y, endY = g.p(0f, 0.99f).y),
+            brush = Brush.verticalGradient(listOf(GongPalette.WoodMid, GongPalette.WoodDark), startY = g.p(0f, 0.94f).y, endY = g.p(0f, 0.99f).y),
             topLeft = g.p(x, 0.94f),
             size = Size(0.18f * s, 0.05f * s),
             cornerRadius = CornerRadius(s * 0.015f),
@@ -420,7 +415,7 @@ private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit:
         )
     }
     drawRect(
-        brush = Brush.verticalGradient(listOf(WoodLight, WoodDark), startY = g.p(0f, 0.105f).y, endY = g.p(0f, 0.15f).y),
+        brush = Brush.verticalGradient(listOf(GongPalette.WoodLight, GongPalette.WoodDark), startY = g.p(0f, 0.105f).y, endY = g.p(0f, 0.15f).y),
         topLeft = g.p(0.07f, 0.105f),
         size = Size(0.86f * s, 0.045f * s),
         alpha = alpha,
@@ -436,9 +431,9 @@ private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit:
         quadraticTo(g.p(0.07f, 0.112f), g.p(0.01f, 0.06f))
         close()
     }
-    drawPath(cap, Brush.verticalGradient(listOf(Lacquer, Color(0xFF6E140F)), startY = g.p(0f, 0.03f).y, endY = g.p(0f, 0.112f).y), alpha = alpha)
+    drawPath(cap, Brush.verticalGradient(listOf(GongPalette.Lacquer, GongPalette.LacquerShadow), startY = g.p(0f, 0.03f).y, endY = g.p(0f, 0.112f).y), alpha = alpha)
     for (x in floatArrayOf(0.1275f, 0.8725f)) {
-        drawCircle(Brass, radius = s * 0.016f, center = g.p(x, 0.13f), alpha = alpha)
+        drawCircle(GongPalette.Brass, radius = s * 0.016f, center = g.p(x, 0.13f), alpha = alpha)
     }
 
     // The gong sways from its cords like a pendulum, and shivers as it rings.
@@ -450,7 +445,7 @@ private fun DrawScope.drawGong(g: GongGeometry, t: Float, swingSign: Float, hit:
         for ((from, angle) in listOf(0.40f to -116f, 0.60f to -64f)) {
             val rad = angle * PI.toFloat() / 180f
             val rim = Offset(g.discCenter.x + g.r * 0.96f * cos(rad), g.discCenter.y + g.r * 0.96f * sin(rad))
-            drawLine(Color(0xFF7A1F1A), g.p(from, 0.15f), rim, strokeWidth = s * 0.009f, cap = StrokeCap.Round, alpha = alpha)
+            drawLine(GongPalette.Cord, g.p(from, 0.15f), rim, strokeWidth = s * 0.009f, cap = StrokeCap.Round, alpha = alpha)
         }
         translate(left = jitter) {
             scale(shiver, shiver, pivot = g.discCenter) {
@@ -467,10 +462,10 @@ private fun DrawScope.drawDisc(g: GongGeometry, t: Float, hit: Offset?, alpha: F
     drawCircle(Color.Black, radius = r, center = c + Offset(s * 0.012f, s * 0.02f), alpha = alpha * 0.22f)
     drawCircle(
         brush = Brush.radialGradient(
-            0f to BronzeLight,
-            0.35f to BronzeMid,
-            0.78f to BronzeDeep,
-            1f to BronzeEdge,
+            0f to GongPalette.BronzeLight,
+            0.35f to GongPalette.BronzeMid,
+            0.78f to GongPalette.BronzeDeep,
+            1f to GongPalette.BronzeEdge,
             center = c + Offset(-r * 0.22f, -r * 0.25f),
             radius = r * 1.25f,
         ),
@@ -480,18 +475,18 @@ private fun DrawScope.drawDisc(g: GongGeometry, t: Float, hit: Offset?, alpha: F
     )
     // The hammered rings of the bronze.
     for (k in 1..6) {
-        drawCircle(BronzeEdge, radius = r * (0.2f + 0.105f * k), center = c, style = Stroke(width = s * 0.0025f), alpha = alpha * 0.16f)
+        drawCircle(GongPalette.BronzeEdge, radius = r * (0.2f + 0.105f * k), center = c, style = Stroke(width = s * 0.0025f), alpha = alpha * 0.16f)
     }
-    drawCircle(BronzeEdge, radius = r * 0.975f, center = c, style = Stroke(width = s * 0.03f), alpha = alpha * 0.9f)
-    drawCircle(BronzeLight, radius = r * 0.92f, center = c, style = Stroke(width = s * 0.006f), alpha = alpha * 0.45f)
+    drawCircle(GongPalette.BronzeEdge, radius = r * 0.975f, center = c, style = Stroke(width = s * 0.03f), alpha = alpha * 0.9f)
+    drawCircle(GongPalette.BronzeLight, radius = r * 0.92f, center = c, style = Stroke(width = s * 0.006f), alpha = alpha * 0.45f)
     // The boss in the middle, raised.
     drawCircle(
-        brush = Brush.radialGradient(listOf(Color(0xFFFFF4CC), BronzeMid, Color(0xFF8E5A1C)), center = c + Offset(-r * 0.05f, -r * 0.06f), radius = r * 0.3f),
+        brush = Brush.radialGradient(listOf(GongPalette.BossLight, GongPalette.BronzeMid, GongPalette.BossShadow), center = c + Offset(-r * 0.05f, -r * 0.06f), radius = r * 0.3f),
         radius = r * 0.27f,
         center = c,
         alpha = alpha,
     )
-    drawCircle(BronzeEdge, radius = r * 0.27f, center = c, style = Stroke(width = s * 0.005f), alpha = alpha * 0.6f)
+    drawCircle(GongPalette.BronzeEdge, radius = r * 0.27f, center = c, style = Stroke(width = s * 0.005f), alpha = alpha * 0.6f)
     // The shine of the light on the bronze.
     drawArc(
         color = Color.White,
@@ -515,7 +510,7 @@ private fun DrawScope.drawDisc(g: GongGeometry, t: Float, hit: Offset?, alpha: F
             val p = (t - i * 0.11f) / 0.9f
             if (p in 0f..1f) {
                 drawCircle(
-                    color = Color(0xFFFFF6D8),
+                    color = GongPalette.Ripple,
                     radius = r * 2.1f * p,
                     center = origin,
                     style = Stroke(width = s * 0.01f * (1f - p)),
@@ -542,20 +537,20 @@ private fun DrawScope.drawMallet(head: Offset, s: Float, angle: Float, scale: Fl
         val headRadius = s * 0.052f
         val dir = Offset(cos(rad), sin(rad))
         val handleStart = head + dir * (headRadius * 0.6f)
-        drawLine(Color(0xFF3A1F0E), handleStart, grip, strokeWidth = s * 0.024f, cap = StrokeCap.Round, alpha = alpha)
+        drawLine(GongPalette.HandleOutline, handleStart, grip, strokeWidth = s * 0.024f, cap = StrokeCap.Round, alpha = alpha)
         drawLine(
-            brush = Brush.linearGradient(listOf(Color(0xFFD9A066), Color(0xFF8B5A2B)), start = handleStart, end = grip),
+            brush = Brush.linearGradient(listOf(GongPalette.HandleLight, GongPalette.HandleDark), start = handleStart, end = grip),
             start = handleStart,
             end = grip,
             strokeWidth = s * 0.016f,
             cap = StrokeCap.Round,
             alpha = alpha,
         )
-        drawCircle(Color(0xFF2B160A), radius = s * 0.014f, center = grip, alpha = alpha)
+        drawCircle(GongPalette.GripEnd, radius = s * 0.014f, center = grip, alpha = alpha)
         // The shadow of the head, its cloth and the cord that binds it.
         drawCircle(Color.Black, radius = headRadius, center = head + Offset(s * 0.006f, s * 0.01f), alpha = alpha * 0.25f)
         drawCircle(
-            brush = Brush.radialGradient(listOf(Color(0xFFF07A6A), Lacquer, Color(0xFF6A100B)), center = head + Offset(-headRadius * 0.35f, -headRadius * 0.4f), radius = headRadius * 1.5f),
+            brush = Brush.radialGradient(listOf(GongPalette.ClothLight, GongPalette.Lacquer, GongPalette.ClothShadow), center = head + Offset(-headRadius * 0.35f, -headRadius * 0.4f), radius = headRadius * 1.5f),
             radius = headRadius,
             center = head,
             alpha = alpha,
@@ -563,7 +558,7 @@ private fun DrawScope.drawMallet(head: Offset, s: Float, angle: Float, scale: Fl
         val perpendicular = Offset(-dir.y, dir.x)
         val band = head + dir * (headRadius * 0.55f)
         drawLine(
-            Color(0xFF4A0A06),
+            GongPalette.ClothBand,
             band + perpendicular * (headRadius * 0.78f),
             band - perpendicular * (headRadius * 0.78f),
             strokeWidth = s * 0.008f,
