@@ -1,7 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
-import com.etologic.mahjongtournamentsuite.presentation.components.AdminCreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMoreMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -354,7 +354,9 @@ fun TournamentsScreen(
         }
     }
 
-    if (creditsOpen) AdminCreditsDialog(onDismiss = { creditsOpen = false })
+    val openTimerHere: () -> Unit = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) }
+    // The gong links to the Timer. The admin app has no Combinations, so the tiles have no button.
+    if (creditsOpen) AppCreditsDialog(onDismiss = { creditsOpen = false }, onOpenTimer = openTimerHere)
     if (showCreateTournamentDialog) {
         CreateTournamentDialog(
             onDismiss = {
@@ -415,7 +417,7 @@ fun TournamentsScreen(
         actions = {
             // A Timer without a tournament, for any use apart from a tournament. It changes no data.
             AppTopBarTimerAction(
-                onTimer = { if (timerControlsInSeparateScreen) navController.navigate(TimerControlRoute()) else openTimer(navController, tournamentId = null) },
+                onTimer = openTimerHere,
                 label = if (timerControlsInSeparateScreen) stringResource(Res.string.timer_control_button) else null,
             )
             AppTopBarActions(

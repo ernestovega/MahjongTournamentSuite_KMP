@@ -1,7 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.allDrawableResources
+import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
+import com.etologic.mahjongtournamentsuite.presentation.components.hasTilePicture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -38,14 +38,14 @@ class ReferenceListsTest {
             val tiles = example.groups.flatten()
             // 13 when the example shows a hand still waiting for its last tile.
             assertTrue(tiles.size in 13..18, "An example with ${tiles.size} tiles: $tiles")
-            tiles.forEach { assertTrue(it in Res.allDrawableResources, "No picture for $it") }
+            tiles.forEach { assertTrue(hasTilePicture(it), "No picture for $it") }
         }
     }
 
     @Test
     fun everyTileOfEveryCombinationHasAPicture() {
         Combinations.flatMap { it.groups.flatten() }.toSet().forEach { tile ->
-            assertTrue(tile in Res.allDrawableResources, "No picture for $tile")
+            assertTrue(hasTilePicture(tile), "No picture for $tile")
         }
     }
 

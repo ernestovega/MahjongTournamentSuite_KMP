@@ -1,9 +1,9 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.Credit
-import com.etologic.mahjongtournamentsuite.presentation.components.CreditsDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.twemojiCredit
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
+import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
-import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
@@ -84,20 +83,17 @@ import com.etologic.mahjongtournamentsuite.presentation.components.dialogVertica
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.allStringResources
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_close
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_credits
-import mahjongtournamentsuite.playerapp.generated.resources.credits_tiles_title
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_empty
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_examples
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_fold
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_fold_all
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_points
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_search_hint
-import mahjongtournamentsuite.playerapp.generated.resources.combinations_tiles_credit
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_title
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_unfold
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_unfold_all
@@ -356,33 +352,10 @@ fun CombinationsScreen(navController: NavHostController) {
     Combinations.firstOrNull { it.id == opened }?.let { combination ->
         CombinationDialog(combination, onDismiss = { opened = null })
     }
-    if (showCredits) PlayerCreditsDialog(onDismiss = { showCredits = false })
+    // The same credits as the More menu, without the button to the Combinations: they are this screen.
+    if (showCredits) AppCreditsDialog(onDismiss = { showCredits = false })
 }
 
-/**
- * The credits of the player app: the tiles of Martin Persson, whose licence asks for the link to his page, and Twemoji.
- * The Combinations screen and the More menu of the main screens open it.
- */
-@Composable
-internal fun PlayerCreditsDialog(onDismiss: () -> Unit) {
-    CreditsDialog(credits = listOf(tilesCredit(), twemojiCredit()), onDismiss = onDismiss)
-}
-
-/** The tiles of the Combinations and the rules, by Martin Persson. One of each kind as an example. */
-@Composable
-private fun tilesCredit() = Credit(
-    title = stringResource(Res.string.credits_tiles_title),
-    text = stringResource(Res.string.combinations_tiles_credit),
-    url = MARTIN_PERSSON_URL,
-    linkLabel = "www.martinpersson.org",
-    linkKind = TelemetryLink.COMBINATIONS_SOURCE,
-    // Characters, dots, bamboos, a wind, a dragon, a flower and a season.
-    illustration = { TileGroupsRow(CreditsExampleTiles, maxTileWidth = 32.dp, alignment = Alignment.TopCenter) },
-)
-
-private val CreditsExampleTiles = TileNotation.parse("1m 5p 9s E C 1f 1g")
-
-private const val MARTIN_PERSSON_URL = "http://www.martinpersson.org"
 
 /** A combination matches the text when its name, its description or its points have it. */
 internal fun Combination.matches(query: String, name: String, description: String?): Boolean {

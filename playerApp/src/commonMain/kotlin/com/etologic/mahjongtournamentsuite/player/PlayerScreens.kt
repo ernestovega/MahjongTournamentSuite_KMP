@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -302,7 +303,7 @@ fun InfoTopBarButtons(
  * out of the top bar: on a phone the buttons are in the three-dots menu, which leaves the screen when it closes. The
  * screen shows them with [Dialog].
  */
-class InfoDialogsState {
+class InfoDialogsState(private val navController: NavHostController) {
     private var drawExplanation by mutableStateOf(false)
     private var credits by mutableStateOf(false)
 
@@ -317,12 +318,13 @@ class InfoDialogsState {
     @Composable
     fun Dialog() {
         if (drawExplanation) DrawExplanationDialog(onDismiss = { drawExplanation = false })
-        if (credits) PlayerCreditsDialog(onDismiss = { credits = false })
+        // The tiles link to the Combinations. The player app has no Timer, so the gong has no button.
+        if (credits) AppCreditsDialog(onDismiss = { credits = false }, onOpenCombinations = { navController.navigate(CombinationsRoute) })
     }
 }
 
 @Composable
-fun rememberInfoDialogsState() = remember { InfoDialogsState() }
+fun rememberInfoDialogsState(navController: NavHostController) = remember(navController) { InfoDialogsState(navController) }
 
 /** Opens the contact form. The landing page has the contact button. The privacy policy also links the form at /support. */
 @Composable

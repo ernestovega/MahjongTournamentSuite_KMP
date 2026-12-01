@@ -812,6 +812,11 @@ Gana el primero que sale bien</string>
     <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
     <string name="menu_credits">Créditos</string>
     <string name="credits_title">Créditos</string>
+    <string name="credits_tiles_title">Fichas</string>
+    <string name="credits_tiles_text">De Martin Persson.</string>
+    <!-- A button under a credit that opens the screen where the work is used. -->
+    <string name="credits_open_combinations">Combinaciones</string>
+    <string name="credits_open_timer">Timer</string>
     <string name="credits_gong_title">Sonido del gong</string>
     <string name="credits_gong_text">«Gong or Bell, vibrant» de stephan. Dominio público, vía Wikimedia Commons. El Timer lo toca al empezar una ronda.</string>
     <string name="credits_twemoji_title">Banderas e iconos</string>

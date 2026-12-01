@@ -1,4 +1,4 @@
-package com.etologic.mahjongtournamentsuite.player
+package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -12,8 +12,8 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.allDrawableResources
+import mahjongtournamentsuite.ui.generated.resources.Res
+import mahjongtournamentsuite.ui.generated.resources.allDrawableResources
 import org.jetbrains.compose.resources.imageResource
 
 /**
@@ -22,7 +22,7 @@ import org.jetbrains.compose.resources.imageResource
  * of characters. The honors are one letter each: E S W N for the winds, C (red), F (green) and P (white) for the dragons.
  * X is a concealed tile, shown from the back. A space starts a new group.
  */
-internal object TileNotation {
+object TileNotation {
     /** The drawable of every tile, by the name of the drawable. "tile_back" is the back of a tile. */
     fun parse(notation: String): List<List<String>> = notation.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.map(::parseGroup)
 
@@ -76,7 +76,7 @@ private val GroupGap = 6.dp
  * The pictures load only when the row shows, so a closed combination costs nothing.
  */
 @Composable
-internal fun TileGroupsRow(
+fun TileGroupsRow(
     groups: List<List<String>>,
     modifier: Modifier = Modifier,
     maxTileWidth: Dp = MaxTileWidth,
@@ -105,3 +105,6 @@ internal fun TileGroupsRow(
         }
     }
 }
+
+/** Whether the app has the picture of the tile [name], as [TileNotation] writes it. */
+fun hasTilePicture(name: String): Boolean = name in Res.allDrawableResources

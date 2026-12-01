@@ -256,7 +256,7 @@ fun TournamentsScreen(navController: NavHostController) {
     val hideOnScroll = rememberHideOnScrollState()
     val account = rememberAccountActions(navController)
     account.Dialogs()
-    val infoDialogs = rememberInfoDialogsState()
+    val infoDialogs = rememberInfoDialogsState(navController)
     infoDialogs.Dialog()
     // On the web, the apps of MTS, until the person hides the notice.
     AppsNotice()

@@ -58,7 +58,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarLead
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMenuNote
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMoreMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
-import com.etologic.mahjongtournamentsuite.presentation.components.AdminCreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
 import com.etologic.mahjongtournamentsuite.presentation.components.HandStatOptions
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
@@ -543,7 +543,8 @@ fun TournamentScreen(
     if (tablesIdsOpen && tournament != null) {
         TablesIdsDialog(tournament = tournament, onDismiss = { tablesIdsOpen = false })
     }
-    if (creditsOpen) AdminCreditsDialog(onDismiss = { creditsOpen = false })
+    // The gong links to the Timer of this tournament, as the Timer button. The admin app has no Combinations.
+    if (creditsOpen) AppCreditsDialog(onDismiss = { creditsOpen = false }, onOpenTimer = { requestAction(RoundEditorAction.Timer) })
     if (scoreSheetsOpen && tournament != null) {
         ScoreSheetsDialog(tournament = tournament, onDismiss = { scoreSheetsOpen = false })
     }

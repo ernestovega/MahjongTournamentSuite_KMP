@@ -185,7 +185,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
 
     val account = rememberAccountActions(navController)
     account.Dialogs()
-    val infoDialogs = rememberInfoDialogsState()
+    val infoDialogs = rememberInfoDialogsState(navController)
     infoDialogs.Dialog()
     // The slot of the signed-in player when the floating button of the own results shows: on Tables and Ranking.
     val myResultsSlot = view?.mySlotId?.takeIf { shownTab == MainTab.TABLES || shownTab == MainTab.RANKING }

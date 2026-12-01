@@ -812,6 +812,11 @@ La première qui marche gagne</string>
     <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
     <string name="menu_credits">Crédits</string>
     <string name="credits_title">Crédits</string>
+    <string name="credits_tiles_title">Tuiles</string>
+    <string name="credits_tiles_text">Par Martin Persson.</string>
+    <!-- A button under a credit that opens the screen where the work is used. -->
+    <string name="credits_open_combinations">Combinaisons</string>
+    <string name="credits_open_timer">Timer</string>
     <string name="credits_gong_title">Son du gong</string>
     <string name="credits_gong_text">« Gong or Bell, vibrant » de stephan. Domaine public, via Wikimedia Commons. Le Timer le joue au début d’une manche.</string>
     <string name="credits_twemoji_title">Drapeaux et icônes</string>
