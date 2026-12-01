@@ -131,9 +131,7 @@ class EntranceRecordingTest {
             capture(dir, 700)
             onAllNodes(isRoot()).onFirst().performTouchInput { swipeDown() }
             capture(dir, 500)
-            tap("Players")
-            capture(dir, 800)
-            tap("Teams")
+            tap("Info")
             capture(dir, 800)
             runOnUiThread { nav.popBackStack() }
             capture(dir, 900)

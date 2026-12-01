@@ -26,9 +26,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 /**
  * The entrance of the lists and cards of a screen: when the content of a screen (or of a tab) first shows, its rows and
@@ -40,7 +37,6 @@ import kotlin.time.TimeSource
  * asked the device for less motion ([rememberReduceMotion]).
  */
 class EntranceAnimations internal constructor(private val enabled: Boolean) {
-    private var firstItem: TimeMark? = null
     private var count = 0
     private var watching = false
 
@@ -51,19 +47,14 @@ class EntranceAnimations internal constructor(private val enabled: Boolean) {
     /** The delay of the next row or card to show, or null when it must show at once. */
     internal fun nextDelayMillis(): Int? {
         if (!enabled || expired) return null
-        // A fallback by the clock, for when the frames that close the window stopped (see watchWindow).
-        val first = firstItem ?: TimeSource.Monotonic.markNow().also { firstItem = it }
-        if (first.elapsedNow() > EntranceLongestWait) {
-            expired = true
-            return null
-        }
         val order = count++
         return order.coerceAtMost(EntranceMaxStaggered) * EntranceStaggerMillis
     }
 
     /**
-     * Counts the time of the first moments in frames of the screen, not in the time of the clock, so a slow first
-     * frame does not cut the entrance short. The first row that animates calls it; the window closes after [EntranceWindowMillis].
+     * Closes the window of the first moments [EntranceWindowMillis] after the first row starts to enter. It counts the
+     * frames of the screen, not the clock, so a slow first frame does not cut the entrance short. The first row that
+     * animates calls it. If that row leaves before, the window closes then: nothing enters late.
      */
     internal suspend fun watchWindow() {
         if (watching) return
@@ -73,10 +64,8 @@ class EntranceAnimations internal constructor(private val enabled: Boolean) {
             do {
                 val now = withFrameMillis { it }
             } while (now - start < EntranceWindowMillis)
-            expired = true
         } finally {
-            // The row left before the end: the next row that animates watches the window again.
-            watching = false
+            expired = true
         }
     }
 }
@@ -165,8 +154,6 @@ private const val ScreenEnterMillis = 210
 /** The rows that come into sight later than this after the first one show at once. */
 private const val EntranceWindowMillis = 400L
 
-/** After this long since the first row, by the clock, no row enters any more, even if the window was not closed by frames. */
-private val EntranceLongestWait = 2.seconds
 private const val EntranceDurationMillis = 260
 private const val EntranceStaggerMillis = 30
 
