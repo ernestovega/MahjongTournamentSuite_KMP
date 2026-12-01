@@ -7,7 +7,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.AbstractLongTimeSource
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 /** The draw in blocks: what it refuses, the perfect pattern with and without teams, and a block that finds no way. */
 class DrawRoundsInBlocksUseCaseTest {
@@ -89,5 +93,40 @@ class DrawRoundsInBlocksUseCaseTest {
 
         assertEquals(0L, result.swaps)
         assertTrue(result.tables.none { table -> table.playerIds.count { it > 12 } > 1 })
+    }
+
+    /** A clock that moves one second each time it is read. */
+    private class Ticks : AbstractLongTimeSource(DurationUnit.SECONDS) {
+        private var now = 0L
+
+        override fun read(): Long = now++
+    }
+
+    /** Two groups of 4 that already met twice: any table of 4 of these 8 repeats a pair a third time. */
+    private val metTwice = (1..2).flatMap {
+        listOf(listOf(1, 2, 3, 4), listOf(5, 6, 7, 8)).mapIndexed { index, ids ->
+            TournamentTable(roundId = 1, tableId = index + 1, playerIds = ids, isCompleted = true, useTotalsOnly = false, hasProgress = true)
+        }
+    }
+
+    @Test
+    fun aStrictSearchKeepsItsLimitForItsTimeAndThenAllowsOneMoreMeeting() = runTest {
+        val clocked = DrawRoundsInBlocksUseCase(blockTry = 50.milliseconds, timeSource = Ticks())
+
+        val result = assertNotNull(clocked(playerIds = (1..8).toList(), roundIds = listOf(2), history = metTwice, seed = 6, strictSearch = 3.seconds))
+
+        assertEquals(2, result.tables.size)
+        assertTrue(result.extraMeetings >= 1)
+    }
+
+    @Test
+    fun aStrictSearchThatFindsAWayAtOnceAllowsNoMoreMeetings() = runTest {
+        val clocked = DrawRoundsInBlocksUseCase(blockTry = 5.seconds, timeSource = Ticks())
+        val played = listOf(TournamentTable(roundId = 1, tableId = 1, playerIds = listOf(1, 2, 3, 4), isCompleted = true, useTotalsOnly = false, hasProgress = true))
+
+        val result = assertNotNull(clocked(playerIds = (1..16).toList(), roundIds = listOf(2, 3), history = played, seed = 7, strictSearch = 100.seconds))
+
+        assertEquals(0, result.extraMeetings)
+        assertTrue(pairs(result.tables).none { it in pairs(played).toSet() })
     }
 }

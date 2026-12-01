@@ -204,7 +204,8 @@
     <string name="skill_score_n">Оценка мастерства %1$d</string>
     <string name="stat_rank">Место</string>
     <string name="stat_best_table_score">Лучший счёт за столом</string>
-    <string name="stat_best_hand">Лучшая раздача</string>
+    <string name="stat_best_hand_score">Лучший выигрыш за раздачу</string>
+    <string name="stat_best_hand">Лучшая стоимость раздачи</string>
     <string name="stat_chicken_hands">Курицы</string>
     <string name="stat_penalties">Штрафы</string>
     <string name="stat_penalties_info">Это число штрафов.\nЧисло в скобках — сумма потерянных очков.</string>
@@ -828,4 +829,11 @@
     <string name="credits_gong_text">«Gong or Bell, vibrant», автор stephan. Общественное достояние, через Wikimedia Commons. Таймер играет его в начале раунда.</string>
     <string name="credits_twemoji_title">Флаги и значки</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc и другие участники. Лицензия CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">У вашей регистрации уже есть номер EMA.</string>
+    <string name="registration_error_invalid_country">Выберите страну.</string>
+    <string name="registration_error_invalid_national_id">Укажите номер удостоверения личности.</string>
+    <string name="registration_error_invalid_address">Укажите адрес.</string>
+    <string name="registration_error_invalid_postal_code">Укажите почтовый индекс.</string>
+    <string name="registration_error_invalid_phone">Укажите номер телефона.</string>
+    <string name="registration_error_photo_too_big">Фото слишком большое. Выберите поменьше.</string>
 </resources>

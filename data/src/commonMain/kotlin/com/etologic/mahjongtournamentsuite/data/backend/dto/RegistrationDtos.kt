@@ -64,6 +64,7 @@ data class PublicRegistrationDto(
     val position: Int = 0,
     val teamId: String? = null,
     val photoUrl: String? = null,
+    val emaPending: Boolean = false,
 )
 
 @Serializable
@@ -101,6 +102,17 @@ data class AdminRegistrationDto(
     val problems: List<String> = emptyList(),
     val fileEmaId: String? = null,
     val extras: Map<String, RegistrationExtraAnswerDto> = emptyMap(),
+    val emaSelfManaged: Boolean = false,
+    val emaRequest: EmaRequestDetailsDto? = null,
+)
+
+@Serializable
+data class EmaRequestDetailsDto(
+    val nationalId: String = "",
+    val address: String = "",
+    val postalCode: String = "",
+    val phone: String = "",
+    val photoUrl: String? = null,
 )
 
 @Serializable
@@ -126,6 +138,8 @@ data class OwnRegistrationDto(
     val manageToken: String = "",
     val sharedEmail: Boolean = false,
     val extras: Map<String, RegistrationExtraAnswerDto> = emptyMap(),
+    val emaPending: Boolean = false,
+    val emaSelfManaged: Boolean = false,
 )
 
 @Serializable
@@ -169,12 +183,32 @@ data class RegistrationTeamMemberRequestDto(
     val emaId: String,
 )
 
+/** The registration without an EMA number. `register` tells it from the message of the apps before 2026-12. */
 @Serializable
-data class NoEmaNumberRequestDto(
+data class NoEmaRegistrationRequestDto(
     val name: String,
     val country: String,
     val email: String,
-    val message: String,
+    val foodRestrictions: String,
+    val consent: Boolean,
+    val extras: Map<String, RegistrationExtraAnswerDto>? = null,
+    val nationalId: String = "",
+    val address: String = "",
+    val postalCode: String = "",
+    val phone: String = "",
+    val photo: RegistrationPhotoDto? = null,
+    val register: Boolean,
+)
+
+@Serializable
+data class RegistrationPhotoDto(
+    val contentType: String,
+    val dataBase64: String,
+)
+
+@Serializable
+data class OwnEmaNumberRequestDto(
+    val emaId: String,
 )
 
 @Serializable
@@ -279,6 +313,7 @@ data class PlayerCountRequestDto(
     val fromRound: Int? = null,
     val keepResults: Boolean = true,
     val teamPointsByRound: Boolean = true,
+    val sendEmails: Boolean = false,
 )
 
 /** The answer of POST /tournaments/{id}/player-count: the tournament, and who got no email (EMA numbers). */

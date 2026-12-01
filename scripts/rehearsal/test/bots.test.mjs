@@ -17,22 +17,29 @@ async function cornersPlan() {
 }
 
 /**
- * Round 1: slots 1-4 at table 1, 5-8 at table 2... Round 2: table t has slots t, t+7, t+14 and t+21. Round 3: as round
- * 2, with seat s moved 2s tables further, so no player of the tie (slots 25-28) sits at the table of manual totals.
+ * Round 1: slots 1-4 at table 1, 5-8 at table 2... The rounds after it are for the people who stay: the players of
+ * table [leaving] of round 1 leave from round 2 on (the corner case "player-leave"), so 24 of the 28 play. Round 2:
+ * table t has the people who stay at places t, t+6, t+12 and t+18. Round 3: as round 2, with the seats moved 0, 1, 2
+ * and 4 tables further, so no player of the tie (slots 25-28) sits at the table of manual totals (table 3).
  */
-function draws(players) {
+function draws(players, leaving) {
   const tables = players / 4;
+  const round1 = Array.from({ length: tables }, (_, table) => [1, 2, 3, 4].map((seat) => table * 4 + seat));
+  const stay = round1.filter((_, index) => index + 1 !== leaving).flat();
+  const left = stay.length / 4;
+  const shifts = [0, 1, 2, 4];
   return [
-    Array.from({ length: tables }, (_, table) => [1, 2, 3, 4].map((seat) => table * 4 + seat)),
-    Array.from({ length: tables }, (_, table) => [0, 1, 2, 3].map((seat) => table + 1 + seat * tables)),
-    Array.from({ length: tables }, (_, table) => [0, 1, 2, 3].map((seat) => ((table + 2 * seat) % tables) + 1 + seat * tables)),
+    round1,
+    Array.from({ length: left }, (_, table) => [0, 1, 2, 3].map((seat) => stay[table + seat * left])),
+    Array.from({ length: left }, (_, table) => [0, 1, 2, 3].map((seat) => stay[((table + shifts[seat]) % left) + seat * left])),
   ];
 }
 
 // The rounds before the last one have the match time of the plan, so the report reads their clocks as the server's.
 async function play(plan, { minutes = [plan.matchDurationMinutes, plan.matchDurationMinutes, 0.05] } = {}) {
   const metrics = new Metrics();
-  const staging = new FakeStaging({ metrics, draws: draws(plan.players), minutes, plan });
+  const leaving = plan.cornerCases.find((item) => item.kind === "player-leave")?.table;
+  const staging = new FakeStaging({ metrics, draws: draws(plan.players, leaving), minutes, plan });
   let doneAt = null;
   const report = await runBots({
     api: staging,

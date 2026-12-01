@@ -9,8 +9,9 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.AdminUpdateRegistrat
 import com.etologic.mahjongtournamentsuite.data.backend.dto.DrawAssignmentDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.DrawPlayerDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.DrawTableDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.EmaRequestDetailsDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.MakeDrawRequestDto
-import com.etologic.mahjongtournamentsuite.data.backend.dto.NoEmaNumberRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.NoEmaRegistrationRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.OwnRegistrationDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.PublicRegistrationDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegisterRequestDto
@@ -19,6 +20,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationExtraDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationExtraOptionDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationImportRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationOptionsRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationPhotoDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationSettingsDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationSettingsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RegistrationTeamDto
@@ -31,8 +33,9 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
+import com.etologic.mahjongtournamentsuite.domain.model.EmaRequestDetails
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
-import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
+import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
@@ -175,12 +178,32 @@ class DefaultRegistrationRepository(
         backendApi.removeOwnTeamMember(idToken, token, tournamentId, emaId).toDomain()
     }
 
-    override suspend fun requestWithoutEmaNumber(tournamentId: String, request: NoEmaNumberRequest): AppResult<Unit> = call("Writing without an EMA number") {
-        backendApi.requestWithoutEmaNumber(
-            tournamentId,
-            NoEmaNumberRequestDto(request.name.trim(), request.country.trim(), request.email.trim(), request.message.trim()),
+    override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = personCall(tournamentId, "Registering without an EMA number") { idToken, _ ->
+        val dto = backendApi.registerWithoutEma(
+            idToken = idToken,
+            tournamentId = tournamentId,
+            request = NoEmaRegistrationRequestDto(
+                name = request.name.trim(),
+                country = request.country.trim(),
+                email = request.email.trim(),
+                foodRestrictions = request.foodRestrictions.trim(),
+                consent = request.consent,
+                extras = request.extras.takeIf { it.isNotEmpty() }?.toDto(),
+                nationalId = request.nationalId.trim(),
+                address = request.address.trim(),
+                postalCode = request.postalCode.trim(),
+                phone = request.phone.trim(),
+                photo = request.photo?.let { RegistrationPhotoDto(it.contentType, Base64.Default.encode(it.bytes)) },
+                register = true,
+            ),
         )
-        Unit
+        dto.manageToken?.takeIf(String::isNotBlank)?.let { saveToken(tournamentId, it) }
+        countersChanged()
+        RegisterResult(status = dto.status.toStatus(), position = dto.position, emailHint = dto.emailHint, manageToken = dto.manageToken)
+    }
+
+    override suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration> = personCall(tournamentId, "Writing the own EMA number") { idToken, token ->
+        backendApi.setOwnEmaNumber(idToken, token, tournamentId, emaId.trim()).toDomain().also { countersChanged() }
     }
 
     override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> = adminCall("Reading the registrations") { idToken ->
@@ -399,7 +422,9 @@ internal fun RegistrationSettings.toRequestDto() = RegistrationSettingsRequestDt
 
 private fun String.toStatus(): RegistrationStatus = RegistrationStatus.entries.firstOrNull { it.name == this } ?: RegistrationStatus.CONFIRMED
 
-private fun PublicRegistrationDto.toDomain() = PublicRegistration(emaId, name, country, status.toStatus(), position, teamId, photoUrl)
+private fun PublicRegistrationDto.toDomain() = PublicRegistration(emaId, name, country, status.toStatus(), position, teamId, photoUrl, emaPending)
+
+private fun EmaRequestDetailsDto.toDomain() = EmaRequestDetails(nationalId, address, postalCode, phone, photoUrl)
 
 private fun RegistrationTeamDto.toDomain() = RegistrationTeam(id, name, captainEmaId, members)
 
@@ -421,6 +446,8 @@ private fun AdminRegistrationDto.toDomain() = AdminRegistration(
     problems = problems,
     fileEmaId = fileEmaId,
     extras = extras.toDomainAnswers(),
+    emaSelfManaged = emaSelfManaged,
+    emaRequest = emaRequest?.toDomain(),
 )
 
 private fun OwnRegistrationDto.toDomain() = OwnRegistration(
@@ -435,6 +462,8 @@ private fun OwnRegistrationDto.toDomain() = OwnRegistration(
     manageToken = manageToken,
     sharedEmail = sharedEmail,
     extras = extras.toDomainAnswers(),
+    emaPending = emaPending,
+    emaSelfManaged = emaSelfManaged,
 )
 
 /**

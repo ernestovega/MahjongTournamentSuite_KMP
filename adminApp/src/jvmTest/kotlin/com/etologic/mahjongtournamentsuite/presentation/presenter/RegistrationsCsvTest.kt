@@ -111,6 +111,15 @@ class RegistrationsCsvTest {
     }
 
     @Test
+    fun aPersonWithTheEmaNumberPendingHasAnEmptyEmaColumn() {
+        val pending = SAMPLE.registrations[0].copy(emaId = "noema-0123456789abcdef", name = "ZOE FERN", country = "ESP", problems = listOf(AdminRegistration.EMA_PENDING))
+        val lines = RegistrationsCsv.build(SAMPLE.copy(registrations = listOf(pending)), REGISTRY).removePrefix(RegistrationsCsv.BOM).trimEnd().split("\r\n")
+        assertEquals("", lines[1].split(",")[4], lines[1])
+        assertTrue(lines[1].contains(",ZOE FERN,,"), lines[1])
+        assertTrue(!lines[1].contains("noema"), lines[1])
+    }
+
+    @Test
     fun withoutFeeAndOptionsThereAreNoMoreColumns() {
         val header = RegistrationsCsv.build(SAMPLE, REGISTRY).removePrefix(RegistrationsCsv.BOM).lineSequence().first()
         assertTrue(header.endsWith(",Paid"), header)

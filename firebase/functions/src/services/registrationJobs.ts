@@ -6,18 +6,24 @@ import { organizationLanguage, teamReminderEmail, weeklyReportEmail } from "./re
 import {
   accountOfEma,
   adminRegistrationsLink,
+  deleteEmaRequestPhoto,
   listStored,
   loadTournament,
   manageLink,
   recentChanges,
   refreshCounters,
   removeExpiredPending,
+  removeUnresolvedEma,
   type TournamentForRegistrations,
 } from "./registrationsService";
-import { hourlyDecision, localTime, TEAM_SIZE } from "./registrationSettings";
+import { emaCleanupDue, hourlyDecision, localTime, TEAM_SIZE } from "./registrationSettings";
 
 /** What the hourly job did with one tournament, for the logs and the tests. */
-export type HourlyResult = { tournamentId: string; expired: number; closed: boolean; teamReminders: number; weeklyReport: boolean };
+export type HourlyResult = {
+  tournamentId: string; expired: number; closed: boolean; teamReminders: number; weeklyReport: boolean;
+  /** People from another country removed at the close because their EMA number never came. */
+  emaRemoved: number;
+};
 
 async function send(to: string, email: { subject: string; text: string; html: string }): Promise<boolean> {
   if (to === "") return false;
@@ -42,7 +48,7 @@ async function withoutFullTeam(tournament: TournamentForRegistrations) {
 
 async function runOne(tournamentId: string, now: Date): Promise<HourlyResult> {
   const tournament = await loadTournament(tournamentId);
-  const result: HourlyResult = { tournamentId, expired: 0, closed: false, teamReminders: 0, weeklyReport: false };
+  const result: HourlyResult = { tournamentId, expired: 0, closed: false, teamReminders: 0, weeklyReport: false, emaRemoved: 0 };
   result.expired = await removeExpiredPending(tournament, now.getTime());
   // loadTournament refuses a tournament without registrations, so the map is there.
   const raw = tournament.data.registration as Record<string, unknown>;
@@ -59,6 +65,13 @@ async function runOne(tournamentId: string, now: Date): Promise<HourlyResult> {
   if (decision.close) {
     await tournament.ref.update({ "registration.status": "CLOSED", updatedAt: FieldValue.serverTimestamp() });
     result.closed = true;
+  }
+  // At the close, the people from another country who never sent their EMA number go away (Ernesto, 2026-12-01).
+  const closesOn = tournament.settings.closesOn;
+  if (emaCleanupDue({ now: local, closesOn, doneFor: typeof raw.emaCleanupDoneFor === "string" ? raw.emaCleanupDoneFor : null })) {
+    // The flag goes first, so a slow mailbox never sends the emails twice.
+    await tournament.ref.update({ "registration.emaCleanupDoneFor": closesOn });
+    result.emaRemoved = await removeUnresolvedEma(tournament);
   }
   if (decision.teamReminder) {
     // The flag goes first, so a slow mailbox never sends the reminder twice.
@@ -149,7 +162,8 @@ export async function purgeFinishedRegistrations(now: Date = new Date()): Promis
     const writes = [
       ...registrations.docs.map((doc) => (batch: FirebaseFirestore.WriteBatch) => {
         people.add(doc.id);
-        batch.update(doc.ref, { email: "", manageToken: FieldValue.delete(), sharedEmail: false });
+        // The details for an EMA registration go too (national ID, address, phone, photo).
+        batch.update(doc.ref, { email: "", manageToken: FieldValue.delete(), sharedEmail: false, emaRequest: FieldValue.delete() });
       }),
       ...log.docs.map((doc) => (batch: FirebaseFirestore.WriteBatch) => batch.delete(doc.ref)),
     ];
@@ -158,6 +172,7 @@ export async function purgeFinishedRegistrations(now: Date = new Date()): Promis
       writes.slice(start, start + 400).forEach((write) => write(batch));
       await batch.commit();
     }
+    for (const doc of registrations.docs) await deleteEmaRequestPhoto(tournament.id, doc.id);
     await tournament.ref.update({ registrationsPurgedAt: FieldValue.serverTimestamp() });
     result.tournaments.push(tournament.id);
     result.registrations += registrations.size;

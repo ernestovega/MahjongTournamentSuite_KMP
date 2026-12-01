@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mahjong Tournament Suite API",
-  "version": "1.0.142",
+  "version": "1.0.143",
   "description": "The API of the backend: one HTTP Cloud Function (`api`, Express, Node 22, europe-southwest1).\n\n- The apps never read or write Firestore directly (the rules deny everything): everything goes through here.\n- **Authentication:** header `Authorization: Bearer <Firebase ID token>`, from `POST /auth/signIn`.\n- **App Check:** the apps send `X-Firebase-AppCheck`. Today in *monitor* mode (it is only logged).\n- **Errors:** always `{ error, message, details }` (see the `Error` schema).\n- **Limits:** 600 writes/min per address, 120 per account; 600 reads/min per address on `/public`.\n\nDocumentation with diagrams: `docs/architecture/` in the repository.\n\nOn this page «Try it out» only works for GET: changes are made from the apps."
  },
  "servers": [
@@ -8714,6 +8714,9 @@
      "countBestTableScores": {
       "type": "boolean"
      },
+     "countBestHandScores": {
+      "type": "boolean"
+     },
      "players": {
       "type": "array",
       "items": {
@@ -9462,6 +9465,23 @@
       "type": "boolean"
      }
     }
+   },
+   "FormerTeam": {
+    "type": "object",
+    "properties": {
+     "team": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "untilRound": {
+      "type": "integer",
+      "format": "int32"
+     }
+    },
+    "required": [
+     "team",
+     "untilRound"
+    ]
    },
    "GlobalUserRole": {
     "type": "string",
@@ -10713,6 +10733,20 @@
       "items": {
        "type": "string"
       }
+     },
+     "fromRound": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32",
+      "description": "During the tournament: the first round drawn again, and [tables] has only the rounds from it on."
+     },
+     "keepResults": {
+      "type": "boolean"
+     },
+     "teamPointsByRound": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -10960,6 +10994,21 @@
       "format": "int32"
      }
     }
+   },
+   "PlayerWithdrawal": {
+    "type": "object",
+    "properties": {
+     "fromRound": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "keepsResults": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "fromRound"
+    ]
    },
    "PlayersResponse": {
     "type": "object",
@@ -12555,6 +12604,9 @@
      "countBestTableScores": {
       "type": "boolean"
      },
+     "countBestHandScores": {
+      "type": "boolean"
+     },
      "shortName": {
       "type": "string"
      },
@@ -12890,6 +12942,28 @@
         "type": "null"
        }
       ]
+     },
+     "withdrawal": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlayerWithdrawal"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Set when the person left during the tournament (docs/player-count-change.md)."
+     },
+     "formerTeams": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FormerTeam"
+      },
+      "description": "With teams, the teams the person played for before a change of team during the tournament."
+     },
+     "teamPointsToCurrent": {
+      "type": "boolean",
+      "description": "With [formerTeams]: every round counts for the current team."
      },
      "displayName": {
       "type": [
@@ -13249,6 +13323,12 @@
       ]
      },
      "countBestTableScores": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     },
+     "countBestHandScores": {
       "type": [
        "boolean",
        "null"
