@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -504,9 +505,10 @@ private fun RankingStandaloneContent(
                                             emaLogo = { if (snapshot?.tournament != null) emaLogo(EMA_CORNER_LOGO_SIZE) },
                                             titleBandHeight = HEADER_LOGO_SIZE,
                                             countdown = {
-                                                // The seconds to the next part, beside the parts under the title (Ernesto, 2026-12-01).
+                                                // The time to the next screen, a thin line that empties under the title and its parts
+                                                // (Ernesto, 2026-12-01).
                                                 if (playing) {
-                                                    RankingCountdownRing(remainingSeconds, intervalSeconds, Modifier.testTag("ranking_countdown"))
+                                                    RankingCountdownBar(remainingSeconds, intervalSeconds, Modifier.width(RANKING_COUNTDOWN_LINE_WIDTH).testTag("ranking_countdown"))
                                                 }
                                             },
                                         )
