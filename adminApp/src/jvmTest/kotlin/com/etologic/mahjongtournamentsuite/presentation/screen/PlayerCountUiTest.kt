@@ -661,8 +661,13 @@ class PlayerCountUiTest {
         click("playerCountTeamsContinue")
         // The head referee chooses where the points of a person who changes team go.
         see("playerCountTeamPoints-true").assertIsSelected()
-        click("playerCountTeamPoints-false")
-        click("playerCountSendEmails-false")
+        // The review is long with the team changes: its choices are scrolled into view first.
+        listOf("playerCountTeamPoints-false", "playerCountSendEmails-false").forEach {
+            press()
+            onNodeWithTag(it).performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithTag(it).assertIsSelected()
+        }
         makeTheDraw()
         waitForDone()
 
