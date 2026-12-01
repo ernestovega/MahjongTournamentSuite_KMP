@@ -127,12 +127,10 @@ class EntranceRecordingTest {
             capture(dir, 1000)
             tap("Ranking")
             capture(dir, 800)
-            onAllNodes(isRoot()).onFirst().performTouchInput { swipeUp() }
-            capture(dir, 700)
-            onAllNodes(isRoot()).onFirst().performTouchInput { swipeDown() }
-            capture(dir, 500)
             tap("Info")
             capture(dir, 800)
+            onAllNodes(isRoot()).onFirst().performTouchInput { swipeUp() }
+            capture(dir, 600)
             runOnUiThread { nav.popBackStack() }
             capture(dir, 900)
         }

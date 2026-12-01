@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 class EntranceAnimations internal constructor(private val enabled: Boolean) {
     private var count = 0
     private var watching = false
+    private var startFrameMillis: Long? = null
 
     /** Set once the first moments are over: the rows composed later show at once. */
     internal var expired = false
@@ -53,19 +54,21 @@ class EntranceAnimations internal constructor(private val enabled: Boolean) {
 
     /**
      * Closes the window of the first moments [EntranceWindowMillis] after the first row starts to enter. It counts the
-     * frames of the screen, not the clock, so a slow first frame does not cut the entrance short. The first row that
-     * animates calls it. If that row leaves before, the window closes then: nothing enters late.
+     * frames of the screen, not the clock, so a slow first frame does not cut the entrance short. Every row that
+     * animates calls it, and one of them watches: when it leaves early (the list was built again), the next one goes on
+     * from the same start.
      */
     internal suspend fun watchWindow() {
-        if (watching) return
+        if (watching || expired) return
         watching = true
         try {
-            val start = withFrameMillis { it }
+            val start = startFrameMillis ?: withFrameMillis { it }.also { startFrameMillis = it }
             do {
                 val now = withFrameMillis { it }
             } while (now - start < EntranceWindowMillis)
-        } finally {
             expired = true
+        } finally {
+            watching = false
         }
     }
 }
