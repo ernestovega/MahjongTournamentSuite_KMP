@@ -457,8 +457,8 @@ class RegistrationActionsUiTest {
         onNodeWithTag("registration-submit").assertTextContains("REGISTER", ignoreCase = true)
         // Cancelling the pick and picking again asks the server again.
         onNodeWithTag("registration-unpick").scrollToAndClick()
+        // The search keeps its text, so the same person shows again.
         waitForTag("registration-ema-search")
-        onNodeWithTag("registration-ema-search").performTextInput("dani")
         waitFor("DANI SOL")
         click("DANI SOL")
         waitUntil { repository.calls == listOf("account:10990004", "account:10990004") }
