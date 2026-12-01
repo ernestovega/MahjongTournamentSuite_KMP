@@ -243,7 +243,6 @@
     <string name="timer_alert_best_hand_title">Nueva mejor mano</string>
     <string name="timer_alert_chicken_hand_title">Mano del pollo</string>
     <string name="timer_alert_points">%1$d puntos</string>
-    <string name="timer_alert_table">Mesa %1$d</string>
     <string name="timer_alerts_title">Avisos en pantalla</string>
     <string name="timer_alerts_message">Salen en grande sobre el reloj durante unos segundos.</string>
     <string name="timer_alerts_best_hand">Nueva mejor mano del torneo</string>

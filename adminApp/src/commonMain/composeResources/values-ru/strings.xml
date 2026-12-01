@@ -243,7 +243,6 @@
     <string name="timer_alert_best_hand_title">Новая лучшая раздача</string>
     <string name="timer_alert_chicken_hand_title">Курица</string>
     <string name="timer_alert_points">%1$d очков</string>
-    <string name="timer_alert_table">Стол %1$d</string>
     <string name="timer_alerts_title">Уведомления на экране</string>
     <string name="timer_alerts_message">На несколько секунд крупно появляются поверх часов.</string>
     <string name="timer_alerts_best_hand">Новая лучшая раздача турнира</string>

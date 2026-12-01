@@ -243,7 +243,6 @@
     <string name="timer_alert_best_hand_title">Ny bästa hand</string>
     <string name="timer_alert_chicken_hand_title">Kycklinghand</string>
     <string name="timer_alert_points">%1$d poäng</string>
-    <string name="timer_alert_table">Bord %1$d</string>
     <string name="timer_alerts_title">Meddelanden på skärmen</string>
     <string name="timer_alerts_message">De visas stort över klockan i några sekunder.</string>
     <string name="timer_alerts_best_hand">Ny bästa hand i turneringen</string>

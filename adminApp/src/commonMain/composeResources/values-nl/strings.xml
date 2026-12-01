@@ -243,7 +243,6 @@
     <string name="timer_alert_best_hand_title">Nieuwe beste hand</string>
     <string name="timer_alert_chicken_hand_title">Kippenhand</string>
     <string name="timer_alert_points">%1$d punten</string>
-    <string name="timer_alert_table">Tafel %1$d</string>
     <string name="timer_alerts_title">Meldingen op het scherm</string>
     <string name="timer_alerts_message">Ze verschijnen een paar seconden groot over de klok.</string>
     <string name="timer_alerts_best_hand">Nieuwe beste hand van het toernooi</string>
