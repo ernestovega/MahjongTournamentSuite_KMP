@@ -799,7 +799,9 @@ internal fun RankingProjectionHeader(
     modifier: Modifier = Modifier,
     organizerLogos: @Composable () -> Unit = {},
     emaLogo: @Composable () -> Unit = {},
-    countdown: @Composable () -> Unit = {},
+    /** The seconds to the next screen while the screens go by themselves, or null when they do not. */
+    remainingSeconds: Int? = null,
+    intervalSeconds: Int = 0,
     /** The height of the logos of the organizers: the title goes in the middle of their height (Ernesto, 2026-12-01). */
     titleBandHeight: Dp = 0.dp,
 ) {
@@ -832,12 +834,7 @@ internal fun RankingProjectionHeader(
                     bandHeight = titleBandHeight,
                     modifier = Modifier.padding(top = MtsTheme.spacing.sm),
                     title = { RankingTitleCarousel(titles, current, compact = false, scale = 1.3f) },
-                    extras = {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            RankingProjectionFooter(part = part, parts = parts, compact = false)
-                            Box(Modifier.padding(top = MtsTheme.spacing.sm)) { countdown() }
-                        }
-                    },
+                    extras = { RankingPartsLine(part, parts, remainingSeconds, intervalSeconds, Modifier.padding(top = MtsTheme.spacing.sm)) },
                 )
             }
         }
@@ -950,41 +947,6 @@ private const val CAROUSEL_SIDE_ALPHA = 0.55f
 private const val CAROUSEL_MILLIS = 600
 
 /**
- * A dot for each part of the list, when it takes more than one: under the title on a wide screen, under the list on a
- * phone. Screen readers get "Part 1 of 3". The lists of the ranking go in the title ([RankingTitleCarousel]).
- */
-@Composable
-internal fun RankingProjectionFooter(
-    part: Int,
-    parts: Int,
-    compact: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val description = stringResource(Res.string.ranking_control_part, part, parts)
-    Box(modifier = modifier.testTag("ranking_footer"), contentAlignment = Alignment.Center) {
-        if (parts > 1) {
-            // Only a dot for each part, the one on screen in the main color: no text (Ernesto, 2026-12-01).
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.md),
-                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
-            ) {
-                repeat(parts) { index ->
-                    Box(
-                        Modifier
-                            .size(if (compact) 7.dp else 10.dp)
-                            .background(
-                                if (index + 1 == part) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
-                                CircleShape,
-                            ),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
  * The countdown empties smoothly, not a step each second (Ernesto, 2026-11-30): through each second it goes on to the
  * next value. A new count starts full.
  */
@@ -1003,6 +965,51 @@ private fun rememberSmoothCountdown(remaining: Int, total: Int): () -> Float {
     }
     return { ((remaining - passed.floatValue) / count).coerceIn(0f, 1f) }
 }
+
+/**
+ * Under the title of a wide screen, a thin line with a stretch for each part of the list (Ernesto, 2026-12-01): the
+ * parts already shown full, the one on screen filling up with the time to the next screen, the next ones empty. With
+ * one part it is only the time, and nothing when the screens do not go by themselves.
+ */
+@Composable
+internal fun RankingPartsLine(part: Int, parts: Int, remainingSeconds: Int?, intervalSeconds: Int, modifier: Modifier = Modifier) {
+    if (parts <= 1 && remainingSeconds == null) return
+    val count = parts.coerceAtLeast(1)
+    val description = stringResource(Res.string.ranking_control_part, part, count)
+    val color = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    Row(
+        modifier = modifier
+            .width(RANKING_COUNTDOWN_LINE_WIDTH)
+            .testTag("ranking_footer")
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+    ) {
+        repeat(count) { index ->
+            val stretch = Modifier.weight(1f).height(RANKING_PARTS_LINE_HEIGHT)
+            when {
+                index + 1 < part -> Box(stretch.background(color, CircleShape))
+                index + 1 > part -> Box(stretch.background(track, CircleShape))
+                remainingSeconds == null -> Box(stretch.background(color, CircleShape))
+                else -> {
+                    val left = rememberSmoothCountdown(remainingSeconds, intervalSeconds)
+                    LinearProgressIndicator(
+                        progress = { 1f - left() },
+                        modifier = stretch.testTag("ranking_countdown"),
+                        color = color,
+                        trackColor = track,
+                        strokeCap = StrokeCap.Round,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The height of the line of the parts and the time under the title of a wide screen. */
+private val RANKING_PARTS_LINE_HEIGHT = 4.dp
 
 /** The same countdown on a phone: a thin bar under the title. */
 @Composable

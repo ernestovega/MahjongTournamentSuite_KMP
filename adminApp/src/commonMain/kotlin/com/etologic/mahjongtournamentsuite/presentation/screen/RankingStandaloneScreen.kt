@@ -484,12 +484,6 @@ private fun RankingStandaloneContent(
                                         )
                                     }
                                 }
-                                if (compact && showsPage) {
-                                    // The seconds to the next list, as a thin bar under the title of a phone.
-                                    Box(Modifier.fillMaxWidth().height(MtsTheme.spacing.sm), contentAlignment = Alignment.TopCenter) {
-                                        if (playing) RankingCountdownBar(remainingSeconds, intervalSeconds, Modifier.testTag("ranking_countdown"))
-                                    }
-                                }
                                 if (!compact && (showsPage || snapshot?.tournament != null)) {
                                     RankingFixedFontScale {
                                         RankingProjectionHeader(
@@ -504,13 +498,9 @@ private fun RankingStandaloneContent(
                                             organizerLogos = { snapshot?.tournament?.let { organizerLogos(it, HEADER_LOGO_SIZE, true) } },
                                             emaLogo = { if (snapshot?.tournament != null) emaLogo(EMA_CORNER_LOGO_SIZE) },
                                             titleBandHeight = HEADER_LOGO_SIZE,
-                                            countdown = {
-                                                // The time to the next screen, a thin line that empties under the title and its parts
-                                                // (Ernesto, 2026-12-01).
-                                                if (playing) {
-                                                    RankingCountdownBar(remainingSeconds, intervalSeconds, Modifier.width(RANKING_COUNTDOWN_LINE_WIDTH).testTag("ranking_countdown"))
-                                                }
-                                            },
+                                            // The time to the next screen fills the stretch of the part on screen (Ernesto, 2026-12-01).
+                                            remainingSeconds = remainingSeconds.takeIf { playing },
+                                            intervalSeconds = intervalSeconds,
                                         )
                                     }
                                     Spacer(Modifier.height(MtsTheme.spacing.lg))
@@ -583,7 +573,10 @@ private fun RankingStandaloneContent(
                                             RankingTitleCarousel(pages.map { it.title }, pageIndex, compact = true, scale = bandScale, modifier = Modifier.fillMaxWidth())
                                             // The dots keep their room with one part too: the rows that fit depend on the
                                             // height left, and the parts on the rows.
-                                            RankingProjectionFooter(part = part + 1, parts = parts, compact = true, modifier = Modifier.padding(top = MtsTheme.spacing.xxs).height(COMPACT_DOTS_HEIGHT))
+                                            // The parts and the time to the next screen, as on a wide screen (Ernesto, 2026-12-01).
+                                            Box(Modifier.padding(top = MtsTheme.spacing.xxs).height(COMPACT_DOTS_HEIGHT), contentAlignment = Alignment.Center) {
+                                                RankingPartsLine(part + 1, parts, remainingSeconds.takeIf { playing }, intervalSeconds, Modifier.width(COMPACT_PARTS_LINE_WIDTH))
+                                            }
                                         }
                                     }
                                 }
@@ -1177,6 +1170,9 @@ private val COMPACT_LOGO_TOP = 24.dp
 /** The height of the dots of the parts under the title of a phone, and the room they take with the gap over them. */
 private val COMPACT_DOTS_HEIGHT = 8.dp
 private val COMPACT_DOTS_ROOM = COMPACT_DOTS_HEIGHT + 2.dp
+
+/** The width of the line of the parts and the time under the title of a phone. */
+private val COMPACT_PARTS_LINE_WIDTH = 96.dp
 
 /** The room the title keeps on each side beyond the logos and their switches. */
 private val COMPACT_TITLE_GAP = 40.dp
