@@ -121,3 +121,8 @@ Screenshots: [docs/screenshot-tests.md](docs/screenshot-tests.md) · UI tests: [
 ## License
 
 Apache 2.0. See [LICENSE](LICENSE).
+
+## Credits
+
+- Sound of the Timer's gong: ["Gong or Bell, vibrant"](https://commons.wikimedia.org/wiki/File:Gong_or_bell_vibrant.ogg) by stephan, public domain, via Wikimedia Commons ([third_party/gong](third_party/gong)).
+- Emoji graphics: [Twemoji](third_party/twemoji).

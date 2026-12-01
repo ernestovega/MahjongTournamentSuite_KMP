@@ -5,7 +5,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /**
  * The sound of the gong that starts a round (Ernesto, 2026-12-01): a recording of a real gong, its first 12 seconds
- * ("Gong or Bell, vibrant", by Stephan, Wikimedia Commons), as a WAV file in the resources. A sound that cannot play
+ * ("Gong or Bell, vibrant" by stephan, public domain, via Wikimedia Commons; see third_party/gong), as a WAV file in the resources. A sound that cannot play
  * (a browser that blocks it, a device without audio) is skipped without a word: the round starts anyway.
  */
 object GongSound {
