@@ -822,4 +822,11 @@ Den första som fungerar vinner</string>
     <string name="credits_gong_text">”Gong or Bell, vibrant” av stephan. Allmän egendom, via Wikimedia Commons. Timern spelar det när en omgång börjar.</string>
     <string name="credits_twemoji_title">Flaggor och ikoner</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc och andra bidragsgivare. Licens CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">Din anmälan har redan ett EMA-nummer.</string>
+    <string name="registration_error_invalid_country">Välj ditt land.</string>
+    <string name="registration_error_invalid_national_id">Skriv ditt ID-nummer.</string>
+    <string name="registration_error_invalid_address">Skriv din adress.</string>
+    <string name="registration_error_invalid_postal_code">Skriv ditt postnummer.</string>
+    <string name="registration_error_invalid_phone">Skriv ditt telefonnummer.</string>
+    <string name="registration_error_photo_too_big">Fotot är för stort. Välj ett mindre.</string>
 </resources>

@@ -80,6 +80,13 @@ import mahjongtournamentsuite.ui.generated.resources.registration_error_extras_c
 import mahjongtournamentsuite.ui.generated.resources.registration_error_extras_locked
 import mahjongtournamentsuite.ui.generated.resources.registration_error_extras_required
 import mahjongtournamentsuite.ui.generated.resources.registration_error_food_too_long
+import mahjongtournamentsuite.ui.generated.resources.registration_error_has_ema_number
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_address
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_country
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_national_id
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_phone
+import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_postal_code
+import mahjongtournamentsuite.ui.generated.resources.registration_error_photo_too_big
 import mahjongtournamentsuite.ui.generated.resources.registration_error_import_problems
 import mahjongtournamentsuite.ui.generated.resources.registration_error_incomplete_teams
 import mahjongtournamentsuite.ui.generated.resources.registration_error_invalid_close_date
@@ -150,15 +157,21 @@ fun AppError.toUiText(): UiText = when (this) {
         RegistrationErrorCode.EXTRAS_LOCKED -> UiText.of(Res.string.registration_error_extras_locked)
         RegistrationErrorCode.EXTRAS_REQUIRED -> UiText.of(Res.string.registration_error_extras_required)
         RegistrationErrorCode.FOOD_TOO_LONG -> UiText.of(Res.string.registration_error_food_too_long)
+        RegistrationErrorCode.HAS_EMA_NUMBER -> UiText.of(Res.string.registration_error_has_ema_number)
         RegistrationErrorCode.IMPORT_PROBLEMS -> UiText.of(Res.string.registration_error_import_problems, args.joinToString(", "))
         RegistrationErrorCode.INCOMPLETE_TEAMS -> UiText.of(Res.string.registration_error_incomplete_teams, args.joinToString(", "))
+        RegistrationErrorCode.INVALID_ADDRESS -> UiText.of(Res.string.registration_error_invalid_address)
         RegistrationErrorCode.INVALID_CLOSE_DATE -> UiText.of(Res.string.registration_error_invalid_close_date)
+        RegistrationErrorCode.INVALID_COUNTRY -> UiText.of(Res.string.registration_error_invalid_country)
         RegistrationErrorCode.INVALID_CURRENCY -> UiText.of(Res.string.registration_error_invalid_currency)
         RegistrationErrorCode.INVALID_EMAIL -> UiText.of(Res.string.registration_error_invalid_email)
         RegistrationErrorCode.INVALID_EXTRAS -> UiText.of(Res.string.registration_error_invalid_extras)
         RegistrationErrorCode.INVALID_FEE -> UiText.of(Res.string.registration_error_invalid_fee)
         RegistrationErrorCode.INVALID_MAX_PLAYERS -> UiText.of(Res.string.registration_error_invalid_max_players)
         RegistrationErrorCode.INVALID_NAME -> UiText.of(Res.string.registration_error_invalid_name)
+        RegistrationErrorCode.INVALID_NATIONAL_ID -> UiText.of(Res.string.registration_error_invalid_national_id)
+        RegistrationErrorCode.INVALID_PHONE -> UiText.of(Res.string.registration_error_invalid_phone)
+        RegistrationErrorCode.INVALID_POSTAL_CODE -> UiText.of(Res.string.registration_error_invalid_postal_code)
         RegistrationErrorCode.INVALID_SLUG -> UiText.of(Res.string.registration_error_invalid_slug)
         RegistrationErrorCode.INVALID_TEAM_NAME -> UiText.of(Res.string.registration_error_invalid_team_name)
         RegistrationErrorCode.LINK_EXPIRED -> UiText.of(Res.string.registration_error_link_expired)
@@ -173,6 +186,7 @@ fun AppError.toUiText(): UiText = when (this) {
         RegistrationErrorCode.NOT_WAITING -> UiText.of(Res.string.registration_error_not_waiting)
         RegistrationErrorCode.PARTIAL_TEAM -> UiText.of(Res.string.registration_error_partial_team)
         RegistrationErrorCode.PENDING -> UiText.of(Res.string.registration_error_pending)
+        RegistrationErrorCode.PHOTO_TOO_BIG -> UiText.of(Res.string.registration_error_photo_too_big)
         RegistrationErrorCode.REGISTRATION_CLOSED -> UiText.of(Res.string.registration_error_closed)
         RegistrationErrorCode.REGISTRATION_NOT_FOUND -> UiText.of(Res.string.registration_error_not_found)
         RegistrationErrorCode.REGISTRATION_OPEN -> UiText.of(Res.string.registration_error_open)

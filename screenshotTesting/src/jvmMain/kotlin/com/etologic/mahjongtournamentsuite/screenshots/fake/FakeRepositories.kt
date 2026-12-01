@@ -25,7 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.MyTournamentSlot
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
-import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
+import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetResult
 import com.etologic.mahjongtournamentsuite.domain.model.PersonTournamentDigest
@@ -368,7 +368,8 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
     override suspend fun leaveTeam(tournamentId: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun addTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun removeTeamMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = noWrite()
-    override suspend fun requestWithoutEmaNumber(tournamentId: String, request: NoEmaNumberRequest): AppResult<Unit> = noWrite()
+    override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = noWrite()
+    override suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration> = noWrite()
 
     override suspend fun loadAdminList(tournamentId: String) = ok(
         AdminRegistrations(

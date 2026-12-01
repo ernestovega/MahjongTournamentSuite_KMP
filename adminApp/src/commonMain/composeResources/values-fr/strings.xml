@@ -1459,4 +1459,16 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="best_table_scores_header">Meilleure\ntable</string>
     <string name="feature_table_score_on">Meilleurs scores de table affichés</string>
     <string name="feature_table_score_off">Meilleurs scores de table non affichés</string>
+    <string name="reg_ema_pending">EMA en attente</string>
+    <string name="reg_problem_ema_pending">Numéro EMA en attente.</string>
+    <string name="reg_choose_new_ema">Choisir le nouveau joueur EMA</string>
+    <string name="reg_ema_request_title">Données pour l'inscription à l'EMA</string>
+    <string name="reg_ema_request_hint">Envoyez-les à la fédération. Quand le numéro arrive, ajoutez la personne dans les joueurs EMA et choisissez-la ici : elle reçoit un e-mail avec son numéro.</string>
+    <string name="reg_ema_self_managed">D'un autre pays : la personne obtient le numéro EMA auprès de sa propre association ou fédération. S'il n'arrive pas avant la clôture des inscriptions, l'inscription est retirée automatiquement.</string>
+    <string name="reg_national_id">Pièce d'identité</string>
+    <string name="reg_address">Adresse</string>
+    <string name="reg_postal_code">Code postal</string>
+    <string name="reg_phone">Téléphone</string>
+    <string name="reg_photo">Photo</string>
+    <string name="reg_no_photo">Pas de photo</string>
 </resources>

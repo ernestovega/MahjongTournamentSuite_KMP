@@ -822,4 +822,11 @@ De eerste die lukt, wint</string>
     <string name="credits_gong_text">“Gong or Bell, vibrant” van stephan. Publiek domein, via Wikimedia Commons. De Timer speelt het af bij het begin van een ronde.</string>
     <string name="credits_twemoji_title">Vlaggen en pictogrammen</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc en andere bijdragers. Licentie CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">Je inschrijving heeft al een EMA-nummer.</string>
+    <string name="registration_error_invalid_country">Kies je land.</string>
+    <string name="registration_error_invalid_national_id">Vul je identiteitsnummer in.</string>
+    <string name="registration_error_invalid_address">Vul je adres in.</string>
+    <string name="registration_error_invalid_postal_code">Vul je postcode in.</string>
+    <string name="registration_error_invalid_phone">Vul je telefoonnummer in.</string>
+    <string name="registration_error_photo_too_big">De foto is te groot. Kies een kleinere.</string>
 </resources>

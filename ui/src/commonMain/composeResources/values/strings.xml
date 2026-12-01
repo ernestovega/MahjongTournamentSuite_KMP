@@ -823,4 +823,11 @@ The first one that works wins</string>
     <string name="credits_gong_text">“Gong or Bell, vibrant” by stephan. Public domain, via Wikimedia Commons. The Timer plays it when a round starts.</string>
     <string name="credits_twemoji_title">Flags and icons</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc and other contributors. Licence CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">Your registration already has an EMA number.</string>
+    <string name="registration_error_invalid_country">Choose your country.</string>
+    <string name="registration_error_invalid_national_id">Write your national ID.</string>
+    <string name="registration_error_invalid_address">Write your address.</string>
+    <string name="registration_error_invalid_postal_code">Write your postal code.</string>
+    <string name="registration_error_invalid_phone">Write your phone number.</string>
+    <string name="registration_error_photo_too_big">The photo is too big. Choose a smaller one.</string>
 </resources>

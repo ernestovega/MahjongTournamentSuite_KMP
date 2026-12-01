@@ -1459,4 +1459,16 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="best_table_scores_header">Miglior\ntavolo</string>
     <string name="feature_table_score_on">Migliori punteggi al tavolo mostrati</string>
     <string name="feature_table_score_off">Migliori punteggi al tavolo non mostrati</string>
+    <string name="reg_ema_pending">EMA in attesa</string>
+    <string name="reg_problem_ema_pending">Numero EMA in attesa.</string>
+    <string name="reg_choose_new_ema">Scegli il nuovo giocatore EMA</string>
+    <string name="reg_ema_request_title">Dati per la registrazione all'EMA</string>
+    <string name="reg_ema_request_hint">Inviali alla federazione. Quando arriva il numero, aggiungi la persona nei giocatori EMA e sceglila qui: riceverà un'email con il numero.</string>
+    <string name="reg_ema_self_managed">Da un altro paese: la persona ottiene il numero EMA dalla sua associazione o federazione. Se non arriva prima della chiusura delle iscrizioni, l'iscrizione viene tolta da sola.</string>
+    <string name="reg_national_id">Documento d'identità</string>
+    <string name="reg_address">Indirizzo</string>
+    <string name="reg_postal_code">CAP</string>
+    <string name="reg_phone">Telefono</string>
+    <string name="reg_photo">Foto</string>
+    <string name="reg_no_photo">Nessuna foto</string>
 </resources>

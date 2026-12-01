@@ -1513,4 +1513,16 @@
     <string name="best_table_scores_header">Лучший\nстол</string>
     <string name="feature_table_score_on">Лучшие результаты за столом показываются</string>
     <string name="feature_table_score_off">Лучшие результаты за столом не показываются</string>
+    <string name="reg_ema_pending">EMA ожидается</string>
+    <string name="reg_problem_ema_pending">Номер EMA ожидается.</string>
+    <string name="reg_choose_new_ema">Выбрать нового игрока EMA</string>
+    <string name="reg_ema_request_title">Данные для регистрации в EMA</string>
+    <string name="reg_ema_request_hint">Отправьте их в федерацию. Когда номер придёт, добавьте человека в игроков EMA и выберите его здесь: ему придёт письмо с номером.</string>
+    <string name="reg_ema_self_managed">Из другой страны: человек получает номер EMA через свою ассоциацию или федерацию. Если номер не придёт до закрытия регистрации, регистрация удалится автоматически.</string>
+    <string name="reg_national_id">Удостоверение личности</string>
+    <string name="reg_address">Адрес</string>
+    <string name="reg_postal_code">Почтовый индекс</string>
+    <string name="reg_phone">Телефон</string>
+    <string name="reg_photo">Фото</string>
+    <string name="reg_no_photo">Нет фото</string>
 </resources>
