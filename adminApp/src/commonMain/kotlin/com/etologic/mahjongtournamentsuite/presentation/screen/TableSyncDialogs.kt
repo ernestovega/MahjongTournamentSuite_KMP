@@ -29,7 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -156,27 +159,31 @@ internal fun HandsNotDoneDialog(
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(pluralStringResource(Res.plurals.hands_not_done_title, hands.size)) },
             text = {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // With a large font the content scrolls, and the buttons go at its end, inside the scroll.
+                Column(
+                    Modifier.fillMaxWidth().dialogVerticalScroll(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
                     Text(
                         pluralStringResource(Res.plurals.hands_not_done_text, hands.size),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                     )
                     HandsNotDoneCard(hands)
+                    MtsDialogScrollButtons {
+                        // A hand that the dialog cannot mark (a penalty left half filled) leaves the main button off.
+                        Button(onClick = onMarkDoneAndSave, enabled = canMarkAll, modifier = Modifier.testTag("handsNotDoneMarkAndSave")) {
+                            ButtonText(pluralStringResource(Res.plurals.hands_not_done_mark_and_save, hands.size), textAlign = TextAlign.Center)
+                        }
+                        OutlinedButton(onClick = onSave, modifier = Modifier.testTag("handsNotDoneSave")) {
+                            ButtonText(stringResource(Res.string.hands_not_done_save), textAlign = TextAlign.Center)
+                        }
+                        TextButton(onClick = onDismiss, modifier = Modifier.testTag("handsNotDoneCancel")) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    // A hand that the dialog cannot mark (a penalty left half filled) leaves the main button off.
-                    Button(onClick = onMarkDoneAndSave, enabled = canMarkAll, modifier = Modifier.testTag("handsNotDoneMarkAndSave")) {
-                        ButtonText(pluralStringResource(Res.plurals.hands_not_done_mark_and_save, hands.size))
-                    }
-                    OutlinedButton(onClick = onSave, modifier = Modifier.testTag("handsNotDoneSave")) {
-                        ButtonText(stringResource(Res.string.hands_not_done_save))
-                    }
-                    TextButton(onClick = onDismiss, modifier = Modifier.testTag("handsNotDoneCancel")) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
+            confirmButton = ButtonsInContent,
         )
     }
 }
