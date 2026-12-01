@@ -57,6 +57,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarLeadingActions
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMenuNote
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMoreMenu
+import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
 import com.etologic.mahjongtournamentsuite.presentation.components.HandStatOptions
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
@@ -203,6 +205,8 @@ fun TournamentScreen(
     var editingTournament by remember { mutableStateOf(false) }
     var tablesIdsOpen by remember { mutableStateOf(false) }
     var scoreSheetsOpen by remember { mutableStateOf(false) }
+    // Out of the More menu, which leaves the screen when it closes on a phone.
+    var creditsOpen by remember { mutableStateOf(false) }
     var restoreSaveFocus by remember { mutableStateOf(false) }
     var handsNotDoneSave by remember { mutableStateOf<HandsNotDoneSave?>(null) }
     val poller = remember(activity, pollSchedule) { TableSyncPoller(pollSchedule, activity) }
@@ -539,6 +543,7 @@ fun TournamentScreen(
     if (tablesIdsOpen && tournament != null) {
         TablesIdsDialog(tournament = tournament, onDismiss = { tablesIdsOpen = false })
     }
+    if (creditsOpen) AdminCreditsDialog(onDismiss = { creditsOpen = false })
     if (scoreSheetsOpen && tournament != null) {
         ScoreSheetsDialog(tournament = tournament, onDismiss = { scoreSheetsOpen = false })
     }
@@ -673,6 +678,8 @@ fun TournamentScreen(
                     if (canHere(Permission.TOURNAMENT_ACTIVITY)) {
                         AppTopBarLeadingActions(onActivity = { requestAction(RoundEditorAction.Activity) })
                     }
+                    // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01).
+                    CreditsTopBarButton(onClick = { creditsOpen = true })
                     if (dataStatus.isNotBlank()) AppTopBarMenuNote(dataStatus)
                 }
             },

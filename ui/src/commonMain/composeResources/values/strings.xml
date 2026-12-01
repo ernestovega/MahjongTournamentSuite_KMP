@@ -809,4 +809,11 @@ The first one that works wins</string>
     <string name="extras_required">Required</string>
     <string name="extras_locked">It can no longer be changed.</string>
     <string name="extras_change_until">You can change it until %1$s.</string>
+    <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
+    <string name="menu_credits">Credits</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_gong_title">Gong sound</string>
+    <string name="credits_gong_text">“Gong or Bell, vibrant” by stephan. Public domain, via Wikimedia Commons. The Timer plays it when a round starts.</string>
+    <string name="credits_twemoji_title">Flags and icons</string>
+    <string name="credits_twemoji_text">Twemoji, © Twitter, Inc and other contributors. Licence CC-BY 4.0.</string>
 </resources>

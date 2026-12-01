@@ -253,14 +253,14 @@ fun TournamentsScreen(navController: NavHostController) {
     val hideOnScroll = rememberHideOnScrollState()
     val account = rememberAccountActions(navController)
     account.Dialogs()
-    val drawExplanation = rememberDrawExplanationState()
-    drawExplanation.Dialog()
+    val infoDialogs = rememberInfoDialogsState()
+    infoDialogs.Dialog()
     // On the web, the apps of MTS, until the person hides the notice.
     AppsNotice()
     AppScaffold(
         rootLeadingActions = { account.Buttons() },
         title = stringResource(Res.string.tournaments_title),
-        actions = { InfoTopBarButtons(navController, drawExplanation) },
+        actions = { InfoTopBarButtons(navController, infoDialogs) },
         isLoading = (items == null && message == null) || (tab == StartTab.STATS && statisticsLoading),
         contentLoading = items == null && message == null,
         pullToRefresh = refresh.pullToRefresh,
