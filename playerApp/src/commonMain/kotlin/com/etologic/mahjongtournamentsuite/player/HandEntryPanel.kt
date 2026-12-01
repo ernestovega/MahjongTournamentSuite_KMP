@@ -580,7 +580,7 @@ fun HandEntryPanel(
                         ReviewHand(review, view, isDraw, selfDraw, winner, loser, parsed ?: 0, chicken, extraTime)
                         if (saving) SavingRow(waitingForTable = awaitingKey != null, text = stringResource(Res.string.entry_saving_hand))
                         message?.let { AppErrorDialog(it, onDismiss = { message = null }) }
-                        MtsDialogScrollButtons(stacked = true) {
+                        MtsDialogScrollButtons {
                             Button(
                                 enabled = !saving,
                                 onClick = {

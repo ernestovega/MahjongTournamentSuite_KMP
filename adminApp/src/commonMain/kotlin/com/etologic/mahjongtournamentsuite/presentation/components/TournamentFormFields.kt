@@ -526,18 +526,18 @@ fun TournamentDatePickerDialog(
         DatePickerDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
-                FocusedTextButton(
-                    enabled = state.selectedDateMillis != null,
-                    onClick = {
-                        state.selectedDateMillis?.let { onDateSelected(epochMillisToDisplayDate(it)) }
-                    },
-                ) {
-                    ButtonText(stringResource(Res.string.ok))
-                }
-            },
-            dismissButton = {
-                FocusedTextButton(onClick = onDismiss) {
-                    ButtonText(stringResource(Res.string.cancel))
+                MtsDialogButtons {
+                    FocusedTextButton(
+                        enabled = state.selectedDateMillis != null,
+                        onClick = {
+                            state.selectedDateMillis?.let { onDateSelected(epochMillisToDisplayDate(it)) }
+                        },
+                    ) {
+                        ButtonText(stringResource(Res.string.ok))
+                    }
+                    FocusedTextButton(onClick = onDismiss) {
+                        ButtonText(stringResource(Res.string.cancel))
+                    }
                 }
             },
         ) {
@@ -734,15 +734,8 @@ fun TournamentDateRangePickerDialog(
                                 }
                             },
                         )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            FocusedTextButton(onClick = onDismiss) {
-                                ButtonText(stringResource(Res.string.cancel))
-                            }
+                        // OK on top and Cancel under it, centered, like every dialog (Ernesto, 2026-12-01).
+                        MtsDialogButtons(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                             FocusedTextButton(
                                 enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
                                 onClick = {
@@ -757,6 +750,9 @@ fun TournamentDateRangePickerDialog(
                                 },
                             ) {
                                 ButtonText(stringResource(Res.string.ok))
+                            }
+                            FocusedTextButton(onClick = onDismiss) {
+                                ButtonText(stringResource(Res.string.cancel))
                             }
                         }
                     }

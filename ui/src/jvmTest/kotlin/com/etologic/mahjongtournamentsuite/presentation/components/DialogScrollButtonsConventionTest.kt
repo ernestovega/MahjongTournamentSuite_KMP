@@ -9,11 +9,16 @@ import kotlin.test.assertEquals
  * scroll (Ernesto, 29-nov-2026): [MtsDialogScrollButtons], and `confirmButton = ButtonsInContent`. The scan reads
  * every `AlertDialog(` call of the sources: a scroll in its text slot and two or more buttons in its confirm or
  * dismiss slot break the rule, and so do buttons in the scroll with another confirm slot.
+ *
+ * The buttons of every dialog also go one under the other and centered (Ernesto, 1-dec-2026): the dismiss slot of
+ * Material puts its button on the same line as the confirm one, so it stays empty, and two or more buttons in the
+ * confirm slot go in [MtsDialogButtons] (or a centered column).
  */
 class DialogScrollButtonsConventionTest {
     private val scroll = Regex("""inDialog = true|dialogVerticalScroll\(|verticalScroll\(|LazyColumn\(|ScrollableColumnWithScrollbar\(|LazyColumnWithScrollbar\(""")
     private val button = Regex("""(?<![\w.])(?!Icon|Radio|Segmented)\w*Button\(""")
     private val dialog = Regex("""(?<![\w.])AlertDialog\(""")
+    private val anyDialog = Regex("""(?<![\w.])(AlertDialog|DatePickerDialog|BasicAlertDialog)\(""")
 
     private fun sourceFiles(): List<File> = listOf("designsystem", "ui", "adminApp", "playerApp", "suite")
         .map { File("../$it/src") }
@@ -83,6 +88,29 @@ class DialogScrollButtonsConventionTest {
             val line = source.substring(0, match.range.first).count { it == '\n' } + 1
             if ((scrolls && fixed > 1) || (inScroll && !buttonsInContent)) "${file.path}:$line" else null
         }.toList()
+    }
+
+    private fun rowOffenders(file: File): List<String> {
+        val source = file.readText()
+        return anyDialog.findAll(source).mapNotNull { match ->
+            val before = source.substring(maxOf(0, match.range.first - 4), match.range.first)
+            if (before.endsWith("fun ")) return@mapNotNull null
+            val call = match.range.last..closing(source, match.range.last, '(', ')')
+            val dismiss = slot(source, call, "dismissButton")
+            val confirm = slot(source, call, "confirmButton")
+            val stacked = confirm.contains("MtsDialogButtons") || confirm.contains("MtsDialogScrollButtons") || confirm.contains("Column(")
+            val line = source.substring(0, match.range.first).count { it == '\n' } + 1
+            if (dismiss.isNotEmpty() || (button.findAll(confirm).count() > 1 && !stacked)) "${file.path}:$line" else null
+        }.toList()
+    }
+
+    @Test
+    fun theButtonsOfADialogGoOneUnderTheOther() {
+        assertEquals(
+            emptyList(),
+            sourceFiles().flatMap(::rowOffenders),
+            "Put the buttons of a dialog in MtsDialogButtons, in its confirm slot, and leave the dismiss slot empty.",
+        )
     }
 
     @Test

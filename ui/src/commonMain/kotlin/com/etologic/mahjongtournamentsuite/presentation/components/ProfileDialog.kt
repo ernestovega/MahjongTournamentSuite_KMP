@@ -319,7 +319,7 @@ fun ProfileDialog(
                     // Save belongs to the alias, so it comes right after the fields. The cross of the title closes the dialog.
                     // It has as much room above as below, where the line of the account actions has its own padding
                     // (Ernesto, 2026-11-26).
-                    MtsDialogButtons(Modifier.padding(top = MtsTheme.spacing.sm), stacked = false) {
+                    MtsDialogButtons(Modifier.padding(top = MtsTheme.spacing.sm)) {
                         FocusedButton(enabled = canSave, onClick = { save() }) { ButtonText(stringResource(Res.string.action_save)) }
                     }
                     // The actions on the account, apart from the form: all of them are secondary destructive buttons.

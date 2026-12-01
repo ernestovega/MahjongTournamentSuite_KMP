@@ -56,15 +56,17 @@ fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier
             DatePickerDialog(
                 onDismissRequest = { open = false },
                 confirmButton = {
-                    TextButton(
-                        enabled = state.selectedDateMillis != null,
-                        onClick = {
-                            state.selectedDateMillis?.let { onChange(epochMillisToIsoDate(it)) }
-                            open = false
-                        },
-                    ) { ButtonText(stringResource(Res.string.action_ok)) }
+                    MtsDialogButtons {
+                        TextButton(
+                            enabled = state.selectedDateMillis != null,
+                            onClick = {
+                                state.selectedDateMillis?.let { onChange(epochMillisToIsoDate(it)) }
+                                open = false
+                            },
+                        ) { ButtonText(stringResource(Res.string.action_ok)) }
+                        TextButton(onClick = { open = false }) { ButtonText(stringResource(Res.string.action_cancel)) }
+                    }
                 },
-                dismissButton = { TextButton(onClick = { open = false }) { ButtonText(stringResource(Res.string.action_cancel)) } },
             ) { DatePicker(state = state) }
         }
     }

@@ -49,7 +49,7 @@ internal fun PreviousRoundDialogs(state: RoundTimerState, controller: RoundTimer
                 },
                 confirmButton = {
                     // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
-                    MtsDialogButtons(stacked = true) {
+                    MtsDialogButtons {
                         // It closes tables of the players: a destructive action, in red.
                         Button(onClick = { scope.launch { controller.startClosingPrevious() } }, colors = MtsButtons.destructiveColors()) {
                             ButtonText(stringResource(Res.string.round_close_previous_confirm))

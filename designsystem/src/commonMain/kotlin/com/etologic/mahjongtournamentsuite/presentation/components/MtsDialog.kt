@@ -16,14 +16,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsWindowWidth
 
 /*
  * The dialogs of the suite (Ernesto, 2026-11-17):
  * - no icon above the title;
  * - the title, the text and the buttons are centered;
- * - on a phone the buttons go one under the other, the main one on top; on a bigger window they share a line, the
- *   main one on the right;
+ * - the buttons go one under the other and centered, the main one on top, on every window size (Ernesto,
+ *   2026-12-01: "ponlos en vertical centrados"): always through [MtsDialogButtons] or [MtsDialogScrollButtons], never
+ *   in a row of their own nor in the dismiss slot of the dialog;
  * - a destructive action is red: filled when it is the main button, outlined when it is a secondary one;
  * - when the content scrolls and there is more than one button, the buttons go at the end of the content, inside its
  *   scroll, and not fixed under it (Ernesto, 2026-11-29): [MtsDialogScrollButtons], with
@@ -88,39 +88,23 @@ fun MtsDialogText(text: String, modifier: Modifier = Modifier) {
 
 /**
  * The buttons of a dialog. Put them in the confirm slot of the AlertDialog, the main one first, and leave the dismiss
- * slot empty. On a phone, or when they do not fit on one line, they go one under the other and centered, the main one
- * on top. On a bigger window they share a centered line, the main one on the right.
+ * slot empty. They go one under the other and centered, the main one on top, on a phone and on a big window alike
+ * (Ernesto, 2026-12-01).
  */
 @Composable
-fun MtsDialogButtons(modifier: Modifier = Modifier, stacked: Boolean? = null, content: @Composable () -> Unit) {
-    val compact = stacked ?: (MtsTheme.windowWidth == MtsWindowWidth.Compact)
-    val gap = MtsTheme.spacing.sm
+fun MtsDialogButtons(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content = content, modifier = modifier.fillMaxWidth()) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val placeables = measurables.map { it.measure(loose) }
-        val gapPx = gap.roundToPx()
-        val rowWidth = placeables.sumOf { it.width } + gapPx * (placeables.size - 1).coerceAtLeast(0)
-        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else rowWidth
-        if (!compact && rowWidth <= width) {
-            val height = placeables.maxOfOrNull { it.height } ?: 0
-            layout(width, height) {
-                // The main button is the first one and goes on the right.
-                var x = (width - rowWidth) / 2
-                placeables.asReversed().forEach {
-                    it.place(x, (height - it.height) / 2)
-                    x += it.width + gapPx
-                }
-            }
-        } else {
-            // The text buttons of Material have little height, so a smaller gap keeps the stack together.
-            val stackGap = 4.dp.roundToPx()
-            val height = placeables.sumOf { it.height } + stackGap * (placeables.size - 1).coerceAtLeast(0)
-            layout(width, height) {
-                var y = 0
-                placeables.forEach {
-                    it.place((width - it.width) / 2, y)
-                    y += it.height + stackGap
-                }
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else placeables.maxOfOrNull { it.width } ?: 0
+        // The text buttons of Material have little height, so a small gap keeps the stack together.
+        val stackGap = 4.dp.roundToPx()
+        val height = placeables.sumOf { it.height } + stackGap * (placeables.size - 1).coerceAtLeast(0)
+        layout(width, height) {
+            var y = 0
+            placeables.forEach {
+                it.place((width - it.width) / 2, y)
+                y += it.height + stackGap
             }
         }
     }
@@ -137,9 +121,8 @@ fun MtsDialogButtons(modifier: Modifier = Modifier, stacked: Boolean? = null, co
 @Composable
 fun MtsDialogScrollButtons(
     modifier: Modifier = Modifier,
-    stacked: Boolean? = null,
     top: Dp = MtsTheme.spacing.sm,
     content: @Composable () -> Unit,
 ) {
-    MtsDialogButtons(modifier.padding(top = top, bottom = MtsDialogPadding), stacked = stacked, content = content)
+    MtsDialogButtons(modifier.padding(top = top, bottom = MtsDialogPadding), content = content)
 }

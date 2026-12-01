@@ -121,6 +121,10 @@ Ernesto's rule of 2026-11-19 (it replaces the scrollbars that showed only while 
   `screenListPadding()` in a `ScreenColumn`, or the list's own `contentPadding`), so its shadows take the whole width
   and its scrollbar (`Overlay`) sits on the edge of the window. A scrollable `ScreenColumn` always keeps its margins
   inside the scroll. Lists narrower than the screen keep their margins outside.
+- **Dialog buttons one under the other** (Ernesto, 2026-12-01): the buttons of every dialog go in a centered column,
+  the main one on top, on a phone and on a big window alike. They go in `MtsDialogButtons` (or `MtsDialogScrollButtons`
+  when the content scrolls) in the confirm slot, and the dismiss slot stays empty, because Material puts it on the same
+  line. `DialogScrollButtonsConventionTest` (ui) fails on a dialog that breaks this.
 - **Dialogs too**: the scrolling content of an AlertDialog reaches both sides of the dialog and keeps the 24 dp margins
   inside the scroll (`Modifier.dialogVerticalScroll()`, `inDialog = true` on `ScrollableColumnWithScrollbar` /
   `LazyColumnWithScrollbar`, or `dialogFullBleed()` with `dialogListPadding()` on a lazy list). The scrollbar goes over

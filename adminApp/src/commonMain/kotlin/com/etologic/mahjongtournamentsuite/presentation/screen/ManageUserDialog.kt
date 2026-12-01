@@ -591,21 +591,18 @@ private fun TournamentAssignmentsDialog(
                             focusRequester = closeFocus,
                             buttonModifier = Modifier.focusProperties { next = searchFocus },
                         ) { ButtonText(stringResource(Res.string.close)) }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            FocusedTextButton(
-                                onClick = {
-                                    filteredTournaments.forEach { onAssignmentChange(it.id, true) }
-                                },
-                                enabled = enabled && filteredTournaments.isNotEmpty(),
-                            ) { ButtonText(stringResource(Res.string.select_results)) }
-                            FocusedTextButton(
-                                onClick = {
-                                    tournaments.forEach { onAssignmentChange(it.id, false) }
-                                },
-                                enabled = enabled && selectedCount > 0,
-                            ) { ButtonText(stringResource(Res.string.clear_all)) }
-                        }
+                        FocusedTextButton(
+                            onClick = {
+                                filteredTournaments.forEach { onAssignmentChange(it.id, true) }
+                            },
+                            enabled = enabled && filteredTournaments.isNotEmpty(),
+                        ) { ButtonText(stringResource(Res.string.select_results)) }
+                        FocusedTextButton(
+                            onClick = {
+                                tournaments.forEach { onAssignmentChange(it.id, false) }
+                            },
+                            enabled = enabled && selectedCount > 0,
+                        ) { ButtonText(stringResource(Res.string.clear_all)) }
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
