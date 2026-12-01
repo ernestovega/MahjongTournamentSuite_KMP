@@ -163,7 +163,7 @@ internal fun HandsNotDoneDialog(
                 Column(
                     Modifier.fillMaxWidth().dialogVerticalScroll(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
                 ) {
                     Text(
                         pluralStringResource(Res.plurals.hands_not_done_text, hands.size),
@@ -199,9 +199,9 @@ private fun HandsNotDoneCard(hands: List<HandNotDone>) {
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             groups.forEach { (key, tableHands) ->
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     Text(
                         stringResource(Res.string.table_notice_where, key.first, key.second),
                         style = MaterialTheme.typography.titleSmall,
@@ -210,8 +210,8 @@ private fun HandsNotDoneCard(hands: List<HandNotDone>) {
                         textAlign = TextAlign.Center,
                     )
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                     ) {
                         tableHands.forEach { hand ->
                             Surface(
@@ -221,7 +221,7 @@ private fun HandsNotDoneCard(hands: List<HandNotDone>) {
                             ) {
                                 Text(
                                     stringResource(Res.string.activity_hand, hand.handId),
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.xs),
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                             }
