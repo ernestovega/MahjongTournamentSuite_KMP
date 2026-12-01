@@ -335,7 +335,7 @@ internal const val TIMER_ALERT_QUIET_AFTER_MS = 4_000L
 
 /**
  * How long an alert that would come in now waits, in milliseconds, so it never covers one of the quiet moments of a
- * clock with [remainingMs] left: 0 when it can come in now. A clock that is paused or not started ([remainingMs] null)
+ * clock with [remainingMs] left (below zero once the time is over): 0 when it can come in now. A clock that is paused or not started ([remainingMs] null)
  * never reaches a moment, so it never holds an alert.
  */
 internal fun timerAlertWaitMs(remainingMs: Long?): Long {

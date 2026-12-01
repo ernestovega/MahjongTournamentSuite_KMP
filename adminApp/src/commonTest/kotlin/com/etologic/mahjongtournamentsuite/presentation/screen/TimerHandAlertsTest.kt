@@ -1,8 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_MATCH_DURATION_MINUTES
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
+import com.etologic.mahjongtournamentsuite.domain.model.RoundClock
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
@@ -137,9 +139,24 @@ class TimerHandAlertsTest {
         assertEquals(0, timerAlertWaitMs(5 * 60_000L - 4_000))
         assertEquals(14_000, timerAlertWaitMs(10_000), "the end of the time")
         assertEquals(4_000, timerAlertWaitMs(0))
+        assertEquals(0, timerAlertWaitMs(-4_000), "the time is over: alerts show again a few seconds after the end")
+        assertEquals(0, timerAlertWaitMs(-3_600_000))
         assertEquals(20_000, timerAlertWaitMs(60 * 60_000L + 16_000), "the hour")
         assertEquals(10_000, timerAlertWaitMs(15 * 60_000L + 6_000))
         assertEquals(10_000, timerAlertWaitMs(30 * 60_000L + 6_000))
+    }
+
+    @Test
+    fun aClockWhoseTimeIsOverHoldsNoAlert() {
+        // A finished round stays at 0:00 with its clock running: the alerts must show again (Ernesto, 2026-12-01).
+        val clock = RoundClock(roundId = 1, startedAtMs = 0)
+        val state = RoundTimerState(tournament = tournament(), roundId = 1, clocks = listOf(clock))
+        val end = DEFAULT_MATCH_DURATION_MINUTES * 60_000L
+        assertEquals(30_000, state.alertRemainingMs(end - 30_000))
+        assertEquals(-60_000, state.alertRemainingMs(end + 60_000))
+        assertEquals(0, timerAlertWaitMs(state.alertRemainingMs(end + 60_000)))
+        assertEquals(null, state.copy(clocks = listOf(clock.copy(pausedAtMs = 1_000))).alertRemainingMs(end), "a paused clock")
+        assertEquals(null, RoundTimerState(tournament = tournament(), roundId = 1).alertRemainingMs(end), "a round not started")
     }
 
     @Test
