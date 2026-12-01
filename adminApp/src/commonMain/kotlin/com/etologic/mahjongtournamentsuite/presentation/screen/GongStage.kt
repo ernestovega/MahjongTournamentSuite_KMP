@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,14 +22,17 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -38,6 +42,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -46,6 +51,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -54,9 +61,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import com.etologic.mahjongtournamentsuite.presentation.components.keyboardInUse
+import com.etologic.mahjongtournamentsuite.presentation.platform.GongSound
 import com.etologic.mahjongtournamentsuite.presentation.platform.hideSystemPointer
-import com.etologic.mahjongtournamentsuite.presentation.platform.playGongSound
-import com.etologic.mahjongtournamentsuite.presentation.platform.prepareGongSound
 import com.etologic.mahjongtournamentsuite.presentation.theme.GongPalette
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -149,7 +155,7 @@ internal class GongStageState(waiting: Boolean, private val scope: CoroutineScop
                     launch { malletScale.animateTo(1f, tween(SWING_MS, easing = SWING_EASING)) }
                     malletAngle.animateTo(0f, tween(SWING_MS, easing = SWING_EASING))
                 }
-                playGongSound()
+                launch { GongSound.play() }
                 val started = async { start?.invoke() }
                 if (!reduceMotion) {
                     launch {
@@ -212,8 +218,8 @@ internal fun GongStageSync(
     val ring by rememberUpdatedState(ringWhenStarted)
     LaunchedEffect(gong, waiting) {
         if (waiting) {
-            prepareGongSound()
             gong.comeBack(reduceMotion)
+            GongSound.prepare()
         } else if (!gong.striking && gong.reveal.value < 1f) {
             if (ring()) {
                 gong.strike(REMOTE_HIT, reduceMotion, start = null, stillWaiting = { false })
@@ -236,6 +242,8 @@ internal fun GongStage(
     reduceMotion: Boolean,
     contentDescription: String,
     focusRequester: FocusRequester,
+    /** The whole Timer, which darkens around the gong. */
+    shadeArea: GongShadeArea,
     onStrike: suspend () -> Unit,
     stillWaiting: () -> Boolean,
     modifier: Modifier = Modifier,
@@ -247,6 +255,8 @@ internal fun GongStage(
     var focused by remember { mutableStateOf(false) }
     val keyboard = keyboardInUse()
     val ringColor = MaterialTheme.colorScheme.tertiary
+    val scrim = MaterialTheme.colorScheme.scrim
+    val stage = remember { GongShadeArea() }
     val canStrikeHere by rememberUpdatedState(enabled)
 
     // Read when the strike comes, not when the gong was composed: the gong may still be coming in then.
@@ -259,6 +269,7 @@ internal fun GongStage(
         modifier = modifier
             .fillMaxSize()
             .onSizeChanged { size = it }
+            .onPlaced { stage.root = it }
             .hideSystemPointer(enabled && gong.reveal.value < 1f)
             .pointerInput(gong, enabled) {
                 awaitPointerEventScope {
@@ -315,6 +326,7 @@ internal fun GongStage(
             val reveal = gong.reveal.value
             val t = gong.sinceStrike.value
             val alpha = (1f - reveal).coerceIn(0f, 1f)
+            drawShade(shadeArea, stage, scrim, alpha)
             val gongScale = if (reduceMotion) 1f else 1f - 0.45f * reveal
             withTransform({
                 scale(gongScale, gongScale, pivot = geometry.discCenter)
@@ -343,6 +355,49 @@ internal fun GongStage(
             }
         }
     }
+}
+
+/** The layout of the Timer that darkens behind the gong, as the gong's stage finds it at draw time. */
+internal class GongShadeArea {
+    var root: LayoutCoordinates? = null
+}
+
+/**
+ * Darkens the whole Timer behind the gong, as behind the alerts of the Timer: a dim scrim with a soft light in the
+ * middle, light at the center and dark at the edges (Ernesto, 2026-12-01). [amount] fades it with the gong.
+ */
+private fun DrawScope.drawShade(area: GongShadeArea, stage: GongShadeArea, scrim: Color, amount: Float) {
+    if (amount <= 0f) return
+    val root = area.root?.takeIf { it.isAttached } ?: return
+    val self = stage.root?.takeIf { it.isAttached } ?: return
+    val topLeft = self.localPositionOf(root, Offset.Zero)
+    val whole = Size(root.size.width.toFloat(), root.size.height.toFloat())
+    drawRect(scrim, topLeft = topLeft, size = whole, alpha = GONG_SCRIM_ALPHA * amount)
+    drawRect(
+        Brush.radialGradient(
+            listOf(Color.White.copy(alpha = GONG_SPOTLIGHT_ALPHA * amount), Color.Transparent),
+            center = topLeft + Offset(whole.width / 2f, whole.height / 2f),
+            radius = whole.maxDimension * 0.45f,
+        ),
+        topLeft = topLeft,
+        size = whole,
+    )
+}
+
+/** The same darkness as behind the alerts of the Timer. */
+private const val GONG_SCRIM_ALPHA = 0.5f
+private const val GONG_SPOTLIGHT_ALPHA = 0.16f
+
+/** Darkens what is drawn here (a logo of the Timer) with the shade of the gong, [shade] from 0 to 1. */
+@Composable
+internal fun Modifier.shadedBy(shade: MutableFloatState): Modifier {
+    val scrim = MaterialTheme.colorScheme.scrim
+    return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val amount = shade.floatValue
+            if (amount > 0f) drawRect(scrim, alpha = GONG_SCRIM_ALPHA * amount, blendMode = BlendMode.SrcAtop)
+        }
 }
 
 /** Where the parts of the gong go on a stage: [s] is the side of the square that holds the frame. */

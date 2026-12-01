@@ -7,6 +7,7 @@ import kotlin.io.encoding.Base64
     """(base64) => {
         if (window.__mtsGong) return;
         window.__mtsGong = 'data:audio/wav;base64,' + base64;
+        try { new Audio(window.__mtsGong).load(); } catch (e) {}
     }""",
 )
 private external fun keepGong(base64: String)
@@ -26,13 +27,13 @@ private external fun ringGong()
 
 private var prepared = false
 
-actual fun prepareGongSound() {
+internal actual fun prepareGongPlatform(wav: ByteArray) {
     if (prepared) return
     prepared = true
-    keepGong(Base64.Default.encode(GongSound.wav))
+    keepGong(Base64.Default.encode(wav))
 }
 
-actual fun playGongSound() {
-    prepareGongSound()
+internal actual fun playGongPlatform(wav: ByteArray) {
+    prepareGongPlatform(wav)
     ringGong()
 }

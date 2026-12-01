@@ -866,17 +866,39 @@ internal fun RankingLogoSwitches(
     control: RankingDisplayControl,
     change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
     tournament: Tournament?,
+) = ProjectionLogoSwitches(
+    tournament = tournament,
+    showOrganizerLogo = control.showOrganizerLogo,
+    onShowOrganizerLogo = { show -> change { it.copy(showOrganizerLogo = show) } },
+    hiddenCoOrganizerLogos = control.hiddenCoOrganizerLogos,
+    onShowCoOrganizerLogo = { id, show -> change { it.withCoOrganizerLogo(id, show) } },
+    showEmaLogo = control.showEmaLogo,
+    onShowEmaLogo = { show -> change { it.copy(showEmaLogo = show) } },
+    testTagPrefix = "ranking_control",
+)
+
+/** The switches of the logos of a projection (ranking or Timer), each one with a small copy of its logo. */
+@Composable
+internal fun ProjectionLogoSwitches(
+    tournament: Tournament?,
+    showOrganizerLogo: Boolean,
+    onShowOrganizerLogo: (Boolean) -> Unit,
+    hiddenCoOrganizerLogos: Set<String>,
+    onShowCoOrganizerLogo: (String, Boolean) -> Unit,
+    showEmaLogo: Boolean,
+    onShowEmaLogo: (Boolean) -> Unit,
+    testTagPrefix: String,
 ) {
     // A small copy of each logo beside its switch, so it is clear which one shows (Ernesto, 2026-11-30).
     // Without a logo of the organizer there is nothing to show, so no switch either (Ernesto, 2026-11-30).
     tournament?.mainOrganizerLogo()?.let { logoUrl ->
-        MtsSwitchRow(checked = control.showOrganizerLogo, onCheckedChange = { show -> change { it.copy(showOrganizerLogo = show) } }) {
+        MtsSwitchRow(checked = showOrganizerLogo, onCheckedChange = onShowOrganizerLogo) {
             OrganizationLogo(
                 name = tournament.mainOrganizerName(),
                 logoUrl = logoUrl,
                 primaryColor = tournament.primaryColor,
                 size = LOGO_THUMBNAIL_SIZE,
-                modifier = Modifier.testTag("ranking_control_organizer_logo_thumbnail"),
+                modifier = Modifier.testTag("${testTagPrefix}_organizer_logo_thumbnail"),
             )
             Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         }
@@ -884,9 +906,9 @@ internal fun RankingLogoSwitches(
     // One switch for each co-organizer with a logo (Ernesto, 2026-11-30).
     tournament?.coOrganizersWithLogo()?.forEach { organizer ->
         MtsSwitchRow(
-            checked = organizer.id !in control.hiddenCoOrganizerLogos,
-            onCheckedChange = { show -> change { it.withCoOrganizerLogo(organizer.id, show) } },
-            modifier = Modifier.testTag("ranking_control_co_organizer_logo_${organizer.id}"),
+            checked = organizer.id !in hiddenCoOrganizerLogos,
+            onCheckedChange = { show -> onShowCoOrganizerLogo(organizer.id, show) },
+            modifier = Modifier.testTag("${testTagPrefix}_co_organizer_logo_${organizer.id}"),
         ) {
             OrganizationLogo(organizer, size = LOGO_THUMBNAIL_SIZE)
             Column(Modifier.weight(1f)) {
@@ -895,7 +917,7 @@ internal fun RankingLogoSwitches(
             }
         }
     }
-    MtsSwitchRow(checked = control.showEmaLogo, onCheckedChange = { show -> change { it.copy(showEmaLogo = show) } }) {
+    MtsSwitchRow(checked = showEmaLogo, onCheckedChange = onShowEmaLogo) {
         EmaLogo(size = LOGO_THUMBNAIL_SIZE)
         Text(stringResource(Res.string.ema_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
     }

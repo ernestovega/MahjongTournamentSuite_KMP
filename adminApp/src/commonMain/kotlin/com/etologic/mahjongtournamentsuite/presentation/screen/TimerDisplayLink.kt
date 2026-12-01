@@ -36,7 +36,11 @@ data class TimerDisplayControl(
     val dark: Boolean? = null,
     val showOrganizerLogo: Boolean = true,
     val showEmaLogo: Boolean = true,
-)
+    /** The co-organizers whose logo the room does not see, as in the ranking (Ernesto, 2026-12-01). */
+    val hiddenCoOrganizerLogos: Set<String> = emptySet(),
+) {
+    fun withCoOrganizerLogo(organizationId: String, show: Boolean): TimerDisplayControl = copy(hiddenCoOrganizerLogos = if (show) hiddenCoOrganizerLogos - organizationId else hiddenCoOrganizerLogos + organizationId)
+}
 
 /** A [RoundClock] that travels between the windows. */
 @Serializable
