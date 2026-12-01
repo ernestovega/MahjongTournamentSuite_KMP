@@ -482,7 +482,8 @@ private fun RankingPodiumStep(
     // The names, teams and numbers of the podium are bigger than those of the list beside it (Ernesto, 2026-12-01).
     val listSize = if (listTextSize.isSp) listTextSize.value else 0f
     val nameSize = maxOf((height * grow * if (compact) 0.05f else 0.034f).asSp().value, listSize * 1.15f).sp
-    val valueSize = maxOf((height * grow * if (compact) 0.06f else 0.044f).asSp().value, listSize * 1.1f).sp
+    // A little smaller than the names (Ernesto, 2026-12-01).
+    val valueSize = maxOf((height * grow * if (compact) 0.06f else 0.038f).asSp().value, listSize * 0.95f).sp
     val labelSize = maxOf((height * grow * if (compact) 0.028f else 0.014f).asSp().value, 9f, listSize * 0.5f).sp
     val teamSize = maxOf(labelSize.value * 1.25f, listSize * 0.8f).sp
     val ring = (photoSize * 0.05f).coerceAtLeast(2.dp)
@@ -639,7 +640,8 @@ private fun RankingPodiumValues(page: RankingPage, row: RankingRow, valueSize: T
     val values = rankingValueColumns(page).take(2)
     Row(
         horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterHorizontally),
-        modifier = modifier.padding(top = MtsTheme.spacing.sm),
+        // Some room under the name and the team (Ernesto, 2026-12-01).
+        modifier = modifier.padding(top = MtsTheme.spacing.lg),
     ) {
         values.forEach { column ->
             // On a narrow step the columns share its width: the headers go on two lines, never the numbers.
