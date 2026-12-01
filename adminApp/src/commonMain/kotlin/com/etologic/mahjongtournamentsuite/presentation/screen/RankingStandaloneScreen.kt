@@ -398,12 +398,11 @@ private fun RankingStandaloneContent(
                             // rows do (Ernesto, 2026-11-29).
                             val bandScale = if (compact) (windowWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE) else 1f
                             val compactLogoSize = COMPACT_LOGO_SIZE * bandScale
-                            val compactBand = if (playing || separateControls) compactLogoSize else compactLogoSize + COMPACT_LOGO_SWITCH_HEIGHT
+                            // The switches of the logos are in the settings, never under the logos (Ernesto, 2026-12-01).
+                            val compactBand = compactLogoSize
                             val compactTop = if (hasLogos) COMPACT_LOGO_TOP + compactBand + MtsTheme.spacing.sm else MtsTheme.spacing.xl
                             // The bar of the buttons at the bottom, when they are on the ranking, covers nothing.
                             val controlsRoom = if (separateControls) 0.dp else CONTROLS_BAR_ROOM
-                            // While paused, the switch under each logo of a wide screen: the rows end over it.
-                            val logoSwitchRoom = if (playing || separateControls) 0.dp else COMPACT_LOGO_SWITCH_HEIGHT
                             val showsPage = currentPage != null && !(resultsHiddenNow && !showHiddenResults)
                             Column(
                                 modifier = Modifier
@@ -489,7 +488,7 @@ private fun RankingStandaloneContent(
                                                 // On a wide screen in the middle of the row of the logos, halfway between the list and the
                                                 // bottom edge (Ernesto, 2026-11-30).
                                                 .padding(top = if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.xl)
-                                                .then(if (compact) Modifier else Modifier.padding(bottom = logoSwitchRoom).height(LOGO_SIZE).padding(horizontal = logosWidth(LOGO_SIZE, logosPerSide) + MtsTheme.spacing.xl)),
+                                                .then(if (compact) Modifier else Modifier.height(LOGO_SIZE).padding(horizontal = logosWidth(LOGO_SIZE, logosPerSide) + MtsTheme.spacing.xl)),
                                         )
                                     }
                                 }
@@ -541,7 +540,9 @@ private fun RankingStandaloneContent(
                                 val logoSize = if (compact) compactLogoSize else LOGO_SIZE
                                 // On a wide screen in the bottom corners, beside the line of the parts and the lists.
                                 val wideLogoPadding = MtsTheme.spacing.xl
-                                val running = playing || separateControls
+                                // Each logo shows as its switch says, also while paused: the switches are in the Ranking
+                                // control, or on Android and iOS in the settings of the bar (Ernesto, 2026-12-01).
+                                val running = true
                                 // The co-organizers by turns beside the organizer and beside the EMA, so both sides keep
                                 // the same weight (Ernesto, 2026-11-30).
                                 // On a phone or an upright tablet the title between the logos has no room for more.
@@ -637,6 +638,7 @@ private fun RankingStandaloneContent(
                                             if (pages.isNotEmpty()) goToPage((pageIndex + 1) % pages.size)
                                         },
                                         onToggleTheme = onToggleTheme,
+                                        logoSwitches = { RankingLogoSwitches(control, { update -> change(update) }, snapshot?.tournament) },
                                         // On a phone, for the list on screen (Ernesto, 2026-11-30).
                                         showTopThree = currentPage?.let { !control.hidesTopThree(it.key, podiumSecret) } ?: true,
                                         onShowTopThreeChanged = { show -> currentPage?.let { page -> change { it.withHiddenTopThree(page.key, !show) } } },
@@ -683,6 +685,8 @@ private fun RankingControls(
     nextReveal: Int?,
     onReveal: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The switches of the logos, in the settings: the projection shows none (Ernesto, 2026-12-01). */
+    logoSwitches: @Composable () -> Unit = {},
 ) {
     val playFocusRequester = remember { FocusRequester() }
     val previousFocusRequester = remember { FocusRequester() }
@@ -850,6 +854,7 @@ private fun RankingControls(
                 )
             }
         }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) { logoSwitches() }
     }
     if (compact) {
         // A phone has no room at the side of the ranking. A small bar at the bottom keeps play and the pages
@@ -1175,9 +1180,6 @@ private val COMPACT_LOGO_SIZE = 64.dp
 
 /** Where the small logos start on a phone: under the line that says which data the screen shows. */
 private val COMPACT_LOGO_TOP = 24.dp
-
-/** The height that the switch under a small logo adds, while paused. */
-private val COMPACT_LOGO_SWITCH_HEIGHT = 64.dp
 
 /** The room the title keeps on each side beyond the logos and their switches. */
 private val COMPACT_TITLE_GAP = 40.dp

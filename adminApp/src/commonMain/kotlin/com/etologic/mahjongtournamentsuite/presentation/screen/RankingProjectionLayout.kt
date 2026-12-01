@@ -278,7 +278,12 @@ private fun RankingCardRow(
     ) {
         Text(row.position.toString(), style = textStyle, color = muted, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.width(positionWidth))
         if (page.showCountry) CountryFlag(row.country, width = (fontDp * 1.4f).coerceIn(20.dp, 56.dp))
-        if (page.showPhoto) PlayerPhoto(row.photoUrl, row.name, size = sizes.rowHeight * 0.74f)
+        if (page.showPhoto) {
+            // A little more room at both sides of the photo on a wide screen (Ernesto, 2026-12-01).
+            Box(Modifier.padding(horizontal = if (sizes.compact) 0.dp else MtsTheme.spacing.sm)) {
+                PlayerPhoto(row.photoUrl, row.name, size = sizes.rowHeight * 0.74f)
+            }
+        }
         // The team goes under the name, smaller, on a wide screen, so the name has the whole width
         // (Ernesto, 2026-12-01).
         val team = row.team?.takeIf { !sizes.compact && page.teamHeader != null && it.isNotBlank() }
