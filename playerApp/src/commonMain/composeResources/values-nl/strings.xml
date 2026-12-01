@@ -292,8 +292,14 @@
     <string name="preg_done_place">Je bent ingeschreven, met plaats %1$d.\nWe hebben je een e-mail gestuurd met de link om je inschrijving te beheren.</string>
     <string name="preg_done_waiting">De plaatsen zijn vol.\nJe bent nummer %1$d op de wachtlijst. Komt er een plaats vrij, dan gaat die meteen naar de eerste van de lijst, en je krijgt een e-mail.</string>
     <string name="preg_register_title">Inschrijving</string>
-    <string name="preg_register_as">Je schrijft je in als %1$s (EMA %2$s).</string>
     <string name="preg_register_info">Zoek jezelf in het EMA-register op naam of EMA-nummer.\nVul daarna je e-mail in: je krijgt een link om de inschrijving te bevestigen.</string>
+    <string name="preg_register_check">Controleer je gegevens, wijzig wat nodig is en bevestig.</string>
+    <string name="preg_confirm">Bevestigen</string>
+    <string name="preg_has_account_title">%1$s heeft al een account in de app</string>
+    <string name="preg_has_account">Log daarmee in om je in te schrijven: je gegevens staan er al, je hoeft ze niet opnieuw in te vullen.</string>
+    <string name="preg_has_account_forgot">Weet je je account niet meer? Vul op het inlogscherm je e-mail in en wijzig het wachtwoord, of neem contact op met de organisatie.</string>
+    <string name="preg_sign_in">Inloggen</string>
+    <string name="preg_contact_organization">Contact met de organisatie</string>
     <string name="preg_pick_hint">Naam of EMA-nummer</string>
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Alleen de organisatie ziet het.</string>

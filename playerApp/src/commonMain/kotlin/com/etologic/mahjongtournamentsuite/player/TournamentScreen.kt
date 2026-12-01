@@ -323,7 +323,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                 }
                             }
                             MainTab.RANKING -> RankingTab(view) { openPlayer(it) }
-                            MainTab.PLAYERS -> if (inRegistration) RegistrationsTab(view.tournament) else PlayersTab(view) { openPlayer(it) }
+                            MainTab.PLAYERS -> if (inRegistration) RegistrationsTab(view.tournament, onSignIn = { navController.navigate(SignInRoute()) }) else PlayersTab(view) { openPlayer(it) }
                             MainTab.TEAMS -> TeamsTab(
                                 view = view,
                                 selectedTeam = selectedTeam,

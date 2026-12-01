@@ -192,6 +192,7 @@ fun AppError.toUiText(): UiText = when (this) {
         RegistrationErrorCode.REGISTRATION_OPEN -> UiText.of(Res.string.registration_error_open)
         RegistrationErrorCode.ROUND_STARTED -> UiText.of(Res.string.registration_error_round_started, args.firstOrNull().orEmpty())
         RegistrationErrorCode.SAME_PLAYER_COUNT -> UiText.of(Res.string.registration_error_same_player_count)
+        RegistrationErrorCode.SIGN_IN_REQUIRED -> UiText.of(Res.string.registration_error_sign_in_required)
         RegistrationErrorCode.SLUG_TAKEN -> UiText.of(Res.string.registration_error_slug_taken)
         RegistrationErrorCode.TEAM_FULL -> UiText.of(Res.string.registration_error_team_full)
         RegistrationErrorCode.TEAM_NAME_TAKEN -> UiText.of(Res.string.registration_error_team_name_taken)

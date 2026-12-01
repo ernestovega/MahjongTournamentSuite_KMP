@@ -28,6 +28,7 @@ export const MATRIX: Array<[string, string, Access]> = [
   ["POST", "/support/message", "PUBLIC"],
   // A person registers with an account or with the token of the links of the emails, so the routes check it inside.
   ["POST", "/registrations/:tournamentId", "PUBLIC"],
+  ["GET", "/registrations/:tournamentId/account/:emaId", "PUBLIC"],
   ["POST", "/registrations/:tournamentId/confirm", "PUBLIC"],
   ["GET", "/registrations/:tournamentId/me", "PUBLIC"],
   ["PUT", "/registrations/:tournamentId/me", "PUBLIC"],

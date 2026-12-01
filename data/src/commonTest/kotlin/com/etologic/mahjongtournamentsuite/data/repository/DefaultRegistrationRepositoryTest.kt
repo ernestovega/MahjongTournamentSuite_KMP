@@ -12,6 +12,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationAccount
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
@@ -203,6 +204,26 @@ class DefaultRegistrationRepositoryTest {
         assertEquals("/functions/registrations/t-1/me", request.url.encodedPath)
         assertEquals(RegistrationStatus.WAITING, result.status)
         assertEquals(3, result.position)
+    }
+
+    @Test
+    fun theAccountOfAnEmaNumberIsAskedWithTheSessionWhenThereIsOne() = runTest {
+        val signedIn = repository { ok("""{"hasAccount":true,"foodRestrictions":"Celiac"}""") }.loadAccount("t-1", " 10990001 ")
+        assertEquals(AppResult.Success(RegistrationAccount(hasAccount = true, foodRestrictions = "Celiac")), signedIn)
+        assertEquals("/functions/registrations/t-1/account/10990001", requests.single().url.encodedPath)
+        assertEquals("Bearer id-token", requests.single().headers[HttpHeaders.Authorization])
+        requests.clear()
+
+        val guest = repository(auth = NoSession()) { ok("""{"hasAccount":false,"foodRestrictions":null}""") }.loadAccount("t-1", "10990002")
+        assertEquals(AppResult.Success(RegistrationAccount(hasAccount = false)), guest)
+        assertEquals(null, requests.single().headers[HttpHeaders.Authorization])
+    }
+
+    @Test
+    fun aRegistrationThatNeedsTheSignInSaysSo() = runTest {
+        val result = repository(auth = NoSession()) { HttpStatusCode.Conflict to """{"details":{"code":"SIGN_IN_REQUIRED"}}""" }
+            .register("t-1", RegisterRequest("10990001", "a@b.es", "", false))
+        assertEquals(AppResult.Failure(AppError.Registration(RegistrationErrorCode.SIGN_IN_REQUIRED, emptyList())), result)
     }
 
     @Test

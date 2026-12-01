@@ -668,11 +668,23 @@ export function emailHint(email: string): string {
 }
 
 /**
+ * Whether an account owns the EMA number, so the registration form asks the person to sign in instead of asking for
+ * its data again. It tells nothing else of the account: no email and no name. Only to the account itself
+ * ([uid] owns the EMA number) it gives its saved food restrictions, so the form starts with them.
+ */
+export async function emaAccount(params: { uid: string | null; emaId: unknown }): Promise<{ hasAccount: boolean; foodRestrictions: string | null }> {
+  const person = await registryPerson(params.emaId);
+  const account = await accountOfEma(person.emaId);
+  const own = account != null && params.uid != null && account.uid === params.uid;
+  return { hasAccount: account != null, foodRestrictions: own ? await foodRestrictionsOf(person.emaId) : null };
+}
+
+/**
  * Registers a person.
  * - A signed-in account with an EMA number registers itself: the place is confirmed at once.
- * - Without an account, the person picks its EMA number and writes an email. It gets a link to confirm. When an
- *   account owns that EMA number, the link goes to the email of the account, so nobody registers another person
- *   with an own email.
+ * - Without an account, the person picks its EMA number and writes an email. It gets a link to confirm.
+ * - An EMA number that an account owns registers only from that account, signed in (SIGN_IN_REQUIRED): its data is
+ *   there, and nobody registers another person with an own email.
  */
 export async function register(params: {
   tournamentId: string;
@@ -701,9 +713,9 @@ export async function register(params: {
   const food = normalizeFoodRestrictions(params.foodRestrictions);
   const account = await accountOfEma(person.emaId);
   const ownAccount = params.uid != null && signedInEma === person.emaId;
-  const email = ownAccount
-    ? account?.email ?? ""
-    : account?.email ?? normalizedEmail(params.email);
+  // A person with an account signs in to register: its data is there already, and nobody else registers it.
+  if (account != null && !ownAccount) throw conflict("This EMA number has an account. Sign in to register", { code: "SIGN_IN_REQUIRED" });
+  const email = ownAccount ? account?.email ?? "" : normalizedEmail(params.email);
   if (food !== "" && !params.consent) throw badRequest("The food restrictions need the consent", { code: "CONSENT_REQUIRED" });
   // Allowed, for example a parent who registers a child, but the email tells it: one email has only one account.
   const sharedEmail = email !== "" && (await listStored(tournament)).some((other) => other.emaId !== person.emaId && other.email === email);

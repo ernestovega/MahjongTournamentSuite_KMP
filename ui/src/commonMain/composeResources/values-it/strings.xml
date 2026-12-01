@@ -614,6 +614,7 @@
     <string name="registration_error_consent_required">Per salvare le tue restrizioni alimentari, spunta la casella del consenso.</string>
     <string name="registration_error_draw_made">Il sorteggio di questo torneo è già stato fatto.</string>
     <string name="registration_error_ema_not_found">Questo numero EMA non è nel registro EMA.</string>
+    <string name="registration_error_sign_in_required">Questo numero EMA ha un account nell'app. Accedi con quell'account per iscriverti.</string>
     <string name="registration_error_empty_file">Il file è vuoto.</string>
     <string name="registration_error_food_too_long">Le restrizioni alimentari possono avere al massimo 300 caratteri.</string>
     <string name="registration_error_import_problems">Alcune persone con un posto non hanno ancora un numero EMA valido. Scegli la persona giusta nella lista prima del sorteggio.\nSenza numero EMA: %1$s.</string>

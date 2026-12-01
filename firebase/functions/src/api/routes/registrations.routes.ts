@@ -8,6 +8,7 @@ import {
   cancelOwnRegistration,
   confirmRegistration,
   createOwnTeam,
+  emaAccount,
   leaveOwnTeam,
   ownRegistration,
   register,
@@ -100,6 +101,12 @@ export function registrationsRouter(): Router {
       extras: input.extras,
       language: caller.language,
     }));
+  }));
+
+  // Whether the EMA number has an account. One address asks for a few people while it fills in the form, not more.
+  const accountLimit = rateLimit({ windowMs: 15 * 60_000, max: 60 });
+  router.get("/:tournamentId/account/:emaId", accountLimit, handle(async (req, res, caller) => {
+    res.status(200).json(await emaAccount({ uid: caller.uid, emaId: pathParam(req, "emaId") }));
   }));
 
   router.post("/:tournamentId/confirm", registerLimit, handle(async (req, res, caller) => {

@@ -619,6 +619,7 @@
     <string name="registration_error_consent_required">Чтобы сохранить ограничения в питании, отметьте согласие.</string>
     <string name="registration_error_draw_made">Жеребьёвка этого турнира уже проведена.</string>
     <string name="registration_error_ema_not_found">Этого номера нет в реестре EMA.</string>
+    <string name="registration_error_sign_in_required">У этого номера EMA есть аккаунт в приложении. Войди в него, чтобы зарегистрироваться.</string>
     <string name="registration_error_empty_file">Файл пуст.</string>
     <string name="registration_error_food_too_long">Ограничения в питании — не более 300 символов.</string>
     <string name="registration_error_import_problems">У некоторых участников с местом ещё нет правильного номера EMA. Выберите нужного человека в списке до жеребьёвки.\nБез номера EMA: %1$s.</string>

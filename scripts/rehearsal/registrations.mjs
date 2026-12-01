@@ -235,14 +235,14 @@ export async function runRegistrations({
     const access = new Map();
     const startedAt = new Date(now.getTime() - 120_000);
     const waitingForLink = [];
-    // A player of an earlier game day whose password does not work registers with its email, which costs one call more.
-    // Who does not fit in the calls of the address is added by the organizer.
+    // A player of an earlier game day has an account, so it registers only signed in: when its password does not work,
+    // the organizer adds it. Who does not fit in the calls of the address is added by the organizer too.
     let budget = REGISTER_BUDGET - 1;
     const registering = [];
     for (const slot of roles.self) {
       const token = slot.returning ? await signIn(slot.email) : null;
       const cost = token ? 1 : 2;
-      if (cost > budget) {
+      if (cost > budget || (slot.returning && token == null)) {
         roles.added.push(slot);
       } else {
         budget -= cost;

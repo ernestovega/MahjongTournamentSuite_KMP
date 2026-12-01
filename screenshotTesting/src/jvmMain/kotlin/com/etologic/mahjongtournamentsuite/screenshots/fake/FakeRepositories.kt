@@ -36,6 +36,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationAccount
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationImport
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationOptions
@@ -359,6 +360,7 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
     )
 
     override suspend fun resolveLink(slug: String) = ok(ScreenshotData.UPCOMING)
+    override suspend fun loadAccount(tournamentId: String, emaId: String): AppResult<RegistrationAccount> = ok(RegistrationAccount(hasAccount = false))
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> = noWrite()
     override suspend fun confirm(tournamentId: String, token: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = ok(own)

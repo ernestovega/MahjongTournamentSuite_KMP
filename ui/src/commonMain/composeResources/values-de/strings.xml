@@ -613,6 +613,7 @@
     <string name="registration_error_consent_required">Um deine Ernährungseinschränkungen zu speichern, setze das Häkchen für die Einwilligung.</string>
     <string name="registration_error_draw_made">Die Auslosung dieses Turniers ist schon gemacht.</string>
     <string name="registration_error_ema_not_found">Diese EMA-Nummer steht nicht im EMA-Register.</string>
+    <string name="registration_error_sign_in_required">Diese EMA-Nummer hat ein Konto in der App. Melde dich damit an, um dich anzumelden.</string>
     <string name="registration_error_empty_file">Die Datei ist leer.</string>
     <string name="registration_error_food_too_long">Die Ernährungseinschränkungen haben höchstens 300 Zeichen.</string>
     <string name="registration_error_import_problems">Einige Personen mit Platz haben noch keine gültige EMA-Nummer. Wähle vor der Auslosung die richtige Person in der Liste.\nOhne EMA-Nummer: %1$s.</string>

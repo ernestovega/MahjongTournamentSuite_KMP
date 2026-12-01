@@ -25,6 +25,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterRequest
 import com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationAccount
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
@@ -84,6 +85,7 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
 
     override suspend fun loadPublicList(tournamentId: String) = AppResult.Success(list)
     override suspend fun resolveLink(slug: String) = AppResult.Success("t")
+    override suspend fun loadAccount(tournamentId: String, emaId: String) = AppResult.Success(RegistrationAccount(hasAccount = false))
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> {
         registered += request
         return AppResult.Success(RegisterResult(RegistrationStatus.PENDING, null, "da***@example.com", null))
