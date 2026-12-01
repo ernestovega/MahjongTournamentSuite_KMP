@@ -3,7 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -232,7 +231,6 @@ fun EditTournamentDialog(
     val settingsContactEmailFocusRequester = remember { FocusRequester() }
     val settingsStartDateFocusRequester = remember { FocusRequester() }
     val settingsEndDateFocusRequester = remember { FocusRequester() }
-    val renameConfirmFocusRequester = remember { FocusRequester() }
 
     suspend fun refreshTournaments() {
         when (val result = presenter.loadTournaments(force = true)) {
@@ -284,6 +282,165 @@ fun EditTournamentDialog(
         invalidEditFields.any { it.section() == section }
     }
 
+    fun save() {
+        if (isLoading) return
+        val newName = renameValue.text.trim()
+        val newShortName = settingsShortName.trim()
+        val newEventStartDate = settingsEventStartDate.toIsoTournamentDateOrNull()
+        val newEventEndDate = settingsEventEndDate.toIsoTournamentDateOrNull()
+        val newHostCountry = settingsHostCountry.trim().uppercase()
+        val newHostCity = settingsHostCity.trim()
+        val newInvalidFields = buildSet {
+            if (newName.isEmpty()) {
+                add(TournamentEditField.NAME)
+            }
+            if (newShortName.isEmpty() || newShortName.length > 10) {
+                add(TournamentEditField.SHORT_NAME)
+            }
+            if (!Regex("^[A-Z]{2,3}$").matches(newHostCountry)) {
+                add(TournamentEditField.HOST_COUNTRY)
+            }
+            if (newHostCity.isEmpty()) {
+                add(TournamentEditField.HOST_CITY)
+            }
+            if (venueRequiredError(settingsVenue) != null) {
+                add(TournamentEditField.VENUE)
+            }
+            if (contactEmailRequiredError(settingsVenue.contactEmail) != null) {
+                add(TournamentEditField.CONTACT_EMAIL)
+            }
+            if (canChangeOrganizers && (settingsOrganizerIds.isEmpty() || adminStatus?.canKeepOrganizers(settingsOrganizerIds) != true)) {
+                add(TournamentEditField.ORGANIZERS)
+            }
+            if (newEventStartDate == null) {
+                add(TournamentEditField.START_DATE)
+            }
+            if (newEventEndDate == null) {
+                add(TournamentEditField.END_DATE)
+            } else if (
+                newEventStartDate != null &&
+                !TournamentDateRangeValidator.isValidRange(
+                    startDate = newEventStartDate,
+                    endDate = newEventEndDate,
+                )
+            ) {
+                add(TournamentEditField.END_DATE)
+            }
+        }
+        if (newInvalidFields.isNotEmpty()) {
+            invalidEditFields = newInvalidFields
+            val firstInvalid = newInvalidFields.first()
+            pendingSection = firstInvalid.section()
+            pendingFocusField = firstInvalid
+            return
+        }
+        val validEventStartDate = newEventStartDate ?: return
+        val validEventEndDate = newEventEndDate ?: return
+        val scheduleError = tournamentScheduleEditorError(
+            roundRows = settingsRoundScheduleRows,
+            agendaRows = settingsAgendaRows,
+            eventStartDate = validEventStartDate,
+            eventEndDate = validEventEndDate,
+        )
+        if (scheduleError != null) {
+            pendingSection = SECTION_DATES
+            renameError = scheduleError
+            return
+        }
+        val validMatchDuration = matchDurationOrNull(settingsMatchDurationText)
+        if (validMatchDuration == null) {
+            pendingSection = SECTION_FORMAT
+            renameError = UiText.of(Res.string.match_duration_invalid, MAX_MATCH_DURATION_MINUTES)
+            return
+        }
+        if (!isTimeZoneIdShape(settingsTimeZone)) {
+            pendingSection = SECTION_VENUE
+            renameError = UiText.of(Res.string.time_zone_invalid)
+            return
+        }
+        val validMatchExtra = matchExtraMinutesOrNull(settingsMatchExtraText)
+        if (settingsFinishHand && validMatchExtra == null) {
+            pendingSection = SECTION_FORMAT
+            renameError = UiText.of(Res.string.match_extra_invalid, MAX_MATCH_EXTRA_MINUTES)
+            return
+        }
+        coroutineScope.launch {
+            isLoading = true
+            invalidEditFields = emptySet()
+            renameError = null
+            when (
+                val result = presenter.updateTournamentSettings(
+                    tournamentId = tournament.id,
+                    name = newName,
+                    shortName = newShortName,
+                    organizerIds = settingsOrganizerIds.takeIf { canChangeOrganizers && it != tournament.organizerIds },
+                    eventStartDate = validEventStartDate,
+                    eventEndDate = validEventEndDate,
+                    hostCountry = newHostCountry,
+                    hostCity = newHostCity,
+                    venue = settingsVenue,
+                    roundSchedules = settingsRoundScheduleRows.toTournamentRoundSchedules(),
+                    agendaItems = settingsAgendaRows.toTournamentAgendaItems(),
+                    countBestHands = settingsCountBestHands,
+                    countChickenHands = settingsCountChickenHands,
+                    matchDurationMinutes = validMatchDuration,
+                    matchEndMode = if (settingsFinishHand) MatchEndMode.FINISH_HAND else MatchEndMode.STOP,
+                    matchExtraMinutes = validMatchExtra ?: tournament.matchExtraMinutes,
+                    timeZone = settingsTimeZone.trim(),
+                    isPublic = settingsIsPublic,
+                    showTableDiffs = settingsShowTableDiffs,
+                    hideResultsFromRound = if (settingsHideResults) settingsHideFromRound else 0,
+                    countBestTableScores = settingsCountBestTableScores,
+                    countBestHandScores = settingsCountBestHandScores,
+                )
+            ) {
+                is AppResult.Success -> {
+                    showDateRangePicker = false
+                    store.updateTournament(result.value)
+                    // A non-forced refresh serves the stale cached list while it revalidates
+                    // in the background, which would overwrite the saved schedule.
+                    refreshTournaments()
+                    onDismiss()
+                }
+
+                is AppResult.Failure -> {
+                    invalidEditFields = emptySet()
+                    errorMessage = result.error.toUiText()
+                }
+            }
+            isLoading = false
+        }
+    }
+
+    // What the form shows, to tell whether something changed since it opened: the save button shows only then, and
+    // leaving with changes asks first (Ernesto, 1-dic-2026). Undoing a change hides the button again.
+    fun formSnapshot(): List<Any?> = listOf(
+        renameValue.text,
+        settingsShortName,
+        settingsOrganizerIds,
+        settingsEventStartDate,
+        settingsEventEndDate,
+        settingsHostCountry,
+        settingsHostCity,
+        settingsVenue,
+        settingsCountBestHands,
+        settingsCountChickenHands,
+        settingsCountBestTableScores,
+        settingsCountBestHandScores,
+        settingsIsPublic,
+        settingsShowTableDiffs,
+        settingsHideResults,
+        settingsHideFromRound.takeIf { settingsHideResults },
+        settingsMatchDurationText,
+        settingsMatchExtraText,
+        settingsTimeZone,
+        settingsFinishHand,
+        settingsRoundScheduleRows,
+        settingsAgendaRows,
+    )
+    val openedWith = remember(tournament.id) { formSnapshot() }
+    val hasChanges = formSnapshot() != openedWith
+
     TournamentFormDialog(
         trackingName = "EditTournament",
         title = stringResource(Res.string.edit_tournament),
@@ -310,12 +467,7 @@ fun EditTournamentDialog(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .focusRequester(renameFieldFocusRequester)
-                        .textFieldFocusLoop(
-                            previous = renameConfirmFocusRequester,
-                            next = renameShortNameFocusRequester,
-                            value = { renameValue },
-                        ),
+                        .focusRequester(renameFieldFocusRequester),
                     title = stringResource(Res.string.tournament_name),
                     required = true,
                     singleLine = true,
@@ -706,143 +858,9 @@ fun EditTournamentDialog(
                 }
             },
         ),
-        buttons = {
-            Button(
-                enabled = !isLoading,
-                onClick = {
-                    val newName = renameValue.text.trim()
-                    val newShortName = settingsShortName.trim()
-                    val newEventStartDate = settingsEventStartDate.toIsoTournamentDateOrNull()
-                    val newEventEndDate = settingsEventEndDate.toIsoTournamentDateOrNull()
-                    val newHostCountry = settingsHostCountry.trim().uppercase()
-                    val newHostCity = settingsHostCity.trim()
-                    val newInvalidFields = buildSet {
-                        if (newName.isEmpty()) {
-                            add(TournamentEditField.NAME)
-                        }
-                        if (newShortName.isEmpty() || newShortName.length > 10) {
-                            add(TournamentEditField.SHORT_NAME)
-                        }
-                        if (!Regex("^[A-Z]{2,3}$").matches(newHostCountry)) {
-                            add(TournamentEditField.HOST_COUNTRY)
-                        }
-                        if (newHostCity.isEmpty()) {
-                            add(TournamentEditField.HOST_CITY)
-                        }
-                        if (venueRequiredError(settingsVenue) != null) {
-                            add(TournamentEditField.VENUE)
-                        }
-                        if (contactEmailRequiredError(settingsVenue.contactEmail) != null) {
-                            add(TournamentEditField.CONTACT_EMAIL)
-                        }
-                        if (canChangeOrganizers && (settingsOrganizerIds.isEmpty() || adminStatus?.canKeepOrganizers(settingsOrganizerIds) != true)) {
-                            add(TournamentEditField.ORGANIZERS)
-                        }
-                        if (newEventStartDate == null) {
-                            add(TournamentEditField.START_DATE)
-                        }
-                        if (newEventEndDate == null) {
-                            add(TournamentEditField.END_DATE)
-                        } else if (
-                            newEventStartDate != null &&
-                            !TournamentDateRangeValidator.isValidRange(
-                                startDate = newEventStartDate,
-                                endDate = newEventEndDate,
-                            )
-                        ) {
-                            add(TournamentEditField.END_DATE)
-                        }
-                    }
-                    if (newInvalidFields.isNotEmpty()) {
-                        invalidEditFields = newInvalidFields
-                        val firstInvalid = newInvalidFields.first()
-                        pendingSection = firstInvalid.section()
-                        pendingFocusField = firstInvalid
-                        return@Button
-                    }
-                    val validEventStartDate = newEventStartDate ?: return@Button
-                    val validEventEndDate = newEventEndDate ?: return@Button
-                    val scheduleError = tournamentScheduleEditorError(
-                        roundRows = settingsRoundScheduleRows,
-                        agendaRows = settingsAgendaRows,
-                        eventStartDate = validEventStartDate,
-                        eventEndDate = validEventEndDate,
-                    )
-                    if (scheduleError != null) {
-                        pendingSection = SECTION_DATES
-                        renameError = scheduleError
-                        return@Button
-                    }
-                    val validMatchDuration = matchDurationOrNull(settingsMatchDurationText)
-                    if (validMatchDuration == null) {
-                        pendingSection = SECTION_FORMAT
-                        renameError = UiText.of(Res.string.match_duration_invalid, MAX_MATCH_DURATION_MINUTES)
-                        return@Button
-                    }
-                    if (!isTimeZoneIdShape(settingsTimeZone)) {
-                        pendingSection = SECTION_VENUE
-                        renameError = UiText.of(Res.string.time_zone_invalid)
-                        return@Button
-                    }
-                    val validMatchExtra = matchExtraMinutesOrNull(settingsMatchExtraText)
-                    if (settingsFinishHand && validMatchExtra == null) {
-                        pendingSection = SECTION_FORMAT
-                        renameError = UiText.of(Res.string.match_extra_invalid, MAX_MATCH_EXTRA_MINUTES)
-                        return@Button
-                    }
-                    coroutineScope.launch {
-                        isLoading = true
-                        invalidEditFields = emptySet()
-                        renameError = null
-                        when (
-                            val result = presenter.updateTournamentSettings(
-                                tournamentId = tournament.id,
-                                name = newName,
-                                shortName = newShortName,
-                                organizerIds = settingsOrganizerIds.takeIf { canChangeOrganizers && it != tournament.organizerIds },
-                                eventStartDate = validEventStartDate,
-                                eventEndDate = validEventEndDate,
-                                hostCountry = newHostCountry,
-                                hostCity = newHostCity,
-                                venue = settingsVenue,
-                                roundSchedules = settingsRoundScheduleRows.toTournamentRoundSchedules(),
-                                agendaItems = settingsAgendaRows.toTournamentAgendaItems(),
-                                countBestHands = settingsCountBestHands,
-                                countChickenHands = settingsCountChickenHands,
-                                matchDurationMinutes = validMatchDuration,
-                                matchEndMode = if (settingsFinishHand) MatchEndMode.FINISH_HAND else MatchEndMode.STOP,
-                                matchExtraMinutes = validMatchExtra ?: tournament.matchExtraMinutes,
-                                timeZone = settingsTimeZone.trim(),
-                                isPublic = settingsIsPublic,
-                                showTableDiffs = settingsShowTableDiffs,
-                                hideResultsFromRound = if (settingsHideResults) settingsHideFromRound else 0,
-                                countBestTableScores = settingsCountBestTableScores,
-                                countBestHandScores = settingsCountBestHandScores,
-                            )
-                        ) {
-                            is AppResult.Success -> {
-                                showDateRangePicker = false
-                                store.updateTournament(result.value)
-                                // A non-forced refresh serves the stale cached list while it revalidates
-                                // in the background, which would overwrite the saved schedule.
-                                refreshTournaments()
-                                onDismiss()
-                            }
-
-                            is AppResult.Failure -> {
-                                invalidEditFields = emptySet()
-                                errorMessage = result.error.toUiText()
-                            }
-                        }
-                        isLoading = false
-                    }
-                },
-                focusRequester = renameConfirmFocusRequester,
-                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
-            ) {
-                ButtonText(stringResource(Res.string.save))
-            }
-        },
+        hasChanges = hasChanges,
+        saveLabel = stringResource(Res.string.save),
+        onSave = ::save,
     )
 
     if (showDateRangePicker) {

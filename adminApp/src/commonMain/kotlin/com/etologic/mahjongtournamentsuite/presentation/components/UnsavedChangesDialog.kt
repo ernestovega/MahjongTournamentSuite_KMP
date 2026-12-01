@@ -24,6 +24,8 @@ fun UnsavedChangesDialog(
     onSave: () -> Unit,
     onDiscard: () -> Unit,
     onCancel: () -> Unit,
+    /** The text of the save button: Save, or Create in a new tournament. */
+    saveLabel: String? = null,
 ) {
     val saveFocusRequester = remember { FocusRequester() }
     val cancelFocusRequester = remember { FocusRequester() }
@@ -47,7 +49,7 @@ fun UnsavedChangesDialog(
                         focusRequester = saveFocusRequester,
                         buttonModifier = Modifier.focusLoop(previous = cancelFocusRequester, next = discardFocusRequester),
                     ) {
-                        ButtonText(stringResource(Res.string.save))
+                        ButtonText(saveLabel ?: stringResource(Res.string.save))
                     }
                     // Discarding loses the changes: a secondary destructive action, red and outlined.
                     FocusedOutlinedButton(

@@ -3,11 +3,8 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -24,7 +21,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_ORGAN
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_SCORING
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_TOURNAMENT
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_VENUE
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormButtonMinWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
@@ -69,7 +65,6 @@ import com.etologic.mahjongtournamentsuite.domain.validation.TournamentDateRange
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentPlayerCountValidator
 import com.etologic.mahjongtournamentsuite.presentation.components.AgendaItemEditorRow
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CreateProgressDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
@@ -168,7 +163,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.tournament_main_organ
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_organizers_need_yours
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
@@ -304,6 +298,38 @@ fun CreateTournamentDialog(
         onDispose { createJob?.cancel() }
     }
 
+    // What the form shows, to tell whether the organizer typed or chose something: Create shows only then, and leaving
+    // with changes asks first (Ernesto, 1-dic-2026). Undoing every change hides the button again.
+    fun formSnapshot(): List<Any?> = listOf(
+        name,
+        shortName,
+        organizerIds,
+        hostCountry,
+        hostCity,
+        venue,
+        eventStartDate,
+        eventEndDate,
+        numPlayersText,
+        numRoundsText,
+        roundScheduleRows,
+        agendaRows,
+        isTeams,
+        countBestHands,
+        countChickenHands,
+        countBestTableScores,
+        countBestHandScores,
+        matchDurationText,
+        finishHandInPlay,
+        matchExtraText,
+        timeZoneText,
+        computeMode,
+        withRegistration,
+        maxPlayersText,
+        closesOn,
+    )
+    var openedWith by remember { mutableStateOf(formSnapshot()) }
+    val hasChanges = formSnapshot() != openedWith
+
     LaunchedEffect(Unit) {
         nameFocusRequester.requestFocus()
         when (val result = presenter.loadCountries()) {
@@ -313,8 +339,11 @@ fun CreateTournamentDialog(
         when (val result = presenter.loadOrganizations()) {
             is AppResult.Success -> {
                 organizations = result.value
-                // The country of the main organizer is a good first guess for the host country.
+                // The country of the main organizer is a good first guess for the host country. The guess is not a
+                // change of the organizer: an untouched form stays untouched.
+                val untouched = formSnapshot() == openedWith
                 if (hostCountry.isBlank()) hostCountry = result.value.firstOrNull { it.id == organizerIds.firstOrNull() }?.country.orEmpty()
+                if (untouched) openedWith = formSnapshot()
             }
             is AppResult.Failure -> errorMessage = result.error.toUiText()
         }
@@ -891,20 +920,15 @@ fun CreateTournamentDialog(
                 )
             },
         ),
-        buttons = {
-            // How the tables of the rounds are drawn, with a flowchart, just above Create.
-            // With registrations open there is no draw now: the button shows in the draw dialog of Registrations.
-            if (!withRegistration) {
-                DrawExplanationButton(onClick = { showDrawExplanation = true })
-                Spacer(Modifier.height(MtsTheme.spacing.sm))
-            }
-            Button(
-                onClick = ::startCreate,
-                enabled = !isLoading,
-                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
-            ) {
-                ButtonText(stringResource(Res.string.create))
-            }
+        hasChanges = hasChanges,
+        saveLabel = stringResource(Res.string.create),
+        onSave = ::startCreate,
+        // How the tables of the rounds are drawn, with a flowchart, at the end of the form.
+        // With registrations open there is no draw now: the button shows in the draw dialog of Registrations.
+        footer = if (withRegistration) {
+            null
+        } else {
+            { DrawExplanationButton(onClick = { showDrawExplanation = true }) }
         },
     )
     errorMessage?.let {

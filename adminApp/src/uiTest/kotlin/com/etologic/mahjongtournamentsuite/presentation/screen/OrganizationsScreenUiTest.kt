@@ -164,7 +164,10 @@ class OrganizationsScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { shown("Paris Club") }
 
         tap("New organization")
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Create") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasSetTextAction() and hasText("Name")).fetchSemanticsNodes().isNotEmpty() }
+        // Create shows once the form changed: a space after the name, which the save trims.
+        onAllNodes(hasSetTextAction() and hasText("Name")).onLast().performTextInput(" ")
+        waitForIdle()
         tap("Create")
         waitUntil(timeoutMillis = 5_000) { shown("Write the name of the organization.") }
         waitUntil(timeoutMillis = 5_000) { shown("Choose the country of the organization.") }
@@ -179,6 +182,9 @@ class OrganizationsScreenUiTest {
 
         tap("Spanish Federation", last = false)
         waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        // Save shows once the form changed: a space after the name, which the save trims.
+        onAllNodes(hasSetTextAction() and hasText("Name")).onLast().performTextInput(" ")
+        waitForIdle()
         tap("Save")
         waitUntil(timeoutMillis = 5_000) { shown("OK") }
         tap("OK")
@@ -196,6 +202,9 @@ class OrganizationsScreenUiTest {
 
         tap("Spanish Federation", last = false)
         waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        // Save shows once the form changed: a space after the name, which the save trims.
+        onAllNodes(hasSetTextAction() and hasText("Name")).onLast().performTextInput(" ")
+        waitForIdle()
         tap("Save")
         waitUntil(timeoutMillis = 5_000) { shown("OK") }
     }
