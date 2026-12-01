@@ -7,16 +7,16 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -403,6 +403,8 @@ class CreateTournamentDialogFlowsUiTest {
         onAllNodes(hasClickAction() and hasText("Cancel")).onLast().performClick()
         waitForIdle()
         assertEquals(0, world.dismissed)
+        // The back arrow ignores a second press within 500 ms.
+        pressClock += 1.seconds
         back()
         click("Discard")
         assertEquals(1, world.dismissed)

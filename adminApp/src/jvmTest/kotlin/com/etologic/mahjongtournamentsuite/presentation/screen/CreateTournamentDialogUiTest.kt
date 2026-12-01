@@ -279,13 +279,17 @@ class CreateTournamentDialogUiTest {
         onAllNodesWithText("Sede").onFirst().assertExists()
         onAllNodesWithText("Organización").onFirst().assertExists()
         onAllNodesWithText("Fechas y horario").onFirst().assertExists()
-        onNodeWithText("Crear").assertExists()
+        // Crear shows once the form has a change.
+        onNode(hasSetTextAction() and hasText("Jugadores")).performTextInput("16")
+        awaitText("Crear")
     }
 
     @Test
     fun theValidationMessagesAreInSpanish() = runComposeUiTest {
         java.util.Locale.setDefault(java.util.Locale.forLanguageTag("es"))
         showForm()
+        awaitText("Los campos marcados con * son obligatorios.")
+        onNode(hasSetTextAction() and hasText("Jugadores")).performTextInput("16")
         awaitText("Crear")
 
         onNodeWithText("Crear").scrollToAndClick()

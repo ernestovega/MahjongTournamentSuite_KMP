@@ -161,7 +161,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.tournament_main_organ
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_organizers_need_yours
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 

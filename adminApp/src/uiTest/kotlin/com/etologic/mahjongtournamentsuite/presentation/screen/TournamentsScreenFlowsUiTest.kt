@@ -398,8 +398,8 @@ class TournamentsScreenFlowsUiTest {
         field("Start").performScrollTo().performTextInput("10:00")
         waitForIdle()
         pressClock += 1.seconds
-        // Create is at the end of the form.
-        onNode(hasClickAction() and hasText("Create")).performScrollTo().performClick()
+        // Create floats in the corner of the form, over it.
+        onNode(hasClickAction() and hasText("Create")).performClick()
         waitForIdle()
     }
 
