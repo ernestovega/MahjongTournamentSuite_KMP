@@ -1467,4 +1467,16 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="feature_hand_score_off">No se muestran las mejores puntuaciones de mano</string>
     <string name="timer_alert_best_hand_score_title">Nueva mejor puntuación de mano</string>
     <string name="timer_alerts_best_hand_score">Nueva mejor puntuación de mano del torneo (lo que pagan los demás)</string>
+    <string name="reg_ema_pending">EMA pendiente</string>
+    <string name="reg_problem_ema_pending">Número EMA pendiente.</string>
+    <string name="reg_choose_new_ema">Elegir el nuevo jugador EMA</string>
+    <string name="reg_ema_request_title">Datos para el alta en la EMA</string>
+    <string name="reg_ema_request_hint">Envíalos a la federación. Cuando llegue el número, da de alta a la persona en Jugadores EMA y elígela aquí: le llegará un correo con su número.</string>
+    <string name="reg_ema_self_managed">De otro país: la persona consigue el número EMA con su propia asociación o federación. Si no llega antes del cierre de inscripciones, la inscripción se quita sola.</string>
+    <string name="reg_national_id">DNI / documento de identidad</string>
+    <string name="reg_address">Dirección</string>
+    <string name="reg_postal_code">Código postal</string>
+    <string name="reg_phone">Teléfono</string>
+    <string name="reg_photo">Foto</string>
+    <string name="reg_no_photo">Sin foto</string>
 </resources>

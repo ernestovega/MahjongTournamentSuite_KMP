@@ -824,4 +824,11 @@ Gana el primero que sale bien</string>
     <string name="credits_gong_text">«Gong or Bell, vibrant» de stephan. Dominio público, vía Wikimedia Commons. El Timer lo toca al empezar una ronda.</string>
     <string name="credits_twemoji_title">Banderas e iconos</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc y otros colaboradores. Licencia CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">Tu inscripción ya tiene número EMA.</string>
+    <string name="registration_error_invalid_country">Elige tu país.</string>
+    <string name="registration_error_invalid_national_id">Escribe tu DNI o documento de identidad.</string>
+    <string name="registration_error_invalid_address">Escribe tu dirección.</string>
+    <string name="registration_error_invalid_postal_code">Escribe tu código postal.</string>
+    <string name="registration_error_invalid_phone">Escribe tu teléfono.</string>
+    <string name="registration_error_photo_too_big">La foto es demasiado grande. Elige una más pequeña.</string>
 </resources>

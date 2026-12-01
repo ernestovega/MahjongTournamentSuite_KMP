@@ -1467,4 +1467,16 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="feature_hand_score_off">Bästa handpoäng visas inte</string>
     <string name="timer_alert_best_hand_score_title">Ny bästa handpoäng</string>
     <string name="timer_alerts_best_hand_score">Ny bästa handpoäng i turneringen (det de andra betalar)</string>
+    <string name="reg_ema_pending">EMA på väg</string>
+    <string name="reg_problem_ema_pending">EMA-nummer på väg.</string>
+    <string name="reg_choose_new_ema">Välj den nya EMA-spelaren</string>
+    <string name="reg_ema_request_title">Uppgifter för registreringen hos EMA</string>
+    <string name="reg_ema_request_hint">Skicka dem till förbundet. När numret kommer, lägg till personen bland EMA-spelarna och välj den här: personen får ett mejl med numret.</string>
+    <string name="reg_ema_self_managed">Från ett annat land: personen får EMA-numret via sin egen förening eller sitt förbund. Om det inte kommer innan anmälan stänger tas anmälan bort automatiskt.</string>
+    <string name="reg_national_id">ID-nummer</string>
+    <string name="reg_address">Adress</string>
+    <string name="reg_postal_code">Postnummer</string>
+    <string name="reg_phone">Telefonnummer</string>
+    <string name="reg_photo">Foto</string>
+    <string name="reg_no_photo">Inget foto</string>
 </resources>

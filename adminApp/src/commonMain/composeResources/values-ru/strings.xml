@@ -1521,4 +1521,16 @@
     <string name="feature_hand_score_off">Лучший выигрыш за раздачу не показывается</string>
     <string name="timer_alert_best_hand_score_title">Новый лучший выигрыш за раздачу</string>
     <string name="timer_alerts_best_hand_score">Новый лучший выигрыш за раздачу в турнире (что платят остальные)</string>
+    <string name="reg_ema_pending">EMA ожидается</string>
+    <string name="reg_problem_ema_pending">Номер EMA ожидается.</string>
+    <string name="reg_choose_new_ema">Выбрать нового игрока EMA</string>
+    <string name="reg_ema_request_title">Данные для регистрации в EMA</string>
+    <string name="reg_ema_request_hint">Отправьте их в федерацию. Когда номер придёт, добавьте человека в игроков EMA и выберите его здесь: ему придёт письмо с номером.</string>
+    <string name="reg_ema_self_managed">Из другой страны: человек получает номер EMA через свою ассоциацию или федерацию. Если номер не придёт до закрытия регистрации, регистрация удалится автоматически.</string>
+    <string name="reg_national_id">Удостоверение личности</string>
+    <string name="reg_address">Адрес</string>
+    <string name="reg_postal_code">Почтовый индекс</string>
+    <string name="reg_phone">Телефон</string>
+    <string name="reg_photo">Фото</string>
+    <string name="reg_no_photo">Нет фото</string>
 </resources>

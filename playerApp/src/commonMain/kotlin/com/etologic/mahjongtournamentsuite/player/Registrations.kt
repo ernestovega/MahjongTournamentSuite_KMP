@@ -1,6 +1,14 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.BorderStroke
+import org.jetbrains.compose.resources.StringResource
+import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
+import com.etologic.mahjongtournamentsuite.presentation.components.normalizedFlagCountryCode
+import com.etologic.mahjongtournamentsuite.presentation.components.PhotoEditor
+import com.etologic.mahjongtournamentsuite.presentation.components.CountrySelectField
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +71,9 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.MY_TABLE_PATH_WORD
-import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
+import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhoto
+import com.etologic.mahjongtournamentsuite.domain.model.sameCountryAs
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
@@ -127,6 +137,28 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import mahjongtournamentsuite.playerapp.generated.resources.Res
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_choose_country
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_same_title
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_same
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_title
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_deadline
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_deadline_open
+import mahjongtournamentsuite.playerapp.generated.resources.preg_national_id
+import mahjongtournamentsuite.playerapp.generated.resources.preg_address
+import mahjongtournamentsuite.playerapp.generated.resources.preg_postal_code
+import mahjongtournamentsuite.playerapp.generated.resources.preg_phone
+import mahjongtournamentsuite.playerapp.generated.resources.preg_photo_optional
+import mahjongtournamentsuite.playerapp.generated.resources.preg_private_details
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_pending
+import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_ema_same
+import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_ema_other
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_have
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_title
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_info
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_field
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_saved
+import mahjongtournamentsuite.playerapp.generated.resources.preg_done_ema_pending
 import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member
 import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member_hint
@@ -160,7 +192,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_leave_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_manage
 import mahjongtournamentsuite.playerapp.generated.resources.preg_manage_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_me
-import mahjongtournamentsuite.playerapp.generated.resources.preg_message
 import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_place
 import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_waiting
@@ -169,7 +200,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_name
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_country
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_info
-import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_sent
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_matches
 import mahjongtournamentsuite.playerapp.generated.resources.preg_open
@@ -188,7 +218,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_remove_member
 import mahjongtournamentsuite.playerapp.generated.resources.preg_rename_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_save
 import mahjongtournamentsuite.playerapp.generated.resources.preg_search_ema
-import mahjongtournamentsuite.playerapp.generated.resources.preg_send
 import mahjongtournamentsuite.playerapp.generated.resources.preg_shared_email_note
 import mahjongtournamentsuite.playerapp.generated.resources.preg_status_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_status_pending
@@ -333,7 +362,15 @@ class PlayerRegistrationPresenter(
 
     suspend fun removeMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = repository.removeTeamMember(tournamentId, emaId).counted(TelemetryRegistrationAction.TEAM_MEMBER_REMOVED)
 
-    suspend fun writeWithoutEma(tournamentId: String, request: NoEmaNumberRequest): AppResult<Unit> = repository.requestWithoutEmaNumber(tournamentId, request).counted(TelemetryRegistrationAction.NO_EMA_MESSAGE)
+    suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = repository.registerWithoutEma(tournamentId, request).counted(TelemetryRegistrationAction.NO_EMA_REGISTERED)
+
+    suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration> = repository.setOwnEmaNumber(tournamentId, emaId).counted(TelemetryRegistrationAction.EMA_NUMBER_SENT)
+
+    /** The email of the signed-in account, which a registration without an EMA number uses. Null without an account. */
+    suspend fun accountEmail(): String? {
+        if (authRepository.currentSession() == null) return null
+        return (authRepository.getMe(RefreshMode.IF_CHANGED) as? AppResult.Success)?.value?.email?.takeIf { it.isNotBlank() }
+    }
 }
 
 /** How often the list of registrations is read again while it is on screen. */
@@ -355,6 +392,7 @@ internal fun RegistrationsTab(tournament: Tournament) {
     var registering by remember { mutableStateOf(false) }
     var managing by remember { mutableStateOf(false) }
     var noEma by remember { mutableStateOf(false) }
+    var emaNumber by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<UiText?>(null) }
     var query by remember { mutableStateOf("") }
 
@@ -421,6 +459,7 @@ internal fun RegistrationsTab(tournament: Tournament) {
                         onManage = { managing = true },
                         onRegister = { registering = true },
                         onNoEma = { noEma = true },
+                        onEmaNumber = { emaNumber = true },
                     )
                 }
             }
@@ -503,19 +542,37 @@ internal fun RegistrationsTab(tournament: Tournament) {
         }
     }
     if (noEma) {
-        NoEmaNumberDialog(
-            onSend = { request ->
-                scope.launch {
-                    when (val result = presenter.writeWithoutEma(tournament.id, request)) {
-                        is AppResult.Success -> {
-                            noEma = false
-                            done = UiText.of(Res.string.preg_no_ema_sent)
-                        }
-                        is AppResult.Failure -> error = result.error.toUiText()
-                    }
+        NoEmaRegisterDialog(
+            tournament = tournament,
+            settings = settings,
+            onDone = { result ->
+                noEma = false
+                val first = when (result.status) {
+                    RegistrationStatus.PENDING -> UiText.of(Res.string.preg_done_pending, result.emailHint)
+                    RegistrationStatus.WAITING -> UiText.of(Res.string.preg_done_waiting, result.position ?: 0)
+                    RegistrationStatus.CONFIRMED -> UiText.of(Res.string.preg_done_place, result.position ?: 0)
                 }
+                done = UiText.Joined(listOf(first, UiText.of(Res.string.preg_done_ema_pending)), "\n\n")
+                reload++
             },
             onDismiss = { noEma = false },
+        )
+    }
+    if (emaNumber) {
+        OwnEmaNumberDialog(
+            onSave = { emaId ->
+                when (val result = presenter.setOwnEmaNumber(tournament.id, emaId)) {
+                    is AppResult.Success -> {
+                        emaNumber = false
+                        own = result.value
+                        done = UiText.of(Res.string.preg_ema_number_saved)
+                        reload++
+                        null
+                    }
+                    is AppResult.Failure -> result.error.toUiText()
+                }
+            },
+            onDismiss = { emaNumber = false },
         )
     }
 }
@@ -634,6 +691,7 @@ private fun OwnRegistrationCard(
     onManage: () -> Unit,
     onRegister: () -> Unit,
     onNoEma: () -> Unit,
+    onEmaNumber: () -> Unit,
 ) {
     // The color of the state: green with a place, amber on the waiting list.
     val accent = if (own?.status == RegistrationStatus.WAITING) MtsTheme.colors.warning else MtsTheme.colors.link
@@ -680,6 +738,7 @@ private fun OwnRegistrationCard(
                 RegistrationStatus.PENDING -> stringResource(Res.string.preg_status_pending)
                 null -> stringResource(Res.string.preg_join_detail)
             }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            if (own != null && own.emaPending) OwnEmaPending(own, onEmaNumber)
             if (own != null && own.status != RegistrationStatus.PENDING) OwnExtrasLines(own, tournament, settings)
             if (own == null) {
                 FlowRow(
@@ -765,7 +824,8 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                val details = listOfNotNull(stringResource(Res.string.preg_ema, row.emaId), if (isTeams) teamName ?: stringResource(Res.string.preg_without_team) else null)
+                val ema = if (row.emaPending) stringResource(Res.string.preg_ema_pending) else stringResource(Res.string.preg_ema, row.emaId)
+                val details = listOfNotNull(ema, if (isTeams) teamName ?: stringResource(Res.string.preg_without_team) else null)
                 Text(
                     details.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
@@ -1005,7 +1065,7 @@ internal fun ManageRegistrationDialog(
     TrackedDialog("ManageRegistration") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.preg_manage_title), subtitle = "${own.name} · ${own.emaId}") },
+            title = { MtsDialogTitle(stringResource(Res.string.preg_manage_title), subtitle = "${own.name} · ${if (own.emaPending) stringResource(Res.string.preg_ema_pending) else own.emaId}") },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -1187,35 +1247,279 @@ internal fun OwnRegistrationInfoCard(tournament: Tournament) {
     }
 }
 
-/** A person without an EMA number writes to the organization, which creates the EMA player and registers it. */
+/**
+ * The EMA number of the own registration is pending: from the country of the tournament the organization asks the
+ * federation for it; from another country the person gets it and writes it here ([onEmaNumber]).
+ */
 @Composable
-private fun NoEmaNumberDialog(onSend: (NoEmaNumberRequest) -> Unit, onDismiss: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var country by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf("") }
-    TrackedDialog("NoEmaNumber") {
+private fun OwnEmaPending(own: OwnRegistration, onEmaNumber: () -> Unit) {
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), modifier = Modifier.testTag("registration-ema-pending")) {
+        Icon(Icons.Default.Badge, contentDescription = null, tint = MtsTheme.colors.warning, modifier = Modifier.size(20.dp))
+        Text(
+            stringResource(if (own.emaSelfManaged) Res.string.preg_mine_ema_other else Res.string.preg_mine_ema_same),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+    }
+    if (own.emaSelfManaged && own.status != RegistrationStatus.PENDING) {
+        OutlinedButton(onClick = onEmaNumber, modifier = Modifier.testTag("registration-ema-number")) {
+            ButtonText(stringResource(Res.string.preg_ema_number_have))
+        }
+    }
+}
+
+/** The person from another country writes the EMA number that its federation gave it. [onSave] gives an error or null. */
+@Composable
+private fun OwnEmaNumberDialog(onSave: suspend (String) -> UiText?, onDismiss: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var emaId by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<UiText?>(null) }
+    error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
+    TrackedDialog("OwnEmaNumber") {
         AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.preg_no_ema_title)) },
+            onDismissRequest = { if (!busy) onDismiss() },
+            title = { MtsDialogTitle(stringResource(Res.string.preg_ema_number_title)) },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(Res.string.preg_no_ema_info), style = MaterialTheme.typography.bodySmall)
-                    OutlinedTextField(name, { name = it.take(80) }, label = { Text(stringResource(Res.string.preg_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(country, { country = it.take(60) }, label = { Text(stringResource(Res.string.preg_no_ema_country)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(email, { email = it.trim() }, label = { Text(stringResource(Res.string.preg_email)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(message, { message = it.take(1000) }, label = { Text(stringResource(Res.string.preg_message)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp))
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    MtsDialogText(stringResource(Res.string.preg_ema_number_info))
+                    RegistrationFieldTitle(stringResource(Res.string.preg_ema_number_field))
+                    OutlinedTextField(
+                        value = emaId,
+                        onValueChange = { value -> emaId = value.filter(Char::isDigit).take(8) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth().testTag("registration-ema-number-field"),
+                    )
                     MtsDialogScrollButtons {
                         Button(
-                            enabled = name.trim().length >= 2 && email.contains('@'),
-                            onClick = { onSend(NoEmaNumberRequest(name, country, email, message)) },
-                        ) { ButtonText(stringResource(Res.string.preg_send)) }
-                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.action_cancel)) }
+                            enabled = !busy && emaId.length == 8,
+                            onClick = {
+                                busy = true
+                                scope.launch {
+                                    error = onSave(emaId)
+                                    busy = false
+                                }
+                            },
+                            modifier = Modifier.testTag("registration-ema-number-save"),
+                        ) { ButtonText(stringResource(Res.string.preg_save)) }
+                        TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
                     }
                 }
             },
             confirmButton = ButtonsInContent,
         )
+    }
+}
+
+/** The details for the EMA registration of a person from the country of the tournament: all of them are needed. */
+internal data class EmaDetailsForm(
+    val nationalId: String = "",
+    val address: String = "",
+    val postalCode: String = "",
+    val phone: String = "",
+) {
+    val isComplete: Boolean get() = listOf(nationalId, address, postalCode, phone).all { it.isNotBlank() }
+}
+
+/**
+ * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01): the same form as a
+ * registration, with the name and the country in place of the EMA number. Only the federation of its country registers
+ * it at the EMA: from the country of the tournament it gives the details for the federation (national ID, address,
+ * postal code, phone and an optional photo); from another country it reads that it gets the number itself, before the
+ * close, or loses the place. See docs/registrations.md, "Without an EMA number".
+ */
+@Composable
+private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSettings?, onDone: (RegisterResult) -> Unit, onDismiss: () -> Unit) {
+    val presenter = koinInject<PlayerRegistrationPresenter>()
+    val scope = rememberCoroutineScope()
+    var accountEmail by remember { mutableStateOf<String?>(null) }
+    var name by remember { mutableStateOf("") }
+    var country by remember { mutableStateOf<String?>(null) }
+    var email by remember { mutableStateOf("") }
+    var details by remember { mutableStateOf(EmaDetailsForm()) }
+    var photo by remember { mutableStateOf<SelectedImage?>(null) }
+    var food by remember { mutableStateOf("") }
+    var consent by remember { mutableStateOf(false) }
+    val fields = settings?.extras.orEmpty()
+    var extras by remember { mutableStateOf(RegistrationExtras.defaults(fields)) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<UiText?>(null) }
+    LaunchedEffect(Unit) { accountEmail = presenter.accountEmail() }
+    error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
+    val chosen = country
+    val sameCountry = chosen != null && sameCountryAs(chosen, tournament.hostCountry, ::normalizedFlagCountryCode)
+    TrackedDialog("NoEmaRegister") {
+        AlertDialog(
+            onDismissRequest = { if (!busy) onDismiss() },
+            title = { MtsDialogTitle(stringResource(Res.string.preg_no_ema_title), subtitle = tournament.name) },
+            text = {
+                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text(stringResource(Res.string.preg_no_ema_info), style = MaterialTheme.typography.bodySmall)
+                    RegistrationFieldTitle(stringResource(Res.string.preg_name))
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(80) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("no-ema-name"),
+                    )
+                    RegistrationFieldTitle(stringResource(Res.string.preg_no_ema_country))
+                    CountrySelectField(
+                        selectedCode = country,
+                        onCountrySelected = { country = it },
+                        label = stringResource(Res.string.preg_no_ema_country),
+                        required = true,
+                        modifier = Modifier.fillMaxWidth().testTag("no-ema-country"),
+                    )
+                    if (accountEmail == null) {
+                        RegistrationFieldTitle(stringResource(Res.string.preg_email))
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = { email = it.trim() },
+                            supportingText = { Text(stringResource(Res.string.preg_email_hint)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
+                        )
+                    }
+                    when {
+                        chosen == null -> Text(stringResource(Res.string.preg_no_ema_choose_country), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        sameCountry -> EmaDetailsFields(details, { details = it }, photo, { photo = it }, name)
+                        else -> OtherCountryNotice(settings?.closesOn)
+                    }
+                    if (fields.isNotEmpty()) {
+                        HorizontalDivider()
+                        RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
+                    }
+                    FoodFields(food, { food = it }, consent, { consent = it })
+                    if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
+                    MtsDialogScrollButtons {
+                        Button(
+                            enabled = !busy &&
+                                name.trim().length >= 2 &&
+                                chosen != null &&
+                                (accountEmail != null || email.contains('@')) &&
+                                (!sameCountry || details.isComplete) &&
+                                (food.isBlank() || consent) &&
+                                RegistrationExtras.firstMissing(fields, extras) == null,
+                            onClick = {
+                                val code = chosen ?: return@Button
+                                busy = true
+                                scope.launch {
+                                    val request = NoEmaRegistrationRequest(
+                                        name = name,
+                                        country = code,
+                                        email = accountEmail ?: email,
+                                        foodRestrictions = food,
+                                        consent = consent,
+                                        extras = RegistrationExtras.clean(fields, extras),
+                                        nationalId = if (sameCountry) details.nationalId else "",
+                                        address = if (sameCountry) details.address else "",
+                                        postalCode = if (sameCountry) details.postalCode else "",
+                                        phone = if (sameCountry) details.phone else "",
+                                        photo = photo?.takeIf { sameCountry }?.let { RegistrationPhoto(it.contentType, it.bytes) },
+                                    )
+                                    when (val result = presenter.registerWithoutEma(tournament.id, request)) {
+                                        is AppResult.Success -> onDone(result.value)
+                                        is AppResult.Failure -> error = result.error.toUiText()
+                                    }
+                                    busy = false
+                                }
+                            },
+                            modifier = Modifier.testTag("no-ema-submit"),
+                        ) { ButtonText(stringResource(Res.string.preg_register)) }
+                        TextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.action_cancel)) }
+                    }
+                }
+            },
+            confirmButton = ButtonsInContent,
+        )
+    }
+}
+
+/** What the federation needs, with what happens next. Only for a person from the country of the tournament. */
+@Composable
+private fun EmaDetailsFields(
+    details: EmaDetailsForm,
+    onDetails: (EmaDetailsForm) -> Unit,
+    photo: SelectedImage?,
+    onPhoto: (SelectedImage?) -> Unit,
+    name: String,
+) {
+    NoEmaNotice(
+        title = stringResource(Res.string.preg_no_ema_same_title),
+        text = stringResource(Res.string.preg_no_ema_same),
+        color = MtsTheme.colors.link,
+        modifier = Modifier.testTag("no-ema-same-country"),
+    )
+    @Composable
+    fun field(title: StringResource, value: String, tag: String, keyboard: KeyboardType = KeyboardType.Text, onValue: (String) -> Unit) {
+        RegistrationFieldTitle(stringResource(title))
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValue,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboard),
+            modifier = Modifier.fillMaxWidth().testTag(tag),
+        )
+    }
+    field(Res.string.preg_national_id, details.nationalId, "no-ema-national-id") { onDetails(details.copy(nationalId = it.take(40))) }
+    field(Res.string.preg_address, details.address, "no-ema-address") { onDetails(details.copy(address = it.take(200))) }
+    field(Res.string.preg_postal_code, details.postalCode, "no-ema-postal-code") { onDetails(details.copy(postalCode = it.take(20))) }
+    field(Res.string.preg_phone, details.phone, "no-ema-phone", KeyboardType.Phone) { onDetails(details.copy(phone = it.take(40))) }
+    RegistrationFieldTitle(stringResource(Res.string.preg_photo_optional))
+    PhotoEditor(
+        photoUrl = photo?.dataUrl,
+        hasOwnPhoto = photo != null,
+        name = name,
+        onUpload = { contentType, bytes ->
+            onPhoto(SelectedImage("photo", contentType, bytes))
+            null
+        },
+        onRemove = {
+            onPhoto(null)
+            null
+        },
+        photoSize = 96.dp,
+        showSourceInfo = false,
+        modifier = Modifier.fillMaxWidth().testTag("no-ema-photo"),
+    )
+    Text(stringResource(Res.string.preg_private_details), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** A person from another country: it gets its EMA number itself, before the close, or it loses the place. */
+@Composable
+private fun OtherCountryNotice(closesOn: String?) {
+    val deadline = if (closesOn != null) {
+        stringResource(Res.string.preg_no_ema_other_deadline, formatLocalizedDate(closesOn))
+    } else {
+        stringResource(Res.string.preg_no_ema_other_deadline_open)
+    }
+    NoEmaNotice(
+        title = stringResource(Res.string.preg_no_ema_other_title),
+        text = "${stringResource(Res.string.preg_no_ema_other)}\n$deadline",
+        color = MtsTheme.colors.warning,
+        modifier = Modifier.testTag("no-ema-other-country"),
+    )
+}
+
+/** A notice of the dialog: a title with an icon in [color], and its text, on a card with a border of that color. */
+@Composable
+private fun NoEmaNotice(title: String, text: String, color: Color, modifier: Modifier = Modifier) {
+    Card(
+        modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(1.dp, color),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                Icon(Icons.Default.Badge, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = color)
+            }
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

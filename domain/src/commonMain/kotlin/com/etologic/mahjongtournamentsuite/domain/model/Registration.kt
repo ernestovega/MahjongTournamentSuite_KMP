@@ -53,6 +53,8 @@ data class PublicRegistration(
     val teamId: String? = null,
     /** The photo of the account of the person, or else the one of its EMA player. Public. */
     val photoUrl: String? = null,
+    /** The person registered without an EMA number and waits for it. Then [emaId] is `noema-...`: never show it. */
+    val emaPending: Boolean = false,
 )
 
 data class RegistrationTeam(
@@ -103,17 +105,34 @@ data class AdminRegistration(
     val fileEmaId: String? = null,
     /** The answers to the extra options of the tournament, by the id of the option. Private. */
     val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
+    /** With [emaPending]: the person is from another country and gets its EMA number itself, before the close. */
+    val emaSelfManaged: Boolean = false,
+    /** With [emaPending] and from the country of the tournament: the details for its EMA registration. Private. */
+    val emaRequest: EmaRequestDetails? = null,
 ) {
     /** The person has no EMA number to play with yet: the draw waits until the organizer picks the right one. */
     val hasEmaProblem: Boolean get() = problems.any { it in EMA_PROBLEMS }
 
-    /** The EMA number to show: the one of the file when the row of the import has none. */
-    val shownEmaId: String get() = fileEmaId ?: emaId
+    /** The person registered without an EMA number and waits for it (docs/registrations.md, "Without an EMA number"). */
+    val emaPending: Boolean get() = EMA_PENDING in problems
+
+    /** The EMA number to show: the one of the file when the row of the import has none, nothing while it is pending. */
+    val shownEmaId: String get() = if (emaPending) "" else fileEmaId ?: emaId
 
     companion object {
-        val EMA_PROBLEMS = setOf("INVALID_EMA", "DUPLICATE_EMA", "EMA_NOT_FOUND")
+        const val EMA_PENDING = "EMA_PENDING"
+        val EMA_PROBLEMS = setOf("INVALID_EMA", "DUPLICATE_EMA", "EMA_NOT_FOUND", EMA_PENDING)
     }
 }
+
+/** What the federation needs to register a person at the EMA. Only the organizers see it. */
+data class EmaRequestDetails(
+    val nationalId: String,
+    val address: String,
+    val postalCode: String,
+    val phone: String,
+    val photoUrl: String? = null,
+)
 
 data class AdminRegistrations(
     val settings: RegistrationSettings,
@@ -156,6 +175,10 @@ data class OwnRegistration(
     val sharedEmail: Boolean = false,
     /** The answers to the extra options of the tournament. */
     val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
+    /** Registered without an EMA number, which is pending. Then [emaId] is `noema-...`: never show it. */
+    val emaPending: Boolean = false,
+    /** With [emaPending]: from another country, the person gets its number itself and writes it here. */
+    val emaSelfManaged: Boolean = false,
 )
 
 data class RegisterRequest(
@@ -179,13 +202,40 @@ data class RegisterResult(
     val manageToken: String?,
 )
 
-/** A person without an EMA number writes to the organization of the tournament. */
-data class NoEmaNumberRequest(
+/**
+ * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01). Only the federation of its
+ * country registers it at the EMA: from the country of the tournament ([sameCountryAs]) the organization asks for it
+ * with [nationalId], [address], [postalCode], [phone] and the optional [photo]; from another country the person gets
+ * it itself, and those details stay empty.
+ */
+data class NoEmaRegistrationRequest(
     val name: String,
+    /** The three-letter EMA code of the country of the person. */
     val country: String,
+    /** Without an account, the email that gets the link to confirm. */
     val email: String,
-    val message: String,
+    val foodRestrictions: String,
+    val consent: Boolean,
+    val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
+    val nationalId: String = "",
+    val address: String = "",
+    val postalCode: String = "",
+    val phone: String = "",
+    val photo: RegistrationPhoto? = null,
 )
+
+/** A photo for the EMA registration: a small square image of the person. */
+class RegistrationPhoto(val contentType: String, val bytes: ByteArray)
+
+/**
+ * True when the person of [personCountry] (a three-letter EMA code) is from [hostCountry] (the two-letter code of a
+ * tournament): then the federation of the tournament registers it at the EMA. [iso2Of] turns a three-letter code into a
+ * two-letter one.
+ */
+fun sameCountryAs(personCountry: String, hostCountry: String, iso2Of: (String) -> String?): Boolean {
+    val code = iso2Of(personCountry.trim().uppercase()) ?: return false
+    return code.isNotEmpty() && code == hostCountry.trim().uppercase()
+}
 
 /** What an organizer changes in one registration. Null keeps the value. */
 data class RegistrationUpdate(
@@ -259,15 +309,21 @@ enum class RegistrationErrorCode {
     EXTRAS_LOCKED,
     EXTRAS_REQUIRED,
     FOOD_TOO_LONG,
+    HAS_EMA_NUMBER,
     IMPORT_PROBLEMS,
     INCOMPLETE_TEAMS,
+    INVALID_ADDRESS,
     INVALID_CLOSE_DATE,
+    INVALID_COUNTRY,
     INVALID_CURRENCY,
     INVALID_EMAIL,
     INVALID_EXTRAS,
     INVALID_FEE,
     INVALID_MAX_PLAYERS,
     INVALID_NAME,
+    INVALID_NATIONAL_ID,
+    INVALID_PHONE,
+    INVALID_POSTAL_CODE,
     INVALID_SLUG,
     INVALID_TEAM_NAME,
     LINK_EXPIRED,
@@ -282,6 +338,7 @@ enum class RegistrationErrorCode {
     NOT_WAITING,
     PARTIAL_TEAM,
     PENDING,
+    PHOTO_TOO_BIG,
     REGISTRATION_CLOSED,
     REGISTRATION_NOT_FOUND,
     REGISTRATION_OPEN,

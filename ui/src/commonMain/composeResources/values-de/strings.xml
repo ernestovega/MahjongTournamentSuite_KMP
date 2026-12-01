@@ -823,4 +823,11 @@ Die erste, die klappt, gewinnt</string>
     <string name="credits_gong_text">„Gong or Bell, vibrant“ von stephan. Gemeinfrei, über Wikimedia Commons. Der Timer spielt ihn zu Beginn einer Runde.</string>
     <string name="credits_twemoji_title">Flaggen und Symbole</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc und weitere Mitwirkende. Lizenz CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">Deine Anmeldung hat schon eine EMA-Nummer.</string>
+    <string name="registration_error_invalid_country">Wähle dein Land.</string>
+    <string name="registration_error_invalid_national_id">Gib deine Ausweisnummer an.</string>
+    <string name="registration_error_invalid_address">Gib deine Adresse an.</string>
+    <string name="registration_error_invalid_postal_code">Gib deine Postleitzahl an.</string>
+    <string name="registration_error_invalid_phone">Gib deine Telefonnummer an.</string>
+    <string name="registration_error_photo_too_big">Das Foto ist zu groß. Wähle ein kleineres.</string>
 </resources>

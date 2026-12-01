@@ -6,7 +6,7 @@ import type { Language } from "./i18n";
  */
 export type BuiltRegistrationEmail = { subject: string; text: string; html: string };
 
-type Paragraphs = { subject: string; paragraphs: string[]; action?: { label: string; link: string } };
+export type Paragraphs = { subject: string; paragraphs: string[]; action?: { label: string; link: string } };
 
 type Texts = {
   verifySubject: (t: string) => string;
@@ -411,13 +411,18 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function build(email: Paragraphs): BuiltRegistrationEmail {
+export function build(email: Paragraphs): BuiltRegistrationEmail {
   const textParts = [...email.paragraphs];
   if (email.action) textParts.push(`${email.action.label}: ${email.action.link}`);
   const html = email.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br>")}</p>`).join("")
     + (email.action ? `<p><a href="${escapeHtml(email.action.link)}">${escapeHtml(email.action.label)}</a></p>` : "");
   // eslint-disable-next-line no-control-regex
   return { subject: email.subject.replace(/[\u0000-\u001f\u007f]+/g, " ").trim(), text: textParts.join("\n\n"), html };
+}
+
+/** The label of the link that opens the own registration, for the emails of other files. */
+export function manageActionLabel(language: Language): string {
+  return TEXTS[language].manageAction;
 }
 
 export function verifyEmail(language: Language, p: { tournament: string; person: string; link: string; sharedEmail?: boolean }): BuiltRegistrationEmail {
@@ -431,7 +436,7 @@ export function verifyEmail(language: Language, p: { tournament: string; person:
 
 export function registeredEmail(
   language: Language,
-  p: { tournament: string; person: string; link: string; waitingPosition: number | null; sharedEmail?: boolean },
+  p: { tournament: string; person: string; link: string; waitingPosition: number | null; sharedEmail?: boolean; note?: string },
 ): BuiltRegistrationEmail {
   const t = TEXTS[language];
   const waiting = p.waitingPosition != null;
@@ -439,6 +444,8 @@ export function registeredEmail(
     subject: waiting ? t.waitingSubject(p.tournament) : t.confirmedSubject(p.tournament),
     paragraphs: [
       waiting ? t.waitingBody(p.tournament, p.person, p.waitingPosition!) : t.confirmedBody(p.tournament, p.person),
+      // For example the EMA number that is pending (registrationEmaEmails.ts).
+      ...(p.note ? [p.note] : []),
       ...(p.sharedEmail ? [t.sharedEmailNote] : []),
       t.manageIntro,
     ],

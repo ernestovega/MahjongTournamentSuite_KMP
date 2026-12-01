@@ -77,6 +77,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.reg_col_food
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_player
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_team
 import mahjongtournamentsuite.adminapp.generated.resources.reg_edit
+import mahjongtournamentsuite.adminapp.generated.resources.reg_ema_pending
 import mahjongtournamentsuite.adminapp.generated.resources.reg_email
 import mahjongtournamentsuite.adminapp.generated.resources.reg_filter_all
 import mahjongtournamentsuite.adminapp.generated.resources.reg_filter_problems
@@ -304,7 +305,7 @@ internal fun RegistrationRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 NameLine(displayName, registration.country)
                 Text(
-                    listOfNotNull("EMA ${registration.shownEmaId}", teamName.takeIf { isTeams }).joinToString(" · "),
+                    listOfNotNull(emaLabel(registration), teamName.takeIf { isTeams }).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -323,7 +324,7 @@ internal fun RegistrationRow(
         } else {
             Column(Modifier.weight(0.34f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 NameLine(displayName, registration.country)
-                Text("EMA ${registration.shownEmaId}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(emaLabel(registration), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ProblemLines(registration.problems.filter { it in AdminRegistration.EMA_PROBLEMS })
             }
             Column(Modifier.weight(0.3f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -375,6 +376,10 @@ private fun NameLine(name: String, country: String) {
 }
 
 /** What the import found wrong in the row, for the organizer to fix it. */
+/** "EMA 10990001", or "EMA pending" for a person who registered without one. */
+@Composable
+internal fun emaLabel(registration: AdminRegistration): String = if (registration.emaPending) stringResource(Res.string.reg_ema_pending) else "EMA ${registration.shownEmaId}"
+
 @Composable
 internal fun ProblemLines(problems: List<String>) {
     problems.forEach { problem ->

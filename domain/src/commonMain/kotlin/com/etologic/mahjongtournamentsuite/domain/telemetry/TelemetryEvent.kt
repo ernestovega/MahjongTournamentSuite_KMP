@@ -369,8 +369,11 @@ object TelemetryRegistrationAction {
     const val TEAM_MEMBER_ADDED = "team_member_added"
     const val TEAM_MEMBER_REMOVED = "team_member_removed"
 
-    /** A person without an EMA number wrote to the organization. */
-    const val NO_EMA_MESSAGE = "no_ema_message"
+    /** A person without an EMA number registered, with the number pending. */
+    const val NO_EMA_REGISTERED = "no_ema_registered"
+
+    /** A person from another country wrote the EMA number that its federation gave it. */
+    const val EMA_NUMBER_SENT = "ema_number_sent"
 
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(
@@ -384,7 +387,8 @@ object TelemetryRegistrationAction {
         TEAM_LEFT,
         TEAM_MEMBER_ADDED,
         TEAM_MEMBER_REMOVED,
-        NO_EMA_MESSAGE,
+        NO_EMA_REGISTERED,
+        EMA_NUMBER_SENT,
     )
 }
 

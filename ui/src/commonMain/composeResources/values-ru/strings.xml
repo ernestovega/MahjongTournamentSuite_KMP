@@ -829,4 +829,11 @@
     <string name="credits_gong_text">«Gong or Bell, vibrant», автор stephan. Общественное достояние, через Wikimedia Commons. Таймер играет его в начале раунда.</string>
     <string name="credits_twemoji_title">Флаги и значки</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc и другие участники. Лицензия CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">У вашей регистрации уже есть номер EMA.</string>
+    <string name="registration_error_invalid_country">Выберите страну.</string>
+    <string name="registration_error_invalid_national_id">Укажите номер удостоверения личности.</string>
+    <string name="registration_error_invalid_address">Укажите адрес.</string>
+    <string name="registration_error_invalid_postal_code">Укажите почтовый индекс.</string>
+    <string name="registration_error_invalid_phone">Укажите номер телефона.</string>
+    <string name="registration_error_photo_too_big">Фото слишком большое. Выберите поменьше.</string>
 </resources>

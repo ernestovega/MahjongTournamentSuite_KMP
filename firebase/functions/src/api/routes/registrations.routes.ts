@@ -11,9 +11,11 @@ import {
   leaveOwnTeam,
   ownRegistration,
   register,
+  registerWithoutEma,
   removeOwnTeamMember,
   renameOwnTeam,
   requestWithoutEmaNumber,
+  setOwnEmaNumber,
   updateOwnRegistration,
 } from "../../services/registrationsService";
 import { assertSafeDocumentId, unauthenticated } from "../httpError";
@@ -122,6 +124,11 @@ export function registrationsRouter(): Router {
     res.status(200).json({ ok: true });
   }));
 
+  // The person from another country writes the EMA number that its federation gave it. The organization gets an email.
+  router.put("/:tournamentId/me/ema", personMailLimit, allMailLimit, handle(async (req, res, caller) => {
+    res.status(200).json(await setOwnEmaNumber({ ...caller, emaId: body(req).emaId }));
+  }));
+
   router.post("/:tournamentId/me/team", handle(async (req, res, caller) => {
     res.status(200).json(await createOwnTeam({ ...caller, name: body(req).name }));
   }));
@@ -144,8 +151,38 @@ export function registrationsRouter(): Router {
     res.status(200).json(await removeOwnTeamMember({ ...caller, emaId: pathParam(req, "emaId") }));
   }));
 
-  router.post("/:tournamentId/no-ema", messageLimit, allMailLimit, handle(async (req, res, caller) => {
+  // A person without an EMA number registers with it pending (docs/registrations.md, "Without an EMA number"). The apps
+  // before 2026-12 only sent a message to the organization: a body without `register` keeps doing that.
+  // A registration counts as one; the old message keeps its own small limit. Each email registers a few people at most.
+  const isNoEmaRegistration = (req: Request) => (req.body as { register?: unknown } | undefined)?.register === true;
+  const noEmaMessageLimit = (req: Request, res: Response, next: NextFunction) => (isNoEmaRegistration(req) ? next() : messageLimit(req, res, next));
+  const noEmaRegisterLimit = (req: Request, res: Response, next: NextFunction) => (isNoEmaRegistration(req) ? registerLimit(req, res, next) : next());
+  const noEmaEmailLimit = rateLimit({
+    windowMs: 60 * 60_000,
+    max: 5,
+    key: (req) => `${String(req.params.tournamentId ?? "")}|${String((req.body as { email?: unknown } | undefined)?.email ?? "").trim().toLowerCase()}`,
+  });
+  router.post("/:tournamentId/no-ema", noEmaRegisterLimit, noEmaMessageLimit, noEmaEmailLimit, allMailLimit, handle(async (req, res, caller) => {
     const input = body(req);
+    if (input.register === true) {
+      res.status(200).json(await registerWithoutEma({
+        tournamentId: caller.tournamentId,
+        uid: caller.uid,
+        name: input.name,
+        country: input.country,
+        email: input.email,
+        foodRestrictions: input.foodRestrictions,
+        consent: input.consent === true,
+        extras: input.extras,
+        nationalId: input.nationalId,
+        address: input.address,
+        postalCode: input.postalCode,
+        phone: input.phone,
+        photo: input.photo,
+        language: caller.language,
+      }));
+      return;
+    }
     await requestWithoutEmaNumber({
       tournamentId: caller.tournamentId, name: input.name, country: input.country, email: input.email, message: input.message,
     });
