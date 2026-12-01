@@ -5,29 +5,32 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import kotlin.concurrent.thread
 
-actual fun prepareGongSound() {
-    thread(isDaemon = true, name = "gong-sound") { GongSound.pcm }
+private var pcm: Pair<Int, ShortArray>? = null
+
+internal actual fun prepareGongPlatform(wav: ByteArray) {
+    if (pcm == null) pcm = GongSound.pcmOf(wav)
 }
 
-actual fun playGongSound() {
+internal actual fun playGongPlatform(wav: ByteArray) {
+    val (rate, samples) = pcm ?: GongSound.pcmOf(wav).also { pcm = it }
+    if (samples.isEmpty()) return
     thread(isDaemon = true, name = "gong-sound") {
         runCatching {
-            val pcm = GongSound.pcm
             val track = AudioTrack.Builder()
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 .setAudioFormat(
                     AudioFormat.Builder()
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(GongSound.SAMPLE_RATE)
+                        .setSampleRate(rate)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .build(),
                 )
                 .setTransferMode(AudioTrack.MODE_STATIC)
-                .setBufferSizeInBytes(pcm.size * 2)
+                .setBufferSizeInBytes(samples.size * 2)
                 .build()
-            track.write(pcm, 0, pcm.size)
+            track.write(samples, 0, samples.size)
             track.play()
-            Thread.sleep(pcm.size * 1000L / GongSound.SAMPLE_RATE + 300)
+            Thread.sleep(samples.size * 1000L / rate + 300)
             track.release()
         }
     }

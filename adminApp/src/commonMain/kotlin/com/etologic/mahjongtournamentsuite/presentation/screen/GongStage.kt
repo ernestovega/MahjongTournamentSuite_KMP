@@ -61,9 +61,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import com.etologic.mahjongtournamentsuite.presentation.components.keyboardInUse
+import com.etologic.mahjongtournamentsuite.presentation.platform.GongSound
 import com.etologic.mahjongtournamentsuite.presentation.platform.hideSystemPointer
-import com.etologic.mahjongtournamentsuite.presentation.platform.playGongSound
-import com.etologic.mahjongtournamentsuite.presentation.platform.prepareGongSound
 import com.etologic.mahjongtournamentsuite.presentation.theme.GongPalette
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -156,7 +155,7 @@ internal class GongStageState(waiting: Boolean, private val scope: CoroutineScop
                     launch { malletScale.animateTo(1f, tween(SWING_MS, easing = SWING_EASING)) }
                     malletAngle.animateTo(0f, tween(SWING_MS, easing = SWING_EASING))
                 }
-                playGongSound()
+                launch { GongSound.play() }
                 val started = async { start?.invoke() }
                 if (!reduceMotion) {
                     launch {
@@ -219,8 +218,8 @@ internal fun GongStageSync(
     val ring by rememberUpdatedState(ringWhenStarted)
     LaunchedEffect(gong, waiting) {
         if (waiting) {
-            prepareGongSound()
             gong.comeBack(reduceMotion)
+            GongSound.prepare()
         } else if (!gong.striking && gong.reveal.value < 1f) {
             if (ring()) {
                 gong.strike(REMOTE_HIT, reduceMotion, start = null, stillWaiting = { false })
