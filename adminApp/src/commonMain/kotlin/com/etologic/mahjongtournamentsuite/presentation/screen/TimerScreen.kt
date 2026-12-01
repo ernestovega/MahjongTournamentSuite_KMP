@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -189,59 +190,74 @@ fun TimerStandaloneScreen(
         MtsBrandTheme(state.tournament?.let { organizationColor(it.primaryColor) }) {
             Surface(modifier = Modifier.fillMaxSize().appFocusGroup()) {
                 // Edge to edge: the background fills the whole window, the content stays clear of the system bars and the cutout.
-                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                    TimerContent(
-                        controller = controller,
-                        themePreference = themeController.preference,
-                        onToggleTheme = themeController.onTogglePreference,
-                        deviceNowMs = deviceNowMs,
-                        logoBand = if (state.tournament != null && !LocalCompactLayout.current) {
-                            // The projection has the header of the projected ranking: the name of the tournament over
-                            // the logos of its organizers. The round lines up with the whole of it.
-                            TimerLogoBand(top = 24.dp, height = if (separateControls) TIMER_HEADER_HEIGHT else TIMER_LOGO_SIZE)
-                        } else {
-                            null
-                        },
-                        separateControls = separateControls,
-                        gongShade = gongShade,
-                    )
-                    // The logos of the main organizer (when it has one) and of the EMA: at the top corners on a wide
-                    // screen, and at the bottom corners on a phone, where the round and its buttons fill the top.
-                    val wideProjection = separateControls && !LocalCompactLayout.current
+                // The shade behind the big gong darkens the whole screen, the logos too, so it covers this Box.
+                val shadeArea = remember { GongShadeArea() }
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().onPlaced { shadeArea.root = it }) {
+                    val compact = LocalCompactLayout.current
+                    val wideProjection = separateControls && !compact
+                    // On a phone the logos go on their own line under the buttons, so they never cover the text or the
+                    // buttons of the Timer.
+                    val bottomLogos = compact && state.tournament != null
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            TimerContent(
+                                controller = controller,
+                                themePreference = themeController.preference,
+                                onToggleTheme = themeController.onTogglePreference,
+                                deviceNowMs = deviceNowMs,
+                                logoBand = if (state.tournament != null && !compact) {
+                                    // The projection has the header of the projected ranking: the name of the tournament
+                                    // over the logos of its organizers. The round lines up with the whole of it.
+                                    TimerLogoBand(top = 24.dp, height = if (separateControls) TIMER_HEADER_HEIGHT else TIMER_LOGO_SIZE)
+                                } else {
+                                    null
+                                },
+                                separateControls = separateControls,
+                                gongShade = gongShade,
+                                shadeArea = shadeArea,
+                            )
+                        }
+                        state.tournament?.takeIf { bottomLogos }?.let { tournament ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Bottom,
+                            ) {
+                                TimerLogos(
+                                    tournament = tournament,
+                                    running = state.isRunning || separateControls,
+                                    logoSize = TIMER_COMPACT_LOGO_SIZE,
+                                    showOrganizerLogo = if (separateControls) display?.showOrganizerLogo ?: true else showOrganizerLogo,
+                                    onShowOrganizerLogo = { showOrganizerLogo = it },
+                                    showEmaLogo = if (separateControls) display?.showEmaLogo ?: true else showEmaLogo,
+                                    onShowEmaLogo = { showEmaLogo = it },
+                                    gongShade = gongShade,
+                                    organizerModifier = Modifier,
+                                    emaModifier = Modifier,
+                                )
+                            }
+                        }
+                    }
+                    // The logos of the main organizer (when it has one) and of the EMA: the header of the ranking on a
+                    // projection, the top corners of a wide screen with the buttons, and their own line on a phone.
                     if (wideProjection) {
                         state.tournament?.let { tournament ->
                             TimerProjectionHeader(tournament, display ?: TimerDisplayControl(), gongShade)
                         }
                     }
-                    state.tournament?.takeIf { !wideProjection }?.let { tournament ->
-                        val compact = LocalCompactLayout.current
-                        val logoSize = if (compact) TIMER_COMPACT_LOGO_SIZE else TIMER_LOGO_SIZE
-                        val padding = if (compact) 16.dp else 24.dp
-                        // With the Timer control the room never sees the switches: they are there.
-                        val running = state.isRunning || separateControls
-                        tournament.mainOrganizerLogo()?.let { logoUrl ->
-                            ProjectionLogo(
-                                running = running,
-                                showWhileRunning = if (separateControls) display?.showOrganizerLogo ?: true else showOrganizerLogo,
-                                onShowWhileRunningChange = { showOrganizerLogo = it },
-                                modifier = Modifier.align(if (compact) Alignment.BottomStart else Alignment.TopStart).padding(padding).shadedBy(gongShade),
-                            ) {
-                                OrganizationLogo(
-                                    name = tournament.mainOrganizerName(),
-                                    logoUrl = logoUrl,
-                                    primaryColor = tournament.primaryColor,
-                                    size = logoSize,
-                                )
-                            }
-                        }
-                        ProjectionLogo(
-                            running = running,
-                            showWhileRunning = if (separateControls) display?.showEmaLogo ?: true else showEmaLogo,
-                            onShowWhileRunningChange = { showEmaLogo = it },
-                            modifier = Modifier.align(if (compact) Alignment.BottomEnd else Alignment.TopEnd).padding(padding).shadedBy(gongShade),
-                        ) {
-                            EmaLogo(size = logoSize)
-                        }
+                    state.tournament?.takeIf { !wideProjection && !bottomLogos }?.let { tournament ->
+                        TimerLogos(
+                            tournament = tournament,
+                            running = state.isRunning || separateControls,
+                            logoSize = TIMER_LOGO_SIZE,
+                            showOrganizerLogo = if (separateControls) display?.showOrganizerLogo ?: true else showOrganizerLogo,
+                            onShowOrganizerLogo = { showOrganizerLogo = it },
+                            showEmaLogo = if (separateControls) display?.showEmaLogo ?: true else showEmaLogo,
+                            onShowEmaLogo = { showEmaLogo = it },
+                            gongShade = gongShade,
+                            organizerModifier = Modifier.align(Alignment.TopStart).padding(24.dp),
+                            emaModifier = Modifier.align(Alignment.TopEnd).padding(24.dp),
+                        )
                     }
                     // A new best hand of the tournament and every chicken hand, big over the clock for a few seconds
                     // (Ernesto, 2026-11-30). A Timer without a tournament has no hands.
@@ -311,6 +327,49 @@ private val TIMER_HEADER_HEIGHT = 128.dp
 /** A name for one open projection, so the control counts them apart. */
 internal fun newProjectionId(): String = kotlin.random.Random.nextLong().toULong().toString(36)
 
+/** The logo of the main organizer (when it has one) and the EMA logo, each with its switch while the clock stops. */
+@Composable
+private fun TimerLogos(
+    tournament: Tournament,
+    running: Boolean,
+    logoSize: Dp,
+    showOrganizerLogo: Boolean,
+    onShowOrganizerLogo: (Boolean) -> Unit,
+    showEmaLogo: Boolean,
+    onShowEmaLogo: (Boolean) -> Unit,
+    gongShade: MutableFloatState,
+    organizerModifier: Modifier,
+    emaModifier: Modifier,
+) {
+    // The EMA logo stays on the right even when the organizer has no logo.
+    val organizerLogo = tournament.mainOrganizerLogo()
+    if (organizerLogo != null) {
+        ProjectionLogo(
+            running = running,
+            showWhileRunning = showOrganizerLogo,
+            onShowWhileRunningChange = onShowOrganizerLogo,
+            modifier = organizerModifier.shadedBy(gongShade),
+        ) {
+            OrganizationLogo(
+                name = tournament.mainOrganizerName(),
+                logoUrl = organizerLogo,
+                primaryColor = tournament.primaryColor,
+                size = logoSize,
+            )
+        }
+    } else {
+        Spacer(organizerModifier)
+    }
+    ProjectionLogo(
+        running = running,
+        showWhileRunning = showEmaLogo,
+        onShowWhileRunningChange = onShowEmaLogo,
+        modifier = emaModifier.shadedBy(gongShade),
+    ) {
+        EmaLogo(size = logoSize)
+    }
+}
+
 /** Where the logos at the top of a wide screen start and how tall they are, so the round lines up with them. */
 internal class TimerLogoBand(val top: Dp, val height: Dp)
 
@@ -352,6 +411,8 @@ internal fun TimerContent(
     separateControls: Boolean = false,
     /** Set to how much the screen darkens behind the big gong, from 0 to 1, for what the Timer draws around it. */
     gongShade: MutableFloatState? = null,
+    /** The area the shade behind the big gong covers. Null: the Timer itself. */
+    shadeArea: GongShadeArea? = null,
 ) {
     val scope = rememberCoroutineScope()
     val state by controller.state.collectAsState()
@@ -413,7 +474,8 @@ internal fun TimerContent(
     )
     val gongShown = gong.visible
     // The screen darkens around the gong like behind the alerts, and lights up again as the gong goes.
-    val shadeArea = remember { GongShadeArea() }
+    val ownShadeArea = remember { GongShadeArea() }
+    val shade = shadeArea ?: ownShadeArea
     if (gongShade != null) {
         LaunchedEffect(gong) { snapshotFlow { 1f - gong.reveal.value }.collect { gongShade.floatValue = it } }
     }
@@ -637,7 +699,7 @@ internal fun TimerContent(
                         reduceMotion = reduceMotion,
                         contentDescription = stringResource(Res.string.timer_start),
                         focusRequester = startFocusRequester,
-                        shadeArea = shadeArea,
+                        shadeArea = shade,
                         onStrike = { controller.play() },
                         stillWaiting = { !controller.state.value.isStarted },
                         modifier = if (separateControls) {
@@ -865,19 +927,24 @@ internal fun TimerContent(
                 }
             },
         ),
-        modifier = Modifier.fillMaxSize().onPlaced { shadeArea.root = it },
+        modifier = Modifier.fillMaxSize().onPlaced { if (shadeArea == null) ownShadeArea.root = it },
     ) { (topMeasurables, timeMeasurables, bottomMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val topPlaceable = topMeasurables.first().measure(loose)
         val bottomPlaceable = bottomMeasurables.first().measure(loose)
         val margin = maxOf(topPlaceable.height, bottomPlaceable.height)
-        val timeHeight = (constraints.maxHeight - 2 * margin).coerceAtLeast(0)
+        // The time centered on the screen, unless that leaves it less than half of the room between the round and the
+        // buttons (a huge font on a phone): then it takes all of that room.
+        val between = (constraints.maxHeight - topPlaceable.height - bottomPlaceable.height).coerceAtLeast(0)
+        val centered = constraints.maxHeight - 2 * margin
+        val timeTop = if (centered >= between / 2) margin else topPlaceable.height
+        val timeHeight = if (centered >= between / 2) centered else between
         val timePlaceable = timeMeasurables.first().measure(Constraints.fixed(constraints.maxWidth, timeHeight))
         layout(constraints.maxWidth, constraints.maxHeight) {
             topPlaceable.place((constraints.maxWidth - topPlaceable.width) / 2, 0)
             bottomPlaceable.place((constraints.maxWidth - bottomPlaceable.width) / 2, constraints.maxHeight - bottomPlaceable.height)
             // The time goes last, on top: the shade of its gong covers the round and the bar too.
-            timePlaceable.place(0, margin)
+            timePlaceable.place(0, timeTop)
         }
     }
 }
