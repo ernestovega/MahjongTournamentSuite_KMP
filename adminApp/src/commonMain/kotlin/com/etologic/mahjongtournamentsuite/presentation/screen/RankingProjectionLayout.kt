@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,7 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -590,8 +588,9 @@ private fun RankingPodiumStep(
     val nameStyle = MaterialTheme.typography.titleLarge.copy(fontSize = nameSize, lineHeight = nameSize * 1.15f, fontWeight = FontWeight.ExtraBold).inTextFont()
     val nameText = if (row.isMasked) "???" else row.name
     val team = row.team?.takeIf { !row.isMasked && !compact && page.teamHeader != null && it.isNotBlank() }
-    // The line under the name: the place still hidden, or the team (none on a phone).
-    val secondLine = row.isMasked || team != null
+    // The line under the name: the team (none on a phone). A hidden place shows only "???": its step already says which
+    // place it is (Ernesto, 2026-12-01).
+    val secondLine = team != null
     // A place takes the same room hidden and revealed, so the steps do not tell how long a hidden name is: room for a
     // name of two lines and the line under it. What a place does not use goes over its trophy, so the trophy, the
     // photo, the name, the team and the numbers keep together (Ernesto, 2026-12-01).
@@ -656,19 +655,9 @@ private fun RankingPodiumStep(
                 .padding(horizontal = namePadding)
                 .then(if (page.showPhoto) Modifier else Modifier.onGloballyPositioned { onAnchor(it.boundsInRoot()) }),
         )
-        if (secondLine) {
+        if (team != null) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(top = teamGap).height(underLine)) {
-                if (row.isMasked) {
-                    // Which place waits for the prize giving.
-                    Text(
-                        text = placeLabel,
-                        style = MaterialTheme.typography.labelLarge.copy(fontSize = labelSize * 1.4f, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.12.em),
-                        color = medal,
-                        maxLines = 1,
-                    )
-                } else if (team != null) {
-                    Text(team, style = MaterialTheme.typography.bodyMedium.copy(fontSize = teamSize), color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                Text(team, style = MaterialTheme.typography.bodyMedium.copy(fontSize = teamSize), color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         RankingPodiumValues(page, row, valueSize, labelSize, compact, Modifier.padding(top = valuesGap).alpha(if (row.isMasked) 0f else 1f))
@@ -724,8 +713,30 @@ private fun CenteredOver(span: Dp, modifier: Modifier = Modifier, content: @Comp
     }
 }
 
-/** The size of the countdown ring of a wide screen, beside the parts under the title. */
-internal val RANKING_COUNTDOWN_RING_SIZE = 36.dp
+/**
+ * The [title] in the middle of [bandHeight] and the [extras] right under it: the extras never move the title, which
+ * stays in line with the logos beside it whether they show or not.
+ */
+@Composable
+private fun TitleOverExtras(bandHeight: Dp, modifier: Modifier = Modifier, title: @Composable () -> Unit, extras: @Composable () -> Unit) {
+    Layout(contents = listOf(title, extras), modifier = modifier) { (titleMeasurables, extrasMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val titlePlaceable = titleMeasurables.first().measure(loose)
+        val extrasPlaceable = extrasMeasurables.firstOrNull()?.measure(loose)
+        val extrasHeight = extrasPlaceable?.height ?: 0
+        // Room for the extras under the title, and as much over it, so the title stays in the middle.
+        val height = maxOf(bandHeight.roundToPx(), titlePlaceable.height + extrasHeight * 2)
+        val width = maxOf(titlePlaceable.width, extrasPlaceable?.width ?: 0)
+        val titleTop = (height - titlePlaceable.height) / 2
+        layout(width, height) {
+            titlePlaceable.place((width - titlePlaceable.width) / 2, titleTop)
+            extrasPlaceable?.place((width - extrasPlaceable.width) / 2, titleTop + titlePlaceable.height)
+        }
+    }
+}
+
+/** The width of the line of the countdown under the title of a wide screen. */
+internal val RANKING_COUNTDOWN_LINE_WIDTH = 160.dp
 
 /** Alone on a wide screen, the share of the height its sizes come from: the numbers on the steps need the rest. */
 private const val ALONE_STEPS_SHARE = 0.85f
@@ -815,14 +826,19 @@ internal fun RankingProjectionHeader(
                 modifier = Modifier.testTag("ranking_round_line"),
             )
             if (showTitles) {
-                Box(Modifier.padding(top = MtsTheme.spacing.sm).heightIn(min = titleBandHeight), contentAlignment = Alignment.Center) {
-                    RankingTitleCarousel(titles, current, compact = false, scale = 1.3f)
-                }
-            }
-            if (showTitles) {
-                // The dots of the parts right under the title, in the middle; the countdown under them.
-                RankingProjectionFooter(part = part, parts = parts, compact = false)
-                Box(Modifier.padding(top = MtsTheme.spacing.xs)) { countdown() }
+                // The title in the middle of the height of the logos, the dots of its parts right under it and the time
+                // to the next screen a thin line under them: nothing takes room from the list (Ernesto, 2026-12-01).
+                TitleOverExtras(
+                    bandHeight = titleBandHeight,
+                    modifier = Modifier.padding(top = MtsTheme.spacing.sm),
+                    title = { RankingTitleCarousel(titles, current, compact = false, scale = 1.3f) },
+                    extras = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            RankingProjectionFooter(part = part, parts = parts, compact = false)
+                            Box(Modifier.padding(top = MtsTheme.spacing.sm)) { countdown() }
+                        }
+                    },
+                )
             }
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.TopEnd) { emaLogo() }
@@ -965,25 +981,6 @@ internal fun RankingProjectionFooter(
                 }
             }
         }
-    }
-}
-
-/** The seconds to the next part or list, in a ring that empties, beside the parts under the title of a wide screen. */
-@Composable
-internal fun RankingCountdownRing(remaining: Int, total: Int, modifier: Modifier = Modifier) {
-    val size = RANKING_COUNTDOWN_RING_SIZE
-    val progress = rememberSmoothCountdown(remaining, total)
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(
-            progress = progress,
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-            strokeWidth = 3.dp,
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
-        )
-        Text(remaining.toString(), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold).inTextFont())
     }
 }
 
