@@ -17,16 +17,64 @@ export function drawProblem(
   numTablesPerRound: number,
   isTeams = false,
 ): string | null {
+  return checkTables(players, tables, {
+    firstRound: 1, numRounds, numTablesPerRound, isTeams, limit: meetingLimit(players.length, numRounds, isTeams), history: [],
+  });
+}
+
+/**
+ * The check of the rounds left of a tournament in play (docs/player-count-change.md, "During the tournament"): the
+ * [tables] of the rounds from [firstRound] to [numRounds] for [players], the people who still play. The pairs that met
+ * in [played] (the tables of the rounds before) count as meetings. The app allows one more meeting when the rounds left
+ * cannot finish without it in time, so the limit is [roundsLeftMeetingLimit].
+ */
+export function roundsLeftProblem(params: {
+  players: DrawPlayer[];
+  played: DrawTable[];
+  tables: DrawTable[];
+  firstRound: number;
+  numRounds: number;
+  isTeams: boolean;
+}): string | null {
+  const numTablesPerRound = params.players.length / 4;
+  if (params.tables.length !== (params.numRounds - params.firstRound + 1) * numTablesPerRound) {
+    return "The tables do not fit the rounds left and the players.";
+  }
+  return checkTables(params.players, params.tables, {
+    firstRound: params.firstRound,
+    numRounds: params.numRounds,
+    numTablesPerRound,
+    isTeams: params.isTeams,
+    limit: roundsLeftMeetingLimit(params.players.length, params.numRounds, params.isTeams),
+    history: params.played.filter((table) => table.roundId < params.firstRound),
+  });
+}
+
+function checkTables(
+  players: DrawPlayer[],
+  tables: DrawTable[],
+  options: { firstRound: number; numRounds: number; numTablesPerRound: number; isTeams: boolean; limit: number; history: DrawTable[] },
+): string | null {
+  const { firstRound, numRounds, numTablesPerRound, isTeams, limit } = options;
   const playerIds = new Set(players.map((player) => player.id));
   const teamOf = new Map(players.map((player) => [player.id, player.team]));
   if (playerIds.size !== players.length) return "Two players have the same id.";
   const tableKeys = new Set<string>();
-  const limit = meetingLimit(players.length, numRounds, isTeams);
   const pairs = new Map<string, number>();
+  // The meetings of the rounds played, between people who still play.
+  for (const table of options.history) {
+    const sorted = table.playerIds.filter((id) => playerIds.has(id)).sort((a, b) => a - b);
+    for (let i = 0; i < sorted.length; i++) {
+      for (let j = i + 1; j < sorted.length; j++) {
+        const pair = `${sorted[i]}-${sorted[j]}`;
+        pairs.set(pair, (pairs.get(pair) ?? 0) + 1);
+      }
+    }
+  }
   const seenInRound = new Map<number, Set<number>>();
   for (const table of tables) {
     const where = `round ${table.roundId} table ${table.tableId}`;
-    if (!Number.isInteger(table.roundId) || table.roundId < 1 || table.roundId > numRounds) {
+    if (!Number.isInteger(table.roundId) || table.roundId < firstRound || table.roundId > numRounds) {
       return `The round of ${where} is out of range.`;
     }
     if (!Number.isInteger(table.tableId) || table.tableId < 1 || table.tableId > numTablesPerRound) {
@@ -107,5 +155,16 @@ export function repeatFreeSure(players: number, isTeams: boolean): number {
 export function meetingLimit(players: number, rounds: number, isTeams: boolean): number {
   const perBlock = repeatFreeSure(players, isTeams);
   if (perBlock < 1 || rounds <= perBlock) return 1;
+  return 2 * Math.ceil(rounds / perBlock);
+}
+
+/**
+ * The most times two players may sit together when the rounds left of a tournament in play are drawn again: as
+ * [meetingLimit], and at least 2, because the rounds left of a block that already started may not finish without one
+ * more meeting in time (DrawRoundsInBlocksUseCase allows one more meeting from that block on).
+ */
+export function roundsLeftMeetingLimit(players: number, rounds: number, isTeams: boolean): number {
+  const perBlock = repeatFreeSure(players, isTeams);
+  if (perBlock < 1) return 2;
   return 2 * Math.ceil(rounds / perBlock);
 }

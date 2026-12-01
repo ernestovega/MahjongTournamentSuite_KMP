@@ -249,6 +249,8 @@
     <string name="substitution_ill">enfermo, sustituido desde la ronda %1$d</string>
     <string name="substitution_ill_excluded">enfermo, sustituido desde la ronda %1$d, excluido de la clasificación EMA</string>
     <string name="substitution_disqualified">descalificado desde la ronda %1$d</string>
+    <string name="withdrawal_left">se fue desde la ronda %1$d</string>
+    <string name="withdrawal_left_annulled">se fue desde la ronda %1$d, resultados anulados</string>
     <string name="error_schedule_generation">No se ha podido generar el calendario con estos ajustes. Prueba con menos rondas o jugadores e inténtalo de nuevo.</string>
     <string name="no_country">Sin país</string>
     <string name="country_ad">Andorra</string>
@@ -646,6 +648,9 @@
     <string name="registration_error_same_player_count">El torneo ya tiene ese número de jugadores.</string>
     <string name="registration_error_tournament_completed">El torneo ha terminado.</string>
     <string name="registration_error_tournament_started">El torneo ya tiene datos en sus mesas. El sorteo ya no puede cambiar.</string>
+    <string name="registration_error_no_rounds_left">Todas las rondas tienen ya datos en sus mesas. No queda ninguna ronda que volver a sortear.</string>
+    <string name="registration_error_round_started">Mientras tanto una mesa ha recibido datos: las rondas que faltan empiezan ahora en la ronda %1$s. Vuelve atrás y haz el cambio otra vez.</string>
+    <string name="registration_error_tournament_not_started">El torneo aún no ha empezado. Vuelve atrás y haz el cambio otra vez: se sortean todas las rondas.</string>
     <string name="draw_help_button">¿Cómo funciona el sorteo?</string>
     <string name="draw_help_title">Cómo funciona el sorteo</string>
     <string name="draw_help_intro">Las mesas de todas las rondas se sortean de una vez, antes de empezar el torneo. Así funciona:</string>

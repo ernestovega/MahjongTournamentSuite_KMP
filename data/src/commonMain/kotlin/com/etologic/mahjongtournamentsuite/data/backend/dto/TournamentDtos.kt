@@ -228,9 +228,27 @@ data class TournamentPlayerDto(
     val email: String? = null,
     val hasEmail: Boolean = false,
     val substitution: PlayerSubstitutionDto? = null,
+    /** Set when the person left during the tournament (docs/player-count-change.md). */
+    val withdrawal: PlayerWithdrawalDto? = null,
+    /** With teams, the teams the person played for before a change of team during the tournament. */
+    val formerTeams: List<FormerTeamDto> = emptyList(),
+    /** With [formerTeams]: every round counts for the current team. */
+    val teamPointsToCurrent: Boolean = false,
     val displayName: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null,
+)
+
+@Serializable
+data class PlayerWithdrawalDto(
+    val fromRound: Int,
+    val keepsResults: Boolean = true,
+)
+
+@Serializable
+data class FormerTeamDto(
+    val team: Int,
+    val untilRound: Int,
 )
 
 @Serializable

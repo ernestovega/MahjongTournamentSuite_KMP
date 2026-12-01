@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.domain.usecase
 
 import com.etologic.mahjongtournamentsuite.domain.model.RepeatFreeRounds
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -125,6 +126,53 @@ class DrawTournamentScheduleUseCase(
             tables = found.tables,
             usedBackup = true,
             perBlock = if (numRounds > found.perBlock) found.perBlock else 0,
+        )
+    }
+
+    /**
+     * The draw of the rounds left of a tournament that already played some (docs/player-count-change.md, "During the
+     * tournament"): the rounds from [fromRound] to [numRounds] for [slots], the people who still play, with their
+     * numbers and teams. [played] are the tables of the rounds before [fromRound]: two people who met there do not meet
+     * again while the rounds fit without repeats, and teammates never share a table. It goes by blocks with that history
+     * ([DrawRoundsInBlocksUseCase]): when the rounds left cannot finish without a repeat in time, it allows one more
+     * meeting ([TournamentScheduleCalcResult.extraMeetings]). Null when nothing is found in [blocksLimit].
+     */
+    suspend fun roundsLeft(
+        slots: List<TournamentPlayer>,
+        played: List<TournamentTable>,
+        fromRound: Int,
+        numRounds: Int,
+        isTeams: Boolean,
+        maxConcurrency: Int,
+        onProgress: (TournamentScheduleCalcProgress) -> Unit,
+    ): TournamentScheduleCalcResult? {
+        val count = slots.size
+        if (count <= 0 || count % 4 != 0 || fromRound < 1 || fromRound > numRounds || slots.map { it.id }.toSet().size != count) return null
+        val players = slots.sortedBy { it.id }.map { TournamentPlayer(id = it.id, name = "Player ${it.id}", team = if (isTeams) it.team else 0) }
+        val roundIds = (fromRound..numRounds).toList()
+        val seed = Random.Default.nextLong()
+        val found = withContext(Dispatchers.Default) {
+            withTimeoutOrNull(blocksLimit(count / 4, roundIds.size)) {
+                blocks(
+                    playerIds = players.map { it.id },
+                    roundIds = roundIds,
+                    teamOf = if (isTeams) players.associate { it.id to it.team } else emptyMap(),
+                    history = played.filter { it.roundId < fromRound },
+                    maxConcurrency = maxConcurrency,
+                    seed = seed,
+                    onProgress = { onProgress(it.copy(backup = true)) },
+                )
+            }
+        } ?: return null
+        onProgress(TournamentScheduleCalcProgress(runningTries = 0, tried = found.swaps, maxConcurrency = maxConcurrency, backup = true))
+        return TournamentScheduleCalcResult(
+            triesUsed = found.swaps.coerceAtLeast(1),
+            randomSeed = seed,
+            players = players,
+            tables = found.tables,
+            usedBackup = true,
+            perBlock = if (numRounds > found.perBlock) found.perBlock else 0,
+            extraMeetings = found.extraMeetings,
         )
     }
 

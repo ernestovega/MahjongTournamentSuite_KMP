@@ -321,7 +321,7 @@ class AdminDialogsScreenshotTest {
     }
 
     @Test
-    fun playerCountLocked() = playerCountScreen("player-count-locked", step = null) { LockedContent(PlayerCountBlocker.STARTED, onClose = {}) }
+    fun playerCountLocked() = playerCountScreen("player-count-locked", step = null) { LockedContent(PlayerCountBlocker.NO_ROUNDS_LEFT, onClose = {}) }
 
     /** A step of the screen of the change of the number of players, with its top bar and its steps. */
     /** The QR code of the tournament, with the window to project it and the PDF of the cards of the tables. */

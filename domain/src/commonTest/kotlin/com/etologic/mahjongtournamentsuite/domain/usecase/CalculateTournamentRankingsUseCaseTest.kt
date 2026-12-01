@@ -1,11 +1,14 @@
 package com.etologic.mahjongtournamentsuite.domain.usecase
 
+import com.etologic.mahjongtournamentsuite.domain.model.FormerTeam
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentRankings
 import com.etologic.mahjongtournamentsuite.domain.model.haveResults
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -327,6 +330,97 @@ class CalculateTournamentRankingsUseCaseTest {
 
         assertEquals(listOf(40 to 1, 20 to 1, 10 to 2, 1 to 4), result.bestTableScores.map { it.tableScore to it.roundId })
         assertEquals(listOf(1, 2, 2, 2), result.bestTableScores.map { it.playerId })
+    }
+
+    /** A completed table of [round] with the seats in order and these scores. */
+    private fun scored(round: Int, table: Int, ids: List<Int>, scores: List<Int>) = RankingTable(
+        TableState(
+            roundId = round,
+            tableId = table,
+            playerIds = ids,
+            playerEastId = ids[0].toString(),
+            playerSouthId = ids[1].toString(),
+            playerWestId = ids[2].toString(),
+            playerNorthId = ids[3].toString(),
+            playerEastScore = scores[0].toString(),
+            playerSouthScore = scores[1].toString(),
+            playerWestScore = scores[2].toString(),
+            playerNorthScore = scores[3].toString(),
+            isCompleted = true,
+            useTotalsOnly = false,
+        ),
+        emptyList(),
+    )
+
+    @Test
+    fun aPersonWhoLeftKeepsTheRoundsPlayedStruckThroughUnlessTheyAreAnnulled() {
+        // Player 4 wins round 1 and leaves from round 2 (Ernesto, 22-nov: struck through, 0 in the rounds not played).
+        val round1 = scored(1, 1, listOf(1, 2, 3, 4), listOf(-30, -20, 10, 40))
+        val round2 = scored(2, 1, listOf(1, 2, 3, 5), listOf(30, 10, -20, -20))
+        val base = (1..5).map { TournamentPlayer(id = it, name = "P$it", team = 0) }
+        val alone = calculate(base, listOf(round1), includeTeams = false).players.first { it.playerId == 4 }
+
+        val kept = base.map { if (it.id == 4) it.copy(withdrawal = PlayerWithdrawal(fromRound = 2)) else it }
+        val keptRanking = calculate(kept, listOf(round1, round2), includeTeams = false).players.first { it.playerId == 4 }
+        assertEquals(alone.points, keptRanking.points)
+        assertEquals(40, keptRanking.score)
+        assertTrue(keptRanking.struckThrough)
+        assertEquals(PlayerWithdrawal(fromRound = 2), keptRanking.withdrawal)
+        assertFalse(calculate(kept, listOf(round1, round2), includeTeams = false).players.first { it.playerId == 1 }.struckThrough)
+
+        val annulled = base.map { if (it.id == 4) it.copy(withdrawal = PlayerWithdrawal(fromRound = 2, keepsResults = false)) else it }
+        val annulledRanking = calculate(annulled, listOf(round1, round2), includeTeams = false).players.first { it.playerId == 4 }
+        assertEquals(0.0, annulledRanking.points)
+        assertEquals(0, annulledRanking.score)
+        assertTrue(annulledRanking.struckThrough)
+        // The rivals keep their own results: only the person who left loses them.
+        assertEquals(
+            calculate(base, listOf(round1, round2), includeTeams = false).players.first { it.playerId == 1 }.points,
+            calculate(annulled, listOf(round1, round2), includeTeams = false).players.first { it.playerId == 1 }.points,
+        )
+    }
+
+    @Test
+    fun theTeamOfEachRoundGetsThePointsOfAPersonWhoChangedTeamUnlessAllGoToTheNewOne() {
+        // Player 2 played round 1 for team 1 and moved to team 2 from round 2.
+        val round1 = scored(1, 1, listOf(1, 2, 3, 4), listOf(-30, 40, 10, -20))
+        val round2 = scored(2, 1, listOf(1, 2, 3, 4), listOf(30, -10, -20, 0))
+        val players = listOf(
+            TournamentPlayer(id = 1, name = "P1", team = 1),
+            TournamentPlayer(id = 2, name = "P2", team = 2, formerTeams = listOf(FormerTeam(team = 1, untilRound = 1))),
+            TournamentPlayer(id = 3, name = "P3", team = 3),
+            TournamentPlayer(id = 4, name = "P4", team = 2),
+        )
+        val tables = listOf(round1, round2)
+        val byRound = calculate(players, tables, includeTeams = true)
+        val pointsOf = { ranking: TournamentRankings, id: Int -> ranking.players.first { it.playerId == id } }
+        val round1Only = calculate(players.map { it.copy(formerTeams = emptyList()) }, listOf(round1), includeTeams = false)
+        val round2Only = calculate(players.map { it.copy(formerTeams = emptyList()) }, listOf(round2), includeTeams = false)
+        val team = { ranking: TournamentRankings, id: Int -> ranking.teams.first { it.teamId == id } }
+        assertEquals(pointsOf(round1Only, 1).points + pointsOf(round1Only, 2).points + pointsOf(round2Only, 1).points, team(byRound, 1).points)
+        assertEquals(pointsOf(round1Only, 1).score + 40 + 30, team(byRound, 1).score)
+        assertEquals(-10 + -20 + 0, team(byRound, 2).score)
+
+        val allToNew = calculate(players.map { if (it.id == 2) it.copy(teamPointsToCurrent = true) else it }, tables, includeTeams = true)
+        assertEquals(-30 + 30, team(allToNew, 1).score)
+        assertEquals(40 - 10 - 20 + 0, team(allToNew, 2).score)
+        // The ranking of each player does not change with the team.
+        assertEquals(pointsOf(byRound, 2).points, pointsOf(allToNew, 2).points)
+    }
+
+    @Test
+    fun aTeamWhosePeopleAllLeftIsStruckThrough() {
+        val round1 = scored(1, 1, listOf(1, 2, 3, 4), listOf(10, 20, -10, -20))
+        val players = listOf(
+            TournamentPlayer(id = 1, name = "P1", team = 1, withdrawal = PlayerWithdrawal(fromRound = 2)),
+            TournamentPlayer(id = 2, name = "P2", team = 1, withdrawal = PlayerWithdrawal(fromRound = 2)),
+            TournamentPlayer(id = 3, name = "P3", team = 2, withdrawal = PlayerWithdrawal(fromRound = 2)),
+            TournamentPlayer(id = 4, name = "P4", team = 2),
+        )
+        val teams = calculate(players, listOf(round1), includeTeams = true).teams
+        assertTrue(teams.first { it.teamId == 1 }.withdrawn)
+        assertFalse(teams.first { it.teamId == 2 }.withdrawn)
+        assertEquals(30, teams.first { it.teamId == 1 }.score)
     }
 
     private fun hand(

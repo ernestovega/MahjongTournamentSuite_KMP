@@ -3,8 +3,11 @@ package com.etologic.mahjongtournamentsuite.domain.model
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentPlayerCountValidator
 
 /**
- * A change of the number of players of a tournament before its first hand (docs/player-count-change.md): whole
- * tables leave or come, and the tables of every round are drawn again. The server keeps the people who stay.
+ * A change of the number of players of a tournament (docs/player-count-change.md): whole tables leave or come, and the
+ * tables of every round are drawn again. The server keeps the people who stay.
+ *
+ * During the tournament ([fromRound] set), people only leave: the rounds from [fromRound] on are drawn again without
+ * them, and the rounds before stay as they were played. The people who leave stay in the rankings, struck through.
  */
 data class PlayerCountChangeRequest(
     val tournamentId: String,
@@ -15,6 +18,18 @@ data class PlayerCountChangeRequest(
     val removedSlotIds: List<Int> = emptyList(),
     /** People of the waiting list of the registrations who take the new slots, in this order. */
     val waitingEmaIds: List<String> = emptyList(),
+    /**
+     * During the tournament, the first round drawn again: [tables] has only the rounds from it on. Null before the
+     * first hand, when [tables] has every round.
+     */
+    val fromRound: Int? = null,
+    /** During the tournament: the rounds played by the people who leave still count (else 0 in every round). */
+    val keepResults: Boolean = true,
+    /**
+     * During the tournament, with teams: the points of a person who changes team count for the team of each round
+     * (else every round counts for the new team).
+     */
+    val teamPointsByRound: Boolean = true,
 )
 
 /** The rules of the change, shared by the dialog and its tests. The server checks them again. */
@@ -23,13 +38,26 @@ object PlayerCountRules {
     const val STEP = 4
     const val MAX_PLAYERS = 400
 
-    /** Why the change cannot start, or null when it can. */
-    fun blockerOf(tournament: Tournament): PlayerCountBlocker? = when {
+    /**
+     * Why the change cannot start, or null when it can. [firstRoundToDraw] is the first round with no table data
+     * ([firstRoundToDraw] of the tables): after the last round there is nothing left to draw.
+     */
+    fun blockerOf(tournament: Tournament, firstRoundToDraw: Int = 1): PlayerCountBlocker? = when {
         tournament.inRegistration || tournament.drawPending -> PlayerCountBlocker.DRAW_PENDING
         tournament.isCompleted -> PlayerCountBlocker.COMPLETED
-        tournament.hasTableData -> PlayerCountBlocker.STARTED
+        firstRoundToDraw > tournament.numRounds -> PlayerCountBlocker.NO_ROUNDS_LEFT
         else -> null
     }
+
+    /**
+     * The first round that a change draws again: the round after the last one where some table has data (a hand, a
+     * total or a completed table), or 1 before the first hand. The rounds before it stay as they were played.
+     */
+    fun firstRoundToDraw(tables: List<TournamentTable>): Int =
+        (tables.filter { it.hasProgress || it.isCompleted }.maxOfOrNull { it.roundId } ?: 0) + 1
+
+    /** True when the change happens during the tournament: some round already has data. */
+    fun isDuringTournament(firstRoundToDraw: Int): Boolean = firstRoundToDraw > 1
 
     fun canDecrease(target: Int): Boolean = target - STEP >= TournamentPlayerCountValidator.MIN_PLAYERS
 
@@ -158,7 +186,10 @@ object PlayerCountRules {
     }
 }
 
-enum class PlayerCountBlocker { DRAW_PENDING, COMPLETED, STARTED }
+/**
+ * Why the change cannot start. [NO_ROUNDS_LEFT]: every round already has data, so no round is left to draw again.
+ */
+enum class PlayerCountBlocker { DRAW_PENDING, COMPLETED, NO_ROUNDS_LEFT }
 
 /**
  * The result of a change of the number of players: the tournament as it is now, and the emails to the people
@@ -169,4 +200,9 @@ data class PlayerCountOutcome(
     val emailsSent: Int = 0,
     val noEmail: List<String> = emptyList(),
     val emailFailed: List<String> = emptyList(),
+    /**
+     * During the tournament, the meetings allowed beyond the rule when the rounds left could not be drawn without them:
+     * 0 when nobody meets a rival more than the rule allows.
+     */
+    val extraMeetings: Int = 0,
 )

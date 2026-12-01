@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../firebase";
 import { seatIdsOf } from "./handScoring";
 import { readSubstitution, slotResultIgnored, substitutePlays } from "./playerSubstitution";
+import { readWithdrawal, withdrawalIgnores } from "./playerWithdrawal";
 import { removeTournamentSummary } from "./statisticsGroups";
 import { standingOf, type PersonStanding } from "./statisticsStandings";
 import { buildTableDigest, DIGEST_VERSION, type DigestResult, type DigestTable, type TableDigest } from "./statisticsDigest";
@@ -179,6 +180,8 @@ export async function prepareTableStats(
         const recorded = !substitutePlays(substitution, params.roundId) && substitution?.excludedFromEma !== true;
         emaBySlot.set(slotId, typeof ema === "string" && recorded ? ema.trim() : "");
         if (slotResultIgnored(substitution, params.roundId)) uncountedSlots.add(slotId);
+        // A person who left during the tournament keeps the rounds played, unless the head referee annulled them.
+        if (withdrawalIgnores(readWithdrawal(snapshot.get("withdrawal")), params.roundId)) uncountedSlots.add(slotId);
         // A disqualified player gets 0 table points and 0 score. These zeros count for the statistics.
         if (substitution?.reason === "DISQUALIFIED") zeroedSlots.add(slotId);
       });

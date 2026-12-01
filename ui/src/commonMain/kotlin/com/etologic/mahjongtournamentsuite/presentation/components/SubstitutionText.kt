@@ -4,12 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.substitution_disqualified
 import mahjongtournamentsuite.ui.generated.resources.substitution_ill
 import mahjongtournamentsuite.ui.generated.resources.substitution_ill_excluded
 import mahjongtournamentsuite.ui.generated.resources.substitution_late
+import mahjongtournamentsuite.ui.generated.resources.withdrawal_left
+import mahjongtournamentsuite.ui.generated.resources.withdrawal_left_annulled
 import org.jetbrains.compose.resources.stringResource
 
 /** A short text for lists and rankings, in the language of the app. */
@@ -36,5 +39,20 @@ fun rememberSubstitutionLabel(): (PlayerSubstitution) -> String {
                 SubstitutionReason.DISQUALIFIED -> disqualified(substitution.fromRound)
             }
         }
+    }
+}
+
+/** A short text for a person who left during the tournament, for lists and rankings, in the language of the app. */
+@Composable
+fun PlayerWithdrawal.label(): String =
+    stringResource(if (keepsResults) Res.string.withdrawal_left else Res.string.withdrawal_left_annulled, fromRound)
+
+/** The same text as [PlayerWithdrawal.label], as a function for code that is not a composable. */
+@Composable
+fun rememberWithdrawalLabel(): (PlayerWithdrawal) -> String {
+    val left = rememberTemplate(Res.string.withdrawal_left)
+    val annulled = rememberTemplate(Res.string.withdrawal_left_annulled)
+    return remember(left, annulled) {
+        { withdrawal -> (if (withdrawal.keepsResults) left else annulled)(withdrawal.fromRound) }
     }
 }

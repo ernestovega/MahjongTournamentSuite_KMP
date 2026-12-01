@@ -248,6 +248,8 @@
     <string name="substitution_ill">sjuk, ersatt från omgång %1$d</string>
     <string name="substitution_ill_excluded">sjuk, ersatt från omgång %1$d, utesluten från EMA-rankingen</string>
     <string name="substitution_disqualified">diskvalificerad från omgång %1$d</string>
+    <string name="withdrawal_left">lämnade från omgång %1$d</string>
+    <string name="withdrawal_left_annulled">lämnade från omgång %1$d, resultat annullerade</string>
     <string name="error_schedule_generation">Spelschemat kunde inte skapas med de här inställningarna. Försök med färre omgångar eller spelare.</string>
     <string name="no_country">Inget land</string>
     <string name="language_label">Språk</string>
@@ -645,6 +647,9 @@
     <string name="registration_error_same_player_count">Turneringen har redan det antalet spelare.</string>
     <string name="registration_error_tournament_completed">Turneringen är avslutad.</string>
     <string name="registration_error_tournament_started">Turneringen har redan data vid sina bord. Lottningen kan inte längre ändras.</string>
+    <string name="registration_error_no_rounds_left">Alla omgångar har redan data vid sina bord. Det finns ingen omgång kvar att lotta om.</string>
+    <string name="registration_error_round_started">Under tiden har ett bord fått data: de omgångar som är kvar börjar nu i omgång %1$s. Gå tillbaka och gör ändringen igen.</string>
+    <string name="registration_error_tournament_not_started">Turneringen har inte börjat ännu. Gå tillbaka och gör ändringen igen: alla omgångar lottas.</string>
     <string name="draw_help_button">Hur fungerar lottningen?</string>
     <string name="draw_help_title">Så fungerar lottningen</string>
     <string name="draw_help_intro">Borden för alla rundor lottas på en gång, innan turneringen börjar. Så här går det till:</string>

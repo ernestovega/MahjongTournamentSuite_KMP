@@ -41,8 +41,9 @@ data class RegistrationsRoute(
 )
 
 /**
- * The change of the number of players of a tournament before its first hand (docs/player-count-change.md).
- * [started] is true when the screen that opens it already knows that a table has data: it then only explains why.
+ * The change of the number of players of a tournament (docs/player-count-change.md): before the first hand, or during
+ * the tournament, when people leave. [started] is true when the screen that opens it already knows that a table has
+ * data; the screen reads the tables again anyway.
  */
 @Serializable
 data class PlayerCountRoute(

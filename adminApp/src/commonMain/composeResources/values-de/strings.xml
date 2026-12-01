@@ -1216,8 +1216,29 @@ Die Änderung steht in der Aktivität.</string>
     <string name="pc_emails_none">Ohne E-Mail, sag es ihnen selbst:</string>
     <string name="pc_emails_failed">Die E-Mail ist fehlgeschlagen, sag es ihnen selbst:</string>
     <string name="pc_locked_title">Die Spielerzahl kann nicht geändert werden</string>
-    <string name="pc_locked_started">Das Turnier hat schon Daten an seinen Tischen.
-Die Spielerzahl kann sich nur vor der ersten Hand ändern.</string>
+    <string name="pc_locked_no_rounds_left">Alle Runden haben schon Daten an ihren Tischen: Keine Runde ist mehr neu auszulosen.\nUm eine Person für den Rest des Turniers zu ersetzen, nutze eine Vertretung in Spieler.</string>
+    <string name="pc_step_choose_during">Wer geht</string>
+    <string name="pc_info_during">Das Turnier läuft: Personen gehen in Gruppen von 4.\n• Sie bleiben in den Ranglisten, durchgestrichen, mit 0 in den Runden, die sie nicht spielen.\n• Die Runden ohne Daten werden neu ausgelost, ohne die Gegner der gespielten Runden zu wiederholen.\nWer bleibt, behält seine Nummer.</string>
+    <string name="pc_during_notice">Das Turnier läuft. Wer geht, bleibt durchgestrichen in den Ranglisten. Die Tische %1$s werden ohne sie neu ausgelost.</string>
+    <string name="pc_sure_text_during">Die Tische %1$s werden neu ausgelost.\nDas kann nicht rückgängig gemacht werden.</string>
+    <string name="pc_done_text_during">Die Tische %1$s haben eine neue Auslosung. Wer gegangen ist, bleibt durchgestrichen in den Ranglisten.</string>
+    <string name="pc_done_extra_meetings">Um rechtzeitig fertig zu werden, treffen einige Personen einen Gegner einmal öfter als sonst.</string>
+    <string name="pc_done_tell_room">Niemand hat eine E-Mail bekommen: Sag es im Saal. Die Apps zeigen die neuen Tische schon.</string>
+    <string name="pc_drawn_again_label">Neu ausgelost:</string>
+    <string name="pc_drawn_again_rounds">Die Tische %1$s.</string>
+    <string name="pc_rounds_span">der Runden %1$d bis %2$d</string>
+    <string name="pc_round_one">der Runde %1$d</string>
+    <string name="pc_leave_label">Gehen:</string>
+    <string name="pc_leave_struck">Diese Personen. Sie bleiben durchgestrichen in den Ranglisten, mit ihrem Konto und ihrer Anmeldung:</string>
+    <string name="pc_kept_played_rounds">Die gespielten Runden, bis Runde %1$d, so wie sie waren.</string>
+    <string name="pc_kept_people_during">Die anderen Spieler, mit ihrer Nummer, ihrem EMA-Spieler, Konto und E-Mail.</string>
+    <string name="pc_points_leave_title">Punkte derer, die gehen</string>
+    <string name="pc_points_keep">Die gespielten Runden zählen, 0 im Rest</string>
+    <string name="pc_points_annul">Alle ihre Runden annullieren: 0 in jeder Runde</string>
+    <string name="pc_points_team_title">Punkte derer, die das Team wechseln</string>
+    <string name="pc_points_team_by_round">Jede Runde für das Team, mit dem sie gespielt wurde</string>
+    <string name="pc_points_team_new">Alle Runden für das neue Team</string>
+    <string name="pc_note_during">Niemand bekommt eine E-Mail: Die Apps zeigen die neuen Tische sofort.</string>
     <string name="pc_locked_completed">Das Turnier ist beendet.</string>
     <string name="pc_locked_pending">Das Turnier hat noch keine Auslosung.
 Ändere die Plätze unter Anmeldungen.</string>

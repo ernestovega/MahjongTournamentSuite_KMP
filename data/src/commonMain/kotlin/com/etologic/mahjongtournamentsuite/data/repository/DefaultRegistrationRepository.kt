@@ -453,6 +453,7 @@ private fun JsonObject.args(code: RegistrationErrorCode): List<String> = runCatc
     when (code) {
         RegistrationErrorCode.INCOMPLETE_TEAMS -> get("emaIds")?.let { list -> list.jsonArray.map { it.jsonPrimitive.content } }.orEmpty()
         RegistrationErrorCode.BAD_PLAYER_COUNT -> listOfNotNull(get("confirmed")?.let { it.jsonPrimitive.contentOrNull })
+        RegistrationErrorCode.ROUND_STARTED -> get("args")?.let { list -> list.jsonArray.map { it.jsonPrimitive.content } }.orEmpty()
         else -> emptyList()
     }
 }.getOrDefault(emptyList())

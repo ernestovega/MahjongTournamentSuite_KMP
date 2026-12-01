@@ -68,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
 import com.etologic.mahjongtournamentsuite.domain.model.TeamRanking
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
@@ -88,6 +89,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.components.organizationColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberSubstitutionLabel
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberWithdrawalLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingSnapshot
@@ -968,6 +970,7 @@ private data class RankingLabels(
     val playerN: (Any) -> String,
     val teamN: (Any) -> String,
     val substitution: (PlayerSubstitution) -> String,
+    val withdrawal: (PlayerWithdrawal) -> String,
 )
 
 @Composable
@@ -984,8 +987,9 @@ private fun rememberRankingLabels(): RankingLabels {
     val playerN = rememberTemplate(Res.string.player_n)
     val teamN = rememberTemplate(Res.string.team_n)
     val substitution = rememberSubstitutionLabel()
-    return remember(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution) {
-        RankingLabels(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution)
+    val withdrawal = rememberWithdrawalLabel()
+    return remember(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution, withdrawal) {
+        RankingLabels(players, teams, chickenHands, bestHands, bestTableScores, player, team, handScore, tableScore, playerN, teamN, substitution, withdrawal)
     }
 }
 
@@ -1071,13 +1075,15 @@ private fun PlayerRanking.toRow(
 ) = RankingRow(
     key = "player-$playerId",
     position = position,
-    name = displayName(playerId, slots, players, labels) + (substitution?.let { " (${labels.substitution(it)})" } ?: ""),
+    // A person who left during the tournament says so; otherwise the substitution, if any.
+    name = displayName(playerId, slots, players, labels) +
+        (withdrawal?.let { " (${labels.withdrawal(it)})" } ?: substitution?.let { " (${labels.substitution(it)})" } ?: ""),
     team = teamNames[teamId] ?: labels.teamN(teamId),
     points = points,
     score = score,
     country = displayCountry(playerId, slots, players),
     photoUrl = displayPhoto(playerId, slots, players),
-    isExcluded = substitution?.struckThrough == true,
+    isExcluded = struckThrough,
 )
 
 private fun TeamRanking.toRow(teamNames: Map<Int, String>, labels: RankingLabels) = RankingRow(
@@ -1086,6 +1092,8 @@ private fun TeamRanking.toRow(teamNames: Map<Int, String>, labels: RankingLabels
     name = teamNames[teamId] ?: labels.teamN(teamId),
     points = points,
     score = score,
+    // Every person of the team left during the tournament.
+    isExcluded = withdrawn,
 )
 
 private fun ChickenHandRanking.toRow(slots: Map<Int, TournamentPlayer>, players: Map<String, Player>, labels: RankingLabels) = RankingRow(

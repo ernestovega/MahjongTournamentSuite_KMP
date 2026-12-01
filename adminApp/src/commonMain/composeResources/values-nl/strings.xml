@@ -1216,8 +1216,29 @@ De wijziging staat in de activiteit.</string>
     <string name="pc_emails_none">Zonder e-mail, laat het ze zelf weten:</string>
     <string name="pc_emails_failed">De e-mail is mislukt, laat het ze zelf weten:</string>
     <string name="pc_locked_title">Het aantal spelers kan niet wijzigen</string>
-    <string name="pc_locked_started">Het toernooi heeft al gegevens aan zijn tafels.
-Het aantal spelers kan alleen voor de eerste hand wijzigen.</string>
+    <string name="pc_locked_no_rounds_left">Alle rondes hebben al gegevens aan hun tafels: er is geen ronde meer om opnieuw te loten.\nOm iemand voor de rest van het toernooi te vervangen, gebruik je een vervanging in Spelers.</string>
+    <string name="pc_step_choose_during">Wie vertrekt</string>
+    <string name="pc_info_during">Het toernooi is bezig: mensen vertrekken in groepen van 4.\n• Ze blijven in de klassementen, doorgestreept, met 0 in de rondes die ze niet spelen.\n• De rondes zonder gegevens worden opnieuw geloot, zonder de tegenstanders van de gespeelde rondes te herhalen.\nWie blijft, houdt zijn nummer.</string>
+    <string name="pc_during_notice">Het toernooi is bezig. Wie vertrekt, blijft doorgestreept in de klassementen. De tafels %1$s worden zonder hen opnieuw geloot.</string>
+    <string name="pc_sure_text_during">De tafels %1$s worden opnieuw geloot.\nDit kan niet ongedaan worden gemaakt.</string>
+    <string name="pc_done_text_during">De tafels %1$s hebben een nieuwe loting. Wie vertrokken is, blijft doorgestreept in de klassementen.</string>
+    <string name="pc_done_extra_meetings">Om op tijd klaar te zijn, treffen sommige mensen een tegenstander één keer vaker dan normaal.</string>
+    <string name="pc_done_tell_room">Niemand heeft een e-mail gekregen: laat het de zaal weten. De apps tonen de nieuwe tafels al.</string>
+    <string name="pc_drawn_again_label">Opnieuw geloot:</string>
+    <string name="pc_drawn_again_rounds">De tafels %1$s.</string>
+    <string name="pc_rounds_span">van ronde %1$d tot %2$d</string>
+    <string name="pc_round_one">van ronde %1$d</string>
+    <string name="pc_leave_label">Vertrekken:</string>
+    <string name="pc_leave_struck">Deze mensen. Ze blijven doorgestreept in de klassementen, met hun account en inschrijving:</string>
+    <string name="pc_kept_played_rounds">De gespeelde rondes, tot en met ronde %1$d, zoals ze waren.</string>
+    <string name="pc_kept_people_during">De andere spelers, met hun nummer, EMA-speler, account en e-mail.</string>
+    <string name="pc_points_leave_title">Punten van wie vertrekt</string>
+    <string name="pc_points_keep">De gespeelde rondes tellen, 0 in de rest</string>
+    <string name="pc_points_annul">Al hun rondes annuleren: 0 in elke ronde</string>
+    <string name="pc_points_team_title">Punten van wie van team wisselt</string>
+    <string name="pc_points_team_by_round">Elke ronde voor het team waarmee ze die speelden</string>
+    <string name="pc_points_team_new">Alle rondes voor het nieuwe team</string>
+    <string name="pc_note_during">Niemand krijgt een e-mail: de apps tonen de nieuwe tafels meteen.</string>
     <string name="pc_locked_completed">Het toernooi is afgelopen.</string>
     <string name="pc_locked_pending">Het toernooi heeft nog geen loting.
 Wijzig de plaatsen bij Inschrijvingen.</string>

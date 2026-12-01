@@ -5,6 +5,7 @@ import { badRequest, conflict, notFound } from "../api/httpError";
 import { tablePointsOf } from "./handScoring";
 import { handsCopyVersionUpdate } from "./tableManagerService";
 import { readSubstitution, SUBSTITUTION_REASONS, type PlayerSubstitution } from "./playerSubstitution";
+import { readFormerTeams, readWithdrawal, type FormerTeam, type PlayerWithdrawal } from "./playerWithdrawal";
 import { EMA_PLAYER_REGISTRY_COLLECTION } from "./playersService";
 import { loadAccountsByEmaId, type AccountInfo } from "./playerAccountsService";
 import {
@@ -36,6 +37,12 @@ export type TournamentPlayer = {
   hasEmail: boolean;
   /** Set when a substitute plays for this person from a round on. The substitute is not recorded. */
   substitution: PlayerSubstitution | null;
+  /** Set when the person left during the tournament: struck through, with no table from its round on. */
+  withdrawal: PlayerWithdrawal | null;
+  /** With teams, the teams the person played for before a change of team during the tournament. */
+  formerTeams: FormerTeam[];
+  /** With former teams: every round counts for the current team (else for the team of each round). */
+  teamPointsToCurrent: boolean;
   /**
    * The name of the assigned EMA player, as the apps show it: given name and surname in capitals. Only the admin
    * routes fill it, so the tables can show names without the whole EMA registry. Null when the slot has no player.
@@ -157,6 +164,9 @@ function readPlayer(
     email: account?.email ?? pendingEmail,
     hasEmail: (account?.email ?? pendingEmail) != null,
     substitution: readSubstitution(d.get("substitution")),
+    withdrawal: readWithdrawal(d.get("withdrawal")),
+    formerTeams: readFormerTeams(d.get("formerTeams")),
+    teamPointsToCurrent: d.get("teamPointsToCurrent") === true,
     createdAt: timestampToIso(d.get("createdAt")),
     updatedAt: timestampToIso(d.get("updatedAt")),
   };

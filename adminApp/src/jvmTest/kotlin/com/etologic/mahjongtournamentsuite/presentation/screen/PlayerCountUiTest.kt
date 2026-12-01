@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
@@ -541,19 +542,62 @@ class PlayerCountUiTest {
         assertEquals(20, world.store.tournaments.value.single().numPlayers)
     }
 
-    @Test
-    fun aTournamentWithTableDataExplainsWhyItCannotChange() = runComposeUiTest {
-        val started = individual.copy(hasTableData = true)
-        show(World(started, slots(20))) { PlayerCountScreen(tournamentId = "t1", onBack = {}) }
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("playerCountLocked").fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithText("The number of players cannot change").assertIsDisplayed()
-        onNodeWithText("The tournament already has data in its tables.\nThe number of players can only change before the first hand.").assertIsDisplayed()
+    /** Round [roundId] played by groups of 4 in slot order, with a hand on every table. */
+    private fun World.played(roundId: Int, players: Int = 20) = (1..players / 4).forEach { table ->
+        server.seed(syncTable(roundId = roundId, tableId = table, eastScore = "10").copy(playerIds = (1..4).map { (table - 1) * 4 + it }), syncHands("10"))
     }
 
     @Test
-    fun playersPassesThatATableHasData() = runComposeUiTest {
-        show(World(individual, slots(20))) { PlayerCountScreen(tournamentId = "t1", started = true, onBack = {}) }
+    fun aTournamentWithDataInEveryRoundExplainsWhyItCannotChange() = runComposeUiTest {
+        val world = World(individual, slots(20)).apply {
+            played(1)
+            played(2)
+        }
+        show(world) { PlayerCountScreen(tournamentId = "t1", started = true, onBack = {}) }
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("playerCountLocked").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("The number of players cannot change").assertIsDisplayed()
+        onNodeWithText("Every round already has data in its tables", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun duringTheTournamentPeopleLeaveAndTheRoundsLeftAreDrawnAgain() = runComposeUiTest {
+        val world = World(individual.copy(numRounds = 3, hasTableData = true), slots(20)).apply { played(1) }
+        showScreen(world, started = true)
+
+        see("playerCountDuring").assertTextEquals(
+            "The tournament is in play. The people who leave stay in the rankings, struck through. The tables of rounds 2 to 3 are drawn again without them.",
+        )
+        // People only leave: no place for the waiting list or for more tables.
+        assertTrue(onAllNodesWithTag("playerCountMore").fetchSemanticsNodes().isEmpty())
+        listOf(5, 6, 7, 8).forEach { click("playerCountSlot-$it") }
+        click("playerCountContinue")
+        onNodeWithText("The tables of rounds 2 to 3.").assertExists()
+        click("playerCountKeepResults-false")
+        see("playerCountKeepResults-false").assertIsSelected()
+        click("playerCountConfirmButton")
+        onNodeWithText("The tables of rounds 2 to 3 are drawn again.", substring = true).assertIsDisplayed()
+        click("playerCountSureButton")
+        waitForDone()
+        see("playerCountTellRoom").assertIsDisplayed()
+
+        val request = world.server.playerCountRequest!!
+        assertEquals(2, request.fromRound)
+        assertEquals(false, request.keepResults)
+        assertEquals(listOf(5, 6, 7, 8), request.removedSlotIds)
+        // Only rounds 2 and 3, 4 tables each, and nobody meets a rival of round 1 again.
+        assertEquals(listOf(2, 3), request.tables.map { it.roundId }.distinct().sorted())
+        assertEquals(8, request.tables.size)
+        val round1 = (1..5).map { table -> (1..4).map { (table - 1) * 4 + it }.toSet() }
+        request.tables.forEach { table -> assertTrue(round1.none { it.intersect(table.playerIds.toSet()).size > 1 }, "$table") }
+    }
+
+    @Test
+    fun theLastRoundLeftIsNamedAlone() = runComposeUiTest {
+        val world = World(individual.copy(hasTableData = true), slots(20)).apply { played(1) }
+        showScreen(world, started = true)
+        see("playerCountDuring").assertTextEquals(
+            "The tournament is in play. The people who leave stay in the rankings, struck through. The tables of round 2 are drawn again without them.",
+        )
     }
 
     @Test

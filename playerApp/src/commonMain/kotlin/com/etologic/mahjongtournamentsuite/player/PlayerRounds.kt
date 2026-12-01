@@ -2,7 +2,6 @@ package com.etologic.mahjongtournamentsuite.player
 
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRankings
 import com.etologic.mahjongtournamentsuite.domain.usecase.CalculateTournamentRankingsUseCase
 
@@ -24,7 +23,7 @@ internal fun PlayerTournamentView.rankingsByRound(): Map<Int, TournamentRankings
     val visible = tables.filter { tournament.showsResultsOf(it.roundId) }
     val played = visible.filter { it.isComplete }.map { it.roundId }.toSet()
     return CalculateTournamentRankingsUseCase().afterEachRound(
-        players = players.values.map { TournamentPlayer(id = it.slotId, name = it.name, team = it.team, substitution = it.substitution) },
+        players = players.values.map { it.toTournamentPlayer() },
         tables = visible.map { RankingTable(it.table, it.hands) },
         includeTeams = tournament.isTeams,
         rounds = tournament.visibleRoundIds().filter { it in played },

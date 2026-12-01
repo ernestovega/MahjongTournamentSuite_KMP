@@ -1216,8 +1216,29 @@ La modifica resta registrata nell'attività.</string>
     <string name="pc_emails_none">Senza email, avvisali tu:</string>
     <string name="pc_emails_failed">L'email non è partita, avvisali tu:</string>
     <string name="pc_locked_title">Il numero di giocatori non si può cambiare</string>
-    <string name="pc_locked_started">Il torneo ha già dati nei suoi tavoli.
-Il numero di giocatori si può cambiare solo prima della prima mano.</string>
+    <string name="pc_locked_no_rounds_left">Tutti i turni hanno già dati nei loro tavoli: non resta nessun turno da sorteggiare di nuovo.\nPer sostituire una persona per il resto del torneo, usa una sostituzione in Giocatori.</string>
+    <string name="pc_step_choose_during">Chi esce</string>
+    <string name="pc_info_during">Il torneo è in corso: le persone escono in gruppi di 4.\n• Restano nelle classifiche, barrate, con 0 nei turni che non giocano.\n• I turni senza dati si sorteggiano di nuovo, senza ripetere gli avversari dei turni giocati.\nChi resta mantiene il proprio numero.</string>
+    <string name="pc_during_notice">Il torneo è in corso. Chi esce resta nelle classifiche, barrato. I tavoli %1$s si sorteggiano di nuovo senza di loro.</string>
+    <string name="pc_sure_text_during">I tavoli %1$s si sorteggiano di nuovo.\nNon si può annullare.</string>
+    <string name="pc_done_text_during">I tavoli %1$s hanno un nuovo sorteggio. Chi è uscito resta nelle classifiche, barrato.</string>
+    <string name="pc_done_extra_meetings">Per finire in tempo, alcune persone incontrano un avversario una volta in più del solito.</string>
+    <string name="pc_done_tell_room">Nessuno ha ricevuto un'email: avvisa la sala. Le app mostrano già i nuovi tavoli.</string>
+    <string name="pc_drawn_again_label">Si sorteggia di nuovo:</string>
+    <string name="pc_drawn_again_rounds">I tavoli %1$s.</string>
+    <string name="pc_rounds_span">dei turni da %1$d a %2$d</string>
+    <string name="pc_round_one">del turno %1$d</string>
+    <string name="pc_leave_label">Escono:</string>
+    <string name="pc_leave_struck">Queste persone. Restano nelle classifiche, barrate, con il loro account e la loro iscrizione:</string>
+    <string name="pc_kept_played_rounds">I turni giocati, fino al turno %1$d, così come sono stati.</string>
+    <string name="pc_kept_people_during">Gli altri giocatori, con il loro numero, giocatore EMA, account ed email.</string>
+    <string name="pc_points_leave_title">Punti di chi esce</string>
+    <string name="pc_points_keep">Contano i turni giocati, 0 negli altri</string>
+    <string name="pc_points_annul">Annullare tutti i loro turni: 0 in tutti</string>
+    <string name="pc_points_team_title">Punti di chi cambia squadra</string>
+    <string name="pc_points_team_by_round">Ogni turno per la squadra con cui è stato giocato</string>
+    <string name="pc_points_team_new">Tutti i turni per la nuova squadra</string>
+    <string name="pc_note_during">Nessuno riceve un'email: le app mostrano subito i nuovi tavoli.</string>
     <string name="pc_locked_completed">Il torneo è terminato.</string>
     <string name="pc_locked_pending">Il torneo non ha ancora un sorteggio.
 Cambia i posti in Iscrizioni.</string>

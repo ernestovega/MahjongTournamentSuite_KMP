@@ -184,7 +184,9 @@ export async function generateEmaReport(params: {
   });
   return buildEmaReport({
     tournamentName: String(tournament.get("name") ?? ""),
-    participantCount: Number(tournament.get("numPlayers") ?? reportedRows.length),
+    // The people who left during the tournament keep their slots, and they took part: numPlayers counts only the
+    // people who still play (docs/player-count-change.md).
+    participantCount: Math.max(Number(tournament.get("numPlayers") ?? reportedRows.length), slots.size),
     startDate: String(tournament.get("eventStartDate") ?? ""),
     endDate: String(tournament.get("eventEndDate") ?? ""),
     hostCountry: String(tournament.get("hostCountry") ?? ""),

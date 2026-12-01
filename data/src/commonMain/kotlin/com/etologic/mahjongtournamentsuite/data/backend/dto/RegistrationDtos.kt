@@ -275,6 +275,10 @@ data class PlayerCountRequestDto(
     val tables: List<DrawTableDto>,
     val removedSlotIds: List<Int>,
     val waitingEmaIds: List<String>,
+    /** During the tournament: the first round drawn again, and [tables] has only the rounds from it on. */
+    val fromRound: Int? = null,
+    val keepResults: Boolean = true,
+    val teamPointsByRound: Boolean = true,
 )
 
 /** The answer of POST /tournaments/{id}/player-count: the tournament, and who got no email (EMA numbers). */

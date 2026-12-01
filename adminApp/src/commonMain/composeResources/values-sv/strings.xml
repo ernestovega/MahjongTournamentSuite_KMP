@@ -1216,8 +1216,29 @@ Ge det en turnering som redaktör så aktiveras det igen när du sparar.</string
     <string name="pc_emails_none">Utan mejl, meddela dem själv:</string>
     <string name="pc_emails_failed">Mejlet misslyckades, meddela dem själv:</string>
     <string name="pc_locked_title">Antalet spelare kan inte ändras</string>
-    <string name="pc_locked_started">Turneringen har redan data vid sina bord.
-Antalet spelare kan bara ändras före den första given.</string>
+    <string name="pc_locked_no_rounds_left">Alla omgångar har redan data vid sina bord: det finns ingen omgång kvar att lotta om.\nFör att ersätta en person resten av turneringen, använd ett byte i Spelare.</string>
+    <string name="pc_step_choose_during">Vem lämnar</string>
+    <string name="pc_info_during">Turneringen pågår: personer lämnar i grupper om 4.\n• De står kvar i rankingen, överstrukna, med 0 i de omgångar de inte spelar.\n• Omgångarna utan data lottas om, utan att upprepa motståndarna från de spelade omgångarna.\nDe som stannar behåller sina nummer.</string>
+    <string name="pc_during_notice">Turneringen pågår. De som lämnar står kvar i rankingen, överstrukna. Borden %1$s lottas om utan dem.</string>
+    <string name="pc_sure_text_during">Borden %1$s lottas om.\nDet går inte att ångra.</string>
+    <string name="pc_done_text_during">Borden %1$s har en ny lottning. De som har lämnat står kvar i rankingen, överstrukna.</string>
+    <string name="pc_done_extra_meetings">För att bli klar i tid möter några personer en motståndare en gång mer än vanligt.</string>
+    <string name="pc_done_tell_room">Ingen har fått något mejl: meddela salen. Apparna visar redan de nya borden.</string>
+    <string name="pc_drawn_again_label">Lottas om:</string>
+    <string name="pc_drawn_again_rounds">Borden %1$s.</string>
+    <string name="pc_rounds_span">i omgång %1$d till %2$d</string>
+    <string name="pc_round_one">i omgång %1$d</string>
+    <string name="pc_leave_label">Lämnar:</string>
+    <string name="pc_leave_struck">Dessa personer. De står kvar i rankingen, överstrukna, med sitt konto och sin anmälan:</string>
+    <string name="pc_kept_played_rounds">De spelade omgångarna, till och med omgång %1$d, som de var.</string>
+    <string name="pc_kept_people_during">De andra spelarna, med sitt nummer, EMA-spelare, konto och mejl.</string>
+    <string name="pc_points_leave_title">Poäng för dem som lämnar</string>
+    <string name="pc_points_keep">De spelade omgångarna räknas, 0 i resten</string>
+    <string name="pc_points_annul">Annullera alla deras omgångar: 0 i alla</string>
+    <string name="pc_points_team_title">Poäng för dem som byter lag</string>
+    <string name="pc_points_team_by_round">Varje omgång till laget de spelade den med</string>
+    <string name="pc_points_team_new">Alla omgångar till det nya laget</string>
+    <string name="pc_note_during">Ingen får något mejl: apparna visar de nya borden direkt.</string>
     <string name="pc_locked_completed">Turneringen är avslutad.</string>
     <string name="pc_locked_pending">Turneringen har ingen lottning än.
 Ändra platserna under Anmälningar.</string>

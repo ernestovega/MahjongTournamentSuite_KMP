@@ -6,6 +6,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
@@ -17,10 +18,13 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
 import com.etologic.mahjongtournamentsuite.domain.usecase.DrawTournamentScheduleUseCase
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeTournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.screen.syncHands
+import com.etologic.mahjongtournamentsuite.presentation.screen.syncTable
 import kotlinx.coroutines.test.runTest
 import java.lang.reflect.Proxy
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -172,6 +176,48 @@ class PlayerCountPresenterTest {
         request.tables.forEach { table ->
             assertEquals(4, table.playerIds.map { id -> (id - 1) / 4 }.toSet().size, "Four teams at each table")
         }
+    }
+
+    /** Round 1 played by groups of 4 in slot order, with a hand on every table. */
+    private fun FakeTournamentRepository.playedRound1(players: Int = 20) = (1..players / 4).forEach { table ->
+        seed(syncTable(roundId = 1, tableId = table, eastScore = "10").copy(playerIds = (1..4).map { (table - 1) * 4 + it }), syncHands("10"))
+    }
+
+    @Test
+    fun loadsTheRoundsPlayedAndLeavesOutThePeopleWhoLeftBefore() = runTest {
+        val tournaments = FakeTournamentRepository().apply {
+            players = slots(24).map { if (it.id > 20) it.copy(withdrawal = PlayerWithdrawal(fromRound = 2)) else it }
+            playedRound1()
+        }
+        val data = assertIs<AppResult.Success<PlayerCountData>>(presenter(tournaments).load(individual)).value
+        assertEquals((1..20).toList(), data.slots.map { it.id })
+        assertEquals(2, data.firstRoundToDraw)
+        assertTrue(data.duringTournament)
+        assertEquals(5, data.played.size)
+        assertEquals(PlayerCountDuring(2, data.played, keepResults = false), PlayerCountDuring.of(data, keepResults = false, teamPointsByRound = true))
+        assertNull(PlayerCountDuring.of(data.copy(firstRoundToDraw = 1), keepResults = true, teamPointsByRound = true))
+    }
+
+    @Test
+    fun duringTheTournamentOnlyTheRoundsLeftAreDrawnWithoutTheRivalsOfTheRoundsPlayed() = runTest {
+        val tournaments = FakeTournamentRepository().apply {
+            writesSucceed = true
+            playedRound1()
+        }
+        val played = tournaments.summaries()
+        val during = PlayerCountDuring(fromRound = 2, played = played, keepResults = false, teamPointsByRound = false)
+        val result = presenter(tournaments).change(individual, countSlots(20), 16, listOf(5, 6, 7, 8), emptyList(), during = during) {}
+        assertIs<AppResult.Success<PlayerCountOutcome>>(result)
+        val request = tournaments.playerCountRequest!!
+        assertEquals(2, request.fromRound)
+        assertFalse(request.keepResults)
+        assertFalse(request.teamPointsByRound)
+        assertEquals(listOf(2, 3), request.tables.map { it.roundId }.distinct().sorted())
+        assertEquals(8, request.tables.size)
+        val pairs = (played + request.tables).flatMap { table ->
+            table.playerIds.filter { it !in 5..8 }.let { ids -> ids.flatMap { a -> ids.filter { it > a }.map { a to it } } }
+        }
+        assertEquals(pairs.size, pairs.toSet().size, "Nobody meets a rival of round 1 again")
     }
 
     @Test

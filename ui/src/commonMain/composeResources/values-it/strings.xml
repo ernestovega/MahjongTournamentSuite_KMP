@@ -249,6 +249,8 @@
     <string name="substitution_ill">malato, sostituito dal turno %1$d</string>
     <string name="substitution_ill_excluded">malato, sostituito dal turno %1$d, escluso dalla classifica EMA</string>
     <string name="substitution_disqualified">squalificato dal turno %1$d</string>
+    <string name="withdrawal_left">uscito dal turno %1$d</string>
+    <string name="withdrawal_left_annulled">uscito dal turno %1$d, risultati annullati</string>
     <string name="error_schedule_generation">Non è stato possibile generare il calendario con queste impostazioni. Prova con meno turni o meno giocatori e riprova.</string>
     <string name="no_country">Nessun paese</string>
     <string name="country_ad">Andorra</string>
@@ -646,6 +648,9 @@
     <string name="registration_error_same_player_count">Il torneo ha già quel numero di giocatori.</string>
     <string name="registration_error_tournament_completed">Il torneo è terminato.</string>
     <string name="registration_error_tournament_started">Il torneo ha già dati nei suoi tavoli. Il sorteggio non può più cambiare.</string>
+    <string name="registration_error_no_rounds_left">Tutti i turni hanno già dati nei loro tavoli. Non resta nessun turno da sorteggiare di nuovo.</string>
+    <string name="registration_error_round_started">Nel frattempo un tavolo ha ricevuto dati: i turni rimanenti ora iniziano dal turno %1$s. Torna indietro e rifai la modifica.</string>
+    <string name="registration_error_tournament_not_started">Il torneo non è ancora iniziato. Torna indietro e rifai la modifica: si sorteggiano tutti i turni.</string>
     <string name="draw_help_button">Come funziona il sorteggio?</string>
     <string name="draw_help_title">Come funziona il sorteggio</string>
     <string name="draw_help_intro">I tavoli di tutti i turni vengono sorteggiati in una volta sola, prima che inizi il torneo. Ecco come:</string>

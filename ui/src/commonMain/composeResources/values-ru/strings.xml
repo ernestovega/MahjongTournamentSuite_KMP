@@ -254,6 +254,8 @@
     <string name="substitution_ill">болен, заменён с раунда %1$d</string>
     <string name="substitution_ill_excluded">болен, заменён с раунда %1$d, исключён из рейтинга EMA</string>
     <string name="substitution_disqualified">дисквалифицирован с раунда %1$d</string>
+    <string name="withdrawal_left">ушёл с раунда %1$d</string>
+    <string name="withdrawal_left_annulled">ушёл с раунда %1$d, результаты аннулированы</string>
     <string name="error_schedule_generation">С такими настройками не удалось составить расписание. Попробуйте меньше раундов или игроков.</string>
     <string name="no_country">Без страны</string>
     <string name="language_label">Язык</string>
@@ -651,6 +653,9 @@
     <string name="registration_error_same_player_count">В турнире уже столько игроков.</string>
     <string name="registration_error_tournament_completed">Турнир завершён.</string>
     <string name="registration_error_tournament_started">В турнире уже есть данные за столами. Жеребьёвку больше нельзя изменить.</string>
+    <string name="registration_error_no_rounds_left">Во всех раундах за столами уже есть данные. Не осталось раундов для новой жеребьёвки.</string>
+    <string name="registration_error_round_started">Тем временем за одним из столов появились данные: оставшиеся раунды теперь начинаются с раунда %1$s. Вернитесь и сделайте изменение заново.</string>
+    <string name="registration_error_tournament_not_started">Турнир ещё не начался. Вернитесь и сделайте изменение заново: жеребьёвка пройдёт для всех раундов.</string>
     <string name="draw_help_button">Как работает жеребьёвка?</string>
     <string name="draw_help_title">Как работает жеребьёвка</string>
     <string name="draw_help_intro">Столы всех раундов разыгрываются сразу, до начала турнира. Вот как это работает:</string>

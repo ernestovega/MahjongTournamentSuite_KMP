@@ -38,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Country
 import com.etologic.mahjongtournamentsuite.domain.model.CreateTournamentRequest
+import com.etologic.mahjongtournamentsuite.domain.model.FormerTeam
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardProofRequest
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardSheetLayout
@@ -50,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountChangeRequest
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
 import com.etologic.mahjongtournamentsuite.domain.model.ROUND_HAS_HANDS
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
@@ -494,6 +496,9 @@ class DefaultTournamentRepository(
                     email = dto.email,
                     hasEmail = dto.hasEmail,
                     substitution = dto.substitution?.toDomain(),
+                    withdrawal = dto.withdrawal?.let { PlayerWithdrawal(fromRound = it.fromRound, keepsResults = it.keepsResults) },
+                    formerTeams = dto.formerTeams.map { FormerTeam(team = it.team, untilRound = it.untilRound) },
+                    teamPointsToCurrent = dto.teamPointsToCurrent,
                     displayName = dto.displayName,
                     createdAt = dto.createdAt,
                     updatedAt = dto.updatedAt,
@@ -535,6 +540,9 @@ class DefaultTournamentRepository(
                     tables = request.tables.map { DrawTableDto(it.roundId, it.tableId, it.playerIds) },
                     removedSlotIds = request.removedSlotIds,
                     waitingEmaIds = request.waitingEmaIds,
+                    fromRound = request.fromRound,
+                    keepResults = request.keepResults,
+                    teamPointsByRound = request.teamPointsByRound,
                 ),
             )
             // The slots, the teams, the rounds and every table are new.

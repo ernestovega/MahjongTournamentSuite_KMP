@@ -4,7 +4,9 @@ import com.etologic.mahjongtournamentsuite.presentation.util.PlaceholderNames
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import kotlinx.datetime.LocalDateTime
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedTime
+import com.etologic.mahjongtournamentsuite.domain.model.FormerTeam
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
+import com.etologic.mahjongtournamentsuite.domain.model.PlayerWithdrawal
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
@@ -33,7 +35,24 @@ data class PlayerEntry(
     val substitution: PlayerSubstitution? = null,
     /** Team id of the person. Zero for a tournament without teams. */
     val team: Int = 0,
-)
+    /** Set when the person left during the tournament: struck through, with no table from its round on. */
+    val withdrawal: PlayerWithdrawal? = null,
+    /** With teams, the teams the person played for before a change of team during the tournament. */
+    val formerTeams: List<FormerTeam> = emptyList(),
+    /** With [formerTeams]: every round counts for [team]. */
+    val teamPointsToCurrent: Boolean = false,
+) {
+    /** The slot as the rankings and the statistics read it. */
+    fun toTournamentPlayer(): TournamentPlayer = TournamentPlayer(
+        id = slotId,
+        name = name,
+        team = team,
+        substitution = substitution,
+        withdrawal = withdrawal,
+        formerTeams = formerTeams,
+        teamPointsToCurrent = teamPointsToCurrent,
+    )
+}
 
 data class PlayerTable(
     val table: TableState,
@@ -89,7 +108,7 @@ data class PlayerTournamentView(
     /** The statistics of the tournament. They give the level of each player. They are computed once, when first needed. */
     private val statistics: TournamentStatistics by lazy {
         CalculateStatisticsUseCase()(
-            players.values.map { TournamentPlayer(id = it.slotId, name = it.name, team = 0, substitution = it.substitution) },
+            players.values.map { it.toTournamentPlayer().copy(team = 0) },
             tables.filterNot { it.table.resultsHidden }.map { RankingTable(it.table, it.hands) },
         )
     }
@@ -129,14 +148,18 @@ data class PlayerTournamentView(
     val progress: TournamentProgress
         get() {
             val rounds = tournament.numRounds
-            val tablesPerRound = tournament.numPlayers / 4
+            // After people leave during the tournament the rounds left have fewer tables than the rounds played: each round
+            // counts its own tables, and a round not loaded yet the tables of now.
+            val tablesNow = tournament.numPlayers / 4
+            val tablesOf = (1..rounds).associateWith { round -> tables.count { it.roundId == round }.takeIf { it > 0 } ?: tablesNow }
             return TournamentProgress(
                 completedRounds = (1..rounds).count { round ->
-                    tablesPerRound > 0 && tables.count { it.roundId == round && it.isComplete } >= tablesPerRound
+                    val count = tablesOf.getValue(round)
+                    count > 0 && tables.count { it.roundId == round && it.isComplete } >= count
                 },
                 totalRounds = rounds,
                 completedTables = tables.count { it.isComplete },
-                totalTables = rounds * tablesPerRound,
+                totalTables = tablesOf.values.sum(),
                 ongoingTables = tables.count { !it.isComplete && it.doneHands > 0 },
             )
         }
@@ -213,6 +236,9 @@ fun buildPlayerTournamentView(
             photoUrl = registered?.photoUrl?.takeIf { it.isNotBlank() },
             substitution = slot.substitution,
             team = slot.team,
+            withdrawal = slot.withdrawal,
+            formerTeams = slot.formerTeams,
+            teamPointsToCurrent = slot.teamPointsToCurrent,
         )
     }
     val mySlot = myEmaId?.let { ema -> slots.firstOrNull { it.assignedEmaId == ema }?.id }

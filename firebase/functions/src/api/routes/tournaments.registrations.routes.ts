@@ -22,6 +22,7 @@ import {
 import { parseCurrency, parseExtraFields, parseFee } from "../../services/registrationExtras";
 import { makeDrawFromRegistrations } from "../../services/registrationDraw";
 import { changePlayerCount } from "../../services/playerCountChange";
+import { withdrawPlayers } from "../../services/playerCountDuring";
 import { parseClosesOn, parseMaxPlayers, parsePhase, parseSlug } from "../../services/registrationSettings";
 
 /** Player accounts, player import, registrations, the draw and the change of player count. Registered by tournamentsRouter, in its order. */
@@ -319,8 +320,8 @@ export function registerRegistrationRoutes(router: Router): void {
     }),
   );
 
-  // Change of the number of players before the first hand: whole tables leave or come, and the draw is new.
-  // See docs/player-count-change.md.
+  // Change of the number of players: before the first hand whole tables leave or come, and the draw is new; during the
+  // tournament people leave and the rounds left are drawn again. See docs/player-count-change.md.
   router.post(
     "/:tournamentId/player-count",
     requireAuth,
@@ -338,18 +339,51 @@ export function registerRegistrationRoutes(router: Router): void {
         if (value === null || value === "" || !Number.isInteger(number)) throw badRequest(`Invalid ${name}`);
         return number;
       };
+      const players = list(body.players, "players").map(row).map((item) => ({ id: integer(item.id, "player id"), team: integer(item.team ?? 0, "player team") }));
+      const tables = list(body.tables, "tables").map(row).map((item) => {
+        const ids = Array.isArray(item.playerIds) ? item.playerIds.map((id) => integer(id, "table playerIds")) : [];
+        if (ids.length !== 4) throw badRequest("Invalid table playerIds");
+        return { roundId: integer(item.roundId, "table roundId"), tableId: integer(item.tableId, "table tableId"), playerIds: ids };
+      });
+      const removedSlotIds = list(body.removedSlotIds ?? [], "removedSlotIds").map((id) => integer(id, "removed slot"));
+      const uid = (res.locals.auth as { uid: string }).uid;
+      // During the tournament people only leave, and the app sends the rounds left (docs/player-count-change.md).
+      if (body.fromRound != null) {
+        if (list(body.waitingEmaIds ?? [], "waitingEmaIds").length > 0) {
+          throw badRequest("During the tournament nobody of the waiting list comes", { code: "BAD_WAITING" });
+        }
+        const withdrawn = await withdrawPlayers({
+          tournamentId,
+          numTries: integer(body.numTries ?? 1, "numTries"),
+          fromRound: integer(body.fromRound, "fromRound"),
+          players,
+          tables,
+          removedSlotIds,
+          keepResults: body.keepResults !== false,
+          teamPointsByRound: body.teamPointsByRound !== false,
+          uid,
+        });
+        await recordActivity({
+          action: "tournament.playerCount", actor: actorFromToken(res.locals.auth), tournamentId, target: withdrawn.tournament.name,
+          details: {
+            from: withdrawn.previousPlayers,
+            to: withdrawn.tournament.numPlayers,
+            fromRound: withdrawn.fromRound,
+            keepResults: body.keepResults !== false,
+            removed: withdrawn.removed.map((person) => person.emaId ?? `#${person.slotId}`),
+          },
+        });
+        res.status(200).json({ tournament: withdrawn.tournament, emails: { sent: 0, noEmail: [], failed: [] } });
+        return;
+      }
       const result = await changePlayerCount({
         tournamentId,
         numTries: integer(body.numTries ?? 1, "numTries"),
-        players: list(body.players, "players").map(row).map((item) => ({ id: integer(item.id, "player id"), team: integer(item.team ?? 0, "player team") })),
-        tables: list(body.tables, "tables").map(row).map((item) => {
-          const ids = Array.isArray(item.playerIds) ? item.playerIds.map((id) => integer(id, "table playerIds")) : [];
-          if (ids.length !== 4) throw badRequest("Invalid table playerIds");
-          return { roundId: integer(item.roundId, "table roundId"), tableId: integer(item.tableId, "table tableId"), playerIds: ids };
-        }),
-        removedSlotIds: list(body.removedSlotIds ?? [], "removedSlotIds").map((id) => integer(id, "removed slot")),
+        players,
+        tables,
+        removedSlotIds,
         waitingEmaIds: list(body.waitingEmaIds ?? [], "waitingEmaIds").map((emaId) => validateEmaId(emaId)),
-        uid: (res.locals.auth as { uid: string }).uid,
+        uid,
       });
       await recordActivity({
         action: "tournament.playerCount", actor: actorFromToken(res.locals.auth), tournamentId, target: result.tournament.name,

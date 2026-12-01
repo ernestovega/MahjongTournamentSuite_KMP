@@ -248,6 +248,8 @@
     <string name="substitution_ill">ziek, vervangen vanaf ronde %1$d</string>
     <string name="substitution_ill_excluded">ziek, vervangen vanaf ronde %1$d, uitgesloten van de EMA-ranglijst</string>
     <string name="substitution_disqualified">gediskwalificeerd vanaf ronde %1$d</string>
+    <string name="withdrawal_left">vertrokken vanaf ronde %1$d</string>
+    <string name="withdrawal_left_annulled">vertrokken vanaf ronde %1$d, uitslagen geannuleerd</string>
     <string name="error_schedule_generation">Met deze instellingen kon geen schema worden gemaakt. Probeer het opnieuw met minder rondes of spelers.</string>
     <string name="no_country">Geen land</string>
     <string name="language_label">Taal</string>
@@ -645,6 +647,9 @@
     <string name="registration_error_same_player_count">Het toernooi heeft al dat aantal spelers.</string>
     <string name="registration_error_tournament_completed">Het toernooi is afgelopen.</string>
     <string name="registration_error_tournament_started">Het toernooi heeft al gegevens aan zijn tafels. De loting kan niet meer wijzigen.</string>
+    <string name="registration_error_no_rounds_left">Alle rondes hebben al gegevens aan hun tafels. Er is geen ronde meer om opnieuw te loten.</string>
+    <string name="registration_error_round_started">Intussen heeft een tafel gegevens gekregen: de resterende rondes beginnen nu bij ronde %1$s. Ga terug en doe de wijziging opnieuw.</string>
+    <string name="registration_error_tournament_not_started">Het toernooi is nog niet begonnen. Ga terug en doe de wijziging opnieuw: alle rondes worden geloot.</string>
     <string name="draw_help_button">Hoe werkt de loting?</string>
     <string name="draw_help_title">Zo werkt de loting</string>
     <string name="draw_help_intro">De tafels van alle rondes worden in één keer geloot, voordat het toernooi begint. Zo werkt het:</string>

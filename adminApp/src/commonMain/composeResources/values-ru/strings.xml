@@ -1266,8 +1266,29 @@
     <string name="pc_emails_none">Без адреса, сообщи им сам:</string>
     <string name="pc_emails_failed">Письмо не ушло, сообщи им сам:</string>
     <string name="pc_locked_title">Число игроков изменить нельзя</string>
-    <string name="pc_locked_started">В турнире уже есть данные за столами.
-Число игроков можно изменить только до первой раздачи.</string>
+    <string name="pc_locked_no_rounds_left">Во всех раундах за столами уже есть данные: не осталось раундов для новой жеребьёвки.\nЧтобы заменить человека до конца турнира, используйте замену в Игроки.</string>
+    <string name="pc_step_choose_during">Кто уходит</string>
+    <string name="pc_info_during">Турнир идёт: люди уходят группами по 4.\n• Они остаются в рейтингах, зачёркнутыми, с 0 в раундах, которые не играют.\n• Раунды без данных разыгрываются заново, без повторения соперников из сыгранных раундов.\nОставшиеся сохраняют свои номера.</string>
+    <string name="pc_during_notice">Турнир идёт. Ушедшие остаются в рейтингах, зачёркнутыми. Столы %1$s разыгрываются заново без них.</string>
+    <string name="pc_sure_text_during">Столы %1$s разыгрываются заново.\nЭто нельзя отменить.</string>
+    <string name="pc_done_text_during">Столы %1$s получили новую жеребьёвку. Ушедшие остаются в рейтингах, зачёркнутыми.</string>
+    <string name="pc_done_extra_meetings">Чтобы успеть вовремя, некоторые встречаются с соперником на один раз больше обычного.</string>
+    <string name="pc_done_tell_room">Никто не получил письмо: объявите в зале. Приложения уже показывают новые столы.</string>
+    <string name="pc_drawn_again_label">Разыгрывается заново:</string>
+    <string name="pc_drawn_again_rounds">Столы %1$s.</string>
+    <string name="pc_rounds_span">раундов с %1$d по %2$d</string>
+    <string name="pc_round_one">раунда %1$d</string>
+    <string name="pc_leave_label">Уходят:</string>
+    <string name="pc_leave_struck">Эти люди. Они остаются в рейтингах, зачёркнутыми, со своей учётной записью и регистрацией:</string>
+    <string name="pc_kept_played_rounds">Сыгранные раунды, до раунда %1$d, как они были.</string>
+    <string name="pc_kept_people_during">Остальные игроки, с их номером, игроком EMA, учётной записью и почтой.</string>
+    <string name="pc_points_leave_title">Очки ушедших</string>
+    <string name="pc_points_keep">Сыгранные раунды засчитываются, 0 в остальных</string>
+    <string name="pc_points_annul">Аннулировать все их раунды: 0 во всех</string>
+    <string name="pc_points_team_title">Очки сменивших команду</string>
+    <string name="pc_points_team_by_round">Каждый раунд — команде, за которую он сыгран</string>
+    <string name="pc_points_team_new">Все раунды — новой команде</string>
+    <string name="pc_note_during">Никто не получает письмо: приложения сразу показывают новые столы.</string>
     <string name="pc_locked_completed">Турнир завершён.</string>
     <string name="pc_locked_pending">У турнира ещё нет жеребьёвки.
 Измени число мест в разделе «Регистрация».</string>

@@ -4,6 +4,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.BestTableScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
+import com.etologic.mahjongtournamentsuite.domain.model.pointsTeamIn
 import com.etologic.mahjongtournamentsuite.domain.model.RankingTable
 import com.etologic.mahjongtournamentsuite.domain.model.TeamRanking
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
@@ -29,6 +30,10 @@ class CalculateTournamentRankingsUseCase {
     ): TournamentRankings {
         val totals = players.associate { it.id to MutableTotal() }.toMutableMap()
         val substitutions = players.mapNotNull { player -> player.substitution?.let { player.id to it } }.toMap()
+        val playersById = players.associateBy { it.id }
+        // The points of a round go to the team of the player in that round (a player who changed team during the
+        // tournament may count for the team of before in the rounds played there).
+        val teamTotals = HashMap<Int, MutableTotal>()
 
         tables.forEach { rankingTable ->
             val table = rankingTable.table
@@ -38,8 +43,15 @@ class CalculateTournamentRankingsUseCase {
             // The result of a slot does not count in a round that a substitute played, or when the player is disqualified.
             val seatIds = listOf(table.playerEastId, table.playerSouthId, table.playerWestId, table.playerNorthId)
             seatIds.forEachIndexed { seat, id ->
-                val substitution = id.toIntOrNull()?.let(substitutions::get)
-                if (substitution?.ignoresRound(table.roundId) != true) add(totals, id, points[seat], scores[seat])
+                val playerId = id.toIntOrNull()
+                val substitution = playerId?.let(substitutions::get)
+                val player = playerId?.let(playersById::get)
+                // A player who left during the tournament keeps the rounds played, unless the head referee annulled them.
+                val ignored = substitution?.ignoresRound(table.roundId) == true || player?.withdrawal?.ignoresRound(table.roundId) == true
+                if (!ignored) {
+                    add(totals, id, points[seat], scores[seat])
+                    if (player != null) add(teamTotals.getOrPut(player.pointsTeamIn(table.roundId)) { MutableTotal() }, points[seat], scores[seat])
+                }
             }
         }
 
@@ -53,6 +65,7 @@ class CalculateTournamentRankingsUseCase {
                     points = total.points,
                     score = total.score,
                     substitution = player.substitution,
+                    withdrawal = player.withdrawal,
                 )
             }
             .sortedWith(compareByDescending<PlayerRanking> { it.points }.thenByDescending { it.score })
@@ -60,16 +73,18 @@ class CalculateTournamentRankingsUseCase {
 
         val byPlayerId = playerRankings.associateBy { it.playerId }
         val teamRankings = if (includeTeams) {
-            players.groupBy { it.team }
-                .map { (teamId, teamPlayers) ->
-                    val teamTotals = teamPlayers.mapNotNull { byPlayerId[it.id] }
-                    TeamRanking(
-                        position = 0,
-                        teamId = teamId,
-                        points = teamTotals.sumOf { it.points },
-                        score = teamTotals.sumOf { it.score },
-                    )
-                }
+            val teamIds = (players.map { it.team } + teamTotals.keys).toSet()
+            teamIds.map { teamId ->
+                val total = teamTotals[teamId] ?: MutableTotal()
+                val members = players.filter { it.team == teamId }
+                TeamRanking(
+                    position = 0,
+                    teamId = teamId,
+                    points = total.points,
+                    score = total.score,
+                    withdrawn = members.all { it.withdrawal != null },
+                )
+            }
                 .sortedWith(compareByDescending<TeamRanking> { it.points }.thenByDescending { it.score })
                 .mapIndexed { index, ranking -> ranking.copy(position = index + 1) }
         } else {
@@ -183,6 +198,10 @@ class CalculateTournamentRankingsUseCase {
         score: String,
     ) {
         val total = totals[playerId.toIntOrNull()] ?: return
+        add(total, points, score)
+    }
+
+    private fun add(total: MutableTotal, points: String, score: String) {
         total.points += points.replace(',', '.').toDoubleOrNull() ?: 0.0
         total.score += score.toIntOrNull() ?: 0
     }

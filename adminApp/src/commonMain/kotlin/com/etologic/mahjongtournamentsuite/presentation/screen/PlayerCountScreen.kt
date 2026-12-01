@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -85,6 +86,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -93,6 +95,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountData
+import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountDuring
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountSlot
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountWaiting
@@ -119,24 +122,35 @@ import mahjongtournamentsuite.adminapp.generated.resources.pc_come_title
 import mahjongtournamentsuite.adminapp.generated.resources.pc_confirm
 import mahjongtournamentsuite.adminapp.generated.resources.pc_confirm_title
 import mahjongtournamentsuite.adminapp.generated.resources.pc_continue
+import mahjongtournamentsuite.adminapp.generated.resources.pc_done_extra_meetings
+import mahjongtournamentsuite.adminapp.generated.resources.pc_done_tell_room
 import mahjongtournamentsuite.adminapp.generated.resources.pc_done_text
+import mahjongtournamentsuite.adminapp.generated.resources.pc_done_text_during
 import mahjongtournamentsuite.adminapp.generated.resources.pc_done_title
+import mahjongtournamentsuite.adminapp.generated.resources.pc_drawn_again_label
+import mahjongtournamentsuite.adminapp.generated.resources.pc_drawn_again_rounds
+import mahjongtournamentsuite.adminapp.generated.resources.pc_during_notice
 import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_failed
 import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_none
 import mahjongtournamentsuite.adminapp.generated.resources.pc_emails_sent
 import mahjongtournamentsuite.adminapp.generated.resources.pc_empty_slot
 import mahjongtournamentsuite.adminapp.generated.resources.pc_from_to
 import mahjongtournamentsuite.adminapp.generated.resources.pc_info
+import mahjongtournamentsuite.adminapp.generated.resources.pc_info_during
 import mahjongtournamentsuite.adminapp.generated.resources.pc_kept_label
 import mahjongtournamentsuite.adminapp.generated.resources.pc_kept_people
+import mahjongtournamentsuite.adminapp.generated.resources.pc_kept_people_during
+import mahjongtournamentsuite.adminapp.generated.resources.pc_kept_played_rounds
 import mahjongtournamentsuite.adminapp.generated.resources.pc_kept_rounds
 import mahjongtournamentsuite.adminapp.generated.resources.pc_kept_teams
+import mahjongtournamentsuite.adminapp.generated.resources.pc_leave_label
 import mahjongtournamentsuite.adminapp.generated.resources.pc_leave_people
 import mahjongtournamentsuite.adminapp.generated.resources.pc_leave_people_teams
+import mahjongtournamentsuite.adminapp.generated.resources.pc_leave_struck
 import mahjongtournamentsuite.adminapp.generated.resources.pc_less_disabled
 import mahjongtournamentsuite.adminapp.generated.resources.pc_locked_completed
+import mahjongtournamentsuite.adminapp.generated.resources.pc_locked_no_rounds_left
 import mahjongtournamentsuite.adminapp.generated.resources.pc_locked_pending
-import mahjongtournamentsuite.adminapp.generated.resources.pc_locked_started
 import mahjongtournamentsuite.adminapp.generated.resources.pc_locked_title
 import mahjongtournamentsuite.adminapp.generated.resources.pc_marked_fits
 import mahjongtournamentsuite.adminapp.generated.resources.pc_marked_less
@@ -147,19 +161,30 @@ import mahjongtournamentsuite.adminapp.generated.resources.pc_new_slots
 import mahjongtournamentsuite.adminapp.generated.resources.pc_new_teams
 import mahjongtournamentsuite.adminapp.generated.resources.pc_no_match
 import mahjongtournamentsuite.adminapp.generated.resources.pc_note
+import mahjongtournamentsuite.adminapp.generated.resources.pc_note_during
 import mahjongtournamentsuite.adminapp.generated.resources.pc_now
+import mahjongtournamentsuite.adminapp.generated.resources.pc_points_annul
+import mahjongtournamentsuite.adminapp.generated.resources.pc_points_keep
+import mahjongtournamentsuite.adminapp.generated.resources.pc_points_leave_title
+import mahjongtournamentsuite.adminapp.generated.resources.pc_points_team_by_round
+import mahjongtournamentsuite.adminapp.generated.resources.pc_points_team_new
+import mahjongtournamentsuite.adminapp.generated.resources.pc_points_team_title
 import mahjongtournamentsuite.adminapp.generated.resources.pc_remove_locked
 import mahjongtournamentsuite.adminapp.generated.resources.pc_remove_table
 import mahjongtournamentsuite.adminapp.generated.resources.pc_removed_label
 import mahjongtournamentsuite.adminapp.generated.resources.pc_removed_people
 import mahjongtournamentsuite.adminapp.generated.resources.pc_removed_registrations
 import mahjongtournamentsuite.adminapp.generated.resources.pc_removed_tables
+import mahjongtournamentsuite.adminapp.generated.resources.pc_round_one
+import mahjongtournamentsuite.adminapp.generated.resources.pc_rounds_span
 import mahjongtournamentsuite.adminapp.generated.resources.pc_saving
 import mahjongtournamentsuite.adminapp.generated.resources.pc_step_choose
+import mahjongtournamentsuite.adminapp.generated.resources.pc_step_choose_during
 import mahjongtournamentsuite.adminapp.generated.resources.pc_step_done
 import mahjongtournamentsuite.adminapp.generated.resources.pc_step_review
 import mahjongtournamentsuite.adminapp.generated.resources.pc_step_teams
 import mahjongtournamentsuite.adminapp.generated.resources.pc_sure_text
+import mahjongtournamentsuite.adminapp.generated.resources.pc_sure_text_during
 import mahjongtournamentsuite.adminapp.generated.resources.pc_team_changes
 import mahjongtournamentsuite.adminapp.generated.resources.pc_team_count
 import mahjongtournamentsuite.adminapp.generated.resources.pc_teams_complete
@@ -181,10 +206,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 
 /**
- * The change of the number of players of a tournament before its first hand (docs/player-count-change.md), on its
- * own screen, opened from Players and from Edit tournament > Data. The organizer marks who leaves, or adds tables,
- * reviews what the new draw deletes and keeps, and sees the result with the emails sent. [started] is true when the
- * screen that opens it knows that a table already has data.
+ * The change of the number of players of a tournament (docs/player-count-change.md), on its own screen, opened from
+ * Players and from Edit tournament > Data. The organizer marks who leaves, or adds tables, reviews what the new draw
+ * deletes and keeps, and sees the result with the emails sent. During the tournament people only leave: they stay in
+ * the rankings struck through, and the rounds left are drawn again. The screen reads the tables to know which rounds
+ * already have data, so [started] only says what the screen that opens it knew.
  */
 @Composable
 fun PlayerCountScreen(
@@ -212,7 +238,8 @@ fun PlayerCountScreen(
     var before by remember { mutableStateOf<Tournament?>(null) }
     var result by remember { mutableStateOf<PlayerCountOutcome?>(null) }
     val tournament = before ?: stored
-    val blocker = tournament?.takeIf { result == null }?.let { PlayerCountRules.blockerOf(it.copy(hasTableData = it.hasTableData || started)) }
+    // The rounds with data come with the tables: once every round has some, nothing is left to draw.
+    val blocker = tournament?.takeIf { result == null }?.let { PlayerCountRules.blockerOf(it, data?.firstRoundToDraw ?: 1) }
 
     LaunchedEffect(tournamentId, tournament != null, blocker) {
         val loadable = tournament ?: return@LaunchedEffect
@@ -241,6 +268,7 @@ fun PlayerCountScreen(
         shortSubtitle = tournament?.shortName,
         step = step,
         withTeams = withTeams,
+        during = loaded?.duringTournament == true,
         isLoading = blocker == null && (tournament == null || loaded == null),
         onBack = if (working) null else onBack,
     ) {
@@ -264,6 +292,8 @@ fun PlayerCountScreen(
                     emailsSent = changed.emailsSent,
                     noEmail = changed.noEmail.map { names[it] ?: it },
                     emailFailed = changed.emailFailed.map { names[it] ?: it },
+                    during = loaded?.takeIf { it.duringTournament }?.let { it.firstRoundToDraw..tournament.numRounds },
+                    extraMeetings = changed.extraMeetings,
                     onClose = onBack,
                 )
             }
@@ -275,6 +305,8 @@ fun PlayerCountScreen(
             )
             reviewing -> ReviewContent(
                 summary = PlayerCountSummary.of(tournament, loaded, form),
+                form = form,
+                onFormChange = { form = it },
                 onConfirm = { sure = true },
                 // Back goes to the step before: the teams, when there is that step.
                 onBack = { reviewing = false },
@@ -300,6 +332,7 @@ fun PlayerCountScreen(
 
     if (sure && tournament != null && data != null) {
         SureDialog(
+            rounds = data!!.takeIf { it.duringTournament }?.let { it.firstRoundToDraw..tournament.numRounds },
             onConfirm = {
                 sure = false
                 val loaded = data!!
@@ -309,7 +342,8 @@ fun PlayerCountScreen(
                 scope.launch {
                     val removed = PlayerCountRules.removedSlots(form.chosen)
                     val target = form.targetOf(tournament)
-                    val changed = presenter.change(tournament, loaded.slots, target, removed, form.waiting, form.teamMoves) {
+                    val during = PlayerCountDuring.of(loaded, form.keepResults, form.teamPointsByRound)
+                    val changed = presenter.change(tournament, loaded.slots, target, removed, form.waiting, form.teamMoves, during) {
                         tries = it.tried
                         backup = it.backup
                     }
@@ -344,6 +378,10 @@ internal data class PlayerCountForm(
     val query: String = "",
     /** With teams, the people who stay and change team to complete one: slot to its new team. */
     val teamMoves: Map<Int, Int> = emptyMap(),
+    /** During the tournament: the rounds played by the people who leave still count (else 0 in every round). */
+    val keepResults: Boolean = true,
+    /** During the tournament, with teams: the points of a person who changes team go to the team of each round. */
+    val teamPointsByRound: Boolean = true,
 ) {
     /** True when, with teams, some team stays incomplete after the removal: the step Teams shows. */
     fun needsTeams(tournament: Tournament, data: PlayerCountData): Boolean =
@@ -374,7 +412,12 @@ internal data class PlayerCountForm(
     companion object {
         /** Keeps the choice through a recreation of the screen, such as a rotation. */
         val Saver: Saver<PlayerCountForm, Any> = Saver(
-            save = { listOf(it.chosen.toList(), it.addedTables, it.waiting, it.query, it.teamMoves.flatMap { (slot, team) -> listOf(slot, team) }) },
+            save = {
+                listOf(
+                    it.chosen.toList(), it.addedTables, it.waiting, it.query, it.teamMoves.flatMap { (slot, team) -> listOf(slot, team) },
+                    it.keepResults, it.teamPointsByRound,
+                )
+            },
             restore = { saved ->
                 val values = saved as List<*>
                 PlayerCountForm(
@@ -383,6 +426,8 @@ internal data class PlayerCountForm(
                     waiting = (values[2] as List<*>).map { it as String },
                     query = values[3] as String,
                     teamMoves = (values[4] as List<*>).map { it as Int }.chunked(2).associate { it[0] to it[1] },
+                    keepResults = values.getOrNull(5) as? Boolean ?: true,
+                    teamPointsByRound = values.getOrNull(6) as? Boolean ?: true,
                 )
             },
         )
@@ -401,6 +446,8 @@ internal data class PlayerCountSummary(
     val teamChanges: List<String> = emptyList(),
     val newSlots: Int,
     val fromWaiting: List<String>,
+    /** During the tournament, the rounds drawn again; null before the first hand. */
+    val roundsLeft: IntRange? = null,
 ) {
     companion object {
         fun of(tournament: Tournament, data: PlayerCountData, form: PlayerCountForm): PlayerCountSummary {
@@ -422,6 +469,7 @@ internal data class PlayerCountSummary(
                 teamChanges = changes,
                 newSlots = PlayerCountRules.newSlots(tournament.numPlayers, target),
                 fromWaiting = form.waiting.map { waitingNames[it] ?: it },
+                roundsLeft = data.takeIf { it.duringTournament }?.let { it.firstRoundToDraw..tournament.numRounds },
             )
         }
     }
@@ -450,6 +498,8 @@ internal fun PlayerCountFrame(
     isLoading: Boolean = false,
     /** With the step Teams, between choosing and reviewing. */
     withTeams: Boolean = false,
+    /** During the tournament people only leave: the first step says so. */
+    during: Boolean = false,
     onBack: (() -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -469,7 +519,7 @@ internal fun PlayerCountFrame(
             contentPadding = PaddingValues(horizontal = MtsTheme.layout.screenGutter, vertical = MtsTheme.spacing.lg),
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
         ) {
-            if (step != null) StepIndicator(step, withTeams)
+            if (step != null) StepIndicator(step, withTeams, during)
             content()
         }
     }
@@ -477,9 +527,9 @@ internal fun PlayerCountFrame(
 
 /** The steps, with the current one highlighted: choose, (teams,) review, done. */
 @Composable
-private fun StepIndicator(current: Int, withTeams: Boolean) {
+private fun StepIndicator(current: Int, withTeams: Boolean, during: Boolean) {
     val labels = listOfNotNull(
-        stringResource(Res.string.pc_step_choose),
+        stringResource(if (during) Res.string.pc_step_choose_during else Res.string.pc_step_choose),
         if (withTeams) stringResource(Res.string.pc_step_teams) else null,
         stringResource(Res.string.pc_step_review),
         stringResource(Res.string.pc_step_done),
@@ -541,14 +591,24 @@ internal fun ColumnScope.ChooseContent(
     val complete = PlayerCountRules.isChoiceComplete(current, target, form.chosen, form.waiting)
     val teamNames = data.teams.associate { it.id to it.name }
     val adding = form.addedTables > 0
+    val during = data.duringTournament
     LazyColumnWithScrollbar(
         state = rememberLazyListState(),
         modifier = Modifier.weight(1f).fillMaxWidth().testTag("playerCountList"),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
         scrollbar = MtsScrollbar.Margin,
     ) {
-        item(key = "summary") { NowAndAfter(current, target) }
-        item(key = "come") {
+        item(key = "summary") { NowAndAfter(current, target, during) }
+        // During the tournament people only leave (Ernesto, 22-nov): the people who stay keep the rounds played.
+        if (during) {
+            item(key = "during") {
+                InfoNotice(
+                    stringResource(Res.string.pc_during_notice, roundsText(data.firstRoundToDraw..tournament.numRounds)),
+                    Modifier.testTag("playerCountDuring"),
+                )
+            }
+        }
+        if (!during) item(key = "come") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 HorizontalDivider()
                 SectionTitle(stringResource(Res.string.pc_come_title))
@@ -644,7 +704,7 @@ internal fun ColumnScope.ChooseContent(
 
 /** "Now" and "After the change", with what a change does in the ⓘ. */
 @Composable
-private fun NowAndAfter(current: Int, target: Int) {
+private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
@@ -663,7 +723,7 @@ private fun NowAndAfter(current: Int, target: Int) {
                 )
             }
         }
-        InfoTooltipIcon(stringResource(Res.string.pc_info))
+        InfoTooltipIcon(stringResource(if (during) Res.string.pc_info_during else Res.string.pc_info))
     }
 }
 
@@ -968,13 +1028,23 @@ private fun TeamPicker(slotId: Int, current: Int, options: List<Pair<Int, Int>>,
     }
 }
 
-/** The second step: what the new draw deletes, adds and keeps, and how the draw works. */
+/**
+ * The second step: what the new draw deletes, adds and keeps, and how the draw works. During the tournament, also
+ * what the head referee chooses for the points ([form]).
+ */
 @Composable
 internal fun ColumnScope.ReviewContent(
     summary: PlayerCountSummary,
     onConfirm: () -> Unit,
     onBack: () -> Unit,
+    form: PlayerCountForm = PlayerCountForm(),
+    onFormChange: (PlayerCountForm) -> Unit = {},
 ) {
+    val rounds = summary.roundsLeft
+    if (rounds != null) {
+        DuringReviewContent(summary, rounds, form, onFormChange, onConfirm, onBack)
+        return
+    }
     var showDrawExplanation by remember { mutableStateOf(false) }
     ScrollableColumnWithScrollbar(
         state = rememberScrollState(),
@@ -1054,15 +1124,135 @@ internal fun ColumnScope.ReviewContent(
     }
 }
 
-/** The last word before the draw: it cannot be undone. */
+/**
+ * The review during the tournament: the rounds drawn again, the rounds kept as they were played, the people who leave
+ * (struck through in the rankings, never deleted), and the two choices of the head referee (Ernesto, 22-nov): whether
+ * the rounds played by the people who leave count, and, with team changes, which team gets the points of each round.
+ */
 @Composable
-internal fun SureDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun ColumnScope.DuringReviewContent(
+    summary: PlayerCountSummary,
+    rounds: IntRange,
+    form: PlayerCountForm,
+    onFormChange: (PlayerCountForm) -> Unit,
+    onConfirm: () -> Unit,
+    onBack: () -> Unit,
+) {
+    var showDrawExplanation by remember { mutableStateOf(false) }
+    ScrollableColumnWithScrollbar(
+        state = rememberScrollState(),
+        // It reaches the edges of the window, so its shadows take the whole width; the margins go inside.
+        modifier = Modifier.weight(1f).fillMaxWidth().screenFullBleed().testTag("playerCountConfirm"),
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+        scrollbar = MtsScrollbar.Overlay,
+        contentPadding = screenListPadding(),
+    ) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(Res.string.pc_from_to, summary.from, summary.to),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        BulletGroup(
+            stringResource(Res.string.pc_drawn_again_label),
+            listOf(stringResource(Res.string.pc_drawn_again_rounds, roundsText(rounds))),
+            "playerCountDrawnAgain",
+        )
+        BulletGroup(
+            stringResource(Res.string.pc_leave_label),
+            buildList {
+                add(BulletItem(stringResource(Res.string.pc_leave_struck), summary.leaving, "playerCountLeaving"))
+                if (summary.teamChanges.isNotEmpty()) {
+                    add(BulletItem(stringResource(Res.string.pc_team_changes), summary.teamChanges, "playerCountTeamChanges"))
+                }
+            },
+        )
+        BulletGroup(
+            stringResource(Res.string.pc_kept_label),
+            buildList {
+                if (rounds.first > 1) add(stringResource(Res.string.pc_kept_played_rounds, rounds.first - 1))
+                add(stringResource(Res.string.pc_kept_people_during))
+                if (summary.isTeams) add(stringResource(Res.string.pc_kept_teams))
+                add(stringResource(Res.string.pc_kept_rounds))
+            },
+        )
+        PointsChoice(
+            title = stringResource(Res.string.pc_points_leave_title),
+            first = stringResource(Res.string.pc_points_keep),
+            second = stringResource(Res.string.pc_points_annul),
+            firstChosen = form.keepResults,
+            tag = "playerCountKeepResults",
+            onChoose = { onFormChange(form.copy(keepResults = it)) },
+        )
+        if (summary.teamChanges.isNotEmpty()) {
+            PointsChoice(
+                title = stringResource(Res.string.pc_points_team_title),
+                first = stringResource(Res.string.pc_points_team_by_round),
+                second = stringResource(Res.string.pc_points_team_new),
+                firstChosen = form.teamPointsByRound,
+                tag = "playerCountTeamPoints",
+                onChoose = { onFormChange(form.copy(teamPointsByRound = it)) },
+            )
+        }
+        Text(
+            stringResource(Res.string.pc_note_during),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            DrawExplanationButton(onClick = { showDrawExplanation = true })
+        }
+    }
+    MtsDialogButtons {
+        Button(
+            onClick = onConfirm,
+            colors = MtsButtons.destructiveColors(),
+            buttonModifier = Modifier.testTag("playerCountConfirmButton"),
+        ) { ButtonText(stringResource(Res.string.pc_confirm)) }
+        TextButton(onClick = onBack, modifier = Modifier.testTag("playerCountBack")) { ButtonText(stringResource(Res.string.pc_back)) }
+    }
+    if (showDrawExplanation) {
+        DrawExplanationDialog(onDismiss = { showDrawExplanation = false })
+    }
+}
+
+/** A choice of the head referee between two ways, as two radio lines under a title. [onChoose] gets true for [first]. */
+@Composable
+private fun PointsChoice(title: String, first: String, second: String, firstChosen: Boolean, tag: String, onChoose: (Boolean) -> Unit) {
+    Column(Modifier.fillMaxWidth().selectableGroup().testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        listOf(true to first, false to second).forEach { (value, label) ->
+            MtsRadioRow(
+                selected = firstChosen == value,
+                onClick = { onChoose(value) },
+                modifier = Modifier.fillMaxWidth().testTag("$tag-$value"),
+                gap = 12.dp,
+                contentPadding = PaddingValues(vertical = 6.dp),
+                controlPadding = 0.dp,
+            ) {
+                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** The last word before the draw: it cannot be undone. [rounds]: during the tournament, the rounds drawn again. */
+@Composable
+internal fun SureDialog(rounds: IntRange? = null, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     TrackedDialog("PlayerCountSure") {
         AlertDialog(
             modifier = Modifier.appFocusGroup().testTag("playerCountSure"),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(Res.string.pc_confirm_title)) },
-            text = { MtsDialogText(stringResource(Res.string.pc_sure_text)) },
+            text = {
+                MtsDialogText(
+                    if (rounds == null) stringResource(Res.string.pc_sure_text) else stringResource(Res.string.pc_sure_text_during, roundsText(rounds)),
+                )
+            },
             confirmButton = {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Button(
@@ -1127,6 +1317,10 @@ internal fun ColumnScope.DoneContent(
     noEmail: List<String>,
     emailFailed: List<String>,
     onClose: () -> Unit,
+    /** During the tournament, the rounds drawn again: nobody got an email. */
+    during: IntRange? = null,
+    /** The meetings allowed beyond the rule to draw the rounds left in time. */
+    extraMeetings: Int = 0,
 ) {
     ScrollableColumnWithScrollbar(
         state = rememberScrollState(),
@@ -1143,6 +1337,12 @@ internal fun ColumnScope.DoneContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (during != null) {
+            MtsDialogText(stringResource(Res.string.pc_done_text_during, roundsText(during)))
+            if (extraMeetings > 0) InfoNotice(stringResource(Res.string.pc_done_extra_meetings), Modifier.testTag("playerCountExtraMeetings"))
+            MtsDialogText(stringResource(Res.string.pc_done_tell_room), modifier = Modifier.testTag("playerCountTellRoom"))
+            return@ScrollableColumnWithScrollbar
         }
         MtsDialogText(stringResource(Res.string.pc_done_text, now))
         MtsDialogText(pluralStringResource(Res.plurals.pc_emails_sent, emailsSent, emailsSent), modifier = Modifier.testTag("playerCountEmailsSent"))
@@ -1172,7 +1372,7 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
         Text(
             stringResource(
                 when (blocker) {
-                    PlayerCountBlocker.STARTED -> Res.string.pc_locked_started
+                    PlayerCountBlocker.NO_ROUNDS_LEFT -> Res.string.pc_locked_no_rounds_left
                     PlayerCountBlocker.COMPLETED -> Res.string.pc_locked_completed
                     PlayerCountBlocker.DRAW_PENDING -> Res.string.pc_locked_pending
                 },
@@ -1184,3 +1384,12 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
         OutlinedButton(onClick = onClose) { ButtonText(stringResource(Res.string.close)) }
     }
 }
+
+/** The rounds of [rounds] after "the tables": "of rounds 3 to 5", or "of round 5" when it is only one. */
+@Composable
+private fun roundsText(rounds: IntRange): String =
+    if (rounds.first == rounds.last) {
+        stringResource(Res.string.pc_round_one, rounds.first)
+    } else {
+        stringResource(Res.string.pc_rounds_span, rounds.first, rounds.last)
+    }

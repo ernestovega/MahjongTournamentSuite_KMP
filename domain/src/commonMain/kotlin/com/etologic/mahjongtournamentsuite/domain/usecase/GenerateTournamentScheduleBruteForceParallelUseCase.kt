@@ -36,6 +36,11 @@ data class TournamentScheduleCalcResult(
      * anyone a second time before the second block, a third time before the third… 0 for a draw without repeats.
      */
     val perBlock: Int = 0,
+    /**
+     * The meetings allowed beyond the rule, when the rounds left of a tournament in play could not be drawn without one
+     * more in time ([DrawTournamentScheduleUseCase.roundsLeft]): 0 when nobody meets more than the rule allows.
+     */
+    val extraMeetings: Int = 0,
 )
 
 /**

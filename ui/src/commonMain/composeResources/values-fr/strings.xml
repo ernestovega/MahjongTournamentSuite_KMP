@@ -249,6 +249,8 @@
     <string name="substitution_ill">malade, remplacé à partir du tour %1$d</string>
     <string name="substitution_ill_excluded">malade, remplacé à partir du tour %1$d, exclu du classement EMA</string>
     <string name="substitution_disqualified">disqualifié à partir du tour %1$d</string>
+    <string name="withdrawal_left">parti à partir du tour %1$d</string>
+    <string name="withdrawal_left_annulled">parti à partir du tour %1$d, résultats annulés</string>
     <string name="error_schedule_generation">Le calendrier n'a pas pu être généré avec ces paramètres. Essayez avec moins de tours ou de joueurs, puis réessayez.</string>
     <string name="no_country">Aucun pays</string>
     <string name="country_ad">Andorre</string>
@@ -646,6 +648,9 @@
     <string name="registration_error_same_player_count">Le tournoi a déjà ce nombre de joueurs.</string>
     <string name="registration_error_tournament_completed">Le tournoi est terminé.</string>
     <string name="registration_error_tournament_started">Le tournoi a déjà des données à ses tables. Le tirage ne peut plus changer.</string>
+    <string name="registration_error_no_rounds_left">Toutes les manches ont déjà des données dans leurs tables. Il ne reste aucune manche à tirer de nouveau.</string>
+    <string name="registration_error_round_started">Entre-temps, une table a reçu des données : les manches restantes commencent maintenant à la manche %1$s. Revenez en arrière et refaites le changement.</string>
+    <string name="registration_error_tournament_not_started">Le tournoi n'a pas encore commencé. Revenez en arrière et refaites le changement : toutes les manches sont tirées.</string>
     <string name="draw_help_button">Comment fonctionne le tirage ?</string>
     <string name="draw_help_title">Comment fonctionne le tirage</string>
     <string name="draw_help_intro">Les tables de toutes les manches sont tirées d’un coup, avant le début du tournoi. Voici comment :</string>

@@ -1216,8 +1216,29 @@ Le changement est enregistré dans l'activité.</string>
     <string name="pc_emails_none">Sans e-mail, préviens-les toi-même :</string>
     <string name="pc_emails_failed">L'e-mail a échoué, préviens-les toi-même :</string>
     <string name="pc_locked_title">Le nombre de joueurs ne peut pas changer</string>
-    <string name="pc_locked_started">Le tournoi a déjà des données à ses tables.
-Le nombre de joueurs ne peut changer qu'avant la première main.</string>
+    <string name="pc_locked_no_rounds_left">Toutes les manches ont déjà des données dans leurs tables : il ne reste aucune manche à tirer de nouveau.\nPour remplacer une personne jusqu'à la fin du tournoi, utilisez un remplacement dans Joueurs.</string>
+    <string name="pc_step_choose_during">Qui part</string>
+    <string name="pc_info_during">Le tournoi est en cours : les gens partent par groupes de 4.\n• Ils restent dans les classements, barrés, avec 0 dans les manches qu'ils ne jouent pas.\n• Les manches sans données sont tirées de nouveau, sans répéter les adversaires des manches jouées.\nCeux qui restent gardent leur numéro.</string>
+    <string name="pc_during_notice">Le tournoi est en cours. Ceux qui partent restent dans les classements, barrés. Les tables %1$s sont tirées de nouveau sans eux.</string>
+    <string name="pc_sure_text_during">Les tables %1$s sont tirées de nouveau.\nC'est irréversible.</string>
+    <string name="pc_done_text_during">Les tables %1$s ont un nouveau tirage. Ceux qui sont partis restent dans les classements, barrés.</string>
+    <string name="pc_done_extra_meetings">Pour finir à temps, certaines personnes rencontrent un adversaire une fois de plus que d'habitude.</string>
+    <string name="pc_done_tell_room">Personne n'a reçu d'e-mail : prévenez la salle. Les applis montrent déjà les nouvelles tables.</string>
+    <string name="pc_drawn_again_label">Tiré de nouveau :</string>
+    <string name="pc_drawn_again_rounds">Les tables %1$s.</string>
+    <string name="pc_rounds_span">des manches %1$d à %2$d</string>
+    <string name="pc_round_one">de la manche %1$d</string>
+    <string name="pc_leave_label">Partent :</string>
+    <string name="pc_leave_struck">Ces personnes. Elles restent dans les classements, barrées, avec leur compte et leur inscription :</string>
+    <string name="pc_kept_played_rounds">Les manches jouées, jusqu'à la manche %1$d, telles quelles.</string>
+    <string name="pc_kept_people_during">Les autres joueurs, avec leur numéro, joueur EMA, compte et e-mail.</string>
+    <string name="pc_points_leave_title">Points de ceux qui partent</string>
+    <string name="pc_points_keep">Les manches jouées comptent, 0 dans les autres</string>
+    <string name="pc_points_annul">Annuler toutes leurs manches : 0 partout</string>
+    <string name="pc_points_team_title">Points de ceux qui changent d'équipe</string>
+    <string name="pc_points_team_by_round">Chaque manche pour l'équipe avec laquelle elle a été jouée</string>
+    <string name="pc_points_team_new">Toutes les manches pour la nouvelle équipe</string>
+    <string name="pc_note_during">Personne ne reçoit d'e-mail : les applis montrent les nouvelles tables tout de suite.</string>
     <string name="pc_locked_completed">Le tournoi est terminé.</string>
     <string name="pc_locked_pending">Le tournoi n'a pas encore de tirage.
 Change les places dans Inscriptions.</string>

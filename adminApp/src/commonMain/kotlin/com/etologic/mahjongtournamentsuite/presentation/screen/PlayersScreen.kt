@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.struckThrough
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
@@ -719,7 +720,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             onSend = if (state != SlotAccountState.NOT_ASSIGNED) ({ sendPlan = planSend(listOf(slot)) }) else null,
             onPaidChange = if (canMarkPaid && emaId != null) ({ paid -> markPaid(listOf(emaId), paid) }) else null,
             onEditTeam = if (isTeamsTournament) ({ editingTeamId = slot.team }) else null,
-            onSubstitute = if (tournamentStarted && slot.isAssigned) ({ substitutionSlotId = slot.id }) else null,
+            // A person who left during the tournament plays no more rounds: nobody substitutes them.
+            onSubstitute = if (tournamentStarted && slot.isAssigned && slot.withdrawal == null) ({ substitutionSlotId = slot.id }) else null,
         )
     }
 
@@ -863,7 +865,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                 onPlayerCount = currentTournament?.takeIf { canChangePlayerCount }?.let {
                     { navController.navigate(PlayerCountRoute(tournamentId = tournamentId, started = tournamentStarted)) }
                 },
-                playerCountLocked = currentTournament?.let { PlayerCountRules.blockerOf(it.copy(hasTableData = it.hasTableData || tournamentStarted)) } != null,
+                // During the tournament people can still leave, while some round has no table data yet.
+                playerCountLocked = currentTournament?.let { PlayerCountRules.blockerOf(it, PlayerCountRules.firstRoundToDraw(tables)) } != null,
             )
         },
     ) {
@@ -1202,10 +1205,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                                 Text(
                                                                     text = (assigned?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned)) +
-                                                                        (slot.substitution?.let { " (${it.label()})" } ?: ""),
+                                                                        (slot.withdrawal?.let { " (${it.label()})" } ?: slot.substitution?.let { " (${it.label()})" } ?: ""),
                                                                     style = MaterialTheme.typography.bodyLarge,
                                                                     color = if (assigned == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                                                    textDecoration = if (slot.substitution?.struckThrough == true) TextDecoration.LineThrough else null,
+                                                                    textDecoration = if (slot.struckThrough) TextDecoration.LineThrough else null,
                                                                     maxLines = 2,
                                                                     overflow = TextOverflow.Ellipsis,
                                                                 )
@@ -1353,7 +1356,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                                     },
                                                                                 )
                                                                             }
-                                                                            if (tournamentStarted) {
+                                                                            if (tournamentStarted && slot.withdrawal == null) {
                                                                                 DropdownMenuItem(
                                                                                     text = { Text(stringResource(if (slot.substitution == null) Res.string.substitute else Res.string.substitution)) },
                                                                                     onClick = {

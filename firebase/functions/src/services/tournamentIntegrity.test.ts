@@ -68,6 +68,50 @@ test("slot numbers with gaps, after tables left, are not a finding", () => {
   assert.ok(codes(input).includes("players.idRange"));
 });
 
+test("people who left during the tournament keep their slots and have no table from their round on", () => {
+  // 20 players, 2 rounds; slots 17 to 20 left after round 1: round 2 has 4 tables, and numPlayers counts 16.
+  const input = valid();
+  const all = Array.from({ length: 20 }, (_, index) => index + 1);
+  input.tournament.numPlayers = 16;
+  input.tournament.numRounds = 2;
+  input.tournament.roundSchedules = [{ roundId: 1, date: "2026-10-01", startTime: "09:00" }, { roundId: 2, date: "2026-10-01", startTime: "11:00" }];
+  input.rounds = [{ id: "1", data: { roundId: 1 } }, { id: "2", data: { roundId: 2 } }];
+  input.players = all.map((id) => ({
+    id: String(id), data: { id, name: `P${id}`, team: 0, assignedEmaId: ema(id), ...(id > 16 ? { withdrawal: { fromRound: 2, keepsResults: true } } : {}) },
+  }));
+  all.forEach((id) => input.registry.set(ema(id), { country: "ES" }));
+  const base = input.tables[0];
+  const table = (roundId: number, tableId: number, playerIds: number[]) => ({
+    id: `${roundId}_${tableId}`, data: { ...base.data, roundId, tableId, playerIds }, hands: hands(),
+  });
+  input.tables = [
+    ...[0, 1, 2, 3, 4].map((t) => table(1, t + 1, all.slice(t * 4, t * 4 + 4))),
+    ...[0, 1, 2, 3].map((t) => table(2, t + 1, [0, 1, 2, 3].map((k) => k * 4 + t + 1))),
+  ];
+  const clean = codes(input).filter((code) => code.startsWith("players.") || code.startsWith("tables.") || code.startsWith("teams."));
+  assert.deepEqual(clean, []);
+  // A person who left at a table of a later round is an error.
+  input.tables[5].data.playerIds = [17, 5, 9, 13];
+  assert.ok(codes(input).includes("tables.withdrawnPlayer"));
+  // numPlayers counting the people who left is an error.
+  input.tables[5].data.playerIds = [1, 5, 9, 13];
+  input.tournament.numPlayers = 20;
+  assert.ok(codes(input).includes("players.count"));
+});
+
+test("a person who changed team during the tournament played the rounds before for the team of then", () => {
+  const input = valid();
+  input.tournament.isTeams = true;
+  input.teams = [1, 2, 3, 4].map((team) => ({ id: String(team), data: { id: team, name: `Team ${team}` } }));
+  // Team t: slots t, t + 4, t + 8, t + 12, so every table of round 1 (slots 4j+1..4j+4) has 4 teams.
+  input.players.forEach(({ data }) => { data.team = ((Number(data.id) - 1) % 4) + 1; });
+  // Slot 1 moved from team 1 to team 2 after round 1: in round 1 it sat with slot 2 of team 2, which was right then.
+  Object.assign(input.players[0].data, { team: 2, formerTeams: [{ team: 1, untilRound: 1 }] });
+  assert.ok(!codes(input).includes("tables.teamTogether"));
+  input.players[0].data.formerTeams = [];
+  assert.ok(codes(input).includes("tables.teamTogether"));
+});
+
 test("an assigned player that is not in the registry is an error", () => {
   const input = valid();
   input.registry.set("00000002", null);

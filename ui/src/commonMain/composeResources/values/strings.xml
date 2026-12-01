@@ -249,6 +249,8 @@
     <string name="substitution_ill">ill, substituted from round %1$d</string>
     <string name="substitution_ill_excluded">ill, substituted from round %1$d, excluded from the EMA ranking</string>
     <string name="substitution_disqualified">disqualified from round %1$d</string>
+    <string name="withdrawal_left">left from round %1$d</string>
+    <string name="withdrawal_left_annulled">left from round %1$d, results annulled</string>
     <string name="error_schedule_generation">The schedule could not be generated with these settings. Try fewer rounds or players, and try again.</string>
     <string name="no_country">No country</string>
     <string name="country_ad">Andorra</string>
@@ -646,6 +648,9 @@
     <string name="registration_error_same_player_count">The tournament already has that number of players.</string>
     <string name="registration_error_tournament_completed">The tournament is finished.</string>
     <string name="registration_error_tournament_started">The tournament already has data in its tables. The draw can no longer change.</string>
+    <string name="registration_error_no_rounds_left">Every round already has data in its tables. No round is left to draw again.</string>
+    <string name="registration_error_round_started">A table got data in the meantime: the rounds left now start at round %1$s. Go back and make the change again.</string>
+    <string name="registration_error_tournament_not_started">The tournament has not started yet. Go back and make the change again: it draws every round.</string>
     <string name="draw_help_button">How does the draw work?</string>
     <string name="draw_help_title">How the draw works</string>
     <string name="draw_help_intro">The tables of every round are drawn in one go, before the tournament starts. This is how it works:</string>

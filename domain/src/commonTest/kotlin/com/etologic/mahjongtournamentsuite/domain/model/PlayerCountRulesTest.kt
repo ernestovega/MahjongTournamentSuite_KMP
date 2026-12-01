@@ -15,14 +15,29 @@ class PlayerCountRulesTest {
     }
 
     @Test
-    fun tableDataAFinishedTournamentOrAMissingDrawBlockTheChange() {
-        assertEquals(PlayerCountBlocker.STARTED, PlayerCountRules.blockerOf(drawn.copy(hasTableData = true)))
+    fun aFinishedTournamentAMissingDrawOrNoRoundLeftBlockTheChange() {
+        // During the tournament people can still leave while a round has no data (Ernesto, 1-dic).
+        assertNull(PlayerCountRules.blockerOf(drawn.copy(hasTableData = true), firstRoundToDraw = 4))
+        assertNull(PlayerCountRules.blockerOf(drawn.copy(hasTableData = true), firstRoundToDraw = 7))
+        assertEquals(PlayerCountBlocker.NO_ROUNDS_LEFT, PlayerCountRules.blockerOf(drawn.copy(hasTableData = true), firstRoundToDraw = 8))
         assertEquals(PlayerCountBlocker.COMPLETED, PlayerCountRules.blockerOf(drawn.copy(isCompleted = true)))
         assertEquals(PlayerCountBlocker.DRAW_PENDING, PlayerCountRules.blockerOf(drawn.copy(drawPending = true)))
         assertEquals(
             PlayerCountBlocker.DRAW_PENDING,
             PlayerCountRules.blockerOf(drawn.copy(drawPending = true, registration = RegistrationSettings(), hasTableData = true)),
         )
+    }
+
+    @Test
+    fun theFirstRoundToDrawFollowsTheLastRoundWithData() {
+        fun table(round: Int, progress: Boolean = false, completed: Boolean = false) =
+            TournamentTable(roundId = round, tableId = 1, playerIds = listOf(1, 2, 3, 4), isCompleted = completed, useTotalsOnly = false, hasProgress = progress)
+        assertEquals(1, PlayerCountRules.firstRoundToDraw(emptyList()))
+        assertEquals(1, PlayerCountRules.firstRoundToDraw(listOf(table(1), table(2))))
+        assertEquals(2, PlayerCountRules.firstRoundToDraw(listOf(table(1, progress = true), table(2))))
+        assertEquals(4, PlayerCountRules.firstRoundToDraw(listOf(table(1, completed = true), table(3, progress = true), table(2))))
+        assertFalse(PlayerCountRules.isDuringTournament(1))
+        assertTrue(PlayerCountRules.isDuringTournament(2))
     }
 
     @Test

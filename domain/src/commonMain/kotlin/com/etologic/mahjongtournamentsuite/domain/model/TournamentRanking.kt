@@ -38,13 +38,20 @@ data class PlayerRanking(
     val score: Int,
     /** Set when a substitute played for this player. The ranking has the result that counts for the player. */
     val substitution: PlayerSubstitution? = null,
-)
+    /** Set when the player left during the tournament: struck through, with 0 in the rounds not played. */
+    val withdrawal: PlayerWithdrawal? = null,
+) {
+    /** The rankings show the player struck through: disqualified, excluded, or left during the tournament. */
+    val struckThrough: Boolean get() = withdrawal != null || substitution?.struckThrough == true
+}
 
 data class TeamRanking(
     val position: Int,
     val teamId: Int,
     val points: Double,
     val score: Int,
+    /** Every player of the team left during the tournament: the team is struck through. */
+    val withdrawn: Boolean = false,
 )
 
 data class ChickenHandRanking(

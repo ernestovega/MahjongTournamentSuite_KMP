@@ -176,14 +176,14 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
                 key = "p${row.playerId}",
                 position = row.position,
                 title = view.nameOf(row.playerId),
-                subtitle = row.substitution?.label(),
+                subtitle = row.withdrawal?.label() ?: row.substitution?.label(),
                 country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
                 photoUrl = view.players[row.playerId]?.photoUrl,
                 chip = formatPoints(row.points),
                 score = "${row.score}",
                 mine = row.playerId == view.mySlotId,
                 playerId = row.playerId,
-                excluded = row.substitution?.struckThrough == true,
+                excluded = row.struckThrough,
             )
         }
         RankingKind.TEAMS -> rankings.teams.map { row ->
@@ -195,14 +195,14 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
                         key = "t${row.teamId}_p${member.playerId}",
                         position = member.position,
                         title = view.nameOf(member.playerId),
-                        subtitle = member.substitution?.label(),
+                        subtitle = member.withdrawal?.label() ?: member.substitution?.label(),
                         country = view.players[member.playerId]?.country?.takeIf { it.isNotBlank() },
                         photoUrl = view.players[member.playerId]?.photoUrl,
                         chip = formatPoints(member.points),
                         score = "${member.score}",
                         mine = member.playerId == view.mySlotId,
                         playerId = member.playerId,
-                        excluded = member.substitution?.struckThrough == true,
+                        excluded = member.struckThrough,
                     )
                 }
             RankingRow(
@@ -214,6 +214,8 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
                 score = "${row.score}",
                 mine = row.teamId == myTeam,
                 members = members,
+                // Every person of the team left during the tournament.
+                excluded = row.withdrawn,
             )
         }
         RankingKind.CHICKEN -> rankings.chickenHands.map { row ->

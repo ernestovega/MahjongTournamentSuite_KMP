@@ -20,6 +20,18 @@ data class TournamentPlayer(
     val hasEmail: Boolean = false,
     /** Set when a substitute plays for this person from a round on. The substitute is never recorded. */
     val substitution: PlayerSubstitution? = null,
+    /**
+     * Set when the person left the tournament after it started (docs/player-count-change.md): the slot has no table
+     * from [PlayerWithdrawal.fromRound] on, and stays in the rankings, struck through.
+     */
+    val withdrawal: PlayerWithdrawal? = null,
+    /** With teams, the teams the person played for before moving to [team] during the tournament. */
+    val formerTeams: List<FormerTeam> = emptyList(),
+    /**
+     * With [formerTeams], true when the head referee chose that every round counts for [team]; false when the points
+     * of each round go to the team of that round ([pointsTeamIn]).
+     */
+    val teamPointsToCurrent: Boolean = false,
     /** The name of the assigned EMA player, as [Player.displayName] gives it. The server sends it to editors only. */
     val displayName: String? = null,
     val createdAt: String? = null,
@@ -64,6 +76,39 @@ data class PlayerSubstitution(
     /** True when the player has no personal statistics at all. Only an excluded player. */
     val excludedFromStatistics: Boolean get() = excludedFromEma
 }
+
+/**
+ * The person left the tournament after it started, with the tables of the rounds left drawn again without the person
+ * (docs/player-count-change.md, "During the tournament"). The person stays in the rankings, struck through, with 0 in
+ * the rounds from [fromRound] on.
+ */
+data class PlayerWithdrawal(
+    /** The first round that the person does not play. */
+    val fromRound: Int,
+    /** True when the rounds played still count; false when the head referee annulled them all (0 in every round). */
+    val keepsResults: Boolean = true,
+) {
+    /** True when the result of the person in [roundId] does not count. */
+    fun ignoresRound(roundId: Int): Boolean = !keepsResults || roundId >= fromRound
+}
+
+/** A team the person played for in the rounds up to [untilRound], before a change of team during the tournament. */
+data class FormerTeam(val team: Int, val untilRound: Int)
+
+/** The team of the person in [roundId]: a former team for the rounds it covers, else [TournamentPlayer.team]. */
+fun TournamentPlayer.teamIn(roundId: Int): Int =
+    formerTeams.sortedBy { it.untilRound }.firstOrNull { roundId <= it.untilRound }?.team ?: team
+
+/** The team that gets the points of the person in [roundId]: the team of that round, or always the current one. */
+fun TournamentPlayer.pointsTeamIn(roundId: Int): Int = if (teamPointsToCurrent) team else teamIn(roundId)
+
+/** True when rankings show the person struck through: disqualified, excluded, or left during the tournament. */
+val TournamentPlayer.struckThrough: Boolean
+    get() = withdrawal != null || substitution?.struckThrough == true
+
+/** True when the person still plays: not withdrawn. */
+val TournamentPlayer.isActive: Boolean
+    get() = withdrawal == null
 
 val TournamentPlayer.isAssigned: Boolean
     get() = !assignedEmaId.isNullOrBlank()

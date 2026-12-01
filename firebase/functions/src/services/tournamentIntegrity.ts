@@ -7,6 +7,7 @@
  * - warning: the data is odd and a person should look at it.
  * - info: a fact that can be normal.
  */
+import { playsRound, readFormerTeams, readWithdrawal, teamInRound } from "./playerWithdrawal";
 import { isValidPlayerCount, MIN_TOURNAMENT_PLAYERS } from "./tournamentContentRules";
 import { isValidIsoDate, isValidIsoDateRange } from "./tournamentDates";
 import {
@@ -194,8 +195,10 @@ function checkTournamentInfo(c: Collector, input: IntegrityInput, numPlayers: nu
 function checkPlayers(c: Collector, input: IntegrityInput, numPlayers: number): Set<number> {
   const slots = input.players;
   const ids = new Set<number>();
-  if (Number.isInteger(numPlayers) && slots.length !== numPlayers) {
-    c.add("error", "players.count", `The tournament has ${slots.length} player slots but numPlayers is ${numPlayers}.`);
+  // The people who left during the tournament keep their slots, and numPlayers counts the people who still play.
+  const playing = slots.filter(({ data }) => readWithdrawal(data.withdrawal) == null).length;
+  if (Number.isInteger(numPlayers) && playing !== numPlayers) {
+    c.add("error", "players.count", `The tournament has ${playing} player slots that play but numPlayers is ${numPlayers}.`);
   }
   const emaOwners = new Map<string, string[]>();
   slots.forEach(({ id, data }) => {
@@ -253,6 +256,10 @@ function checkTeams(c: Collector, input: IntegrityInput): void {
   }
   const members = new Map<number, number>();
   input.players.forEach(({ data }) => members.set(Number(data.team), (members.get(Number(data.team)) ?? 0) + 1));
+  // The sizes count the people who still play: a team keeps the people who left during the tournament.
+  const playing = new Map<number, number>();
+  input.players.filter(({ data }) => readWithdrawal(data.withdrawal) == null)
+    .forEach(({ data }) => playing.set(Number(data.team), (playing.get(Number(data.team)) ?? 0) + 1));
   const documents = new Map(input.teams.map(({ id, data }) => [Number(data.id ?? id), data]));
   members.forEach((_size, team) => {
     const where = `team ${team}`;
@@ -267,7 +274,7 @@ function checkTeams(c: Collector, input: IntegrityInput): void {
   documents.forEach((_document, team) => {
     if (!members.has(team)) c.add("warning", "teams.empty", `The team ${team} has no players.`, `team ${team}`);
   });
-  const sizes = new Set(members.values());
+  const sizes = new Set(playing.values());
   if (sizes.size > 1) c.add("warning", "teams.sizes", `The teams have different sizes (${[...sizes].sort().join(", ")}).`);
 }
 
@@ -296,10 +303,23 @@ function normalizedPoints(value: unknown): string {
 }
 
 function checkTables(c: Collector, input: IntegrityInput, numPlayers: number, numRounds: number, slotIds: Set<number>): void {
-  const teamOf = new Map(input.players.map(({ id, data }) => [Number(data.id ?? id), Number(data.team)]));
-  const tablesPerRound = Number.isInteger(numPlayers) ? numPlayers / 4 : NaN;
-  if (Number.isInteger(numRounds) && Number.isInteger(tablesPerRound) && input.tables.length !== numRounds * tablesPerRound) {
-    c.add("error", "tables.count", `The tournament has ${input.tables.length} tables but ${numRounds} rounds with ${tablesPerRound} tables need ${numRounds * tablesPerRound}.`);
+  const slotOf = new Map(input.players.map(({ id, data }) => [Number(data.id ?? id), data]));
+  // The team of a slot in a round: a person who changed team during the tournament played the rounds before for the
+  // team of then.
+  const teamIn = (player: number, roundId: number) => {
+    const data = slotOf.get(player);
+    return data == null ? 0 : teamInRound(Number(data.team), readFormerTeams(data.formerTeams), roundId);
+  };
+  // A person who left during the tournament has no table from the round of the withdrawal on.
+  const playsIn = (player: number, roundId: number) => playsRound(readWithdrawal(slotOf.get(player)?.withdrawal), roundId);
+  const playersIn = (roundId: number) => [...slotIds].filter((player) => playsIn(player, roundId)).length;
+  const tablesIn = (roundId: number) => (Number.isInteger(numPlayers) ? playersIn(roundId) / 4 : NaN);
+  if (Number.isInteger(numRounds) && Number.isInteger(numPlayers)) {
+    let expected = 0;
+    for (let round = 1; round <= numRounds; round += 1) expected += tablesIn(round);
+    if (Number.isInteger(expected) && input.tables.length !== expected) {
+      c.add("error", "tables.count", `The tournament has ${input.tables.length} tables but its ${numRounds} rounds need ${expected}.`);
+    }
   }
   const appearances = new Map<string, number[]>();
   const meetings = new Map<string, number>();
@@ -313,6 +333,7 @@ function checkTables(c: Collector, input: IntegrityInput, numPlayers: number, nu
     if (keys.has(id)) c.add("error", "tables.duplicate", "Two documents describe the same table.", where);
     keys.add(id);
     if (Number.isInteger(numRounds) && (roundId < 1 || roundId > numRounds)) c.add("error", "tables.round", `The round ${roundId} does not exist.`, where);
+    const tablesPerRound = tablesIn(roundId);
     if (Number.isInteger(tablesPerRound) && (tableId < 1 || tableId > tablesPerRound)) {
       c.add("warning", "tables.tableId", `The table number ${tableId} is outside 1 to ${tablesPerRound}.`, where);
     }
@@ -326,11 +347,12 @@ function checkTables(c: Collector, input: IntegrityInput, numPlayers: number, nu
     } else {
       assigned.forEach((player) => {
         if (!slotIds.has(player)) c.add("error", "tables.unknownPlayer", `The table lists player ${player}, who has no slot.`, where);
+        else if (!playsIn(player, roundId)) c.add("error", "tables.withdrawnPlayer", `The table lists player ${player}, who left before this round.`, where);
         const key = `${roundId}:${player}`;
         appearances.set(key, [...(appearances.get(key) ?? []), tableId]);
       });
       if (input.tournament.isTeams === true) {
-        const teams = assigned.map((player) => teamOf.get(player) ?? 0).filter((team) => team > 0);
+        const teams = assigned.map((player) => teamIn(player, roundId)).filter((team) => team > 0);
         if (new Set(teams).size !== teams.length) {
           c.add("error", "tables.teamTogether", `The table seats players of the same team together (players ${assigned.join(", ")}).`, where);
         }
@@ -350,6 +372,7 @@ function checkTables(c: Collector, input: IntegrityInput, numPlayers: number, nu
   if (Number.isInteger(numRounds)) {
     for (let round = 1; round <= numRounds; round += 1) {
       slotIds.forEach((player) => {
+        if (!playsIn(player, round)) return;
         const seen = appearances.get(`${round}:${player}`) ?? [];
         if (seen.length === 0 && input.tables.length > 0) {
           c.add("warning", "tables.playerMissing", `Player ${player} has no table in round ${round}.`, `round ${round}`);

@@ -1216,8 +1216,29 @@ The change is recorded in the activity.</string>
     <string name="pc_emails_none">Without an email, tell them yourself:</string>
     <string name="pc_emails_failed">The email failed, tell them yourself:</string>
     <string name="pc_locked_title">The number of players cannot change</string>
-    <string name="pc_locked_started">The tournament already has data in its tables.
-The number of players can only change before the first hand.</string>
+    <string name="pc_locked_no_rounds_left">Every round already has data in its tables: no round is left to draw again.\nTo replace a person for the rest of the tournament, use a substitution in Players.</string>
+    <string name="pc_step_choose_during">Who leaves</string>
+    <string name="pc_info_during">The tournament is in play: people leave in groups of 4.\n• They stay in the rankings, struck through, with 0 in the rounds they do not play.\n• The rounds without data are drawn again, without repeating the rivals of the rounds played.\nThe people who stay keep their numbers.</string>
+    <string name="pc_during_notice">The tournament is in play. The people who leave stay in the rankings, struck through. The tables %1$s are drawn again without them.</string>
+    <string name="pc_sure_text_during">The tables %1$s are drawn again.\nThis cannot be undone.</string>
+    <string name="pc_done_text_during">The tables %1$s have a new draw. The people who left stay in the rankings, struck through.</string>
+    <string name="pc_done_extra_meetings">To finish in time, some people meet a rival once more than usual.</string>
+    <string name="pc_done_tell_room">Nobody got an email: tell the room. The apps already show the new tables.</string>
+    <string name="pc_drawn_again_label">Drawn again:</string>
+    <string name="pc_drawn_again_rounds">The tables %1$s.</string>
+    <string name="pc_rounds_span">of rounds %1$d to %2$d</string>
+    <string name="pc_round_one">of round %1$d</string>
+    <string name="pc_leave_label">Leave:</string>
+    <string name="pc_leave_struck">These people. They stay in the rankings, struck through, with their account and registration:</string>
+    <string name="pc_kept_played_rounds">The rounds played, up to round %1$d, as they were.</string>
+    <string name="pc_kept_people_during">The other players, with their number, EMA player, account and email.</string>
+    <string name="pc_points_leave_title">Points of the people who leave</string>
+    <string name="pc_points_keep">The rounds they played count, 0 in the rest</string>
+    <string name="pc_points_annul">Annul all their rounds: 0 in every round</string>
+    <string name="pc_points_team_title">Points of the people who change team</string>
+    <string name="pc_points_team_by_round">Each round for the team they played it with</string>
+    <string name="pc_points_team_new">Every round for the new team</string>
+    <string name="pc_note_during">Nobody gets an email: the apps show the new tables at once.</string>
     <string name="pc_locked_completed">The tournament is finished.</string>
     <string name="pc_locked_pending">The tournament has no draw yet.
 Change the places in Registrations.</string>

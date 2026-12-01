@@ -248,6 +248,8 @@
     <string name="substitution_ill">krank, ersetzt ab Runde %1$d</string>
     <string name="substitution_ill_excluded">krank, ersetzt ab Runde %1$d, aus der EMA-Rangliste ausgeschlossen</string>
     <string name="substitution_disqualified">disqualifiziert ab Runde %1$d</string>
+    <string name="withdrawal_left">gegangen ab Runde %1$d</string>
+    <string name="withdrawal_left_annulled">gegangen ab Runde %1$d, Ergebnisse annulliert</string>
     <string name="error_schedule_generation">Mit diesen Einstellungen konnte kein Spielplan erstellt werden. Versuche es mit weniger Runden oder Spielern erneut.</string>
     <string name="no_country">Kein Land</string>
     <string name="language_label">Sprache</string>
@@ -645,6 +647,9 @@
     <string name="registration_error_same_player_count">Das Turnier hat schon diese Spielerzahl.</string>
     <string name="registration_error_tournament_completed">Das Turnier ist beendet.</string>
     <string name="registration_error_tournament_started">Das Turnier hat schon Daten an seinen Tischen. Die Auslosung kann sich nicht mehr ändern.</string>
+    <string name="registration_error_no_rounds_left">Alle Runden haben schon Daten an ihren Tischen. Keine Runde ist mehr neu auszulosen.</string>
+    <string name="registration_error_round_started">Inzwischen hat ein Tisch Daten bekommen: Die restlichen Runden beginnen jetzt mit Runde %1$s. Geh zurück und mach die Änderung noch einmal.</string>
+    <string name="registration_error_tournament_not_started">Das Turnier hat noch nicht begonnen. Geh zurück und mach die Änderung noch einmal: Alle Runden werden ausgelost.</string>
     <string name="draw_help_button">Wie funktioniert die Auslosung?</string>
     <string name="draw_help_title">So funktioniert die Auslosung</string>
     <string name="draw_help_intro">Die Tische aller Runden werden auf einmal ausgelost, bevor das Turnier beginnt. So funktioniert es:</string>

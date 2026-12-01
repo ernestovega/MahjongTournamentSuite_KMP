@@ -2,6 +2,7 @@
 
 Last minute withdrawals can leave a table short, and late people can fill one more. Before the first hand, the admin
 app takes whole tables out of a tournament that has its draw, or adds them, and makes the draw of every round again.
+During the tournament people can still leave in groups of 4, and the rounds left are drawn again.
 
 ## Where
 
@@ -14,12 +15,14 @@ organizer, or an editor of the tournament with that right. An account without it
 
 ## When
 
-The change is possible while no table has data: no hand, no manual total, no completed table. A round clock that runs
-with no hand does not stop it. When it is not possible, the button looks off and its screen explains why:
+Before the first hand the number can go down or up (the steps below). Once some table has data (a hand, a manual
+total or a completed table) people can only leave, and the rounds after the last one with data are drawn again (see
+**During the tournament**). When it is not possible, the button looks off and its screen explains why:
 
 | Reason | Code of the server |
 | --- | --- |
-| A table has data (the tournament started) | `TOURNAMENT_STARTED` (409) |
+| Every round already has data: no round is left to draw | `NO_ROUNDS_LEFT` (409) |
+| A round that would be drawn again already has data (a race with a table) | `ROUND_STARTED` (409, with the round) |
 | The tournament is finished | `TOURNAMENT_COMPLETED` (409) |
 | The registrations are closed and the draw is not made yet | `DRAW_PENDING` (409) |
 
@@ -60,6 +63,36 @@ tournament > Data. It survives a reload of the web, and a row of steps at the to
    teams at each table), and sends it. The server checks it again and saves it in one go. While it runs, the screen
    shows the tries and cannot be left. **Done** then says how many people got an email and who must be told by hand.
 
+## During the tournament
+
+Decided with Ernesto on 22-nov, done on 1-dic (`services/playerCountDuring.ts`, the same route with `fromRound`):
+
+- The first round drawn again is the round after the last one where some table has data
+  (`PlayerCountRules.firstRoundToDraw`). The rounds before it stay as they were played. With data in every round the
+  screen is locked (`NO_ROUNDS_LEFT`): a person who leaves then is a substitution in Players.
+- People only leave, in groups of 4: no added tables and no waiting list. The screen shows the notice "The tournament
+  is in play…" and the steps are **Who leaves**, **Teams**, **Review** and **Done**.
+- The people who leave are not deleted: their slot gets `withdrawal = {fromRound, keepsResults}` and keeps its EMA
+  player, account and registration. They stay in every ranking (Admin, Player, projection), struck through, with
+  "left from round N" or "left from round N, results annulled" next to the name. A team whose four people left is struck through too.
+- **Points of the people who leave** (the head referee chooses in Review): the rounds they played count and they get
+  0 in the rest, or every round is annulled (0 everywhere). The ranking ignores the rounds per `PlayerWithdrawal`.
+- **Teams.** The teams that lose people are completed in the step Teams as before. A person who changes team keeps
+  the old one in `formerTeams` (`{team, untilRound}`), and the head referee chooses where the points of that person
+  go: to the team of each round (default) or all to the new team (`teamPointsToCurrent`).
+- **The draw** (`DrawTournamentScheduleUseCase.roundsLeft`): only the rounds left, on the people who stay, with the
+  rounds played as history, so nobody meets a rival of the rounds played again; with teams, four teams at each table
+  (by the teams of now). Each block has 3 tries of 5 s; if the last one fails, the limit of meetings goes up by one
+  and **Done** says so (`extraMeetings`). The server checks the draw again with the same rules
+  (`roundsLeftProblem` in `tournamentDraw.ts`).
+- **The server** refuses a round to draw that already has data (`ROUND_STARTED`, a table that started meanwhile),
+  replaces the tables of those rounds with a higher version, deletes the tables left over, writes the withdrawals and
+  team moves, sets the new number, and puts everything back on any failure. It sends no email: **Done** reminds the
+  organizer to tell the room, and the apps already show the new tables. The activity log records the change with
+  `fromRound` and `keepResults`.
+- People who left in an earlier change are not listed again; integrity checks (`tournamentIntegrity.ts`) count only
+  active people and know which team each one had in each round.
+
 ## What the server does
 
 `POST /tournaments/{tournamentId}/player-count` (`firebase/functions/src/services/playerCountChange.ts`):
@@ -91,10 +124,10 @@ text.
 
 ## Tests
 
-- Backend: `playerCountChange.test.ts` (the plan of the change, with kept numbers and with the 1..N draws of older apps), `playerCountChange.integration.test.ts` (Firestore
+- Backend: `playerCountDuring.test.ts` and `playerCountDuring.integration.test.ts` (during the tournament), `playerCountChange.test.ts` (the plan of the change, with kept numbers and with the 1..N draws of older apps), `playerCountChange.integration.test.ts` (Firestore
   emulator: data kept, teams, registrations, rollback, blocked states), `api/playerCount.integration.test.ts` (route,
   permissions, activity) and the matrix of `rolePermissions.integration.test.ts`.
-- App: `PlayerCountRulesTest` and `DrawOnSlotsTest` (domain), `PlayerCountPresenterTest`, `PlayerCountUiTest` (the whole screen, the count of the marked people, added tables, back, teams,
+- App: `PlayerCountRulesTest`, `DrawOnSlotsTest`, `DrawRoundsLeftTest` and `CalculateTournamentRankingsUseCaseTest` (domain), `PlayerCountPresenterTest`, `PlayerCountUiTest` (the whole screen, the count of the marked people, added tables, back, teams,
   waiting list, server errors, locked states, both entry points and permissions), `AdminActionTrackingTest`.
 - Screenshots: `player-count-remove`, `player-count-search`, `player-count-add`, `player-count-confirm`,
   `player-count-working`, `player-count-done`, `player-count-locked` and `dialogs/player-count-sure`.

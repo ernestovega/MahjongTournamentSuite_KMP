@@ -11,6 +11,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationErrorCode
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
@@ -30,17 +31,26 @@ data class PlayerCountSlot(val id: Int, val name: String, val emaId: String?, va
 /** One person of the waiting list of the registrations, in the order of the list. */
 data class PlayerCountWaiting(val emaId: String, val name: String, val position: Int)
 
-/** What the dialog needs: the slots, the teams and, with registrations, the waiting list. */
+/**
+ * What the screen needs: the slots of the people who still play, the teams and, with registrations, the waiting list.
+ * During the tournament, [firstRoundToDraw] is the first round drawn again and [played] the tables of the rounds
+ * before it.
+ */
 data class PlayerCountData(
     val slots: List<PlayerCountSlot>,
     val teams: List<TournamentTeam>,
     val waiting: List<PlayerCountWaiting>,
-)
+    val firstRoundToDraw: Int = 1,
+    val played: List<TournamentTable> = emptyList(),
+) {
+    /** True when some round already has data: people only leave, and the rounds from [firstRoundToDraw] are drawn again. */
+    val duringTournament: Boolean get() = PlayerCountRules.isDuringTournament(firstRoundToDraw)
+}
 
 /**
- * Changes the number of players of a tournament before its first hand (docs/player-count-change.md). The app computes
- * the tables of every round for the new number, as Create tournament does, and the server keeps the people who stay,
- * with their numbers.
+ * Changes the number of players of a tournament (docs/player-count-change.md). Before the first hand the app computes
+ * the tables of every round for the new number, as Create tournament does. During the tournament it computes the rounds
+ * left, without repeating the rivals of the rounds played. The server keeps the people who stay, with their numbers.
  */
 class PlayerCountPresenter(
     private val tournamentRepository: TournamentRepository,
@@ -51,10 +61,17 @@ class PlayerCountPresenter(
     private val telemetry: Telemetry = NoTelemetry,
 ) {
     suspend fun load(tournament: Tournament): AppResult<PlayerCountData> {
-        val slots = when (val result = tournamentRepository.listTournamentPlayers(tournament.id, RefreshMode.FORCE)) {
+        val allSlots = when (val result = tournamentRepository.listTournamentPlayers(tournament.id, RefreshMode.FORCE)) {
             is AppResult.Success -> result.value
             is AppResult.Failure -> return result
         }
+        // The people who left before are not part of a new change.
+        val slots = allSlots.filter { it.withdrawal == null }
+        val tables = when (val result = tournamentRepository.listTournamentTables(tournament.id, refreshMode = RefreshMode.FORCE)) {
+            is AppResult.Success -> result.value
+            is AppResult.Failure -> return result
+        }
+        val firstRound = PlayerCountRules.firstRoundToDraw(tables)
         val teams = if (tournament.isTeams) {
             when (val result = tournamentRepository.listTournamentTeams(tournament.id, RefreshMode.FORCE)) {
                 is AppResult.Success -> result.value
@@ -84,6 +101,8 @@ class PlayerCountPresenter(
                 },
                 teams = teams.sortedBy { it.id },
                 waiting = waiting,
+                firstRoundToDraw = firstRound,
+                played = tables.filter { it.roundId < firstRound },
             ),
         )
     }
@@ -100,6 +119,8 @@ class PlayerCountPresenter(
         waitingEmaIds: List<String>,
         /** With teams, the people who stay and change team to complete one (the step Teams): slot to new team. */
         teamMoves: Map<Int, Int> = emptyMap(),
+        /** During the tournament: the first round drawn again and the tables before it. Null before the first hand. */
+        during: PlayerCountDuring? = null,
         onProgress: (TournamentScheduleCalcProgress) -> Unit,
     ): AppResult<PlayerCountOutcome> {
         if (!PlayerCountRules.isValidTarget(tournament.numPlayers, target)) {
@@ -113,15 +134,29 @@ class PlayerCountPresenter(
             isTeams = tournament.isTeams,
             teamMoves = teamMoves,
         )
-        // With teams, the teams that lost someone are completed in the step Teams, or stay incomplete (Ernesto, 24-nov).
-        val schedule = generateSchedule.onSlots(
-            slots = targets,
-            numRounds = tournament.numRounds,
-            isTeams = tournament.isTeams,
-            maxConcurrency = (platformCpuCount() / 2).coerceIn(1, 32),
-            onProgress = onProgress,
-        ) ?: return AppResult.Failure(AppError.Unexpected("Unable to generate rounds/tables locally with the current constraints."))
-        return tournamentRepository.changePlayerCount(
+        val maxConcurrency = (platformCpuCount() / 2).coerceIn(1, 32)
+        // With teams, the teams that lost someone are completed in the step Teams (Ernesto, 24-nov).
+        val schedule = if (during == null) {
+            generateSchedule.onSlots(
+                slots = targets,
+                numRounds = tournament.numRounds,
+                isTeams = tournament.isTeams,
+                maxConcurrency = maxConcurrency,
+                onProgress = onProgress,
+            )
+        } else {
+            // During the tournament only the rounds left are drawn, without repeating the rivals of the rounds played.
+            generateSchedule.roundsLeft(
+                slots = targets,
+                played = during.played,
+                fromRound = during.fromRound,
+                numRounds = tournament.numRounds,
+                isTeams = tournament.isTeams,
+                maxConcurrency = maxConcurrency,
+                onProgress = onProgress,
+            )
+        } ?: return AppResult.Failure(AppError.Unexpected("Unable to generate rounds/tables locally with the current constraints."))
+        val changed = tournamentRepository.changePlayerCount(
             PlayerCountChangeRequest(
                 tournamentId = tournament.id,
                 numTries = schedule.triesUsed,
@@ -129,7 +164,33 @@ class PlayerCountPresenter(
                 tables = schedule.tables,
                 removedSlotIds = removedSlotIds,
                 waitingEmaIds = waitingEmaIds,
+                fromRound = during?.fromRound,
+                keepResults = during?.keepResults ?: true,
+                teamPointsByRound = during?.teamPointsByRound ?: true,
             ),
         ).trackAction(telemetry, TelemetryAction.PLAYER_COUNT_CHANGED)
+        return when (changed) {
+            is AppResult.Success -> AppResult.Success(changed.value.copy(extraMeetings = schedule.extraMeetings))
+            is AppResult.Failure -> changed
+        }
+    }
+}
+
+/**
+ * The choice of a change during the tournament: the first round drawn again ([PlayerCountData.firstRoundToDraw]), the
+ * tables played before it, and what the head referee chose for the points.
+ */
+data class PlayerCountDuring(
+    val fromRound: Int,
+    val played: List<TournamentTable>,
+    /** The rounds played by the people who leave still count; false: 0 in every round. */
+    val keepResults: Boolean = true,
+    /** With teams, the points of a person who changes team go to the team of each round; false: all to the new team. */
+    val teamPointsByRound: Boolean = true,
+) {
+    companion object {
+        /** The choice for [data], or null before the first hand. */
+        fun of(data: PlayerCountData, keepResults: Boolean, teamPointsByRound: Boolean): PlayerCountDuring? =
+            if (!data.duringTournament) null else PlayerCountDuring(data.firstRoundToDraw, data.played, keepResults, teamPointsByRound)
     }
 }
