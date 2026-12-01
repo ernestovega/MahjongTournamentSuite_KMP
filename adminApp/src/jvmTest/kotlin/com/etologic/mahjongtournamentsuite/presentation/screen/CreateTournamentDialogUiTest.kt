@@ -177,9 +177,16 @@ class CreateTournamentDialogUiTest {
         onNodeWithTag("createRoundsNotice").assertDoesNotExist()
     }
 
+    /** Create shows once the form has a change: the players, which none of these tests checks. */
+    private fun ComposeUiTest.touch() {
+        onNode(hasSetTextAction() and hasText("Players")).performTextInput("16")
+        waitForIdle()
+    }
+
     @Test
     fun emptyRequiredFieldsAreMarkedWrongWithAShortText() = runComposeUiTest {
         showForm()
+        touch()
 
         onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
@@ -198,6 +205,7 @@ class CreateTournamentDialogUiTest {
     fun aWrongFieldFurtherDownScrollsBackToIt() = runComposeUiTest {
         showForm()
         waitForIdle()
+        touch()
 
         onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
@@ -222,6 +230,7 @@ class CreateTournamentDialogUiTest {
     @Test
     fun aWrongFieldIsClearedWhenTheUserTypesInIt() = runComposeUiTest {
         showForm()
+        touch()
         onNodeWithText("Create").scrollToAndClick()
         waitForIdle()
         onNodeWithText("Name is required.").assertExists()

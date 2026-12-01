@@ -1,13 +1,21 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -45,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.etologic.mahjongtournamentsuite.presentation.screen.FabClearance
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.launch
@@ -62,8 +71,8 @@ const val SECTION_ORGANIZERS = "organizers"
 const val SECTION_DATES = "dates"
 const val SECTION_DATA = "data"
 
-/** The smallest width of the main button of the form, so it reads as the main action. */
-val TournamentFormButtonMinWidth = 200.dp
+/** The test tag of the floating button that saves the form (Save, or Create in a new tournament). */
+const val TOURNAMENT_FORM_SAVE_TAG = "tournamentFormSave"
 
 /** How complete a section of the tournament form is, shown beside its name in the index of a wide window. */
 enum class TournamentFormSectionStatus { DONE, MISSING, ERROR }
@@ -103,8 +112,11 @@ private val FormMaxWidth = 820.dp
 /**
  * The form to create or edit a tournament, as a screen over the current one (Ernesto, 29-nov-2026): its fields in
  * sections, one under the other, in place of the tabs of a dialog. In a wide window an index at the left lists the
- * sections and says which are complete. The buttons go at the end of the form, centered, inside its scroll; the back
- * arrow cancels. The back of the top bar and of the system close it, like [onBack].
+ * sections and says which are complete. The back of the top bar and of the system close it, like [onBack].
+ *
+ * Saving is a pink floating button in the bottom right corner, over the form and always in sight, as in the table
+ * editor (Ernesto, 1-dic-2026): at the end of the scroll it was easy to forget. It shows only when the form has
+ * [hasChanges]. Leaving with changes asks first whether to save them, discard them or stay.
  */
 @Composable
 fun TournamentFormDialog(
@@ -116,11 +128,23 @@ fun TournamentFormDialog(
     isLoading: Boolean,
     state: TournamentFormState,
     sections: List<TournamentFormSection>,
-    buttons: @Composable ColumnScope.() -> Unit,
+    /** Whether the form differs from what it opened with: the save button shows, and leaving asks first. */
+    hasChanges: Boolean,
+    /** The text of the save button: Save, or Create in a new tournament. */
+    saveLabel: String,
+    /** Checks the form and saves it. A wrong field keeps the form open. */
+    onSave: () -> Unit,
     /** Small texts above the first section, such as the note on the required fields. */
     header: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Content at the end of the form, under the last section, such as the explanation of the draw. */
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val back = { if (!isLoading) onBack() }
+    var confirmLeave by remember { mutableStateOf(false) }
+    val back = {
+        if (!isLoading) {
+            if (hasChanges) confirmLeave = true else onBack()
+        }
+    }
     // A screen over the current one. It is a full-size dialog, so it keeps the state of the screen below and the
     // callbacks of the dialogs it replaces.
     TrackedDialog(trackingName) {
@@ -158,7 +182,7 @@ fun TournamentFormDialog(
                                         state = state,
                                         sections = sections,
                                         header = header,
-                                        buttons = buttons,
+                                        footer = footer,
                                         modifier = Modifier.weight(1f).fillMaxHeight(),
                                     )
                                 }
@@ -167,15 +191,58 @@ fun TournamentFormDialog(
                                     state = state,
                                     sections = sections,
                                     header = header,
-                                    buttons = buttons,
+                                    footer = footer,
                                     modifier = Modifier.fillMaxSize(),
                                     horizontalPadding = MtsTheme.spacing.lg,
                                 )
                             }
+                            TournamentFormSaveFab(
+                                visible = hasChanges,
+                                enabled = !isLoading,
+                                label = saveLabel,
+                                onClick = onSave,
+                                modifier = Modifier.align(Alignment.BottomEnd),
+                            )
                         }
                     }
                 }
             }
+            if (confirmLeave) {
+                UnsavedChangesDialog(
+                    isSaving = isLoading,
+                    saveLabel = saveLabel,
+                    onSave = {
+                        confirmLeave = false
+                        onSave()
+                    },
+                    onDiscard = {
+                        confirmLeave = false
+                        onBack()
+                    },
+                    onCancel = { confirmLeave = false },
+                )
+            }
+        }
+    }
+}
+
+/** The pink floating button that saves the form, in the bottom right corner, like the one of the table editor. */
+@Composable
+private fun TournamentFormSaveFab(
+    visible: Boolean,
+    enabled: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    Box(modifier = modifier.padding(end = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.sm)) {
+        AnimatedVisibility(visible = visible, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            DebouncedExtendedFloatingActionButton(
+                onClick = { if (enabled) onClick() },
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+                modifier = Modifier.testTag(TOURNAMENT_FORM_SAVE_TAG),
+            ) { ButtonText(label) }
         }
     }
 }
@@ -185,7 +252,7 @@ private fun FormSections(
     state: TournamentFormState,
     sections: List<TournamentFormSection>,
     header: (@Composable ColumnScope.() -> Unit)?,
-    buttons: @Composable ColumnScope.() -> Unit,
+    footer: (@Composable ColumnScope.() -> Unit)?,
     modifier: Modifier,
     horizontalPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
@@ -221,12 +288,15 @@ private fun FormSections(
                 SectionCard(verticalSpacing = MtsTheme.spacing.sm, content = section.content)
             }
         }
-        // The buttons go at the end of the form, centered, in every window (Ernesto, 30-nov).
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = buttons,
-        )
+        if (footer != null) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = footer,
+            )
+        }
+        // Room under the last section, so the save button covers none of it (fab-clearance).
+        Spacer(Modifier.height(FabClearance))
     }
 }
 
