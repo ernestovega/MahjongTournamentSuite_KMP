@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -79,7 +78,7 @@ fun twemojiCredit() = Credit(
     illustration = {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             listOf(Res.drawable.flag_es, Res.drawable.icon_chicken, Res.drawable.icon_trophy).forEach {
-                Image(painterResource(it), contentDescription = null, modifier = Modifier.size(28.dp))
+                Image(painterResource(it), contentDescription = null, modifier = Modifier.size(32.dp))
             }
         }
     },
