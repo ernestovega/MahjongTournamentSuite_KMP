@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -32,8 +33,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -64,6 +65,7 @@ import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_mess
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_title
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number_info
+import mahjongtournamentsuite.ui.generated.resources.profile_ema_number_none
 import mahjongtournamentsuite.ui.generated.resources.profile_public_photo
 import mahjongtournamentsuite.ui.generated.resources.profile_public_photo_info
 import mahjongtournamentsuite.ui.generated.resources.profile_title
@@ -104,6 +106,11 @@ fun ProfileDialog(
      * (its photo is never public), the dialog has no switch. After a save, [onSaved] gets the new profile.
      */
     onSetPublicPhoto: (suspend (Boolean) -> AppResult<UserProfile>)? = null,
+    /**
+     * True shows the EMA number also when the account has none, as a faint "No EMA number" (the player app, Ernesto
+     * 2026-12-01). False hides the field for an account without one (the admin app).
+     */
+    alwaysShowEmaNumber: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     var alias by remember(profile.uid) { mutableStateOf(profile.alias) }
@@ -260,14 +267,21 @@ fun ProfileDialog(
                                 if (onSetPublicPhoto != null && profile.emaId != null) "\n\n" + stringResource(Res.string.photo_public_notice_hide) else "",
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            profile.emaId?.let { emaId ->
+                            // Read only: an admin sets the EMA number. Without one, the player app says so faintly.
+                            val emaId = profile.emaId?.trim()?.takeIf { it.isNotEmpty() }
+                            if (emaId != null || alwaysShowEmaNumber) {
                                 OutlinedTextField(
-                                    value = emaId,
+                                    value = emaId ?: stringResource(Res.string.profile_ema_number_none),
                                     onValueChange = {},
                                     label = { Text(stringResource(Res.string.profile_ema_number)) },
                                     trailingIcon = { InfoIcon(stringResource(Res.string.profile_ema_number_info)) },
                                     readOnly = true,
                                     singleLine = true,
+                                    textStyle = if (emaId == null) {
+                                        LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    } else {
+                                        LocalTextStyle.current
+                                    },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
