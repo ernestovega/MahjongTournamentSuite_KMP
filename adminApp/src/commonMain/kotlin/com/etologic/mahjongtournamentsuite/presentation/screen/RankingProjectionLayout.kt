@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -166,10 +167,12 @@ internal fun RankingProjectionBody(
             val rows = page.rows.slice(rankingPartRows(page.rows.size, part, layout.firstRows, layout.perPart, layout.podiumPlaces))
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxxl)) {
                 if (part == 0 && withPodium) {
-                    Box(
-                        // The podium in the middle of the height (Ernesto, 2026-11-29).
+                    // The podium in the middle of the height of the list beside it, or of the screen when alone
+                    // (Ernesto, 2026-11-29 and 2026-12-01).
+                    val listHeight = if (rows.isEmpty()) height else minOf(height, headerHeight + (sizes.rowHeight + gap) * rows.size.toFloat())
+                    CenteredOver(
+                        span = listHeight,
                         modifier = Modifier.weight(if (rows.isEmpty()) 1f else 0.47f).fillMaxHeight(),
-                        contentAlignment = Alignment.Center,
                     ) {
                         // Alone, the podium takes most of the width (Ernesto, 2026-11-30).
                         val podiumWidth = if (podiumAlone) minOf(this@BoxWithConstraints.maxWidth * 0.8f, 1600.dp) else minOf(this@BoxWithConstraints.maxWidth * 0.47f, 960.dp)
@@ -297,7 +300,8 @@ private fun RankingCardRow(
             if (team != null) {
                 Text(
                     text = team,
-                    style = textStyle.copy(fontSize = sizes.fontSize * 0.62f, lineHeight = sizes.fontSize * 0.74f, fontWeight = FontWeight.Medium),
+                    // Never smaller than 12 sp, so it is read from the back of the room.
+                    style = textStyle.copy(fontSize = maxOf(sizes.fontSize.value * 0.62f, 12f).sp, lineHeight = maxOf(sizes.fontSize.value * 0.74f, 14.5f).sp, fontWeight = FontWeight.Medium),
                     color = muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -406,7 +410,8 @@ private fun RankingPodiumStep(
         2 -> if (compact) 0.26f else 0.22f
         else -> if (compact) 0.19f else 0.16f
     }
-    val photoSize = height * grow * if (compact) (if (place == 1) 0.24f else 0.19f) else (if (place == 1) 0.17f else 0.135f)
+    // Bigger photos on a wide screen (Ernesto, 2026-12-01).
+    val photoSize = height * grow * if (compact) (if (place == 1) 0.24f else 0.19f) else (if (place == 1) 0.22f else 0.175f)
     // The names, teams and numbers of the podium are bigger than those of the list beside it (Ernesto, 2026-12-01).
     val listSize = if (listTextSize.isSp) listTextSize.value else 0f
     val nameSize = maxOf((height * grow * if (compact) 0.05f else 0.034f).asSp().value, listSize * 1.15f).sp
@@ -507,17 +512,45 @@ private fun RankingPodiumStep(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = place.toString(),
-                style = TextStyle(fontFamily = GangOfThreeFontFamily(), fontSize = (blockHeight * 0.5f).asSp()),
-                color = MtsTheme.colors.onMedal,
-            )
+            // The place with its ordinal, as 1º, 2º, 3º in Spanish (Ernesto, 2026-12-01): the number in the font of the
+            // titles, the ending smaller and up, in the font of the text, which has every letter.
+            val number = place.toString()
+            val numberSize = (blockHeight * 0.5f).asSp()
+            Row(verticalAlignment = Alignment.Top) {
+                Text(
+                    text = number,
+                    style = TextStyle(fontFamily = GangOfThreeFontFamily(), fontSize = numberSize),
+                    color = MtsTheme.colors.onMedal,
+                )
+                Text(
+                    text = placeLabel.removePrefix(number),
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = numberSize * 0.42f, lineHeight = numberSize * 0.5f, fontWeight = FontWeight.ExtraBold).inTextFont(),
+                    color = MtsTheme.colors.onMedal,
+                    modifier = Modifier.padding(top = with(density) { (numberSize * 0.12f).toDp() }),
+                )
+            }
         }
     }
 }
 
-/** The size of the countdown ring of a wide screen. */
-internal val RANKING_COUNTDOWN_RING_SIZE = 60.dp
+/**
+ * Its one child in the middle of the first [span] of the height, but never out of the box: a tall podium beside a short
+ * list goes down as far as it needs.
+ */
+@Composable
+private fun CenteredOver(span: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeable = measurables.first().measure(loose)
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val y = ((span.roundToPx() - placeable.height) / 2).coerceIn(0, (height - placeable.height).coerceAtLeast(0))
+        layout(width, height) { placeable.place((width - placeable.width) / 2, y) }
+    }
+}
+
+/** The size of the countdown ring of a wide screen, beside the parts under the title. */
+internal val RANKING_COUNTDOWN_RING_SIZE = 36.dp
 
 /** How much bigger the photos and the text of a podium on a screen of its own are. */
 private const val PODIUM_ALONE_SCALE = 1.4f
@@ -559,33 +592,60 @@ private fun RankingPodiumValues(page: RankingPage, row: RankingRow, valueSize: T
     }
 }
 
-/** The tournament and its round over the title of the list, at the top of a wide screen. */
+/**
+ * The top of a wide screen (Ernesto, 2026-12-01): the tournament in the upper left corner with the logos of its
+ * organizers under it, the logo of the EMA in the upper right corner, and in the middle the round, the title of the
+ * list and its parts. The whole bottom of the screen is left to the list.
+ */
 @Composable
-internal fun RankingProjectionHeader(titles: List<String>, current: Int, tournamentName: String?, roundText: String?, modifier: Modifier = Modifier) {
-    Box(modifier) {
-        // The tournament in the upper left corner and its round in the upper right one, the title of the list in the
-        // middle (Ernesto, 2026-11-30).
-        val cornerStyle = MaterialTheme.typography.titleLarge.copy(letterSpacing = 0.08.em)
-        Row(Modifier.fillMaxWidth().align(Alignment.TopCenter), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
+internal fun RankingProjectionHeader(
+    titles: List<String>,
+    current: Int,
+    tournamentName: String?,
+    roundText: String?,
+    /** The title and the parts show only with a list on screen. */
+    showTitles: Boolean,
+    part: Int,
+    parts: Int,
+    modifier: Modifier = Modifier,
+    organizerLogos: @Composable () -> Unit = {},
+    emaLogo: @Composable () -> Unit = {},
+    countdown: @Composable () -> Unit = {},
+) {
+    val sideStyle = MaterialTheme.typography.titleLarge.copy(letterSpacing = 0.08.em)
+    Row(modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(
                 text = tournamentName.orEmpty(),
-                style = cornerStyle,
+                style = sideStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).testTag("ranking_tournament_line"),
+                modifier = Modifier.testTag("ranking_tournament_line"),
             )
-            if (!roundText.isNullOrBlank()) {
-                Text(
-                    text = roundText,
-                    style = cornerStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    modifier = Modifier.testTag("ranking_round_line"),
-                )
+            organizerLogos()
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = roundText.orEmpty(),
+                style = sideStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.testTag("ranking_round_line"),
+            )
+            if (showTitles) {
+                RankingTitleCarousel(titles, current, compact = false, scale = 1.3f)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                    modifier = Modifier.padding(top = MtsTheme.spacing.xs),
+                ) {
+                    RankingProjectionFooter(part = part, parts = parts, compact = false)
+                    countdown()
+                }
             }
         }
-        RankingTitleCarousel(titles, current, compact = false, scale = 1.3f, modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.TopEnd) { emaLogo() }
     }
 }
 
@@ -697,7 +757,7 @@ internal fun RankingProjectionFooter(
     }
 }
 
-/** The seconds to the next part or list, in a ring that empties, at the top left of a wide screen. */
+/** The seconds to the next part or list, in a ring that empties, beside the parts under the title of a wide screen. */
 @Composable
 internal fun RankingCountdownRing(remaining: Int, total: Int, modifier: Modifier = Modifier) {
     val size = RANKING_COUNTDOWN_RING_SIZE
@@ -708,11 +768,11 @@ internal fun RankingCountdownRing(remaining: Int, total: Int, modifier: Modifier
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.primary,
             trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-            strokeWidth = 5.dp,
+            strokeWidth = 3.dp,
             strokeCap = StrokeCap.Round,
             gapSize = 0.dp,
         )
-        Text(remaining.toString(), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold).inTextFont())
+        Text(remaining.toString(), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold).inTextFont())
     }
 }
 

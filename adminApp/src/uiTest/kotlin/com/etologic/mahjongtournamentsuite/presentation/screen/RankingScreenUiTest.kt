@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -186,12 +187,13 @@ class RankingScreenUiTest {
     }
 
     @Test
-    fun showsWhichDataItHoldsAndWhenItLoaded() = runComposeUiTest {
+    fun theRoomNeverSeesWhichDataItHolds() = runComposeUiTest {
         val server = server()
         show(server)
         waitForIdle()
 
-        onNodeWithText("Results r1 · loaded ", substring = true).assertExists()
+        // The line of the data is in the Ranking control, never on the projection (Ernesto, 2026-12-01).
+        assertTrue(onAllNodesWithText("Results r1 · loaded ", substring = true).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -248,7 +250,7 @@ class RankingScreenUiTest {
         onAllNodesWithText("Show first 3").onFirst().performClick()
         waitForIdle()
 
-        onNodeWithText("Results r1 · loaded ", substring = true).assertExists()
+        onAllNodesWithText("Show first 3").onFirst().assertExists()
     }
 
     @Test
@@ -270,10 +272,8 @@ class RankingScreenUiTest {
             mainClock.advanceTimeBy(16_000)
             waitForIdle()
         }
-        // The line of the data shows only while paused (Ernesto, 2026-11-29).
-        assertTrue(onAllNodesWithText("Results r1 · loaded ", substring = true).fetchSemanticsNodes().isEmpty())
         press("Pause automatic paging")
-        onNodeWithText("Results r1 · loaded ", substring = true).assertExists()
+        onNodeWithContentDescription("Start automatic paging").assertExists()
     }
 
     @Test

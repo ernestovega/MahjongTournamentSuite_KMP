@@ -392,8 +392,8 @@ private fun RankingStandaloneContent(
                             // On a phone the title goes between the logos (Ernesto, 2026-11-27), in the band they take: the
                             // logos and, while paused, their switches. The list starts under that band.
                             val hasLogos = snapshot?.tournament != null
-                            // The logos on the wider side, with the co-organizers: the title and the footer stay clear of them.
-                            val logosPerSide = if (compact) 1 else 1 + ((snapshot?.tournament?.coOrganizersWithLogo()?.size ?: 0) + 1) / 2
+                            // On a phone one logo on each side of the title.
+                            val logosPerSide = 1
                             // On a tablet held upright the logos and the title between them grow with the width, as the
                             // rows do (Ernesto, 2026-11-29).
                             val bandScale = if (compact) (windowWidth / COMPACT_REFERENCE_WIDTH).coerceIn(1f, COMPACT_MAX_TEXT_SCALE) else 1f
@@ -404,6 +404,26 @@ private fun RankingStandaloneContent(
                             // The bar of the buttons at the bottom, when they are on the ranking, covers nothing.
                             val controlsRoom = if (separateControls) 0.dp else CONTROLS_BAR_ROOM
                             val showsPage = currentPage != null && !(resultsHiddenNow && !showHiddenResults)
+                            // Each logo shows as its switch says, also while paused: the switches are in the Ranking control,
+                            // or on Android and iOS in the settings of the bar (Ernesto, 2026-12-01).
+                            val organizerLogos: @Composable (Tournament, Dp, Boolean) -> Unit = { tournament, size, withCoOrganizers ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(LOGO_GAP), verticalAlignment = Alignment.Top) {
+                                    tournament.mainOrganizerLogo()?.takeIf { showOrganizerLogo }?.let { logoUrl ->
+                                        OrganizationLogo(
+                                            name = tournament.mainOrganizerName(),
+                                            logoUrl = logoUrl,
+                                            primaryColor = tournament.primaryColor,
+                                            size = size,
+                                        )
+                                    }
+                                    if (withCoOrganizers) {
+                                        tournament.coOrganizersWithLogo()
+                                            .filter { it.id !in control.hiddenCoOrganizerLogos }
+                                            .forEach { OrganizationLogo(it, size = size) }
+                                    }
+                                }
+                            }
+                            val emaLogo: @Composable (Dp) -> Unit = { size -> if (showEmaLogo) EmaLogo(size = size) }
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -430,14 +450,25 @@ private fun RankingStandaloneContent(
                                         if (playing) RankingCountdownBar(remainingSeconds, intervalSeconds, Modifier.testTag("ranking_countdown"))
                                     }
                                 }
-                                if (!compact && showsPage) {
+                                if (!compact && (showsPage || snapshot?.tournament != null)) {
                                     RankingFixedFontScale {
                                         RankingProjectionHeader(
                                             titles = pages.map { it.title },
                                             current = pageIndex,
                                             tournamentName = tournamentName,
                                             roundText = roundText,
-                                            modifier = Modifier.fillMaxWidth().height(RANKING_HEADER_HEIGHT),
+                                            showTitles = showsPage,
+                                            part = part + 1,
+                                            parts = parts,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            organizerLogos = { snapshot?.tournament?.let { organizerLogos(it, HEADER_LOGO_SIZE, true) } },
+                                            emaLogo = { if (snapshot?.tournament != null) emaLogo(EMA_CORNER_LOGO_SIZE) },
+                                            countdown = {
+                                                // The seconds to the next part, beside the parts under the title (Ernesto, 2026-12-01).
+                                                if (playing) {
+                                                    RankingCountdownRing(remainingSeconds, intervalSeconds, Modifier.testTag("ranking_countdown"))
+                                                }
+                                            },
                                         )
                                     }
                                     Spacer(Modifier.height(MtsTheme.spacing.lg))
@@ -477,19 +508,16 @@ private fun RankingStandaloneContent(
                                             onMaxRowsChanged = { maxRowsPerScreen = it },
                                             modifier = Modifier.weight(1f).fillMaxWidth(),
                                         )
-                                        // Under the list: its part, and the lists of the ranking with this one in bold
-                                        // (Ernesto, 2026-11-29). On a wide screen it goes between the logos.
-                                        RankingProjectionFooter(
-                                            part = part + 1,
-                                            parts = parts,
-                                            compact = compact,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                // On a wide screen in the middle of the row of the logos, halfway between the list and the
-                                                // bottom edge (Ernesto, 2026-11-30).
-                                                .padding(top = if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.xl)
-                                                .then(if (compact) Modifier else Modifier.height(LOGO_SIZE).padding(horizontal = logosWidth(LOGO_SIZE, logosPerSide) + MtsTheme.spacing.xl)),
-                                        )
+                                        // Under the list of a phone: its part. On a wide screen it goes under the title, so the
+                                        // list has the whole bottom (Ernesto, 2026-12-01).
+                                        if (compact) {
+                                            RankingProjectionFooter(
+                                                part = part + 1,
+                                                parts = parts,
+                                                compact = true,
+                                                modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.sm),
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -525,93 +553,17 @@ private fun RankingStandaloneContent(
                                     }
                                 }
                             }
-                            // With the control screen the room does not see it: the control screen does (Ernesto, 2026-11-27).
-                            // Without it, only while paused: the room never sees it run (Ernesto, 2026-11-29).
-                            dataStatusText?.takeIf { !separateControls && !playing }?.let { text ->
-                                Text(
-                                    text = text,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                                    modifier = Modifier.align(Alignment.TopStart).padding(MtsTheme.spacing.sm),
-                                )
-                            }
-                            snapshot?.tournament?.let { tournament ->
-                                // The logos of the main organizer (when it has one), over the controls, and of the EMA.
-                                val logoSize = if (compact) compactLogoSize else LOGO_SIZE
-                                // On a wide screen in the bottom corners, beside the line of the parts and the lists.
-                                val wideLogoPadding = MtsTheme.spacing.xl
-                                // Each logo shows as its switch says, also while paused: the switches are in the Ranking
-                                // control, or on Android and iOS in the settings of the bar (Ernesto, 2026-12-01).
-                                val running = true
-                                // The co-organizers by turns beside the organizer and beside the EMA, so both sides keep
-                                // the same weight (Ernesto, 2026-11-30).
-                                // On a phone or an upright tablet the title between the logos has no room for more.
-                                val (leftCoOrganizers, rightCoOrganizers) = (if (compact) emptyList() else tournament.coOrganizersWithLogo()).splitBySides()
-                                val coOrganizerLogo: @Composable (TournamentOrganizer) -> Unit = { organizer ->
-                                    ProjectionLogo(
-                                        running = running,
-                                        showWhileRunning = organizer.id !in control.hiddenCoOrganizerLogos,
-                                        onShowWhileRunningChange = { show -> change { it.withCoOrganizerLogo(organizer.id, show) } },
-                                    ) {
-                                        OrganizationLogo(organizer, size = logoSize)
+                            if (compact) {
+                                snapshot?.tournament?.let { tournament ->
+                                    // On a phone the logo of the main organizer in the upper left corner and the one of the
+                                    // EMA in the upper right one, with the title between them.
+                                    Box(Modifier.align(Alignment.TopStart).padding(start = MtsTheme.spacing.sm, top = COMPACT_LOGO_TOP)) {
+                                        organizerLogos(tournament, compactLogoSize, false)
+                                    }
+                                    Box(Modifier.align(Alignment.TopEnd).padding(end = MtsTheme.spacing.sm, top = COMPACT_LOGO_TOP)) {
+                                        emaLogo(compactLogoSize)
                                     }
                                 }
-                                Row(
-                                    modifier = if (compact) {
-                                        Modifier.align(Alignment.TopStart).padding(start = MtsTheme.spacing.sm, top = COMPACT_LOGO_TOP)
-                                    } else {
-                                        Modifier.align(Alignment.BottomStart).padding(start = wideLogoPadding, bottom = wideLogoPadding + controlsRoom)
-                                    },
-                                    horizontalArrangement = Arrangement.spacedBy(LOGO_GAP),
-                                    verticalAlignment = Alignment.Top,
-                                ) {
-                                    tournament.mainOrganizerLogo()?.let { logoUrl ->
-                                        ProjectionLogo(
-                                            // With the control screen the room never sees the switch: it is there.
-                                            running = running,
-                                            showWhileRunning = showOrganizerLogo,
-                                            onShowWhileRunningChange = { show -> change { it.copy(showOrganizerLogo = show) } },
-                                        ) {
-                                            OrganizationLogo(
-                                                name = tournament.mainOrganizerName(),
-                                                logoUrl = logoUrl,
-                                                primaryColor = tournament.primaryColor,
-                                                size = logoSize,
-                                            )
-                                        }
-                                    }
-                                    leftCoOrganizers.forEach { coOrganizerLogo(it) }
-                                }
-                                Row(
-                                    modifier = if (compact) {
-                                        Modifier.align(Alignment.TopEnd).padding(end = MtsTheme.spacing.sm, top = COMPACT_LOGO_TOP)
-                                    } else {
-                                        Modifier.align(Alignment.BottomEnd).padding(end = wideLogoPadding, bottom = wideLogoPadding + controlsRoom)
-                                    },
-                                    horizontalArrangement = Arrangement.spacedBy(LOGO_GAP),
-                                    verticalAlignment = Alignment.Top,
-                                ) {
-                                    rightCoOrganizers.asReversed().forEach { coOrganizerLogo(it) }
-                                    ProjectionLogo(
-                                        running = running,
-                                        showWhileRunning = showEmaLogo,
-                                        onShowWhileRunningChange = { show -> change { it.copy(showEmaLogo = show) } },
-                                    ) {
-                                        EmaLogo(size = logoSize)
-                                    }
-                                }
-                            }
-                            if (playing && !compact && showsPage) {
-                                // The seconds to the next part, at the left of a wide screen, in line with the title of the
-                                // list and under the name of the tournament (Ernesto, 2026-11-30).
-                                RankingCountdownRing(
-                                    remaining = remainingSeconds,
-                                    total = intervalSeconds,
-                                    modifier = Modifier
-                                        .align(Alignment.TopStart)
-                                        .padding(start = MtsTheme.spacing.xxxl, top = MtsTheme.spacing.xl + RANKING_HEADER_HEIGHT - RANKING_COUNTDOWN_RING_SIZE)
-                                        .testTag("ranking_countdown"),
-                                )
                             }
                             // The buttons on the ranking (Android and iOS) are a bar at the bottom on every screen, as on a phone
                             // (Ernesto, 2026-11-29), with the other settings in its sheet.
@@ -1156,14 +1108,14 @@ internal const val COMPACT_MAX_TEXT_SCALE = 2f
 /** The narrowest window with the wide layout: the podium beside the rows. A narrower one gets the phone layout. */
 private val RankingWideMinWidth = 1_100.dp
 
-/** The tournament line and the title over a list, on a wide screen. */
-private val RANKING_HEADER_HEIGHT = 112.dp
-
 /** The room the bar of the buttons takes at the bottom, when they are on the ranking. */
 private val CONTROLS_BAR_ROOM = 80.dp
 
-/** The logos of the main organizer and of the EMA in the corners of the ranking: big on a wide screen, small on a phone. */
-private val LOGO_SIZE = 120.dp
+/** The logos of the organizers under the name of the tournament, on a wide screen. */
+private val HEADER_LOGO_SIZE = 88.dp
+
+/** The logo of the EMA in the upper right corner of a wide screen. */
+private val EMA_CORNER_LOGO_SIZE = 120.dp
 
 /** The room between two logos on the same side. */
 private val LOGO_GAP = 16.dp
@@ -1174,8 +1126,6 @@ private fun logosWidth(size: Dp, count: Int): Dp = size * count + LOGO_GAP * (co
 /** The co-organizers whose logo can show on a projection, after the main organizer. */
 internal fun Tournament.coOrganizersWithLogo(): List<TournamentOrganizer> = organizers.drop(1).filter { !it.logoUrl.isNullOrBlank() }
 
-/** The co-organizers by turns: the first beside the organizer (left), the second beside the EMA (right), and so on. */
-internal fun <T> List<T>.splitBySides(): Pair<List<T>, List<T>> = filterIndexed { index, _ -> index % 2 == 0 } to filterIndexed { index, _ -> index % 2 == 1 }
 private val COMPACT_LOGO_SIZE = 64.dp
 
 /** Where the small logos start on a phone: under the line that says which data the screen shows. */

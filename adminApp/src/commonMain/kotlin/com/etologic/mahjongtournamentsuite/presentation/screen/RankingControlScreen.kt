@@ -857,7 +857,6 @@ private fun DisplayCard(
     }
 }
 
-
 /**
  * A switch for each logo of the projected ranking, with a small copy of the logo: in the Ranking control, and on
  * Android and iOS in the settings of the ranking itself (Ernesto, 2026-12-01).
