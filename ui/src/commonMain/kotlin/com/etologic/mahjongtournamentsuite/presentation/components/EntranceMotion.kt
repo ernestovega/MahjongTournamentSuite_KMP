@@ -157,12 +157,12 @@ private const val ScreenEnterMillis = 210
 /** The rows that come into sight later than this after the first one show at once. */
 private const val EntranceWindowMillis = 400L
 
-private const val EntranceDurationMillis = 260
-private const val EntranceStaggerMillis = 30
+private const val EntranceDurationMillis = 300
+private const val EntranceStaggerMillis = 32
 
 /** From this row on they all enter together: the last one ends within 0.5 s. */
-private const val EntranceMaxStaggered = 8
-private val EntranceOffset = 16.dp
+private const val EntranceMaxStaggered = 6
+private val EntranceOffset = 20.dp
 
-/** Starts quickly and settles softly: the emphasized deceleration of Material. */
-private val EntranceEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+/** Starts quickly and settles softly, without a jump at the start. */
+private val EntranceEasing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
