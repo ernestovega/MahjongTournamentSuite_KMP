@@ -158,8 +158,12 @@ object JourneyApi {
         }
     }
 
-    /** The place of the EMA player in the final ranking, from the public statistics. */
+    /**
+     * The place of the EMA player in the final ranking, from the public statistics. A new tournament hides its results
+     * from its last round until the prize giving, so the organizer reveals them first.
+     */
     fun finalRank(tournamentId: String, emaId: String): Int {
+        ok(E2eApi.call("POST", "/tournaments/$tournamentId/results-visibility", token(E2eAccounts.ADMIN), """{"revealed":true}"""), "Revealing the results")
         val standings = ok(E2eApi.call("GET", "/public/statistics/persons/$emaId/standings?tournaments=$tournamentId"), "Reading the standings")
             .json().getJSONArray("standings")
         check(standings.length() == 1) { "No standing for $emaId: $standings" }

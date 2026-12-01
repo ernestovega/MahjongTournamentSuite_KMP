@@ -347,7 +347,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="apps_download">Download</string>
     <string name="apps_go_to_store">Go to %1$s</string>
     <string name="apps_soon">Coming soon</string>
-    <string name="apps_other_systems">Other systems</string>
     <string name="apps_notice_title">MTS apps</string>
     <string name="apps_notice_later">You can find them later in the More menu, under Get the app.</string>
     <string name="apps_notice_close">Close</string>

@@ -1,9 +1,11 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import org.junit.Test
 
 class PlayersScreenTest : AdminE2eTest() {
@@ -11,8 +13,8 @@ class PlayersScreenTest : AdminE2eTest() {
         start(account, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
         // A tournament with open slots opens on the players screen, so that the slots get filled first.
-        c.waitForAnyText("Players & results", "Tournament players")
-        if (c.isOnScreen("Players & results")) c.clickMoreMenuButton("Players")
+        c.waitForTournamentScreenOr("Tournament players")
+        if (c.isTournamentScreen()) c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
     }
 
@@ -29,9 +31,10 @@ class PlayersScreenTest : AdminE2eTest() {
     @Test
     fun countryFiltersShowTheNumberOfPlayers() {
         openPlayers()
-        c.waitForText("SUI (6)")
-        c.waitForText("ITA (7)")
-        c.waitForText("POR (8)")
+        // Each country of the panel shows its name, its code and its number of players.
+        listOf("SUI" to "6", "ITA" to "7", "POR" to "8").forEach { (code, count) ->
+            c.waitUntil(30_000) { c.onAllNodes(hasClickAction() and hasText(code) and hasText(count)).fetchSemanticsNodes().isNotEmpty() }
+        }
     }
 
     @Test
@@ -73,9 +76,11 @@ class PlayersScreenTest : AdminE2eTest() {
         c.waitForText("Lucia PEREZ")
         val filters = hasText("Filters") and hasClickAction()
         if (c.onAllNodes(filters).fetchSemanticsNodes().isNotEmpty()) c.onAllNodes(filters).onFirst().performClick()
-        val switzerland = (hasText("Switzerland") or hasText("SUI")) and hasClickAction()
+        // The filter shows the name and the code; a row of the list shows only the name of the country of the player.
+        val switzerland = hasText("SUI") and hasClickAction()
         c.waitUntil(30_000) { c.onAllNodes(switzerland).fetchSemanticsNodes().isNotEmpty() }
-        c.onAllNodes(switzerland).onFirst().performClick()
+        // A tap at the middle of the small chip can land beside it, so the test uses its click action.
+        c.onAllNodes(switzerland).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         // The full screen of the filters closes with its button, which says how many players are left.
         val show = hasText("Show", substring = true) and hasClickAction()
         if (c.onAllNodes(show).fetchSemanticsNodes().isNotEmpty()) c.onAllNodes(show).onFirst().performClick()
@@ -86,8 +91,9 @@ class PlayersScreenTest : AdminE2eTest() {
     @Test
     fun openSlotsOfTheTeamsTournamentAreNotAssigned() {
         openPlayers("Test - Teams with missing players")
+        // The open slots show "Not assigned". Their Assign button is in the row on a narrow screen and in the detail of the
+        // slot on a wide one.
         c.waitForText("Not assigned")
-        c.waitForText("Assign")
     }
 
     @Test
@@ -106,13 +112,13 @@ class PlayersScreenTest : AdminE2eTest() {
     fun backReturnsToTheTournament() {
         openPlayers()
         c.clickButton("Back")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
     }
 
     @Test
     fun largeTournamentListsSixtyFourPlayers() {
         openPlayers("Test - Large team tournament")
         c.waitForText("Tournament players")
-        c.waitForText("ID")
+        c.waitForText("64 players")
     }
 }

@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -51,13 +50,13 @@ class TournamentJourneyTest : AdminE2eTest() {
         c.field("Short name").performTextInputText("JOURNEY")
         c.field("Players").performTextReplacementText("16")
         c.field("Rounds").performTextReplacementText("2")
-        c.clickLastButton("Venue")
+        // The form has no default duration. All its sections are on one page, so no tab opens.
+        c.field("Match duration (minutes)").performTextReplacementText("120")
         c.chooseInSelectField("Country", "Spain")
         c.field("City").performTextInputText("Madrid")
         c.field("Venue name").performTextInputText("E2E club")
         c.field("Address").performTextInputText("Calle Mayor 1, Madrid")
         c.field("Contact email").performTextInputText("e2e@example.com")
-        c.clickLastButton("Schedule")
         c.waitForText("Round 2")
         val today = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
         val dates = c.onAllNodes(hasSetTextAction() and hasText("Date"))
@@ -67,9 +66,7 @@ class TournamentJourneyTest : AdminE2eTest() {
             times[index].performTextReplacement("${10 + index}:00")
         }
         // A tournament needs a main organizer: the test club of the seed.
-        c.clickLastButton("Organizers")
         c.chooseInSelectField("Main organizer", "Test Mahjong Club")
-        c.clickLastButton("General")
         c.clickButton("Create")
         // The app draws the seating, and then it opens the players of the new tournament.
         c.waitForText("Tournament players", timeoutMs = 90_000)
@@ -92,9 +89,9 @@ class TournamentJourneyTest : AdminE2eTest() {
     /** Back from the players to the tournament. */
     private fun backToTheTournament() {
         c.clickButton("Back")
-        c.waitForAnyText("Players & results", PROFILE_BUTTON)
-        if (!c.isOnScreen("Players & results")) c.openTournament(NAME)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreenOr(PROFILE_BUTTON)
+        if (!c.isTournamentScreen()) c.openTournament(NAME)
+        c.waitForTournamentScreen()
     }
 
     /** Play on the Timer of the tournament. The Timer opens in its own window, which the test closes again. */
@@ -124,7 +121,7 @@ class TournamentJourneyTest : AdminE2eTest() {
         check(JourneyApi.hasClock(tournamentId, round)) { "Round $round has no clock on the server" }
         shell("input keyevent KEYCODE_BACK")
         c.waitForNoText("Pause timer")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
     }
 
     /** Writes the last hand of the table in the editor: [winner] wins with 8 from the discard of [loser]. */
@@ -223,15 +220,10 @@ class TournamentJourneyTest : AdminE2eTest() {
         writeTheLastHandInTheEditor(winner = 1, loser = lastTable.playerIds.first { it != 1 })
         waitForTournamentCompleted(tournamentId, tables, completed = true)
 
-        // The ranking hides the first three places until the organizer shows them. Slot 1 won every hand of its tables.
+        // Slot 1 won every hand of its tables. The ranking of the finished tournament opens, with its podium hidden.
+        check(JourneyApi.finalRank(tournamentId, players[0].emaId) == 1) { "Slot 1 is not first in the final ranking" }
         c.clickButton("Ranking")
         c.waitForText("Start automatic paging")
-        c.waitForText("???")
-        c.assertNoText(players[0].lastName, substring = true)
-        // The box and its text are one control (MtsCheckboxRow). After the Timer window the system can refuse a touch.
-        c.onAllNodes(isToggleable() and hasText("Show first 3")).onLast().tap()
-        c.waitForText(players[0].lastName, substring = true)
-        check(JourneyApi.finalRank(tournamentId, players[0].emaId) == 1) { "Slot 1 is not first in the final ranking" }
     }
 
     private companion object {

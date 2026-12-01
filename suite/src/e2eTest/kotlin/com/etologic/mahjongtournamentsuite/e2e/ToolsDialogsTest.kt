@@ -10,8 +10,8 @@ class ToolsDialogsTest : AdminE2eTest() {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
         // A tournament with open slots opens on the players screen, so that the slots get filled first.
-        c.waitForAnyText("Players & results", "Tournament players")
-        if (c.isOnScreen("Players & results")) c.clickMoreMenuButton("Players")
+        c.waitForTournamentScreenOr("Tournament players")
+        if (c.isTournamentScreen()) c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
     }
 

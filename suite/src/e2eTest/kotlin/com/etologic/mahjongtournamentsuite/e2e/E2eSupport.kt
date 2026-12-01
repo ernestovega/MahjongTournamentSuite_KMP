@@ -24,6 +24,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -35,6 +36,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -344,8 +346,9 @@ fun ComposeUiTest.selectTable(number: Int) {
     }
     waitUntil(timeoutMillis = WAIT_MS) {
         if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
-        // The chips are at the top of the card of the table, which scrolls with the screen.
-        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
+        // The chips are at the top of the card of the table, which scrolls with the screen. A scroll past the top would
+        // pull to refresh and load the tournament again, so the scroll goes to the chip itself.
+        runCatching { onNode(chip).performScrollTo() }
         onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
             runCatching { onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(chip) }
         }
@@ -359,11 +362,16 @@ fun ComposeUiTest.selectTable(number: Int) {
 
 /** Opens [round] with its tab, under the top bar. The tabs scroll sideways when they do not fit. */
 fun ComposeUiTest.goToRound(round: Int) {
-    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("round_tab_$round")).fetchSemanticsNodes().isNotEmpty() }
-    val tab = onNode(hasTestTag("round_tab_$round"))
-    runCatching { tab.performScrollTo() }
-    tab.performClick()
-    E2ePlatform.sleep(700)
+    val tag = hasTestTag("round_tab_$round")
+    // A tab pressed while the tournament loads does nothing, so the press repeats until the tab is the selected one.
+    waitUntil(timeoutMillis = WAIT_MS) {
+        if (onAllNodes(tag).fetchSemanticsNodes().isEmpty()) return@waitUntil false
+        if (runCatching { onAllNodes(tag).onFirst().assertIsSelected() }.isSuccess) return@waitUntil true
+        // Round control in the tournament has tabs of its own: the first ones are those under the top bar.
+        runCatching { onAllNodes(tag).onFirst().performScrollTo() }
+        runCatching { onAllNodes(tag).onFirst().performClick() }
+        false
+    }
 }
 
 /** Lets the app run for a while. The test clock only moves when the test moves it, so never use Thread.sleep alone. */
@@ -435,6 +443,24 @@ fun ComposeUiTest.waitForAnyText(vararg texts: String, timeoutMs: Long = WAIT_MS
     waitUntil(timeoutMillis = timeoutMs) { texts.any { isOnScreen(it) } }
 }
 
+/**
+ * True when the screen of a tournament is open. Its table card is titled "Table N" since 2026-11-30, so the screen has
+ * no fixed title to wait for: the scrolling column of the screen marks it.
+ */
+fun ComposeUiTest.isTournamentScreen(): Boolean = onAllNodes(hasTestTag("tournament_scroll")).fetchSemanticsNodes().isNotEmpty()
+
+/** Waits until the screen of a tournament is open. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.waitForTournamentScreen(timeoutMs: Long = WAIT_MS) {
+    waitUntil(timeoutMillis = timeoutMs) { isTournamentScreen() }
+}
+
+/** Waits until the screen of a tournament is open, or one of the texts is on the screen. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.waitForTournamentScreenOr(vararg texts: String, timeoutMs: Long = WAIT_MS) {
+    waitUntil(timeoutMillis = timeoutMs) { isTournamentScreen() || texts.any { isOnScreen(it) } }
+}
+
 /** Scrolls the lazy list of the screen until a text or an icon description is composed. */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.scrollListTo(text: String, substring: Boolean = false) {
@@ -502,12 +528,23 @@ fun onlyWithBackend(block: () -> Unit) {
     if (E2ePlatform.backendUrl != null) block()
 }
 
-/** Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). */
+/**
+ * Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). The fold ignores
+ * a press while the tournament loads, so the press repeats until the control shows.
+ */
 fun ComposeUiTest.openRoundControl() {
-    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty() }
-    if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isEmpty()) {
-        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
-        onNode(hasTestTag("round_control_fold")).performClick()
+    val deadline = currentTimeMillis() + WAIT_MS
+    while (true) {
+        waitForIdle()
+        if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isNotEmpty()) return
+        check(currentTimeMillis() < deadline) { "Round control did not unfold" }
+        if (onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty()) {
+            // Not a scroll past the top: it would pull to refresh, and the fold ignores a press while the tournament loads.
+            runCatching { onNode(hasTestTag("round_control_fold")).performScrollTo() }
+            runCatching { onNode(hasTestTag("round_control_fold")).performClick() }
+            runCatching { waitForText("What the players can do", timeoutMs = 3_000) }
+        } else {
+            E2ePlatform.sleep(500)
+        }
     }
-    waitForText("What the players can do")
 }

@@ -195,7 +195,13 @@ class RoundTimerController(
 
     fun selectRound(roundId: Int) {
         followRunningRound = false
-        mutableState.update { it.copy(roundId = roundId.coerceIn(1, it.numRounds.coerceAtLeast(1)), confirmReset = false) }
+        mutableState.update { state ->
+            // Before the tournament loads its number of rounds is not known yet: the tournament screen hands its
+            // round over at once, and round 4 must not become round 1.
+            val loaded = state.independent || state.tournament != null
+            val round = if (loaded) roundId.coerceIn(1, state.numRounds.coerceAtLeast(1)) else roundId.coerceAtLeast(1)
+            state.copy(roundId = round, confirmReset = false)
+        }
     }
 
     /** Play: starts the round, or resumes it after a pause. */

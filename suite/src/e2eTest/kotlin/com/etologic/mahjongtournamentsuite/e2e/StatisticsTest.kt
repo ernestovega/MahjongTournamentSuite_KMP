@@ -12,7 +12,7 @@ class StatisticsTest : AdminE2eTest() {
     private fun openStatistics(tournament: String) {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickMoreMenuButton("Stats")
         c.waitForText("Filters")
     }
@@ -34,7 +34,7 @@ class StatisticsTest : AdminE2eTest() {
     fun backReturnsToTheTournament() = e2e {
         openStatistics("Test - Live ongoing tournament")
         c.clickButton("Back")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
     }
 
     @Test

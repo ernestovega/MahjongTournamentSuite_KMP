@@ -1,47 +1,49 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
+import android.os.ParcelFileDescriptor
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.click
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.etologic.mahjongtournamentsuite.MainActivity
 import com.etologic.mahjongtournamentsuite.data.network.BackendUrlOverride
-import android.os.ParcelFileDescriptor
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.isEnabled
-import androidx.compose.ui.test.isRoot
 import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
-import androidx.compose.ui.semantics.SemanticsNode
-import org.junit.rules.RuleChain
-import org.junit.rules.TestRule
 import java.io.File
 
 /** The accounts of the local test backend. See firebase/functions/src/scripts/startE2eBackend.ts. */
@@ -305,8 +307,9 @@ fun ComposeTestRule.selectTable(number: Int) {
     }
     waitUntil(WAIT_MS) {
         if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
-        // The chips are at the top of the card of the table, which scrolls with the screen.
-        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
+        // The chips are at the top of the card of the table, which scrolls with the screen. A scroll past the top would
+        // pull to refresh and load the tournament again, so the scroll goes to the chip itself.
+        runCatching { onNode(chip).performScrollTo() }
         onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
             runCatching { onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(chip) }
         }
@@ -320,11 +323,16 @@ fun ComposeTestRule.selectTable(number: Int) {
 
 /** Opens [round] with its tab, under the top bar. The tabs scroll sideways when they do not fit. */
 fun ComposeTestRule.goToRound(round: Int) {
-    val tab = onNode(hasTestTag("round_tab_$round"))
-    waitUntil(WAIT_MS) { onAllNodes(hasTestTag("round_tab_$round")).fetchSemanticsNodes().isNotEmpty() }
-    runCatching { tab.performScrollTo() }
-    tab.performClick()
-    Thread.sleep(700)
+    val tag = hasTestTag("round_tab_$round")
+    // A tab pressed while the tournament loads does nothing, so the press repeats until the tab is the selected one.
+    waitUntil(WAIT_MS) {
+        if (onAllNodes(tag).fetchSemanticsNodes().isEmpty()) return@waitUntil false
+        if (runCatching { onAllNodes(tag).onFirst().assertIsSelected() }.isSuccess) return@waitUntil true
+        // Round control in the tournament has tabs of its own: the first ones are those under the top bar.
+        runCatching { onAllNodes(tag).onFirst().performScrollTo() }
+        runCatching { onAllNodes(tag).onFirst().performClick() }
+        false
+    }
 }
 
 /** Lets the app run for a while. The test clock only moves when the test moves it, so never use Thread.sleep alone. */
@@ -398,6 +406,24 @@ fun ComposeTestRule.waitForAnyText(vararg texts: String, timeoutMs: Long = WAIT_
     waitUntil(timeoutMs) { texts.any { isOnScreen(it) } }
 }
 
+/**
+ * True when the screen of a tournament is open. Its table card is titled "Table N" since 2026-11-30, so the screen has
+ * no fixed title to wait for: the scrolling column of the screen marks it.
+ */
+fun ComposeTestRule.isTournamentScreen(): Boolean = onAllNodes(hasTestTag("tournament_scroll")).fetchSemanticsNodes().isNotEmpty()
+
+/** Waits until the screen of a tournament is open. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeTestRule.waitForTournamentScreen(timeoutMs: Long = WAIT_MS) {
+    waitUntil(timeoutMs) { isTournamentScreen() }
+}
+
+/** Waits until the screen of a tournament is open, or one of the texts is on the screen. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeTestRule.waitForTournamentScreenOr(vararg texts: String, timeoutMs: Long = WAIT_MS) {
+    waitUntil(timeoutMs) { isTournamentScreen() || texts.any { isOnScreen(it) } }
+}
+
 /** Scrolls the lazy list of the screen until a text or an icon description is composed. */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeTestRule.scrollListTo(text: String, substring: Boolean = false) {
@@ -429,12 +455,23 @@ fun ComposeTestRule.clickLastButton(text: String) {
     onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().tap()
 }
 
-/** Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). */
+/**
+ * Unfolds Round control, between the round tabs and the table: it starts folded (Ernesto, 2026-11-30). The fold ignores
+ * a press while the tournament loads, so the press repeats until the control shows.
+ */
 fun ComposeTestRule.openRoundControl() {
-    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty() }
-    if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isEmpty()) {
-        runCatching { onNode(hasTestTag("tournament_scroll")).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -100_000f) } }
-        onNode(hasTestTag("round_control_fold")).performClick()
+    val deadline = System.currentTimeMillis() + WAIT_MS
+    while (true) {
+        waitForIdle()
+        if (onAllNodes(hasText("What the players can do")).fetchSemanticsNodes().isNotEmpty()) return
+        check(System.currentTimeMillis() < deadline) { "Round control did not unfold" }
+        if (onAllNodes(hasTestTag("round_control_fold")).fetchSemanticsNodes().isNotEmpty()) {
+            // Not a scroll past the top: it would pull to refresh, and the fold ignores a press while the tournament loads.
+            runCatching { onNode(hasTestTag("round_control_fold")).performScrollTo() }
+            runCatching { onNode(hasTestTag("round_control_fold")).performClick() }
+            runCatching { waitForText("What the players can do", timeoutMs = 3_000) }
+        } else {
+            Thread.sleep(500)
+        }
     }
-    waitForText("What the players can do")
 }

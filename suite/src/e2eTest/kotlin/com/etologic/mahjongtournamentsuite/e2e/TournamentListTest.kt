@@ -111,7 +111,7 @@ class TournamentListTest : AdminE2eTest() {
     fun openingARowShowsTheTournament() = e2e {
         start(E2eAccounts.ADMIN)
         c.openTournament("Test - Live ongoing tournament")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.waitForText("Round 4")
     }
 }

@@ -5,19 +5,23 @@ package com.etologic.mahjongtournamentsuite.e2e
 import kotlin.test.AfterTest
 import kotlin.test.Test
 
-/** The ranking board and the timer open in their own window, so they can run on a second screen. */
+/**
+ * The ranking board and the timer open in their own window, so they can run on a second screen. On a phone and a tablet
+ * (Android and iOS) each one keeps its own buttons; on the desktop and the web they run from Ranking Control and Timer
+ * Control instead.
+ */
 class RankingAndTimerTest : AdminE2eTest() {
     private fun openRanking(tournament: String = "Test - Live ongoing tournament") {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickButton("Ranking")
     }
 
     @Test
     fun rankingShowsPagesAndControls() = e2e {
         openRanking()
-        listOf("Start automatic paging", "Previous ranking list", "Next ranking list", "Show fewer rows", "Show more rows", "Theme: System")
+        listOf("Start automatic paging", "Previous ranking list", "Next ranking list")
             .forEach { c.waitForText(it) }
         c.waitForText("1 / ", substring = true)
     }
@@ -25,9 +29,9 @@ class RankingAndTimerTest : AdminE2eTest() {
     @Test
     fun rankingListsPlayersWithTeams() = e2e {
         openRanking()
-        // The screen hides the first three rows with "???". The teams below them show.
-        c.waitForText("Jade")
-        c.waitForText("Honors")
+        // The first three rows hide until the organizer shows them. Each row below says "NAME · team".
+        c.waitForText("Jade", substring = true)
+        c.waitForText("Honors", substring = true)
     }
 
     @Test
@@ -38,14 +42,6 @@ class RankingAndTimerTest : AdminE2eTest() {
         c.waitForText("2 / ", substring = true)
         c.clickButton("Previous ranking list")
         c.waitForText("1 / ", substring = true)
-    }
-
-    @Test
-    fun fewerRowsChangesTheRowCount() = e2e {
-        openRanking()
-        c.waitForText("20 rows")
-        c.clickButton("Show fewer rows")
-        c.waitForNoText("20 rows")
     }
 
     @Test
@@ -65,7 +61,7 @@ class RankingAndTimerTest : AdminE2eTest() {
     private fun openTimer(account: String = E2eAccounts.ADMIN, tournament: String = UPCOMING) {
         if (account == E2eAccounts.ADMIN) start(account, ready = PROFILE_BUTTON) else start(account)
         c.openTournament(tournament)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickButton("Timer")
     }
 

@@ -20,7 +20,7 @@ class EditTournamentTest : AdminE2eTest() {
     private fun openDialog(name: String = "Test - Live ongoing tournament") {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(name)
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickButton("Edit tournament")
         c.waitForText(DIALOG_TAB)
     }
@@ -28,26 +28,21 @@ class EditTournamentTest : AdminE2eTest() {
     @Test
     fun dialogShowsStoredValues() = e2e {
         openDialog()
-        c.clickButton("Venue")
-        listOf("Eskalerria", "test-live@example.com", "Madrid").forEach { c.waitForText(it) }
+        listOf("Eskalerria", "test-live@example.com", "Madrid").forEach { c.waitForText(it, substring = true) }
         // The color and the logo come from the main organizer, the test club of the seed.
-        c.clickButton("Organizers")
         c.waitForText("Test Mahjong Club")
-        c.clickButton("Schedule")
         listOf("Tournament schedule", "Player agenda").forEach { c.waitForText(it) }
     }
 
     @Test
     fun dialogShowsReadOnlyTournamentData() = e2e {
         openDialog()
-        c.clickButton("Data")
         listOf("test-live-ongoing", "Created by UID", "Created by name", "Created at", "Updated at", "Tries").forEach { c.waitForText(it) }
     }
 
     @Test
     fun dialogListsOneRowPerRoundAndPerAgendaItem() = e2e {
         openDialog()
-        c.clickButton("Schedule")
         c.waitForText("Round 6")
         c.assertNoText("Round 7")
         c.waitForText("Registration and breakfast")
@@ -58,9 +53,10 @@ class EditTournamentTest : AdminE2eTest() {
     @Test
     fun cancelClosesWithoutSaving() = e2e {
         openDialog()
-        c.clickButton("Cancel")
+        // The form has no Cancel: its back arrow closes it.
+        c.clickButton("Back")
         c.waitForNoText(DIALOG_TAB)
-        c.waitForText("Round 4")
+        c.waitForTournamentScreen()
     }
 
     @Test
@@ -76,14 +72,13 @@ class EditTournamentTest : AdminE2eTest() {
     fun tournamentWithoutAgendaOpensTheDialog() = e2e {
         openDialog("Test - Without best hands or chicken hands")
         c.waitForText(DIALOG_TAB)
-        c.clickButton("Schedule")
+        c.waitForText("No activities have been added.")
         c.waitForText("Add activity")
     }
 
     @Test
     fun addActivityAddsAnAgendaRow() = e2e {
         openDialog()
-        c.clickButton("Schedule")
         c.clickButton("Add activity")
         c.waitForText("Choose activity 4 date")
     }
@@ -91,7 +86,6 @@ class EditTournamentTest : AdminE2eTest() {
     @Test
     fun removeActivityRemovesAnAgendaRow() = e2e {
         openDialog()
-        c.clickButton("Schedule")
         c.clickButton("Remove")
         c.waitForNoText("Choose activity 3 date")
     }
@@ -100,7 +94,7 @@ class EditTournamentTest : AdminE2eTest() {
     fun editorSaveIsRefusedByTheServer() = e2e {
         start(E2eAccounts.EDITOR, ready = PROFILE_BUTTON)
         c.openTournament("Test - Live ongoing tournament")
-        c.waitForText("Players & results")
+        c.waitForTournamentScreen()
         c.clickButton("Edit tournament")
         c.waitForText(DIALOG_TAB)
         c.field("Tournament name").performTextReplacementText("Renamed by an editor")
@@ -149,17 +143,13 @@ class EditTournamentTest : AdminE2eTest() {
     @Test
     fun dialogShowsTheMatchTimeSettings() = e2e {
         openDialog()
-        // The match settings are on the General tab, where the dialog opens.
-        listOf("Match duration (minutes)", "120", "Finish the hand in play").forEach { c.waitForText(it) }
+        listOf("Match duration (minutes)", "Finish the hand in play").forEach { c.waitForText(it) }
+        c.waitForText("120", substring = true)
         c.assertNoText("Extra time (minutes)")
-        // The live tournament has no stored time zone, so the form suggests the zone of the device.
-        c.clickButton("Venue")
-        // A zone that the list does not have, such as "Etc/UTC", shows as "UTC".
-        val zone = E2ePlatform.timeZoneId()
-        val shown = if (zone == "UTC" || (zone.contains('/') && !zone.startsWith("Etc/") && !zone.startsWith("SystemV/"))) zone else "UTC"
+        // The seed stores the zone of the venue of the live tournament. The field shows the offset and the name, for
+        // example "UTC +1 · Europe/Madrid".
         c.waitForText("Time zone")
-        // The field shows the offset and the name, for example "UTC +0 · UTC".
-        c.waitForText(shown, substring = true)
+        c.waitForText("Europe/Madrid", substring = true)
     }
 
     @Test
@@ -209,7 +199,7 @@ class EditTournamentTest : AdminE2eTest() {
     }
 
     private companion object {
-        /** A tab of the edit dialog, so it shows while the dialog is open. */
-        const val DIALOG_TAB = "Organizers"
+        /** A section of the edit form only, so it shows while the form is open. */
+        const val DIALOG_TAB = "Scoring and visibility"
     }
 }
