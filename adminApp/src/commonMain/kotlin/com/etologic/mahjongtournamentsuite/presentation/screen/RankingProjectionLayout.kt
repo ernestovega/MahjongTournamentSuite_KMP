@@ -410,8 +410,8 @@ private fun RankingPodiumStep(
         2 -> if (compact) 0.26f else 0.22f
         else -> if (compact) 0.19f else 0.16f
     }
-    // Bigger photos on a wide screen (Ernesto, 2026-12-01).
-    val photoSize = height * grow * if (compact) (if (place == 1) 0.24f else 0.19f) else (if (place == 1) 0.22f else 0.175f)
+    // Bigger photos beside a list on a wide screen (Ernesto, 2026-12-01). Alone they are already bigger, by [grow].
+    val photoSize = height * grow * if (compact) (if (place == 1) 0.24f else 0.19f) else if (big) (if (place == 1) 0.17f else 0.135f) else (if (place == 1) 0.22f else 0.175f)
     // The names, teams and numbers of the podium are bigger than those of the list beside it (Ernesto, 2026-12-01).
     val listSize = if (listTextSize.isSp) listTextSize.value else 0f
     val nameSize = maxOf((height * grow * if (compact) 0.05f else 0.034f).asSp().value, listSize * 1.15f).sp
