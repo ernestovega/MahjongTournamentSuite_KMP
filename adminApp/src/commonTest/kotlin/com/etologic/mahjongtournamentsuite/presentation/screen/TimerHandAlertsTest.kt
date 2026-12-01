@@ -114,11 +114,32 @@ class TimerHandAlertsTest {
     }
 
     @Test
-    fun aLongTimeOfflineShowsOnlyTheLastFew() {
+    fun manyAtOnceAllShowInTheOrderTheyHappened() {
         val tracker = TimerHandAlertTracker()
-        tracker.update(snapshot())
-        val alerts = tracker.update(snapshot(table(1, 1, *Array(6) { hand(it + 1, winner = 1, score = 8, chicken = true, doneAt = it.toLong()) })))
-        assertEquals(3, alerts.size)
+        tracker.update(snapshot(table(1, 1, hand(1, winner = 1, score = 40))))
+        val alerts = tracker.update(
+            snapshot(
+                table(1, 1, hand(1, winner = 1, score = 40), *Array(5) { hand(it + 2, winner = 2, score = 8, chicken = true, doneAt = 10L + it * 10) }),
+                table(1, 2, hand(1, winner = 5, score = 64, doneAt = 25)),
+            ),
+        )
+        assertEquals(listOf("chicken-1-1-2", "chicken-1-1-3", "best-1-2-1-64", "chicken-1-1-4", "chicken-1-1-5", "chicken-1-1-6"), alerts.map { it.id })
+    }
+
+    @Test
+    fun anAlertNeverCoversTheEndOrAWarningOfTheClock() {
+        assertEquals(0, timerAlertWaitMs(null), "a paused clock holds nothing")
+        assertEquals(0, timerAlertWaitMs(40 * 60_000L))
+        assertEquals(0, timerAlertWaitMs(5 * 60_000L + 30_001), "more than 30 s before")
+        assertEquals(34_000, timerAlertWaitMs(5 * 60_000L + 30_000), "until 4 s after the 5 minutes")
+        assertEquals(4_000, timerAlertWaitMs(5 * 60_000L))
+        assertEquals(1_000, timerAlertWaitMs(5 * 60_000L - 3_000))
+        assertEquals(0, timerAlertWaitMs(5 * 60_000L - 4_000))
+        assertEquals(14_000, timerAlertWaitMs(10_000), "the end of the time")
+        assertEquals(4_000, timerAlertWaitMs(0))
+        assertEquals(20_000, timerAlertWaitMs(60 * 60_000L + 16_000), "the hour")
+        assertEquals(10_000, timerAlertWaitMs(15 * 60_000L + 6_000))
+        assertEquals(10_000, timerAlertWaitMs(30 * 60_000L + 6_000))
     }
 
     @Test

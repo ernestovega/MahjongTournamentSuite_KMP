@@ -779,7 +779,7 @@
     <string name="activity_action_table_reset">Table réinitialisée</string>
     <string name="activity_action_table_conflict">Enregistrement refusé : la table avait changé</string>
     <string name="activity_action_script_run">Script de maintenance exécuté</string>
-    <string name="timer_waiting_gong">Appuyez sur Démarrer au son du gong de départ. Les joueurs peuvent ensuite ajouter des mains.</string>
+    <string name="timer_waiting_gong">Frappez le gong au début du tour. Les joueurs peuvent ensuite ajouter des mains.</string>
     <string name="timer_paused">En pause. Les joueurs peuvent encore ajouter des mains.</string>
     <string name="timer_offline">Pas de connexion. Le minuteur enverra le changement au retour du réseau.</string>
     <string name="timer_load_failed">Le tournoi n'a pas pu être chargé. Le minuteur réessaie.</string>
