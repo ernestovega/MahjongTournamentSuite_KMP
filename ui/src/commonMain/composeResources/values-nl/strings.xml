@@ -808,4 +808,11 @@ De eerste die lukt, wint</string>
     <string name="extras_required">Verplicht</string>
     <string name="extras_locked">Kan niet meer worden gewijzigd.</string>
     <string name="extras_change_until">Je kunt het wijzigen tot en met %1$s.</string>
+    <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
+    <string name="menu_credits">Credits</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_gong_title">Gonggeluid</string>
+    <string name="credits_gong_text">“Gong or Bell, vibrant” van stephan. Publiek domein, via Wikimedia Commons. De Timer speelt het af bij het begin van een ronde.</string>
+    <string name="credits_twemoji_title">Vlaggen en pictogrammen</string>
+    <string name="credits_twemoji_text">Twemoji, © Twitter, Inc en andere bijdragers. Licentie CC-BY 4.0.</string>
 </resources>

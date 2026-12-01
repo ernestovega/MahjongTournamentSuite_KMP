@@ -185,8 +185,8 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
 
     val account = rememberAccountActions(navController)
     account.Dialogs()
-    val drawExplanation = rememberDrawExplanationState()
-    drawExplanation.Dialog()
+    val infoDialogs = rememberInfoDialogsState()
+    infoDialogs.Dialog()
     // The slot of the signed-in player when the floating button of the own results shows: on Tables and Ranking.
     val myResultsSlot = view?.mySlotId?.takeIf { shownTab == MainTab.TABLES || shownTab == MainTab.RANKING }
     AppScaffold(
@@ -206,7 +206,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
         onBack = { if (teamOpen) selectedTeam = null else navController.popBackStack() },
         // The same buttons as the list of tournaments. On a phone they go into the menu.
         // A signed-in player of the tournament also has a way to the own results.
-        actions = { InfoTopBarButtons(navController, drawExplanation, onMyResults = view?.mySlotId?.let { slot -> { openMyResults(slot) } }) },
+        actions = { InfoTopBarButtons(navController, infoDialogs, onMyResults = view?.mySlotId?.let { slot -> { openMyResults(slot) } }) },
         // On Tables and Ranking a floating button opens the own results.
         floatingActionButton = myResultsSlot?.let { slot ->
             { MyResultsButton { openMyResults(slot) } }

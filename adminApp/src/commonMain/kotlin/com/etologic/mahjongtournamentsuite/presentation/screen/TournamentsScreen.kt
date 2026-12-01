@@ -1,5 +1,8 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminCreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMoreMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -194,6 +197,8 @@ fun TournamentsScreen(
     var editDialogTournament by remember { mutableStateOf<Tournament?>(null) }
     // The form stays open when the activity is created again, for example after a rotation or a new window size.
     var showCreateTournamentDialog by rememberSaveable { mutableStateOf(false) }
+    // Out of the More menu, which leaves the screen when it closes on a phone.
+    var creditsOpen by rememberSaveable { mutableStateOf(false) }
     var createdTournament by remember { mutableStateOf<Tournament?>(null) }
     var restoreNewTournamentFocus by remember { mutableStateOf(false) }
     var tournamentFocusApplied by remember { mutableStateOf(false) }
@@ -349,6 +354,7 @@ fun TournamentsScreen(
         }
     }
 
+    if (creditsOpen) AdminCreditsDialog(onDismiss = { creditsOpen = false })
     if (showCreateTournamentDialog) {
         CreateTournamentDialog(
             onDismiss = {
@@ -421,6 +427,10 @@ fun TournamentsScreen(
                 onStatistics = { navController.navigate(StatisticsRoute(StatisticsScope.TOURNAMENT.name)) },
                 playerBaseFocusRequester = playerBaseFocusRequester,
             )
+            // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01).
+            AppTopBarMoreMenu {
+                CreditsTopBarButton(onClick = { creditsOpen = true })
+            }
         },
         // New tournament is the main action of the list, so it is a floating button at the bottom right and not one
         // more button of the top bar.

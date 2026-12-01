@@ -808,4 +808,11 @@ Den första som fungerar vinner</string>
     <string name="extras_required">Obligatorisk</string>
     <string name="extras_locked">Kan inte längre ändras.</string>
     <string name="extras_change_until">Du kan ändra det till och med %1$s.</string>
+    <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
+    <string name="menu_credits">Tack</string>
+    <string name="credits_title">Tack</string>
+    <string name="credits_gong_title">Gongljud</string>
+    <string name="credits_gong_text">”Gong or Bell, vibrant” av stephan. Allmän egendom, via Wikimedia Commons. Timern spelar det när en omgång börjar.</string>
+    <string name="credits_twemoji_title">Flaggor och ikoner</string>
+    <string name="credits_twemoji_text">Twemoji, © Twitter, Inc och andra bidragsgivare. Licens CC-BY 4.0.</string>
 </resources>

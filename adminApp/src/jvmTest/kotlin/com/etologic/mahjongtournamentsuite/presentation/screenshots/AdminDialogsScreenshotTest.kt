@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.screenshots
 
 import androidx.compose.foundation.layout.ColumnScope
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminCreditsDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -129,6 +130,10 @@ class AdminDialogsScreenshotTest {
 
     @Test
     fun createTournament() = dialog("create-tournament") { CreateTournamentDialog(onDismiss = {}, onCreated = {}) }
+
+    /** The credits of the More menu: the gong of the Timer and Twemoji. */
+    @Test
+    fun credits() = dialog("credits") { AdminCreditsDialog(onDismiss = {}) }
 
     @Test
     fun drawExplanation() = dialog("draw-explanation") { DrawExplanationDialog(onDismiss = {}) }

@@ -42,7 +42,7 @@ import com.etologic.mahjongtournamentsuite.player.COMBINATION_DIALOG_TAG
 import com.etologic.mahjongtournamentsuite.player.CombinationDialog
 import com.etologic.mahjongtournamentsuite.player.Combinations
 import com.etologic.mahjongtournamentsuite.player.CombinationsScreen
-import com.etologic.mahjongtournamentsuite.player.CreditsDialog
+import com.etologic.mahjongtournamentsuite.player.PlayerCreditsDialog
 import com.etologic.mahjongtournamentsuite.player.LocalWebApps
 import com.etologic.mahjongtournamentsuite.player.MainTab
 import com.etologic.mahjongtournamentsuite.player.MyTableButton
@@ -109,12 +109,12 @@ class PlayerScreensScreenshotTest {
     }
 
     @Test
-    fun combinationsCredits() = playerScreenshots(
-        "dialogs/combinations-credits",
+    fun credits() = playerScreenshots(
+        "dialogs/credits",
         variants = dialogVariants,
         ready = { waitForText("www.martinpersson.org") },
     ) {
-        CreditsDialog(onDismiss = {})
+        PlayerCreditsDialog(onDismiss = {})
     }
 
     /** The dialog of a combination: its tiles, its detail and the examples of the Green Book. */

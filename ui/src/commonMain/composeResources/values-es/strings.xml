@@ -809,4 +809,11 @@ Gana el primero que sale bien</string>
     <string name="extras_required">Obligatoria</string>
     <string name="extras_locked">Ya no se puede cambiar.</string>
     <string name="extras_change_until">Puedes cambiarlo hasta el %1$s.</string>
+    <!-- Credits: the works of other people that the apps use (More menu of the main screens). -->
+    <string name="menu_credits">Créditos</string>
+    <string name="credits_title">Créditos</string>
+    <string name="credits_gong_title">Sonido del gong</string>
+    <string name="credits_gong_text">«Gong or Bell, vibrant» de stephan. Dominio público, vía Wikimedia Commons. El Timer lo toca al empezar una ronda.</string>
+    <string name="credits_twemoji_title">Banderas e iconos</string>
+    <string name="credits_twemoji_text">Twemoji, © Twitter, Inc y otros colaboradores. Licencia CC-BY 4.0.</string>
 </resources>

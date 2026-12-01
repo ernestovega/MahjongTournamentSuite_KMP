@@ -572,6 +572,9 @@ object TelemetryLink {
     /** The source of the list of combinations (the site of Martin Persson). */
     const val COMBINATIONS_SOURCE = "combinations_source"
 
+    /** The page of a work in the credits (the gong, Twemoji). The tiles keep [COMBINATIONS_SOURCE]. */
+    const val CREDITS_SOURCE = "credits_source"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(
         PRIVACY_POLICY,
@@ -588,6 +591,7 @@ object TelemetryLink {
         VENUE_DIRECTIONS,
         ORGANIZER_EMAIL,
         COMBINATIONS_SOURCE,
+        CREDITS_SOURCE,
     )
 }
 
