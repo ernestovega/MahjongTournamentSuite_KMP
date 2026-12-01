@@ -131,6 +131,7 @@ class AccountActions(
                 onSavePhoto = session::updatePhoto,
                 onRemovePhoto = session::removePhoto,
                 onSetPublicPhoto = session::setPublicPhoto,
+                alwaysShowEmaNumber = true,
                 onSaved = {
                     profile = it
                     me = it
