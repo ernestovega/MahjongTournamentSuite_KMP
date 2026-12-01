@@ -779,7 +779,7 @@
     <string name="activity_action_table_reset">Tafel gewist</string>
     <string name="activity_action_table_conflict">Opslaan geweigerd: de tafel was gewijzigd</string>
     <string name="activity_action_script_run">Onderhoudsscript uitgevoerd</string>
-    <string name="timer_waiting_gong">Druk op Start als de startgong klinkt. Vanaf dan kunnen de spelers handen toevoegen.</string>
+    <string name="timer_waiting_gong">Sla op de gong als de ronde begint. Vanaf dan kunnen de spelers handen toevoegen.</string>
     <string name="timer_paused">Gepauzeerd. De spelers kunnen nog handen toevoegen.</string>
     <string name="timer_offline">Geen verbinding. De Timer stuurt de wijziging als het netwerk terug is.</string>
     <string name="timer_load_failed">Het toernooi kon niet geladen worden. De Timer probeert het opnieuw.</string>

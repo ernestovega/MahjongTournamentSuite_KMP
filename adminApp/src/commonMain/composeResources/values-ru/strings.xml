@@ -797,7 +797,7 @@
     <string name="activity_action_table_reset">Стол очищен</string>
     <string name="activity_action_table_conflict">Сохранение отклонено: стол был изменён</string>
     <string name="activity_action_script_run">Запущен служебный скрипт</string>
-    <string name="timer_waiting_gong">Нажмите «Старт», когда прозвучит стартовый гонг. С этого момента игроки смогут добавлять раздачи.</string>
+    <string name="timer_waiting_gong">Ударьте в гонг, когда начнётся раунд. С этого момента игроки смогут добавлять раздачи.</string>
     <string name="timer_paused">Пауза. Игроки всё ещё могут добавлять раздачи.</string>
     <string name="timer_offline">Нет соединения. Таймер отправит изменение, когда сеть вернётся.</string>
     <string name="timer_load_failed">Не удалось загрузить турнир. Таймер попробует снова.</string>

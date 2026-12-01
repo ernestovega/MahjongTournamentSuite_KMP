@@ -499,6 +499,7 @@ private fun RankingStandaloneContent(
                                             modifier = Modifier.fillMaxWidth(),
                                             organizerLogos = { snapshot?.tournament?.let { organizerLogos(it, HEADER_LOGO_SIZE, true) } },
                                             emaLogo = { if (snapshot?.tournament != null) emaLogo(EMA_CORNER_LOGO_SIZE) },
+                                            titleBandHeight = EMA_CORNER_LOGO_SIZE,
                                             countdown = {
                                                 // The seconds to the next part, beside the parts under the title (Ernesto, 2026-12-01).
                                                 if (playing) {

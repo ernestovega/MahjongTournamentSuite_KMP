@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -82,6 +83,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationL
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.components.organizationColor
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduceMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.toDigitsInput
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -257,6 +259,13 @@ private val STACKED_CONTROLS_HEIGHT = 56.dp
 /** Pause and Stop while the round runs: almost invisible, so the room sees only the clock. They still work. */
 private const val RUNNING_CONTROLS_ALPHA = 0.15f
 
+/** The time behind the big gong: faint and smaller, until the strike. */
+private const val GONG_TIME_ALPHA = 0.14f
+private const val GONG_TIME_SCALE = 0.72f
+
+/** A start seen within this time rings the gong on a Timer that did not strike it. An older one only shows the time. */
+private const val FRESH_START_MS = 15_000L
+
 /** How often the Timer reads the clocks of the server, to follow a Play or a Pause on another Timer. */
 private const val CLOCK_POLL_MS = 5_000L
 
@@ -316,8 +325,26 @@ internal fun TimerContent(
 
     var dialog by remember { mutableStateOf<TimerDialog?>(null) }
 
-    LaunchedEffect(Unit) {
-        if (!separateControls) startFocusRequester.requestFocus()
+    // A round that waits for its start shows the big gong over its time: striking it starts the round (Ernesto,
+    // 2026-12-01). It waits for the clocks of the server, so it never shows for a round that already runs.
+    val reduceMotion = rememberReduceMotion()
+    val waitingForGong = state.clocksLoaded && !isStarted && state.canControl
+    val gong = rememberGongStageState(key = roundNum, waiting = waitingForGong)
+    GongStageSync(
+        gong = gong,
+        waiting = waitingForGong,
+        reduceMotion = reduceMotion,
+        // The room hears the gong of a start made just now in the Timer control, not of one made long ago.
+        ringWhenStarted = {
+            val current = controller.state.value
+            val startedAt = current.clock?.startedAtMs
+            startedAt != null && current.serverNow(deviceNowMs()) - startedAt in 0L..FRESH_START_MS
+        },
+    )
+    val gongShown = gong.visible
+
+    LaunchedEffect(gongShown) {
+        if (!separateControls) runCatching { startFocusRequester.requestFocus() }
     }
 
     val progress = if (maxTimeSeconds <= 0L) {
@@ -518,7 +545,33 @@ internal fun TimerContent(
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Clip,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                // Behind the gong the time waits dim and small; it grows into its place after the strike.
+                                val reveal = gong.reveal.value
+                                alpha = GONG_TIME_ALPHA + (1f - GONG_TIME_ALPHA) * reveal
+                                val scale = if (reduceMotion) 1f else GONG_TIME_SCALE + (1f - GONG_TIME_SCALE) * reveal
+                                scaleX = scale
+                                scaleY = scale
+                            },
+                    )
+                    GongStage(
+                        gong = gong,
+                        enabled = state.canControl,
+                        reduceMotion = reduceMotion,
+                        contentDescription = stringResource(Res.string.timer_start),
+                        focusRequester = startFocusRequester,
+                        onStrike = { controller.play() },
+                        stillWaiting = { !controller.state.value.isStarted },
+                        modifier = if (separateControls) {
+                            Modifier
+                        } else {
+                            Modifier.focusLoop(
+                                previous = if (showRoundButtons) roundUpFocusRequester else languageFocusRequester,
+                                next = resetFocusRequester,
+                            )
+                        },
                     )
                 }
             },
@@ -592,8 +645,9 @@ internal fun TimerContent(
                                 isRunning -> startFocusRequester
                                 else -> resetFocusRequester
                             }
-                            if (hasFinished || separateControls) {
-                                // The time is over, or the Timer control runs the Timer: no Pause and no gong.
+                            if (hasFinished || separateControls || !isStarted) {
+                                // The time is over, or the Timer control runs the Timer: no Pause and no gong. A round
+                                // that has not started has its big gong over the time.
                             } else if (isRunning) {
                                 FocusedIconButton(
                                     focusRequester = startFocusRequester,
