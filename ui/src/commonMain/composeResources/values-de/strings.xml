@@ -813,9 +813,6 @@ Die erste, die klappt, gewinnt</string>
     <string name="credits_title">Credits</string>
     <string name="credits_tiles_title">Spielsteine</string>
     <string name="credits_tiles_text">Von Martin Persson.</string>
-    <!-- A button under a credit that opens the screen where the work is used. -->
-    <string name="credits_open_combinations">Kombinationen</string>
-    <string name="credits_open_timer">Timer</string>
     <string name="credits_gong_title">Gong-Klang</string>
     <string name="credits_gong_text">„Gong or Bell, vibrant“ von stephan. Gemeinfrei, über Wikimedia Commons. Der Timer spielt ihn zu Beginn einer Runde.</string>
     <string name="credits_twemoji_title">Flaggen und Symbole</string>

@@ -114,7 +114,7 @@ class PlayerScreensScreenshotTest {
         variants = dialogVariants,
         ready = { waitForText("www.martinpersson.org") },
     ) {
-        AppCreditsDialog(onDismiss = {}, onOpenCombinations = {})
+        AppCreditsDialog(onDismiss = {})
     }
 
     /** The dialog of a combination: its tiles, its detail and the examples of the Green Book. */

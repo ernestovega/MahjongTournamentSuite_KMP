@@ -21,7 +21,6 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -35,8 +34,6 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLi
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_close
 import mahjongtournamentsuite.ui.generated.resources.credits_gong_text
-import mahjongtournamentsuite.ui.generated.resources.credits_open_combinations
-import mahjongtournamentsuite.ui.generated.resources.credits_open_timer
 import mahjongtournamentsuite.ui.generated.resources.credits_tiles_text
 import mahjongtournamentsuite.ui.generated.resources.credits_tiles_title
 import mahjongtournamentsuite.ui.generated.resources.credits_gong_title
@@ -52,8 +49,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * One work of somebody else that the apps use, with its author, its licence and the page it comes from.
- * [illustration] is an example of the work, above its text, like a few tiles. [openLabel] and [onOpen] are a button to
- * the screen of the app that uses it, like the Combinations for the tiles; null when the app has no such screen.
+ * [illustration] is an example of the work, above its text, like a few tiles.
  */
 class Credit(
     val title: String,
@@ -63,13 +59,11 @@ class Credit(
     /** The kind of link for `link_opened`, one word of `TelemetryLink`. */
     val linkKind: String = TelemetryLink.CREDITS_SOURCE,
     val illustration: (@Composable () -> Unit)? = null,
-    val openLabel: String? = null,
-    val onOpen: (() -> Unit)? = null,
 )
 
 /** The tiles of the Combinations, by Martin Persson. Their licence asks for the link to his page. */
 @Composable
-private fun tilesCredit(onOpen: (() -> Unit)?) = Credit(
+private fun tilesCredit() = Credit(
     title = stringResource(Res.string.credits_tiles_title),
     text = stringResource(Res.string.credits_tiles_text),
     url = "http://www.martinpersson.org",
@@ -77,26 +71,21 @@ private fun tilesCredit(onOpen: (() -> Unit)?) = Credit(
     linkKind = TelemetryLink.COMBINATIONS_SOURCE,
     // One tile of each kind: characters, dots, bamboos, a wind, a dragon, a flower and a season.
     illustration = { TileGroupsRow(CreditsExampleTiles, maxTileWidth = 32.dp, alignment = Alignment.TopCenter) },
-    openLabel = stringResource(Res.string.credits_open_combinations),
-    onOpen = onOpen,
 )
 
 private val CreditsExampleTiles = TileNotation.parse("1m 5p 9s E C 1f 1g")
 
 /** The recording of the gong that starts the rounds in the Timer. Public domain, via Wikimedia Commons. */
 @Composable
-private fun gongCredit(onOpen: (() -> Unit)?) = Credit(
+private fun gongCredit() = Credit(
     title = stringResource(Res.string.credits_gong_title),
     text = stringResource(Res.string.credits_gong_text),
     url = "https://commons.wikimedia.org/wiki/File:Gong_or_bell_vibrant.ogg",
     linkLabel = "commons.wikimedia.org",
-    openLabel = stringResource(Res.string.credits_open_timer),
-    onOpen = onOpen,
 )
 
 /**
  * The flags and some icons (chicken, trophy, status of the tables) of both apps. CC-BY 4.0, which asks for the credit.
- * They show on many screens, so there is no button to one of them.
  */
 @Composable
 private fun twemojiCredit() = Credit(
@@ -113,21 +102,10 @@ private fun twemojiCredit() = Credit(
     },
 )
 
-/**
- * The credits of the suite, the same in both apps (Ernesto, 2026-12-01): the tiles, the gong and Twemoji.
- * [onOpenCombinations] and [onOpenTimer] open the screen that uses the tiles or the gong, when the app has it; the
- * dialog closes first. Null hides the button: the player app has no Timer, the admin app no Combinations.
- */
+/** The credits of the suite, the same in both apps (Ernesto, 2026-12-01): the tiles, the gong and Twemoji. */
 @Composable
-fun AppCreditsDialog(onDismiss: () -> Unit, onOpenCombinations: (() -> Unit)? = null, onOpenTimer: (() -> Unit)? = null) {
-    CreditsDialog(
-        credits = listOf(
-            tilesCredit(onOpenCombinations?.let { open -> { onDismiss(); open() } }),
-            gongCredit(onOpenTimer?.let { open -> { onDismiss(); open() } }),
-            twemojiCredit(),
-        ),
-        onDismiss = onDismiss,
-    )
+fun AppCreditsDialog(onDismiss: () -> Unit) {
+    CreditsDialog(credits = listOf(tilesCredit(), gongCredit(), twemojiCredit()), onDismiss = onDismiss)
 }
 
 /**
@@ -207,14 +185,6 @@ private fun CreditSection(credit: Credit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (credit.openLabel != null && credit.onOpen != null) {
-            // The screen of the app that uses the work.
-            OutlinedButton(
-                onClick = credit.onOpen,
-                modifier = Modifier.defaultMinSize(minHeight = 1.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            ) { ButtonText(credit.openLabel) }
-        }
         TextButton(
             onClick = { openLink(credit.url) },
             modifier = Modifier.defaultMinSize(minHeight = 1.dp),

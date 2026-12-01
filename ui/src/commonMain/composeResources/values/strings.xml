@@ -814,9 +814,6 @@ The first one that works wins</string>
     <string name="credits_title">Credits</string>
     <string name="credits_tiles_title">Tiles</string>
     <string name="credits_tiles_text">By Martin Persson.</string>
-    <!-- A button under a credit that opens the screen where the work is used. -->
-    <string name="credits_open_combinations">Combinations</string>
-    <string name="credits_open_timer">Timer</string>
     <string name="credits_gong_title">Gong sound</string>
     <string name="credits_gong_text">“Gong or Bell, vibrant” by stephan. Public domain, via Wikimedia Commons. The Timer plays it when a round starts.</string>
     <string name="credits_twemoji_title">Flags and icons</string>
