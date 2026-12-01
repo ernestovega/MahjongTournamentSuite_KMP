@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -21,7 +22,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
-import com.etologic.mahjongtournamentsuite.domain.model.NoEmaNumberRequest
+import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
@@ -44,6 +45,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.SELECT_SEARCH_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.runBlocking
 import org.koin.compose.KoinApplication
@@ -111,9 +113,13 @@ private class RecordingRegistrations(
     override suspend fun leaveTeam(tournamentId: String) = change("leave")
     override suspend fun addTeamMember(tournamentId: String, emaId: String) = change("add:$emaId")
     override suspend fun removeTeamMember(tournamentId: String, emaId: String) = change("remove:$emaId")
-    override suspend fun requestWithoutEmaNumber(tournamentId: String, request: NoEmaNumberRequest): AppResult<Unit> {
-        calls += "no-ema:${request.name}:${request.email}"
-        return if (failing) AppResult.Failure(AppError.Network) else AppResult.Success(Unit)
+    override suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> {
+        calls += "no-ema:${request.name}:${request.country}:${request.email}:${request.nationalId}|${request.address}|${request.postalCode}|${request.phone}:${request.photo != null}"
+        return if (failing) AppResult.Failure(AppError.Network) else AppResult.Success(registerAnswer)
+    }
+    override suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration> {
+        own = own?.copy(emaId = emaId, emaPending = false, emaSelfManaged = false)
+        return change("ema:$emaId")
     }
     override suspend fun loadAdminList(tournamentId: String): AppResult<AdminRegistrations> = error("admin")
     override suspend fun adminAdd(tournamentId: String, registration: NewRegistration): AppResult<AdminRegistration> = error("admin")
@@ -230,34 +236,134 @@ class RegistrationActionsUiTest {
         assertEquals(listOf("create:Tigers"), repository.calls)
     }
 
-    @Test
-    fun aPersonWithoutAnEmaNumberWritesToTheOrganization() = runComposeUiTest {
-        val repository = RecordingRegistrations()
-        show(repository)
+    /** Opens the dialog of a registration without an EMA number, writes the name and picks the country found by [search]. */
+    private fun ComposeUiTest.startWithoutEma(name: String, search: String, country: String) {
         waitFor("I have no EMA number")
         click("I have no EMA number")
-        field("Name and surname").performTextInput("Zoe Fern")
-        field("Country").performTextInput("ES")
-        field("Email").performTextInput(" zoe@x.es ")
-        field("Message").performTextInput("Hello")
-        click("Send")
-        waitFor("Your message is sent")
-        assertEquals(listOf("no-ema:Zoe Fern:zoe@x.es"), repository.calls)
+        waitForTag("no-ema-name")
+        waitFor("Choose your country")
+        onNodeWithTag("no-ema-name").performTextInput(name)
+        onNodeWithTag("no-ema-country").performScrollTo().performClick()
+        waitForTag(SELECT_SEARCH_TAG)
+        onNodeWithTag(SELECT_SEARCH_TAG).performTextInput(search)
+        waitForIdle()
+        onNode(hasText(country) and hasClickAction() and !hasSetTextAction()).performClick()
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.type(tag: String, text: String) = onNodeWithTag(tag).performScrollTo().performTextInput(text)
+
+    @Test
+    fun aPersonFromTheCountryOfTheTournamentGivesTheDetailsForTheFederation() = runComposeUiTest {
+        val repository = RecordingRegistrations()
+        show(repository, shown = teamsTournament.copy(hostCountry = "ES"))
+        startWithoutEma("Zoe Fern", "spain", "Spain")
+        waitForTag("no-ema-same-country")
+        waitFor("The organization will send these details to the federation")
+        type("no-ema-email", " zoe@x.es ")
+        type("no-ema-national-id", "1234X")
+        type("no-ema-address", "Calle Mayor 1")
+        type("no-ema-postal-code", "28001")
+        // Without the phone the registration is not complete.
+        onNodeWithTag("no-ema-submit").scrollToAndClick()
+        assertEquals(emptyList(), repository.calls)
+        type("no-ema-phone", "600000000")
+        onNodeWithTag("no-ema-submit").scrollToAndClick()
+        waitFor("You are number 3 on the waiting list")
+        waitFor("Your EMA number is pending")
+        assertEquals(listOf("no-ema:Zoe Fern:ESP:zoe@x.es:1234X|Calle Mayor 1|28001|600000000:false"), repository.calls)
     }
 
     @Test
-    fun aMessageWithoutEmaThatIsNotSentShowsTheErrorAndCanBeCancelled() = runComposeUiTest {
+    fun aPersonFromAnotherCountryReadsThatItGetsTheNumberItselfBeforeTheClose() = runComposeUiTest {
+        val repository = RecordingRegistrations(registerAnswer = RegisterResult(RegistrationStatus.PENDING, null, "zo***@x.fr", "token"))
+        show(repository, shown = teamsTournament.copy(hostCountry = "ES"))
+        startWithoutEma("Zoe Fern", "france", "France")
+        waitForTag("no-ema-other-country")
+        waitFor("you will be removed from the list of participants")
+        assertEquals(0, onAllNodes(hasTestTag("no-ema-national-id")).fetchSemanticsNodes().size)
+        type("no-ema-email", "zoe@x.fr")
+        onNodeWithTag("no-ema-submit").scrollToAndClick()
+        waitFor("zo***@x.fr")
+        assertEquals(listOf("no-ema:Zoe Fern:FRA:zoe@x.fr:|||:false"), repository.calls)
+    }
+
+    @Test
+    fun aSignedInPersonWithoutAnEmaNumberUsesTheEmailOfTheAccount() = runComposeUiTest {
+        val open = openSettings.copy(closesOn = null)
+        val repository = RecordingRegistrations(
+            list = AppResult.Success(teamsList.copy(settings = open)),
+            registerAnswer = RegisterResult(RegistrationStatus.CONFIRMED, 4, "da***@x.es", null),
+        )
+        show(repository, auth = account(signedIn = true), shown = teamsTournament.copy(hostCountry = "ES", registration = open))
+        startWithoutEma("Dani Sol", "france", "France")
+        waitFor("when the registrations close, you will be removed")
+        assertEquals(0, onAllNodes(hasTestTag("no-ema-email")).fetchSemanticsNodes().size)
+        onNodeWithTag("no-ema-submit").scrollToAndClick()
+        waitFor("with place 4")
+        assertEquals(listOf("no-ema:Dani Sol:FRA:dani@x.es:|||:false"), repository.calls)
+    }
+
+    @Test
+    fun aRegistrationWithoutEmaThatIsNotSentShowsTheErrorAndCanBeCancelled() = runComposeUiTest {
         val repository = RecordingRegistrations(failing = true)
         show(repository)
-        waitFor("I have no EMA number")
-        click("I have no EMA number")
-        field("Name and surname").performTextInput("Zoe Fern")
-        field("Email").performTextInput("zoe@x.es")
-        click("Send")
+        startWithoutEma("Zoe Fern", "france", "France")
+        type("no-ema-email", "zoe@x.es")
+        onNodeWithTag("no-ema-submit").scrollToAndClick()
         waitFor("OK")
         click("OK")
-        click("Cancel")
+        click("Cancel", scroll = true)
         assertEquals(1, repository.calls.size)
+    }
+
+    @Test
+    fun aPersonFromAnotherCountryWritesTheEmaNumberThatItGot() = runComposeUiTest {
+        val pending = OwnRegistration("noema-abcdef0123456789", "ZOE FERN", "FRA", RegistrationStatus.CONFIRMED, 3, emaPending = true, emaSelfManaged = true)
+        val repository = RecordingRegistrations(own = pending)
+        show(repository)
+        waitForTag("registration-ema-pending")
+        waitFor("Get it from your association or your federation")
+        onNodeWithTag("registration-ema-number").scrollToAndClick()
+        waitForTag("registration-ema-number-field")
+        onNodeWithTag("registration-ema-number-field").performTextInput("0400-0012x")
+        onNodeWithTag("registration-ema-number-save").scrollToAndClick()
+        waitFor("Your EMA number is saved")
+        assertEquals(listOf("ema:04000012"), repository.calls)
+    }
+
+    @Test
+    fun aPendingNumberFromTheCountryOfTheTournamentHasNothingToWrite() = runComposeUiTest {
+        val single = teamsTournament.copy(isTeams = false)
+        val pending = OwnRegistration("noema-abcdef0123456789", "ZOE FERN", "ESP", RegistrationStatus.CONFIRMED, 3, emaPending = true)
+        show(
+            RecordingRegistrations(
+                own = pending,
+                list = AppResult.Success(
+                    teamsList.copy(isTeams = false, teams = emptyList(), registrations = listOf(PublicRegistration("noema-abcdef0123456789", "ZOE FERN", "ES", RegistrationStatus.CONFIRMED, 1, emaPending = true))),
+                ),
+            ),
+            shown = single,
+        )
+        waitFor("the organization is asking the federation for it")
+        waitFor("EMA pending")
+        assertEquals(0, onAllNodes(hasTestTag("registration-ema-number")).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun aNumberThatIsNotSavedShowsTheError() = runComposeUiTest {
+        val pending = OwnRegistration("noema-abcdef0123456789", "ZOE FERN", "FRA", RegistrationStatus.CONFIRMED, 3, emaPending = true, emaSelfManaged = true)
+        val repository = RecordingRegistrations(own = pending, failing = true)
+        show(repository)
+        waitForTag("registration-ema-number")
+        onNodeWithTag("registration-ema-number").scrollToAndClick()
+        waitForTag("registration-ema-number-field")
+        onNodeWithTag("registration-ema-number-field").performTextInput("04000012")
+        onNodeWithTag("registration-ema-number-save").scrollToAndClick()
+        waitFor("OK")
+        click("OK")
+        click("Cancel", scroll = true)
+        assertEquals(listOf("ema:04000012"), repository.calls)
     }
 
     @Test

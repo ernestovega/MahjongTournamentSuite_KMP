@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -63,6 +64,7 @@ class OrganizationsUiTest {
     private fun ComposeUiTest.showEditor(
         organization: Organization?,
         resolve: suspend (String) -> AppResult<ResolvedVenueLink> = { AppResult.Success(ResolvedVenueLink(it, null)) },
+        onDelete: (() -> Unit)? = null,
         onSave: (OrganizationDraft) -> Unit,
     ) {
         setContent {
@@ -73,7 +75,7 @@ class OrganizationsUiTest {
                         saving = false,
                         onDismiss = {},
                         onSave = onSave,
-                        onDelete = null,
+                        onDelete = onDelete,
                         onError = {},
                         resolvePlaceLink = resolve,
                     )
@@ -100,7 +102,7 @@ class OrganizationsUiTest {
             onSave = { saved = it },
         )
 
-        onNodeWithText("Club premises").performScrollTo().assertExists()
+        onAllNodesWithText("Club premises")[0].performScrollTo().assertExists()
         typeInto("Google Maps link", link)
         awaitText("Calle Mayor 1")
         assertEquals(link, asked)
@@ -155,6 +157,66 @@ class OrganizationsUiTest {
         onNodeWithText("Calle Mayor 1").performScrollTo().assertExists()
         onNodeWithText("Club room").assertExists()
         onNodeWithText(link).assertExists()
+    }
+
+    @Test
+    fun theLogoGoesAtTheTopCenteredAboveTheFields() = runComposeUiTest {
+        showEditor(organization = club, onSave = {})
+
+        val logo = onNodeWithTag("organizationLogo").fetchSemanticsNode().boundsInRoot
+        val nameField = onNode(hasSetTextAction() and hasText("Name")).fetchSemanticsNode().boundsInRoot
+        assertTrue(logo.bottom <= nameField.top, "the logo is above the name")
+        val form = onNodeWithTag("tournamentForm").fetchSemanticsNode().boundsInRoot
+        assertTrue(kotlin.math.abs(logo.center.x - form.center.x) < 2f, "the logo is centered in the form")
+        onNodeWithText("Choose logo").assertExists()
+        assertEquals(0, onAllNodesWithText("Remove").fetchSemanticsNodes().size, "nothing to remove without a logo")
+    }
+
+    @Test
+    fun aSavedLogoCanBeChangedOrRemoved() = runComposeUiTest {
+        var saved: OrganizationDraft? = null
+        showEditor(organization = club.copy(logoUrl = "https://example.com/logo.png"), onSave = { saved = it })
+
+        onNodeWithText("Change logo").assertExists()
+        onNodeWithText("Remove").scrollToAndClick()
+        awaitText("Choose logo")
+        pressClock += 600.milliseconds
+        onNodeWithText("Save").scrollToAndClick()
+        assertTrue(assertNotNull(saved).removeLogo, "the saved logo is removed")
+    }
+
+    @Test
+    fun aNewOrganizationIsCreatedAndAsksForItsName() = runComposeUiTest {
+        var saved: OrganizationDraft? = null
+        showEditor(organization = null, onSave = { saved = it })
+
+        assertEquals(0, onAllNodesWithText("Save").fetchSemanticsNodes().size)
+        assertEquals(0, onAllNodesWithText("Delete").fetchSemanticsNodes().size, "a new organization has no data section")
+        onNodeWithText("Create").scrollToAndClick()
+        awaitText("Write the name of the organization.")
+        awaitText("Choose the country of the organization.")
+        assertNull(saved)
+
+        typeInto("Name", "Tokyo Riichi Club")
+        assertTrue(onAllNodesWithText("T", substring = false).fetchSemanticsNodes().isNotEmpty(), "the logo shows the first letter of the name")
+    }
+
+    @Test
+    fun theDataSectionShowsTheIdAndTheDelete() = runComposeUiTest {
+        var deleted = false
+        showEditor(organization = club, onDelete = { deleted = true }, onSave = {})
+
+        onNodeWithText("org-es").performScrollTo().assertExists()
+        onNodeWithText("Delete").scrollToAndClick()
+        assertTrue(deleted)
+    }
+
+    @Test
+    fun withoutPermissionTheDataSectionHasNoDelete() = runComposeUiTest {
+        showEditor(organization = club, onSave = {})
+
+        onNodeWithText("org-es").performScrollTo().assertExists()
+        assertEquals(0, onAllNodesWithText("Delete").fetchSemanticsNodes().size)
     }
 
     private fun ComposeUiTest.showTournament(status: AdminStatus, organizerIds: List<String>) {

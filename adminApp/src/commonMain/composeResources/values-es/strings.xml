@@ -4,8 +4,8 @@
     <string name="tournament_name_is_required">El nombre del torneo es obligatorio.</string>
     <string name="max_10_characters">Máx. 10 caracteres</string>
     <string name="use_1_to_10_characters">Usa de 1 a 10 caracteres.</string>
-    <string name="best_hands">Mejores manos</string>
-    <string name="count_the_best_hands_and_show">Cuenta las mejores manos y las muestra en la clasificación y en las pantallas del torneo.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
+    <string name="best_hands">Mejores valores de mano</string>
+    <string name="count_the_best_hands_and_show">Cuenta los mejores valores de mano (solo el valor de la mano) y los muestra en la clasificación y en las pantallas del torneo.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
     <string name="chicken_hands">Manos del pollo</string>
     <string name="count_the_chicken_hands_and_show">Cuenta las manos del pollo y las muestra en la clasificación y en las pantallas del torneo.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
     <string name="logo">Logotipo</string>
@@ -240,12 +240,12 @@
     <string name="timer_control_button">Control del temporizador</string>
     <string name="timer_control_not_open_title">El temporizador no está proyectado</string>
     <string name="timer_control_not_open_message">Ábrelo y lleva su ventana al proyector. El reloj lo manejas desde aquí.</string>
-    <string name="timer_alert_best_hand_title">Nueva mejor mano</string>
+    <string name="timer_alert_best_hand_title">Nuevo mejor valor de mano</string>
     <string name="timer_alert_chicken_hand_title">Mano del pollo</string>
     <string name="timer_alert_points">%1$d puntos</string>
     <string name="timer_alerts_title">Avisos en pantalla</string>
     <string name="timer_alerts_message">Salen en grande sobre el reloj durante unos segundos.</string>
-    <string name="timer_alerts_best_hand">Nueva mejor mano del torneo</string>
+    <string name="timer_alerts_best_hand">Nuevo mejor valor de mano del torneo</string>
     <string name="timer_alerts_chicken_hand">Cada mano del pollo</string>
     <string name="timer_alert_best_table_title">Nueva mejor puntuación de mesa</string>
     <string name="timer_alerts_best_table">Nueva mejor puntuación de mesa del torneo (al cerrar la mesa)</string>
@@ -446,12 +446,12 @@
     <string name="edit_tournament_named">Editar %1$s</string>
     <string name="no_logo_for">Sin logotipo para %1$s</string>
     <string name="open_profile">Abrir el perfil</string>
-    <string name="best_hands_header">Mejores\nmanos</string>
+    <string name="best_hands_header">Mejor valor\nde mano</string>
     <string name="chicken_hands_header">Manos de\npollo</string>
     <string name="feature_team">Torneo por equipos</string>
     <string name="feature_individual">Torneo individual</string>
-    <string name="feature_best_on">Se cuentan las mejores manos</string>
-    <string name="feature_best_off">No se cuentan las mejores manos</string>
+    <string name="feature_best_on">Se cuentan los mejores valores de mano</string>
+    <string name="feature_best_off">No se cuentan los mejores valores de mano</string>
     <string name="feature_chicken_on">Se cuentan las manos del pollo</string>
     <string name="feature_chicken_off">No se cuentan las manos del pollo</string>
     <string name="no_host_country">Sin país anfitrión</string>
@@ -558,7 +558,7 @@
         <item quantity="other">%1$s · %2$d jugadores</item>
     </plurals>
     <string name="hands_done_summary">%1$d de %2$d manos hechas.</string>
-    <string name="tournament_best_hand_n">Mejor mano del torneo, puesto %1$d</string>
+    <string name="tournament_best_hand_n">Mejor valor de mano del torneo, puesto %1$d</string>
     <string name="round_n_text">Ronda %1$s</string>
     <string name="add_penalty_to_hand">Añadir una penalización a la mano %1$d</string>
     <string name="entry_penalty_n">Penalización %1$d</string>
@@ -1185,6 +1185,8 @@ Asígnale un torneo como editor y se reactivará al guardar.</string>
     <string name="pc_teams_propose">Completar equipos</string>
     <string name="pc_teams_propose_info">Completar equipos hace los menos cambios posibles:\n• El equipo incompleto con más jugadores recibe a los del que tiene menos.\n• Sigue así hasta que todos tienen 4.\nDespués puedes cambiarlo a mano o pulsar Deshacer.</string>
     <string name="pc_teams_reset">Deshacer</string>
+    <string name="pc_teams_all">Mostrar todos los equipos</string>
+    <string name="pc_teams_all_info">Mueve a mano a cualquiera entre cualquier equipo. Sacar a alguien de un equipo completo deja hueco para otra persona. Para continuar, todos los equipos deben tener 4.</string>
     <string name="pc_team_count">%1$s (%2$d de 4)</string>
     <string name="pc_team_changes">Las personas que cambian de equipo:</string>
     <string name="pc_removed_registrations">Sus inscripciones.</string>
@@ -1238,7 +1240,10 @@ El cambio queda registrado en la actividad.</string>
     <string name="pc_points_team_title">Puntos de los que cambian de equipo</string>
     <string name="pc_points_team_by_round">Cada ronda para el equipo con el que la jugó</string>
     <string name="pc_points_team_new">Todas las rondas para el equipo nuevo</string>
-    <string name="pc_note_during">Nadie recibe correo: las apps muestran las mesas nuevas al momento.</string>
+    <string name="pc_note_during">Las apps muestran las mesas nuevas al momento.</string>
+    <string name="pc_emails_title">Correos</string>
+    <string name="pc_emails_send">Enviar un correo a los que siguen y a los que salen</string>
+    <string name="pc_emails_skip">Sin correos: aviso yo a la sala</string>
     <string name="pc_locked_completed">El torneo ha terminado.</string>
     <string name="pc_locked_pending">El torneo aún no tiene sorteo.
 Cambia las plazas en Inscripciones.</string>
@@ -1459,4 +1464,27 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="best_table_scores_header">Mejor\nmesa</string>
     <string name="feature_table_score_on">Se muestran las mejores puntuaciones de mesa</string>
     <string name="feature_table_score_off">No se muestran las mejores puntuaciones de mesa</string>
+    <string name="hand_value">Valor de mano</string>
+    <string name="best_hand_scores">Mejores puntuaciones de mano</string>
+    <string name="count_the_best_hand_scores_and_show">Muestra en la clasificación las manos que más puntos dieron a su ganador: el valor más lo que pagan los demás, así que un self-draw gana a la misma mano por descarte.\nPuedes activarlo o desactivarlo en cualquier momento del torneo.</string>
+    <string name="best_hand_scores_header">Mejor punt.\nde mano</string>
+    <string name="feature_hand_score_on">Se muestran las mejores puntuaciones de mano</string>
+    <string name="feature_hand_score_off">No se muestran las mejores puntuaciones de mano</string>
+    <string name="timer_alert_best_hand_score_title">Nueva mejor puntuación de mano</string>
+    <string name="timer_alerts_best_hand_score">Nueva mejor puntuación de mano del torneo (lo que pagan los demás)</string>
+    <string name="reg_ema_pending">EMA pendiente</string>
+    <string name="reg_problem_ema_pending">Número EMA pendiente.</string>
+    <string name="reg_choose_new_ema">Elegir el nuevo jugador EMA</string>
+    <string name="reg_ema_request_title">Datos para el alta en la EMA</string>
+    <string name="reg_ema_request_hint">Envíalos a la federación. Cuando llegue el número, da de alta a la persona en Jugadores EMA y elígela aquí: le llegará un correo con su número.</string>
+    <string name="reg_ema_self_managed">De otro país: la persona consigue el número EMA con su propia asociación o federación. Si no llega antes del cierre de inscripciones, la inscripción se quita sola.</string>
+    <string name="reg_national_id">DNI / documento de identidad</string>
+    <string name="reg_address">Dirección</string>
+    <string name="reg_postal_code">Código postal</string>
+    <string name="reg_phone">Teléfono</string>
+    <string name="reg_photo">Foto</string>
+    <string name="reg_no_photo">Sin foto</string>
+    <string name="logo_change">Cambiar logo</string>
+    <string name="organization_logo_hint">JPEG o PNG, de hasta 2 MB.</string>
+    <string name="organization_color_info">Los torneos que organiza esta organización muestran su logo y este color.</string>
 </resources>

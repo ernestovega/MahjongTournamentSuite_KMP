@@ -117,7 +117,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
+import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores
 import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
+import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_hand_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_table_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.choose_end_date
@@ -253,6 +255,7 @@ fun CreateTournamentDialog(
     var countBestHands by remember { mutableStateOf(true) }
     var countChickenHands by remember { mutableStateOf(true) }
     var countBestTableScores by remember { mutableStateOf(false) }
+    var countBestHandScores by remember { mutableStateOf(false) }
     var matchDurationText by remember { mutableStateOf("") }
     var finishHandInPlay by remember { mutableStateOf(false) }
     var matchExtraText by remember { mutableStateOf(DEFAULT_MATCH_EXTRA_MINUTES.toString()) }
@@ -423,6 +426,7 @@ fun CreateTournamentDialog(
                         countBestHands = countBestHands,
                         countChickenHands = countChickenHands,
                         countBestTableScores = countBestTableScores,
+                        countBestHandScores = countBestHandScores,
                         numPlayers = numPlayers ?: 0,
                         numRounds = numRounds,
                         roundSchedules = roundScheduleRows.toTournamentRoundSchedules(),
@@ -729,6 +733,13 @@ fun CreateTournamentDialog(
                     checked = countBestTableScores,
                     enabled = !isLoading,
                     onCheckedChange = { countBestTableScores = it },
+                )
+                TournamentOptionSwitch(
+                    label = stringResource(Res.string.best_hand_scores),
+                    description = stringResource(Res.string.count_the_best_hand_scores_and_show),
+                    checked = countBestHandScores,
+                    enabled = !isLoading,
+                    onCheckedChange = { countBestHandScores = it },
                 )
             },
             TournamentFormSection(

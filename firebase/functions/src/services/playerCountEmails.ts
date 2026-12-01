@@ -19,6 +19,14 @@ type Texts = {
   leaveContact: (c: string) => string;
   placeSubject: (t: string) => string;
   placeBody: (t: string, from: number, to: number, n: number) => string;
+  /** During the tournament (people leave, the rounds left are drawn again). */
+  duringRounds: (first: number, last: number) => string;
+  duringStayBody: (t: string, rounds: string) => string;
+  duringStayTables: string;
+  duringTeam: (team: string) => string;
+  duringLeaveBody: (t: string, round: number) => string;
+  duringLeaveKeeps: string;
+  duringLeaveAnnulled: string;
 };
 
 const en: Texts = {
@@ -32,6 +40,13 @@ const en: Texts = {
   leaveContact: (c) => `If this is a mistake, write to ${c}.`,
   placeSubject: (t) => `You have a place in ${t}`,
   placeBody: (t, from, to, n) => `The organization changed the number of players of ${t} from ${from} to ${to}, and one of the new places is yours. Your player number is ${n}. Your tables are in the app.`,
+  duringRounds: (a, b) => (a === b ? `of round ${a}` : `of rounds ${a} to ${b}`),
+  duringStayBody: (t, r) => `Some people left ${t}, and the tables ${r} were drawn again without them.`,
+  duringStayTables: `Your new tables are in the app.`,
+  duringTeam: (team) => `You now play in the team ${team}.`,
+  duringLeaveBody: (t, round) => `The organization took you out of ${t} from round ${round}.`,
+  duringLeaveKeeps: `The rounds you played still count in the rankings.`,
+  duringLeaveAnnulled: `Your results are annulled: 0 in every round.`,
 };
 
 const es: Texts = {
@@ -45,6 +60,13 @@ const es: Texts = {
   leaveContact: (c) => `Si es un error, escribe a ${c}.`,
   placeSubject: (t) => `Tienes plaza en ${t}`,
   placeBody: (t, from, to, n) => `La organización ha cambiado el número de jugadores de ${t} de ${from} a ${to}, y una de las plazas nuevas es tuya. Tu número de jugador es el ${n}. Tus mesas están en la app.`,
+  duringRounds: (a, b) => (a === b ? `de la ronda ${a}` : `de las rondas ${a} a ${b}`),
+  duringStayBody: (t, r) => `Algunas personas han dejado ${t}, y las mesas ${r} se han sorteado de nuevo sin ellas.`,
+  duringStayTables: `Tus mesas nuevas están en la app.`,
+  duringTeam: (team) => `Ahora juegas en el equipo ${team}.`,
+  duringLeaveBody: (t, round) => `La organización te ha sacado de ${t} desde la ronda ${round}.`,
+  duringLeaveKeeps: `Las rondas que jugaste siguen contando en las clasificaciones.`,
+  duringLeaveAnnulled: `Tus resultados quedan anulados: 0 en todas las rondas.`,
 };
 
 const fr: Texts = {
@@ -58,6 +80,13 @@ const fr: Texts = {
   leaveContact: (c) => `S'il s'agit d'une erreur, écrivez à ${c}.`,
   placeSubject: (t) => `Vous avez une place à ${t}`,
   placeBody: (t, from, to, n) => `L'organisation a changé le nombre de joueurs de ${t} de ${from} à ${to}, et l'une des nouvelles places est à vous. Votre numéro de joueur est le ${n}. Vos tables sont dans l'app.`,
+  duringRounds: (a, b) => (a === b ? `de la ronde ${a}` : `des rondes ${a} à ${b}`),
+  duringStayBody: (t, r) => `Des personnes ont quitté ${t}, et les tables ${r} ont été tirées à nouveau sans elles.`,
+  duringStayTables: `Vos nouvelles tables sont dans l'app.`,
+  duringTeam: (team) => `Vous jouez maintenant dans l'équipe ${team}.`,
+  duringLeaveBody: (t, round) => `L'organisation vous a retiré de ${t} à partir de la ronde ${round}.`,
+  duringLeaveKeeps: `Les rondes que vous avez jouées comptent toujours dans les classements.`,
+  duringLeaveAnnulled: `Vos résultats sont annulés : 0 à chaque ronde.`,
 };
 
 const it: Texts = {
@@ -71,6 +100,13 @@ const it: Texts = {
   leaveContact: (c) => `Se è un errore, scrivi a ${c}.`,
   placeSubject: (t) => `Hai un posto a ${t}`,
   placeBody: (t, from, to, n) => `L'organizzazione ha cambiato il numero di giocatori di ${t} da ${from} a ${to}, e uno dei nuovi posti è tuo. Il tuo numero di giocatore è il ${n}. I tuoi tavoli sono nell'app.`,
+  duringRounds: (a, b) => (a === b ? `del turno ${a}` : `dei turni da ${a} a ${b}`),
+  duringStayBody: (t, r) => `Alcune persone hanno lasciato ${t}, e i tavoli ${r} sono stati sorteggiati di nuovo senza di loro.`,
+  duringStayTables: `I tuoi nuovi tavoli sono nell'app.`,
+  duringTeam: (team) => `Ora giochi nella squadra ${team}.`,
+  duringLeaveBody: (t, round) => `L'organizzazione ti ha tolto da ${t} dal turno ${round}.`,
+  duringLeaveKeeps: `I turni che hai giocato contano ancora nelle classifiche.`,
+  duringLeaveAnnulled: `I tuoi risultati sono annullati: 0 in ogni turno.`,
 };
 
 const de: Texts = {
@@ -84,6 +120,13 @@ const de: Texts = {
   leaveContact: (c) => `Wenn das ein Fehler ist, schreib an ${c}.`,
   placeSubject: (t) => `Du hast einen Platz bei ${t}`,
   placeBody: (t, from, to, n) => `Die Organisation hat die Zahl der Spieler von ${t} von ${from} auf ${to} geändert, und einer der neuen Plätze gehört dir. Deine Spielernummer ist ${n}. Deine Tische findest du in der App.`,
+  duringRounds: (a, b) => (a === b ? `der Runde ${a}` : `der Runden ${a} bis ${b}`),
+  duringStayBody: (t, r) => `Einige Personen haben ${t} verlassen, und die Tische ${r} wurden ohne sie neu ausgelost.`,
+  duringStayTables: `Deine neuen Tische findest du in der App.`,
+  duringTeam: (team) => `Du spielst jetzt im Team ${team}.`,
+  duringLeaveBody: (t, round) => `Die Organisation hat dich ab Runde ${round} aus ${t} genommen.`,
+  duringLeaveKeeps: `Die Runden, die du gespielt hast, zählen weiter in den Ranglisten.`,
+  duringLeaveAnnulled: `Deine Ergebnisse werden annulliert: 0 in jeder Runde.`,
 };
 
 const sv: Texts = {
@@ -97,6 +140,13 @@ const sv: Texts = {
   leaveContact: (c) => `Om det är ett misstag, skriv till ${c}.`,
   placeSubject: (t) => `Du har en plats i ${t}`,
   placeBody: (t, from, to, n) => `Organisationen har ändrat antalet spelare i ${t} från ${from} till ${to}, och en av de nya platserna är din. Ditt spelarnummer är ${n}. Dina bord finns i appen.`,
+  duringRounds: (a, b) => (a === b ? `i omgång ${a}` : `i omgång ${a} till ${b}`),
+  duringStayBody: (t, r) => `Några personer har lämnat ${t}, och borden ${r} har lottats om utan dem.`,
+  duringStayTables: `Dina nya bord finns i appen.`,
+  duringTeam: (team) => `Du spelar nu i laget ${team}.`,
+  duringLeaveBody: (t, round) => `Organisationen har tagit bort dig från ${t} från omgång ${round}.`,
+  duringLeaveKeeps: `De omgångar du spelade räknas fortfarande i rankingen.`,
+  duringLeaveAnnulled: `Dina resultat stryks: 0 i varje omgång.`,
 };
 
 const nl: Texts = {
@@ -110,6 +160,13 @@ const nl: Texts = {
   leaveContact: (c) => `Als dit een vergissing is, schrijf naar ${c}.`,
   placeSubject: (t) => `Je hebt een plaats in ${t}`,
   placeBody: (t, from, to, n) => `De organisatie heeft het aantal spelers van ${t} veranderd van ${from} naar ${to}, en een van de nieuwe plaatsen is van jou. Je spelersnummer is ${n}. Je tafels staan in de app.`,
+  duringRounds: (a, b) => (a === b ? `van ronde ${a}` : `van ronde ${a} tot ${b}`),
+  duringStayBody: (t, r) => `Enkele mensen hebben ${t} verlaten, en de tafels ${r} zijn zonder hen opnieuw geloot.`,
+  duringStayTables: `Je nieuwe tafels staan in de app.`,
+  duringTeam: (team) => `Je speelt nu in het team ${team}.`,
+  duringLeaveBody: (t, round) => `De organisatie heeft je vanaf ronde ${round} uit ${t} gehaald.`,
+  duringLeaveKeeps: `De rondes die je speelde tellen nog mee in de klassementen.`,
+  duringLeaveAnnulled: `Je resultaten worden geschrapt: 0 in elke ronde.`,
 };
 
 const ru: Texts = {
@@ -123,6 +180,13 @@ const ru: Texts = {
   leaveContact: (c) => `Если это ошибка, напишите на ${c}.`,
   placeSubject: (t) => `У вас есть место в ${t}`,
   placeBody: (t, from, to, n) => `Организаторы изменили число игроков турнира ${t} с ${from} на ${to}, и одно из новых мест — ваше. Ваш номер игрока: ${n}. Ваши столы — в приложении.`,
+  duringRounds: (a, b) => (a === b ? `раунда ${a}` : `раундов с ${a} по ${b}`),
+  duringStayBody: (t, r) => `Несколько человек покинули ${t}, и столы ${r} разыграны заново без них.`,
+  duringStayTables: `Ваши новые столы — в приложении.`,
+  duringTeam: (team) => `Теперь вы играете в команде ${team}.`,
+  duringLeaveBody: (t, round) => `Организаторы исключили вас из ${t} начиная с раунда ${round}.`,
+  duringLeaveKeeps: `Сыгранные вами раунды по-прежнему учитываются в рейтингах.`,
+  duringLeaveAnnulled: `Ваши результаты аннулированы: 0 во всех раундах.`,
 };
 
 const TEXTS: Record<Language, Texts> = { en, es, fr, it, de, sv, nl, ru };
@@ -160,6 +224,32 @@ export function leaveEmail(language: Language, p: { tournament: string; from: nu
 export function placeEmail(language: Language, p: Change & { number: number }): BuiltPlayerCountEmail {
   const t = TEXTS[language];
   return build(t.placeSubject(p.tournament), [t.placeBody(p.tournament, p.from, p.to, p.number)], { label: t.stayAction, link: p.link });
+}
+
+/** During the tournament, a player who stays: new tables of the rounds left, and the new team when it changed. */
+export function duringStayEmail(
+  language: Language,
+  p: { tournament: string; firstRound: number; lastRound: number; link: string; newTeam: string | null },
+): BuiltPlayerCountEmail {
+  const t = TEXTS[language];
+  return build(t.staySubject(p.tournament), [
+    t.duringStayBody(p.tournament, t.duringRounds(p.firstRound, p.lastRound)),
+    ...(p.newTeam == null ? [] : [t.duringTeam(p.newTeam)]),
+    t.duringStayTables,
+  ], { label: t.stayAction, link: p.link });
+}
+
+/** During the tournament, a person who leaves: from which round, and what happens to the rounds played. */
+export function duringLeaveEmail(
+  language: Language,
+  p: { tournament: string; fromRound: number; keepsResults: boolean; contact: string },
+): BuiltPlayerCountEmail {
+  const t = TEXTS[language];
+  return build(t.leaveSubject(p.tournament), [
+    t.duringLeaveBody(p.tournament, p.fromRound),
+    p.keepsResults ? t.duringLeaveKeeps : t.duringLeaveAnnulled,
+    ...(p.contact === "" ? [] : [t.leaveContact(p.contact)]),
+  ]);
 }
 
 /** One person to tell, and the email that fits. A null address is a person the organizer must tell. */

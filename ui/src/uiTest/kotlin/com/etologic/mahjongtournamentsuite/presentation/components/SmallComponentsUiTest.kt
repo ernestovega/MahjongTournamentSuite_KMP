@@ -35,36 +35,32 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
-/** Small shared parts: the button row of a dialog, the profile button, the date field, the logo of an organization, the row menu, the DEV menu. */
+/** Small shared parts: the buttons of a dialog, the profile button, the date field, the logo of an organization, the row menu, the DEV menu. */
 @OptIn(ExperimentalTestApi::class)
 class SmallComponentsUiTest {
-    private fun rowOf(width: Int) = runComposeUiTest {
+    /** The buttons of a dialog go one under the other and centered, the main one on top, on any window (Ernesto, 2026-12-01). */
+    private fun dialogButtonsOn(width: Int) = runComposeUiTest {
         setContent {
             MtsTheme(useDarkTheme = false) {
-                DialogButtonRow(
-                    start = { Text("Delete the whole tournament", Modifier.testTag("start")) },
-                    modifier = Modifier.width(width.dp),
-                ) {
-                    Text("Cancel", Modifier.testTag("cancel"))
+                MtsDialogButtons(Modifier.width(width.dp)) {
                     Text("Save", Modifier.testTag("save"))
+                    Text("Cancel", Modifier.testTag("cancel"))
                 }
             }
         }
-        val start = onNodeWithTag("start").getUnclippedBoundsInRoot()
         val save = onNodeWithTag("save").getUnclippedBoundsInRoot()
-        if (width >= 400) {
-            assertEquals(start.top, save.top, "One line: the buttons share the line.")
-            assertTrue(save.right <= width.dp && save.left > start.right, "One line: the end buttons are at the right.")
-        } else {
-            assertTrue(save.top >= start.bottom, "Two lines: the end buttons go under the start button.")
+        val cancel = onNodeWithTag("cancel").getUnclippedBoundsInRoot()
+        assertTrue(cancel.top >= save.bottom, "The second button goes under the main one.")
+        listOf(save, cancel).forEach {
+            assertTrue(((it.left + it.right) / 2 - width.dp / 2).value in -1f..1f, "Each button is centered.")
         }
     }
 
     @Test
-    fun theDialogButtonsShareOneLineWhenTheyFit() = rowOf(500)
+    fun theDialogButtonsGoOneUnderTheOtherOnAPhone() = dialogButtonsOn(360)
 
     @Test
-    fun theDialogButtonsGoToTwoLinesWhenTheyDoNotFit() = rowOf(160)
+    fun theDialogButtonsGoOneUnderTheOtherOnABigWindow() = dialogButtonsOn(1000)
 
     @Test
     fun theLabeledProfileButtonShowsTheNameAndTheRoleAndOpensTheProfile() = runComposeUiTest {

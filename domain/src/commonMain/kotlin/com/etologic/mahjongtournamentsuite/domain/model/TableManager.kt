@@ -43,6 +43,24 @@ data class TableHand(
     val doneAtMs: Long? = null,
 )
 
+/** The hand was won by self-draw: it has no player who discarded the winning tile. */
+val TableHand.isSelfDraw: Boolean get() = playerLooserId.trim().let { it.isEmpty() || it == "-" }
+
+/**
+ * The points that the winner of the hand gets from the other players, without penalties: the best hand score
+ * (Ernesto, 2026-12-01). On a discard, the value plus 8 from the discarder and 8 from each of the other two. By
+ * self-draw, the value plus 8 from each of the three. Null when the hand has no winner or no value.
+ */
+val TableHand.winnerPoints: Int?
+    get() {
+        if (playerWinnerId.trim().isEmpty()) return null
+        val value = handScore.trim().toIntOrNull() ?: return null
+        return if (isSelfDraw) (value + MIN_HAND_VALUE) * 3 else value + MIN_HAND_VALUE * 3
+    }
+
+/** Every player pays at least this to the winner of a hand. */
+private const val MIN_HAND_VALUE = 8
+
 /** The shortest time between two hands that counts as play. Shorter gaps come from hands entered one after the other. */
 const val MIN_HAND_TIME_MS = 60_000L
 

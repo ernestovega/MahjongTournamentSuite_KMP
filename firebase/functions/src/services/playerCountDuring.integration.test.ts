@@ -4,11 +4,13 @@ import { before, describe, it } from "node:test";
 import { db } from "../firebase";
 import { HttpError } from "../api/httpError";
 import { newTournamentId, requireEmulator } from "../testing/firestoreFixtures";
+import { setMailTransportForTests, type OutgoingEmail } from "./mailService";
 import { withdrawPlayers } from "./playerCountDuring";
 import { checkTournamentIntegrity } from "./tournamentIntegrity";
 import { listTournamentPlayers } from "./tournamentContentService";
 import { createTournament } from "./tournamentsService";
-import type { DrawPlayer, DrawTable } from "./tournamentDraw";
+import type { DrawTable } from "./tournamentDraw";
+import { searchRoundsLeft as search } from "../testing/draw";
 
 /**
  * 20 players in 5 groups of 4 and 3 rounds without repeats: round 1 by groups, then table t takes member k of group
@@ -31,52 +33,6 @@ function draw20(isTeams: boolean) {
     tables.filter((table) => table.roundId === 3),
   ];
   return { players: Array.from({ length: 20 }, (_, index) => ({ id: index + 1, team: teamOf.get(index + 1)! })), tables: rounds.flat() };
-}
-
-/**
- * A draw of [rounds] for [players] with no pair met in [played] or before, and no two of one team: a plain search, round
- * by round, that starts again in another order when a round finds no way.
- */
-function search(players: DrawPlayer[], played: DrawTable[], rounds: number[], isTeams: boolean): DrawTable[] {
-  let seed = 7;
-  const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
-  for (let attempt = 0; attempt < 500; attempt++) {
-    const order = [...players].sort(() => random() - 0.5);
-    const found = searchOnce(order, played, rounds, isTeams);
-    if (found != null) return found;
-  }
-  throw new Error("No draw for the rounds left");
-}
-
-function searchOnce(players: DrawPlayer[], played: DrawTable[], rounds: number[], isTeams: boolean): DrawTable[] | null {
-  const met = new Set<string>();
-  const key = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
-  const meet = (ids: number[]) => ids.forEach((a, i) => ids.slice(i + 1).forEach((b) => met.add(key(a, b))));
-  played.forEach((table) => meet(table.playerIds));
-  const teamOf = new Map(players.map((player) => [player.id, player.team]));
-  const fits = (table: number[], id: number) => table.every((other) => !met.has(key(other, id)) && (!isTeams || teamOf.get(other) !== teamOf.get(id)));
-  const result: DrawTable[] = [];
-  for (const roundId of rounds) {
-    const solve = (left: number[], tables: number[][]): number[][] | null => {
-      if (left.length === 0) return tables;
-      const [first, ...rest] = left;
-      const open = tables.findIndex((table) => table.length < 4);
-      if (open >= 0) {
-        for (let i = 0; i < left.length; i++) {
-          if (!fits(tables[open], left[i])) continue;
-          const next = tables.map((table, index) => (index === open ? [...table, left[i]] : table));
-          const found = solve(left.filter((_, index) => index !== i), next);
-          if (found) return found;
-        }
-        return null;
-      }
-      return solve(rest, [...tables, [first]]);
-    };
-    const tables = solve(players.map((player) => player.id), []);
-    if (tables == null) return null;
-    tables.forEach((ids, index) => { result.push({ roundId, tableId: index + 1, playerIds: ids }); meet(ids); });
-  }
-  return result;
 }
 
 async function create(isTeams: boolean) {
@@ -244,5 +200,94 @@ describe("people who leave during the tournament", () => {
     // The teams stay: the people who left keep their team.
     assert.equal(slots.find((slot) => slot.id === removed[0])!.team, players[0].team);
     assert.ok((await ref.collection("teams").doc(String(players[0].team)).get()).exists);
+  });
+});
+
+describe("the emails of people who leave during the tournament", () => {
+  before(requireEmulator);
+
+  it("sends none unless the organizer asks for them", async () => {
+    const { id, ref, players } = await create(false);
+    await play(ref, 1);
+    await ref.collection("players").doc("2").update({ email: "two@example.com" });
+    const removed = [1, 6, 11, 16];
+    const stay = players.filter((player) => !removed.includes(player.id));
+    const sent: OutgoingEmail[] = [];
+    setMailTransportForTests(async (email) => { sent.push(email); });
+    try {
+      const result = await withdrawPlayers({
+        tournamentId: id, numTries: 1, fromRound: 2, players: stay, tables: search(stay, await playedTables(ref, 2), [2, 3], false),
+        removedSlotIds: removed, keepResults: true, teamPointsByRound: true, uid: "u-admin",
+      });
+      assert.deepEqual(result.emails, { sent: 0, noEmail: [], failed: [] });
+      assert.equal(sent.length, 0);
+    } finally {
+      setMailTransportForTests(null);
+    }
+  });
+
+  it("tells the people who stay which rounds were drawn again, and the people who leave what happens to their results", async () => {
+    const { id, ref, players } = await create(false);
+    await play(ref, 1);
+    await ref.update({ contactEmail: "org@example.com" });
+    await ref.collection("players").doc("2").update({ email: "stays@example.com" });
+    await ref.collection("players").doc("1").update({ email: "leaves@example.com" });
+    await ref.collection("players").doc("6").update({ email: "fails@example.com" });
+    const removed = [1, 6, 11, 16];
+    const stay = players.filter((player) => !removed.includes(player.id));
+    const sent: OutgoingEmail[] = [];
+    setMailTransportForTests(async (email) => {
+      if (email.to === "fails@example.com") throw new Error("SMTP down");
+      sent.push(email);
+    });
+    try {
+      const result = await withdrawPlayers({
+        tournamentId: id, numTries: 1, fromRound: 2, players: stay, tables: search(stay, await playedTables(ref, 2), [2, 3], false),
+        removedSlotIds: removed, keepResults: false, teamPointsByRound: true, sendEmails: true, uid: "u-admin",
+      });
+      const to = (address: string) => sent.find((email) => email.to === address);
+      // The organization is in Spain: Spanish.
+      assert.match(to("stays@example.com")?.subject ?? "", /^Mesas nuevas en /);
+      assert.match(to("stays@example.com")?.text ?? "", /las mesas de las rondas 2 a 3 se han sorteado de nuevo/);
+      assert.match(to("stays@example.com")?.text ?? "", /\/\?tournament=/);
+      assert.match(to("leaves@example.com")?.subject ?? "", /^Ya no juegas en /);
+      assert.match(to("leaves@example.com")?.text ?? "", /desde la ronda 2\./);
+      assert.match(to("leaves@example.com")?.text ?? "", /quedan anulados/);
+      assert.match(to("leaves@example.com")?.text ?? "", /org@example\.com/);
+      assert.ok(sent.every((email) => email.replyTo === "org@example.com"));
+      // 20 people with a person: 2 sent, 1 failed, 17 without an address. A failed email never undoes the change.
+      assert.equal(result.emails.sent, 2);
+      assert.equal(result.emails.failed.length, 1);
+      assert.equal(result.emails.noEmail.length, 17);
+      assert.equal((await ref.get()).get("numPlayers"), 16);
+    } finally {
+      setMailTransportForTests(null);
+    }
+  });
+
+  it("with teams, tells the person who changes team the name of the new one", async () => {
+    const { id, ref, players } = await create(true);
+    await play(ref, 1);
+    const teamA = players.filter((player) => player.team === players[0].team).map((player) => player.id);
+    const teamB = players.find((player) => player.team !== players[0].team)!.team;
+    const fromB = players.find((player) => player.team === teamB)!.id;
+    const removed = [...teamA.slice(0, 3), fromB].sort((a, b) => a - b);
+    const mover = teamA[3];
+    await ref.collection("teams").doc(String(teamB)).set({ name: "Dragons" }, { merge: true });
+    await ref.collection("players").doc(String(mover)).update({ email: "mover@example.com" });
+    const stay = players.filter((player) => !removed.includes(player.id)).map((player) => (player.id === mover ? { ...player, team: teamB } : player));
+    const sent: OutgoingEmail[] = [];
+    setMailTransportForTests(async (email) => { sent.push(email); });
+    try {
+      await withdrawPlayers({
+        tournamentId: id, numTries: 1, fromRound: 2, players: stay, tables: search(stay, await playedTables(ref, 2), [2, 3], true),
+        removedSlotIds: removed, keepResults: true, teamPointsByRound: true, sendEmails: true, uid: "u-admin",
+      });
+      const text = sent.find((email) => email.to === "mover@example.com")?.text ?? "";
+      assert.match(text, /las mesas de las rondas 2 a 3 se han sorteado de nuevo/);
+      assert.match(text, /Ahora juegas en el equipo Dragons\./);
+    } finally {
+      setMailTransportForTests(null);
+    }
   });
 });

@@ -1,0 +1,282 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { after, afterEach, before, beforeEach, describe, it } from "node:test";
+
+import { db, storage } from "../firebase";
+import { setMailTransportForTests, type OutgoingEmail } from "../services/mailService";
+import { runRegistrationsHour } from "../services/registrationJobs";
+import { sameCountry, validateRegistrationId } from "../services/registrationsService";
+import { createAccount, requireAuthEmulator, startServer, type TestAccount, type TestServer } from "../testing/authFixtures";
+import { seedOrganization } from "../testing/firestoreFixtures";
+import { fullRoundSchedules } from "../testing/schedule";
+
+type Row = { emaId: string; name: string; status: string; position: number; emaPending?: boolean };
+type AdminRow = Row & {
+  problems: string[];
+  emaSelfManaged?: boolean;
+  emaRequest?: { nationalId: string; address: string; postalCode: string; phone: string; photoUrl: string | null } | null;
+};
+
+const PNG_1X1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+const linkIn = (email: OutgoingEmail) => email.text.match(/https?:\/\/\S+\/registration\?\S+/)?.[0] ?? "";
+const tokenOf = (link: string) => new URL(link).searchParams.get("k") ?? "";
+
+/**
+ * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01): the place is kept, the draw
+ * waits, and the number comes from the organization (same country) or from the person (another country), who loses
+ * the place at the close without it. In a file of its own: the writes of an address have a limit per minute that the
+ * other registration tests use up.
+ */
+describe("registrations without an EMA number", () => {
+  let server: TestServer;
+  let admin: TestAccount;
+  const sent: OutgoingEmail[] = [];
+  const tag = randomUUID().replace(/[^0-9]/g, "").padEnd(4, "7").slice(0, 3);
+  let counter = 0;
+
+  async function newEma(): Promise<string> {
+    counter++;
+    const emaId = `7${tag}${String(counter).padStart(4, "0")}`;
+    await db.doc(`emaPlayerRegistry/${emaId}`).set({ firstName: "Nueva", lastName: `Jugadora ${counter}`, country: "FRA" });
+    return emaId;
+  }
+
+  async function createTournament(maxPlayers: number | null = null, name = "No EMA Open"): Promise<string> {
+    const response = await server.request("POST", "/tournaments", {
+      token: admin.token,
+      body: {
+        name, shortName: "NOEMA", organizerIds: ["org-es"], eventStartDate: "2027-03-20", eventEndDate: "2027-03-21",
+        hostCountry: "ES", hostCity: "Madrid", venueName: "Club", venueAddress: "Calle 1", contactEmail: "org@example.test",
+        isTeams: false, numRounds: 2, roundSchedules: fullRoundSchedules(2, "2027-03-20"), timeZone: "Europe/Madrid",
+        registration: { maxPlayers, closesOn: null, slug: `noema-${randomUUID().slice(0, 8)}` },
+      },
+    });
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    return (response.body as { id: string }).id;
+  }
+
+  const spanish = (extra: Record<string, unknown> = {}) => ({
+    register: true, name: "Lucía Pérez", country: "ESP", email: "lucia@example.test", foodRestrictions: "", consent: false,
+    nationalId: "12345678Z", address: "Calle Mayor 1", postalCode: "28001", phone: "+34 600 000 000", ...extra,
+  });
+  const french = (extra: Record<string, unknown> = {}) => ({
+    register: true, name: "Jean Martin", country: "FRA", email: "jean@example.test", foodRestrictions: "", consent: false, ...extra,
+  });
+
+  /** Registers without an EMA number and opens the link of the email. Returns the token of the links. */
+  async function registerAndConfirm(id: string, body: Record<string, unknown>): Promise<string> {
+    const response = await server.request("POST", `/registrations/${id}/no-ema`, { body });
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.equal((response.body as { status: string }).status, "PENDING");
+    const token = tokenOf(linkIn(sent.find((email) => email.to === body.email)!));
+    sent.length = 0;
+    const confirmed = await server.request("POST", `/registrations/${id}/confirm`, { body: { token } });
+    assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
+    return token;
+  }
+
+  const adminList = async (id: string) =>
+    ((await server.request("GET", `/tournaments/${id}/registrations`, { token: admin.token })).body as { registrations: AdminRow[] }).registrations;
+  const publicList = async (id: string) =>
+    ((await server.request("GET", `/public/tournaments/${id}/registrations`)).body as { registrations: Row[] }).registrations;
+
+  before(async () => {
+    requireAuthEmulator();
+    await seedOrganization({ id: "org-es" });
+    admin = await createAccount({ role: "SUPER_ADMIN" });
+    setMailTransportForTests(async (email) => {
+      sent.push(email);
+    });
+  });
+  // A new server for each test: each one has its own limits of requests per address.
+  beforeEach(async () => {
+    sent.length = 0;
+    server = await startServer();
+  });
+  afterEach(async () => {
+    await server.close();
+  });
+  after(() => {
+    setMailTransportForTests(null);
+  });
+
+  it("keeps the place of a person of the country with its EMA number pending, and sends the details to the organization", async () => {
+    const id = await createTournament();
+    await registerAndConfirm(id, spanish({ photo: { contentType: "image/png", dataBase64: PNG_1X1 } }));
+
+    // The person reads that the organization asks the federation and writes when the number comes.
+    const own = sent.find((email) => email.to === "lucia@example.test")!;
+    assert.match(own.subject, /You are registered in No EMA Open/);
+    assert.match(own.text, /organization will send your details to the federation/);
+    // The organization gets the details for the federation, in the language of the host country.
+    const organization = sent.find((email) => email.to === "org@example.test")!;
+    assert.match(organization.subject, /Inscripción con número EMA pendiente en No EMA Open: Lucía Pérez/);
+    for (const value of ["12345678Z", "Calle Mayor 1", "28001", "+34 600 000 000", "lucia@example.test", "emaRequestPhotos"]) {
+      assert.ok(organization.text.includes(value), value);
+    }
+    assert.equal(organization.replyTo, "lucia@example.test");
+
+    const [row] = await publicList(id);
+    assert.match(row.emaId, /^noema-[a-z0-9]+$/);
+    assert.deepEqual([row.status, row.emaPending, row.name], ["CONFIRMED", true, "Lucía Pérez"]);
+    assert.equal("emaRequest" in row, false, "the public list never shows the details");
+    const [adminRow] = await adminList(id);
+    assert.deepEqual(adminRow.problems, ["EMA_PENDING"]);
+    assert.equal(adminRow.emaSelfManaged, false);
+    assert.equal(adminRow.emaRequest?.nationalId, "12345678Z");
+    assert.match(adminRow.emaRequest?.photoUrl ?? "", /emaRequestPhotos/);
+    const [photos] = await storage.getFiles({ prefix: `emaRequestPhotos/${id}_${row.emaId}.` });
+    assert.equal(photos.length, 1);
+
+    // The number arrives: the organizer writes it, the person gets it, and the private details go away.
+    const emaId = await newEma();
+    sent.length = 0;
+    const changed = await server.request("PUT", `/tournaments/${id}/registrations/${row.emaId}`, { token: admin.token, body: { newEmaId: emaId } });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    const moved = changed.body as AdminRow;
+    assert.deepEqual([moved.emaId, moved.problems, moved.emaRequest, moved.status], [emaId, [], undefined, "CONFIRMED"]);
+    const assigned = sent.find((email) => email.to === "lucia@example.test")!;
+    assert.equal(assigned.subject, `Your EMA number: ${emaId}`);
+    assert.match(linkIn(assigned), /registration\?t=/);
+    const stored = await db.doc(`tournaments/${id}/registrations/${emaId}`).get();
+    assert.equal(stored.get("emaRequest"), undefined);
+    assert.equal(stored.get("emaSelfManaged"), undefined);
+    assert.equal((await storage.getFiles({ prefix: `emaRequestPhotos/${id}_${row.emaId}.` }))[0].length, 0);
+    assert.equal((await publicList(id))[0].emaPending, undefined);
+  });
+
+  it("asks a person of the country for every detail for the federation, and refuses a wrong country or photo", async () => {
+    const id = await createTournament();
+    let attempt = 0;
+    const refused = async (body: Record<string, unknown>) => {
+      // Another email each time: one email registers a few times an hour at most.
+      const response = await server.request("POST", `/registrations/${id}/no-ema`, { body: { ...body, email: `try${++attempt}@example.test` } });
+      return [response.status, (response.body as { details?: { code?: string } }).details?.code];
+    };
+    assert.deepEqual(await refused(spanish({ nationalId: " " })), [400, "INVALID_NATIONAL_ID"]);
+    assert.deepEqual(await refused(spanish({ address: "" })), [400, "INVALID_ADDRESS"]);
+    assert.deepEqual(await refused(spanish({ postalCode: undefined })), [400, "INVALID_POSTAL_CODE"]);
+    assert.deepEqual(await refused(spanish({ phone: "" })), [400, "INVALID_PHONE"]);
+    assert.deepEqual(await refused(spanish({ country: "XX" })), [400, "INVALID_COUNTRY"]);
+    assert.deepEqual(await refused(spanish({ name: "A" })), [400, "INVALID_NAME"]);
+    assert.deepEqual(await refused(spanish({ foodRestrictions: "Vegan" })), [400, "CONSENT_REQUIRED"]);
+    const big = Buffer.alloc(1_510_000, 1).toString("base64");
+    assert.deepEqual(await refused(spanish({ photo: { contentType: "image/png", dataBase64: big } })), [400, "PHOTO_TOO_BIG"]);
+    assert.equal(sent.length, 0);
+  });
+
+  it("registers the same person once, and a link asked again replaces the first", async () => {
+    const id = await createTournament();
+    await server.request("POST", `/registrations/${id}/no-ema`, { body: spanish() });
+    await server.request("POST", `/registrations/${id}/no-ema`, { body: spanish({ phone: "+34 611 111 111" }) });
+    const pending = await db.collection(`tournaments/${id}/registrations`).get();
+    assert.equal(pending.size, 1);
+    assert.equal(pending.docs[0].get("emaRequest.phone"), "+34 611 111 111");
+    const token = tokenOf(linkIn(sent[sent.length - 1]));
+    assert.equal((await server.request("POST", `/registrations/${id}/confirm`, { body: { token } })).status, 200);
+    const again = await server.request("POST", `/registrations/${id}/no-ema`, { body: spanish() });
+    assert.equal(again.status, 409);
+  });
+
+  it("tells a person of another country to get its number itself, and takes the number that it writes", async () => {
+    const id = await createTournament();
+    await db.doc(`tournaments/${id}`).update({ "registration.closesOn": "2027-03-01" });
+    const token = await registerAndConfirm(id, french({ nationalId: "ignored" }));
+    const own = sent.find((email) => email.to === "jean@example.test")!;
+    assert.match(own.text, /Only the federation of your own country can register you at the EMA/);
+    assert.match(own.text, /\(2027-03-01\)/);
+    const organization = sent.find((email) => email.to === "org@example.test")!;
+    assert.match(organization.text, /Es de otro país/);
+    assert.doesNotMatch(organization.text, /ignored/, "no details for the federation of another country");
+    const [row] = await adminList(id);
+    assert.deepEqual([row.emaSelfManaged, row.emaRequest], [true, null]);
+    const own1 = await server.request("GET", `/registrations/${id}/me`, { headers: { "x-registration-token": token } });
+    assert.deepEqual([(own1.body as Row).emaPending, (own1.body as { emaSelfManaged?: boolean }).emaSelfManaged], [true, true]);
+
+    // The number comes from the federation of the person: it writes it in its registration.
+    const emaId = await newEma();
+    sent.length = 0;
+    const missing = await server.request("PUT", `/registrations/${id}/me/ema`, { headers: { "x-registration-token": token }, body: { emaId: "99999998" } });
+    assert.equal(missing.status, 404);
+    const set = await server.request("PUT", `/registrations/${id}/me/ema`, { headers: { "x-registration-token": token }, body: { emaId } });
+    assert.equal(set.status, 200, JSON.stringify(set.body));
+    assert.deepEqual([(set.body as Row).emaId, (set.body as Row).emaPending, (set.body as Row).name], [emaId, undefined, `Nueva Jugadora ${counter}`]);
+    const organizationSent = sent.find((email) => email.to === "org@example.test")!;
+    assert.match(organizationSent.subject, /Número EMA recibido en No EMA Open: Jean Martin/);
+    assert.match(organizationSent.text, new RegExp(`${emaId} es Nueva Jugadora`));
+    // Once it has its number, it cannot write another one.
+    const again = await server.request("PUT", `/registrations/${id}/me/ema`, { headers: { "x-registration-token": token }, body: { emaId } });
+    assert.equal(again.status, 409);
+  });
+
+  it("removes at the close the people of another country without a number, once, and gives their places to the waiting list", async () => {
+    const id = await createTournament(4, "Close Open");
+    const adminAdd = async () => {
+      const emaId = await newEma();
+      assert.equal((await server.request("POST", `/tournaments/${id}/registrations`, {
+        token: admin.token, body: { emaId, email: `${emaId}@example.test`, notify: false },
+      })).status, 200);
+      return emaId;
+    };
+    await registerAndConfirm(id, french());
+    await registerAndConfirm(id, spanish());
+    await adminAdd();
+    await adminAdd();
+    await registerAndConfirm(id, french({ name: "Marie Durand", email: "marie@example.test" }));
+    const waiting = await adminAdd();
+    await db.doc(`tournaments/${id}`).update({ "registration.closesOn": "2027-03-01" });
+    sent.length = 0;
+
+    const results = await runRegistrationsHour(new Date("2027-03-02T10:00:00Z"));
+    assert.equal(results.find((result) => result.tournamentId === id)?.emaRemoved, 2);
+    // The person of the country waits for the federation and keeps its place; the waiting list takes the free one.
+    const rows = await publicList(id);
+    assert.deepEqual(rows.map((row) => row.status), ["CONFIRMED", "CONFIRMED", "CONFIRMED", "CONFIRMED"]);
+    assert.ok(rows.some((row) => row.name === "Lucía Pérez" && row.emaPending === true));
+    assert.ok(rows.some((row) => row.emaId === waiting));
+    assert.equal(rows.some((row) => row.name === "Jean Martin" || row.name === "Marie Durand"), false);
+    for (const person of ["jean@example.test", "marie@example.test"]) {
+      assert.match(sent.find((email) => email.to === person)?.subject ?? "", /Your registration in Close Open was removed/);
+    }
+    assert.ok(sent.some((email) => email.to === `${waiting}@example.test` && /You have a place/.test(email.subject)));
+    const organization = sent.filter((email) => email.to === "org@example.test");
+    assert.ok(organization.some((email) => /Inscripciones sin número EMA quitadas en Close Open/.test(email.subject)
+      && email.text.includes("• Jean Martin") && email.text.includes("• Marie Durand")));
+
+    sent.length = 0;
+    const second = await runRegistrationsHour(new Date("2027-03-02T11:00:00Z"));
+    assert.equal(second.find((result) => result.tournamentId === id)?.emaRemoved, 0, "once per close date");
+    assert.equal(sent.filter((email) => email.subject.includes("Close Open")).length, 0);
+  });
+
+  it("registers a signed-in account without an EMA number at once, with the email of the account", async () => {
+    const id = await createTournament();
+    const account = await createAccount({ role: "PLAYER" });
+    const response = await server.request("POST", `/registrations/${id}/no-ema`, { token: account.token, body: french({ email: "other@example.test" }) });
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.deepEqual([(response.body as { status: string }).status, (response.body as { position: number }).position], ["CONFIRMED", 1]);
+    assert.ok(sent.some((email) => email.to === account.email && /registered in No EMA Open/.test(email.subject)));
+    assert.equal(sent.some((email) => email.to === "other@example.test"), false);
+  });
+
+  it("removes the photo with the registration, and keeps the message of the old apps", async () => {
+    const id = await createTournament();
+    await registerAndConfirm(id, spanish({ photo: { contentType: "image/png", dataBase64: PNG_1X1 } }));
+    const [row] = await publicList(id);
+    assert.equal((await server.request("DELETE", `/tournaments/${id}/registrations/${row.emaId}?notify=false`, { token: admin.token })).status, 200);
+    assert.equal((await storage.getFiles({ prefix: `emaRequestPhotos/${id}_${row.emaId}.` }))[0].length, 0);
+
+    sent.length = 0;
+    const old = await server.request("POST", `/registrations/${id}/no-ema`, { body: { name: "Ana Ruiz", country: "ES", email: "ana@example.test", message: "Hola" } });
+    assert.equal(old.status, 200);
+    assert.match(sent[0].subject, /Inscripción sin número EMA en No EMA Open/);
+  });
+
+  it("knows the ids and the countries", () => {
+    assert.equal(validateRegistrationId("noema-abcdef1234"), "noema-abcdef1234");
+    assert.throws(() => validateRegistrationId("noema-x"));
+    assert.equal(sameCountry("ESP", "ES"), true);
+    assert.equal(sameCountry("FRA", "ES"), false);
+    assert.equal(sameCountry("", "ES"), false);
+  });
+});

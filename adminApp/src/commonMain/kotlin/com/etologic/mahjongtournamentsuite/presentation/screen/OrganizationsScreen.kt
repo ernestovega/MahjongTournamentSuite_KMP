@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,8 +46,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,9 +70,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaCountryDropdown
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
@@ -75,21 +81,22 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollA
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
-import com.etologic.mahjongtournamentsuite.presentation.components.RequiredLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
-import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentColorField
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentColorPickerDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormButtonMinWidth
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentLogoCropDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentLogoPreview
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentPlaceFields
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -99,6 +106,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.organizationC
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
@@ -115,20 +123,25 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.clear_search
 import mahjongtournamentsuite.adminapp.generated.resources.country
+import mahjongtournamentsuite.adminapp.generated.resources.create
 import mahjongtournamentsuite.adminapp.generated.resources.delete
 import mahjongtournamentsuite.adminapp.generated.resources.error_star_prefix
 import mahjongtournamentsuite.adminapp.generated.resources.field_error_color
 import mahjongtournamentsuite.adminapp.generated.resources.filter_by_code
-import mahjongtournamentsuite.adminapp.generated.resources.logo
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_data
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_organizers
+import mahjongtournamentsuite.adminapp.generated.resources.id
+import mahjongtournamentsuite.adminapp.generated.resources.logo_change
 import mahjongtournamentsuite.adminapp.generated.resources.logo_choose
 import mahjongtournamentsuite.adminapp.generated.resources.logo_must_be_2mb
 import mahjongtournamentsuite.adminapp.generated.resources.logo_must_be_jpeg_png
-import mahjongtournamentsuite.adminapp.generated.resources.logo_upload
 import mahjongtournamentsuite.adminapp.generated.resources.no_matches
+import mahjongtournamentsuite.adminapp.generated.resources.organization_color_info
 import mahjongtournamentsuite.adminapp.generated.resources.organization_country_needed
 import mahjongtournamentsuite.adminapp.generated.resources.organization_delete_text
 import mahjongtournamentsuite.adminapp.generated.resources.organization_delete_title
 import mahjongtournamentsuite.adminapp.generated.resources.organization_edit
+import mahjongtournamentsuite.adminapp.generated.resources.organization_logo_hint
 import mahjongtournamentsuite.adminapp.generated.resources.organization_name
 import mahjongtournamentsuite.adminapp.generated.resources.organization_name_needed
 import mahjongtournamentsuite.adminapp.generated.resources.organization_new
@@ -471,10 +484,21 @@ private val OrganizationCardCornerShape = GenericShape { size, layoutDirection -
     close()
 }
 
+/** The keys of the sections of the organization form, for its index and its tests. */
+internal const val ORGANIZATION_SECTION_ORGANIZATION = "organization"
+internal const val ORGANIZATION_SECTION_PREMISES = "premises"
+internal const val ORGANIZATION_SECTION_DATA = "data"
+
+/** The size of the logo at the top of the organization form, like the photo of a player. */
+private val OrganizationFormLogoSize = 120.dp
+
 /**
  * Creates an organization, or edits one: name, type, country, color, logo, and the optional premises of a club. The
  * tournaments of the organization show this logo and this color when it is their main organizer. The premises are read
  * from a Google Maps link with [resolvePlaceLink], like the venue of a tournament.
+ *
+ * It is a screen over the list, like the form of a tournament (Ernesto, 1-dic-2026): the logo at the top, centered,
+ * like the photo of a player, and the fields in sections under it. The back arrow cancels.
  */
 @Composable
 internal fun OrganizationEditorDialog(
@@ -502,6 +526,8 @@ internal fun OrganizationEditorDialog(
     var showColorPicker by remember { mutableStateOf(false) }
     var triedSave by remember(organization) { mutableStateOf(false) }
     val nameFocus = remember { FocusRequester() }
+    val formState = rememberTournamentFormState()
+    val scope = rememberCoroutineScope()
     val logoPicker = rememberImagePicker(
         onImageSelected = { image ->
             when {
@@ -512,45 +538,142 @@ internal fun OrganizationEditorDialog(
         },
         onError = { message -> onError(UiText.of(Res.string.error_star_prefix, message)) },
     )
-    val trimmedName = name.trim()
-    val normalizedColor = color.trim().uppercase()
-    val nameError = trimmedName.isEmpty()
-    val countryError = country.isBlank()
-    val colorError = !Regex("^#[0-9A-F]{6}$").matches(normalizedColor)
+    // The form reads its values when it is drawn and when Save is pressed: a click must never use the values of an
+    // earlier drawing, so the checks are functions of the current state.
+    fun currentTrimmedName() = name.trim()
+    fun currentNormalizedColor() = color.trim().uppercase()
+    fun currentNameError() = currentTrimmedName().isEmpty()
+    fun currentCountryError() = country.isBlank()
+    fun currentColorError() = !Regex("^#[0-9A-F]{6}$").matches(currentNormalizedColor())
+
     // Only a club has premises. A federation saves none.
-    val place = if (type == OrganizationType.CLUB) {
+    fun currentPlace() = if (type == OrganizationType.CLUB) {
         OrganizationPlace(mapUrl = placeVenue.mapUrl.trim(), name = placeVenue.name.trim(), address = placeVenue.address.trim(), city = placeCity.trim())
     } else {
         OrganizationPlace()
     }
-    val placeError = !place.isComplete
-    val logoModel: Any? = newLogo?.dataUrl ?: organization?.logoUrl?.takeUnless { removeLogo }
-    LaunchedEffect(Unit) { nameFocus.requestFocus() }
+    fun currentPlaceError() = !currentPlace().isComplete
+    fun currentOrganizationError() = currentNameError() || currentCountryError() || currentColorError()
 
-    TrackedDialog(if (organization == null) "NewOrganization" else "EditOrganization") {
-        AlertDialog(
-            onDismissRequest = { if (!saving) onDismiss() },
-            modifier = Modifier.appFocusGroup(),
-            title = {
-                MtsDialogTitle(
-                    if (organization == null) stringResource(Res.string.organization_new) else stringResource(Res.string.organization_edit),
-                    subtitle = organization?.name,
-                )
-            },
-            text = {
-                ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.heightIn(max = 560.dp), inDialog = true) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it.take(MAX_ORGANIZATION_NAME_LENGTH) },
-                            label = { RequiredLabel(stringResource(Res.string.organization_name)) },
-                            isError = triedSave && nameError,
-                            supportingText = if (triedSave && nameError) ({ Text(stringResource(Res.string.organization_name_needed)) }) else null,
-                            singleLine = true,
-                            enabled = !saving,
-                            modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
+    fun save() {
+        triedSave = true
+        when {
+            currentOrganizationError() -> scope.launch { formState.scrollTo(ORGANIZATION_SECTION_ORGANIZATION) }
+            currentPlaceError() -> scope.launch { formState.scrollTo(ORGANIZATION_SECTION_PREMISES) }
+            else -> onSave(
+                OrganizationDraft(
+                    name = currentTrimmedName(),
+                    type = type,
+                    country = country,
+                    primaryColor = currentNormalizedColor(),
+                    place = currentPlace(),
+                    logoContentType = newLogo?.contentType,
+                    logoBytes = newLogo?.bytes,
+                    removeLogo = removeLogo && newLogo == null,
+                ),
+            )
+        }
+    }
+
+    val trimmedName = currentTrimmedName()
+    val normalizedColor = currentNormalizedColor()
+    val nameError = currentNameError()
+    val countryError = currentCountryError()
+    val colorError = currentColorError()
+    val place = currentPlace()
+    val placeError = currentPlaceError()
+    val organizationError = currentOrganizationError()
+    val logoUrl: String? = newLogo?.dataUrl ?: organization?.logoUrl?.takeUnless { removeLogo }
+
+    TournamentFormDialog(
+        trackingName = if (organization == null) "NewOrganization" else "EditOrganization",
+        title = stringResource(if (organization == null) Res.string.organization_new else Res.string.organization_edit),
+        subtitle = organization?.name,
+        onBack = onDismiss,
+        isLoading = saving,
+        state = formState,
+        // The logo goes at the top, centered, like the photo of a player, with its buttons under it (Ernesto, 1-dic).
+        header = {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (logoUrl == null && trimmedName.isEmpty()) {
+                    // A new organization without a name yet: an empty circle with a picture icon, like a player without a photo.
+                    Box(
+                        modifier = Modifier
+                            .size(OrganizationFormLogoSize)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .testTag("organizationLogo"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Default.Image,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(OrganizationFormLogoSize * 0.5f),
                         )
-                        Text(stringResource(Res.string.organization_type), style = MaterialTheme.typography.titleSmall)
+                    }
+                } else {
+                    // Without a logo it shows the first letter in the color of the organization, as the lists show it.
+                    OrganizationLogo(
+                        name = trimmedName,
+                        logoUrl = logoUrl,
+                        primaryColor = normalizedColor,
+                        size = OrganizationFormLogoSize,
+                        modifier = Modifier.testTag("organizationLogo"),
+                    )
+                }
+                Spacer(Modifier.height(MtsTheme.spacing.xs))
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                    FocusedTextButton(onClick = logoPicker::launch, enabled = !saving) {
+                        ButtonText(stringResource(if (logoUrl == null) Res.string.logo_choose else Res.string.logo_change))
+                    }
+                    if (logoUrl != null) {
+                        FocusedTextButton(
+                            onClick = {
+                                newLogo = null
+                                removeLogo = organization?.logoUrl != null
+                            },
+                            enabled = !saving,
+                        ) { ButtonText(stringResource(Res.string.remove)) }
+                    }
+                }
+                Text(
+                    stringResource(Res.string.organization_logo_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        },
+        sections = buildList {
+            add(
+                TournamentFormSection(
+                    key = ORGANIZATION_SECTION_ORGANIZATION,
+                    title = stringResource(Res.string.form_section_organizers),
+                    icon = Icons.Default.Groups,
+                    status = when {
+                        triedSave && organizationError -> TournamentFormSectionStatus.ERROR
+                        nameError || countryError -> TournamentFormSectionStatus.MISSING
+                        else -> TournamentFormSectionStatus.DONE
+                    },
+                ) {
+                    LaunchedEffect(Unit) { nameFocus.requestFocus() }
+                    MtsOutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(MAX_ORGANIZATION_NAME_LENGTH) },
+                        title = stringResource(Res.string.organization_name),
+                        required = true,
+                        isError = triedSave && nameError,
+                        supportingText = if (triedSave && nameError) ({ Text(stringResource(Res.string.organization_name_needed)) }) else null,
+                        singleLine = true,
+                        enabled = !saving,
+                        modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
+                    )
+                    Column {
+                        FieldTitle(stringResource(Res.string.organization_type), required = true)
                         Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             OrganizationType.entries.forEach { option ->
                                 MtsRadioRow(
@@ -560,111 +683,105 @@ internal fun OrganizationEditorDialog(
                                     contentPadding = PaddingValues(end = 8.dp),
                                     controlPadding = 8.dp,
                                 ) {
-                                    Text(stringResource(option.labelRes()), style = MaterialTheme.typography.bodyMedium)
-                                }
-                            }
-                        }
-                        EmaCountryDropdown(
-                            selectedCode = country.takeIf { it.isNotBlank() },
-                            onCountrySelected = { code -> country = code.uppercase() },
-                            enabled = !saving,
-                            label = stringResource(Res.string.country),
-                            required = true,
-                            twoLetterCodes = true,
-                            isError = triedSave && countryError,
-                            errorMessage = if (triedSave && countryError) stringResource(Res.string.organization_country_needed) else null,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        TournamentColorField(
-                            value = color,
-                            enabled = !saving,
-                            isError = triedSave && colorError,
-                            errorMessage = if (triedSave && colorError) stringResource(Res.string.field_error_color) else null,
-                            onValueChange = { color = it },
-                            onPreviewClick = { showColorPicker = true },
-                        )
-                        if (type == OrganizationType.CLUB) {
-                            Text(stringResource(Res.string.organization_place), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                stringResource(Res.string.organization_place_info),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            TournamentPlaceFields(
-                                venue = placeVenue,
-                                onVenueChange = { placeVenue = it },
-                                hostCountry = country,
-                                onHostCountryChange = {},
-                                hostCity = placeCity,
-                                onHostCityChange = { placeCity = it },
-                                countries = emptyList(),
-                                resolveLink = resolvePlaceLink,
-                                enabled = !saving,
-                                venueError = if (triedSave && placeError) stringResource(Res.string.organization_place_needed) else null,
-                                // The club keeps its country above, so the link leaves it.
-                                countryLocked = true,
-                                placeRequired = false,
-                                showCountry = false,
-                                showContactEmail = false,
-                                nameLabel = stringResource(Res.string.organization_place_name),
-                                linkHint = stringResource(Res.string.organization_place_link_hint),
-                            )
-                        }
-                        Text(stringResource(Res.string.logo), style = MaterialTheme.typography.titleSmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                            TournamentLogoPreview(model = logoModel, onImageInfo = {}, modifier = Modifier.size(120.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FocusedButton(onClick = logoPicker::launch, enabled = !saving) {
-                                    ButtonText(stringResource(if (logoModel == null) Res.string.logo_choose else Res.string.logo_upload))
-                                }
-                                if (logoModel != null) {
-                                    FocusedTextButton(
-                                        onClick = {
-                                            newLogo = null
-                                            removeLogo = organization?.logoUrl != null
-                                        },
-                                        enabled = !saving,
-                                    ) { ButtonText(stringResource(Res.string.remove)) }
+                                    Text(stringResource(option.labelRes()), style = MaterialTheme.typography.bodyLarge)
                                 }
                             }
                         }
                     }
-                    MtsDialogScrollButtons {
-                        FocusedButton(
-                            onClick = {
-                                triedSave = true
-                                if (!nameError && !countryError && !colorError && !placeError) {
-                                    onSave(
-                                        OrganizationDraft(
-                                            name = trimmedName,
-                                            type = type,
-                                            country = country,
-                                            primaryColor = normalizedColor,
-                                            place = place,
-                                            logoContentType = newLogo?.contentType,
-                                            logoBytes = newLogo?.bytes,
-                                            removeLogo = removeLogo && newLogo == null,
-                                        ),
-                                    )
-                                }
-                            },
+                    EmaCountryDropdown(
+                        selectedCode = country.takeIf { it.isNotBlank() },
+                        onCountrySelected = { code -> country = code.uppercase() },
+                        enabled = !saving,
+                        label = stringResource(Res.string.country),
+                        required = true,
+                        twoLetterCodes = true,
+                        isError = triedSave && countryError,
+                        errorMessage = if (triedSave && countryError) stringResource(Res.string.organization_country_needed) else null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TournamentColorField(
+                        value = color,
+                        enabled = !saving,
+                        isError = triedSave && colorError,
+                        errorMessage = if (triedSave && colorError) stringResource(Res.string.field_error_color) else null,
+                        onValueChange = { color = it },
+                        onPreviewClick = { showColorPicker = true },
+                    )
+                    FormHelpText(stringResource(Res.string.organization_color_info))
+                }
+            )
+            if (type == OrganizationType.CLUB) {
+                add(
+                    TournamentFormSection(
+                        key = ORGANIZATION_SECTION_PREMISES,
+                        title = stringResource(Res.string.organization_place),
+                        icon = Icons.Default.Place,
+                        status = when {
+                            triedSave && placeError -> TournamentFormSectionStatus.ERROR
+                            !place.isEmpty && !placeError -> TournamentFormSectionStatus.DONE
+                            else -> null
+                        },
+                    ) {
+                        FormHelpText(stringResource(Res.string.organization_place_info))
+                        TournamentPlaceFields(
+                            venue = placeVenue,
+                            onVenueChange = { placeVenue = it },
+                            hostCountry = country,
+                            onHostCountryChange = {},
+                            hostCity = placeCity,
+                            onHostCityChange = { placeCity = it },
+                            countries = emptyList(),
+                            resolveLink = resolvePlaceLink,
                             enabled = !saving,
-                        ) { ButtonText(stringResource(Res.string.save)) }
+                            venueError = if (triedSave && placeError) stringResource(Res.string.organization_place_needed) else null,
+                            // The club keeps its country above, so the link leaves it.
+                            countryLocked = true,
+                            placeRequired = false,
+                            showCountry = false,
+                            showContactEmail = false,
+                            nameLabel = stringResource(Res.string.organization_place_name),
+                            linkHint = stringResource(Res.string.organization_place_link_hint),
+                        )
+                    }
+                )
+            }
+            // An organization that exists shows its id, and the delete when the viewer may delete it, as a tournament.
+            if (organization != null) {
+                add(
+                    TournamentFormSection(
+                        key = ORGANIZATION_SECTION_DATA,
+                        title = stringResource(Res.string.form_section_data),
+                        icon = Icons.Default.Storage,
+                    ) {
+                        MtsOutlinedTextField(
+                            value = organization.id,
+                            onValueChange = {},
+                            readOnly = true,
+                            title = stringResource(Res.string.id),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                         if (onDelete != null) {
                             FocusedOutlinedButton(
                                 onClick = onDelete,
                                 enabled = !saving,
                                 colors = MtsButtons.destructiveOutlinedColors(),
                                 border = MtsButtons.destructiveBorder(!saving),
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
                             ) { ButtonText(stringResource(Res.string.delete)) }
                         }
-                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                     }
-                }
-            },
-            confirmButton = ButtonsInContent,
-        )
-    }
+                )
+            }
+        },
+        buttons = {
+            FocusedButton(
+                onClick = { save() },
+                enabled = !saving,
+                buttonModifier = Modifier.widthIn(min = TournamentFormButtonMinWidth),
+            ) { ButtonText(stringResource(if (organization == null) Res.string.create else Res.string.save)) }
+        },
+    )
 
     if (showColorPicker) {
         TournamentColorPickerDialog(
@@ -688,6 +805,17 @@ internal fun OrganizationEditorDialog(
             onError = { message -> onError(UiText.of(Res.string.error_star_prefix, message)) },
         )
     }
+}
+
+/** A short help text inside a section of the organization form. */
+@Composable
+private fun FormHelpText(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs),
+    )
 }
 
 /** Asks before an organization is deleted for good. The server refuses it while it still organizes tournaments. */

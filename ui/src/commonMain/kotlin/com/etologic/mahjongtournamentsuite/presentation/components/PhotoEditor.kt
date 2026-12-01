@@ -83,6 +83,8 @@ fun PhotoEditor(
     photoSize: Dp = 120.dp,
     editBadge: Boolean = false,
     uploadNotice: String? = null,
+    /** False hides the info icon about where the photo comes from: a form that only collects a photo has no EMA photo. */
+    showSourceInfo: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
     var imageToCrop by remember { mutableStateOf<SelectedImage?>(null) }
@@ -116,6 +118,7 @@ fun PhotoEditor(
         val usesEmaPhoto = !hasOwnPhoto && !photoUrl.isNullOrBlank()
         // The info says where the photo comes from: the EMA player, or the photo that the user uploaded.
         val info = when {
+            !showSourceInfo -> null
             hasOwnPhoto -> Res.string.photo_custom_info
             usesEmaPhoto -> Res.string.photo_ema_info
             else -> null

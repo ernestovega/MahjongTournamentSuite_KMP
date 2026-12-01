@@ -92,7 +92,9 @@ import androidx.compose.ui.unit.min
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.domain.model.seatScores
+import com.etologic.mahjongtournamentsuite.domain.model.winnerPoints
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
@@ -111,6 +113,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.player_n
+import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_best_hand_score_title
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_best_hand_title
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_best_table_title
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alert_chicken_hand_title
@@ -135,6 +138,7 @@ enum class TimerAlertKind(val key: String) {
     BEST_HAND("bestHand"),
     CHICKEN_HAND("chickenHand"),
     BEST_TABLE_SCORE("bestTableScore"),
+    BEST_HAND_SCORE("bestHandScore"),
 }
 
 /** One alert for the room. */
@@ -157,6 +161,15 @@ sealed interface TimerHandAlert {
         override val kind: TimerAlertKind get() = TimerAlertKind.BEST_TABLE_SCORE
     }
 
+    /**
+     * A new highest best hand score: the points that the winner got from the others, a self-draw paid by three (Ernesto,
+     * 2026-12-01). The same hand can also be a new best hand value: each has its own alert and switch.
+     */
+    data class BestHandScore(override val playerId: Int, override val roundId: Int, override val tableId: Int, val handId: Int, val handScore: Int) : TimerHandAlert {
+        override val id: String get() = "hand-score-$roundId-$tableId-$handId-$handScore"
+        override val kind: TimerAlertKind get() = TimerAlertKind.BEST_HAND_SCORE
+    }
+
     data class ChickenHand(override val playerId: Int, override val roundId: Int, override val tableId: Int, val handId: Int) : TimerHandAlert {
         override val id: String get() = "chicken-$roundId-$tableId-$handId"
         override val kind: TimerAlertKind get() = TimerAlertKind.CHICKEN_HAND
@@ -170,12 +183,14 @@ sealed interface TimerHandAlert {
 class TimerHandAlertTracker {
     private var bestScore: Int? = null
     private var bestTableScore: Int? = null
+    private var bestHandPoints: Int? = null
     private var seenChickens: MutableSet<String>? = null
 
     /** The new alerts since the last call, the oldest first. */
     fun update(snapshot: RankingSnapshot): List<TimerHandAlert> {
         val hands = countedHands(snapshot)
         val best = hands.filter { it.handScore != null }.maxByOrNull { it.handScore!! }
+        val bestPaid = hands.filter { it.handPoints != null }.maxByOrNull { it.handPoints!! }
         val chickens = hands.filter { it.isChicken }
         val bestTable = closedTableScores(snapshot).maxByOrNull { it.tableScore }
         val seen = seenChickens
@@ -192,11 +207,18 @@ class TimerHandAlertTracker {
             if (best != null && (previous == null || best.handScore!! > previous)) {
                 alerts += (best.doneAtMs ?: Long.MAX_VALUE) to TimerHandAlert.BestHand(best.playerId, best.roundId, best.tableId, best.handId, best.handScore!!)
             }
+            // The same for the points that the winner got from the others.
+            val previousPaid = bestHandPoints
+            if (bestPaid != null && (previousPaid == null || bestPaid.handPoints!! > previousPaid)) {
+                alerts += (bestPaid.doneAtMs ?: Long.MAX_VALUE) to
+                    TimerHandAlert.BestHandScore(bestPaid.playerId, bestPaid.roundId, bestPaid.tableId, bestPaid.handId, bestPaid.handPoints!!)
+            }
             // The same for the score of a player at a table: only a closed table, so it does not change hand by hand.
             val previousTable = bestTableScore
             if (bestTable != null && (previousTable == null || bestTable.tableScore > previousTable)) alerts += Long.MAX_VALUE to bestTable
         }
         bestScore = best?.handScore
+        bestHandPoints = bestPaid?.handPoints
         bestTableScore = bestTable?.tableScore
         seenChickens = (seen ?: mutableSetOf()).apply { chickens.forEach { add(it.key) } }
         return alerts.sortedBy { it.first }.map { it.second }
@@ -227,6 +249,8 @@ class TimerHandAlertTracker {
         val tableId: Int,
         val handId: Int,
         val handScore: Int?,
+        /** What the winner got from the others: the best hand score. */
+        val handPoints: Int?,
         val isChicken: Boolean,
         val doneAtMs: Long?,
     )
@@ -253,6 +277,7 @@ class TimerHandAlertTracker {
                         tableId = table.tableId,
                         handId = hand.handId,
                         handScore = hand.handScore.toIntOrNull(),
+                        handPoints = hand.winnerPoints,
                         isChicken = hand.isChickenHand,
                         doneAtMs = hand.doneAtMs,
                     )
@@ -266,6 +291,7 @@ internal fun TimerHandAlert.countedBy(snapshot: RankingSnapshot): Boolean = when
     TimerAlertKind.BEST_HAND -> snapshot.tournament.countBestHands
     TimerAlertKind.CHICKEN_HAND -> snapshot.tournament.countChickenHands
     TimerAlertKind.BEST_TABLE_SCORE -> snapshot.tournament.countBestTableScores
+    TimerAlertKind.BEST_HAND_SCORE -> snapshot.tournament.countBestHandScores
 }
 
 /**
@@ -335,7 +361,7 @@ internal const val TIMER_ALERT_QUIET_AFTER_MS = 4_000L
 
 /**
  * How long an alert that would come in now waits, in milliseconds, so it never covers one of the quiet moments of a
- * clock with [remainingMs] left: 0 when it can come in now. A clock that is paused or not started ([remainingMs] null)
+ * clock with [remainingMs] left (below zero once the time is over): 0 when it can come in now. A clock that is paused or not started ([remainingMs] null)
  * never reaches a moment, so it never holds an alert.
  */
 internal fun timerAlertWaitMs(remainingMs: Long?): Long {
@@ -549,6 +575,7 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                 is TimerHandAlert.BestHand -> Res.string.timer_alert_best_hand_title
                 is TimerHandAlert.ChickenHand -> Res.string.timer_alert_chicken_hand_title
                 is TimerHandAlert.BestTableScore -> Res.string.timer_alert_best_table_title
+                is TimerHandAlert.BestHandScore -> Res.string.timer_alert_best_hand_score_title
             },
         ).uppercase()
         val name = shown.name ?: stringResource(Res.string.player_n, alert.playerId.toString()).uppercase()
@@ -628,6 +655,7 @@ internal fun TimerAlertCard(shown: ShownTimerAlert, animate: Boolean = false) {
                         val points = when (alert) {
                             is TimerHandAlert.BestHand -> alert.handScore
                             is TimerHandAlert.BestTableScore -> alert.tableScore
+                            is TimerHandAlert.BestHandScore -> alert.handScore
                             is TimerHandAlert.ChickenHand -> null
                         }
                         if (points != null) {
@@ -970,5 +998,6 @@ private fun AlertIcon(alert: TimerHandAlert, size: Dp) {
         // left: the icon moves up and left so the hand looks centred in its disc (Ernesto, 2026-12-01).
         is TimerHandAlert.BestHand -> BestHandIcon(place = 1, size = size, modifier = Modifier.offset(x = -size * 0.08f, y = -size * 0.06f), contentDescription = null)
         is TimerHandAlert.BestTableScore -> BestTableScoreIcon(place = 1, size = size, contentDescription = null)
+        is TimerHandAlert.BestHandScore -> BestHandScoreIcon(place = 1, size = size, contentDescription = null)
     }
 }

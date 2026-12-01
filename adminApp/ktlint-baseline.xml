@@ -68,7 +68,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/presenter/TournamentsPresenter.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="120" column="95" source="standard:function-signature" />
+        <error line="122" column="95" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/AccountOrganizationsUi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -422,11 +422,10 @@
         <error line="891" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerCountScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="387" column="77" source="standard:function-signature" />
-        <error line="391" column="69" source="standard:function-signature" />
-        <error line="407" column="55" source="standard:function-signature" />
-        <error line="493" column="66" source="standard:function-signature" />
+        <error line="396" column="77" source="standard:function-signature" />
+        <error line="400" column="69" source="standard:function-signature" />
+        <error line="416" column="55" source="standard:function-signature" />
+        <error line="504" column="66" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerEmailDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />

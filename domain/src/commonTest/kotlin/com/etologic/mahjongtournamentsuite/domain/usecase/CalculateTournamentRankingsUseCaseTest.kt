@@ -332,6 +332,64 @@ class CalculateTournamentRankingsUseCaseTest {
         assertEquals(listOf(1, 2, 2, 2), result.bestTableScores.map { it.playerId })
     }
 
+    @Test
+    fun bestHandScoresCountWhatTheWinnerGetsSoASelfDrawBeatsTheSameHandOnADiscard() {
+        // Player 1 self-draws 24: 32 from each of the three = 96. Player 2 wins 24 on a discard: 32 + 8 + 8 = 48.
+        // Player 3 wins 40 on a discard: 64. The best hand values keep only the value: 40 first, then the two 24.
+        val table = completedTable(1, listOf("30", "10", "-10", "-30")).copy(
+            hands = listOf(
+                hand(1, winner = "2", score = "24", chicken = false, loser = "3"),
+                hand(2, winner = "1", score = "24", chicken = false, loser = "-"),
+                hand(3, winner = "3", score = "40", chicken = false, loser = "4"),
+                hand(4, winner = "4", score = "64", chicken = false, loser = "1", isDone = false),
+                hand(5, winner = "", score = "", chicken = false),
+            ),
+        )
+
+        val result = calculate(fourPlayers, listOf(table), includeTeams = false)
+
+        assertEquals(listOf(96, 64, 48), result.bestHandScores.map { it.handScore })
+        assertEquals(listOf(24, 40, 24), result.bestHandScores.map { it.handValue })
+        assertEquals(listOf(1, 3, 2), result.bestHandScores.map { it.playerId })
+        assertEquals(listOf(true, false, false), result.bestHandScores.map { it.selfDraw })
+        assertEquals(listOf(1, 2, 3), result.bestHandScores.map { it.position })
+        assertEquals(listOf(2, 3, 1), result.bestHandScores.map { it.handId })
+        assertEquals(listOf(1 to 1), result.bestHandScores.map { it.roundId to it.tableId }.distinct())
+        assertEquals(listOf(40, 24, 24), result.bestHands.map { it.handScore })
+    }
+
+    @Test
+    fun bestHandScoresBreakTiesByPointsThenScoreAndSkipSubstitutesAndUnknownSlots() {
+        val players = fourPlayers.map {
+            if (it.id == 4) it.copy(substitution = PlayerSubstitution(SubstitutionReason.ILLNESS, fromRound = 1)) else it
+        }
+        // Player 2 has more points than player 1: the same hand score goes to player 2 first.
+        val table = completedTable(1, listOf("-30", "30", "10", "-10")).copy(
+            hands = listOf(
+                hand(1, winner = "1", score = "16", chicken = false, loser = "3"),
+                hand(2, winner = "2", score = "16", chicken = false, loser = "3"),
+                hand(3, winner = "4", score = "88", chicken = false),
+                hand(4, winner = "9", score = "88", chicken = false),
+                hand(5, winner = "3", score = "x", chicken = false),
+            ),
+        )
+
+        val result = calculate(players, listOf(table), includeTeams = false)
+
+        assertEquals(listOf(2, 1), result.bestHandScores.map { it.playerId })
+        assertEquals(listOf(40, 40), result.bestHandScores.map { it.handScore })
+    }
+
+    @Test
+    fun bestHandScoresKeepTheTenBest() {
+        val hands = (1..12).map { hand(it, winner = "1", score = "${8 + it}", chicken = false, loser = "2") }
+        val table = completedTable(1, listOf("30", "10", "-10", "-30")).copy(hands = hands)
+
+        val result = calculate(fourPlayers, listOf(table), includeTeams = false)
+
+        assertEquals((20 downTo 11).map { it + 24 }, result.bestHandScores.map { it.handScore })
+    }
+
     /** A completed table of [round] with the seats in order and these scores. */
     private fun scored(round: Int, table: Int, ids: List<Int>, scores: List<Int>) = RankingTable(
         TableState(

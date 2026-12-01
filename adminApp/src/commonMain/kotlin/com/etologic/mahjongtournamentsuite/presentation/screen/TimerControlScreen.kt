@@ -38,6 +38,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.open_another_projecti
 import mahjongtournamentsuite.adminapp.generated.resources.open_projection
 import mahjongtournamentsuite.adminapp.generated.resources.ranking_control_display
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_best_hand
+import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_best_hand_score
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_best_table
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_chicken_hand
 import mahjongtournamentsuite.adminapp.generated.resources.timer_alerts_message
@@ -145,6 +146,7 @@ internal fun TimerControlContent(
                         if (tournament.countBestHands) add(TimerAlertKind.BEST_HAND)
                         if (tournament.countChickenHands) add(TimerAlertKind.CHICKEN_HAND)
                         if (tournament.countBestTableScores) add(TimerAlertKind.BEST_TABLE_SCORE)
+                        if (tournament.countBestHandScores) add(TimerAlertKind.BEST_HAND_SCORE)
                     }
                     if (!state.independent && kinds.isNotEmpty()) TimerAlertsCard(kinds, Modifier.fillMaxWidth())
                 }
@@ -177,6 +179,7 @@ private fun TimerAlertsCard(kinds: List<TimerAlertKind>, modifier: Modifier) {
                             TimerAlertKind.BEST_HAND -> Res.string.timer_alerts_best_hand
                             TimerAlertKind.CHICKEN_HAND -> Res.string.timer_alerts_chicken_hand
                             TimerAlertKind.BEST_TABLE_SCORE -> Res.string.timer_alerts_best_table
+                            TimerAlertKind.BEST_HAND_SCORE -> Res.string.timer_alerts_best_hand_score
                         },
                     ),
                     modifier = Modifier.weight(1f),

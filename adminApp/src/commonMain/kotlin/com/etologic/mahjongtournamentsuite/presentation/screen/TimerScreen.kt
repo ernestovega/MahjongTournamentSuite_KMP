@@ -267,9 +267,9 @@ fun TimerStandaloneScreen(
                             presenter = if (initialAlerts.isEmpty()) koinInject<RankingPresenter>() else null,
                             initialAlerts = initialAlerts,
                             holdForever = initialAlerts.isNotEmpty() && holdInitialAlerts,
-                            remainingMs = {
-                                state.clock?.takeIf { !it.isPaused }?.remainingMs(state.durationMinutes, state.serverNow(deviceNowMs()))
-                            },
+                            // Below zero after the end, so an alert waits only a few seconds past it: the clock stays at
+                            // 0:00 once the time is over, and a remaining time held at zero kept every alert waiting.
+                            remainingMs = { state.alertRemainingMs(deviceNowMs()) },
                         )
                     }
                 }
@@ -536,7 +536,7 @@ internal fun TimerContent(
                     text = { MtsDialogText(stringResource(Res.string.timer_stop_confirm_message)) },
                     confirmButton = {
                         // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
-                        MtsDialogButtons(stacked = true) {
+                        MtsDialogButtons {
                             Button(
                                 onClick = {
                                     dialog = null
@@ -567,7 +567,7 @@ internal fun TimerContent(
                     text = { MtsDialogText(stringResource(Res.string.timer_reset_confirm_message)) },
                     confirmButton = {
                         // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
-                        MtsDialogButtons(stacked = true) {
+                        MtsDialogButtons {
                             Button(onClick = { scope.launch { controller.reset(force = true) } }) {
                                 ButtonText(stringResource(Res.string.timer_reset_confirm))
                             }
@@ -985,7 +985,7 @@ internal fun MinutesDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
                 // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
-                MtsDialogButtons(stacked = true) {
+                MtsDialogButtons {
                     Button(
                         focusRequester = setFocusRequester,
                         buttonModifier = Modifier.focusLoop(

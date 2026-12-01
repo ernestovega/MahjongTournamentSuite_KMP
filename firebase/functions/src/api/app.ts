@@ -34,6 +34,9 @@ export const WRITES_PER_ADDRESS_PER_MINUTE = 600;
 /** Writes that need no account. Their bodies are small: a sign-in, a support message, an error report. */
 export const OPEN_WRITE_ROUTES = /^(\/api)?\/(auth\/(signIn|passwordReset|refresh)|support\/message|telemetry\/errors|registrations\/[^/]+(\/.*)?)\/?$/;
 export const OPEN_ROUTE_BODY_LIMIT = "256kb";
+/** The registration without an EMA number carries the optional photo for the EMA registration: a small square image. */
+export const NO_EMA_ROUTE = /^(\/api)?\/registrations\/[^/]+\/no-ema\/?$/;
+export const NO_EMA_ROUTE_BODY_LIMIT = "2mb";
 
 /** The route groups of the API and where each one is mounted. A test reads this list to check every route. */
 export const MOUNTED_ROUTERS: Array<[string, () => express.Router]> = [
@@ -72,8 +75,12 @@ export function buildApp(): express.Express {
   // Routes that anyone can call without an account take small bodies only. The others carry photos, logos and
   // imports, so they keep the large limit. The parser runs before the token is checked.
   const smallJson = express.json({ limit: OPEN_ROUTE_BODY_LIMIT });
+  const photoJson = express.json({ limit: NO_EMA_ROUTE_BODY_LIMIT });
   const largeJson = express.json({ limit: "8mb" });
-  app.use((req, res, next) => (OPEN_WRITE_ROUTES.test(req.path) ? smallJson : largeJson)(req, res, next));
+  app.use((req, res, next) => {
+    const parser = NO_EMA_ROUTE.test(req.path) ? photoJson : OPEN_WRITE_ROUTES.test(req.path) ? smallJson : largeJson;
+    parser(req, res, next);
+  });
 
   // Firebase Hosting keeps the rewrite source in the forwarded path.
   // Remove it so hosted web requests use the same routes as direct function calls.

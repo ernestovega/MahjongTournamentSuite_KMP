@@ -150,9 +150,19 @@ read it, so each one knows its part.
   teams, so no team stays incomplete), goes through the step Teams when there are teams, and confirms the new draw in
   its red dialog. Then it opens Number of players again and adds a table: 4 empty places (or a new team) after the
   highest number, filled by the import of Players (docs/player-count-change.md). The checks want every round of the
-  last draw of the server with 7 tables and each of the 28 players once. During the tournament, once a table has a
-  hand, the organizer opens Number of players again and the screen says the number cannot change; the late player of
-  round 1 is replaced with Substitute instead.
+  last draw of the server with 7 tables and each of the 28 players once (the people who left during the tournament,
+  below, out of the rounds after they left).
+- People who leave during the tournament (Ernesto, 1-dic).
+
+  Done (plan.cornerCases kind player-leave, corners only, round 1). Once round 1 has a hand, the organizer opens
+  Number of players in Players: the screen says the tournament is in play. Without teams the 4 players of table 5 of
+  round 1 leave (no other case needs them later); with teams a whole team with nobody at the late table (3) or the
+  tie table (7), so no team stays incomplete. The organizer keeps their results, chooses no emails, confirms in the
+  red dialog, and the Done step says to tell the room. Rounds 2 and 3 are drawn again with 6 tables, without the
+  rivals of round 1 (docs/player-count-change.md, "During the tournament"). The bots of the people who left find no
+  table and wait. The checks want the 4 with the withdrawal from round 2 that keeps the results, at the tables of
+  round 1 and at none after, still in the ranking (the independent count leaves out the rounds after they left), and
+  every later round with the 24 who stay once each. The late player of round 1 is then replaced with Substitute.
 - The clock of a round: a pause, more and less time, a Stop, and one round at a time.
 
   Done (plan.cornerCases kinds pause, set-time, overlap, stop and reopen, corners only, round 2). The organizer opens
@@ -220,7 +230,8 @@ run. See docs/benchmark.md, "Cost".
 `corners` is a small tournament of 28 players with 3 rounds of 8 minutes, and every corner case in round 1. The race,
 the penalties and the draw are at table 1, the late table and its substitution at table 3, the seat change at table 4,
 the deleted and edited hands at tables 2, 4, 5 and 6, and the tie at table 7. Before round 1 the organizer takes a
-table out (created with 32 players, played with 28). Round 2 plays the clock in Round control: pause, Set time, an
+table out (created with 32 players, played with 28), and once round 1 has a hand 4 people leave (rounds 2 and 3 with
+24). Round 2 plays the clock in Round control: pause, Set time, an
 early Start of round 3, Stop and a table opened again. The slow table of the extra time, the abandoned table, the
 manual totals and the phone without network are at tables 1 to 4 of round 3, the last one. It takes about 55 minutes. Turn off "Deploy main to staging first" when only the tests changed, to save about 9 more minutes. When the
 organizer fails, the whole run stops, so the bots do not play on for nothing. The full scenarios stay as they are.

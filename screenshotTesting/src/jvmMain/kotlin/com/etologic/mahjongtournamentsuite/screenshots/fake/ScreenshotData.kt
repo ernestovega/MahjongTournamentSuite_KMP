@@ -268,6 +268,7 @@ object ScreenshotData {
             roundSchedules = schedule("2026-05-16"), timeZone = "Europe/Madrid", numTries = 1000,
             organizerIds = listOf("org-madrid", "org-fed-es"), organizers = organizersOf("org-madrid", "org-fed-es"),
             countBestTableScores = true,
+            countBestHandScores = true,
         ),
         Tournament(
             id = COMPLETED, name = "Lisbon Cup 2025", isTeams = true, numPlayers = 16, numRounds = 4, shortName = "LC25",

@@ -201,7 +201,8 @@
     <string name="skill_score_n">Score de compétence %1$d</string>
     <string name="stat_rank">Rang</string>
     <string name="stat_best_table_score">Meilleur score de table</string>
-    <string name="stat_best_hand">Meilleure main</string>
+    <string name="stat_best_hand_score">Meilleur score de main</string>
+    <string name="stat_best_hand">Meilleure valeur de main</string>
     <string name="stat_chicken_hands">Mains poule</string>
     <string name="stat_penalties">Pénalités</string>
     <string name="stat_penalties_info">Ceci est le nombre de pénalités.\nLe nombre entre parenthèses est le total des points perdus.</string>
@@ -823,4 +824,11 @@ La première qui marche gagne</string>
     <string name="credits_gong_text">« Gong or Bell, vibrant » de stephan. Domaine public, via Wikimedia Commons. Le Timer le joue au début d’une manche.</string>
     <string name="credits_twemoji_title">Drapeaux et icônes</string>
     <string name="credits_twemoji_text">Twemoji, © Twitter, Inc et autres contributeurs. Licence CC-BY 4.0.</string>
+    <string name="registration_error_has_ema_number">Votre inscription a déjà un numéro EMA.</string>
+    <string name="registration_error_invalid_country">Choisissez votre pays.</string>
+    <string name="registration_error_invalid_national_id">Écrivez votre numéro de pièce d'identité.</string>
+    <string name="registration_error_invalid_address">Écrivez votre adresse.</string>
+    <string name="registration_error_invalid_postal_code">Écrivez votre code postal.</string>
+    <string name="registration_error_invalid_phone">Écrivez votre numéro de téléphone.</string>
+    <string name="registration_error_photo_too_big">La photo est trop grande. Choisissez-en une plus petite.</string>
 </resources>
