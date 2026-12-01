@@ -444,7 +444,14 @@ private val LocalCompactApps = staticCompositionLocalOf { false }
  * out yet only has the button disabled (Ernesto, 1-dec-2026).
  */
 @Composable
-private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
+private fun AppTile(
+    platform: AppPlatform,
+    option: AppOption,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    /** True for half a row (the Macs): less padding around the icon and the text, so they fit on a phone. */
+    narrow: Boolean = false,
+) {
     val url = option.url
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         option.version?.let {
@@ -465,8 +472,11 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
             border = CardDefaults.outlinedCardBorder(enabled = url != null),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxWidth().padding(
+                    horizontal = if (narrow) MtsTheme.spacing.sm else MtsTheme.spacing.lg,
+                    vertical = MtsTheme.spacing.sm,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(if (narrow) MtsTheme.spacing.sm else MtsTheme.spacing.md, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // Disabled, everything fades: the store or installer even more than the name (Ernesto, 30-nov-2026).
@@ -491,20 +501,19 @@ private fun AppTile(platform: AppPlatform, option: AppOption, onOpen: (String) -
     }
 }
 
-/** The other apps, one button per row. On a wide window the two Macs share theirs (Ernesto, 1-dec-2026). */
+/** The other apps, one button per row. The two Macs share theirs (Ernesto, 1-dec-2026). */
 @Composable
 private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
     ) {
-        val sideBySide = !MtsTheme.windowWidth.isCompact
         platforms.forEach { platform ->
             val options = platform.options(versions[platform], macIntelUrl)
-            if (sideBySide && options.size > 1) {
+            if (options.size > 1) {
                 // The buttons at the same height, also when only one of them has a version over it.
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalAlignment = Alignment.Bottom) {
-                    options.forEach { option -> AppTile(platform, option, onOpen, Modifier.weight(1f)) }
+                    options.forEach { option -> AppTile(platform, option, onOpen, Modifier.weight(1f), narrow = true) }
                 }
             } else {
                 options.forEach { option -> AppTile(platform, option, onOpen) }
