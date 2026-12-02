@@ -96,6 +96,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
@@ -626,8 +627,9 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             combination.examples.forEach { example -> CombinationExampleView(example) }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.combinations_close)) }
+                    // Like every one-button dialog: the button filled and centered (Ernesto, 2026-12-01).
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.combinations_close)) }
                     }
                 }
             }

@@ -8,9 +8,11 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardSheetLayout
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardStaffCandidate
+import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetFailure
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetResult
@@ -52,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.HandNotDone
 import com.etologic.mahjongtournamentsuite.presentation.screen.HandsNotDoneDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.LockedContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.MakeDrawDialog
+import com.etologic.mahjongtournamentsuite.presentation.screen.ManageUserDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.MissingEmailsDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.NewRoleNameDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationEditorDialog
@@ -62,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountFrame
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerCountSummary
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerSubstitutionDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PlayerWithData
+import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationEditDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationExtraDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.RemoveFromOrganizationsDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.ResetTableDialog
@@ -632,6 +636,49 @@ class AdminDialogsScreenshotTest {
             },
             players = ScreenshotData.players,
             onDismiss = {},
+        )
+    }
+
+    /** A player account being changed by a super admin: email, alias, photo, EMA number and role. */
+    @Test
+    fun editAccount() = dialog("edit-account") { AccountDialog(ScreenshotData.users[3]) }
+
+    /** A new account, with nothing filled yet. */
+    @Test
+    fun newAccount() = dialog("new-account") { AccountDialog(null) }
+
+    @Composable
+    private fun AccountDialog(original: ManagedUser?) = ManageUserDialog(
+        organizations = ScreenshotData.organizations,
+        original = original,
+        tournaments = ScreenshotData.tournaments,
+        accounts = ScreenshotData.users,
+        emaPlayers = ScreenshotData.players,
+        isSelf = false,
+        access = AdminStatus("admin-1", GlobalUserRole.SUPER_ADMIN),
+        saving = false,
+        onDismiss = {},
+        onUploadPhoto = { user, _, _ -> AppResult.Success(user) },
+        onRemovePhoto = { user -> AppResult.Success(user) },
+        onSave = {},
+        onResetPassword = {},
+        onChangeDisabled = {},
+        onDelete = {},
+        onRemoveFromMyOrganizations = {},
+    )
+
+    /** The organizer adds a person to the registrations by hand. */
+    @Test
+    fun addRegistration() = dialog("registration-add") {
+        RegistrationEditDialog(
+            title = "Add a person",
+            registration = null,
+            registry = ScreenshotData.players,
+            isTeams = true,
+            teamName = "",
+            onSave = { _, _, _, _, _, _, _ -> },
+            onDismiss = {},
+            settings = ScreenshotData.registrationSettings,
         )
     }
 }
