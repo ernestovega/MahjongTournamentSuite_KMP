@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isToggleable
@@ -1204,10 +1205,20 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             val remainingMs = plan.getInt("matchDurationMinutes") * 60_000L + clock.optLong("adjustMs") - playedMs(clock)
             // The dialog shows the remaining time in whole minutes, rounded up: the organizer adds or takes away from it.
             val minutes = (remainingMs + 59_999) / 60_000 + step.getInt("change")
+            // The message of a table changed by a player can be open under the dialog, or come while typing (game day
+            // 2-dic): the organizer closes it and types again.
+            dismissTableUpdated()
             c.clickButton("Set time")
             c.waitForText("Remaining time")
-            c.onNode(hasSetTextAction()).performTextReplacement(minutes.toString())
-            c.clickButton("Set")
+            val minutesField = hasSetTextAction() and hasAnyAncestor(isDialog())
+            for (attempt in 1..3) {
+                val typed = runCatching { c.onAllNodes(minutesField).onLast().performTextReplacement(minutes.toString()) }
+                if (typed.isSuccess) break
+                if (attempt == 3) typed.getOrThrow()
+                c.waitForIdle()
+                Thread.sleep(500)
+            }
+            c.clickLastButton("Set")
             val before = clock.optLong("adjustMs")
             waitForClock(tournamentId, round, "take the new time") { it.optLong("adjustMs") != before }
             log("round $round: Set time to $minutes minutes (${if (step.getInt("change") > 0) "+" else ""}${step.getInt("change")})")
