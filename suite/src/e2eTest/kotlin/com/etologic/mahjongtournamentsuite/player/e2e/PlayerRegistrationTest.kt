@@ -75,8 +75,7 @@ class PlayerRegistrationTest : PlayerE2eTest() {
     }
 
     /** The food restrictions of the profile of [account], read from the server. */
-    private fun profileFood(account: String): String =
-        E2eApi.call("GET", "/auth/me", E2eApi.signIn(account)).json().optString("foodRestrictions")
+    private fun profileFood(account: String): String = E2eApi.call("GET", "/auth/me", E2eApi.signIn(account)).json().optString("foodRestrictions")
 
     private fun setProfileFood(account: String, food: String) {
         val reply = E2eApi.call("PUT", "/auth/me/food-restrictions", E2eApi.signIn(account), """{"foodRestrictions":"$food","consent":true}""")
