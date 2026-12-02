@@ -42,12 +42,15 @@ class PlayerHomeTest : PlayerE2eTest() {
         c.clickButton("Stats")
         // The statistics of the player: their skills first.
         c.waitForText("Win rate")
+        // The "Go to my table" reminder of the round in play would take the back: it closes with Later.
+        c.closeTableReminder()
         c.pressBack()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
         c.scrollListTo("Test - Live ongoing tournament")
 
         c.clickButton("All")
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isEmpty() }
+        c.closeTableReminder()
         c.pressBack()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
     }

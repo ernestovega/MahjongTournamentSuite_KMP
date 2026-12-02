@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.domain.usecase
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -95,9 +96,12 @@ class GenerateScheduleBySwapsUseCase {
                 delay(100)
             }
         }
-        val result = found.await()
-        jobs.forEach { it.cancel() }
-        progress.cancel()
+        val first = found.await()
+        // The other workers keep counting until they stop, and a report of the progress may already have counted them:
+        // the last report waits for all of them, so the count of tries never goes back.
+        jobs.forEach { it.cancelAndJoin() }
+        progress.cancelAndJoin()
+        val result = first.copy(swaps = maxOf(first.swaps, swaps.sum()))
         onProgress(TournamentScheduleCalcProgress(runningTries = 0, tried = result.swaps, maxConcurrency = workers, backup = true))
         result
     }

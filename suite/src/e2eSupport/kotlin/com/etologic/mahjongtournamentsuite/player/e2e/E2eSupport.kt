@@ -333,10 +333,13 @@ fun ComposeUiTest.waitForAnyText(vararg texts: String, timeoutMs: Long = WAIT_MS
     waitUntil(timeoutMillis = timeoutMs) { texts.any { isOnScreen(it) } }
 }
 
-/** Scrolls the lazy list of the screen until a text is composed. */
+/**
+ * Scrolls the lazy list of the screen until a text is composed. It finds the text as waitForText does: a card whose title
+ * shows in capitals (a phone) still says its name in its click label.
+ */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.scrollListTo(text: String, substring: Boolean = false) {
-    val matcher = hasText(text, substring = substring)
+    val matcher = hasLabel(text, substring)
     waitUntil(timeoutMillis = WAIT_MS) {
         if (onAllNodes(matcher).fetchSemanticsNodes().isEmpty()) {
             onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
