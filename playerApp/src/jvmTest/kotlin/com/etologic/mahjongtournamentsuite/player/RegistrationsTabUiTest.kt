@@ -251,6 +251,31 @@ class RegistrationsTabUiTest {
     }
 
     @Test
+    fun aPendingRegistrationAsksToConfirmTheEmailWithoutEdit() = runComposeUiTest {
+        show(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.PENDING, 0)))
+        waitUntil { onAllNodesWithTextExists("Confirm your email") }
+        onNodeWithText("Open the link of the email we sent you to confirm your registration.").assertIsDisplayed()
+        onNodeWithTag("registration-manage").assertDoesNotExist()
+        onNodeWithTag("registration-register").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPersonOnTheWaitingListReadsWhatHappensWhenAPlaceFreesUp() = runComposeUiTest {
+        show(FakeRegistrations(own = OwnRegistration("10990003", "CARLA GIL", "FR", RegistrationStatus.WAITING, 1)))
+        waitUntil { onAllNodesWithTextExists("When a place frees up", substring = true) }
+        onNodeWithTag("registration-manage").assertIsDisplayed()
+    }
+
+    @Test
+    fun theRegistrationWithoutAnEmaNumberAsksTheExtraOptionsToo() = runComposeUiTest {
+        show(FakeRegistrations(list = paidList), paidTournament)
+        waitUntil { onAllNodesWithTagExists("registration-no-ema") }
+        onNodeWithTag("registration-no-ema").scrollToAndClick()
+        waitUntil { onAllNodesWithTagExists("no-ema-name") }
+        waitUntil { onAllNodesWithTextExists("Gala dinner", substring = true) }
+    }
+
+    @Test
     fun theWarningOfTheMissingTeamOpensTheRegistrationToSetUpTheTeam() = runComposeUiTest {
         show(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2)))
         waitUntil { onAllNodesWithTagExists("registration-set-up-team") }
