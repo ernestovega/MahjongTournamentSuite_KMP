@@ -335,9 +335,6 @@ class PlayerRegistrationPresenter(
 
     suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = repository.loadOwn(tournamentId)
 
-    /** Whether the signed-in account has an EMA number: then "I have no EMA number" does not apply to the person. */
-    suspend fun hasOwnEmaNumber(): Boolean = accountEma() == AccountEma.WITH_EMA
-
     /** The person in front of the registration: a guest, or an account with or without an EMA number. */
     suspend fun accountEma(): AccountEma {
         if (authRepository.currentSession() == null) return AccountEma.GUEST

@@ -388,8 +388,6 @@ fun FocusedIconButton(
     }
 }
 
-private val emptyFunction: () -> Unit = {}
-
 private val FocusRingWidth = 2.dp
 
 /** True while the person uses the keyboard. Only then the focus shows (see [MtsInputModality]). */

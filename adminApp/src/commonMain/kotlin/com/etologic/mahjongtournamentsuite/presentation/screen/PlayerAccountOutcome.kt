@@ -8,11 +8,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PersonAdd
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,12 +27,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.account_has
-import mahjongtournamentsuite.adminapp.generated.resources.account_none
 import mahjongtournamentsuite.adminapp.generated.resources.dialog_done_title
 import mahjongtournamentsuite.adminapp.generated.resources.failure_email_failed
 import mahjongtournamentsuite.adminapp.generated.resources.failure_email_in_use
@@ -57,17 +51,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.something_went_wrong
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
-
-/** A check for a player with an account and a cross for a player without one. The description names the state for screen readers. */
-@Composable
-internal fun AccountStateIcon(hasAccount: Boolean, modifier: Modifier = Modifier) {
-    Icon(
-        imageVector = if (hasAccount) Icons.Outlined.Check else Icons.Outlined.Close,
-        contentDescription = stringResource(if (hasAccount) Res.string.account_has else Res.string.account_none),
-        tint = if (hasAccount) MtsTheme.colors.link else MaterialTheme.colorScheme.error,
-        modifier = modifier,
-    )
-}
 
 /** The result of one account action, shown in its own dialog. */
 data class AccountOutcome(val message: UiText, val isError: Boolean)

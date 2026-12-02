@@ -60,10 +60,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.done
 import mahjongtournamentsuite.adminapp.generated.resources.fold_hands
 import mahjongtournamentsuite.adminapp.generated.resources.hands
 import mahjongtournamentsuite.adminapp.generated.resources.hands_done_summary
-import mahjongtournamentsuite.adminapp.generated.resources.loser
 import mahjongtournamentsuite.adminapp.generated.resources.no_hands_yet
 import mahjongtournamentsuite.adminapp.generated.resources.not_used_manual
-import mahjongtournamentsuite.adminapp.generated.resources.penalty
 import mahjongtournamentsuite.adminapp.generated.resources.score
 import mahjongtournamentsuite.adminapp.generated.resources.seat_positions_first
 import mahjongtournamentsuite.adminapp.generated.resources.show_how_the_chicken_and_best
@@ -72,7 +70,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.total_scores
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_best_hand_n
 import mahjongtournamentsuite.adminapp.generated.resources.unfold_hands
 import mahjongtournamentsuite.adminapp.generated.resources.when_on_mark_the_table_complete
-import mahjongtournamentsuite.adminapp.generated.resources.winner
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 
