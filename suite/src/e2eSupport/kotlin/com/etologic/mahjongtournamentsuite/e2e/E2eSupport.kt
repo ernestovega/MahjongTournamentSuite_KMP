@@ -26,6 +26,7 @@ import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -33,6 +34,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
@@ -256,21 +258,17 @@ fun ComposeUiTest.signIn(email: String, password: String = E2eAccounts.PASSWORD)
 }
 
 /** Presses a button by its text. A screen title can have the same text, so only nodes that click are used. */
-private const val BACK = "Back"
-
 fun ComposeUiTest.clickButton(text: String) {
     val label = hasLabel(text)
     // The screens turn their buttons off while they load. A tap on a button that is off does nothing.
     if (onAllNodes(label and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) {
         waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(label and hasClickAction() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
     }
-    val enabled = onAllNodes(label and hasClickAction() and isEnabled())
+    // A dialog covers the screen under it, and on Android it is a window of its own over the screen: its button is the
+    // one to press, also when the screen has one with the same text (the Back of a form that opens as a dialog).
+    val inDialog = onAllNodes(label and hasClickAction() and isEnabled() and hasAnyAncestor(isDialog()))
+    val enabled = if (inDialog.fetchSemanticsNodes().isNotEmpty()) inDialog else onAllNodes(label and hasClickAction() and isEnabled())
     val merged = if (enabled.fetchSemanticsNodes().isNotEmpty()) enabled else onAllNodes(label and hasClickAction())
-    // While a screen slides in over the one below, both are in the tree with a Back each: wait for the one below to go.
-    // A screen can also have two Backs of its own (a step of a form): then the first one is pressed.
-    if (text == BACK && merged.fetchSemanticsNodes().size > 1) {
-        runCatching { waitUntil(timeoutMillis = 2_000) { merged.fetchSemanticsNodes().size < 2 } }
-    }
     val button = if (merged.fetchSemanticsNodes().isNotEmpty()) merged[0] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
     runCatching { button.performScrollTo() }

@@ -12,6 +12,8 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -73,12 +75,16 @@ private class FakeCrashStore : PendingCrashStore {
 
 class ReportingTelemetryTest {
     private val requests = mutableListOf<String>()
+
+    // The mock engine answers on several threads at once: an unguarded list loses some of the reports.
+    private val requestsLock = Mutex()
     private val analytics = FakeAnalytics()
     private val store = FakeCrashStore()
 
     private val client = HttpClient(
         MockEngine { request ->
-            requests += request.body.toByteArray().decodeToString()
+            val body = request.body.toByteArray().decodeToString()
+            requestsLock.withLock { requests += body }
             respond("", HttpStatusCode.NoContent)
         },
     )
@@ -93,8 +99,9 @@ class ReportingTelemetryTest {
     private val telemetry = ReportingTelemetry(analytics, reporter)
 
     /** The send runs on another thread. The test waits a short time for it. */
+    // Up to 10 s: a busy CI runner can take more than 2 s to send 20 reports.
     private suspend fun awaitRequests(count: Int) = withContext(Dispatchers.Default) {
-        repeat(100) {
+        repeat(500) {
             if (requests.size >= count) return@withContext
             delay(20)
         }

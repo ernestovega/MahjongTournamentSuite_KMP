@@ -2,10 +2,12 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.Test
 
 /**
@@ -25,11 +27,12 @@ class PlayerCountTest : AdminE2eTest() {
     }
 
     private fun mark(vararg numbers: Int) = numbers.forEach {
-        // The list of the people is a short scroll inside the screen: a row out of view takes no touch.
+        // The list of the people is a short scroll inside the screen, partly under the buttons. A touch there can reach
+        // the system and not the row, so the row gets its click action: once, as a second press would unmark it.
         c.scrollListTo("#$it · ", substring = true)
         val row = c.onAllNodes(hasText("#$it · ", substring = true) and hasClickAction()).onFirst()
         runCatching { row.performScrollTo() }
-        row.tap()
+        row.performSemanticsAction(SemanticsActions.OnClick)
         c.waitForIdle()
     }
 

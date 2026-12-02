@@ -32,7 +32,8 @@ class SuiteSwitchTest : PlayerE2eTest() {
 
     @Test
     fun managementButtonOpensTheAdminPartAndBackReturns() = e2e {
-        start(E2eAccounts.ADMIN)
+        // The admin plays in no tournament: the list opens on All, where the live tournament can be far down.
+        start(E2eAccounts.ADMIN, ready = "Menu")
         // On a phone the buttons at the start of the top bar (Profile, Manager app) are in the first menu.
         c.clickButton("Menu")
         // The hidden top bar button is also in the tree with the same label. The item of the open menu is the last one.
@@ -48,7 +49,8 @@ class SuiteSwitchTest : PlayerE2eTest() {
 
     @Test
     fun playerViewButtonReturnsToThePlayerPart() = e2e {
-        start(E2eAccounts.ADMIN)
+        // The admin plays in no tournament: the list opens on All, where the live tournament can be far down.
+        start(E2eAccounts.ADMIN, ready = "Menu")
         // On a phone the buttons at the start of the top bar (Profile, Manager app) are in the first menu.
         c.clickButton("Menu")
         // The hidden top bar button is also in the tree with the same label. The item of the open menu is the last one.
