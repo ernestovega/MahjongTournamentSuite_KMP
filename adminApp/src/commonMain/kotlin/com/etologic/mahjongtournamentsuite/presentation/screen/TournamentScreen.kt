@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -30,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.ControlMode
@@ -57,6 +57,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarLeadingActions
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMenuNote
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMoreMenu
+import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
+import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
@@ -88,6 +90,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsSpacing
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
+import com.etologic.mahjongtournamentsuite.presentation.util.dataRevisionLabel
 import com.etologic.mahjongtournamentsuite.presentation.util.dataStatus
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -577,10 +580,10 @@ fun TournamentScreen(
     // The results the screen holds, and when the server was last asked. Support can ask for this, but for an organizer
     // it says little: it goes at the end of the More menu and, on a large screen, in small faint letters in the
     // bottom right corner.
-    val dataStatus = dataStatus(
-        revision = allTables.takeIf { it.isNotEmpty() }?.let { rows -> tournamentDataRevision(rows.map { it.version }) },
-        at = sync.lastCheckedAt,
-    ).asString()
+    val dataRevision = allTables.takeIf { it.isNotEmpty() }?.let { rows -> tournamentDataRevision(rows.map { it.version }) }
+    val dataStatus = dataStatus(revision = dataRevision, at = sync.lastCheckedAt).asString()
+    // A tap on the status copies "r123" (Ernesto, 2026-12-01).
+    val dataRevisionText = dataRevisionLabel(dataRevision)
     // Pulling the content down loads the rounds and the tables again. Not while a table has unsaved changes, which the
     // load would drop: Save or Discard first.
     val pullToRefresh = rememberPullToRefresh { refresh(force = true) }
@@ -690,7 +693,7 @@ fun TournamentScreen(
                     }
                     // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01).
                     CreditsTopBarButton(onClick = { creditsOpen = true })
-                    if (dataStatus.isNotBlank()) AppTopBarMenuNote(dataStatus)
+                    if (dataStatus.isNotBlank()) AppTopBarMenuNote(dataStatus, copyValue = dataRevisionText)
                 }
             },
         ) {
@@ -726,11 +729,13 @@ fun TournamentScreen(
                             runningRoundId = runningRoundId,
                         )
                         if (dataStatus.isNotBlank() && !LocalCompactLayout.current) {
-                            Text(
+                            CopyableText(
                                 text = dataStatus,
+                                value = dataRevisionText,
+                                kind = CopiedValue.DATA_REVISION,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.align(Alignment.BottomEnd).padding(end = MtsSpacing.sm, bottom = MtsSpacing.xxs).alpha(0.55f),
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(end = MtsSpacing.sm - 3.dp).alpha(0.55f),
                             )
                         }
                     }

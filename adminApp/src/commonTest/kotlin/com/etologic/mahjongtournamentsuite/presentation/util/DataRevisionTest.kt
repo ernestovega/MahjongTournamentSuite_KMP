@@ -31,6 +31,15 @@ class DataRevisionTest {
     }
 
     @Test
+    fun theRevisionToCopyIsFoundInTheStatusText() {
+        assertEquals("r123", dataRevisionIn("Results r123 · checked 15:30:12"))
+        assertEquals("r7", dataRevisionIn("Resultados r7 · cargado 09:00:00"))
+        assertEquals("", dataRevisionIn("checked 15:30:12"))
+        assertEquals("", dataRevisionIn("Ergebnisse"))
+        assertEquals("", dataRevisionIn(null))
+    }
+
+    @Test
     fun theFileStampHasNoSeparatorThatAFileSystemRefuses() {
         assertEquals("20261011-1530", fileStamp(moment, utc))
     }

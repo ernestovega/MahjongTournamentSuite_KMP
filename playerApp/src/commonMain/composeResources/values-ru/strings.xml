@@ -288,6 +288,7 @@
     <string name="preg_edit">Изменить</string>
     <string name="preg_register">Записаться</string>
     <string name="preg_no_ema">У меня нет номера EMA</string>
+    <string name="preg_account_without_ema">У твоего аккаунта нет номера EMA. Зарегистрируйся через «У меня нет номера EMA».\nЕсли номер у тебя уже есть, попроси организаторов добавить его в аккаунт.</string>
     <string name="preg_search_ema">Поиск</string>
     <string name="preg_empty">Пока никто не зарегистрировался.</string>
     <string name="preg_no_matches">Никто не найден.</string>
@@ -311,6 +312,7 @@
     <string name="preg_pick_hint">Имя или номер EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Видят только организаторы.</string>
+    <string name="preg_email_account">Email твоего аккаунта. Его видят только организаторы.</string>
     <string name="preg_food">Ограничения в питании (необязательно)</string>
     <string name="preg_food_hint">Видят только организаторы.</string>
     <string name="preg_consent">Я согласен, чтобы организаторы хранили эти данные для организации питания на турнире.</string>

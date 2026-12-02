@@ -832,4 +832,6 @@ Den första som fungerar vinner</string>
     <string name="registration_error_invalid_postal_code">Skriv ditt postnummer.</string>
     <string name="registration_error_invalid_phone">Skriv ditt telefonnummer.</string>
     <string name="registration_error_photo_too_big">Fotot är för stort. Välj ett mindre.</string>
+    <string name="copy_to_clipboard">Kopiera</string>
+    <string name="copied_to_clipboard">Kopierat: %1$s</string>
 </resources>

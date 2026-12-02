@@ -833,4 +833,6 @@ Vince la prima che riesce</string>
     <string name="registration_error_invalid_postal_code">Scrivi il tuo CAP.</string>
     <string name="registration_error_invalid_phone">Scrivi il tuo numero di telefono.</string>
     <string name="registration_error_photo_too_big">La foto è troppo grande. Scegline una più piccola.</string>
+    <string name="copy_to_clipboard">Copia</string>
+    <string name="copied_to_clipboard">Copiato: %1$s</string>
 </resources>

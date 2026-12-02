@@ -72,6 +72,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
+import com.etologic.mahjongtournamentsuite.presentation.components.CopyOnClick
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
@@ -86,6 +88,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
+import com.etologic.mahjongtournamentsuite.presentation.util.dataRevisionIn
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -332,7 +335,10 @@ private fun PlaybackCard(
                     modifier = Modifier.weight(1f),
                 )
                 status.dataStatus?.let {
-                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
+                    // A tap copies "r123" (Ernesto, 2026-12-01).
+                    CopyOnClick(value = dataRevisionIn(it), kind = CopiedValue.DATA_REVISION) {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
+                    }
                 }
             }
         }

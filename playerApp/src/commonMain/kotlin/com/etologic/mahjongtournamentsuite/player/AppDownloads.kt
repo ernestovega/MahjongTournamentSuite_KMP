@@ -44,6 +44,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
+import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
@@ -357,8 +359,11 @@ private fun FeaturedButton(option: AppOption, onOpen: (String) -> Unit, modifier
 @Composable
 private fun AppVersion(option: AppOption) {
     val version = option.version ?: return
-    Text(
-        stringResource(Res.string.apps_version, version),
+    // A tap copies the version (Ernesto, 2026-12-01).
+    CopyableText(
+        text = stringResource(Res.string.apps_version, version),
+        value = version,
+        kind = CopiedValue.APP_VERSION,
         modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -456,8 +461,10 @@ private fun AppTile(
     val url = option.url
     Column(modifier = modifier.entrance(), horizontalAlignment = Alignment.CenterHorizontally) {
         option.version?.let {
-            Text(
-                stringResource(Res.string.apps_version, it),
+            CopyableText(
+                text = stringResource(Res.string.apps_version, it),
+                value = it,
+                kind = CopiedValue.APP_VERSION,
                 modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

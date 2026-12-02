@@ -1,6 +1,8 @@
 package com.etologic.mahjongtournamentsuite.presentation.store
 
+import com.etologic.mahjongtournamentsuite.domain.model.AccountRequest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
+import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
@@ -16,9 +18,29 @@ class AppMemoryStore {
     val tournaments = MutableStateFlow<List<Tournament>>(emptyList())
     val players = MutableStateFlow<List<Player>>(emptyList())
 
+    /**
+     * The last organizations and account requests that the Users screen read (null before the first read). They are not
+     * cached by the repositories, so they show at once from here when the screen opens again.
+     */
+    val organizations = MutableStateFlow<List<Organization>?>(null)
+    val accountRequests = MutableStateFlow<List<AccountRequest>?>(null)
+
     val tournamentPlayers = MutableStateFlow<Map<String, List<TournamentPlayer>>>(emptyMap())
     val tournamentRounds = MutableStateFlow<Map<String, List<TournamentRound>>>(emptyMap())
     val tournamentTables = MutableStateFlow<Map<String, Map<String, List<TournamentTable>>>>(emptyMap())
+
+    /** Signing out forgets what the account read, so the next account on this device does not see it. */
+    fun clear() {
+        profile.value = null
+        adminStatus.value = null
+        tournaments.value = emptyList()
+        players.value = emptyList()
+        organizations.value = null
+        accountRequests.value = null
+        tournamentPlayers.value = emptyMap()
+        tournamentRounds.value = emptyMap()
+        tournamentTables.value = emptyMap()
+    }
 
     fun upsertTournaments(items: List<Tournament>) {
         tournaments.value = items

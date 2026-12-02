@@ -280,6 +280,7 @@
     <string name="preg_edit">Redigera</string>
     <string name="preg_register">Anmäl mig</string>
     <string name="preg_no_ema">Jag har inget EMA-nummer</string>
+    <string name="preg_account_without_ema">Ditt konto har inget EMA-nummer. Anmäl dig med ”Jag har inget EMA-nummer”.\nOm du redan har ett, be organisationen lägga till det på ditt konto.</string>
     <string name="preg_search_ema">Sök</string>
     <string name="preg_empty">Ingen har anmält sig än.</string>
     <string name="preg_no_matches">Ingen matchar sökningen.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Namn eller EMA-nummer</string>
     <string name="preg_email">E-post</string>
     <string name="preg_email_hint">Bara arrangören ser den.</string>
+    <string name="preg_email_account">E-postadressen för ditt konto. Bara organisationen ser den.</string>
     <string name="preg_food">Matrestriktioner (valfritt)</string>
     <string name="preg_food_hint">Privat: bara arrangören ser det.</string>
     <string name="preg_consent">Jag godkänner att arrangören sparar uppgiften för att förbereda maten på turneringen.</string>

@@ -123,6 +123,24 @@ fun rememberRefreshTracking(): () -> Unit {
     }
 }
 
+/** Counts `value_copied` with [kind] and the open screen. [com.etologic.mahjongtournamentsuite.presentation.components.CopyOnClick] calls it. */
+@Composable
+fun rememberCopyTracking(kind: String): () -> Unit {
+    val telemetry = LocalTelemetry.current
+    val screen = LocalScreenName.current
+    return remember(telemetry, screen, kind) {
+        {
+            telemetry.event(
+                TelemetryEvent.VALUE_COPIED,
+                buildMap {
+                    put(TelemetryParam.KIND, kind)
+                    if (screen != null) put(TelemetryParam.SCREEN, screen)
+                },
+            )
+        }
+    }
+}
+
 /** Counts every time the dialog opens and measures how long it stays open. Wrap the dialog in it. */
 @Composable
 fun TrackedDialog(name: String, content: @Composable () -> Unit) {

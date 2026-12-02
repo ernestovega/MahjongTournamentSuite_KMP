@@ -1,5 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -270,6 +273,14 @@ fun ProfileDialog(
                             // Read only: an admin sets the EMA number. Without one, the player app says so faintly.
                             val emaId = profile.emaId?.trim()?.takeIf { it.isNotEmpty() }
                             if (emaId != null || alwaysShowEmaNumber) {
+                                // A tap copies the EMA number (Ernesto, 2026-12-01). Nothing to copy without one.
+                                val emaInteraction = remember { MutableInteractionSource() }
+                                if (emaId != null) {
+                                    val copyEma by rememberUpdatedState(rememberCopyAction(emaId, CopiedValue.EMA_NUMBER))
+                                    LaunchedEffect(emaInteraction) {
+                                        emaInteraction.interactions.collect { if (it is PressInteraction.Release) copyEma() }
+                                    }
+                                }
                                 OutlinedTextField(
                                     value = emaId ?: stringResource(Res.string.profile_ema_number_none),
                                     onValueChange = {},
@@ -282,7 +293,8 @@ fun ProfileDialog(
                                     } else {
                                         LocalTextStyle.current
                                     },
-                                    modifier = Modifier.fillMaxWidth(),
+                                    interactionSource = emaInteraction,
+                                    modifier = Modifier.fillMaxWidth().testTag("profile-ema-number"),
                                 )
                             }
                             OutlinedTextField(

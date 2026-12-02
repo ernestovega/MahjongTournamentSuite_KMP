@@ -280,6 +280,7 @@
     <string name="preg_edit">Edit</string>
     <string name="preg_register">Register</string>
     <string name="preg_no_ema">I have no EMA number</string>
+    <string name="preg_account_without_ema">Your account has no EMA number. Register with “I have no EMA number”.\nIf you already have one, ask the organization to add it to your account.</string>
     <string name="preg_search_ema">Search</string>
     <string name="preg_empty">Nobody has registered yet.</string>
     <string name="preg_no_matches">Nobody matches the search.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Name or EMA number</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Only the organization sees it.</string>
+    <string name="preg_email_account">The email of your account. Only the organization sees it.</string>
     <string name="preg_food">Food restrictions (optional)</string>
     <string name="preg_food_hint">Private: only the organization sees it.</string>
     <string name="preg_consent">I agree that the organization keeps this information to prepare the food of the tournament.</string>

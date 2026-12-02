@@ -40,6 +40,9 @@ the player app, and the import of the old Google Form.
   remember the account changes the password from the sign-in screen, or writes to the organization (the contact of the
   tournament). The server refuses it anyway with `SIGN_IN_REQUIRED` (409), also from another signed-in account, and
   sends no email.
+- **An account without an EMA number** (Ernesto, 2-dic): no Register button, only "I have no EMA number" and the
+  contact of the organization. Who has a number asks the organization to add it to the account: the form never links
+  an EMA number to an account.
 - **Without an account:** the person finds itself in the EMA registry, writes an email, and gets a link to confirm.
   Until it opens the link the registration is `PENDING`: nobody else sees it, and it is deleted after 48 hours.
   The link of the emails (`/registration?t=<tournament>&k=<token>`, the old `/inscripcion/gestionar?...` still works) confirms the email and keeps a token in

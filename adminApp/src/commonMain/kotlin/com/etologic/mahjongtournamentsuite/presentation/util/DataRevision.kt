@@ -20,6 +20,11 @@ fun tournamentDataRevision(tableVersions: Iterable<Long>): Long = tableVersions.
 /** `r123`, or an empty text when the revision is not known. */
 fun dataRevisionLabel(revision: Long?): String = revision?.let { "r$it" }.orEmpty()
 
+private val revisionInText = Regex("""\br\d+\b""")
+
+/** The `r123` of a text such as `Results r123 · checked 15:30:12`, or an empty text. A tap copies it. */
+fun dataRevisionIn(text: String?): String = text?.let { revisionInText.find(it)?.value }.orEmpty()
+
 private fun Int.two() = toString().padStart(2, '0')
 
 /** `20261011-1530`. It sorts in time order and has no character that a file system refuses. */

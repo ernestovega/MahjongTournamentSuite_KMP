@@ -280,6 +280,7 @@
     <string name="preg_edit">Bewerken</string>
     <string name="preg_register">Inschrijven</string>
     <string name="preg_no_ema">Ik heb geen EMA-nummer</string>
+    <string name="preg_account_without_ema">Je account heeft geen EMA-nummer. Schrijf je in met 'Ik heb geen EMA-nummer'.\nHeb je er al een, vraag de organisatie dan om het aan je account toe te voegen.</string>
     <string name="preg_search_ema">Zoeken</string>
     <string name="preg_empty">Er heeft zich nog niemand ingeschreven.</string>
     <string name="preg_no_matches">Niemand komt overeen met de zoekopdracht.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Naam of EMA-nummer</string>
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Alleen de organisatie ziet het.</string>
+    <string name="preg_email_account">Het e-mailadres van je account. Alleen de organisatie ziet het.</string>
     <string name="preg_food">Dieetwensen (optioneel)</string>
     <string name="preg_food_hint">Privé: alleen de organisatie ziet het.</string>
     <string name="preg_consent">Ik ga ermee akkoord dat de organisatie dit bewaart om het eten van het toernooi voor te bereiden.</string>

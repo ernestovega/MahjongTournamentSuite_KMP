@@ -54,6 +54,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
+import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderText
@@ -736,11 +738,11 @@ private fun ActivityEntryDialog(
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            entry.uid?.let { Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
+                            entry.uid?.let { CopyableText(it, kind = CopiedValue.USER_ID, fontFamily = FontFamily.Monospace) }
                             val where = whereLabel(entry)
                             if (where.isNotBlank()) Text(where, style = MaterialTheme.typography.bodyMedium)
                             PlayersLine(entry)
-                            entry.version?.let { Text(stringResource(Res.string.activity_version, it), style = MaterialTheme.typography.bodySmall) }
+                            entry.version?.let { CopyableText(stringResource(Res.string.activity_version, it), kind = CopiedValue.TABLE_VERSION, value = it.toString()) }
                             if (entry.details.isNotEmpty()) {
                                 Text(stringResource(Res.string.activity_details), style = MaterialTheme.typography.titleSmall)
                                 entry.details.forEach { (key, value) -> KeyValueRow(key, value) }

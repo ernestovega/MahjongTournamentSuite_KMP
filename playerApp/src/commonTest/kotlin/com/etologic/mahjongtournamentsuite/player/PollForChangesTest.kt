@@ -3,6 +3,8 @@ package com.etologic.mahjongtournamentsuite.player
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +59,59 @@ class PollForChangesTest {
 
         assertEquals(listOf(RefreshMode.IF_CHANGED), modes)
         assertEquals(listOf<AppResult<Int>>(AppResult.Success(1)), results)
+    }
+
+    @Test
+    fun theFirstReadShowsWhatTheDeviceHoldsAndChecksRightAfter() = runTest {
+        val cacheFirstReads = mutableListOf<Boolean>()
+        backgroundScope.launch {
+            pollForChanges(
+                isStarted = foreground,
+                forceFirst = false,
+                load = { mode ->
+                    modes += mode
+                    val quick = isCacheFirst()
+                    cacheFirstReads += quick
+                    // The device holds an old answer: the first read gives it without asking the server.
+                    if (quick) noteCachedRead()
+                    AppResult.Success(if (quick) 1 else 2)
+                },
+                nextDelay = { nextWait },
+                refresh = refresh,
+                onResult = { results += it },
+            )
+        }
+        runCurrent()
+
+        assertEquals(listOf(true, false), cacheFirstReads)
+        assertEquals(listOf<AppResult<Int>>(AppResult.Success(1), AppResult.Success(2)), results)
+        // Then the regular checks.
+        pass(PollSchedule.ONGOING)
+        assertEquals(3, modes.size)
+    }
+
+    @Test
+    fun aFirstReadFromTheServerIsNotCheckedAgainAtOnce() = runTest {
+        val cacheFirstReads = mutableListOf<Boolean>()
+        backgroundScope.launch {
+            pollForChanges(
+                isStarted = foreground,
+                forceFirst = false,
+                load = { mode ->
+                    modes += mode
+                    cacheFirstReads += isCacheFirst()
+                    answer
+                },
+                nextDelay = { nextWait },
+                refresh = refresh,
+                onResult = { results += it },
+            )
+        }
+        runCurrent()
+
+        assertEquals(listOf(true), cacheFirstReads)
+        pass(PollSchedule.ONGOING)
+        assertEquals(listOf(true, false), cacheFirstReads)
     }
 
     @Test

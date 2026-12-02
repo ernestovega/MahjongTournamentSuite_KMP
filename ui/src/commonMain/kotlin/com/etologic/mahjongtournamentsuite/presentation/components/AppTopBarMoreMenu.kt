@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -15,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsSpacing
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.top_bar_more
@@ -48,15 +48,18 @@ fun AppTopBarMoreMenu(content: @Composable () -> Unit) {
 
 /**
  * A line of small grey text at the end of a More menu: information for support, such as the revision of the data.
- * It is not a button. It takes no click and closes nothing.
+ * It closes nothing. With a [copyValue], a tap copies it ("r123"), with a short notice (Ernesto, 2026-12-01).
  */
 @Composable
-fun AppTopBarMenuNote(text: String) {
+fun AppTopBarMenuNote(text: String, copyValue: String? = null, copyKind: CopiedValue = CopiedValue.DATA_REVISION) {
     HorizontalDivider()
-    Text(
+    CopyableText(
         text = text,
+        value = copyValue.orEmpty(),
+        kind = copyKind,
+        modifier = Modifier.padding(horizontal = MtsSpacing.lg - 3.dp, vertical = MtsSpacing.sm - 3.dp),
+        textModifier = Modifier.padding(3.dp),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = MtsSpacing.lg, vertical = MtsSpacing.sm),
     )
 }

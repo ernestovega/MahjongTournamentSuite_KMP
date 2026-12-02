@@ -1,5 +1,9 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import kotlinx.coroutines.async
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -242,26 +246,30 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     var initialAssignmentScrollPending by rememberSaveable(tournamentId) { mutableStateOf(true) }
     var assignmentFocusRestoreSlotId by rememberSaveable(tournamentId) { mutableStateOf<Int?>(null) }
 
-    fun refresh(force: Boolean = false) = scope.launch {
-        loading = true
-        error = null
-        when (val result = presenter.loadPlayers(tournamentId, force)) {
+    suspend fun loadAll(force: Boolean) = kotlinx.coroutines.coroutineScope {
+        // The requests run at the same time, so the screen waits for the slowest one and not for all of them in a row.
+        val playersRequest = async { presenter.loadPlayers(tournamentId, force) }
+        val basePlayersRequest = async { presenter.loadBasePlayers(force) }
+        val countriesRequest = async { presenter.loadCountries(force) }
+        val teamsRequest = async { presenter.loadTeams(tournamentId, force) }
+        val tablesRequest = async { presenter.loadTables(tournamentId, force) }
+        when (val result = playersRequest.await()) {
             is AppResult.Success -> store.upsertPlayers(tournamentId, result.value)
             is AppResult.Failure -> error = result.error.toUiText()
         }
-        when (val result = presenter.loadBasePlayers(force)) {
+        when (val result = basePlayersRequest.await()) {
             is AppResult.Success -> store.upsertBasePlayers(result.value)
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        when (val result = presenter.loadCountries(force)) {
+        when (val result = countriesRequest.await()) {
             is AppResult.Success -> countries = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        when (val result = presenter.loadTeams(tournamentId, force)) {
+        when (val result = teamsRequest.await()) {
             is AppResult.Success -> teams = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        when (val result = presenter.loadTables(tournamentId, force)) {
+        when (val result = tablesRequest.await()) {
             is AppResult.Success -> {
                 tables = result.value
                 store.upsertTables(tournamentId, roundId = null, tables = result.value)
@@ -270,13 +278,25 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         }
         // A tournament that had registrations keeps them after the draw: the payments and the extra options.
         val tournament = tournaments.firstOrNull { it.id == tournamentId }
+        // They are not cached: the first read of the screen leaves them to the check right after.
         if (tournament?.registration != null && adminStatus?.can(Permission.TOURNAMENT_PLAYER_EMAILS, tournament.permissions) == true) {
-            when (val result = presenter.loadRegistrations(tournamentId)) {
-                is AppResult.Success -> registrations = result.value
-                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
-                null -> Unit
+            if (isCacheFirst()) {
+                noteCachedRead()
+            } else {
+                when (val result = presenter.loadRegistrations(tournamentId)) {
+                    is AppResult.Success -> registrations = result.value
+                    is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+                    null -> Unit
+                }
             }
         }
+    }
+
+    // The first read shows what the device holds at once, and checks for changes right after.
+    fun refresh(force: Boolean = false, first: Boolean = false) = scope.launch {
+        loading = true
+        error = null
+        if (first) showCachedThenCheck { loadAll(force = false) } else loadAll(force)
         loading = false
     }
 
@@ -371,7 +391,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         savingId = null
     }
 
-    LaunchedEffect(tournamentId) { refresh() }
+    LaunchedEffect(tournamentId) { refresh(first = true) }
     val playersByEma = basePlayers.associateBy { it.emaId }
     val players = slots[tournamentId].orEmpty()
 
