@@ -125,3 +125,9 @@ data class RoundControlChange(
     /** Tables to mark as completed, like the Completed switch of the table editor. */
     val completeTables: List<Int> = emptyList(),
 )
+
+/**
+ * How far the clock of the server is from the clock of this device ([offsetMs]: server minus device), measured over a
+ * request that took [roundTripMs]. The error is at most half the round trip.
+ */
+data class ServerClockOffset(val offsetMs: Long, val roundTripMs: Long)

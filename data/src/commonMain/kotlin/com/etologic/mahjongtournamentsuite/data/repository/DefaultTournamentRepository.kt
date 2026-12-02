@@ -57,6 +57,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClocks
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
+import com.etologic.mahjongtournamentsuite.domain.model.ServerClockOffset
 import com.etologic.mahjongtournamentsuite.domain.model.TABLE_HAS_ALL_HANDS
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
@@ -1000,6 +1001,19 @@ class DefaultTournamentRepository(
         onSuccess = { AppResult.Success(it) },
         onFailure = { throwable ->
             logger.w(throwable) { "$action failed." }
+            AppResult.Failure(throwable.toTournamentAppError())
+        },
+    )
+
+    override suspend fun serverClockOffset(): AppResult<ServerClockOffset> = runCatching {
+        val sentAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        val serverNowMs = backendApi.serverTime().serverNowMs
+        val receivedAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        ServerClockOffset(offsetMs = serverNowMs - (sentAt + receivedAt) / 2, roundTripMs = receivedAt - sentAt)
+    }.fold(
+        onSuccess = { AppResult.Success(it) },
+        onFailure = { throwable ->
+            logger.w(throwable) { "Reading the time of the server failed." }
             AppResult.Failure(throwable.toTournamentAppError())
         },
     )

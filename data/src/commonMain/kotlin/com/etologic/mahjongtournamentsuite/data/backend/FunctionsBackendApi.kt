@@ -80,6 +80,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.SaveManagedUserReque
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SaveTableStateRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SeatsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SeatsResponseDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.ServerTimeDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SetUserDisabledRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SignInRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SignInResponseDto
@@ -798,6 +799,9 @@ class FunctionsBackendApi(
     )
 
     /** The clocks of the rounds. The public answer stays a few seconds in the CDN. */
+    /** The time of the server, from a route that is never cached. It needs no account. */
+    suspend fun serverTime(): ServerTimeDto = httpClient.get(url("/public/time")).requireSuccessBody()
+
     suspend fun roundClocks(
         idToken: String,
         tournamentId: String,

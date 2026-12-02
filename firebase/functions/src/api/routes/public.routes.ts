@@ -102,6 +102,13 @@ export function publicRouter(): Router {
 
   router.use(rateLimit({ windowMs: 60_000, max: READS_PER_MINUTE }));
 
+  // The time of the server, never cached (Ernesto, 2026-12-02: the clock of the round must be exact). The cached answers
+  // carry a time that can be seconds old, so the apps set their clock only by this one, with the half of the round trip.
+  router.get("/time", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ serverNowMs: Date.now() });
+  });
+
   // Only a public tournament answers. Its cache time comes from its state.
   router.param("tournamentId", (req, res, next, value: string) => {
     try {

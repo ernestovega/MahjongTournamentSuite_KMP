@@ -345,6 +345,11 @@ describe("the clock routes", () => {
     assert.equal(open.status, 200);
     assert.equal(open.body.roundClocks.length, 1);
     assert.match(open.cache, /s-maxage=3/);
+    // The time of the server is never cached: the apps set their clock by it.
+    const time = await call("GET", "/public/time", null);
+    assert.equal(time.status, 200);
+    assert.equal(time.cache, "no-store");
+    assert.ok(Math.abs(time.body.serverNowMs - Date.now()) < 5_000);
     // The tournament carries the clocks too.
     const tournament = await call("GET", `/public/tournaments/${tournamentId}`, null);
     assert.equal(tournament.body.roundClocks[0].startedAtMs, started.body.roundClocks[0].startedAtMs);

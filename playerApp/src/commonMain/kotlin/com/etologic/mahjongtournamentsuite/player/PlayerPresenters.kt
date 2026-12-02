@@ -40,6 +40,7 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.preventBrowserA
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 class PlayerSessionPresenter(
     private val authRepository: AuthRepository,
@@ -154,11 +155,14 @@ class PlayerTournamentPresenter(
         if (cacheOnly) noteCachedRead()
         // The tournament list can be a minute old. The clocks come fresh, so the hand buttons appear soon after the Play.
         // They need no revision, so they go out at the same time as the revisions and not one round trip later.
+        // The time of the server comes from a route that is never cached: the answer of the clocks can be seconds old.
+        // At most once every few minutes (ServerTime.SYNC_EVERY_MS), at the same time as the rest.
+        if (!cacheOnly) launch { ServerTime.sync(tournamentRepository::serverClockOffset) }
         val clocksRequest = async {
             if (cacheOnly) {
                 null
             } else {
-                (tournamentRepository.getRoundClocks(tournamentId) as? AppResult.Success)?.also { ServerTime.learn(it.value.serverNowMs) }
+                tournamentRepository.getRoundClocks(tournamentId) as? AppResult.Success
             }
         }
         // One request answers the revision checks of all the reads below, so it goes first. CACHED reads do not check.
