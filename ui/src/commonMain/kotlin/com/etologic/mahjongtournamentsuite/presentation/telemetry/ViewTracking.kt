@@ -141,6 +141,50 @@ fun rememberCopyTracking(kind: String): () -> Unit {
     }
 }
 
+/**
+ * Counts `dialog_choice` with the button the person chose ([com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDialogChoice]),
+ * the name of the [dialog] and the open screen. Dialogs that ask before going on, like the warning of unsaved
+ * changes, call it from each button.
+ */
+@Composable
+fun rememberDialogChoiceTracking(dialog: String): (choice: String) -> Unit {
+    val telemetry = LocalTelemetry.current
+    val screen = LocalScreenName.current
+    return remember(telemetry, screen, dialog) {
+        { choice ->
+            telemetry.event(
+                TelemetryEvent.DIALOG_CHOICE,
+                buildMap {
+                    put(TelemetryParam.DIALOG, dialog)
+                    put(TelemetryParam.ACTION, choice)
+                    if (screen != null) put(TelemetryParam.SCREEN, screen)
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Counts `ema_player_picked` with how the person picked ([com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEmaPick])
+ * and the open screen. [com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField] calls it.
+ */
+@Composable
+fun rememberEmaPickTracking(): (kind: String) -> Unit {
+    val telemetry = LocalTelemetry.current
+    val screen = LocalScreenName.current
+    return remember(telemetry, screen) {
+        { kind ->
+            telemetry.event(
+                TelemetryEvent.EMA_PLAYER_PICKED,
+                buildMap {
+                    put(TelemetryParam.KIND, kind)
+                    if (screen != null) put(TelemetryParam.SCREEN, screen)
+                },
+            )
+        }
+    }
+}
+
 /** Counts every time the dialog opens and measures how long it stays open. Wrap the dialog in it. */
 @Composable
 fun TrackedDialog(name: String, content: @Composable () -> Unit) {

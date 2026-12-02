@@ -93,6 +93,9 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.domain.model.winnerPoints
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryTimerAlertKind
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
@@ -103,6 +106,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduc
 import com.etologic.mahjongtournamentsuite.presentation.language.ProjectionSettingStorage
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingSnapshot
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,11 +138,11 @@ import kotlin.math.sin
  */
 
 /** The kinds of alert, each with its switch in Timer control. */
-enum class TimerAlertKind(val key: String) {
-    BEST_HAND("bestHand"),
-    CHICKEN_HAND("chickenHand"),
-    BEST_TABLE_SCORE("bestTableScore"),
-    BEST_HAND_SCORE("bestHandScore"),
+enum class TimerAlertKind(val key: String, val telemetryKind: String) {
+    BEST_HAND("bestHand", TelemetryTimerAlertKind.BEST_HAND),
+    CHICKEN_HAND("chickenHand", TelemetryTimerAlertKind.CHICKEN_HAND),
+    BEST_TABLE_SCORE("bestTableScore", TelemetryTimerAlertKind.BEST_TABLE_SCORE),
+    BEST_HAND_SCORE("bestHandScore", TelemetryTimerAlertKind.BEST_HAND_SCORE),
 }
 
 /** One alert for the room. */
@@ -410,6 +414,7 @@ internal fun TimerHandAlerts(
     holdForever: Boolean = false,
     remainingMs: () -> Long? = { null },
 ) {
+    val telemetry = LocalTelemetry.current
     val switches by TimerAlertSettings.all.collectAsState()
     val queue = remember { mutableStateListOf<ShownTimerAlert>().apply { addAll(initialAlerts) } }
     if (presenter != null) {
@@ -447,6 +452,8 @@ internal fun TimerHandAlerts(
         shown = current
         visibility.targetState = true
         if (holdForever) return@LaunchedEffect
+        // Each projection counts the alert it shows; the screenshots, which hold it, count nothing.
+        telemetry.event(TelemetryEvent.TIMER_ALERT_SHOWN, mapOf(TelemetryParam.KIND to current.alert.kind.telemetryKind))
         delay(TIMER_ALERT_SHOW_MS)
         visibility.targetState = false
         delay(TIMER_ALERT_EXIT_MS.toLong() + 150)
