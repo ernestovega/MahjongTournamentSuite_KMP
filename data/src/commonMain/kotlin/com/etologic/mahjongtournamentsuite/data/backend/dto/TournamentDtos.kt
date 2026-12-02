@@ -604,6 +604,10 @@ data class RoundClockDto(
     val adjustMs: Long = 0,
 )
 
+/** The time of the server, never cached: the apps set their clock by it. */
+@Serializable
+data class ServerTimeDto(val serverNowMs: Long)
+
 @Serializable
 data class RoundClocksResponseDto(
     val roundClocks: List<RoundClockDto> = emptyList(),

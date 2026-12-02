@@ -59,6 +59,7 @@ class TableQrLinkPresenterTest {
         when (method.name) {
             "listMyTournamentSlots" -> AppResult.Success(slots)
             "listTournaments" -> AppResult.Success(listOf(tournament))
+            "serverClockOffset" -> AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.ServerClockOffset(0, 10))
             "getRoundClocks" -> AppResult.Success(RoundClocks(clocks, 0))
             "listTournamentTables" -> AppResult.Success(tables)
             else -> error("Unexpected call ${method.name}")

@@ -42,14 +42,7 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/domain/repository/TournamentRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="80" column="95" source="standard:function-signature" />
-        <error line="87" column="111" source="standard:function-signature" />
-        <error line="109" column="98" source="standard:function-signature" />
-        <error line="117" column="119" source="standard:function-signature" />
-        <error line="151" column="102" source="standard:function-signature" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/domain/usecase/CalculateStatisticsUseCase.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="81" column="95" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/domain/usecase/CalculateTournamentRankingsUseCase.kt">
         <error line="3" column="1" source="standard:import-ordering" />

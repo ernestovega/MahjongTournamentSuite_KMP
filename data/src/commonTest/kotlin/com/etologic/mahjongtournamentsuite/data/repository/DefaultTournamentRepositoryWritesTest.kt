@@ -66,6 +66,7 @@ class DefaultTournamentRepositoryWritesTest {
                 )
                 path.endsWith("/rounds") -> jsonResponse("""{"rounds":[{"roundId":1},{"roundId":2}]}""")
                 path.endsWith("/complete-open-tables") -> jsonResponse("""{"completed":3}""")
+                path == "/public/time" -> jsonResponse("""{"serverNowMs":${kotlin.time.Clock.System.now().toEpochMilliseconds() + 60_000}}""")
                 path.endsWith("/clock") || path.endsWith("/control") || path.endsWith("/round-clocks") -> jsonResponse(CLOCKS)
                 path.endsWith("/table-qr-codes") || path.endsWith("/id-list") || path.endsWith("/score-sheets") ->
                     respond(ByteReadChannel("%PDF $path"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/pdf"))
@@ -291,6 +292,16 @@ class DefaultTournamentRepositoryWritesTest {
     }
 
     @Test
+    fun theTimeOfTheServerComesFromTheRouteWithoutCacheAtTheMiddleOfTheRoundTrip() = runTest {
+        val server = Server()
+        val offset = assertIs<AppResult.Success<*>>(repository(server).serverClockOffset()).value as com.etologic.mahjongtournamentsuite.domain.model.ServerClockOffset
+
+        assertTrue(offset.offsetMs in 55_000..60_000, "offset ${offset.offsetMs}")
+        assertTrue(offset.roundTripMs >= 0)
+        assertEquals(listOf("GET /public/time"), server.requests)
+    }
+
+    @Test
     fun theOwnTournamentsGiveTheSlotsAndTheWaitingRegistrations() = runTest {
         val repository = repository(Server())
 
@@ -307,6 +318,7 @@ class DefaultTournamentRepositoryWritesTest {
         assertIs<AppResult.Failure>(repository.updateRoundClock("t1", 1, RoundClockAction.Stop))
         assertIs<AppResult.Failure>(repository.updateRoundControl("t1", 1, RoundControlChange(seats = ControlMode.OPEN)))
         assertIs<AppResult.Failure>(repository.getRoundClocks("t1"))
+        assertIs<AppResult.Failure>(repository.serverClockOffset())
         assertIs<AppResult.Failure>(repository.setPlayerSubstitution("t1", 5, null))
         assertIs<AppResult.Failure>(repository.listMyTournaments())
     }

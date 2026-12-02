@@ -162,6 +162,7 @@ export const MATRIX: Array<[string, string, Access]> = [
   ["GET", "/public/statistics/persons/:emaId", "PUBLIC"],
   ["GET", "/public/statistics/persons/:emaId/standings", "PUBLIC"],
   ["GET", "/public/players", "PUBLIC"],
+  ["GET", "/public/time", "PUBLIC"],
   ["GET", "/public/countries", "PUBLIC"],
   ["GET", "/me/", "SIGNED_IN"],
 ];

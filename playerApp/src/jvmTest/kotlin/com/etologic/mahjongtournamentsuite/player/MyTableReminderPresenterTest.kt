@@ -48,6 +48,7 @@ class MyTableReminderPresenterTest {
         when (method.name) {
             "listMyTournamentSlots" -> AppResult.Success(slots)
             "listTournaments" -> AppResult.Success(tournaments)
+            "serverClockOffset" -> AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.ServerClockOffset(0, 10))
             "getRoundClocks" -> AppResult.Success(RoundClocks(clocks[args[0]].orEmpty(), 0))
             "listTournamentTables" -> AppResult.Success(tables.filter { it.roundId == args[1] })
             else -> error("Unexpected call ${method.name}")

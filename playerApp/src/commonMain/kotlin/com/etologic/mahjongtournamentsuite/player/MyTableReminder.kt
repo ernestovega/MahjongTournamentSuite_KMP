@@ -139,8 +139,8 @@ class MyTableReminderPresenter(private val tournamentRepository: TournamentRepos
         for (slot in slots) {
             val listed = tournaments[slot.tournamentId]?.takeUnless { it.isCompleted } ?: continue
             // The listed tournament can be a minute old. The clocks come fresh, as on the tournament screen.
+            ServerTime.sync(tournamentRepository::serverClockOffset)
             val answer = (tournamentRepository.getRoundClocks(listed.id) as? AppResult.Success)?.value
-            answer?.let { ServerTime.learn(it.serverNowMs) }
             val tournament = answer?.let { listed.copy(roundClocks = it.clocks, roundControls = it.controls) } ?: listed
             val roundId = tournament.reminderRound(tournament.currentVenueDateTime()) ?: continue
             val tables = (tournamentRepository.listTournamentTables(tournament.id, roundId) as? AppResult.Success)?.value ?: continue
