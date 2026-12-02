@@ -280,6 +280,7 @@
     <string name="preg_edit">Edit</string>
     <string name="preg_register">Register</string>
     <string name="preg_no_ema">I have no EMA number</string>
+    <string name="preg_account_without_ema">Your account has no EMA number. Register with “I have no EMA number”.\nIf you already have one, ask the organization to add it to your account.</string>
     <string name="preg_search_ema">Search</string>
     <string name="preg_empty">Nobody has registered yet.</string>
     <string name="preg_no_matches">Nobody matches the search.</string>

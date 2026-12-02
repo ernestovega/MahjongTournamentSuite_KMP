@@ -305,6 +305,20 @@ class RegistrationActionsUiTest {
     }
 
     @Test
+    fun anAccountWithoutAnEmaNumberOnlyHasIHaveNoEmaNumberAndTheContact() = runComposeUiTest {
+        show(
+            RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList()))),
+            auth = account(signedIn = true),
+            shown = teamsTournament.copy(venue = TournamentVenue(contactEmail = "org@x.es")),
+        )
+        waitFor("Your account has no EMA number.")
+        waitFor("ask the organization to add it to your account")
+        onNodeWithTag("registration-register").assertDoesNotExist()
+        onNodeWithTag("registration-no-ema").assertExists()
+        onNodeWithTag("registration-contact").assertExists()
+    }
+
+    @Test
     fun aSignedInPersonWithoutAnEmaNumberUsesTheEmailOfTheAccount() = runComposeUiTest {
         val open = openSettings.copy(closesOn = null)
         val repository = RecordingRegistrations(
@@ -553,6 +567,10 @@ class RegistrationActionsUiTest {
         // The email of the account shows only to the account itself.
         assertEquals("dani@x.es", presenter.loadMyEmail())
         assertNull(PlayerRegistrationPresenter(repository, account(signedIn = false), emaRegistry).loadMyEmail())
+        // Who registers: a guest, an account with an EMA number, or one without.
+        assertEquals(AccountEma.GUEST, PlayerRegistrationPresenter(repository, account(signedIn = false), emaRegistry).accountEma())
+        assertEquals(AccountEma.WITH_EMA, PlayerRegistrationPresenter(repository, account(signedIn = true, emaId = "10990007"), emaRegistry).accountEma())
+        assertEquals(AccountEma.WITHOUT_EMA, presenter.accountEma())
     }
 
     @Test

@@ -280,6 +280,7 @@
     <string name="preg_edit">Redigera</string>
     <string name="preg_register">Anmäl mig</string>
     <string name="preg_no_ema">Jag har inget EMA-nummer</string>
+    <string name="preg_account_without_ema">Ditt konto har inget EMA-nummer. Anmäl dig med ”Jag har inget EMA-nummer”.\nOm du redan har ett, be organisationen lägga till det på ditt konto.</string>
     <string name="preg_search_ema">Sök</string>
     <string name="preg_empty">Ingen har anmält sig än.</string>
     <string name="preg_no_matches">Ingen matchar sökningen.</string>

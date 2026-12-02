@@ -280,6 +280,7 @@
     <string name="preg_edit">Bewerken</string>
     <string name="preg_register">Inschrijven</string>
     <string name="preg_no_ema">Ik heb geen EMA-nummer</string>
+    <string name="preg_account_without_ema">Je account heeft geen EMA-nummer. Schrijf je in met 'Ik heb geen EMA-nummer'.\nHeb je er al een, vraag de organisatie dan om het aan je account toe te voegen.</string>
     <string name="preg_search_ema">Zoeken</string>
     <string name="preg_empty">Er heeft zich nog niemand ingeschreven.</string>
     <string name="preg_no_matches">Niemand komt overeen met de zoekopdracht.</string>
