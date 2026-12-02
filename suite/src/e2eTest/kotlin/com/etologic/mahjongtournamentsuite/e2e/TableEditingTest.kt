@@ -79,8 +79,19 @@ class TableEditingTest : AdminE2eTest() {
     }
 
     /** The switches above the rows are "Manual scores" and then "Completed". The rows follow with one "Done" box each. */
-    private fun tickTableCompleted() {
-        c.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState))[1].performClick()
+    private fun tickTableCompleted(refused: Boolean = false) {
+        val toggles = c.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState))
+        if (refused) {
+            toggles[1].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            return
+        }
+        // By its click action and until it is on: on Android a touch can be lost.
+        fun isOn() = toggles.fetchSemanticsNodes()[1].config[SemanticsProperties.ToggleableState] == androidx.compose.ui.state.ToggleableState.On
+        repeat(3) {
+            if (!isOn()) toggles[1].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            runCatching { c.waitUntil(timeoutMillis = 5_000) { isOn() } }
+        }
+        check(isOn()) { "The table did not turn completed" }
     }
 
     /** East and South of the last table. The seed decides who they are. */
@@ -237,7 +248,7 @@ class TableEditingTest : AdminE2eTest() {
     fun completedSwitchRefusesWhileAHandIsInvalid() = e2e {
         openLastTable()
         chooseWinner(winner)
-        tickTableCompleted()
+        tickTableCompleted(refused = true)
         c.waitForText("This hand is invalid and cannot be marked as done or completed.", substring = true)
         c.clickButton("Save")
         c.waitForText("15 of 16 hands done.")

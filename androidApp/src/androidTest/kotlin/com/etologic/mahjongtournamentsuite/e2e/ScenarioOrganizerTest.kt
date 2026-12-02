@@ -1528,7 +1528,18 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     private fun cell(handId: Int, field: String) = c.onNode(hasTestTag("hand-$handId-$field"), useUnmergedTree = true)
 
     private fun tapCell(handId: Int, field: String) {
-        cell(handId, field).apply { runCatching { performScrollTo() } }.performTouchInput { click(center) }
+        // A touch can fail to go in while the screen recomposes (game day 2-dic): the editor waits and taps again, and
+        // the last time uses the click action of the button.
+        for (attempt in 1..3) {
+            val tapped = runCatching {
+                cell(handId, field).apply { runCatching { performScrollTo() } }.performTouchInput { click(center) }
+            }
+            if (tapped.isSuccess) break
+            if (tapped.exceptionOrNull()?.message?.contains("Failed to inject touch input") != true) tapped.getOrThrow()
+            c.waitForIdle()
+            Thread.sleep(500)
+            if (attempt == 3) cell(handId, field).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        }
         c.waitForIdle()
     }
 
