@@ -4,10 +4,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
@@ -46,7 +51,13 @@ class TableHandsCardUiTest {
     )
 
     private fun ComposeUiTest.show(editor: TableManagerEditorState) {
+        val state = mutableStateOf(editor)
+        showState(state)
+    }
+
+    private fun ComposeUiTest.showState(state: MutableState<TableManagerEditorState>) {
         setContent {
+            val editor = state.value
             CompositionLocalProvider(LocalThemeController provides ThemeController(ThemePreference.Light, false, {})) {
                 MtsTheme(useDarkTheme = false) {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -76,5 +87,21 @@ class TableHandsCardUiTest {
         editor.hands[1].isDone = true
         waitForIdle()
         assertEquals(2, editor.hands.count { it.isDone })
+    }
+
+    /** A hand saved on another device brings new data for the table: the hand the user opened stays open (2-dic). */
+    @Test
+    fun anOpenHandStaysOpenWhenTheTableComesAgainFromTheServer() = runComposeUiTest {
+        val done = { id: Int -> hand(id).copy(isDone = true) }
+        val state = mutableStateOf(TableManagerEditorState.from(table, listOf(done(1), done(2), hand(3))))
+        showState(state)
+        onNodeWithContentDescription("Open hand 1").performClick()
+        waitForIdle()
+        assertTrue(onAllNodesWithContentDescription("Close hand 1").fetchSemanticsNodes().isNotEmpty())
+
+        state.value = TableManagerEditorState.from(table.copy(version = 2), listOf(done(1), done(2), done(3), hand(4)))
+        waitForIdle()
+
+        assertTrue(onAllNodesWithContentDescription("Close hand 1").fetchSemanticsNodes().isNotEmpty())
     }
 }

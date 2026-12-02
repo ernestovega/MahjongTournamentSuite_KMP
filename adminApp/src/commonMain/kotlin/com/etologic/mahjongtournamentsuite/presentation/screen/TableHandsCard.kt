@@ -176,9 +176,12 @@ internal fun TableHandsCard(
         val seatShortNames = seatFullNames.map { it.substringBefore(' ') }
         // One hand is open: the first one that is not done. Ticking Done closes it and opens the next one.
         val doneStates = editor.hands.map { it.isDone }
-        // Null until the user or Done changes it: the hands can arrive after the first composition.
-        var chosenExpandedIds by remember(editor) { mutableStateOf<Set<Int>?>(null) }
-        val expandedIds = chosenExpandedIds ?: setOfNotNull(editor.hands.firstOrNull { !it.isDone }?.handId)
+        // Null until the user or Done changes it: the hands can arrive after the first composition. It belongs to the table,
+        // not to its data: a hand saved on another device brings new data, and the hands the user opened stay open
+        // (2026-12-02).
+        var chosenExpandedIds by remember(editor.roundId, editor.tableId) { mutableStateOf<Set<Int>?>(null) }
+        val handIds = editor.hands.map { it.handId }.toSet()
+        val expandedIds = chosenExpandedIds?.intersect(handIds) ?: setOfNotNull(editor.hands.firstOrNull { !it.isDone }?.handId)
         var previousDone by remember(editor) { mutableStateOf(doneStates) }
         LaunchedEffect(doneStates) {
             val newlyDone = editor.hands.filterIndexed { i, hand -> hand.isDone && previousDone.getOrNull(i) == false }
