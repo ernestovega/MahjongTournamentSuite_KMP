@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -80,10 +79,11 @@ fun EmaPlayerSearchField(
     val firstAvailable = matches.indices.firstOrNull { reasons[it] == null }?.let(matches::get)
     val trackPick = rememberEmaPickTracking()
     Column(modifier) {
-        OutlinedTextField(
+        // Inside FieldTitlesAbove the label is a title above the field, as in the forms.
+        MtsOutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            label = label?.let { { Text(it) } },
+            title = label,
             placeholder = placeholder?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             supportingText = supportingText?.let { { Text(it) } },
             singleLine = true,

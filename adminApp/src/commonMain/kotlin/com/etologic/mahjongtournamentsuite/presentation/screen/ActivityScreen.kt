@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ActivityOrigin
 import com.etologic.mahjongtournamentsuite.domain.model.ActivitySource
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
@@ -176,7 +176,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.activity_version
 import mahjongtournamentsuite.adminapp.generated.resources.app_activity
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.errors_reload
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -263,6 +262,7 @@ fun ActivityScreen(
     var searchText by rememberSaveable { mutableStateOf("") }
     var appliedSearch by rememberSaveable { mutableStateOf("") }
     var openEntryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     var restoreEntryId by remember { mutableStateOf<String?>(null) }
     var reloadCount by remember { mutableStateOf(0) }
     // Pulling the list down reads it again, like the Reload button.
@@ -356,31 +356,18 @@ fun ActivityScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-                // The filters hide when the list scrolls down and show when it scrolls up.
+                // The search and the FILTERS button hide when the list scrolls down and show when it scrolls up.
                 val filtersBar: @Composable () -> Unit = {
-                    ActivityFiltersBar(
-                        searchText = searchText,
-                        onSearchText = { searchText = it },
-                        tournaments = tournaments,
-                        tournamentId = tournamentId,
-                        onTournament = { tournamentId = it },
-                        source = source,
-                        onSource = { sourceName = it.name },
-                        origin = origin,
-                        onOrigin = { originName = it?.name },
-                        fromMillis = fromMillis,
-                        toMillis = toMillis,
-                        onPickPeriod = { periodPicker = it },
-                        onClearPeriod = {
-                            fromMillis = null
-                            toMillis = null
-                        },
-                        personName = if (personUid == null) null else personName ?: personUid,
-                        onClearPerson = {
-                            personUid = null
-                            personName = null
-                        },
-                    )
+                    Row(Modifier.fillMaxWidth().appFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // Any text of an entry: a player, a person, a tournament, a value.
+                        AdminSearchField(
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            clearDescription = stringResource(Res.string.activity_search_clear),
+                            modifier = Modifier.weight(1f),
+                        )
+                        FiltersButton(activeCount = filter.activeCount(), onClick = { filtersOpen = true })
+                    }
                 }
                 ActivityTable(
                     filters = filtersBar,
@@ -397,6 +384,32 @@ fun ActivityScreen(
                     },
                 )
             }
+        }
+    }
+
+    if (filtersOpen) {
+        FiltersPage(name = "ActivityFilters", shownCount = null, onBack = { filtersOpen = false }) {
+            ActivityFilterControls(
+                tournaments = tournaments,
+                tournamentId = tournamentId,
+                onTournament = { tournamentId = it },
+                source = source,
+                onSource = { sourceName = it.name },
+                origin = origin,
+                onOrigin = { originName = it?.name },
+                fromMillis = fromMillis,
+                toMillis = toMillis,
+                onPickPeriod = { periodPicker = it },
+                onClearPeriod = {
+                    fromMillis = null
+                    toMillis = null
+                },
+                personName = if (personUid == null) null else personName ?: personUid,
+                onClearPerson = {
+                    personUid = null
+                    personName = null
+                },
+            )
         }
     }
 
@@ -427,10 +440,18 @@ fun ActivityScreen(
     }
 }
 
+/** How many filters are on, for the FILTERS button. The search does not count: it is beside the button. */
+private fun ActivityFilter.activeCount(): Int = listOf(
+    tournamentId != null,
+    uid != null,
+    source != ActivitySource.ALL,
+    origin != null,
+    fromMillis != null || toMillis != null,
+).count { it }
+
+/** The filters of Activity, in the filters page: the tournament, the period, the type, the origin and the person. */
 @Composable
-private fun ActivityFiltersBar(
-    searchText: String,
-    onSearchText: (String) -> Unit,
+private fun ActivityFilterControls(
     tournaments: List<Tournament>,
     tournamentId: String,
     onTournament: (String) -> Unit,
@@ -479,28 +500,10 @@ private fun ActivityFiltersBar(
             }
         }
     }
-    // Any text of an entry: a player, a person, a tournament, a value.
-    val searchField: @Composable () -> Unit = {
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = onSearchText,
-            label = { Text(stringResource(Res.string.search)) },
-            singleLine = true,
-            trailingIcon = {
-                if (searchText.isNotEmpty()) {
-                    FocusedIconButton(onClick = { onSearchText("") }) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.activity_search_clear))
-                    }
-                }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
     BoxWithConstraints(Modifier.fillMaxWidth().appFocusGroup()) {
         if (maxWidth >= WIDE_FILTERS_MIN_WIDTH) {
             // Two equal columns, so each row lines up: tournament over type on the left, period over origin on the right.
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                searchField()
                 Row(horizontalArrangement = Arrangement.spacedBy(FILTER_COLUMN_GAP), verticalAlignment = Alignment.Bottom) {
                     tournamentField(Modifier.weight(1f))
                     periodGroup(Modifier.weight(1f))
@@ -523,7 +526,6 @@ private fun ActivityFiltersBar(
         } else {
             // One column on a phone. Each filter takes one full line, and the lists of options become menus.
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                searchField()
                 tournamentField(Modifier.fillMaxWidth())
                 periodGroup(Modifier.fillMaxWidth())
                 SelectField(

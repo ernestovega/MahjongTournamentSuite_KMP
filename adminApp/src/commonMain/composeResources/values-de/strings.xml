@@ -168,7 +168,6 @@
     <string name="done">Erledigt</string>
     <string name="total_scores">Ergebnis</string>
     <string name="calculated_from_hands_trophies_show_the">Aus den Händen berechnet.\nDie goldenen, silbernen und bronzenen Hände zeigen die besten Hände des Turniers, die dieser Tisch hält.</string>
-    <string name="show_how_the_chicken_and_best">Zeigen, wie die Werte für Hühnerhände und beste Hände berechnet werden</string>
     <string name="save_and_next_table">Speichern und nächster Tisch</string>
     <string name="preview_tournament">Turniervorschau</string>
     <string name="ema_report">EMA-Bericht</string>
@@ -391,7 +390,6 @@
     <string name="place_field_city">Stadt</string>
     <string name="logo_unknown_dimensions">Unbekannte Abmessungen</string>
     <string name="logo_decoded">%1$s dekodiert</string>
-    <string name="show_info_for">Informationen zu %1$s anzeigen</string>
     <string name="time_zone_hint">Zeitzone des Austragungsorts, zum Beispiel Europe/Madrid. Die Rundenzeiten nutzen sie.</string>
     <string name="match_duration_minutes">Spieldauer (Minuten)</string>
     <string name="match_duration_hint">1 bis 600 Minuten, normalerweise 90 bis 120.\nEin Tisch endet so lange nach dem Beginn seiner Runde.</string>
@@ -508,7 +506,6 @@
     <string name="entry_penalty_n">Strafe %1$d</string>
     <string name="remove_penalty_of_hand">Strafe %1$d von Hand %2$d entfernen</string>
     <string name="date_to">Bis</string>
-    <string name="show_information">Informationen anzeigen</string>
     <string name="not_used_manual">Bei manuellen Ergebnissen nicht verwendet</string>
     <string name="fold_hands">Hände einklappen</string>
     <string name="unfold_hands">Hände ausklappen</string>
@@ -628,6 +625,9 @@
     <string name="errors_prod_only">Nur Produktion</string>
     <string name="errors_sort_latest">Neueste zuerst</string>
     <string name="errors_sort_frequent">Häufigste</string>
+    <string name="errors_filter_app">App</string>
+    <string name="errors_filter_platform">Plattform</string>
+    <string name="errors_filter_sort">Reihenfolge</string>
     <string name="errors_col_last">Zuletzt gesehen</string>
     <string name="errors_col_problem">Problem</string>
     <string name="errors_col_where">Wo</string>
@@ -1377,6 +1377,8 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="players_filters_count">Filter %1$d</string>
     <string name="players_clear_filters">Filter löschen</string>
     <string name="players_show_n">%1$d Spieler zeigen</string>
+    <string name="filters_show">Ergebnisse anzeigen</string>
+    <string name="filters_show_n">%1$d anzeigen</string>
     <string name="players_count_shown">%1$d Spieler</string>
     <string name="players_select_player">%1$s auswählen</string>
     <string name="players_mark_paid">Als bezahlt markieren</string>

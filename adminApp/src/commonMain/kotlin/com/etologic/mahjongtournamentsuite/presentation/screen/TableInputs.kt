@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.pointer.pointerInput
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
@@ -10,7 +11,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -31,25 +31,21 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.focusRing
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.HelpText
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.player_n
-import mahjongtournamentsuite.adminapp.generated.resources.show_info_for
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,33 +61,29 @@ internal fun LabeledSwitch(
         modifier = Modifier,
         interactionSource = interactionSource,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        // What the switch does is written under its name, always visible (Ernesto, 2026-12-02: no more info icons).
+        MtsSwitchRow(
+            checked = checked,
+            enabled = enabled,
+            onCheckedChange = onCheckedChange,
+            gap = 8.dp,
+            interactionSource = interactionSource,
+            modifier = Modifier.widthIn(max = LABELED_SWITCH_MAX_WIDTH),
         ) {
-            MtsSwitchRow(
-                checked = checked,
-                enabled = enabled,
-                onCheckedChange = onCheckedChange,
-                gap = 4.dp,
-                interactionSource = interactionSource,
-                modifier = Modifier.weight(1f, fill = false),
-            ) {
+            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = label,
-                    // A long name wraps, so the switch and the info icon stay in the row.
-                    modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                HelpText(description)
             }
-            InfoTooltipIcon(
-                description = description,
-                contentDescription = stringResource(Res.string.show_info_for, label),
-            )
         }
     }
 }
+
+/** The widest a switch with its description gets, so the text wraps beside the card title. */
+private val LABELED_SWITCH_MAX_WIDTH = 320.dp
 
 @Composable
 internal fun HandToggleControl(

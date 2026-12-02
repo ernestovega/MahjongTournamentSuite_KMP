@@ -163,7 +163,6 @@
     <string name="changed_title">The table changed</string>
     <string name="changed_not_saved">Your hand is not saved. Check the data of the server below.</string>
     <string name="changed_table_now">Table now</string>
-    <string name="changed_table_row">%1$s %2$s: %3$s (%4$s points)</string>
     <string name="changed_saved_hands">Saved hands: %1$d of %2$d</string>
     <string name="changed_last_hand_from">Last hand %1$d: %2$s won with %3$d from %4$s</string>
     <string name="changed_last_hand_self">Last hand %1$d: %2$s won with %3$d (self-draw)</string>

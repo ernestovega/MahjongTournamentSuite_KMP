@@ -20,6 +20,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CUR
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.struckThrough
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
@@ -46,7 +47,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
@@ -56,7 +56,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -157,7 +156,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.assign
 import mahjongtournamentsuite.adminapp.generated.resources.assign_all_before_id_cards
 import mahjongtournamentsuite.adminapp.generated.resources.assign_all_before_id_list
 import mahjongtournamentsuite.adminapp.generated.resources.clear
-import mahjongtournamentsuite.adminapp.generated.resources.clear_search
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.edit_account
 import mahjongtournamentsuite.adminapp.generated.resources.edit_email
@@ -173,7 +171,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.round
 import mahjongtournamentsuite.adminapp.generated.resources.save
 import mahjongtournamentsuite.adminapp.generated.resources.save_id_cards
 import mahjongtournamentsuite.adminapp.generated.resources.save_id_list
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.substitute
 import mahjongtournamentsuite.adminapp.generated.resources.substitution
 import mahjongtournamentsuite.adminapp.generated.resources.tables
@@ -966,21 +963,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                 if (players.isNotEmpty()) {
                                     HideOnScrollTabs {
                                         Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                                            OutlinedTextField(
+                                            AdminSearchField(
                                                 value = searchQuery,
                                                 onValueChange = { searchQuery = it },
-                                                label = { Text(stringResource(Res.string.search)) },
-                                                singleLine = true,
-                                                trailingIcon = if (searchQuery.isNotEmpty()) {
-                                                    {
-                                                        IconButton(onClick = {
-                                                            searchQuery = ""
-                                                            searchFocusRequester.requestFocus()
-                                                        }) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search)) }
-                                                    }
-                                                } else {
-                                                    null
-                                                },
+                                                onClear = { searchFocusRequester.requestFocus() },
                                                 modifier = Modifier.weight(1f).focusRequester(searchFocusRequester),
                                             )
                                             // Without the panel, the groups and the filters open over the whole screen.

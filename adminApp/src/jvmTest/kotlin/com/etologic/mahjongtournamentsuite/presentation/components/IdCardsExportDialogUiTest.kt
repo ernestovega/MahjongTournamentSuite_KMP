@@ -175,9 +175,9 @@ class IdCardsExportDialogUiTest {
     }
 
     @Test
-    fun onAPhoneRestoreIsAnIcon() = runComposeUiTest {
+    fun onAPhoneRestoreIsAButtonAtTheEnd() = runComposeUiTest {
         dialog(IdCardSheetLayout(landscape = true), compact = true)
-        press(onNodeWithContentDescription("Restore settings"))
+        press(onNodeWithText("Restore settings"))
         assertFalse(export()!!.landscape)
     }
 

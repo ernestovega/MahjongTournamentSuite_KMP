@@ -163,7 +163,6 @@
     <string name="changed_title">Il tavolo è cambiato</string>
     <string name="changed_not_saved">La tua mano non è salvata. Controlla qui sotto i dati del server.</string>
     <string name="changed_table_now">Tavolo adesso</string>
-    <string name="changed_table_row">%1$s %2$s: %3$s (%4$s punti)</string>
     <string name="changed_saved_hands">Mani salvate: %1$d su %2$d</string>
     <string name="changed_last_hand_from">Ultima mano %1$d: %2$s ha vinto con %3$d sullo scarto di %4$s</string>
     <string name="changed_last_hand_self">Ultima mano %1$d: %2$s ha vinto con %3$d (dal muro)</string>

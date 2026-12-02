@@ -93,6 +93,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.EmaPlayerDeleteResult
 import com.etologic.mahjongtournamentsuite.domain.model.EmaPlayerTournaments
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
@@ -103,6 +104,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaCountryDropdown
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
@@ -112,6 +114,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
@@ -143,7 +146,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.all_countries
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.choose_a_player_in_the_list
 import mahjongtournamentsuite.adminapp.generated.resources.clear
-import mahjongtournamentsuite.adminapp.generated.resources.clear_search
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.done
@@ -191,7 +193,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.reactivate_player
 import mahjongtournamentsuite.adminapp.generated.resources.remove_country_filter
 import mahjongtournamentsuite.adminapp.generated.resources.save
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.search_country
 import mahjongtournamentsuite.adminapp.generated.resources.show_player
 import mahjongtournamentsuite.adminapp.generated.resources.status
@@ -606,81 +607,84 @@ fun PlayerBaseScreen(navController: NavHostController) {
         }
 
         TrackedDialog("EditPlayer") {
-            AlertDialog(
-                modifier = Modifier.appFocusGroup(),
-                onDismissRequest = ::closeEdit,
-                title = { MtsDialogTitle(stringResource(Res.string.edit_player)) },
-                text = {
-                    val editScrollState = rememberScrollState()
-                    Box(modifier = Modifier.heightIn(max = 620.dp)) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .dialogVerticalScroll(editScrollState),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            OutlinedTextField(
-                                value = emaId,
-                                onValueChange = { emaId = it.toDigitsInput(8) },
-                                label = { Text(stringResource(Res.string.ema_number)) },
-                                enabled = canEditEmaNumber && !saving,
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().focusRequester(editFocusRequester),
-                            )
-                            OutlinedTextField(
-                                value = firstName,
-                                onValueChange = { firstName = it },
-                                label = { Text(stringResource(Res.string.first_name)) },
-                                enabled = !saving,
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedTextField(
-                                value = lastName,
-                                onValueChange = { lastName = it },
-                                label = { Text(stringResource(Res.string.last_name)) },
-                                enabled = !saving,
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            EmaCountryDropdown(
-                                selectedCode = country,
-                                onCountrySelected = { country = it },
-                                enabled = !saving,
-                                label = stringResource(Res.string.country),
-                                allowNoCountry = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            TournamentOptionSwitch(
-                                label = stringResource(Res.string.player_hidden_from_public),
-                                description = stringResource(Res.string.player_hidden_from_public_description),
-                                checked = hiddenFromPublic,
-                                enabled = !saving,
-                                onCheckedChange = { hiddenFromPublic = it },
-                            )
-                            // Only a deactivated player shows it. Turning it off reactivates the player.
-                            if (selected.disabled) {
-                                TournamentOptionSwitch(
-                                    label = stringResource(Res.string.player_disabled),
-                                    description = stringResource(Res.string.player_disabled_description),
-                                    checked = disabled,
-                                    enabled = canDelete && !saving,
-                                    onCheckedChange = { disabled = it },
+            // Each field has its title above it, as in the forms (Ernesto, 2026-12-02).
+            FieldTitlesAbove {
+                AlertDialog(
+                    modifier = Modifier.appFocusGroup(),
+                    onDismissRequest = ::closeEdit,
+                    title = { MtsDialogTitle(stringResource(Res.string.edit_player)) },
+                    text = {
+                        val editScrollState = rememberScrollState()
+                        Box(modifier = Modifier.heightIn(max = 620.dp)) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .dialogVerticalScroll(editScrollState),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                MtsOutlinedTextField(
+                                    value = emaId,
+                                    onValueChange = { emaId = it.toDigitsInput(8) },
+                                    title = stringResource(Res.string.ema_number),
+                                    enabled = canEditEmaNumber && !saving,
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth().focusRequester(editFocusRequester),
                                 )
-                            }
-                            MtsDialogScrollButtons {
-                                Button(
-                                    enabled = !saving && hasPlayerChanges,
-                                    onClick = { save() },
-                                ) { ButtonText(stringResource(Res.string.save)) }
+                                MtsOutlinedTextField(
+                                    value = firstName,
+                                    onValueChange = { firstName = it },
+                                    title = stringResource(Res.string.first_name),
+                                    enabled = !saving,
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                MtsOutlinedTextField(
+                                    value = lastName,
+                                    onValueChange = { lastName = it },
+                                    title = stringResource(Res.string.last_name),
+                                    enabled = !saving,
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                EmaCountryDropdown(
+                                    selectedCode = country,
+                                    onCountrySelected = { country = it },
+                                    enabled = !saving,
+                                    label = stringResource(Res.string.country),
+                                    allowNoCountry = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                TournamentOptionSwitch(
+                                    label = stringResource(Res.string.player_hidden_from_public),
+                                    description = stringResource(Res.string.player_hidden_from_public_description),
+                                    checked = hiddenFromPublic,
+                                    enabled = !saving,
+                                    onCheckedChange = { hiddenFromPublic = it },
+                                )
+                                // Only a deactivated player shows it. Turning it off reactivates the player.
+                                if (selected.disabled) {
+                                    TournamentOptionSwitch(
+                                        label = stringResource(Res.string.player_disabled),
+                                        description = stringResource(Res.string.player_disabled_description),
+                                        checked = disabled,
+                                        enabled = canDelete && !saving,
+                                        onCheckedChange = { disabled = it },
+                                    )
+                                }
+                                MtsDialogScrollButtons {
+                                    Button(
+                                        enabled = !saving && hasPlayerChanges,
+                                        onClick = { save() },
+                                    ) { ButtonText(stringResource(Res.string.save)) }
 
-                                TextButton(enabled = !saving, onClick = ::closeEdit) { ButtonText(stringResource(Res.string.cancel)) }
+                                    TextButton(enabled = !saving, onClick = ::closeEdit) { ButtonText(stringResource(Res.string.cancel)) }
+                                }
                             }
                         }
-                    }
-                },
-                confirmButton = ButtonsInContent,
-            )
+                    },
+                    confirmButton = ButtonsInContent,
+                )
+            }
         }
     }
 
@@ -693,86 +697,89 @@ fun PlayerBaseScreen(navController: NavHostController) {
         }
 
         TrackedDialog("NewPlayer") {
-            AlertDialog(
-                modifier = Modifier.appFocusGroup(),
-                onDismissRequest = { if (!saving) showNewPlayerDialog = false },
-                title = { MtsDialogTitle(stringResource(Res.string.new_player)) },
-                text = {
-                    val newPlayerScrollState = rememberScrollState()
-                    Box(modifier = Modifier.heightIn(max = 620.dp)) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .dialogVerticalScroll(newPlayerScrollState),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            newPlayerError?.let { AppErrorDialog(it, onDismiss = { newPlayerError = null }) }
-                            OutlinedTextField(
-                                value = newEmaId,
-                                onValueChange = {
-                                    newEmaId = it.toDigitsInput(8)
-                                    newPlayerError = null
-                                },
-                                label = { Text(stringResource(Res.string.ema_number)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().focusRequester(newEmaFocusRequester),
-                            )
-                            OutlinedTextField(
-                                value = newFirstName,
-                                onValueChange = {
-                                    newFirstName = it
-                                    newPlayerError = null
-                                },
-                                label = { Text(stringResource(Res.string.first_name)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedTextField(
-                                value = newLastName,
-                                onValueChange = {
-                                    newLastName = it
-                                    newPlayerError = null
-                                },
-                                label = { Text(stringResource(Res.string.last_name)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            EmaCountryDropdown(
-                                selectedCode = newCountry,
-                                onCountrySelected = {
-                                    newCountry = it
-                                    newPlayerError = null
-                                },
-                                label = stringResource(Res.string.country),
-                                allowNoCountry = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            PlayerPhotoPreview(
-                                model = newPhoto?.dataUrl,
-                                playerName = "$newFirstName $newLastName".trim(),
-                                maxWidth = 200.dp,
-                                maxHeight = 220.dp,
-                            )
-                            Button(enabled = !saving, onClick = newPlayerImagePicker::launch) {
-                                ButtonText(stringResource(if (newPhoto == null) Res.string.photo_choose else Res.string.photo_choose_new))
-                            }
-                            newPhoto?.let {
-                                Text(
-                                    text = it.fileName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Each field has its title above it, as in the forms (Ernesto, 2026-12-02).
+            FieldTitlesAbove {
+                AlertDialog(
+                    modifier = Modifier.appFocusGroup(),
+                    onDismissRequest = { if (!saving) showNewPlayerDialog = false },
+                    title = { MtsDialogTitle(stringResource(Res.string.new_player)) },
+                    text = {
+                        val newPlayerScrollState = rememberScrollState()
+                        Box(modifier = Modifier.heightIn(max = 620.dp)) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .dialogVerticalScroll(newPlayerScrollState),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                newPlayerError?.let { AppErrorDialog(it, onDismiss = { newPlayerError = null }) }
+                                MtsOutlinedTextField(
+                                    value = newEmaId,
+                                    onValueChange = {
+                                        newEmaId = it.toDigitsInput(8)
+                                        newPlayerError = null
+                                    },
+                                    title = stringResource(Res.string.ema_number),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth().focusRequester(newEmaFocusRequester),
                                 )
-                            }
-                            MtsDialogScrollButtons {
-                                Button(enabled = !saving, onClick = ::createPlayer) { ButtonText(stringResource(Res.string.add_player)) }
+                                MtsOutlinedTextField(
+                                    value = newFirstName,
+                                    onValueChange = {
+                                        newFirstName = it
+                                        newPlayerError = null
+                                    },
+                                    title = stringResource(Res.string.first_name),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                MtsOutlinedTextField(
+                                    value = newLastName,
+                                    onValueChange = {
+                                        newLastName = it
+                                        newPlayerError = null
+                                    },
+                                    title = stringResource(Res.string.last_name),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                EmaCountryDropdown(
+                                    selectedCode = newCountry,
+                                    onCountrySelected = {
+                                        newCountry = it
+                                        newPlayerError = null
+                                    },
+                                    label = stringResource(Res.string.country),
+                                    allowNoCountry = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                PlayerPhotoPreview(
+                                    model = newPhoto?.dataUrl,
+                                    playerName = "$newFirstName $newLastName".trim(),
+                                    maxWidth = 200.dp,
+                                    maxHeight = 220.dp,
+                                )
+                                Button(enabled = !saving, onClick = newPlayerImagePicker::launch) {
+                                    ButtonText(stringResource(if (newPhoto == null) Res.string.photo_choose else Res.string.photo_choose_new))
+                                }
+                                newPhoto?.let {
+                                    Text(
+                                        text = it.fileName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                MtsDialogScrollButtons {
+                                    Button(enabled = !saving, onClick = ::createPlayer) { ButtonText(stringResource(Res.string.add_player)) }
 
-                                TextButton(enabled = !saving, onClick = { showNewPlayerDialog = false }) { ButtonText(stringResource(Res.string.cancel)) }
+                                    TextButton(enabled = !saving, onClick = { showNewPlayerDialog = false }) { ButtonText(stringResource(Res.string.cancel)) }
+                                }
                             }
                         }
-                    }
-                },
-                confirmButton = ButtonsInContent,
-            )
+                    },
+                    confirmButton = ButtonsInContent,
+                )
+            }
         }
     }
 
@@ -977,26 +984,10 @@ fun PlayerBaseScreen(navController: NavHostController) {
                     )
                 }
                 val searchField: @Composable (Modifier) -> Unit = { modifier ->
-                    OutlinedTextField(
+                    AdminSearchField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        label = { Text(stringResource(Res.string.search)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        singleLine = true,
-                        trailingIcon = if (searchQuery.isNotEmpty()) {
-                            {
-                                IconButton(
-                                    onClick = {
-                                        searchQuery = ""
-                                        searchFocusRequester.requestFocusIfAttached()
-                                    },
-                                ) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search))
-                                }
-                            }
-                        } else {
-                            null
-                        },
+                        onClear = { searchFocusRequester.requestFocusIfAttached() },
                         modifier = modifier.focusRequester(searchFocusRequester),
                     )
                 }

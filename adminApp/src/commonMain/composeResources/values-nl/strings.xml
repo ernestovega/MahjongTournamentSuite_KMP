@@ -168,7 +168,6 @@
     <string name="done">Klaar</string>
     <string name="total_scores">Totaal</string>
     <string name="calculated_from_hands_trophies_show_the">Berekend uit de handen.\nDe gouden, zilveren en bronzen handen tonen de beste handen van het toernooi die deze tafel heeft.</string>
-    <string name="show_how_the_chicken_and_best">Toon hoe de waarden van kippenhanden en beste handen berekend worden</string>
     <string name="save_and_next_table">Opslaan en volgende tafel</string>
     <string name="preview_tournament">Toernooivoorbeeld</string>
     <string name="ema_report">EMA-rapport</string>
@@ -391,7 +390,6 @@
     <string name="place_field_city">stad</string>
     <string name="logo_unknown_dimensions">Onbekende afmetingen</string>
     <string name="logo_decoded">%1$s gedecodeerd</string>
-    <string name="show_info_for">Informatie over %1$s tonen</string>
     <string name="time_zone_hint">Tijdzone van de locatie, bijvoorbeeld Europe/Amsterdam. De rondetijden gebruiken deze.</string>
     <string name="match_duration_minutes">Speelduur (minuten)</string>
     <string name="match_duration_hint">Van 1 tot 600 minuten, meestal 90 tot 120.\nEen tafel eindigt zo lang na de start van zijn ronde.</string>
@@ -508,7 +506,6 @@
     <string name="entry_penalty_n">Straf %1$d</string>
     <string name="remove_penalty_of_hand">Straf %1$d van hand %2$d verwijderen</string>
     <string name="date_to">Tot</string>
-    <string name="show_information">Informatie tonen</string>
     <string name="not_used_manual">Niet gebruikt zolang handmatige scores aan staan</string>
     <string name="fold_hands">Handen inklappen</string>
     <string name="unfold_hands">Handen uitklappen</string>
@@ -628,6 +625,9 @@
     <string name="errors_prod_only">Alleen productie</string>
     <string name="errors_sort_latest">Nieuwste eerst</string>
     <string name="errors_sort_frequent">Meest voorkomend</string>
+    <string name="errors_filter_app">App</string>
+    <string name="errors_filter_platform">Platform</string>
+    <string name="errors_filter_sort">Volgorde</string>
     <string name="errors_col_last">Laatst gezien</string>
     <string name="errors_col_problem">Probleem</string>
     <string name="errors_col_where">Waar</string>
@@ -1377,6 +1377,8 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="players_filters_count">Filters %1$d</string>
     <string name="players_clear_filters">Filters wissen</string>
     <string name="players_show_n">%1$d spelers tonen</string>
+    <string name="filters_show">Resultaten tonen</string>
+    <string name="filters_show_n">%1$d tonen</string>
     <string name="players_count_shown">%1$d spelers</string>
     <string name="players_select_player">%1$s selecteren</string>
     <string name="players_mark_paid">Markeren als betaald</string>

@@ -168,7 +168,6 @@
     <string name="done">Fatto</string>
     <string name="total_scores">Punteggi totali</string>
     <string name="calculated_from_hands_trophies_show_the">Calcolati dalle mani.\nLe mani d'oro, d'argento e di bronzo mostrano le mani migliori del torneo che questo tavolo detiene.</string>
-    <string name="show_how_the_chicken_and_best">Mostra come si calcolano i valori delle mani pollo e delle mani migliori</string>
     <string name="save_and_next_table">Salva e tavolo successivo</string>
     <string name="preview_tournament">Anteprima del torneo</string>
     <string name="ema_report">Rapporto EMA</string>
@@ -391,7 +390,6 @@
     <string name="place_field_city">la città</string>
     <string name="logo_unknown_dimensions">Dimensioni sconosciute</string>
     <string name="logo_decoded">%1$s decodificato</string>
-    <string name="show_info_for">Mostra le informazioni su %1$s</string>
     <string name="time_zone_hint">Fuso orario della sede, per esempio Europe/Madrid. Gli orari dei turni lo usano.</string>
     <string name="match_duration_minutes">Durata della partita (minuti)</string>
     <string name="match_duration_hint">Da 1 a 600 minuti, di solito da 90 a 120.\nUn tavolo termina dopo questo tempo dall’inizio del suo turno.</string>
@@ -508,7 +506,6 @@
     <string name="entry_penalty_n">Penalità %1$d</string>
     <string name="remove_penalty_of_hand">Rimuovi la penalità %1$d della mano %2$d</string>
     <string name="date_to">Al</string>
-    <string name="show_information">Mostra le informazioni</string>
     <string name="not_used_manual">Non usato mentre i punteggi manuali sono attivi</string>
     <string name="fold_hands">Comprimi le mani</string>
     <string name="unfold_hands">Espandi le mani</string>
@@ -628,6 +625,9 @@
     <string name="errors_prod_only">Solo produzione</string>
     <string name="errors_sort_latest">Più recenti prima</string>
     <string name="errors_sort_frequent">Più frequenti</string>
+    <string name="errors_filter_app">App</string>
+    <string name="errors_filter_platform">Piattaforma</string>
+    <string name="errors_filter_sort">Ordine</string>
     <string name="errors_col_last">Ultima volta</string>
     <string name="errors_col_problem">Problema</string>
     <string name="errors_col_where">Dove</string>
@@ -1377,6 +1377,8 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="players_filters_count">Filtri %1$d</string>
     <string name="players_clear_filters">Rimuovi filtri</string>
     <string name="players_show_n">Mostra %1$d giocatori</string>
+    <string name="filters_show">Mostra i risultati</string>
+    <string name="filters_show_n">Mostra %1$d</string>
     <string name="players_count_shown">%1$d giocatori</string>
     <string name="players_select_player">Seleziona %1$s</string>
     <string name="players_mark_paid">Segna pagato</string>

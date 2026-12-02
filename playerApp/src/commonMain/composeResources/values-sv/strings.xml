@@ -163,7 +163,6 @@
     <string name="changed_title">Bordet har ändrats</string>
     <string name="changed_not_saved">Din hand är inte sparad. Kontrollera serverns data nedan.</string>
     <string name="changed_table_now">Bordet nu</string>
-    <string name="changed_table_row">%1$s %2$s: %3$s (%4$s poäng)</string>
     <string name="changed_saved_hands">Sparade händer: %1$d av %2$d</string>
     <string name="changed_last_hand_from">Sista hand %1$d: %2$s vann med %3$d från %4$s</string>
     <string name="changed_last_hand_self">Sista hand %1$d: %2$s vann med %3$d (självdragen)</string>

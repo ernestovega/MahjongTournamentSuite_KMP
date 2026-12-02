@@ -168,7 +168,6 @@
     <string name="done">Gjord</string>
     <string name="total_scores">Resultat</string>
     <string name="calculated_from_hands_trophies_show_the">Beräknat från händerna.\nGuld-, silver- och bronshänderna visar turneringens bästa händer som det här bordet har.</string>
-    <string name="show_how_the_chicken_and_best">Visa hur värdena för kycklinghänder och bästa händer beräknas</string>
     <string name="save_and_next_table">Spara och nästa bord</string>
     <string name="preview_tournament">Förhandsvisa turneringen</string>
     <string name="ema_report">EMA-rapport</string>
@@ -391,7 +390,6 @@
     <string name="place_field_city">stad</string>
     <string name="logo_unknown_dimensions">Okända mått</string>
     <string name="logo_decoded">%1$s avkodad</string>
-    <string name="show_info_for">Visa information om %1$s</string>
     <string name="time_zone_hint">Spelplatsens tidszon, till exempel Europe/Madrid. Omgångarnas tider använder den.</string>
     <string name="match_duration_minutes">Matchtid (minuter)</string>
     <string name="match_duration_hint">Från 1 till 600 minuter, normalt 90 till 120.\nEtt bord slutar så lång tid efter att dess rond börjar.</string>
@@ -508,7 +506,6 @@
     <string name="entry_penalty_n">Straff %1$d</string>
     <string name="remove_penalty_of_hand">Ta bort straff %1$d för hand %2$d</string>
     <string name="date_to">Till</string>
-    <string name="show_information">Visa information</string>
     <string name="not_used_manual">Används inte när manuella resultat är på</string>
     <string name="fold_hands">Fäll ihop händerna</string>
     <string name="unfold_hands">Fäll ut händerna</string>
@@ -628,6 +625,9 @@
     <string name="errors_prod_only">Bara produktion</string>
     <string name="errors_sort_latest">Senaste först</string>
     <string name="errors_sort_frequent">Vanligast</string>
+    <string name="errors_filter_app">App</string>
+    <string name="errors_filter_platform">Plattform</string>
+    <string name="errors_filter_sort">Ordning</string>
     <string name="errors_col_last">Senast sedd</string>
     <string name="errors_col_problem">Problem</string>
     <string name="errors_col_where">Var</string>
@@ -1377,6 +1377,8 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="players_filters_count">Filter %1$d</string>
     <string name="players_clear_filters">Rensa filter</string>
     <string name="players_show_n">Visa %1$d spelare</string>
+    <string name="filters_show">Visa resultat</string>
+    <string name="filters_show_n">Visa %1$d</string>
     <string name="players_count_shown">%1$d spelare</string>
     <string name="players_select_player">Välj %1$s</string>
     <string name="players_mark_paid">Markera betald</string>

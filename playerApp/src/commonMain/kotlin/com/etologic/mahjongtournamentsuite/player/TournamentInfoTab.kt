@@ -316,7 +316,7 @@ fun TournamentSchedule(tournament: Tournament, modifier: Modifier = Modifier) {
                     date?.let { formatLocalizedDate(it, withWeekday = true, fullNames = true) } ?: stringResource(Res.string.info_no_date),
                     Modifier.fillMaxWidth()
                         .clip(MaterialTheme.shapes.small)
-                        .background(colors.primary.copy(alpha = 0.14f))
+                        .background(colors.secondaryContainer)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,

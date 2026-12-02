@@ -168,7 +168,6 @@
     <string name="done">Done</string>
     <string name="total_scores">Total Scores</string>
     <string name="calculated_from_hands_trophies_show_the">Calculated from hands.\nThe gold, silver and bronze hands show the highest hands of the tournament that this table holds.</string>
-    <string name="show_how_the_chicken_and_best">Show how the chicken and highest hands are calculated</string>
     <string name="save_and_next_table">Save and next table</string>
     <string name="preview_tournament">Preview Tournament</string>
     <string name="ema_report">EMA report</string>
@@ -391,7 +390,6 @@
     <string name="place_field_city">city</string>
     <string name="logo_unknown_dimensions">Unknown dimensions</string>
     <string name="logo_decoded">%1$s decoded</string>
-    <string name="show_info_for">Show %1$s information</string>
     <string name="time_zone_hint">Time zone of the venue, for example Europe/Madrid. The round times use it.</string>
     <string name="match_duration_minutes">Match duration (minutes)</string>
     <string name="match_duration_hint">From 1 to 600 minutes, normally 90 to 120.\nA table ends this long after its round starts.</string>
@@ -508,7 +506,6 @@
     <string name="entry_penalty_n">Penalty %1$d</string>
     <string name="remove_penalty_of_hand">Remove penalty %1$d of hand %2$d</string>
     <string name="date_to">To</string>
-    <string name="show_information">Show information</string>
     <string name="not_used_manual">Not used while manual scores are on</string>
     <string name="fold_hands">Fold hands</string>
     <string name="unfold_hands">Unfold hands</string>
@@ -628,6 +625,9 @@
     <string name="errors_prod_only">Production only</string>
     <string name="errors_sort_latest">Latest first</string>
     <string name="errors_sort_frequent">Most frequent</string>
+    <string name="errors_filter_app">App</string>
+    <string name="errors_filter_platform">Platform</string>
+    <string name="errors_filter_sort">Order</string>
     <string name="errors_col_last">Last seen</string>
     <string name="errors_col_problem">Problem</string>
     <string name="errors_col_where">Where</string>
@@ -1377,6 +1377,8 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="players_filters_count">Filters %1$d</string>
     <string name="players_clear_filters">Clear filters</string>
     <string name="players_show_n">Show %1$d players</string>
+    <string name="filters_show">Show results</string>
+    <string name="filters_show_n">Show %1$d</string>
     <string name="players_count_shown">%1$d players</string>
     <string name="players_select_player">Select %1$s</string>
     <string name="players_mark_paid">Mark as paid</string>

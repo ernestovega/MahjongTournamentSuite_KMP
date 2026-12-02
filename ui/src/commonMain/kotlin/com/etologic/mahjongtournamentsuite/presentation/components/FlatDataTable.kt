@@ -109,7 +109,8 @@ fun DataTableRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val hoverColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+    // Grey, never a pale green (Ernesto, 2026-11-27 and 2026-12-02): the light containers of the theme.
+    val hoverColor = MaterialTheme.colorScheme.secondaryContainer
     // The focus lights the row only while the keyboard is in use: with the mouse only the hover shows.
     val keyboard = keyboardInUse()
     val resolvedBackgroundColor = if (isHovered || (isFocused && keyboard) || highlighted) hoverColor else backgroundColor

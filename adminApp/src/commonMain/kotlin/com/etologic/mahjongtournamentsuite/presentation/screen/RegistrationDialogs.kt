@@ -2,6 +2,8 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -123,103 +124,106 @@ internal fun RegistrationEditDialog(
     var extras by remember { mutableStateOf(registration?.extras ?: RegistrationExtras.defaults(settings.extras)) }
     var query by remember { mutableStateOf("") }
     TrackedDialog(if (registration == null) "AddRegistration" else "EditRegistration") {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(title) },
-            text = {
-                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (registration == null) {
-                        // The same EMA search as the registration dialog of the Player app.
-                        val chosen = person
-                        if (chosen == null) {
-                            EmaSearch(registry, query, { query = it }, stringResource(Res.string.reg_pick_person)) {
-                                person = it
-                                query = ""
-                            }
-                        } else {
-                            PickedEmaPlayerRow(chosen.emaId, chosen) {
-                                FocusedTextButton(onClick = { person = null }, buttonModifier = Modifier.testTag("registration-change-ema")) {
-                                    ButtonText(stringResource(Res.string.change))
-                                }
-                            }
-                        }
-                    } else {
-                        val shown = person?.takeIf { it.emaId != registration.emaId }
-                        Text(
-                            shown?.let { "${it.displayName.ifBlank { it.emaId }} · ${it.emaId}" } ?: "${registration.name} · ${if (registration.emaPending) emaLabel(registration) else registration.shownEmaId}",
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        if (registration.emaPending && shown == null) EmaPendingCard(registration)
-                        if (registration.hasEmaProblem && !afterDraw) {
-                            if (shown == null) {
-                                ProblemLines(registration.problems.filter { it in AdminRegistration.EMA_PROBLEMS })
-                                registration.fileEmaId?.let {
-                                    Text(stringResource(Res.string.reg_file_ema, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                            if (picking) {
-                                EmaSearch(registry, query, { query = it }, stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema)) {
+        // Each field has its title above it, as in the forms (Ernesto, 2026-12-02).
+        FieldTitlesAbove {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { MtsDialogTitle(title) },
+                text = {
+                    Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (registration == null) {
+                            // The same EMA search as the registration dialog of the Player app.
+                            val chosen = person
+                            if (chosen == null) {
+                                EmaSearch(registry, query, { query = it }, stringResource(Res.string.reg_pick_person)) {
                                     person = it
                                     query = ""
-                                    picking = false
                                 }
                             } else {
-                                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth().testTag("registration-choose-ema")) {
-                                    ButtonText(stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema))
+                                PickedEmaPlayerRow(chosen.emaId, chosen) {
+                                    FocusedTextButton(onClick = { person = null }, buttonModifier = Modifier.testTag("registration-change-ema")) {
+                                        ButtonText(stringResource(Res.string.change))
+                                    }
+                                }
+                            }
+                        } else {
+                            val shown = person?.takeIf { it.emaId != registration.emaId }
+                            Text(
+                                shown?.let { "${it.displayName.ifBlank { it.emaId }} · ${it.emaId}" } ?: "${registration.name} · ${if (registration.emaPending) emaLabel(registration) else registration.shownEmaId}",
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (registration.emaPending && shown == null) EmaPendingCard(registration)
+                            if (registration.hasEmaProblem && !afterDraw) {
+                                if (shown == null) {
+                                    ProblemLines(registration.problems.filter { it in AdminRegistration.EMA_PROBLEMS })
+                                    registration.fileEmaId?.let {
+                                        Text(stringResource(Res.string.reg_file_ema, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                if (picking) {
+                                    EmaSearch(registry, query, { query = it }, stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema)) {
+                                        person = it
+                                        query = ""
+                                        picking = false
+                                    }
+                                } else {
+                                    OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth().testTag("registration-choose-ema")) {
+                                        ButtonText(stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema))
+                                    }
                                 }
                             }
                         }
-                    }
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it.trim() },
-                        label = { Text(stringResource(if (registration == null) Res.string.reg_email_optional else Res.string.reg_email)) },
-                        singleLine = true,
-                        enabled = !afterDraw,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (isTeams && !afterDraw) {
-                        OutlinedTextField(
-                            value = team,
-                            onValueChange = { team = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
-                            label = { Text(stringResource(Res.string.reg_team_optional)) },
+                        MtsOutlinedTextField(
+                            value = email,
+                            onValueChange = { email = it.trim() },
+                            title = stringResource(if (registration == null) Res.string.reg_email_optional else Res.string.reg_email),
                             singleLine = true,
+                            enabled = !afterDraw,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                    }
-                    OutlinedTextField(
-                        value = food,
-                        onValueChange = { food = it.take(MAX_FOOD_RESTRICTIONS_LENGTH) },
-                        label = { Text(stringResource(Res.string.reg_food)) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-                    )
-                    if (settings.extras.isNotEmpty()) {
-                        HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
-                        RegistrationExtrasForm(
-                            fields = settings.extras,
-                            answers = extras,
-                            onAnswers = { extras = it },
-                            currency = settings.currency,
-                            showChangeUntil = false,
-                            modifier = Modifier.testTag("registration-edit-extras"),
+                        if (isTeams && !afterDraw) {
+                            MtsOutlinedTextField(
+                                value = team,
+                                onValueChange = { team = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
+                                title = stringResource(Res.string.reg_team_optional),
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        MtsOutlinedTextField(
+                            value = food,
+                            onValueChange = { food = it.take(MAX_FOOD_RESTRICTIONS_LENGTH) },
+                            title = stringResource(Res.string.reg_food),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
                         )
+                        if (settings.extras.isNotEmpty()) {
+                            HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+                            RegistrationExtrasForm(
+                                fields = settings.extras,
+                                answers = extras,
+                                onAnswers = { extras = it },
+                                currency = settings.currency,
+                                showChangeUntil = false,
+                                modifier = Modifier.testTag("registration-edit-extras"),
+                            )
+                        }
+                        RegistrationExtrasTotal(settings.feeCents, settings.currency, settings.extras, extras)
+                        MtsCheckboxRow(text = stringResource(Res.string.reg_paid), checked = paid, onCheckedChange = { paid = it })
+                        if (registration == null) {
+                            MtsCheckboxRow(text = stringResource(Res.string.reg_notify), checked = notify, onCheckedChange = { notify = it })
+                        }
+                        MtsDialogScrollButtons {
+                            FocusedButton(
+                                enabled = person != null,
+                                onClick = { person?.let { onSave(it.emaId, email, team, food, paid, notify, RegistrationExtras.clean(settings.extras, extras)) } },
+                            ) { ButtonText(stringResource(Res.string.reg_save)) }
+                            FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                        }
                     }
-                    RegistrationExtrasTotal(settings.feeCents, settings.currency, settings.extras, extras)
-                    MtsCheckboxRow(text = stringResource(Res.string.reg_paid), checked = paid, onCheckedChange = { paid = it })
-                    if (registration == null) {
-                        MtsCheckboxRow(text = stringResource(Res.string.reg_notify), checked = notify, onCheckedChange = { notify = it })
-                    }
-                    MtsDialogScrollButtons {
-                        FocusedButton(
-                            enabled = person != null,
-                            onClick = { person?.let { onSave(it.emaId, email, team, food, paid, notify, RegistrationExtras.clean(settings.extras, extras)) } },
-                        ) { ButtonText(stringResource(Res.string.reg_save)) }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
-                    }
-                }
-            },
-            confirmButton = ButtonsInContent,
-        )
+                },
+                confirmButton = ButtonsInContent,
+            )
+        }
     }
 }
 

@@ -163,7 +163,6 @@
     <string name="changed_title">Der Tisch hat sich geändert</string>
     <string name="changed_not_saved">Deine Hand ist nicht gespeichert. Prüfe unten die Daten des Servers.</string>
     <string name="changed_table_now">Tisch jetzt</string>
-    <string name="changed_table_row">%1$s %2$s: %3$s (%4$s Punkte)</string>
     <string name="changed_saved_hands">Gespeicherte Hände: %1$d von %2$d</string>
     <string name="changed_last_hand_from">Letzte Hand %1$d: %2$s gewann mit %3$d von %4$s</string>
     <string name="changed_last_hand_self">Letzte Hand %1$d: %2$s gewann mit %3$d (selbst gezogen)</string>

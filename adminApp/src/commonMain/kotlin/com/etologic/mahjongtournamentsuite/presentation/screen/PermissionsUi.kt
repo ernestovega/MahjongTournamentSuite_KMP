@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppSuccessDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
@@ -57,6 +57,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -470,82 +471,85 @@ internal fun RoleEditorDialog(
     LaunchedEffect(draft) { if (!draft.readOnly) nameFocus.requestFocus() }
 
     TrackedDialog(if (draft.readOnly) "StandardRole" else "EditRole") {
-        AlertDialog(
-            onDismissRequest = { if (!saving) onDismiss() },
-            modifier = Modifier.appFocusGroup(),
-            title = {
-                MtsDialogTitle(
-                    when {
-                        draft.readOnly -> draft.base.label()
-                        draft.id == null -> stringResource(Res.string.role_new)
-                        else -> stringResource(Res.string.role_edit)
-                    },
-                    subtitle = if (draft.readOnly) stringResource(Res.string.roles_standard_info) else null,
-                )
-            },
-            text = {
-                ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.heightIn(max = 560.dp), inDialog = true) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (!draft.readOnly) {
-                            OutlinedTextField(
-                                value = name,
-                                onValueChange = { name = it.take(40) },
-                                label = { Text(stringResource(Res.string.role_name)) },
-                                isError = taken,
-                                supportingText = if (taken) ({ Text(stringResource(Res.string.role_name_taken)) }) else null,
-                                singleLine = true,
-                                enabled = !saving,
-                                modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
-                            )
-                            SelectField(
-                                label = stringResource(Res.string.role_base),
-                                options = RolesCatalog.CUSTOMIZABLE.map { SelectOption(it, it.label()) },
-                                selected = base,
-                                onSelect = { next ->
-                                    base = next
-                                    // The boxes start from the standard role of the new base.
-                                    checked.clear()
-                                    catalog.standard[next].orEmpty().forEach { checked[it] = true }
-                                },
-                                enabled = draft.id == null && !saving,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Text(stringResource(Res.string.role_base_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        PermissionChecklist(
-                            shown = if (draft.readOnly) draft.permissions else grantable,
-                            checked = if (draft.readOnly) draft.permissions else selected,
-                            required = if (draft.readOnly) emptySet() else catalog.required,
-                            enabled = !draft.readOnly && !saving,
-                            onToggle = { permission -> checked[permission] = checked[permission] != true },
-                        )
-                    }
-                    MtsDialogScrollButtons {
-                        if (draft.readOnly) {
-                            FocusedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
-                        } else {
-                            FocusedButton(
-                                onClick = { onSave(trimmed, base, selected + catalog.required) },
-                                enabled = !saving && trimmed.isNotEmpty() && !taken,
-                            ) { ButtonText(stringResource(Res.string.save)) }
-                            if (draft.id != null) {
-                                FocusedOutlinedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
-                                FocusedOutlinedButton(
-                                    onClick = onDelete,
+        // Each field has its title above it, as in the forms (Ernesto, 2026-12-02).
+        FieldTitlesAbove {
+            AlertDialog(
+                onDismissRequest = { if (!saving) onDismiss() },
+                modifier = Modifier.appFocusGroup(),
+                title = {
+                    MtsDialogTitle(
+                        when {
+                            draft.readOnly -> draft.base.label()
+                            draft.id == null -> stringResource(Res.string.role_new)
+                            else -> stringResource(Res.string.role_edit)
+                        },
+                        subtitle = if (draft.readOnly) stringResource(Res.string.roles_standard_info) else null,
+                    )
+                },
+                text = {
+                    ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.heightIn(max = 560.dp), inDialog = true) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!draft.readOnly) {
+                                MtsOutlinedTextField(
+                                    value = name,
+                                    onValueChange = { name = it.take(40) },
+                                    title = stringResource(Res.string.role_name),
+                                    isError = taken,
+                                    supportingText = if (taken) ({ Text(stringResource(Res.string.role_name_taken)) }) else null,
+                                    singleLine = true,
                                     enabled = !saving,
-                                    colors = MtsButtons.destructiveOutlinedColors(),
-                                    border = MtsButtons.destructiveBorder(!saving),
-                                ) { ButtonText(stringResource(Res.string.role_delete)) }
+                                    modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
+                                )
+                                SelectField(
+                                    label = stringResource(Res.string.role_base),
+                                    options = RolesCatalog.CUSTOMIZABLE.map { SelectOption(it, it.label()) },
+                                    selected = base,
+                                    onSelect = { next ->
+                                        base = next
+                                        // The boxes start from the standard role of the new base.
+                                        checked.clear()
+                                        catalog.standard[next].orEmpty().forEach { checked[it] = true }
+                                    },
+                                    enabled = draft.id == null && !saving,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Text(stringResource(Res.string.role_base_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            PermissionChecklist(
+                                shown = if (draft.readOnly) draft.permissions else grantable,
+                                checked = if (draft.readOnly) draft.permissions else selected,
+                                required = if (draft.readOnly) emptySet() else catalog.required,
+                                enabled = !draft.readOnly && !saving,
+                                onToggle = { permission -> checked[permission] = checked[permission] != true },
+                            )
+                        }
+                        MtsDialogScrollButtons {
+                            if (draft.readOnly) {
+                                FocusedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
+                            } else {
+                                FocusedButton(
+                                    onClick = { onSave(trimmed, base, selected + catalog.required) },
+                                    enabled = !saving && trimmed.isNotEmpty() && !taken,
+                                ) { ButtonText(stringResource(Res.string.save)) }
+                                if (draft.id != null) {
+                                    FocusedOutlinedButton(onClick = onDuplicate, enabled = !saving) { ButtonText(stringResource(Res.string.role_duplicate)) }
+                                    FocusedOutlinedButton(
+                                        onClick = onDelete,
+                                        enabled = !saving,
+                                        colors = MtsButtons.destructiveOutlinedColors(),
+                                        border = MtsButtons.destructiveBorder(!saving),
+                                    ) { ButtonText(stringResource(Res.string.role_delete)) }
+                                }
+                            }
+                            FocusedTextButton(onClick = onDismiss, enabled = !saving) {
+                                ButtonText(stringResource(if (draft.readOnly) Res.string.close else Res.string.cancel))
                             }
                         }
-                        FocusedTextButton(onClick = onDismiss, enabled = !saving) {
-                            ButtonText(stringResource(if (draft.readOnly) Res.string.close else Res.string.cancel))
-                        }
                     }
-                }
-            },
-            confirmButton = ButtonsInContent,
-        )
+                },
+                confirmButton = ButtonsInContent,
+            )
+        }
     }
 }
 
@@ -689,29 +693,32 @@ internal fun NewRoleNameDialog(
     val taken = catalog.custom.any { it.name.equals(trimmed, ignoreCase = true) }
     LaunchedEffect(Unit) { focus.requestFocus() }
     TrackedDialog("NewRoleName") {
-        AlertDialog(
-            onDismissRequest = { if (!saving) onDismiss() },
-            modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.account_permissions_save_as_role)) },
-            text = {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(40) },
-                    label = { Text(stringResource(Res.string.role_name)) },
-                    isError = taken,
-                    supportingText = if (taken) ({ Text(stringResource(Res.string.role_name_taken)) }) else null,
-                    singleLine = true,
-                    enabled = !saving,
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                )
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(onClick = { onConfirm(trimmed) }, enabled = !saving && trimmed.isNotEmpty() && !taken) { ButtonText(stringResource(Res.string.save)) }
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
-        )
+        // Each field has its title above it, as in the forms (Ernesto, 2026-12-02).
+        FieldTitlesAbove {
+            AlertDialog(
+                onDismissRequest = { if (!saving) onDismiss() },
+                modifier = Modifier.appFocusGroup(),
+                title = { MtsDialogTitle(stringResource(Res.string.account_permissions_save_as_role)) },
+                text = {
+                    MtsOutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(40) },
+                        title = stringResource(Res.string.role_name),
+                        isError = taken,
+                        supportingText = if (taken) ({ Text(stringResource(Res.string.role_name_taken)) }) else null,
+                        singleLine = true,
+                        enabled = !saving,
+                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                    )
+                },
+                confirmButton = {
+                    MtsDialogButtons {
+                        FocusedButton(onClick = { onConfirm(trimmed) }, enabled = !saving && trimmed.isNotEmpty() && !taken) { ButtonText(stringResource(Res.string.save)) }
+                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
+                },
+            )
+        }
     }
 }
 

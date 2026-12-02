@@ -163,7 +163,6 @@
     <string name="changed_title">De tafel is gewijzigd</string>
     <string name="changed_not_saved">Je hand is niet opgeslagen. Controleer hieronder de gegevens van de server.</string>
     <string name="changed_table_now">Tafel nu</string>
-    <string name="changed_table_row">%1$s %2$s: %3$s (%4$s punten)</string>
     <string name="changed_saved_hands">Opgeslagen handen: %1$d van %2$d</string>
     <string name="changed_last_hand_from">Laatste hand %1$d: %2$s won met %3$d van %4$s</string>
     <string name="changed_last_hand_self">Laatste hand %1$d: %2$s won met %3$d (zelf getrokken)</string>

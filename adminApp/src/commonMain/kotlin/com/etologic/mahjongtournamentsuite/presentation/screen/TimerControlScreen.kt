@@ -14,8 +14,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
@@ -139,12 +141,15 @@ internal fun TimerControlContent(
         },
         topContent = {
             if (!open) {
+                // Centered like the other cards of the screen, Clock and Display (Ernesto, 2026-12-02).
                 SectionCard(
                     modifier = Modifier.fillMaxWidth().testTag("timer_control_not_open"),
                     title = stringResource(Res.string.timer_control_not_open_title),
+                    titleStyle = MaterialTheme.typography.titleLarge,
+                    centerTitle = true,
                 ) {
-                    Text(stringResource(Res.string.timer_control_not_open_message))
-                    FocusedButton(onClick = openProjection) {
+                    Text(stringResource(Res.string.timer_control_not_open_message), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    FocusedButton(onClick = openProjection, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         ButtonText(stringResource(Res.string.open_projection))
                     }
                 }

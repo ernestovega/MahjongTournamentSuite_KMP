@@ -168,7 +168,6 @@
     <string name="done">Fait</string>
     <string name="total_scores">Scores totaux</string>
     <string name="calculated_from_hands_trophies_show_the">Calculés à partir des mains.\nLes mains or, argent et bronze montrent les meilleures mains du tournoi que cette table détient.</string>
-    <string name="show_how_the_chicken_and_best">Montrer comment les valeurs des mains poule et des meilleures mains sont calculées</string>
     <string name="save_and_next_table">Enregistrer et table suivante</string>
     <string name="preview_tournament">Aperçu du tournoi</string>
     <string name="ema_report">Rapport EMA</string>
@@ -391,7 +390,6 @@
     <string name="place_field_city">ville</string>
     <string name="logo_unknown_dimensions">Dimensions inconnues</string>
     <string name="logo_decoded">%1$s décodé</string>
-    <string name="show_info_for">Afficher les informations sur %1$s</string>
     <string name="time_zone_hint">Fuseau horaire du lieu, par exemple Europe/Madrid. Les heures des tours l'utilisent.</string>
     <string name="match_duration_minutes">Durée de la partie (minutes)</string>
     <string name="match_duration_hint">De 1 à 600 minutes, normalement de 90 à 120.\nUne table se termine ce temps après le début de sa manche.</string>
@@ -508,7 +506,6 @@
     <string name="entry_penalty_n">Pénalité %1$d</string>
     <string name="remove_penalty_of_hand">Supprimer la pénalité %1$d de la main %2$d</string>
     <string name="date_to">Au</string>
-    <string name="show_information">Afficher les informations</string>
     <string name="not_used_manual">Non utilisé quand les scores manuels sont activés</string>
     <string name="fold_hands">Replier les mains</string>
     <string name="unfold_hands">Déplier les mains</string>
@@ -628,6 +625,9 @@
     <string name="errors_prod_only">Production uniquement</string>
     <string name="errors_sort_latest">Les plus récentes d'abord</string>
     <string name="errors_sort_frequent">Les plus fréquentes</string>
+    <string name="errors_filter_app">Application</string>
+    <string name="errors_filter_platform">Plateforme</string>
+    <string name="errors_filter_sort">Ordre</string>
     <string name="errors_col_last">Dernière fois</string>
     <string name="errors_col_problem">Problème</string>
     <string name="errors_col_where">Où</string>
@@ -1377,6 +1377,8 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="players_filters_count">Filtres %1$d</string>
     <string name="players_clear_filters">Effacer les filtres</string>
     <string name="players_show_n">Voir %1$d joueurs</string>
+    <string name="filters_show">Voir les résultats</string>
+    <string name="filters_show_n">Voir %1$d</string>
     <string name="players_count_shown">%1$d joueurs</string>
     <string name="players_select_player">Sélectionner %1$s</string>
     <string name="players_mark_paid">Marquer payé</string>

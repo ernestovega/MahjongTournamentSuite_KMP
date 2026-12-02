@@ -168,7 +168,6 @@
     <string name="done">Готово</string>
     <string name="total_scores">Итоговый счёт</string>
     <string name="calculated_from_hands_trophies_show_the">Рассчитано по раздачам.\nЗолотая, серебряная и бронзовая ладони показывают лучшие раздачи турнира, сыгранные за этим столом.</string>
-    <string name="show_how_the_chicken_and_best">Показать, как рассчитываются значения куриц и лучших раздач</string>
     <string name="save_and_next_table">Сохранить и следующий стол</string>
     <string name="preview_tournament">Предпросмотр турнира</string>
     <string name="ema_report">Отчёт EMA</string>
@@ -397,7 +396,6 @@
     <string name="place_field_city">город</string>
     <string name="logo_unknown_dimensions">Размеры неизвестны</string>
     <string name="logo_decoded">%1$s декодировано</string>
-    <string name="show_info_for">Показать информацию: %1$s</string>
     <string name="time_zone_hint">Часовой пояс места проведения, например Europe/Moscow. По нему задаётся время раундов.</string>
     <string name="match_duration_minutes">Длительность игры (минуты)</string>
     <string name="match_duration_hint">От 1 до 600 минут, обычно от 90 до 120.\nСтол заканчивает игру через это время после начала своего раунда.</string>
@@ -514,7 +512,6 @@
     <string name="entry_penalty_n">Штраф %1$d</string>
     <string name="remove_penalty_of_hand">Убрать штраф %1$d раздачи %2$d</string>
     <string name="date_to">По</string>
-    <string name="show_information">Показать информацию</string>
     <string name="not_used_manual">Не используется при ручном счёте</string>
     <string name="fold_hands">Свернуть раздачи</string>
     <string name="unfold_hands">Развернуть раздачи</string>
@@ -638,6 +635,9 @@
     <string name="errors_prod_only">Только продакшн</string>
     <string name="errors_sort_latest">Сначала новые</string>
     <string name="errors_sort_frequent">Самые частые</string>
+    <string name="errors_filter_app">Приложение</string>
+    <string name="errors_filter_platform">Платформа</string>
+    <string name="errors_filter_sort">Порядок</string>
     <string name="errors_col_last">Последний раз</string>
     <string name="errors_col_problem">Проблема</string>
     <string name="errors_col_where">Где</string>
@@ -1435,6 +1435,8 @@
     <string name="players_filters_count">Фильтры %1$d</string>
     <string name="players_clear_filters">Сбросить фильтры</string>
     <string name="players_show_n">Показать игроков: %1$d</string>
+    <string name="filters_show">Показать результаты</string>
+    <string name="filters_show_n">Показать %1$d</string>
     <string name="players_count_shown">Игроков: %1$d</string>
     <string name="players_select_player">Выбрать: %1$s</string>
     <string name="players_mark_paid">Отметить оплату</string>

@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.GongIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -140,7 +141,7 @@ internal fun ScoreSheetsDialogContent(
     TrackedDialog("CreateScoreSheets") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(stringResource(Res.string.score_sheets_title)) },
+            title = { MtsDialogTitle(stringResource(Res.string.score_sheets_title)) },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),

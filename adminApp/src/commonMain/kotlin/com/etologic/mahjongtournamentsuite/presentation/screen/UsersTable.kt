@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,12 +35,12 @@ import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
@@ -69,14 +68,11 @@ import mahjongtournamentsuite.adminapp.generated.resources.filter_own_photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
 import mahjongtournamentsuite.adminapp.generated.resources.role
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.status
 import mahjongtournamentsuite.adminapp.generated.resources.tournament
 import mahjongtournamentsuite.adminapp.generated.resources.user_status_active
 import mahjongtournamentsuite.adminapp.generated.resources.user_status_disabled
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 private val UserCountryColumnWidth = 64.dp
@@ -248,22 +244,23 @@ internal enum class UserPhotoFilter {
  * True when the account has one of the [filters] photos, or when there is no filter. [emaIdsWithPhoto] are the EMA
  * numbers of the EMA players that have a photo.
  */
-internal fun ManagedUser.matchesPhotoFilters(filters: Set<UserPhotoFilter>, emaIdsWithPhoto: Set<String>): Boolean =
-    filters.isEmpty() ||
-        (UserPhotoFilter.OWN in filters && hasOwnPhoto && !photoUrl.isNullOrBlank()) ||
-        (
-            UserPhotoFilter.EMA in filters &&
-                (emaId?.let { it in emaIdsWithPhoto } == true || (!hasOwnPhoto && !photoUrl.isNullOrBlank()))
-            )
+internal fun ManagedUser.matchesPhotoFilters(filters: Set<UserPhotoFilter>, emaIdsWithPhoto: Set<String>): Boolean = filters.isEmpty() ||
+    (UserPhotoFilter.OWN in filters && hasOwnPhoto && !photoUrl.isNullOrBlank()) ||
+    (
+        UserPhotoFilter.EMA in filters &&
+            (emaId?.let { it in emaIdsWithPhoto } == true || (!hasOwnPhoto && !photoUrl.isNullOrBlank()))
+        )
 
 /** The order of the role filter buttons. */
 internal val RoleFilterOrder = listOf(GlobalUserRole.SUPER_ADMIN, GlobalUserRole.CLUB_ADMIN, GlobalUserRole.EDITOR, GlobalUserRole.PLAYER)
 
+/**
+ * The filters of the accounts, in the filters page beside the search (Ernesto, 2026-12-02): the tournament, the roles
+ * and the photos.
+ */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-internal fun UserFilters(
-    searchQuery: String,
-    onSearchChange: (String) -> Unit,
+internal fun UserFilterControls(
     selectedRoles: Set<GlobalUserRole>,
     onRoleToggle: (GlobalUserRole) -> Unit,
     tournaments: List<Tournament>,
@@ -272,37 +269,19 @@ internal fun UserFilters(
     selectedPhotoFilters: Set<UserPhotoFilter> = emptySet(),
     onPhotoFilterToggle: (UserPhotoFilter) -> Unit = {},
 ) {
-    // A phone puts the search and the tournament on two lines, so both fields have room.
     val compact = LocalCompactLayout.current
-    val fieldModifier = if (compact) Modifier.fillMaxWidth() else Modifier
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            maxItemsInEachRow = if (compact) 1 else 2,
-        ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = onSearchChange,
-                label = { Text(stringResource(Res.string.search)) },
-                singleLine = true,
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { onSearchChange("") }) { ButtonText("×") }
-                    }
-                },
-                modifier = if (compact) fieldModifier else Modifier.weight(1f),
-            )
-            val allTournaments = stringResource(Res.string.all_tournaments)
-            val options = remember(tournaments, allTournaments) {
-                listOf(SelectOption<String?>(null, allTournaments)) + tournaments.map { SelectOption(it.id, it.name) }
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        val allTournaments = stringResource(Res.string.all_tournaments)
+        val options = remember(tournaments, allTournaments) {
+            listOf(SelectOption<String?>(null, allTournaments)) + tournaments.map { SelectOption(it.id, it.name) }
+        }
+        FieldTitlesAbove {
             SelectField(
                 label = stringResource(Res.string.tournament),
                 options = options,
                 selected = selectedTournamentId,
                 onSelect = onTournamentSelected,
-                modifier = if (compact) fieldModifier else Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         val roleGroup: @Composable (Modifier) -> Unit = { modifier ->
@@ -345,15 +324,7 @@ internal fun UserFilters(
                 }
             }
         }
-        // A phone puts each group on its own line. A wider screen puts them side by side, under the two fields.
-        if (compact) {
-            roleGroup(Modifier.fillMaxWidth())
-            photoGroup(Modifier.fillMaxWidth())
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                roleGroup(Modifier.weight(1f))
-                photoGroup(Modifier.weight(1f))
-            }
-        }
+        roleGroup(Modifier.fillMaxWidth())
+        photoGroup(Modifier.fillMaxWidth())
     }
 }

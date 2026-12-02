@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
@@ -164,45 +165,47 @@ internal fun TournamentFilterBar(
             if (stacked && (signedIn || filter.isActive)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { chips() }
             }
-            // The three dropdowns share one row, also on a phone.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val allStatuses = stringResource(Res.string.filter_all_statuses)
-                // Each status has the color of its chip on the tournament cards, in the menu and in the field.
-                val statusOptions = listOf(TournamentStatus.IN_PROGRESS, TournamentStatus.UPCOMING, TournamentStatus.FINISHED)
-                    .map { SelectOption(it.name, stringResource(it.label), color = statusColor(it)) }
-                val selectedStatusColor = filter.status?.let { statusColor(it) } ?: Color.Unspecified
-                SelectField(
-                    label = stringResource(Res.string.filter_status),
-                    options = listOf(SelectOption("", allStatuses)) + statusOptions,
-                    selected = filter.status?.name.orEmpty(),
-                    onSelect = { name -> onChange(filter.copy(status = TournamentStatus.entries.firstOrNull { it.name == name })) },
-                    modifier = Modifier.weight(1f),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = selectedStatusColor),
-                )
-                val allCountries = stringResource(Res.string.filter_all_countries)
-                val countries = tournaments.map { it.hostCountry.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
-                val countryName = rememberCountryNames()
-                // Each country shows its flag. The search of the menu also finds a country by its name.
-                val countryOptions = listOf(SelectOption("", allCountries)) + countries.map { code ->
-                    SelectOption(code, code, searchText = countryName(code, code), leadingIcon = { PlayerFlag(code) })
+            // The three dropdowns share one row, also on a phone, with their titles above (Ernesto, 2026-12-02).
+            FieldTitlesAbove {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val allStatuses = stringResource(Res.string.filter_all_statuses)
+                    // Each status has the color of its chip on the tournament cards, in the menu and in the field.
+                    val statusOptions = listOf(TournamentStatus.IN_PROGRESS, TournamentStatus.UPCOMING, TournamentStatus.FINISHED)
+                        .map { SelectOption(it.name, stringResource(it.label), color = statusColor(it)) }
+                    val selectedStatusColor = filter.status?.let { statusColor(it) } ?: Color.Unspecified
+                    SelectField(
+                        label = stringResource(Res.string.filter_status),
+                        options = listOf(SelectOption("", allStatuses)) + statusOptions,
+                        selected = filter.status?.name.orEmpty(),
+                        onSelect = { name -> onChange(filter.copy(status = TournamentStatus.entries.firstOrNull { it.name == name })) },
+                        modifier = Modifier.weight(1f),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = selectedStatusColor),
+                    )
+                    val allCountries = stringResource(Res.string.filter_all_countries)
+                    val countries = tournaments.map { it.hostCountry.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
+                    val countryName = rememberCountryNames()
+                    // Each country shows its flag. The search of the menu also finds a country by its name.
+                    val countryOptions = listOf(SelectOption("", allCountries)) + countries.map { code ->
+                        SelectOption(code, code, searchText = countryName(code, code), leadingIcon = { PlayerFlag(code) })
+                    }
+                    SelectField(
+                        label = stringResource(Res.string.filter_country),
+                        options = countryOptions,
+                        selected = filter.country.orEmpty(),
+                        onSelect = { onChange(filter.copy(country = it.ifBlank { null })) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    val allYears = stringResource(Res.string.filter_all_years)
+                    val years = tournaments.mapNotNull { it.year() }.distinct().sortedDescending()
+                    SelectField(
+                        label = stringResource(Res.string.filter_year),
+                        options = listOf(0 to allYears) + years.map { it to it.toString() },
+                        selected = filter.year ?: 0,
+                        onSelect = { onChange(filter.copy(year = it.takeIf { year -> year > 0 })) },
+                        modifier = Modifier.weight(1f),
+                        compact = false,
+                    )
                 }
-                SelectField(
-                    label = stringResource(Res.string.filter_country),
-                    options = countryOptions,
-                    selected = filter.country.orEmpty(),
-                    onSelect = { onChange(filter.copy(country = it.ifBlank { null })) },
-                    modifier = Modifier.weight(1f),
-                )
-                val allYears = stringResource(Res.string.filter_all_years)
-                val years = tournaments.mapNotNull { it.year() }.distinct().sortedDescending()
-                SelectField(
-                    label = stringResource(Res.string.filter_year),
-                    options = listOf(0 to allYears) + years.map { it to it.toString() },
-                    selected = filter.year ?: 0,
-                    onSelect = { onChange(filter.copy(year = it.takeIf { year -> year > 0 })) },
-                    modifier = Modifier.weight(1f),
-                    compact = false,
-                )
             }
         }
     }

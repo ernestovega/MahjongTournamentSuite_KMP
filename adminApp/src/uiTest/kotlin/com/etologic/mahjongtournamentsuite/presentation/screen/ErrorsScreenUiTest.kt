@@ -14,6 +14,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -146,11 +148,19 @@ class ErrorsScreenUiTest {
         return admin
     }
 
+    /** Opens the filters page with the FILTERS button beside the search. */
+    private fun ComposeUiTest.openFilters() {
+        onNodeWithTag(FILTERS_BUTTON_TAG).performClick()
+        waitForIdle()
+    }
+
     @Test
     fun theListShowsEveryProblemAndAPlatformFilterNarrowsIt() = runComposeUiTest {
         show()
         onNodeWithText("AndroidFailure").assertExistsText()
-        onAllNodesWithText("Android").onFirst().performClick()
+        openFilters()
+        // The filters page opens over the list, so its chip is the last node with the word.
+        onAllNodesWithText("Android").onLast().performClick()
         waitForIdle()
         onAllNodesWithText("WebFailure").assertCountEquals(0)
         onNodeWithText("AndroidFailure").assertExistsText()
@@ -178,6 +188,7 @@ class ErrorsScreenUiTest {
     @Test
     fun thePeriodGoesToTheServer() = runComposeUiTest {
         val admin = show()
+        openFilters()
         onNodeWithText("Last 24 hours").performClick()
         waitUntil(timeoutMillis = 5_000) { admin.errorGroupRequests.size >= 2 }
         assertNotNull(admin.errorGroupRequests.last().first)
@@ -189,6 +200,7 @@ class ErrorsScreenUiTest {
         val admin = show()
         val gate = CompletableDeferred<Unit>()
         admin.errorGroupsGate = gate
+        openFilters()
         onNodeWithText("Last 24 hours").performClick()
         waitUntil(timeoutMillis = 5_000) { admin.errorGroupRequests.size >= 2 }
         // The filters stay, and the logo is the small one of the list, not the large one that covers the screen.
@@ -244,6 +256,7 @@ class ErrorsScreenUiTest {
         show(extra = listOf(group("g4", "DevFailure", "web", 1, env = "dev")))
         onAllNodesWithText("DevFailure").assertCountEquals(0)
 
+        openFilters()
         onNodeWithText("Production only").performClick()
         waitForIdle()
 
@@ -260,14 +273,15 @@ class ErrorsScreenUiTest {
             ready = "AdminHandled",
         )
 
-        // The same words are in the filter chips and in the rows. The chips come first.
-        onAllNodesWithText("Player app").onFirst().performClick()
+        // The same words are in the filter chips and in the rows. The filters page opens over the list, so its chips come last.
+        openFilters()
+        onAllNodesWithText("Player app").onLast().performClick()
         waitForIdle()
         onAllNodesWithText("AdminHandled").assertCountEquals(0)
         onNodeWithText("PlayerCrash").assertExists()
 
         onNodeWithText("All apps").performClick()
-        onAllNodesWithText("Handled").onFirst().performClick()
+        onAllNodesWithText("Handled").onLast().performClick()
         waitForIdle()
         onAllNodesWithText("PlayerCrash").assertCountEquals(0)
         onNodeWithText("AdminHandled").assertExists()

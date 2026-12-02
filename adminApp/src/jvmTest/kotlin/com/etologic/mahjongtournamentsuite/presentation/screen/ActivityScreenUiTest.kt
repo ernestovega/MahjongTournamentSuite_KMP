@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.captureToImage
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -169,8 +171,8 @@ class ActivityScreenUiTest {
     @Test
     fun aSourceFilterAsksTheServerAgain() = runComposeUiTest {
         val admin = show()
-        onNodeWithText("Table saves").performClick()
-        waitForIdle()
+        openFilters()
+        tap("Table saves")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Player assigned").fetchSemanticsNodes().isEmpty() }
         assertEquals(ActivitySource.TABLES, admin.activityRequests.last().first.source)
         assertEquals(null, admin.activityRequests.last().second)
@@ -179,9 +181,10 @@ class ActivityScreenUiTest {
     @Test
     fun anOriginFilterAsksTheServerAgain() = runComposeUiTest {
         val admin = show()
-        onAllNodesWithText("Player app").onFirst().performClick()
+        openFilters()
+        tap("Player app")
         waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.origin == ActivityOrigin.PLAYER_APP }
-        onNodeWithText("All origins").performClick()
+        tap("All origins")
         waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.origin == null }
     }
 
@@ -189,7 +192,8 @@ class ActivityScreenUiTest {
     fun openedFromATournamentItStartsFilteredByIt() = runComposeUiTest {
         val admin = show(tournaments = listOf(tournament("t2", "Barcelona Cup"), tournament("t1", "Valencia Open")), initialTournamentId = "t1")
         assertEquals("t1", admin.activityRequests.first().first.tournamentId)
-        // The menu shows the tournament, not "All tournaments".
+        // The menu of the filters shows the tournament, not "All tournaments".
+        openFilters()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Valencia Open").fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText("All tournaments").assertCountEquals(0)
     }
@@ -198,6 +202,7 @@ class ActivityScreenUiTest {
     fun theTournamentMenuKeepsTheOrderOfTheTournamentList() = runComposeUiTest {
         // The list of tournaments comes newest first; the menu must not sort it by name.
         show(tournaments = listOf(tournament("t2", "Zaragoza Open"), tournament("t1", "Alicante Cup")))
+        openFilters()
         onNodeWithText("All tournaments").performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Alicante Cup").fetchSemanticsNodes().isNotEmpty() }
         val zaragoza = onNodeWithText("Zaragoza Open").fetchSemanticsNode().boundsInRoot.top
@@ -212,8 +217,8 @@ class ActivityScreenUiTest {
         admin.activityGate = gate
         onNodeWithText("Search").performTextInput("José")
         waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.text == "José" }
-        // The filters stay, and the logo is the small one of the list, not the large one that covers the screen.
-        onNodeWithText("Origin").assertIsDisplayed()
+        // The FILTERS button stays, and the logo is the small one of the list, not the large one that covers the screen.
+        onNodeWithTag(FILTERS_BUTTON_TAG).assertIsDisplayed()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithContentDescription(LOGO).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithContentDescription(LOGO).assertCountEquals(1)[0].assertWidthIsEqualTo(72.dp)
         gate.complete(Unit)
@@ -246,8 +251,17 @@ class ActivityScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("– → 8").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Hand 3 · handScore").assertExists()
         onNodeWithText("Show only this person").performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Person: Player 123").fetchSemanticsNodes().isNotEmpty() }
-        assertEquals("u2", admin.activityRequests.last().first.uid)
+        waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.uid == "u2" }
+        onNodeWithTag(FILTERS_BUTTON_TAG).assertTextContains("Filters 1")
+        openFilters()
+        onNodeWithText("Person: Player 123").assertExists()
+    }
+
+    /** Opens the filters page with the FILTERS button beside the search. */
+    private fun ComposeUiTest.openFilters() {
+        clock += 1.seconds
+        onNodeWithTag(FILTERS_BUTTON_TAG).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
     }
 
     private fun ComposeUiTest.tap(text: String) {
@@ -259,6 +273,7 @@ class ActivityScreenUiTest {
     @Test
     fun aPeriodIsPickedWithADateAndATimeAndCleared() = runComposeUiTest {
         val admin = show()
+        openFilters()
 
         tap("From")
         tap("OK")
@@ -287,8 +302,8 @@ class ActivityScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("teamId: 3").fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Details").assertExists()
         onNodeWithText("Show only this person").performClick()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Person: Ana Admin").fetchSemanticsNodes().isNotEmpty() }
-        assertEquals("u1", admin.activityRequests.last().first.uid)
+        waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.uid == "u1" }
+        openFilters()
 
         tap("Person: Ana Admin")
         waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.uid == null }
@@ -318,7 +333,7 @@ class ActivityScreenUiTest {
                 System.getenv("MTS_SCREENSHOT_DIR")?.let { dir ->
                     ImageIO.write(onAllNodes(isRoot())[0].captureToImage().toAwtImage(), "png", File(dir, "activity-$width.png"))
                 }
-                onNodeWithText("Origin").assertExists()
+                onNodeWithTag(FILTERS_BUTTON_TAG).assertExists()
             }
         }
     }

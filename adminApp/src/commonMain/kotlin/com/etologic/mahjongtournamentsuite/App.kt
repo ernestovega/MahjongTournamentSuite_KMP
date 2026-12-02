@@ -87,7 +87,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.mainOrganizerName
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RolesScreen
-import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.SplashScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
@@ -290,9 +289,15 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                         )
                     }
                     screen<ErrorsRoute> { ErrorsScreen(navController) }
+                    // The old Round control screen is gone: the clock lives in Timer control. A page saved on it opens Timer control.
                     screen<RoundControlRoute> { backStackEntry ->
                         val args = backStackEntry.toRoute<RoundControlRoute>()
-                        RoundControlScreen(tournamentId = args.tournamentId, initialRound = args.round, onBack = { navController.popBackStack() })
+                        TimerControlScreen(
+                            tournamentId = args.tournamentId,
+                            initialRound = args.round,
+                            onOpenProjection = { round -> openTimer(navController, args.tournamentId, round) },
+                            onBack = { navController.popBackStack() },
+                        )
                     }
                     screen<TimerControlRoute> { backStackEntry ->
                         val args = backStackEntry.toRoute<TimerControlRoute>()

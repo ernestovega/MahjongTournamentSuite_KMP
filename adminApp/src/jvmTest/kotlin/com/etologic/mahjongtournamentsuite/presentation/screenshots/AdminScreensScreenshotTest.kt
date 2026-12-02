@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screenshots
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -48,7 +49,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.RankingStandalone
 import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RolesScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlContent
-import com.etologic.mahjongtournamentsuite.presentation.screen.RoundControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RoundTimerController
 import com.etologic.mahjongtournamentsuite.presentation.screen.ShownTimerAlert
 import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
@@ -150,10 +150,10 @@ class AdminScreensScreenshotTest {
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
-    /** Round control, the plan B of the Timer, on the round in play. */
+    /** The round control of the round in play: its clock, what the players can do and its tables. */
     @Test
-    fun roundControl() = adminScreenshots("round-control", ready = { waitForText("2:00:00") }) { nav ->
-        RoundControlScreen(ONGOING, initialRound = 3, onBack = { nav.popBackStack() })
+    fun roundControl() = adminScreenshots("round-control", ready = { waitForText("2:00:00") }) {
+        RoundControlOnRound3()
     }
 
     /** Round control scrolled down to its tables: one line per table on a wide screen, a block per table on a phone. */
@@ -165,8 +165,8 @@ class AdminScreensScreenshotTest {
             onNodeWithTag("table_row_4").performScrollTo()
             waitForIdle()
         },
-    ) { nav ->
-        RoundControlScreen(ONGOING, initialRound = 3, onBack = { nav.popBackStack() })
+    ) {
+        RoundControlOnRound3()
     }
 
     /** The results are hidden from round 3 until the prize giving: the notice with REVEAL above the rounds. */
@@ -175,8 +175,19 @@ class AdminScreensScreenshotTest {
         "round-control-hidden-results",
         modules = { adminModules(tournaments = HiddenResultsTournamentRepository()) },
         ready = { waitForText("2:00:00") },
-    ) { nav ->
-        RoundControlScreen(ONGOING, initialRound = 3, onBack = { nav.popBackStack() })
+    ) {
+        RoundControlOnRound3()
+    }
+
+    @Composable
+    private fun RoundControlOnRound3() {
+        val repository = koinInject<TournamentRepository>()
+        val controller = remember { RoundTimerController(repository, ONGOING, initialRound = 3) }
+        RoundControlContent(
+            controller = controller,
+            loadTables = { mode -> repository.listTournamentTables(ONGOING, null, mode) },
+            onBack = {},
+        )
     }
 
     /** Round 2 is over (round 3 is in play) but two of its tables stayed open: badge on its chip and the close button. */

@@ -1,5 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.HorizontalDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -21,8 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -79,11 +79,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
@@ -121,7 +119,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.changed_last_hand_se
 import mahjongtournamentsuite.playerapp.generated.resources.changed_not_saved
 import mahjongtournamentsuite.playerapp.generated.resources.changed_saved_hands
 import mahjongtournamentsuite.playerapp.generated.resources.changed_table_now
-import mahjongtournamentsuite.playerapp.generated.resources.changed_table_row
 import mahjongtournamentsuite.playerapp.generated.resources.changed_title
 import mahjongtournamentsuite.playerapp.generated.resources.changed_your_hand
 import mahjongtournamentsuite.playerapp.generated.resources.chicken_hand
@@ -171,7 +168,6 @@ import org.koin.compose.koinInject
 private data class PenaltyDraft(val seat: Int? = null, val amount: String = "", val shared: Boolean = false) {
     fun toEntry() = PenaltyEntry(seat ?: -1, amount.toIntOrNull() ?: 0, shared)
 }
-
 
 /** The three things that a player can add to the table. */
 private enum class EntryMode { WIN, DRAW, PENALTY }
@@ -1359,7 +1355,9 @@ private data class EnteredHand(val winner: Int?, val loser: Int?, val score: Int
 
 /**
  * Tells the player that the table changed on the server. It shows the data of the server and the hand that
- * the player entered, so nothing is lost. The player can close it and go on, or call a staff member.
+ * the player entered, so nothing is lost: the table as it is now in one card, and the hand not saved in another, as
+ * the warning of the hands without Done in Admin (Ernesto, 2026-12-02: it was a block of text). The player can close
+ * it and go on, or call a staff member.
  */
 @Composable
 private fun TableChangedDialog(
@@ -1383,51 +1381,111 @@ private fun TableChangedDialog(
             onDismissRequest = onClose,
             title = { MtsDialogTitle(stringResource(Res.string.changed_title)) },
             text = {
-                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(serverMessage)
-                    Text(stringResource(Res.string.changed_not_saved))
-                    Text(stringResource(Res.string.changed_table_now), fontWeight = FontWeight.Bold)
-                    rows.forEach { (wind, id, result) ->
+                // With a large font the content scrolls, and the button goes at its end, inside the scroll.
+                Column(
+                    Modifier.fillMaxWidth().dialogVerticalScroll(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
+                ) {
+                    Text(
+                        serverMessage + "\n" + stringResource(Res.string.changed_not_saved),
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                    ChangedCard(stringResource(Res.string.changed_table_now)) {
+                        rows.forEach { (wind, id, result) ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                Text(wind, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 24.dp))
+                                Text(view.nameOf(id.toIntOrNull()), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                                Text(result.first.ifBlank { "—" }, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    result.second.ifBlank { "—" } + " " + stringResource(Res.string.entry_points_abbr),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.End,
+                                    modifier = Modifier.widthIn(min = 56.dp),
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Text(
-                            stringResource(Res.string.changed_table_row, wind, view.nameOf(id.toIntOrNull()), result.first.ifBlank { "—" }, result.second.ifBlank { "—" }),
+                            stringResource(Res.string.changed_saved_hands, table.doneHands, table.hands.size),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                    }
-                    Text(stringResource(Res.string.changed_saved_hands, table.doneHands, table.hands.size))
-                    lastHand?.let { hand ->
-                        val loser = hand.playerLooserId.toIntOrNull()
-                        Text(
-                            if (loser != null) {
-                                stringResource(Res.string.changed_last_hand_from, hand.handId, view.nameOf(hand.playerWinnerId.toIntOrNull()), hand.handScore, view.nameOf(loser))
-                            } else {
-                                stringResource(Res.string.changed_last_hand_self, hand.handId, view.nameOf(hand.playerWinnerId.toIntOrNull()), hand.handScore)
-                            },
-                        )
+                        lastHand?.let { hand ->
+                            val loser = hand.playerLooserId.toIntOrNull()
+                            Text(
+                                if (loser != null) {
+                                    stringResource(Res.string.changed_last_hand_from, hand.handId, view.nameOf(hand.playerWinnerId.toIntOrNull()), hand.handScore, view.nameOf(loser))
+                                } else {
+                                    stringResource(Res.string.changed_last_hand_self, hand.handId, view.nameOf(hand.playerWinnerId.toIntOrNull()), hand.handScore)
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                     if (enteredHand != null) {
-                        Text(stringResource(Res.string.changed_your_hand), fontWeight = FontWeight.Bold)
-                        Text(
-                            if (enteredHand.winner == null) {
-                                stringResource(Res.string.hand_draw)
-                            } else {
-                                val won = if (enteredHand.loser != null) {
-                                    stringResource(Res.string.changed_entered_from, view.nameOf(enteredHand.winner), enteredHand.score, view.nameOf(enteredHand.loser))
+                        ChangedCard(stringResource(Res.string.changed_your_hand)) {
+                            Text(
+                                if (enteredHand.winner == null) {
+                                    stringResource(Res.string.hand_draw)
                                 } else {
-                                    stringResource(Res.string.changed_entered_self, view.nameOf(enteredHand.winner), enteredHand.score)
-                                }
-                                if (enteredHand.chicken) stringResource(Res.string.changed_entered_chicken, won) else won
-                            },
-                        )
-                        Text(stringResource(Res.string.changed_already))
+                                    val won = if (enteredHand.loser != null) {
+                                        stringResource(Res.string.changed_entered_from, view.nameOf(enteredHand.winner), enteredHand.score, view.nameOf(enteredHand.loser))
+                                    } else {
+                                        stringResource(Res.string.changed_entered_self, view.nameOf(enteredHand.winner), enteredHand.score)
+                                    }
+                                    if (enteredHand.chicken) stringResource(Res.string.changed_entered_chicken, won) else won
+                                },
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                stringResource(Res.string.changed_already),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                    Text(stringResource(Res.string.changed_call_staff))
+                    Text(
+                        stringResource(Res.string.changed_call_staff),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                    MtsDialogScrollButtons {
+                        Button(onClick = onClose) { ButtonText(stringResource(Res.string.changed_close)) }
+                    }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    Button(onClick = onClose) { ButtonText(stringResource(Res.string.changed_close)) }
-                }
-            },
+            confirmButton = ButtonsInContent,
         )
+    }
+}
+
+/** A card of the dialog "The table changed": a bold title in the link color, centered, above its lines. */
+@Composable
+private fun ChangedCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            Modifier.padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MtsTheme.colors.link,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            content()
+        }
     }
 }
 
