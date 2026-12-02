@@ -9,8 +9,7 @@ import kotlin.test.Test
 
 /** The Rules of the player part: the list of the combinations, with its search and its folds, and the penalties. */
 class PlayerRulesTest : PlayerE2eTest() {
-    private fun isShown(label: String) =
-        c.onAllNodes((hasText(label) or hasContentDescription(label)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+    private fun isShown(label: String) = c.onAllNodes((hasText(label) or hasContentDescription(label)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
 
     /** The rules are buttons of the top bar on a wide screen, and a group of the Menu on a phone. */
     private fun openRule(option: String) {

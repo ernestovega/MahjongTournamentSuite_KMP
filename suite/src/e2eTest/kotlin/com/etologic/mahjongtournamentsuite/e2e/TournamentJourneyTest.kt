@@ -244,8 +244,14 @@ class TournamentJourneyTest : AdminE2eTest() {
 
         // Slot 1 won every hand of its tables. The ranking of the finished tournament opens, with its podium hidden.
         check(JourneyApi.finalRank(tournamentId, players[0].emaId) == 1) { "Slot 1 is not first in the final ranking" }
-        c.clickButton("Ranking")
-        c.waitForText("Start automatic paging")
+        // On the desktop and the web it opens Ranking Control.
+        if (c.isOnScreen("Ranking Control")) {
+            c.clickButton("Ranking Control")
+            c.waitForText("Projected ranking control")
+        } else {
+            c.clickButton("Ranking")
+            c.waitForText("Start automatic paging")
+        }
     }
 
     private companion object {

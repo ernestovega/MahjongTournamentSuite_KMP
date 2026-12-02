@@ -21,7 +21,7 @@ class PlayerHomeTest : PlayerE2eTest() {
     @Test
     fun tournamentCardShowsVenueAndState() = e2e {
         home(E2eAccounts.PLAYER)
-        c.waitForText("Test - Live ongoing tournament")
+        c.scrollListTo("Test - Live ongoing tournament")
         c.waitForText("Madrid")
         c.waitForText("In progress")
         // The card shows only the city and the flag. The address is behind the Directions icon and in the Info tab.
@@ -44,7 +44,7 @@ class PlayerHomeTest : PlayerE2eTest() {
         c.waitForText("Win rate")
         c.pressBack()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
-        c.waitForText("Test - Live ongoing tournament")
+        c.scrollListTo("Test - Live ongoing tournament")
 
         c.clickButton("All")
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isEmpty() }
@@ -89,7 +89,7 @@ class PlayerHomeTest : PlayerE2eTest() {
     @Test
     fun playerWithoutTournamentsSeesAMessage() = e2e {
         home(E2eAccounts.STRANGER)
-        c.waitForText("Test - Live ongoing tournament")
+        // The filters fold away when the list scrolls, so the test does not scroll to a tournament first.
         c.clickButton("My tournaments")
         c.waitForText("No tournament matches the filters.")
         c.waitForNoText("Test - Live ongoing tournament")
@@ -98,19 +98,19 @@ class PlayerHomeTest : PlayerE2eTest() {
     @Test
     fun seatedPlayerSeesTheTournament() = e2e {
         home(E2eAccounts.SEATED)
-        c.waitForText("Test - Live ongoing tournament")
+        c.scrollListTo("Test - Live ongoing tournament")
     }
 
     @Test
     fun waitingPlayerSeesTheTournament() = e2e {
         home(E2eAccounts.WAITING)
-        c.waitForText("Test - Live ongoing tournament")
+        c.scrollListTo("Test - Live ongoing tournament")
     }
 
     @Test
     fun playerWithAFinishedTableSeesTheTournament() = e2e {
         home(E2eAccounts.DONE)
-        c.waitForText("Test - Live ongoing tournament")
+        c.scrollListTo("Test - Live ongoing tournament")
     }
 
     @Test
@@ -157,7 +157,7 @@ class PlayerHomeTest : PlayerE2eTest() {
         c.waitForNoText("My tournaments")
         c.waitForNoText("Playing")
         c.waitForNoText("Played")
-        c.waitForText("Test - Live ongoing tournament")
+        c.scrollListTo("Test - Live ongoing tournament")
         c.openSignIn()
         c.waitForText("Password")
     }

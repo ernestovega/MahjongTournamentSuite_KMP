@@ -11,8 +11,7 @@ import kotlin.test.assertTrue
 
 /** The More menu of the player part: how the draw works, Support with its form, and the Credits. */
 class PlayerInfoMenuTest : PlayerE2eTest() {
-    private fun isShown(label: String) =
-        c.onAllNodes((hasText(label) or hasContentDescription(label)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+    private fun isShown(label: String) = c.onAllNodes((hasText(label) or hasContentDescription(label)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
 
     /** The options are in the More menu on a wide screen, and in the Menu of the top bar on a phone. */
     private fun openOption(option: String) {

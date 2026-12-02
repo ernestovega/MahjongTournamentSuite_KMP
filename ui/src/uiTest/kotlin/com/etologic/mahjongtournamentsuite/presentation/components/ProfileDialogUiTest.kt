@@ -132,7 +132,9 @@ class ProfileDialogUiTest {
             TestTheme {
                 ProfileDialog(
                     profile = player,
-                    onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") },
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("unused") },
                     onSaved = {},
                     onDismiss = { closed = true },
                     onDeleteAccount = {
@@ -205,7 +207,9 @@ class ProfileDialogUiTest {
             TestTheme {
                 ProfileDialog(
                     profile = player.copy(emaId = null),
-                    onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") },
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("unused") },
                     onSaved = {},
                     onDismiss = {},
                 )
@@ -224,7 +228,9 @@ class ProfileDialogUiTest {
             TestTheme {
                 ProfileDialog(
                     profile = player,
-                    onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { alias ->
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { alias ->
                         sent += alias
                         AppResult.Success(player.copy(alias = alias))
                     },
@@ -254,7 +260,9 @@ class ProfileDialogUiTest {
             TestTheme {
                 ProfileDialog(
                     profile = player,
-                    onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { AppResult.Failure(AppError.Network) },
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { AppResult.Failure(AppError.Network) },
                     onSaved = {},
                     onDismiss = { closed = true },
                 )
@@ -318,7 +326,9 @@ private fun TestTheme(content: @androidx.compose.runtime.Composable () -> Unit) 
     androidx.compose.runtime.CompositionLocalProvider(
         com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController provides
             com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController(
-                com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference.Light, false, {},
+                com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference.Light,
+                false,
+                {},
             ),
     ) { MtsTheme(useDarkTheme = false) { content() } }
 }

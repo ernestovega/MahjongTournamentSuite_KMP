@@ -107,7 +107,10 @@ tasks.named<Test>("jvmTest") {
         systemProperty("user.home", home.absolutePath)
         systemProperty("java.util.prefs.userRoot", File(home, "prefs").absolutePath)
         maxHeapSize = "3g"
-        testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+        testLogging {
+            events("passed", "failed", "skipped")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
     }
 }
 

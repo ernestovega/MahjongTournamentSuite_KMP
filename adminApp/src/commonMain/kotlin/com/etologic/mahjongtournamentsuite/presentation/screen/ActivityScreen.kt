@@ -356,7 +356,7 @@ fun ActivityScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-                    // The filters hide when the list scrolls down and show when it scrolls up.
+                // The filters hide when the list scrolls down and show when it scrolls up.
                 val filtersBar: @Composable () -> Unit = {
                     ActivityFiltersBar(
                         searchText = searchText,

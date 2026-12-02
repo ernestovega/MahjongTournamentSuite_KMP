@@ -3,7 +3,11 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -144,13 +148,14 @@ class RoundControlTest : AdminE2eTest() {
 
     /** One round at a time: round 5 cannot start while round 4 is in play, and the screen says to stop it first. */
     @Test
-    fun aStartWhileTheRoundBeforePlaysIsRefusedAndSaysWhy() = e2e {
+    fun theStartOfARoundIsOffWhileTheRoundBeforePlaysAndSaysWhy() = e2e {
         openRoundClock()
         c.goToRound(5)
         c.waitForText("Not started")
-        c.clickButton("Start")
-        c.waitForText("Round 4 is still in play. Stop it before starting the next round.")
-        c.clickButton("OK")
+        // The Start of round 5 is off, and the screen says why (Ernesto, 2026-11-29).
+        c.waitForText("Round 4 is in play.", substring = true)
+        c.waitForText("Stop it before starting this one.", substring = true)
+        c.onAllNodes(hasText("Start") and hasClickAction()).onFirst().assertIsNotEnabled()
         check(!hasClock(5)) { "Round 5 started while round 4 played" }
     }
 
@@ -177,6 +182,19 @@ class RoundControlTest : AdminE2eTest() {
         c.waitUntil(timeoutMillis = SERVER_WAIT_MS) { hasClock(5) }
         listOf(8, 9, 10).forEach { table -> check(isCompleted(4, table)) { "Table $table of round 4 is still open" } }
         c.waitForText("Stop the round")
+    }
+
+    /** "Select open tables" marks every open table of the round, and "Close selected" closes them at once (29-nov). */
+    @Test
+    fun theOpenTablesAreSelectedAndClosedTogether() = e2e {
+        openRoundControl()
+        check(!isCompleted(4, 9) && !isCompleted(4, 10)) { "Tables 9 and 10 of round 4 should start open" }
+        c.onAllNodes(hasText("Select open tables", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
+        c.waitUntil(timeoutMillis = SERVER_WAIT_MS) {
+            c.onAllNodes(hasText("Close selected (0)")).fetchSemanticsNodes().isEmpty()
+        }
+        c.onAllNodes(hasText("Close selected", substring = true) and hasClickAction()).onFirst().performScrollTo().performClick()
+        c.waitUntil(timeoutMillis = SERVER_WAIT_MS) { isCompleted(4, 9) && isCompleted(4, 10) }
     }
 
     @Test

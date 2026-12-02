@@ -21,8 +21,7 @@ class PlayerProfileTest : PlayerE2eTest() {
         c.waitForText("Alias")
     }
 
-    private fun aliasText(): String =
-        c.field("Alias").fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
+    private fun aliasText(): String = c.field("Alias").fetchSemanticsNode().config.getOrNull(SemanticsProperties.EditableText)?.text.orEmpty()
 
     @Test
     fun theProfileShowsTheDataOfTheAccount() = e2e {

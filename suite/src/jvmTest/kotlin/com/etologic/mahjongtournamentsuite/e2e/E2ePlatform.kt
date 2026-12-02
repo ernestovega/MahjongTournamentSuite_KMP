@@ -9,8 +9,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.setMain
 import java.io.File
-import java.util.prefs.Preferences
 import java.util.TimeZone
+import java.util.prefs.Preferences
 
 /**
  * What the end-to-end tests of src/e2eTest need from the desktop: the address of the local test backend, a clean app, a

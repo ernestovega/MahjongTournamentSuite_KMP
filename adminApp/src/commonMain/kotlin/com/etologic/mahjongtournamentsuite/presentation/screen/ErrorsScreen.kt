@@ -271,8 +271,8 @@ fun ErrorsScreen(navController: NavHostController) {
                                         onReload = { reloadCount++ },
                                         reloadEnabled = !loading,
                                     )
-                                }
                     }
+                }
                 SectionCard(
                     container = false,
                     title = stringResource(Res.string.app_errors),
