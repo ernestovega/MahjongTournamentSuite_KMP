@@ -83,7 +83,8 @@ class Ga4RulesTest {
         TelemetryAction.all.forEach { assertTrue(name.matches(it), "action '$it' must be a lowercase word with underscores") }
         val values = TelemetryClockAction.all + TelemetryRankingControlAction.all + TelemetryRoundTablesAction.all + TelemetryTimerKind.all + TelemetryReminderAction.all + TelemetryReminderMoment.all +
             TelemetryLink.all + TelemetryProfileAction.all + TelemetryPreference.all + TelemetryRegistrationAction.all +
-            TelemetryAppsAction.all + TelemetryAppPlatform.all + TelemetryAppsSpot.all
+            TelemetryAppsAction.all + TelemetryAppPlatform.all + TelemetryAppsSpot.all + TelemetryTimerControlAction.all +
+            TelemetryTimerAlertKind.all + TelemetryQrControlAction.all + TelemetryDialogChoice.all + TelemetryEmaPick.all
         values.forEach {
             assertTrue(name.matches(it), "value '$it' must be a lowercase word with underscores")
         }
@@ -122,6 +123,11 @@ class Ga4RulesTest {
         assertEquals(constants("TelemetryAppsAction"), TelemetryAppsAction.all.toSet())
         assertEquals(constants("TelemetryAppPlatform"), TelemetryAppPlatform.all.toSet())
         assertEquals(constants("TelemetryAppsSpot"), TelemetryAppsSpot.all.toSet())
+        assertEquals(constants("TelemetryTimerControlAction"), TelemetryTimerControlAction.all.toSet())
+        assertEquals(constants("TelemetryTimerAlertKind"), TelemetryTimerAlertKind.all.toSet())
+        assertEquals(constants("TelemetryQrControlAction"), TelemetryQrControlAction.all.toSet())
+        assertEquals(constants("TelemetryDialogChoice"), TelemetryDialogChoice.all.toSet())
+        assertEquals(constants("TelemetryEmaPick"), TelemetryEmaPick.all.toSet())
         assertTrue(TelemetryEvent.all.size > 15, "the source scan found too few events")
     }
 }

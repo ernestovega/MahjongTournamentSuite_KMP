@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDialogChoice
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitl
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberDialogChoiceTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -153,10 +155,14 @@ internal fun HandsNotDoneDialog(
     onDismiss: () -> Unit,
 ) {
     val canMarkAll = hands.all { it.canMarkDone }
+    val choose = rememberDialogChoiceTracking("HandsNotDone")
     TrackedDialog("HandsNotDone") {
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
-            onDismissRequest = onDismiss,
+            onDismissRequest = {
+                choose(TelemetryDialogChoice.CANCEL)
+                onDismiss()
+            },
             title = { MtsDialogTitle(pluralStringResource(Res.plurals.hands_not_done_title, hands.size)) },
             text = {
                 // With a large font the content scrolls, and the buttons go at its end, inside the scroll.
@@ -173,13 +179,32 @@ internal fun HandsNotDoneDialog(
                     HandsNotDoneCard(hands)
                     MtsDialogScrollButtons {
                         // A hand that the dialog cannot mark (a penalty left half filled) leaves the main button off.
-                        Button(onClick = onMarkDoneAndSave, enabled = canMarkAll, modifier = Modifier.testTag("handsNotDoneMarkAndSave")) {
+                        Button(
+                            onClick = {
+                                choose(TelemetryDialogChoice.MARK_DONE_AND_SAVE)
+                                onMarkDoneAndSave()
+                            },
+                            enabled = canMarkAll,
+                            modifier = Modifier.testTag("handsNotDoneMarkAndSave"),
+                        ) {
                             ButtonText(pluralStringResource(Res.plurals.hands_not_done_mark_and_save, hands.size), textAlign = TextAlign.Center)
                         }
-                        OutlinedButton(onClick = onSave, modifier = Modifier.testTag("handsNotDoneSave")) {
+                        OutlinedButton(
+                            onClick = {
+                                choose(TelemetryDialogChoice.SAVE)
+                                onSave()
+                            },
+                            modifier = Modifier.testTag("handsNotDoneSave"),
+                        ) {
                             ButtonText(stringResource(Res.string.hands_not_done_save), textAlign = TextAlign.Center)
                         }
-                        TextButton(onClick = onDismiss, modifier = Modifier.testTag("handsNotDoneCancel")) { ButtonText(stringResource(Res.string.cancel)) }
+                        TextButton(
+                            onClick = {
+                                choose(TelemetryDialogChoice.CANCEL)
+                                onDismiss()
+                            },
+                            modifier = Modifier.testTag("handsNotDoneCancel"),
+                        ) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },

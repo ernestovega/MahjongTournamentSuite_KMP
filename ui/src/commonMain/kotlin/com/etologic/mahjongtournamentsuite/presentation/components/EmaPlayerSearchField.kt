@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEmaPick
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberEmaPickTracking
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 
 /** How many EMA players the search suggests at most, so the list stays short while the person types. */
@@ -76,6 +78,7 @@ fun EmaPlayerSearchField(
     val matches = if (query.isBlank()) emptyList() else searchEmaPlayers(players, query)
     val reasons = matches.map { unavailableReason(it) }
     val firstAvailable = matches.indices.firstOrNull { reasons[it] == null }?.let(matches::get)
+    val trackPick = rememberEmaPickTracking()
     Column(modifier) {
         OutlinedTextField(
             value = query,
@@ -91,6 +94,7 @@ fun EmaPlayerSearchField(
                 .onPreviewKeyEvent { event ->
                     val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
                     if (enter && event.type == KeyEventType.KeyDown && enabled && firstAvailable != null) {
+                        trackPick(TelemetryEmaPick.ENTER)
                         onPick(firstAvailable)
                         true
                     } else {
@@ -105,7 +109,10 @@ fun EmaPlayerSearchField(
                     val reason = reasons[index]
                     Row(
                         Modifier.fillMaxWidth()
-                            .clickable(enabled = enabled && reason == null) { onPick(player) }
+                            .clickable(enabled = enabled && reason == null) {
+                                trackPick(TelemetryEmaPick.SUGGESTION)
+                                onPick(player)
+                            }
                             .padding(vertical = 8.dp)
                             .testTag("ema-suggestion-${player.emaId}"),
                         verticalAlignment = Alignment.CenterVertically,
