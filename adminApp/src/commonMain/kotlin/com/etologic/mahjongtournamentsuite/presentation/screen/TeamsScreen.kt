@@ -56,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
@@ -98,6 +99,7 @@ import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -200,29 +202,39 @@ fun TeamsScreen(
         filteredTeams.map { FocusRequester() }
     }
 
-    fun refresh(force: Boolean = false) = scope.launch {
-        loading = true
-        error = null
-        when (val result = presenter.loadTeams(tournamentId, force)) {
+    suspend fun loadAll(force: Boolean) = kotlinx.coroutines.coroutineScope {
+        // The requests run at the same time, so the screen waits for the slowest one and not for all of them in a row.
+        val teamsRequest = async { presenter.loadTeams(tournamentId, force) }
+        val slotsRequest = async { presenter.loadTournamentPlayers(tournamentId, force) }
+        val basePlayersRequest = async { presenter.loadBasePlayers(force) }
+        val tablesRequest = async { presenter.loadTables(tournamentId, force) }
+        when (val result = teamsRequest.await()) {
             is AppResult.Success -> teams = result.value
             is AppResult.Failure -> error = result.error.toUiText()
         }
-        when (val result = presenter.loadTournamentPlayers(tournamentId, force)) {
+        when (val result = slotsRequest.await()) {
             is AppResult.Success -> slots = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        when (val result = presenter.loadBasePlayers(force)) {
+        when (val result = basePlayersRequest.await()) {
             is AppResult.Success -> basePlayers = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        when (val result = presenter.loadTables(tournamentId, force)) {
+        when (val result = tablesRequest.await()) {
             is AppResult.Success -> tables = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
+    }
+
+    // The first read shows what the device holds at once, and checks for changes right after.
+    fun refresh(force: Boolean = false, first: Boolean = false) = scope.launch {
+        loading = true
+        error = null
+        if (first) showCachedThenCheck { loadAll(force = false) } else loadAll(force)
         loading = false
     }
 
-    LaunchedEffect(tournamentId) { refresh() }
+    LaunchedEffect(tournamentId) { refresh(first = true) }
 
     LaunchedEffect(tournamentCountryCodes) {
         selectedCountryCodes = selectedCountryCodes.intersect(tournamentCountryCodes.toSet())

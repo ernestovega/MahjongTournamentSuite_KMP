@@ -128,55 +128,20 @@
         <error line="263" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/GlobalUsersScreen.kt">
-        <error line="363" column="1" source="standard:indent" />
-        <error line="369" column="1" source="standard:indent" />
-        <error line="420" column="1" source="standard:indent" />
-        <error line="443" column="1" source="standard:indent" />
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="14" column="1" source="standard:import-ordering" />
-        <error line="14" column="1" source="standard:no-unused-imports" />
-        <error line="354" column="1" source="standard:indent" />
-        <error line="355" column="1" source="standard:indent" />
-        <error line="356" column="1" source="standard:indent" />
-        <error line="357" column="1" source="standard:indent" />
-        <error line="358" column="1" source="standard:indent" />
-        <error line="359" column="1" source="standard:indent" />
-        <error line="360" column="1" source="standard:indent" />
-        <error line="361" column="1" source="standard:indent" />
-        <error line="362" column="1" source="standard:indent" />
-        <error line="364" column="1" source="standard:indent" />
-        <error line="365" column="1" source="standard:indent" />
-        <error line="366" column="1" source="standard:indent" />
-        <error line="367" column="1" source="standard:indent" />
-        <error line="368" column="1" source="standard:indent" />
+        <error line="389" column="1" source="standard:indent" />
+        <error line="390" column="1" source="standard:indent" />
+        <error line="391" column="1" source="standard:indent" />
         <error line="392" column="1" source="standard:indent" />
         <error line="393" column="1" source="standard:indent" />
         <error line="394" column="1" source="standard:indent" />
         <error line="395" column="1" source="standard:indent" />
         <error line="396" column="1" source="standard:indent" />
         <error line="397" column="1" source="standard:indent" />
-        <error line="398" column="1" source="standard:indent" />
         <error line="399" column="1" source="standard:indent" />
         <error line="400" column="1" source="standard:indent" />
         <error line="401" column="1" source="standard:indent" />
         <error line="402" column="1" source="standard:indent" />
         <error line="403" column="1" source="standard:indent" />
-        <error line="404" column="1" source="standard:indent" />
-        <error line="405" column="1" source="standard:indent" />
-        <error line="406" column="1" source="standard:indent" />
-        <error line="407" column="1" source="standard:indent" />
-        <error line="408" column="1" source="standard:indent" />
-        <error line="409" column="1" source="standard:indent" />
-        <error line="410" column="1" source="standard:indent" />
-        <error line="411" column="1" source="standard:indent" />
-        <error line="412" column="1" source="standard:indent" />
-        <error line="413" column="1" source="standard:indent" />
-        <error line="414" column="1" source="standard:indent" />
-        <error line="415" column="1" source="standard:indent" />
-        <error line="416" column="1" source="standard:indent" />
-        <error line="417" column="1" source="standard:indent" />
-        <error line="418" column="1" source="standard:indent" />
-        <error line="419" column="1" source="standard:indent" />
         <error line="427" column="1" source="standard:indent" />
         <error line="428" column="1" source="standard:indent" />
         <error line="429" column="1" source="standard:indent" />
@@ -193,6 +158,34 @@
         <error line="440" column="1" source="standard:indent" />
         <error line="441" column="1" source="standard:indent" />
         <error line="442" column="1" source="standard:indent" />
+        <error line="443" column="1" source="standard:indent" />
+        <error line="444" column="1" source="standard:indent" />
+        <error line="445" column="1" source="standard:indent" />
+        <error line="446" column="1" source="standard:indent" />
+        <error line="447" column="1" source="standard:indent" />
+        <error line="448" column="1" source="standard:indent" />
+        <error line="449" column="1" source="standard:indent" />
+        <error line="450" column="1" source="standard:indent" />
+        <error line="451" column="1" source="standard:indent" />
+        <error line="452" column="1" source="standard:indent" />
+        <error line="453" column="1" source="standard:indent" />
+        <error line="454" column="1" source="standard:indent" />
+        <error line="462" column="1" source="standard:indent" />
+        <error line="463" column="1" source="standard:indent" />
+        <error line="464" column="1" source="standard:indent" />
+        <error line="465" column="1" source="standard:indent" />
+        <error line="466" column="1" source="standard:indent" />
+        <error line="467" column="1" source="standard:indent" />
+        <error line="468" column="1" source="standard:indent" />
+        <error line="469" column="1" source="standard:indent" />
+        <error line="470" column="1" source="standard:indent" />
+        <error line="471" column="1" source="standard:indent" />
+        <error line="472" column="1" source="standard:indent" />
+        <error line="473" column="1" source="standard:indent" />
+        <error line="474" column="1" source="standard:indent" />
+        <error line="475" column="1" source="standard:indent" />
+        <error line="476" column="1" source="standard:indent" />
+        <error line="477" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/HandDraftState.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -888,27 +881,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TeamsScreen.kt">
-        <error line="309" column="1" source="standard:indent" />
-        <error line="393" column="1" source="standard:indent" />
-        <error line="394" column="1" source="standard:indent" />
-        <error line="395" column="1" source="standard:indent" />
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="306" column="1" source="standard:indent" />
-        <error line="314" column="1" source="standard:indent" />
-        <error line="315" column="1" source="standard:indent" />
-        <error line="316" column="1" source="standard:indent" />
-        <error line="317" column="1" source="standard:indent" />
-        <error line="318" column="1" source="standard:indent" />
-        <error line="319" column="1" source="standard:indent" />
-        <error line="320" column="1" source="standard:indent" />
         <error line="321" column="1" source="standard:indent" />
-        <error line="322" column="1" source="standard:indent" />
-        <error line="323" column="1" source="standard:indent" />
-        <error line="324" column="1" source="standard:indent" />
-        <error line="325" column="1" source="standard:indent" />
-        <error line="326" column="1" source="standard:indent" />
-        <error line="327" column="1" source="standard:indent" />
-        <error line="328" column="1" source="standard:indent" />
         <error line="329" column="1" source="standard:indent" />
         <error line="330" column="1" source="standard:indent" />
         <error line="331" column="1" source="standard:indent" />
@@ -973,6 +946,21 @@
         <error line="390" column="1" source="standard:indent" />
         <error line="391" column="1" source="standard:indent" />
         <error line="392" column="1" source="standard:indent" />
+        <error line="393" column="1" source="standard:indent" />
+        <error line="394" column="1" source="standard:indent" />
+        <error line="395" column="1" source="standard:indent" />
+        <error line="396" column="1" source="standard:indent" />
+        <error line="397" column="1" source="standard:indent" />
+        <error line="398" column="1" source="standard:indent" />
+        <error line="399" column="1" source="standard:indent" />
+        <error line="400" column="1" source="standard:indent" />
+        <error line="401" column="1" source="standard:indent" />
+        <error line="402" column="1" source="standard:indent" />
+        <error line="403" column="1" source="standard:indent" />
+        <error line="404" column="1" source="standard:indent" />
+        <error line="405" column="1" source="standard:indent" />
+        <error line="406" column="1" source="standard:indent" />
+        <error line="407" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TextInputs.kt">
         <error line="3" column="1" source="standard:import-ordering" />

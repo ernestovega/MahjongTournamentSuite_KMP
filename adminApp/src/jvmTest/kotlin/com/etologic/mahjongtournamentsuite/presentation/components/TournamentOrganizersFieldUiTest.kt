@@ -12,6 +12,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.screen.FakeAdminRepository
+import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import org.koin.compose.KoinContext
 import org.koin.dsl.koinApplication
@@ -25,7 +26,12 @@ class TournamentOrganizersFieldUiTest {
     @Test
     fun organizationsOpenOverTheFormAndTheListIsLoadedAgainOnReturn() = runComposeUiTest {
         val koin = koinApplication {
-            modules(module { single { OrganizationsPresenter(FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) } })
+            modules(
+                module {
+                    single { OrganizationsPresenter(FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) }
+                    single { AppMemoryStore() }
+                },
+            )
         }.koin
         var reloaded: List<Organization>? = null
         setContent {
@@ -53,7 +59,12 @@ class TournamentOrganizersFieldUiTest {
     @Test
     fun aFormWithoutAMainOrganizerTakesTheOneCreatedInOrganizations() = runComposeUiTest {
         val koin = koinApplication {
-            modules(module { single { OrganizationsPresenter(FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) } })
+            modules(
+                module {
+                    single { OrganizationsPresenter(FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) }
+                    single { AppMemoryStore() }
+                },
+            )
         }.koin
         var changed: List<String>? = null
         setContent {
@@ -79,7 +90,12 @@ class TournamentOrganizersFieldUiTest {
     @Test
     fun theCoOrganizerFieldShowsOnlyAfterItsButton() = runComposeUiTest {
         val koin = koinApplication {
-            modules(module { single { OrganizationsPresenter(FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) } })
+            modules(
+                module {
+                    single { OrganizationsPresenter(FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)) }
+                    single { AppMemoryStore() }
+                },
+            )
         }.koin
         setContent {
             KoinContext(koin) {

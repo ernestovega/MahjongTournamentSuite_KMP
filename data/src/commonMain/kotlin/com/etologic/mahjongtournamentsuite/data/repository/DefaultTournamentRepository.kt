@@ -75,6 +75,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.VenueLinkPlace
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.json.Json
 import kotlin.io.encoding.Base64
@@ -800,7 +802,10 @@ class DefaultTournamentRepository(
         // A new draw (the draw of the registrations, a change of the number of players) removes tables and gives others
         // new players without a save, so the table versions do not show it. Its own revision does.
         val currentDraw: suspend () -> Long = { withReadToken { token -> tournamentManifest(token, tournamentId).drawRevision() } }
-        val drawNow = if (refreshMode == RefreshMode.CACHED) null else currentDraw()
+        // A screen that opens again (cacheFirst) reads the held tables like CACHED, and checks for changes right after.
+        val checks = refreshMode == RefreshMode.FORCE || (refreshMode == RefreshMode.IF_CHANGED && !isCacheFirst())
+        if (refreshMode == RefreshMode.IF_CHANGED && !checks) noteCachedRead()
+        val drawNow = if (checks) currentDraw() else null
         val heldDraw = heldDraws[tournamentId]
         if (drawNow != null && heldDraw != null && heldDraw != drawNow) tableStore.forget(tournamentId)
         var restoredDraw: Long? = null
@@ -812,7 +817,7 @@ class DefaultTournamentRepository(
             tournamentId = tournamentId,
             reload = refreshMode == RefreshMode.FORCE,
             // CACHED never asks the server, except to check tables that were saved on the device.
-            isOutdated = hasNewerTables.takeIf { refreshMode == RefreshMode.IF_CHANGED },
+            isOutdated = hasNewerTables.takeIf { refreshMode == RefreshMode.IF_CHANGED && checks },
             restore = persisted?.let { store ->
                 {
                     store.read(owner, persistedName, RoundTablesWithHandsResponseDto.serializer())
@@ -826,7 +831,7 @@ class DefaultTournamentRepository(
             // Only a copy that this call restored is verified, so restoredDraw holds its draw.
             verifyRestored = { known -> restoredDraw != currentDraw() || hasNewerTables(known) },
             // While a round is played, only its tables change. Loading that round is a fraction of all the tables.
-            changedRounds = roundsWithNewerTables.takeIf { refreshMode == RefreshMode.IF_CHANGED },
+            changedRounds = roundsWithNewerTables.takeIf { refreshMode == RefreshMode.IF_CHANGED && checks },
             fetchRound = { roundId ->
                 withReadToken { token ->
                     backendApi.getRoundTablesWithHands(token, tournamentId, roundId).also { roundAnswers[roundId] = it }.tables.map { it.toDomain() }

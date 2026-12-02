@@ -74,6 +74,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.model.isAssigned
+import com.etologic.mahjongtournamentsuite.domain.repository.cacheFirst
 import com.etologic.mahjongtournamentsuite.presentation.ActivityRoute
 import com.etologic.mahjongtournamentsuite.presentation.DesignSystemRoute
 import com.etologic.mahjongtournamentsuite.presentation.ErrorsRoute
@@ -138,6 +139,7 @@ import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -211,42 +213,47 @@ fun TournamentsScreen(
     val usersFocusRequester = remember { FocusRequester() }
     val newTournamentFocusRequester = remember { FocusRequester() }
 
-    fun refresh(force: Boolean = false): Job = coroutineScope.launch {
-        isRefreshing = true
-        errorMessage = null
+    // The reads of the screen, at the same time. Inside cacheFirst they give what the device holds at once.
+    suspend fun loadAll(force: Boolean) = kotlinx.coroutines.coroutineScope {
+        val profileRequest = async { presenter.loadProfile(force) }
+        val adminRequest = async { presenter.loadAdminStatus(force) }
+        val tournamentsRequest = async { presenter.loadTournaments(force) }
+        val countriesRequest = async { presenter.loadCountries(force) }
 
-        when (val profileResult = presenter.loadProfile(force)) {
+        when (val profileResult = profileRequest.await()) {
             is AppResult.Success -> store.profile.value = profileResult.value
             is AppResult.Failure -> errorMessage = profileResult.error.toUiText()
         }
 
-        when (val adminResult = presenter.loadAdminStatus(force)) {
+        when (val adminResult = adminRequest.await()) {
             is AppResult.Success -> store.adminStatus.value = adminResult.value
-            is AppResult.Failure -> if (errorMessage == null) {
-                errorMessage =
-                    adminResult.error.toUiText()
-            }
+            is AppResult.Failure -> if (errorMessage == null) errorMessage = adminResult.error.toUiText()
         }
 
-        when (val tournamentsResult = presenter.loadTournaments(force)) {
-            is AppResult.Success -> {
-                store.upsertTournaments(tournamentsResult.value)
-            }
-
-            is AppResult.Failure -> if (errorMessage == null) {
-                errorMessage =
-                    tournamentsResult.error.toUiText()
-            }
+        when (val tournamentsResult = tournamentsRequest.await()) {
+            is AppResult.Success -> store.upsertTournaments(tournamentsResult.value)
+            is AppResult.Failure -> if (errorMessage == null) errorMessage = tournamentsResult.error.toUiText()
         }
 
-        when (val countriesResult = presenter.loadCountries(force)) {
+        when (val countriesResult = countriesRequest.await()) {
             is AppResult.Success -> countries = countriesResult.value
-            is AppResult.Failure -> if (errorMessage == null) {
-                errorMessage =
-                    countriesResult.error.toUiText()
-            }
+            is AppResult.Failure -> if (errorMessage == null) errorMessage = countriesResult.error.toUiText()
         }
+    }
 
+    fun refresh(force: Boolean = false, first: Boolean = false): Job = coroutineScope.launch {
+        isRefreshing = true
+        errorMessage = null
+        if (first) {
+            // The list shows what the device holds at once, and checks for changes right after.
+            if (cacheFirst { loadAll(force = false) }.usedCache) {
+                isRefreshing = false
+                errorMessage = null
+                loadAll(force = false)
+            }
+        } else {
+            loadAll(force)
+        }
         isRefreshing = false
     }
 
@@ -260,7 +267,8 @@ fun TournamentsScreen(
             isLoading = true
             errorMessage = null
 
-            when (val result = presenter.loadPlayers(tournament.id)) {
+            // The tournament screen checks its players itself, so the ones the device holds are enough to choose the tab.
+            when (val result = cacheFirst { presenter.loadPlayers(tournament.id) }.value) {
                 is AppResult.Success -> {
                     store.upsertPlayers(tournament.id, result.value)
                     // The load suspends. The navigation must run on the main thread, also in the UI tests.
@@ -283,7 +291,7 @@ fun TournamentsScreen(
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(presenter) {
-        refresh()
+        refresh(first = true)
         // While the list is on screen it checks for changes, quietly and without the progress bar. [TournamentListPoll] sets how often.
         // A hidden tab or an app in the background does not check. The return checks at once.
         val isStarted = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
@@ -711,11 +719,13 @@ private fun SignOutConfirm(
     onDismiss: () -> Unit,
 ) {
     val presenter = koinInject<TournamentsPresenter>()
+    val store = koinInject<AppMemoryStore>()
     SignOutConfirmDialog(
         onConfirm = {
             onDismiss()
             coroutineScope.launch {
                 presenter.signOut()
+                store.clear()
                 // On the web the player app of the site takes over, without a session.
                 if (leaveAdminForPlayerApp(signIn = false)) return@launch
                 // The sign out can suspend. The navigation must run on the main thread, also in the UI tests.

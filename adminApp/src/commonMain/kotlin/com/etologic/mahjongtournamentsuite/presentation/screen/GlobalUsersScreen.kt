@@ -35,13 +35,15 @@ import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
-import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.PasswordResetResult
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.UserDeleteResult
+import com.etologic.mahjongtournamentsuite.domain.repository.cacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import com.etologic.mahjongtournamentsuite.presentation.RolesRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -56,10 +58,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
+import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_created_reset_sent
@@ -95,7 +100,8 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     var access by remember { mutableStateOf<AdminStatus?>(null) }
     var users by remember { mutableStateOf<List<ManagedUser>>(emptyList()) }
     var tournaments by remember { mutableStateOf<List<Tournament>>(emptyList()) }
-    var organizations by remember { mutableStateOf<List<Organization>>(emptyList()) }
+    val store = koinInject<AppMemoryStore>()
+    var organizations by remember { mutableStateOf(store.organizations.value.orEmpty()) }
     var emaPlayers by remember { mutableStateOf<List<Player>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     // The first load is over, so the screen has something to show.
@@ -112,7 +118,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     // The custom role and the single permissions of an editor or a club admin.
     var permissionsUser by remember { mutableStateOf<ManagedUser?>(null) }
     // The super admins approve or reject the requests of the club admins. An approval asks first.
-    var accountRequests by remember { mutableStateOf<List<AccountRequest>>(emptyList()) }
+    var accountRequests by remember { mutableStateOf(store.accountRequests.value.orEmpty()) }
     var approvingRequest by remember { mutableStateOf<AccountRequest?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedRoles by remember { mutableStateOf<Set<GlobalUserRole>>(emptySet()) }
@@ -171,34 +177,62 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     // An admin cannot delete the own account, so a bulk delete leaves it out.
     val deletableUids = chosenUids.filter { it != access?.uid }
 
-    fun refresh(force: Boolean = false): Job = scope.launch {
-        loading = true
-        error = null
-        when (val status = presenter.loadAdminStatus(force)) {
+    // The reads of the screen. Inside cacheFirst they give what the device holds at once.
+    suspend fun loadAll(force: Boolean) = coroutineScope {
+        // The requests run at the same time, so the screen waits for the slowest one and not for all of them in a row.
+        val statusRequest = async { presenter.loadAdminStatus(force) }
+        val usersRequest = async { presenter.loadUsers(force) }
+        val tournamentsRequest = async { presenter.loadTournaments(force) }
+        val emaPlayersRequest = async { presenter.loadEmaPlayers(force) }
+        // The organizations and the requests are not cached. The first read of the screen shows the ones of its last
+        // visit, and the check right after brings them. The first visit reads them at once.
+        val live = !isCacheFirst() || store.organizations.value == null
+        if (!live) noteCachedRead()
+        val organizationsRequest = async { if (live) presenter.loadOrganizations() else null }
+        when (val status = statusRequest.await()) {
             is AppResult.Success -> access = status.value
             is AppResult.Failure -> error = status.error.toUiText()
         }
-        when (val result = presenter.loadUsers(force)) {
+        val requestsRequest = async {
+            if (live && access?.canReviewRequests == true) presenter.loadAccountRequests() else null
+        }
+        when (val result = usersRequest.await()) {
             is AppResult.Success -> users = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        when (val result = presenter.loadTournaments(force)) {
+        when (val result = tournamentsRequest.await()) {
             is AppResult.Success -> tournaments = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        when (val result = presenter.loadOrganizations()) {
-            is AppResult.Success -> organizations = result.value
+        when (val result = organizationsRequest.await()) {
+            is AppResult.Success -> organizations = result.value.also { store.organizations.value = it }
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+            null -> Unit
         }
-        when (val result = presenter.loadEmaPlayers(force)) {
+        when (val result = emaPlayersRequest.await()) {
             is AppResult.Success -> emaPlayers = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
-        if (access?.canReviewRequests == true) {
-            when (val result = presenter.loadAccountRequests()) {
-                is AppResult.Success -> accountRequests = result.value
-                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+        when (val result = requestsRequest.await()) {
+            is AppResult.Success -> accountRequests = result.value.also { store.accountRequests.value = it }
+            is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+            null -> Unit
+        }
+    }
+
+    fun refresh(force: Boolean = false, first: Boolean = false): Job = scope.launch {
+        loading = true
+        error = null
+        if (first) {
+            // A screen that opens again shows what the device holds at once, and checks for changes right after.
+            val quick = cacheFirst { loadAll(force = false) }
+            loaded = true
+            if (quick.usedCache) {
+                error = null
+                loadAll(force = false)
             }
+        } else {
+            loadAll(force)
         }
         loading = false
         loaded = true
@@ -282,7 +316,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
             notice = null
             when (val result = presenter.resolveAccountRequest(request.id, approve)) {
                 is AppResult.Success -> {
-                    accountRequests = accountRequests.filterNot { it.id == request.id }
+                    accountRequests = accountRequests.filterNot { it.id == request.id }.also { store.accountRequests.value = it }
                     notice = when {
                         !approve -> UiText.of(Res.string.account_request_rejected)
                         request.kind == AccountRequestKind.DELETE -> UiText.of(Res.string.user_deleted, request.targetEmail)
@@ -322,7 +356,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
         }
     }
 
-    LaunchedEffect(presenter) { refresh() }
+    LaunchedEffect(presenter) { refresh(first = true) }
     LaunchedEffect(loading, access) {
         if (!loading && access != null && restoreUid == null) addFocusRequester.requestFocus()
     }
