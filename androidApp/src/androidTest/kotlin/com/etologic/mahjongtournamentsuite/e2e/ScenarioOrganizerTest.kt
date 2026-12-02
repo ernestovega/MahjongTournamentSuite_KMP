@@ -1531,6 +1531,12 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         // A touch can fail to go in while the screen recomposes (game day 2-dic): the editor waits and taps again, and
         // the last time uses the click action of the button.
         for (attempt in 1..3) {
+            // The hands are far down the screen, under Round control and the table (game day 2-dic): every list
+            // scrolls to the hand before the tap, which would land outside the screen otherwise.
+            c.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
+                runCatching { c.onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(hasTestTag("hand-$handId-$field")) }
+            }
+            c.waitForIdle()
             val tapped = runCatching {
                 cell(handId, field).apply { runCatching { performScrollTo() } }.performTouchInput { click(center) }
             }
