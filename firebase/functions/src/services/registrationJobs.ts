@@ -66,8 +66,8 @@ async function runOne(tournamentId: string, now: Date): Promise<HourlyResult> {
     await tournament.ref.update({ "registration.status": "CLOSED", updatedAt: FieldValue.serverTimestamp() });
     result.closed = true;
   }
-  // At the close nothing moves on its own: the organization gets who has no EMA number yet and the waiting list, to
-  // decide before the draw (Ernesto, 2026-12-02).
+  // At the close nobody is removed for a missing EMA number: the organization gets who has no EMA number yet and the
+  // waiting list, to decide before the draw (Ernesto, 2026-12-02).
   const closesOn = tournament.settings.closesOn;
   if (closeReportDue({ now: local, closesOn, doneFor: typeof raw.closeReportSentFor === "string" ? raw.closeReportSentFor : null })) {
     // The flag goes first, so a slow mailbox never sends the email twice.

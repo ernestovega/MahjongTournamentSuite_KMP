@@ -20,10 +20,10 @@ the player app, and the import of the old Google Form.
    `/inscripcion/<slug>` still work.
 2. **Open.** People register. Each one gets a place (`CONFIRMED`) while there are places, and then goes to the
    numbered waiting list (`WAITING`). Without a limit of places everyone gets a place. A place that frees up goes to
-   the first of the waiting list at once while they are open (see "Waiting list" below).
+   the first of the waiting list at once (see "Waiting list" below).
 3. **Closed.** The organizer closes the registrations (Close registrations on the Registrations screen), or the hourly job closes them the day
    after the last day, in the time zone of the tournament, and emails the organization who still has no EMA number and
-   the waiting list. From then on nobody leaves or comes in on its own. They can open again: nothing is lost.
+   the waiting list. Nobody is removed for a missing EMA number. They can open again: nothing is lost.
 4. **Draw** (admin, Registrations > Make the draw, only when closed). The app checks the people with a place: a
    multiple of 4, at least 16, and in a tournament with teams every team with 4 people. Then it computes the rounds
    and the tables on the device, puts the people in the slots in a random order (a registration team takes one team of
@@ -72,8 +72,9 @@ the EMA, so the form depends on the country (`sameCountryAs`: the three-letter c
   the organization; the number must be in the EMA registry and the organization gets an email to check it. The person
   reads that, without the number at the close, the organization may remove it from the list.
 
-**At the close nothing moves on its own** (Ernesto, 2026-12-02): nobody is removed and nobody comes in from the waiting
-list until an organizer decides and makes the draw. The day after `closesOn` the hourly job sends the organization one
+**At the close nobody is removed for a missing EMA number** (Ernesto, 2026-12-02): the organizer decides who stays
+and who comes in, and then makes the draw. A cancellation before the draw still gives the place to the first of the
+waiting list. The day after `closesOn` the hourly job sends the organization one
 email (`reportAtClose`, once per close date: `registration.closeReportSentFor`) with the people still without an EMA
 number (from another country, or waiting for the federation) and the waiting list in order, with the counts. Nothing
 is sent when there is nothing to decide.
@@ -90,10 +91,9 @@ Owner, 25-nov-2026: a free place goes to the waiting list by itself, and the org
 email. `promoteFromWaitingList` (registrationsService.ts) does it, in a transaction, so a place is never given twice:
 
 - **When:** a person with a place cancels, an organizer removes a person with a place, or an organizer gives more
-  places, only while the registrations are open. Once they close nothing moves on its own (Ernesto, 2026-12-02): the
-  place stays free, the email of a cancellation tells the organization who is first of the waiting list, and the
-  organizer gives the place by hand. After the draw the registrations are over, and the change of the number of
-  players fills new tables from the waiting list by hand.
+  places. Open or closed registrations alike, but only before the draw (`drawPending`) (Ernesto confirmed it again on
+  2026-12-02). After the draw the registrations are over, and the change of the number of players fills new tables
+  from the waiting list by hand.
 - **Who:** the first of the waiting list (the order of registration), one per free place. The team does not matter:
   in a tournament with teams the promoted person keeps its team, or has none and sees the red warning.
 - **Not:** in a tournament without a number of places (a person waits there only because an organizer put it there),

@@ -164,17 +164,13 @@ describe("waiting list fills the free places", () => {
     assert.equal(sent.length, 0);
   });
 
-  it("leaves the place free once the registrations are closed: the organizer decides (Ernesto, 2026-12-02)", async () => {
+  it("also fills the place while the registrations are closed, before the draw", async () => {
     const { id, placed, waiting } = await fullTournament();
     const settings = (await publicList(id)).settings;
     await server.request("PUT", `/tournaments/${id}/registration-settings`, {
       token: admin.token, body: { status: "CLOSED", maxPlayers: 4, closesOn: null, slug: settings.slug },
     });
     await server.request("DELETE", `/tournaments/${id}/registrations/${placed[0]}?notify=false`, { token: admin.token });
-    assert.equal(statusOf(await publicList(id), waiting[0])?.status, "WAITING");
-    // The organizer gives the place by hand.
-    const given = await server.request("PUT", `/tournaments/${id}/registrations/${waiting[0]}`, { token: admin.token, body: { status: "CONFIRMED" } });
-    assert.equal(given.status, 200, JSON.stringify(given.body));
     assert.equal(statusOf(await publicList(id), waiting[0])?.status, "CONFIRMED");
   });
 

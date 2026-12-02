@@ -248,14 +248,11 @@ describe("registrations without an EMA number", () => {
     assert.equal(second.find((one) => one.tournamentId === id)?.closeReport, false, "once per close date");
     assert.equal(sent.filter((email) => email.subject.includes("Close Open")).length, 0);
 
-    // A person with a place leaves after the close: the place stays free, and the organization reads who is first.
+    // A person with a place leaves after the close and before the draw: the first of the waiting list takes it.
     const left = await server.request("DELETE", `/registrations/${id}/me`, { headers: { "x-registration-token": jean } });
     assert.equal(left.status, 200, JSON.stringify(left.body));
     const after = await publicList(id);
-    assert.deepEqual(after.map((row) => row.status), ["CONFIRMED", "CONFIRMED", "CONFIRMED", "WAITING", "WAITING"]);
-    const organization = sent.find((email) => email.to === "org@example.test")!;
-    assert.ok(organization.text.includes("nadie ocupa la plaza solo. La primera persona de la lista de espera es Marie Durand"), organization.text);
-    assert.equal(sent.some((email) => /You have a place|Tienes plaza/.test(email.subject)), false);
+    assert.deepEqual(after.map((row) => [row.name, row.status]).find((row) => row[0] === "Marie Durand"), ["Marie Durand", "CONFIRMED"]);
   });
 
   it("sends nothing at the close when there is nothing to decide", async () => {

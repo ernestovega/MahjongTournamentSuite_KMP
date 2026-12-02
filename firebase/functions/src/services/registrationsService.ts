@@ -35,7 +35,6 @@ import {
   emaPendingParagraph,
   emaRequestEmail,
   organizationCloseReportEmail,
-  freePlaceClosedParagraph,
   organizationEmaSentEmail,
   type EmaRequestDetails,
 } from "./registrationEmaEmails";
@@ -607,8 +606,7 @@ async function promoteFromWaitingList(
     ]);
     if (tournamentSnapshot.get("drawPending") !== true) return [];
     const settings = readRegistrationSettings(tournamentSnapshot.get("registration"));
-    // Once the registrations close nothing moves on its own: the organizer decides who comes in (Ernesto, 2026-12-02).
-    if (settings?.maxPlayers == null || settings.status !== "OPEN") return [];
+    if (settings?.maxPlayers == null) return [];
     const stored = all.docs.map(toStored);
     const free = settings.maxPlayers - stored.filter((registration) => registration.status === "CONFIRMED").length;
     if (free <= 0) return [];
@@ -910,12 +908,6 @@ export async function cancelOwnRegistration(params: { tournamentId: string; uid:
   const promoted = registration.status === "CONFIRMED" ? await promoteFromWaitingList(tournament, { organizationEmail: false }) : [];
   const settings = await refreshCounters(tournament);
   const language = organizationLanguage(tournament.hostCountry);
-  // Closed: the place stays free, and the organization reads who is first of the waiting list.
-  let note: string | undefined;
-  if (registration.status === "CONFIRMED" && settings.status !== "OPEN" && settings.maxPlayers != null) {
-    const first = (await listStored(tournament)).filter((other) => other.status === "WAITING").sort(byOrder)[0];
-    note = freePlaceClosedParagraph(language, first ? personLabelOf(first) : null);
-  }
   await Promise.all([
     sendSafely(registration.email, leftEmail(registration.language, { tournament: tournament.name })),
     sendSafely(tournament.contactEmail, organizationLeftEmail(language, {
@@ -924,7 +916,6 @@ export async function cancelOwnRegistration(params: { tournamentId: string; uid:
       promoted: promoted.map(personLabel),
       confirmed: settings.confirmed,
       waiting: settings.waiting,
-      note,
     })),
   ]);
 }
@@ -1211,7 +1202,7 @@ export async function setOwnEmaNumber(params: { tournamentId: string; uid: strin
 }
 
 /**
- * The registrations closed (Ernesto, 2026-12-02): nobody leaves or enters on its own. The organization gets one email
+ * The registrations closed (Ernesto, 2026-12-02): nobody is removed for a missing EMA number. The organization gets one email
  * with who still has no EMA number and the waiting list in order, to decide before the draw. Nothing is sent when there
  * is nothing to decide. Returns whether it was sent.
  */

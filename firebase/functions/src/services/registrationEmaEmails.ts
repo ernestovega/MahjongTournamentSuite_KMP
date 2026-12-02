@@ -34,7 +34,6 @@ type Texts = {
   closeWaiting: string;
   closePlaces: (confirmed: number, places: number | null) => string;
   closeOpenAdmin: string;
-  freePlaceClosed: (first: string | null) => string;
   orgSentSubject: (t: string, person: string) => string;
   orgSentBody: (t: string, person: string, emaId: string, registryName: string) => string;
 };
@@ -58,14 +57,13 @@ const en: Texts = {
   assignedSubject: (t, n) => `Your EMA number: ${n}`,
   assignedBody: (t, p, n) => `${p}, your EMA registration is done. Your EMA number is ${n}, and your registration in ${t} shows it now. Keep it: you will need it in every EMA tournament.`,
   closeSubject: (t) => `Registrations of ${t} closed: decide before the draw`,
-  closeIntro: (t) => `The registrations of ${t} are closed. From now on nobody leaves or enters the list on their own: you decide who stays, who leaves and who comes in from the waiting list, and then you make the draw.`,
+  closeIntro: (t) => `The registrations of ${t} are closed. Nobody is removed or moved in on their own for a missing EMA number: you decide who stays and who comes in from the waiting list, and then you make the draw. If someone with a place cancels before the draw, the first of the waiting list still takes the place.`,
   closeEmaPending: "Still without an EMA number (the draw waits until each of them has one or leaves; talk to them or remove them):",
   closeFromOther: "from another country, gets the number themselves",
   closeForFederation: "waiting for the federation",
   closeWaiting: "Waiting list, in order:",
   closePlaces: (c, m) => (m == null ? `People with a place: ${c}.` : `Places taken: ${c} of ${m}.`),
   closeOpenAdmin: "Open the registrations",
-  freePlaceClosed: (f) => `The registrations are closed, so nobody takes the place on their own.${f ? ` The first of the waiting list is ${f}: give them the place in the app if you want.` : ""}`,
   orgSentSubject: (t, p) => `EMA number received in ${t}: ${p}`,
   orgSentBody: (t, p, n, r) => `${p} wrote the EMA number ${n} in the registration of ${t}. In the EMA registry, ${n} is ${r}. The registration shows it now. If it is wrong, change it in Registrations.`,
 };
@@ -89,14 +87,13 @@ const es: Texts = {
   assignedSubject: (t, n) => `Tu número EMA: ${n}`,
   assignedBody: (t, p, n) => `${p}, ya estás dado de alta en la EMA. Tu número EMA es ${n} y tu inscripción en ${t} ya lo muestra. Guárdalo: lo necesitarás en todos los torneos EMA.`,
   closeSubject: (t) => `Inscripciones de ${t} cerradas: decide antes del sorteo`,
-  closeIntro: (t) => `Las inscripciones de ${t} se han cerrado. A partir de ahora nadie sale ni entra en la lista solo: decides tú quién sigue, quién sale y quién entra de la lista de espera, y después haces el sorteo.`,
+  closeIntro: (t) => `Las inscripciones de ${t} se han cerrado. Nadie sale ni entra solo por no tener número EMA: decides tú quién sigue y quién entra de la lista de espera, y después haces el sorteo. Si alguien con plaza se da de baja antes del sorteo, la primera persona de la lista de espera sigue ocupando la plaza.`,
   closeEmaPending: "Aún sin número EMA (el sorteo espera a que cada uno lo tenga o salga; habla con ellos o quítalos):",
   closeFromOther: "de otro país, lo gestiona él mismo",
   closeForFederation: "pendiente de la federación",
   closeWaiting: "Lista de espera, por orden:",
   closePlaces: (c, m) => (m == null ? `Personas con plaza: ${c}.` : `Plazas ocupadas: ${c} de ${m}.`),
   closeOpenAdmin: "Abrir las inscripciones",
-  freePlaceClosed: (f) => `Las inscripciones están cerradas, así que nadie ocupa la plaza solo.${f ? ` La primera persona de la lista de espera es ${f}: dale la plaza en la app si quieres.` : ""}`,
   orgSentSubject: (t, p) => `Número EMA recibido en ${t}: ${p}`,
   orgSentBody: (t, p, n, r) => `${p} ha escrito el número EMA ${n} en su inscripción de ${t}. En el registro EMA, ${n} es ${r}. La inscripción ya lo muestra. Si no es correcto, cámbialo en Inscripciones.`,
 };
@@ -120,14 +117,13 @@ const fr: Texts = {
   assignedSubject: (t, n) => `Votre numéro EMA : ${n}`,
   assignedBody: (t, p, n) => `${p}, votre inscription à l'EMA est faite. Votre numéro EMA est ${n} et votre inscription à ${t} l'affiche maintenant. Gardez-le : vous en aurez besoin dans tous les tournois EMA.`,
   closeSubject: (t) => `Inscriptions de ${t} closes : décidez avant le tirage`,
-  closeIntro: (t) => `Les inscriptions de ${t} sont closes. Désormais personne ne sort ni n'entre dans la liste automatiquement : vous décidez qui reste, qui sort et qui entre depuis la liste d'attente, puis vous faites le tirage.`,
+  closeIntro: (t) => `Les inscriptions de ${t} sont closes. Personne ne sort ni n'entre automatiquement faute de numéro EMA : vous décidez qui reste et qui entre depuis la liste d'attente, puis vous faites le tirage. Si une personne avec une place se désiste avant le tirage, la première de la liste d'attente prend toujours la place.`,
   closeEmaPending: "Toujours sans numéro EMA (le tirage attend que chacun l'ait ou sorte ; parlez-leur ou retirez-les) :",
   closeFromOther: "d'un autre pays, obtient le numéro lui-même",
   closeForFederation: "en attente de la fédération",
   closeWaiting: "Liste d'attente, dans l'ordre :",
   closePlaces: (c, m) => (m == null ? `Personnes avec une place : ${c}.` : `Places prises : ${c} sur ${m}.`),
   closeOpenAdmin: "Ouvrir les inscriptions",
-  freePlaceClosed: (f) => `Les inscriptions sont closes : personne ne prend la place automatiquement.${f ? ` La première personne de la liste d'attente est ${f} : donnez-lui la place dans l'application si vous le souhaitez.` : ""}`,
   orgSentSubject: (t, p) => `Numéro EMA reçu à ${t} : ${p}`,
   orgSentBody: (t, p, n, r) => `${p} a écrit le numéro EMA ${n} dans son inscription à ${t}. Dans le registre EMA, ${n} est ${r}. L'inscription l'affiche maintenant. S'il est faux, changez-le dans Inscriptions.`,
 };
@@ -151,14 +147,13 @@ const it: Texts = {
   assignedSubject: (t, n) => `Il tuo numero EMA: ${n}`,
   assignedBody: (t, p, n) => `${p}, la tua registrazione all'EMA è fatta. Il tuo numero EMA è ${n} e la tua iscrizione a ${t} ora lo mostra. Conservalo: ti servirà in tutti i tornei EMA.`,
   closeSubject: (t) => `Iscrizioni a ${t} chiuse: decidi prima del sorteggio`,
-  closeIntro: (t) => `Le iscrizioni a ${t} sono chiuse. Da ora nessuno esce o entra nella lista da solo: decidi tu chi resta, chi esce e chi entra dalla lista d'attesa, e poi fai il sorteggio.`,
+  closeIntro: (t) => `Le iscrizioni a ${t} sono chiuse. Nessuno esce o entra da solo per la mancanza del numero EMA: decidi tu chi resta e chi entra dalla lista d'attesa, e poi fai il sorteggio. Se qualcuno con un posto si ritira prima del sorteggio, la prima persona della lista d'attesa prende comunque il posto.`,
   closeEmaPending: "Ancora senza numero EMA (il sorteggio aspetta che ognuno lo abbia o esca; parla con loro o toglili):",
   closeFromOther: "di un altro paese, lo ottiene da solo",
   closeForFederation: "in attesa della federazione",
   closeWaiting: "Lista d'attesa, in ordine:",
   closePlaces: (c, m) => (m == null ? `Persone con posto: ${c}.` : `Posti occupati: ${c} su ${m}.`),
   closeOpenAdmin: "Apri le iscrizioni",
-  freePlaceClosed: (f) => `Le iscrizioni sono chiuse, quindi nessuno prende il posto da solo.${f ? ` La prima persona della lista d'attesa è ${f}: dalle il posto nell'app se vuoi.` : ""}`,
   orgSentSubject: (t, p) => `Numero EMA ricevuto a ${t}: ${p}`,
   orgSentBody: (t, p, n, r) => `${p} ha scritto il numero EMA ${n} nella sua iscrizione a ${t}. Nel registro EMA, ${n} è ${r}. L'iscrizione ora lo mostra. Se è sbagliato, cambialo in Iscrizioni.`,
 };
@@ -182,14 +177,13 @@ const de: Texts = {
   assignedSubject: (t, n) => `Deine EMA-Nummer: ${n}`,
   assignedBody: (t, p, n) => `${p}, deine Anmeldung bei der EMA ist erledigt. Deine EMA-Nummer ist ${n}, und deine Anmeldung für ${t} zeigt sie jetzt. Heb sie auf: Du brauchst sie bei jedem EMA-Turnier.`,
   closeSubject: (t) => `Anmeldung für ${t} geschlossen: Entscheide vor der Auslosung`,
-  closeIntro: (t) => `Die Anmeldung für ${t} ist geschlossen. Ab jetzt kommt niemand mehr automatisch auf die Liste oder fällt herunter: Du entscheidest, wer bleibt, wer geht und wer von der Warteliste nachrückt, und dann machst du die Auslosung.`,
+  closeIntro: (t) => `Die Anmeldung für ${t} ist geschlossen. Wegen einer fehlenden EMA-Nummer wird niemand automatisch entfernt oder aufgenommen: Du entscheidest, wer bleibt und wer von der Warteliste nachrückt, und dann machst du die Auslosung. Sagt jemand mit Platz vor der Auslosung ab, rückt die erste Person der Warteliste weiterhin nach.`,
   closeEmaPending: "Noch ohne EMA-Nummer (die Auslosung wartet, bis alle eine haben oder gehen; sprich mit ihnen oder entferne sie):",
   closeFromOther: "aus einem anderen Land, besorgt die Nummer selbst",
   closeForFederation: "wartet auf den Verband",
   closeWaiting: "Warteliste, in Reihenfolge:",
   closePlaces: (c, m) => (m == null ? `Personen mit Platz: ${c}.` : `Belegte Plätze: ${c} von ${m}.`),
   closeOpenAdmin: "Anmeldungen öffnen",
-  freePlaceClosed: (f) => `Die Anmeldung ist geschlossen, daher rückt niemand automatisch nach.${f ? ` Erste Person auf der Warteliste ist ${f}: Gib ihr den Platz in der App, wenn du willst.` : ""}`,
   orgSentSubject: (t, p) => `EMA-Nummer erhalten für ${t}: ${p}`,
   orgSentBody: (t, p, n, r) => `${p} hat die EMA-Nummer ${n} in die Anmeldung für ${t} eingetragen. Im EMA-Register ist ${n} ${r}. Die Anmeldung zeigt sie jetzt. Falls sie falsch ist, ändere sie unter Anmeldungen.`,
 };
@@ -213,14 +207,13 @@ const sv: Texts = {
   assignedSubject: (t, n) => `Ditt EMA-nummer: ${n}`,
   assignedBody: (t, p, n) => `${p}, din registrering hos EMA är klar. Ditt EMA-nummer är ${n} och din anmälan till ${t} visar det nu. Spara det: du behöver det i alla EMA-turneringar.`,
   closeSubject: (t) => `Anmälan till ${t} stängd: bestäm före lottningen`,
-  closeIntro: (t) => `Anmälan till ${t} har stängt. Från och med nu lämnar eller kommer ingen in på listan automatiskt: du bestämmer vem som stannar, vem som går och vem som kommer in från väntelistan, och sedan gör du lottningen.`,
+  closeIntro: (t) => `Anmälan till ${t} har stängt. Ingen tas bort eller kommer in automatiskt på grund av ett saknat EMA-nummer: du bestämmer vem som stannar och vem som kommer in från väntelistan, och sedan gör du lottningen. Om någon med plats avanmäler sig före lottningen tar den första på väntelistan fortfarande platsen.`,
   closeEmaPending: "Fortfarande utan EMA-nummer (lottningen väntar tills alla har ett eller lämnar; prata med dem eller ta bort dem):",
   closeFromOther: "från ett annat land, skaffar numret själv",
   closeForFederation: "väntar på förbundet",
   closeWaiting: "Väntelista, i ordning:",
   closePlaces: (c, m) => (m == null ? `Personer med plats: ${c}.` : `Tagna platser: ${c} av ${m}.`),
   closeOpenAdmin: "Öppna anmälningarna",
-  freePlaceClosed: (f) => `Anmälan har stängt, så ingen tar platsen automatiskt.${f ? ` Först på väntelistan är ${f}: ge personen platsen i appen om du vill.` : ""}`,
   orgSentSubject: (t, p) => `EMA-nummer mottaget i ${t}: ${p}`,
   orgSentBody: (t, p, n, r) => `${p} har skrivit EMA-numret ${n} i sin anmälan till ${t}. I EMA-registret är ${n} ${r}. Anmälan visar det nu. Om det är fel, ändra det under Anmälningar.`,
 };
@@ -244,14 +237,13 @@ const nl: Texts = {
   assignedSubject: (t, n) => `Je EMA-nummer: ${n}`,
   assignedBody: (t, p, n) => `${p}, je inschrijving bij de EMA is klaar. Je EMA-nummer is ${n} en je inschrijving voor ${t} toont het nu. Bewaar het: je hebt het nodig bij elk EMA-toernooi.`,
   closeSubject: (t) => `Inschrijving voor ${t} gesloten: beslis voor de loting`,
-  closeIntro: (t) => `De inschrijving voor ${t} is gesloten. Vanaf nu gaat niemand vanzelf van de lijst af of erop: jij beslist wie blijft, wie gaat en wie van de wachtlijst binnenkomt, en daarna doe je de loting.`,
+  closeIntro: (t) => `De inschrijving voor ${t} is gesloten. Niemand gaat vanzelf weg of komt erbij door een ontbrekend EMA-nummer: jij beslist wie blijft en wie van de wachtlijst binnenkomt, en daarna doe je de loting. Als iemand met een plaats zich voor de loting afmeldt, neemt de eerste van de wachtlijst nog steeds de plaats.`,
   closeEmaPending: "Nog zonder EMA-nummer (de loting wacht tot iedereen er een heeft of vertrekt; praat met ze of haal ze eraf):",
   closeFromOther: "uit een ander land, regelt het nummer zelf",
   closeForFederation: "wacht op de federatie",
   closeWaiting: "Wachtlijst, op volgorde:",
   closePlaces: (c, m) => (m == null ? `Mensen met een plaats: ${c}.` : `Bezette plaatsen: ${c} van ${m}.`),
   closeOpenAdmin: "Open de inschrijvingen",
-  freePlaceClosed: (f) => `De inschrijving is gesloten, dus niemand neemt de plaats vanzelf in.${f ? ` De eerste van de wachtlijst is ${f}: geef die de plaats in de app als je wilt.` : ""}`,
   orgSentSubject: (t, p) => `EMA-nummer ontvangen voor ${t}: ${p}`,
   orgSentBody: (t, p, n, r) => `${p} heeft het EMA-nummer ${n} ingevuld bij de inschrijving voor ${t}. In het EMA-register is ${n} ${r}. De inschrijving toont het nu. Als het niet klopt, wijzig het onder Inschrijvingen.`,
 };
@@ -275,14 +267,13 @@ const ru: Texts = {
   assignedSubject: (t, n) => `Ваш номер EMA: ${n}`,
   assignedBody: (t, p, n) => `${p}, ваша регистрация в EMA готова. Ваш номер EMA — ${n}, и ваша регистрация на ${t} теперь его показывает. Сохраните его: он понадобится на каждом турнире EMA.`,
   closeSubject: (t) => `Регистрация на ${t} закрыта: решите до жеребьёвки`,
-  closeIntro: (t) => `Регистрация на ${t} закрыта. Теперь никто не выбывает из списка и не попадает в него автоматически: вы решаете, кто остаётся, кто уходит и кто проходит из листа ожидания, а затем проводите жеребьёвку.`,
+  closeIntro: (t) => `Регистрация на ${t} закрыта. Из-за отсутствия номера EMA никто не выбывает и не проходит автоматически: вы решаете, кто остаётся и кто проходит из листа ожидания, а затем проводите жеребьёвку. Если кто-то с местом откажется до жеребьёвки, место по-прежнему займёт первый из листа ожидания.`,
   closeEmaPending: "Всё ещё без номера EMA (жеребьёвка ждёт, пока у каждого не появится номер или он не выбудет; поговорите с ними или уберите их):",
   closeFromOther: "из другой страны, получает номер сам",
   closeForFederation: "ждёт федерацию",
   closeWaiting: "Лист ожидания, по порядку:",
   closePlaces: (c, m) => (m == null ? `Участников с местом: ${c}.` : `Занято мест: ${c} из ${m}.`),
   closeOpenAdmin: "Открыть регистрации",
-  freePlaceClosed: (f) => `Регистрация закрыта, поэтому никто не занимает место автоматически.${f ? ` Первый в листе ожидания: ${f}. Если хотите, дайте ему место в приложении.` : ""}`,
   orgSentSubject: (t, p) => `Получен номер EMA на ${t}: ${p}`,
   orgSentBody: (t, p, n, r) => `${p} вписал номер EMA ${n} в регистрацию на ${t}. В реестре EMA номер ${n} — это ${r}. Регистрация теперь его показывает. Если он неверный, измените его в разделе «Регистрация».`,
 };
@@ -344,8 +335,8 @@ export function emaAssignedEmail(language: Language, p: { tournament: string; pe
 export type CloseReportPerson = { label: string; email: string; selfManaged: boolean };
 
 /**
- * The registrations closed (Ernesto, 2026-12-02): nothing moves on its own until the organizer decides. The organization
- * gets who still has no EMA number and the waiting list in order, with the counts.
+ * The registrations closed (Ernesto, 2026-12-02): nobody is removed for a missing EMA number; the organizer decides. The
+ * organization gets who still has no EMA number and the waiting list in order, with the counts.
  */
 export function organizationCloseReportEmail(
   language: Language,
@@ -360,11 +351,6 @@ export function organizationCloseReportEmail(
   if (p.waiting.length > 0) paragraphs.push(`${t.closeWaiting}\n${p.waiting.map((person, index) => `${index + 1}. ${person}`).join("\n")}`);
   paragraphs.push(t.closePlaces(p.confirmed, p.places));
   return build({ subject: t.closeSubject(p.tournament), paragraphs, action: { label: t.closeOpenAdmin, link: p.link } });
-}
-
-/** After the close a place is free: nobody takes it on its own, and the organization reads who is first. */
-export function freePlaceClosedParagraph(language: Language, first: string | null): string {
-  return TEXTS[language].freePlaceClosed(first);
 }
 
 /** The person wrote its new EMA number: the organization checks it against the name of the registry. */

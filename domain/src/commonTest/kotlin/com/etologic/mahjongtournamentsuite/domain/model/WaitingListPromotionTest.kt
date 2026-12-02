@@ -38,9 +38,9 @@ class WaitingListPromotionTest {
     }
 
     @Test
-    fun nobodyComesInOnItsOwnOnceTheRegistrationsAreClosed() {
+    fun theWaitingListStillMovesOnceTheRegistrationsAreClosed() {
         val closed = list(4).let { it.copy(settings = it.settings.copy(status = RegistrationPhase.CLOSED)) }
-        assertNull(closed.takesThePlaceOf(placed[2]))
+        assertEquals("21", closed.takesThePlaceOf(placed[2])?.emaId)
     }
 
     @Test

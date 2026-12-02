@@ -21,12 +21,12 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | `playerApp`: player screens | 13,158 | 222 | 239 | 63 | – | 74 | 8 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,242 | 68 | – | – | 396 | – | – | 93 % | 86 % |
-| Backend: services | 18,417 | 490 | – | – | 312 | – | – | 96 % | 88 % |
+| Backend: services | 18,394 | 490 | – | – | 312 | – | – | 96 % | 88 % |
 | Backend: models, clients, setup | 320 | 37 | – | – | – | – | – | 96 % | 83 % |
 | Backend: maintenance and seed scripts | 2,843 | 6 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 7,549 | 130 | – | – | – | – | – | – | – |
-| **Total** | **127,752** | **2,371** | **1,391** | **221** | **708** | **248** | **13** | **95 %** | **76 %** |
+| **Total** | **127,729** | **2,371** | **1,391** | **221** | **708** | **248** | **13** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.

@@ -6,7 +6,6 @@ import {
   emaAssignedEmail,
   emaPendingParagraph,
   emaRequestEmail,
-  freePlaceClosedParagraph,
   organizationCloseReportEmail,
   organizationEmaSentEmail,
 } from "./registrationEmaEmails";
@@ -60,17 +59,15 @@ describe("emails of a registration without an EMA number", () => {
       link: "https://admin",
     });
     assert.match(report.subject, /Registrations of Open closed: decide before the draw/);
-    assert.match(report.text, /nobody leaves or enters the list on their own/);
+    assert.match(report.text, /Nobody is removed or moved in on their own for a missing EMA number/);
     assert.match(report.text, /• Ana · a@x\.test · from another country, gets the number themselves\n• Bea · waiting for the federation/);
     assert.match(report.text, /Waiting list, in order:\n1\. Carla \(10990001\)\n2\. Dani \(10990002\)/);
     assert.match(report.text, /Places taken: 3 of 4\./);
     assert.ok(report.text.includes("https://admin"));
     const bare = organizationCloseReportEmail("en", { tournament: "Open", emaPending: [], waiting: [], confirmed: 7, places: null, link: "https://admin" });
-    assert.doesNotMatch(bare.text, /EMA number|Waiting list/);
+    assert.doesNotMatch(bare.text, /Still without an EMA number|Waiting list, in order/);
     assert.match(bare.text, /People with a place: 7\./);
     for (const language of LANGUAGES) {
-      assert.ok(freePlaceClosedParagraph(language, "Carla (10990001)").includes("Carla (10990001)"), language);
-      assert.notEqual(freePlaceClosedParagraph(language, null), freePlaceClosedParagraph(language, "X"));
       assert.doesNotMatch(emaPendingParagraph(language, { selfManaged: true, closesOn: null }), /\$\{/);
     }
   });
