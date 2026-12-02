@@ -13,22 +13,24 @@ class OrganizationsTest : AdminE2eTest() {
         start(E2eAccounts.ADMIN)
         c.clickButton("Clubs")
         c.waitForText("New organization")
-        c.waitForText("Madrid Mahjong Club")
+        c.waitForText("Test Mahjong Club")
     }
 
     @Test
     fun theListShowsTheOrganizationsOfTheSeed() = e2e {
         openOrganizations()
-        listOf("Uppsala Mahjong Club", "Barcelona Mahjong Club", "Asturias Mahjong Club").forEach { c.scrollListTo(it) }
-        c.scrollListTo("Federación Española de Mahjong")
+        // The test backend has two clubs, both in Spain: the country filter counts them.
+        c.waitForText("Test Club With A Broken Logo")
+        c.waitForText("ES (2)")
+        c.waitForText("Club · Spain")
     }
 
     @Test
     fun theSearchFiltersTheList() = e2e {
         openOrganizations()
-        c.field("Search").performTextInputText("Uppsala")
-        c.waitForText("Uppsala Mahjong Club")
-        c.waitForNoText("Madrid Mahjong Club")
+        c.field("Search").performTextInputText("Broken")
+        c.waitForText("Test Club With A Broken Logo")
+        c.waitForNoText("Test Mahjong Club")
         c.field("Search").performTextReplacementText("no such club")
         c.waitForText("No matches")
     }
@@ -37,7 +39,7 @@ class OrganizationsTest : AdminE2eTest() {
     fun aNewOrganizationAsksForItsNameAndCountry() = e2e {
         openOrganizations()
         c.clickButton("New organization")
-        c.waitForText("Type")
+        c.waitForText("Federation")
         // Create shows once the form has a change.
         c.assertNoText("Create")
         c.clickButton("Federation")
@@ -64,33 +66,33 @@ class OrganizationsTest : AdminE2eTest() {
         c.waitForText("Delete the organization?")
         c.clickLastButton("Delete")
         c.waitForNoText("Delete the organization?")
-        c.waitForText("Madrid Mahjong Club")
+        c.waitForText("Test Mahjong Club")
         c.waitForNoText(name)
     }
 
     @Test
     fun backWithChangesAsksAndDiscardKeepsTheOrganization() = e2e {
         openOrganizations()
-        c.clickButton("Asturias Mahjong Club")
+        c.clickButton("Test Club With A Broken Logo")
         c.waitForText("Edit organization")
-        c.field("Name").performTextReplacementText("Asturias renamed by a test")
+        c.field("Name").performTextReplacementText("Club renamed by a test")
         c.clickButton("Back")
         c.waitForText("Unsaved changes")
         // Cancel stays in the form with the change.
         c.clickButton("Cancel")
         c.waitForNoText("Unsaved changes")
-        c.waitForText("Asturias renamed by a test")
+        c.waitForText("Club renamed by a test")
         c.clickButton("Back")
         c.clickButton("Discard")
         c.waitForText("New organization")
-        c.scrollListTo("Asturias Mahjong Club")
-        c.assertNoText("Asturias renamed by a test")
+        c.waitForText("Test Club With A Broken Logo")
+        c.assertNoText("Club renamed by a test")
     }
 
     @Test
     fun anUntouchedFormClosesWithoutAsking() = e2e {
         openOrganizations()
-        c.clickButton("Madrid Mahjong Club")
+        c.clickButton("Test Mahjong Club")
         c.waitForText("Edit organization")
         c.assertNoText("Save")
         c.clickButton("Back")
@@ -99,9 +101,11 @@ class OrganizationsTest : AdminE2eTest() {
     }
 
     @Test
-    fun anEditorHasNoClubsButton() = e2e {
+    fun anEditorSeesTheOrganizationsButCannotCreateOne() = e2e {
         start(E2eAccounts.EDITOR)
-        c.waitForText("EMA players")
-        c.assertNoText("Clubs")
+        c.clickButton("Clubs")
+        c.waitForText("Organizations")
+        c.waitForText("Test Mahjong Club")
+        c.assertNoText("New organization")
     }
 }
