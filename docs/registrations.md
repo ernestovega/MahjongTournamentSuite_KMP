@@ -22,7 +22,8 @@ the player app, and the import of the old Google Form.
    numbered waiting list (`WAITING`). Without a limit of places everyone gets a place. A place that frees up goes to
    the first of the waiting list at once (see "Waiting list" below).
 3. **Closed.** The organizer closes the registrations (Close registrations on the Registrations screen), or the hourly job closes them the day
-   after the last day, in the time zone of the tournament. They can open again: nothing is lost.
+   after the last day, in the time zone of the tournament, and emails the organization who still has no EMA number and
+   the waiting list. Nobody is removed for a missing EMA number. They can open again: nothing is lost.
 4. **Draw** (admin, Registrations > Make the draw, only when closed). The app checks the people with a place: a
    multiple of 4, at least 16, and in a tournament with teams every team with 4 people. Then it computes the rounds
    and the tables on the device, puts the people in the slots in a random order (a registration team takes one team of
@@ -47,6 +48,11 @@ the player app, and the import of the old Google Form.
 - **No EMA number:** "I have no EMA number" registers the person with the number pending (see "Without an EMA
   number"). The registrations never create accounts or EMA players.
 
+- **Food restrictions** (allergies, intolerances, diets) are private: only the organizers and the person see them.
+  They can be health data, so the app asks for an explicit consent. They are stored in `personPrivate/{emaId}`, so they
+  belong to the person and its account, and not to one tournament.
+- **Cancel:** "Cancel my registration", with a confirmation. The organization gets an email.
+
 ## Without an EMA number
 
 Asked by Ernesto on 2026-12-01. The person registers like everyone else (name, country, email, food, extra options)
@@ -63,20 +69,21 @@ the EMA, so the form depends on the country (`sameCountryAs`: the three-letter c
   deleted then.
 - **Another country:** no details. The person reads that it must get the number from its local association or its
   federation and write it in "Your registration" ("I have my EMA number", `PUT /registrations/{id}/me/ema`) or send it to
-  the organization; the number must be in the EMA registry and the organization gets an email to check it. If it still
-  has no number when the registrations close (the day after `closesOn`), the hourly job removes it
-  (`removeUnresolvedEma`, once per close date: `registration.emaCleanupDoneFor`), emails the person and the
-  organization, and the waiting list moves up. Same-country registrations are never removed this way.
+  the organization; the number must be in the EMA registry and the organization gets an email to check it. The person
+  reads that, without the number at the close, the organization may remove it from the list.
+
+**At the close nobody is removed for a missing EMA number** (Ernesto, 2026-12-02): the organizer decides who stays
+and who comes in, and then makes the draw. A cancellation before the draw still gives the place to the first of the
+waiting list. The day after `closesOn` the hourly job sends the organization one
+email (`reportAtClose`, once per close date: `registration.closeReportSentFor`) with the people still without an EMA
+number (from another country, or waiting for the federation) and the waiting list in order, with the counts. Nothing
+is sent when there is nothing to decide.
 
 The registration id is `noema-<16 hex>`; `problems` holds `EMA_PENDING`, which blocks the draw like the other EMA
 problems. The public list and the CSV show "EMA pending" / an empty EMA number. Without an account the email link is
 still needed (`PENDING` until it is opened); the same email and name reuse the pending registration, and an email
 registers at most 5 people an hour per tournament. Route: `POST /registrations/{id}/no-ema` with `register: true` (the
 apps before 2026-12 send no `register` and only write a message to the organization, which still works).
-- **Food restrictions** (allergies, intolerances, diets) are private: only the organizers and the person see them.
-  They can be health data, so the app asks for an explicit consent. They are stored in `personPrivate/{emaId}`, so they
-  belong to the person and its account, and not to one tournament.
-- **Cancel:** "Cancel my registration", with a confirmation. The organization gets an email.
 
 ## Waiting list
 
@@ -84,8 +91,9 @@ Owner, 25-nov-2026: a free place goes to the waiting list by itself, and the org
 email. `promoteFromWaitingList` (registrationsService.ts) does it, in a transaction, so a place is never given twice:
 
 - **When:** a person with a place cancels, an organizer removes a person with a place, or an organizer gives more
-  places. Open or closed registrations alike, but only before the draw (`drawPending`). After the draw the
-  registrations are over, and the change of the number of players fills new tables from the waiting list by hand.
+  places. Open or closed registrations alike, but only before the draw (`drawPending`) (Ernesto confirmed it again on
+  2026-12-02). After the draw the registrations are over, and the change of the number of players fills new tables
+  from the waiting list by hand.
 - **Who:** the first of the waiting list (the order of registration), one per free place. The team does not matter:
   in a tournament with teams the promoted person keeps its team, or has none and sees the red warning.
 - **Not:** in a tournament without a number of places (a person waits there only because an organizer put it there),

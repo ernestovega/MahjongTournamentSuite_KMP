@@ -13,16 +13,16 @@ import {
   recentChanges,
   refreshCounters,
   removeExpiredPending,
-  removeUnresolvedEma,
+  reportAtClose,
   type TournamentForRegistrations,
 } from "./registrationsService";
-import { emaCleanupDue, hourlyDecision, localTime, TEAM_SIZE } from "./registrationSettings";
+import { closeReportDue, hourlyDecision, localTime, TEAM_SIZE } from "./registrationSettings";
 
 /** What the hourly job did with one tournament, for the logs and the tests. */
 export type HourlyResult = {
   tournamentId: string; expired: number; closed: boolean; teamReminders: number; weeklyReport: boolean;
   /** People from another country removed at the close because their EMA number never came. */
-  emaRemoved: number;
+  closeReport: boolean;
 };
 
 async function send(to: string, email: { subject: string; text: string; html: string }): Promise<boolean> {
@@ -48,7 +48,7 @@ async function withoutFullTeam(tournament: TournamentForRegistrations) {
 
 async function runOne(tournamentId: string, now: Date): Promise<HourlyResult> {
   const tournament = await loadTournament(tournamentId);
-  const result: HourlyResult = { tournamentId, expired: 0, closed: false, teamReminders: 0, weeklyReport: false, emaRemoved: 0 };
+  const result: HourlyResult = { tournamentId, expired: 0, closed: false, teamReminders: 0, weeklyReport: false, closeReport: false };
   result.expired = await removeExpiredPending(tournament, now.getTime());
   // loadTournament refuses a tournament without registrations, so the map is there.
   const raw = tournament.data.registration as Record<string, unknown>;
@@ -66,12 +66,13 @@ async function runOne(tournamentId: string, now: Date): Promise<HourlyResult> {
     await tournament.ref.update({ "registration.status": "CLOSED", updatedAt: FieldValue.serverTimestamp() });
     result.closed = true;
   }
-  // At the close, the people from another country who never sent their EMA number go away (Ernesto, 2026-12-01).
+  // At the close nobody is removed for a missing EMA number: the organization gets who has no EMA number yet and the
+  // waiting list, to decide before the draw (Ernesto, 2026-12-02).
   const closesOn = tournament.settings.closesOn;
-  if (emaCleanupDue({ now: local, closesOn, doneFor: typeof raw.emaCleanupDoneFor === "string" ? raw.emaCleanupDoneFor : null })) {
-    // The flag goes first, so a slow mailbox never sends the emails twice.
-    await tournament.ref.update({ "registration.emaCleanupDoneFor": closesOn });
-    result.emaRemoved = await removeUnresolvedEma(tournament);
+  if (closeReportDue({ now: local, closesOn, doneFor: typeof raw.closeReportSentFor === "string" ? raw.closeReportSentFor : null })) {
+    // The flag goes first, so a slow mailbox never sends the email twice.
+    await tournament.ref.update({ "registration.closeReportSentFor": closesOn });
+    if (tournament.contactEmail !== "") result.closeReport = await reportAtClose(tournament, adminRegistrationsLink(tournament.ref.id));
   }
   if (decision.teamReminder) {
     // The flag goes first, so a slow mailbox never sends the reminder twice.

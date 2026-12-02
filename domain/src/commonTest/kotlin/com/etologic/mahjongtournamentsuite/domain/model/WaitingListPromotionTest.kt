@@ -38,6 +38,12 @@ class WaitingListPromotionTest {
     }
 
     @Test
+    fun theWaitingListStillMovesOnceTheRegistrationsAreClosed() {
+        val closed = list(4).let { it.copy(settings = it.settings.copy(status = RegistrationPhase.CLOSED)) }
+        assertEquals("21", closed.takesThePlaceOf(placed[2])?.emaId)
+    }
+
+    @Test
     fun nobodyMovesWhileThePlacesAreStillFullAfterTheRemoval() {
         // The organizer gave places by hand above the limit: one fewer still fills it.
         val above = placed + person("15", RegistrationStatus.CONFIRMED, 5) + waiting

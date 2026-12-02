@@ -123,6 +123,22 @@ async function bumpTournamentsOfEmaId(emaId: string): Promise<void> {
 }
 
 /**
+ * The account that really owns the EMA id of an index document, or null when the index is stale: its account was
+ * deleted, or its profile no longer holds that EMA id (for example a bot of a game day deleted without the index).
+ * A stale index frees the EMA id, so an admin can give it to another account (Ernesto, 2-dic).
+ */
+async function liveOwnerOf(emaId: string, indexUid: unknown): Promise<string | null> {
+  const uid = typeof indexUid === "string" ? indexUid : "";
+  if (uid === "") return null;
+  const exists = await auth.getUser(uid).then(() => true, (error: { code?: string }) => {
+    if (error.code === "auth/user-not-found") return false;
+    throw error;
+  });
+  if (!exists) return null;
+  return (await db.doc(`users/${uid}`).get()).get("emaId") === emaId ? uid : null;
+}
+
+/**
  * Makes the account the owner of an EMA id. One account owns one EMA id, and one EMA id has one account.
  * It does not touch any tournament.
  */
@@ -130,7 +146,7 @@ async function claimEmaId(uid: string, emaId: string): Promise<void> {
   await db.runTransaction(async (transaction) => {
     const indexRef = db.doc(`emaIdIndex/${emaId}`);
     const [index, profile] = await Promise.all([transaction.get(indexRef), transaction.get(db.doc(`users/${uid}`))]);
-    if (index.exists && index.get("uid") !== uid) throw conflict("This EMA id belongs to another account", { code: "EMA_ID_TAKEN" });
+    if (index.exists && index.get("uid") !== uid && await liveOwnerOf(emaId, index.get("uid")) != null) throw conflict("This EMA id belongs to another account", { code: "EMA_ID_TAKEN" });
     const current = profile.get("emaId");
     if (typeof current === "string" && current.length > 0 && current !== emaId) {
       throw conflict("This account belongs to another EMA player", { code: "ACCOUNT_HAS_OTHER_EMA" });
@@ -155,7 +171,9 @@ export async function assertEmaIdAvailable(emaId: string, ownUid?: string): Prom
   const registered = await db.doc(`emaPlayerRegistry/${emaId}`).get();
   if (!registered.exists) throw notFound("EMA player not found");
   const index = await db.doc(`emaIdIndex/${emaId}`).get();
-  if (index.exists && index.get("uid") !== ownUid) throw conflict("This EMA id belongs to another account", { code: "EMA_ID_TAKEN" });
+  if (index.exists && index.get("uid") !== ownUid && await liveOwnerOf(emaId, index.get("uid")) != null) {
+    throw conflict("This EMA id belongs to another account", { code: "EMA_ID_TAKEN" });
+  }
 }
 
 /**

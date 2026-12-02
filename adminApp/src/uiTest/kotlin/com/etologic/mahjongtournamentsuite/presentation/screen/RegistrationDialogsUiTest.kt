@@ -211,6 +211,7 @@ class RegistrationDialogsUiTest {
     fun aPendingEmaNumberFromAnotherCountrySaysThatThePersonGetsIt() = runComposeUiTest {
         showEdit(registration = pending(request = null, selfManaged = true))
         onNodeWithText("From another country", substring = true).assertExists()
+        onNodeWithText("you decide whether they stay", substring = true).assertExists()
         assertEquals(0, count("Details for the EMA registration"))
     }
 

@@ -1487,7 +1487,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="reg_choose_new_ema">Välj den nya EMA-spelaren</string>
     <string name="reg_ema_request_title">Uppgifter för registreringen hos EMA</string>
     <string name="reg_ema_request_hint">Skicka dem till förbundet. När numret kommer, lägg till personen bland EMA-spelarna och välj den här: personen får ett mejl med numret.</string>
-    <string name="reg_ema_self_managed">Från ett annat land: personen får EMA-numret via sin egen förening eller sitt förbund. Om det inte kommer innan anmälan stänger tas anmälan bort automatiskt.</string>
+    <string name="reg_ema_self_managed">Från ett annat land: personen får EMA-numret via sin egen förening eller sitt förbund. Om det inte har kommit när anmälan stänger händer inget automatiskt: du bestämmer om personen får vara kvar.</string>
     <string name="reg_national_id">ID-nummer</string>
     <string name="reg_address">Adress</string>
     <string name="reg_postal_code">Postnummer</string>
