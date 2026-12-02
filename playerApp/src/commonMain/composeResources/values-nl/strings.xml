@@ -304,6 +304,7 @@
     <string name="preg_pick_hint">Naam of EMA-nummer</string>
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Alleen de organisatie ziet het.</string>
+    <string name="preg_email_account">Het e-mailadres van je account. Alleen de organisatie ziet het.</string>
     <string name="preg_food">Dieetwensen (optioneel)</string>
     <string name="preg_food_hint">Privé: alleen de organisatie ziet het.</string>
     <string name="preg_consent">Ik ga ermee akkoord dat de organisatie dit bewaart om het eten van het toernooi voor te bereiden.</string>

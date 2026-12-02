@@ -192,6 +192,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_done_waiting
 import mahjongtournamentsuite.playerapp.generated.resources.preg_edit
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email
+import mahjongtournamentsuite.playerapp.generated.resources.preg_email_account
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_empty
 import mahjongtournamentsuite.playerapp.generated.resources.preg_extras_until
@@ -1519,17 +1520,18 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
                         required = true,
                         modifier = Modifier.fillMaxWidth().testTag("no-ema-country"),
                     )
-                    if (accountEmail == null) {
-                        RegistrationFieldTitle(stringResource(Res.string.preg_email))
-                        OutlinedTextField(
-                            value = email,
-                            onValueChange = { email = it.trim() },
-                            supportingText = { Text(stringResource(Res.string.preg_email_hint)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                            modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
-                        )
-                    }
+                    // With a session the email is the one of the account, already filled in: the server uses it.
+                    val ownEmail = accountEmail
+                    RegistrationFieldTitle(stringResource(Res.string.preg_email))
+                    OutlinedTextField(
+                        value = ownEmail ?: email,
+                        onValueChange = { if (ownEmail == null) email = it.trim() },
+                        readOnly = ownEmail != null,
+                        supportingText = { Text(stringResource(if (ownEmail != null) Res.string.preg_email_account else Res.string.preg_email_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
+                    )
                     when {
                         chosen == null -> Text(stringResource(Res.string.preg_no_ema_choose_country), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         sameCountry -> EmaDetailsFields(details, { details = it }, photo, { photo = it }, name)

@@ -304,6 +304,7 @@
     <string name="preg_pick_hint">Namn eller EMA-nummer</string>
     <string name="preg_email">E-post</string>
     <string name="preg_email_hint">Bara arrangören ser den.</string>
+    <string name="preg_email_account">E-postadressen för ditt konto. Bara organisationen ser den.</string>
     <string name="preg_food">Matrestriktioner (valfritt)</string>
     <string name="preg_food_hint">Privat: bara arrangören ser det.</string>
     <string name="preg_consent">Jag godkänner att arrangören sparar uppgiften för att förbereda maten på turneringen.</string>

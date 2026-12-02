@@ -304,6 +304,7 @@
     <string name="preg_pick_hint">Nombre o número EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Solo la ve la organización.</string>
+    <string name="preg_email_account">El email de tu cuenta. Solo lo ve la organización.</string>
     <string name="preg_food">Restricciones alimentarias (opcional)</string>
     <string name="preg_food_hint">Privado: solo lo ve la organización.</string>
     <string name="preg_consent">Acepto que la organización guarde esta información para preparar la comida del torneo.</string>

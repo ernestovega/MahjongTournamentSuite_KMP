@@ -304,6 +304,7 @@
     <string name="preg_pick_hint">Name or EMA number</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Only the organization sees it.</string>
+    <string name="preg_email_account">The email of your account. Only the organization sees it.</string>
     <string name="preg_food">Food restrictions (optional)</string>
     <string name="preg_food_hint">Private: only the organization sees it.</string>
     <string name="preg_consent">I agree that the organization keeps this information to prepare the food of the tournament.</string>
