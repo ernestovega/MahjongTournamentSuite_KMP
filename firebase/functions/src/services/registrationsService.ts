@@ -92,7 +92,8 @@ export type StoredRegistration = {
   extras: unknown;
   /**
    * Registered without an EMA number ([EMA_PENDING] in [problems]) by a person from another country than the
-   * tournament: it gets the number itself, and loses the place when the registrations close without it.
+   * tournament: it gets the number itself. Nobody is removed at the close for a missing number: the organization decides
+   * before the draw (reportAtClose).
    */
   emaSelfManaged: boolean;
   /** The details for the EMA registration of a person from the country of the tournament. Only the organizers see them. */
@@ -1063,8 +1064,8 @@ function emaDetail(value: unknown, max: number, code: string): string {
  *   postal code, phone and an optional photo). The organization gets them in an email, asks the federation, and writes
  *   the number in the registration when it arrives: the person gets it in an email.
  * - From another country ([StoredRegistration.emaSelfManaged]): the person gets the number from its own association or
- *   federation, and writes it in its registration. When the registrations close without it, the registration goes
- *   away (runRegistrationsHour).
+ *   federation, and writes it in its registration. At the close nobody is removed: the organization gets who still has
+ *   no number (reportAtClose) and decides before the draw (Ernesto, 2026-12-02).
  * As any registration without an account, it waits for the link of the email. A signed-in account confirms at once
  * with the email of the account.
  */

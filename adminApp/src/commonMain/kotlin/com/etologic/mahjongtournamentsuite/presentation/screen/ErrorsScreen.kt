@@ -249,30 +249,30 @@ fun ErrorsScreen(navController: NavHostController) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-                    HideOnScrollTabs {
-                                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    ErrorKpis(shown, now)
-                                    ErrorFiltersBar(
-                                        query = query,
-                                        onQueryChange = { query = it },
-                                        periodHours = periodHours,
-                                        onPeriod = { periodHours = it },
-                                        app = app,
-                                        onApp = { app = it },
-                                        platform = platform,
-                                        onPlatform = { platform = it },
-                                        kind = kind,
-                                        onKind = { kind = it },
-                                        productionOnly = productionOnly,
-                                        onProductionOnly = { productionOnly = it },
-                                        sortFrequent = sortFrequent,
-                                        onSortFrequent = { sortFrequent = it },
-                                        reloadFocusRequester = reloadFocusRequester,
-                                        onReload = { reloadCount++ },
-                                        reloadEnabled = !loading,
-                                    )
-                                }
+                HideOnScrollTabs {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        ErrorKpis(shown, now)
+                        ErrorFiltersBar(
+                            query = query,
+                            onQueryChange = { query = it },
+                            periodHours = periodHours,
+                            onPeriod = { periodHours = it },
+                            app = app,
+                            onApp = { app = it },
+                            platform = platform,
+                            onPlatform = { platform = it },
+                            kind = kind,
+                            onKind = { kind = it },
+                            productionOnly = productionOnly,
+                            onProductionOnly = { productionOnly = it },
+                            sortFrequent = sortFrequent,
+                            onSortFrequent = { sortFrequent = it },
+                            reloadFocusRequester = reloadFocusRequester,
+                            onReload = { reloadCount++ },
+                            reloadEnabled = !loading,
+                        )
                     }
+                }
                 SectionCard(
                     container = false,
                     title = stringResource(Res.string.app_errors),
