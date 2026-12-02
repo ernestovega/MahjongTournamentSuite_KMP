@@ -70,6 +70,7 @@ import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Country
+import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
@@ -683,6 +684,8 @@ fun ProfileInfo(
                 onSavePhoto = presenter::updatePhoto,
                 onRemovePhoto = presenter::removePhoto,
                 onSetPublicPhoto = presenter::setPublicPhoto,
+                // Only a player registers in tournaments: an organizer without an EMA number nor the player role has no use for them.
+                onSaveFood = if (user.emaId != null || GlobalUserRole.PLAYER in user.roles) presenter::setFoodRestrictions else null,
                 onSaved = { store.profile.value = it },
                 onDismiss = { showProfile = false },
                 onSignOut = {

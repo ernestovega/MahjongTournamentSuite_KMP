@@ -183,6 +183,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_extras_until
 import mahjongtournamentsuite.playerapp.generated.resources.preg_fee_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food
 import mahjongtournamentsuite.playerapp.generated.resources.preg_food_hint
+import mahjongtournamentsuite.playerapp.generated.resources.preg_food_hint_profile
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_forgot
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_title
@@ -385,6 +386,18 @@ class PlayerRegistrationPresenter(
     fun signInAsked() = telemetry.event(TelemetryEvent.REGISTRATION, mapOf(TelemetryParam.ACTION to TelemetryRegistrationAction.SIGN_IN_ASKED))
 
     suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration> = repository.setOwnEmaNumber(tournamentId, emaId).counted(TelemetryRegistrationAction.EMA_NUMBER_SENT)
+
+    /**
+     * The food restrictions of the profile of the signed-in account, fresh from the server: a registration without an
+     * EMA number starts with them. Null without an account.
+     */
+    suspend fun profileFood(): String? {
+        if (authRepository.currentSession() == null) return null
+        return (authRepository.getMe(RefreshMode.FORCE) as? AppResult.Success)?.value?.foodRestrictions
+    }
+
+    /** True with an account signed in: what the person writes in a registration goes to its profile too. */
+    suspend fun signedIn(): Boolean = authRepository.currentSession() != null
 
     /** The email of the signed-in account, which a registration without an EMA number uses. Null without an account. */
     suspend fun accountEmail(): String? {
@@ -933,7 +946,7 @@ private fun RegisterDialog(
         val signedIn = presenter.loadMe(players)
         if (signedIn != null) {
             myEmail = presenter.loadMyEmail()
-            // The saved food restrictions of the account: the person consented to them already.
+            // The food restrictions of the profile of the account: the person consented to them already.
             (presenter.loadAccount(tournament.id, signedIn.emaId) as? AppResult.Success)?.value?.foodRestrictions?.takeIf { it.isNotBlank() }?.let {
                 food = it
                 consent = true
@@ -1007,7 +1020,7 @@ private fun RegisterDialog(
                             HorizontalDivider()
                             RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
                         }
-                        FoodFields(food, { food = it }, consent, { consent = it })
+                        FoodFields(food, { food = it }, consent, { consent = it }, toProfile = me != null)
                         if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     }
                     MtsDialogScrollButtons {
@@ -1105,14 +1118,17 @@ private fun SignInNeededCard(person: Player, contactEmail: String) {
     }
 }
 
-/** The private field of the food restrictions, with the consent that it needs. Only the organizers see it. */
+/**
+ * The private field of the food restrictions, with the consent that it needs. Only the organizers see it. With an
+ * account ([toProfile]) it says that the profile keeps it for the next registrations (Ernesto, 2026-12-02).
+ */
 @Composable
-private fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean, onConsent: (Boolean) -> Unit) {
+private fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean, onConsent: (Boolean) -> Unit, toProfile: Boolean = false) {
     RegistrationFieldTitle(stringResource(Res.string.preg_food))
     OutlinedTextField(
         value = food,
         onValueChange = { onFood(it.take(MAX_FOOD_RESTRICTIONS_LENGTH)) },
-        supportingText = { Text(stringResource(Res.string.preg_food_hint)) },
+        supportingText = { Text(stringResource(if (toProfile) Res.string.preg_food_hint_profile else Res.string.preg_food_hint)) },
         modifier = Modifier.fillMaxWidth().testTag("registration-food"),
     )
     if (food.isNotBlank()) {
@@ -1147,6 +1163,8 @@ internal fun ManageRegistrationDialog(
     val tournamentId = tournament.id
     var food by remember(own.emaId) { mutableStateOf(own.foodRestrictions) }
     var consent by remember(own.emaId) { mutableStateOf(own.foodRestrictions.isNotBlank()) }
+    var signedIn by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { signedIn = presenter.signedIn() }
     val fields = settings?.extras.orEmpty()
     var extras by remember(own.emaId, own.extras) { mutableStateOf(own.extras) }
     val locked = lockedExtras(tournament, settings)
@@ -1214,7 +1232,7 @@ internal fun ManageRegistrationDialog(
                     if (fields.isNotEmpty()) {
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
                     }
-                    FoodFields(food, { food = it }, consent, { consent = it })
+                    FoodFields(food, { food = it }, consent, { consent = it }, toProfile = signedIn)
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     if (!afterDraw && list?.isTeams == true) {
                         HorizontalDivider()
@@ -1487,7 +1505,16 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
     var extras by remember { mutableStateOf(RegistrationExtras.defaults(fields)) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
-    LaunchedEffect(Unit) { accountEmail = presenter.accountEmail() }
+    LaunchedEffect(Unit) {
+        accountEmail = presenter.accountEmail()
+        // A signed-in account starts with the food restrictions of its profile: the person consented to them already.
+        if (accountEmail != null) {
+            presenter.profileFood()?.takeIf { it.isNotBlank() && food.isBlank() }?.let {
+                food = it
+                consent = true
+            }
+        }
+    }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val chosen = country
     TrackedDialog("NoEmaRegister") {
@@ -1530,7 +1557,7 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
                         HorizontalDivider()
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
                     }
-                    FoodFields(food, { food = it }, consent, { consent = it })
+                    FoodFields(food, { food = it }, consent, { consent = it }, toProfile = accountEmail != null)
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     MtsDialogScrollButtons {
                         Button(

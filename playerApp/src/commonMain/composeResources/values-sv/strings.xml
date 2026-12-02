@@ -296,6 +296,7 @@
     <string name="preg_email_account">E-postadressen för ditt konto. Bara organisationen ser den.</string>
     <string name="preg_food">Matrestriktioner (valfritt)</string>
     <string name="preg_food_hint">Privat: bara arrangören ser det.</string>
+    <string name="preg_food_hint_profile">Privat: bara arrangören ser det. Din profil sparar det till dina nästa anmälningar.</string>
     <string name="preg_consent">Jag godkänner att arrangören sparar uppgiften för att förbereda maten på turneringen.</string>
     <string name="preg_manage_title">Min anmälan</string>
     <string name="preg_shared_email_note">En annan anmälan till den här turneringen använder också %1$s. Det går bra, till exempel för en förälder och ett barn.

@@ -47,6 +47,10 @@ class TournamentsPresenter(
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
         .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
 
+    /** The food restrictions of the profile: the next registration starts with them. */
+    suspend fun setFoodRestrictions(food: String, consent: Boolean): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent)
+        .profileUpdated(TelemetryProfileAction.FOOD_UPDATED)
+
     /** Deletes the own account. On success the session ends. */
     suspend fun deleteAccount(): AppResult<Unit> = authRepository.deleteAccount().profileUpdated(TelemetryProfileAction.ACCOUNT_DELETED)
 

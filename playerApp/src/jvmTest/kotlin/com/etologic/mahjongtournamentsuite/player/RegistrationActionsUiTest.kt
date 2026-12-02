@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -155,11 +156,14 @@ private class RecordingRegistrations(
     ): AppResult<Tournament> = error("admin")
 }
 
-/** An account: with [emaId] it is the account of an EMA player. Without [signedIn] there is no session. */
-private fun account(signedIn: Boolean, emaId: String? = null): AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, _ ->
+/**
+ * An account: with [emaId] it is the account of an EMA player. Without [signedIn] there is no session. [food] is the
+ * food restrictions of its profile.
+ */
+private fun account(signedIn: Boolean, emaId: String? = null, food: String = ""): AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, _ ->
     when (method.name) {
         "currentSession" -> if (signedIn) AuthSession("u1", "id", "r") else null
-        "getMe" -> AppResult.Success(UserProfile("u1", "dani@x.es", emaId = emaId))
+        "getMe" -> AppResult.Success(UserProfile("u1", "dani@x.es", emaId = emaId, foodRestrictions = food))
         else -> error("Unexpected call ${method.name}")
     }
 } as AuthRepository
@@ -328,6 +332,22 @@ class RegistrationActionsUiTest {
         onNodeWithTag("no-ema-submit").scrollToAndClick()
         waitFor("with place 4")
         assertEquals(listOf("no-ema:Dani Sol:FRA:dani@x.es"), repository.calls)
+    }
+
+    @Test
+    fun aSignedInPersonWithoutAnEmaNumberStartsWithTheFoodOfItsProfile() = runComposeUiTest {
+        val open = openSettings.copy(closesOn = null)
+        show(
+            RecordingRegistrations(list = AppResult.Success(teamsList.copy(settings = open))),
+            auth = account(signedIn = true, food = "Lactose free"),
+            shown = teamsTournament.copy(hostCountry = "ES", registration = open),
+        )
+        startWithoutEma("Dani Sol", "france", "France")
+        waitFor("Lactose free")
+        onNode(hasTestTag("registration-food") and hasSetTextAction()).assertTextContains("Lactose free")
+        // The consent came with the profile, and the field says that the profile keeps a change.
+        onNodeWithTag("registration-consent").assertIsOn()
+        waitFor("Your profile keeps it for your next registrations")
     }
 
     @Test

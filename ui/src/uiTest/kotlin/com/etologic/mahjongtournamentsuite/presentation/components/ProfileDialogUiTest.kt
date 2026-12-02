@@ -65,6 +65,117 @@ class ProfileDialogUiTest {
     }
 
     @Test
+    fun withoutTheSaveOfTheFoodThereIsNoFoodField() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                ProfileDialog(profile = player, onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") }, onSaved = {}, onDismiss = {})
+            }
+        }
+
+        onNodeWithTag(PROFILE_FOOD_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aNewFoodTextNeedsTheConsentAndSavesWithoutTheAlias() = runComposeUiTest {
+        val calls = mutableListOf<Pair<String, Boolean>>()
+        var saved: UserProfile? = null
+        var closed = false
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player,
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("the alias did not change") },
+                    onSaveFood = { food, consent ->
+                        calls += food to consent
+                        AppResult.Success(player.copy(foodRestrictions = food))
+                    },
+                    onSaved = { saved = it },
+                    onDismiss = { closed = true },
+                )
+            }
+        }
+
+        onNodeWithText("Food restrictions").assertExists()
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).assertDoesNotExist()
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("  Celiac ")
+        onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).performScrollTo().performClick()
+        onNodeWithText("Save").performScrollTo().assertIsEnabled().performClick()
+        waitForIdle()
+
+        assertEquals(listOf("Celiac" to true), calls)
+        assertEquals("Celiac", saved?.foodRestrictions)
+        assertEquals(true, closed)
+    }
+
+    @Test
+    fun savedFoodStartsWithItsConsentAndAnEmptyTextRemovesIt() = runComposeUiTest {
+        val calls = mutableListOf<Pair<String, Boolean>>()
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player.copy(foodRestrictions = "Vegan"),
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("unused") },
+                    onSaveFood = { food, consent ->
+                        calls += food to consent
+                        AppResult.Success(player.copy(foodRestrictions = food))
+                    },
+                    onSaved = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        onNodeWithText("Vegan").assertExists()
+        // The saved text had the consent already: nothing to accept again.
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).assertDoesNotExist()
+        onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("")
+        onNodeWithText("Save").performScrollTo().assertIsEnabled().performClick()
+        waitForIdle()
+
+        assertEquals(listOf("" to true), calls)
+    }
+
+    @Test
+    fun theAliasAndTheFoodSaveTogetherAndAFailureKeepsTheDialogOpen() = runComposeUiTest {
+        val order = mutableListOf<String>()
+        var closed = false
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player,
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = {
+                        order += "alias:$it"
+                        AppResult.Success(player.copy(alias = it))
+                    },
+                    onSaveFood = { food, _ ->
+                        order += "food:$food"
+                        AppResult.Failure(AppError.Network)
+                    },
+                    onSaved = {},
+                    onDismiss = { closed = true },
+                )
+            }
+        }
+
+        onNodeWithText("Ada Lovelace").performTextReplacement("Ada")
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("Nuts")
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).performScrollTo().performClick()
+        onNodeWithText("Save").performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(listOf("alias:Ada", "food:Nuts"), order)
+        assertEquals(false, closed)
+    }
+
+    @Test
     fun theEmaNumberCannotBeEdited() = runComposeUiTest {
         setContent {
             TestTheme {

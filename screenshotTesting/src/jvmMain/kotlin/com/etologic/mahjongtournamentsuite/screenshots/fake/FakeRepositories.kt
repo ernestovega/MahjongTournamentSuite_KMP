@@ -211,6 +211,7 @@ open class ScreenshotAuthRepository(private val profile: UserProfile? = Screensh
     override suspend fun removePhoto(): AppResult<UserProfile> = noWrite()
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = noWrite()
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = noWrite()
     override suspend fun deleteAccount(): AppResult<Unit> = noWrite()
 }
 

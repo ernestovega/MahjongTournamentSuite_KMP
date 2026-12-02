@@ -160,6 +160,7 @@ class RepositorySupportTest {
         override suspend fun removePhoto() = error("Not used")
 
         override suspend fun setPublicPhoto(visible: Boolean) = error("Not used")
+        override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean) = error("Not used")
         override suspend fun deleteAccount() = error("Not used")
     }
 

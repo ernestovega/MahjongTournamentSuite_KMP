@@ -6,6 +6,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.PasswordResetRequest
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RefreshRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SignInRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnAliasRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnFoodRestrictionsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePhotoVisibilityRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePlayerPhotoRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UserProfileDto
@@ -193,6 +194,11 @@ class DefaultAuthRepository(
             backendApi.updateOwnPhotoVisibility(idToken, UpdatePhotoVisibilityRequestDto(publicPhoto = visible))
         }
 
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> =
+        profilePhotoRequest("Changing the food restrictions") { idToken ->
+            backendApi.updateOwnFoodRestrictions(idToken, UpdateOwnFoodRestrictionsRequestDto(foodRestrictions.trim(), consent))
+        }
+
     override suspend fun deleteAccount(): AppResult<Unit> = runCatching {
         ensureLoadedFromStore()
         check(session != null) { "No active session" }
@@ -240,6 +246,7 @@ internal fun UserProfileDto.toDomain(): UserProfile = UserProfile(
     hasOwnPhoto = hasOwnPhoto,
     publicPhoto = publicPhoto,
     roles = roles.map { GlobalUserRole.valueOf(it.name) }.toSet(),
+    foodRestrictions = foodRestrictions,
 )
 
 private fun StoredAuthSession.toDomain(): AuthSession = AuthSession(

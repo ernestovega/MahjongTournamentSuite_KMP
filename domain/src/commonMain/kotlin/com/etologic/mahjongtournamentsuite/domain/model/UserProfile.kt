@@ -16,6 +16,11 @@ data class UserProfile(
      */
     val publicPhoto: Boolean = true,
     val roles: Set<GlobalUserRole> = emptySet(),
+    /**
+     * The food restrictions of the person (Ernesto, 2026-12-02). Empty for a new account. Each registration starts with
+     * them, and what the person writes in a registration comes back here. Only the person sees them.
+     */
+    val foodRestrictions: String = "",
 )
 
 /** The roles of an account. An account may hold several, see the backend `models/globalRole.ts`. */

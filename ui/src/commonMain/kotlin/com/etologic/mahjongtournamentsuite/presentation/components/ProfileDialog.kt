@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.presentation.language.LanguageSelector
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.ConsentDialog
@@ -62,6 +63,9 @@ import mahjongtournamentsuite.ui.generated.resources.consent_title
 import mahjongtournamentsuite.ui.generated.resources.field_email
 import mahjongtournamentsuite.ui.generated.resources.profile_alias
 import mahjongtournamentsuite.ui.generated.resources.profile_alias_info
+import mahjongtournamentsuite.ui.generated.resources.profile_food
+import mahjongtournamentsuite.ui.generated.resources.profile_food_consent
+import mahjongtournamentsuite.ui.generated.resources.profile_food_info
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_confirm
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_message
@@ -86,6 +90,7 @@ const val MAX_ALIAS_LENGTH = 60
  * [onSaveAlias] saves the new alias. After a save, [onSaved] gets the new profile and the dialog closes.
  * The alias is private and the photo is public: an info icon on each says so. [onSetPublicPhoto] hides the photo.
  * [onSavePhoto] and [onRemovePhoto] save the own photo. After a save, [onSaved] gets the new profile and the dialog stays open.
+ * [onSaveFood] saves the private food restrictions, with Save, together with the alias.
  * The title is centered. The app version from [LocalAppVersion] sits faint in the top left corner.
  * The account actions (logout, delete the account, the anonymous analytics) are red buttons under the form.
  * "Anonymous analytics" shows again the screen of the first start, when the app asks for them ([LocalAnalyticsConsent]).
@@ -114,32 +119,53 @@ fun ProfileDialog(
      * 2026-12-01). False hides the field for an account without one (the admin app).
      */
     alwaysShowEmaNumber: Boolean = false,
+    /**
+     * Saves the food restrictions of the profile, with the consent of the person (Ernesto, 2026-12-02). The registrations
+     * start with them. Without it, the dialog has no field for them.
+     */
+    onSaveFood: (suspend (food: String, consent: Boolean) -> AppResult<UserProfile>)? = null,
 ) {
     val scope = rememberCoroutineScope()
     var alias by remember(profile.uid) { mutableStateOf(profile.alias) }
+    var food by remember(profile.uid) { mutableStateOf(profile.foodRestrictions) }
+    // The saved text had the consent already.
+    var foodConsent by remember(profile.uid) { mutableStateOf(profile.foodRestrictions.isNotBlank()) }
     var photoProfile by remember(profile.uid) { mutableStateOf(profile) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var savingVisibility by remember { mutableStateOf(false) }
     var visibilityError by remember { mutableStateOf<UiText?>(null) }
     val trimmedAlias = alias.trim()
-    val canSave = !saving && trimmedAlias.isNotEmpty() && trimmedAlias != profile.alias.trim()
+    val aliasChanged = trimmedAlias.isNotEmpty() && trimmedAlias != profile.alias.trim()
+    val foodChanged = onSaveFood != null && food.trim() != profile.foodRestrictions.trim()
+    val canSave = !saving && (aliasChanged || foodChanged) && trimmedAlias.isNotEmpty() && (!foodChanged || food.isBlank() || foodConsent)
 
     // The function reads the state when it runs. A callback that captured older values could save a stale alias.
     fun save() {
         val newAlias = alias.trim()
-        if (saving || newAlias.isEmpty() || newAlias == profile.alias.trim()) return
+        val newFood = food.trim()
+        val saveAlias = newAlias.isNotEmpty() && newAlias != profile.alias.trim()
+        val saveFood = onSaveFood != null && newFood != profile.foodRestrictions.trim()
+        if (saving || newAlias.isEmpty() || !(saveAlias || saveFood) || (saveFood && newFood.isNotEmpty() && !foodConsent)) return
         saving = true
         error = null
         scope.launch {
-            when (val result = onSaveAlias(newAlias)) {
-                is AppResult.Success -> {
-                    onSaved(result.value)
-                    onDismiss()
+            var saved: UserProfile? = null
+            var failure: UiText? = null
+            if (saveAlias) {
+                when (val result = onSaveAlias(newAlias)) {
+                    is AppResult.Success -> saved = result.value
+                    is AppResult.Failure -> failure = result.error.toUiText()
                 }
-
-                is AppResult.Failure -> error = result.error.toUiText()
             }
+            if (failure == null && saveFood && onSaveFood != null) {
+                when (val result = onSaveFood(newFood, foodConsent)) {
+                    is AppResult.Success -> saved = result.value
+                    is AppResult.Failure -> failure = result.error.toUiText()
+                }
+            }
+            saved?.let(onSaved)
+            if (failure == null) onDismiss() else error = failure
             saving = false
         }
     }
@@ -342,6 +368,30 @@ fun ProfileDialog(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    // Private. The registrations start with them, and a change in a registration comes back here.
+                    if (onSaveFood != null) {
+                        OutlinedTextField(
+                            value = food,
+                            onValueChange = {
+                                food = it.take(MAX_FOOD_RESTRICTIONS_LENGTH)
+                                error = null
+                            },
+                            label = { Text(stringResource(Res.string.profile_food)) },
+                            trailingIcon = { InfoIcon(stringResource(Res.string.profile_food_info)) },
+                            enabled = !saving,
+                            modifier = Modifier.fillMaxWidth().testTag(PROFILE_FOOD_TAG),
+                        )
+                        if (food.isNotBlank() && food.trim() != profile.foodRestrictions.trim()) {
+                            MtsCheckboxRow(
+                                text = stringResource(Res.string.profile_food_consent),
+                                checked = foodConsent,
+                                onCheckedChange = { foodConsent = it },
+                                enabled = !saving,
+                                modifier = Modifier.fillMaxWidth().testTag(PROFILE_FOOD_CONSENT_TAG),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
                     // Save belongs to the alias, so it comes right after the fields. The cross of the title closes the dialog.
                     // It has as much room above as below, where the line of the account actions has its own padding
                     // (Ernesto, 2026-11-26).
@@ -477,3 +527,7 @@ private fun DeleteOwnAccountDialog(
 
 /** The switch of the anonymous analytics in the profile. */
 const val PROFILE_ANALYTICS_TAG = "profile-analytics"
+
+/** The field of the food restrictions in the profile, and its consent. */
+const val PROFILE_FOOD_TAG = "profile-food"
+const val PROFILE_FOOD_CONSENT_TAG = "profile-food-consent"

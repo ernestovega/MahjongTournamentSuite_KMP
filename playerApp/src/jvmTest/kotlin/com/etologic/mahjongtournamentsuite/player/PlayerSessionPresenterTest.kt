@@ -64,6 +64,7 @@ class PlayerSessionPresenterTest {
         override suspend fun removePhoto(): AppResult<UserProfile> = answer
 
         override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = answer
+        override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = answer
         override suspend fun deleteAccount(): AppResult<Unit> = unitAnswer
     }
 

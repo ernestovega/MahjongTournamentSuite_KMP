@@ -131,6 +131,7 @@ class AccountActions(
                 onSavePhoto = session::updatePhoto,
                 onRemovePhoto = session::removePhoto,
                 onSetPublicPhoto = session::setPublicPhoto,
+                onSaveFood = session::setFoodRestrictions,
                 alwaysShowEmaNumber = true,
                 onSaved = {
                     profile = it

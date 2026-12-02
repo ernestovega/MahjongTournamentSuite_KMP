@@ -84,6 +84,10 @@ class PlayerSessionPresenter(
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
         .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
 
+    /** The food restrictions of the profile: the next registration starts with them. */
+    suspend fun setFoodRestrictions(food: String, consent: Boolean): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent)
+        .profileUpdated(TelemetryProfileAction.FOOD_UPDATED)
+
     private fun <T> AppResult<T>.profileUpdated(action: String) = track(telemetry, TelemetryEvent.PROFILE_UPDATED, mapOf(TelemetryParam.ACTION to action))
 
     /** Deletes the own account. On success the player is signed out. */

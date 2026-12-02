@@ -151,6 +151,22 @@ class DefaultAuthRepositoryAccountTest {
     }
 
     @Test
+    fun theFoodRestrictionsOfTheProfileGoTrimmedWithTheirConsent() = runTest {
+        val (_, auth) = repository()
+
+        assertIs<AppResult.Success<UserProfile>>(auth.setFoodRestrictions("  Celiac ", consent = true))
+        assertIs<AppResult.Success<UserProfile>>(auth.setFoodRestrictions("", consent = false))
+
+        assertEquals(
+            listOf(
+                """PUT /auth/me/food-restrictions {"foodRestrictions":"Celiac","consent":true}""",
+                """PUT /auth/me/food-restrictions {"foodRestrictions":"","consent":false}""",
+            ),
+            requests,
+        )
+    }
+
+    @Test
     fun deletingTheAccountSignsOutAndForgetsTheCredentials() = runTest {
         val (store, auth) = repository()
         credentials.saved = SavedCredentials("a@b.c", "secret")
@@ -171,6 +187,7 @@ class DefaultAuthRepositoryAccountTest {
         assertIs<AppResult.Failure>(auth.updateAlias("Ana"))
         assertIs<AppResult.Failure>(auth.updatePhoto("image/png", byteArrayOf()))
         assertIs<AppResult.Failure>(auth.removePhoto())
+        assertIs<AppResult.Failure>(auth.setFoodRestrictions("Vegan", consent = true))
         assertIs<AppResult.Failure>(auth.deleteAccount())
         assertEquals(emptyList(), requests)
     }

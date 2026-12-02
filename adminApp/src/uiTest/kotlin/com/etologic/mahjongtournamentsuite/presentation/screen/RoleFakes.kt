@@ -275,6 +275,7 @@ internal class FakeSignedInAuthRepository : AuthRepository {
     override suspend fun updatePhoto(contentType: String, bytes: ByteArray) = AppResult.Success(UserProfile("me", "me@example.test", hasOwnPhoto = true))
     override suspend fun removePhoto() = AppResult.Success(UserProfile("me", "me@example.test"))
     override suspend fun setPublicPhoto(visible: Boolean) = AppResult.Success(UserProfile("me", "me@example.test"))
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean) = AppResult.Success(UserProfile("me", "me@example.test"))
     override suspend fun deleteAccount() = AppResult.Success(Unit)
 }
 

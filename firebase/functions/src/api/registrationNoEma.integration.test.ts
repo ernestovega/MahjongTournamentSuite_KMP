@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
+import { FieldValue } from "firebase-admin/firestore";
 
 import { db } from "../firebase";
 import { setMailTransportForTests, type OutgoingEmail } from "../services/mailService";
@@ -267,13 +268,48 @@ describe("registrations without an EMA number", () => {
     assert.equal((refused.body as { details: { code: string } }).details.code, "HAS_EMA_NUMBER");
   });
 
-  it("deletes the food restrictions of a registration without an EMA number when it goes away", async () => {
+  it("keeps the food restrictions in the registration without an EMA number, and they go with it", async () => {
     const id = await createTournament();
     const token = await registerAndConfirm(id, french({ foodRestrictions: "Sin gluten", consent: true }));
-    const [row] = await publicList(id);
-    assert.equal((await db.doc(`personPrivate/${row.emaId}`).get()).get("foodRestrictions"), "Sin gluten");
+    const [row] = await adminList(id);
+    assert.equal((row as unknown as { foodRestrictions: string }).foodRestrictions, "Sin gluten");
+    const stored = await db.doc(`tournaments/${id}/registrations/${row.emaId}`).get();
+    assert.equal(stored.get("foodRestrictions"), "Sin gluten");
+    assert.equal((await db.doc(`personPrivate/${row.emaId}`).get()).exists, false);
+    // An old registration kept them outside: they go with it too, and move with a new EMA number.
+    await db.doc(`personPrivate/${row.emaId}`).set({ foodRestrictions: "Old" });
     assert.equal((await server.request("DELETE", `/registrations/${id}/me`, { headers: { "x-registration-token": token } })).status, 200);
     assert.equal((await db.doc(`personPrivate/${row.emaId}`).get()).exists, false);
+    sent.length = 0;
+    const second = await registerAndConfirm(id, french({ foodRestrictions: "", consent: false }));
+    const [old] = await adminList(id);
+    await db.doc(`tournaments/${id}/registrations/${old.emaId}`).update({ foodRestrictions: FieldValue.delete() });
+    await db.doc(`personPrivate/${old.emaId}`).set({ foodRestrictions: "Old vegan" });
+    assert.equal(((await adminList(id))[0] as unknown as { foodRestrictions: string }).foodRestrictions, "Old vegan");
+    const emaId = await newEma();
+    const set = await server.request("PUT", `/registrations/${id}/me/ema`, { headers: { "x-registration-token": second }, body: { emaId } });
+    assert.equal(set.status, 200, JSON.stringify(set.body));
+    assert.equal((set.body as { foodRestrictions: string }).foodRestrictions, "Old vegan");
+    assert.equal((await db.doc(`tournaments/${id}/registrations/${emaId}`).get()).get("foodRestrictions"), "Old vegan");
+    assert.equal((await db.doc(`personPrivate/${old.emaId}`).get()).exists, false);
+  });
+
+  it("starts a signed-in account without an EMA number with the food of its profile, and keeps what it writes there", async () => {
+    const id = await createTournament();
+    const account = await createAccount({ role: "PLAYER" });
+    const response = await server.request("POST", `/registrations/${id}/no-ema`, {
+      token: account.token, body: french({ foodRestrictions: "Lactose free", consent: true }),
+    });
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    const me = (await server.request("GET", "/auth/me", { token: account.token })).body as { foodRestrictions: string };
+    assert.equal(me.foodRestrictions, "Lactose free");
+    // A change in the registration goes to the profile too.
+    const changed = await server.request("PUT", `/registrations/${id}/me`, {
+      token: account.token, headers: { "x-registration-token": (response.body as { manageToken: string }).manageToken },
+      body: { foodRestrictions: "", consent: false },
+    });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    assert.equal(((await server.request("GET", "/auth/me", { token: account.token })).body as { foodRestrictions: string }).foodRestrictions, "");
   });
 
   it("keeps the message of the old apps", async () => {
