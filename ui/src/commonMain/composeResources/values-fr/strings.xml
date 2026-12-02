@@ -528,7 +528,6 @@
     <string name="profile_delete_account_title">Supprimer votre compte ?</string>
     <string name="profile_delete_account_message">Votre compte est supprimé définitivement : la connexion, l'e-mail, le pseudo et la photo. Votre joueur EMA et vos résultats de tournois restent. Action irréversible.</string>
     <string name="profile_delete_account_confirm">Supprimer</string>
-    <string name="privacy_policy">Politique de confidentialité</string>
     <string name="stat_best_hand_points">Plus de points en une main</string>
     <string name="stat_average_hands_per_table">Moy. mains par table</string>
     <string name="app_switch_to_admin">App de gestion</string>
@@ -544,7 +543,6 @@
     <string name="rounds_round_n">Tour %1$d</string>
     <string name="rounds_cumulative_note">Lignes : cumul jusqu’à chaque tour. Points : ce tour seul.</string>
     <string name="rounds_points_detail">Tour %1$d · Table %2$d · Place %3$d · %4$s points · Score %5$d</string>
-    <string name="rounds_hands_detail">Tour %1$d · %2$d tables sur %3$d · %4$d mains · %5$d nulles · %6$d pénalités</string>
     <string name="rounds_empty_detail">Tour %1$d · Aucune table terminée pour l’instant</string>
     <string name="rounds_avg_hand_value">Valeur moyenne de main</string>
     <string name="rounds_place_points_detail">Tour %1$d · Place %2$d sur %3$d · %4$s points de table</string>

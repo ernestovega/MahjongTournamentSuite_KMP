@@ -276,6 +276,32 @@ describe("registrations without an EMA number", () => {
     assert.equal(sent.some((email) => email.to === "other@example.test"), false);
   });
 
+  it("registers a signed-in account once, and never an account that has an EMA number", async () => {
+    const id = await createTournament();
+    const account = await createAccount({ role: "PLAYER" });
+    assert.equal((await server.request("POST", `/registrations/${id}/no-ema`, { token: account.token, body: french() })).status, 200);
+    // The same account with another name is the same person.
+    const again = await server.request("POST", `/registrations/${id}/no-ema`, { token: account.token, body: french({ name: "Jean Autre" }) });
+    assert.equal(again.status, 409);
+    assert.equal((again.body as { details: { code: string } }).details.code, "ALREADY_REGISTERED");
+    assert.equal((await publicList(id)).length, 1);
+
+    const withEma = await createAccount({ role: "PLAYER" });
+    await db.doc(`users/${withEma.uid}`).set({ emaId: await newEma() }, { merge: true });
+    const refused = await server.request("POST", `/registrations/${id}/no-ema`, { token: withEma.token, body: french({ name: "Con Número" }) });
+    assert.equal(refused.status, 409);
+    assert.equal((refused.body as { details: { code: string } }).details.code, "HAS_EMA_NUMBER");
+  });
+
+  it("deletes the food restrictions of a registration without an EMA number when it goes away", async () => {
+    const id = await createTournament();
+    const token = await registerAndConfirm(id, french({ foodRestrictions: "Sin gluten", consent: true }));
+    const [row] = await publicList(id);
+    assert.equal((await db.doc(`personPrivate/${row.emaId}`).get()).get("foodRestrictions"), "Sin gluten");
+    assert.equal((await server.request("DELETE", `/registrations/${id}/me`, { headers: { "x-registration-token": token } })).status, 200);
+    assert.equal((await db.doc(`personPrivate/${row.emaId}`).get()).exists, false);
+  });
+
   it("removes the photo with the registration, and keeps the message of the old apps", async () => {
     const id = await createTournament();
     await registerAndConfirm(id, spanish({ photo: { contentType: "image/png", dataBase64: PNG_1X1 } }));

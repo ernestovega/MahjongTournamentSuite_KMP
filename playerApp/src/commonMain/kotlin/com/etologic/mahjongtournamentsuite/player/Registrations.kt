@@ -335,9 +335,6 @@ class PlayerRegistrationPresenter(
 
     suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = repository.loadOwn(tournamentId)
 
-    /** Whether the signed-in account has an EMA number: then "I have no EMA number" does not apply to the person. */
-    suspend fun hasOwnEmaNumber(): Boolean = accountEma() == AccountEma.WITH_EMA
-
     /** The person in front of the registration: a guest, or an account with or without an EMA number. */
     suspend fun accountEma(): AccountEma {
         if (authRepository.currentSession() == null) return AccountEma.GUEST
@@ -399,6 +396,9 @@ class PlayerRegistrationPresenter(
     suspend fun removeMember(tournamentId: String, emaId: String): AppResult<OwnRegistration> = repository.removeTeamMember(tournamentId, emaId).counted(TelemetryRegistrationAction.TEAM_MEMBER_REMOVED)
 
     suspend fun registerWithoutEma(tournamentId: String, request: NoEmaRegistrationRequest): AppResult<RegisterResult> = repository.registerWithoutEma(tournamentId, request).counted(TelemetryRegistrationAction.NO_EMA_REGISTERED)
+
+    /** The form asked to sign in, because the EMA number has an account, and the person pressed Sign in. */
+    fun signInAsked() = telemetry.event(TelemetryEvent.REGISTRATION, mapOf(TelemetryParam.ACTION to TelemetryRegistrationAction.SIGN_IN_ASKED))
 
     suspend fun setOwnEmaNumber(tournamentId: String, emaId: String): AppResult<OwnRegistration> = repository.setOwnEmaNumber(tournamentId, emaId).counted(TelemetryRegistrationAction.EMA_NUMBER_SENT)
 
@@ -565,6 +565,7 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
                 reload++
             },
             onSignIn = {
+                presenter.signInAsked()
                 registering = false
                 onSignIn()
             },

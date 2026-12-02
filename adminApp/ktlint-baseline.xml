@@ -9,9 +9,6 @@
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/App.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/AppTopBarActions.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/CreateProgressDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -41,8 +38,6 @@
         <error line="186" column="27" source="standard:statement-wrapping" />
         <error line="186" column="51" source="standard:statement-wrapping" />
         <error line="186" column="77" source="standard:statement-wrapping" />
-        <error line="293" column="89" source="standard:function-signature" />
-        <error line="297" column="58" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/UnsavedChangesDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -73,11 +68,6 @@
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/AccountOrganizationsUi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/ActivityScreen.kt">
-        <error line="357" column="1" source="standard:indent" />
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="347" column="1" source="standard:indent" />
-    </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/CompletionStatus.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -86,46 +76,6 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/EmaPlayerDeletesUi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/EmaPlayerPickerDialog.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/ErrorsScreen.kt">
-        <error line="264" column="1" source="standard:indent" />
-        <error line="265" column="1" source="standard:indent" />
-        <error line="266" column="1" source="standard:indent" />
-        <error line="267" column="1" source="standard:indent" />
-        <error line="268" column="1" source="standard:indent" />
-        <error line="269" column="1" source="standard:indent" />
-        <error line="270" column="1" source="standard:indent" />
-        <error line="271" column="1" source="standard:indent" />
-        <error line="272" column="1" source="standard:indent" />
-        <error line="273" column="1" source="standard:indent" />
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="240" column="1" source="standard:indent" />
-        <error line="241" column="1" source="standard:indent" />
-        <error line="242" column="1" source="standard:indent" />
-        <error line="243" column="1" source="standard:indent" />
-        <error line="244" column="1" source="standard:indent" />
-        <error line="245" column="1" source="standard:indent" />
-        <error line="246" column="1" source="standard:indent" />
-        <error line="247" column="1" source="standard:indent" />
-        <error line="248" column="1" source="standard:indent" />
-        <error line="249" column="1" source="standard:indent" />
-        <error line="250" column="1" source="standard:indent" />
-        <error line="251" column="1" source="standard:indent" />
-        <error line="252" column="1" source="standard:indent" />
-        <error line="253" column="1" source="standard:indent" />
-        <error line="254" column="1" source="standard:indent" />
-        <error line="255" column="1" source="standard:indent" />
-        <error line="256" column="1" source="standard:indent" />
-        <error line="257" column="1" source="standard:indent" />
-        <error line="258" column="1" source="standard:indent" />
-        <error line="259" column="1" source="standard:indent" />
-        <error line="260" column="1" source="standard:indent" />
-        <error line="261" column="1" source="standard:indent" />
-        <error line="262" column="1" source="standard:indent" />
-        <error line="263" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/GlobalUsersScreen.kt">
         <error line="389" column="1" source="standard:indent" />
@@ -200,108 +150,10 @@
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/ManageUserDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/OpenTablesReviewDialog.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/OrganizationsScreen.kt">
-        <error line="353" column="1" source="standard:indent" />
-        <error line="354" column="1" source="standard:indent" />
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="263" column="1" source="standard:indent" />
-        <error line="264" column="1" source="standard:indent" />
-        <error line="265" column="1" source="standard:indent" />
-        <error line="266" column="1" source="standard:indent" />
-        <error line="267" column="1" source="standard:indent" />
-        <error line="268" column="1" source="standard:indent" />
-        <error line="269" column="1" source="standard:indent" />
-        <error line="270" column="1" source="standard:indent" />
-        <error line="271" column="1" source="standard:indent" />
-        <error line="272" column="1" source="standard:indent" />
-        <error line="273" column="1" source="standard:indent" />
-        <error line="274" column="1" source="standard:indent" />
-        <error line="275" column="1" source="standard:indent" />
-        <error line="276" column="1" source="standard:indent" />
-        <error line="277" column="1" source="standard:indent" />
-        <error line="278" column="1" source="standard:indent" />
-        <error line="279" column="1" source="standard:indent" />
-        <error line="280" column="1" source="standard:indent" />
-        <error line="281" column="1" source="standard:indent" />
-        <error line="282" column="1" source="standard:indent" />
-        <error line="283" column="1" source="standard:indent" />
-        <error line="284" column="1" source="standard:indent" />
-        <error line="285" column="1" source="standard:indent" />
-        <error line="286" column="1" source="standard:indent" />
-        <error line="287" column="1" source="standard:indent" />
-        <error line="288" column="1" source="standard:indent" />
-        <error line="289" column="1" source="standard:indent" />
-        <error line="290" column="1" source="standard:indent" />
-        <error line="291" column="1" source="standard:indent" />
-        <error line="292" column="1" source="standard:indent" />
-        <error line="293" column="1" source="standard:indent" />
-        <error line="294" column="1" source="standard:indent" />
-        <error line="295" column="1" source="standard:indent" />
-        <error line="296" column="1" source="standard:indent" />
-        <error line="297" column="1" source="standard:indent" />
-        <error line="298" column="1" source="standard:indent" />
-        <error line="299" column="1" source="standard:indent" />
-        <error line="300" column="1" source="standard:indent" />
-        <error line="301" column="1" source="standard:indent" />
-        <error line="302" column="1" source="standard:indent" />
-        <error line="303" column="1" source="standard:indent" />
-        <error line="304" column="1" source="standard:indent" />
-        <error line="305" column="1" source="standard:indent" />
-        <error line="306" column="1" source="standard:indent" />
-        <error line="307" column="1" source="standard:indent" />
-        <error line="308" column="1" source="standard:indent" />
-        <error line="309" column="1" source="standard:indent" />
-        <error line="310" column="1" source="standard:indent" />
-        <error line="311" column="1" source="standard:indent" />
-        <error line="312" column="1" source="standard:indent" />
-        <error line="313" column="1" source="standard:indent" />
-        <error line="314" column="1" source="standard:indent" />
-        <error line="315" column="1" source="standard:indent" />
-        <error line="316" column="1" source="standard:indent" />
-        <error line="317" column="1" source="standard:indent" />
-        <error line="318" column="1" source="standard:indent" />
-        <error line="319" column="1" source="standard:indent" />
-        <error line="320" column="1" source="standard:indent" />
-        <error line="321" column="1" source="standard:indent" />
-        <error line="322" column="1" source="standard:indent" />
-        <error line="323" column="1" source="standard:indent" />
-        <error line="324" column="1" source="standard:indent" />
-        <error line="325" column="1" source="standard:indent" />
-        <error line="326" column="1" source="standard:indent" />
-        <error line="327" column="1" source="standard:indent" />
-        <error line="328" column="1" source="standard:indent" />
-        <error line="329" column="1" source="standard:indent" />
-        <error line="330" column="1" source="standard:indent" />
-        <error line="331" column="1" source="standard:indent" />
-        <error line="332" column="1" source="standard:indent" />
-        <error line="333" column="1" source="standard:indent" />
-        <error line="334" column="1" source="standard:indent" />
-        <error line="335" column="1" source="standard:indent" />
-        <error line="336" column="1" source="standard:indent" />
-        <error line="337" column="1" source="standard:indent" />
-        <error line="338" column="1" source="standard:indent" />
-        <error line="339" column="1" source="standard:indent" />
-        <error line="340" column="1" source="standard:indent" />
-        <error line="341" column="1" source="standard:indent" />
-        <error line="342" column="1" source="standard:indent" />
-        <error line="343" column="1" source="standard:indent" />
-        <error line="344" column="1" source="standard:indent" />
-        <error line="345" column="1" source="standard:indent" />
-        <error line="346" column="1" source="standard:indent" />
-        <error line="347" column="1" source="standard:indent" />
-        <error line="348" column="1" source="standard:indent" />
-        <error line="349" column="1" source="standard:indent" />
-        <error line="350" column="1" source="standard:indent" />
-        <error line="351" column="1" source="standard:indent" />
-        <error line="352" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PasswordResetsUi.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PermissionsUi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerAccountOutcome.kt">
@@ -309,110 +161,9 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerAssignmentDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="10" column="1" source="standard:no-unused-imports" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerBaseScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="768" column="1" source="standard:indent" />
-        <error line="775" column="1" source="standard:indent" />
-        <error line="776" column="1" source="standard:indent" />
-        <error line="777" column="1" source="standard:indent" />
-        <error line="778" column="1" source="standard:indent" />
-        <error line="779" column="1" source="standard:indent" />
-        <error line="780" column="1" source="standard:indent" />
-        <error line="781" column="1" source="standard:indent" />
-        <error line="782" column="1" source="standard:indent" />
-        <error line="783" column="1" source="standard:indent" />
-        <error line="784" column="1" source="standard:indent" />
-        <error line="785" column="1" source="standard:indent" />
-        <error line="786" column="1" source="standard:indent" />
-        <error line="787" column="1" source="standard:indent" />
-        <error line="788" column="1" source="standard:indent" />
-        <error line="789" column="1" source="standard:indent" />
-        <error line="790" column="1" source="standard:indent" />
-        <error line="791" column="1" source="standard:indent" />
-        <error line="792" column="1" source="standard:indent" />
-        <error line="793" column="1" source="standard:indent" />
-        <error line="794" column="1" source="standard:indent" />
-        <error line="795" column="1" source="standard:indent" />
-        <error line="796" column="1" source="standard:indent" />
-        <error line="797" column="1" source="standard:indent" />
-        <error line="798" column="1" source="standard:indent" />
-        <error line="799" column="1" source="standard:indent" />
-        <error line="800" column="1" source="standard:indent" />
-        <error line="801" column="1" source="standard:indent" />
-        <error line="802" column="1" source="standard:indent" />
-        <error line="803" column="1" source="standard:indent" />
-        <error line="804" column="1" source="standard:indent" />
-        <error line="805" column="1" source="standard:indent" />
-        <error line="806" column="1" source="standard:indent" />
-        <error line="807" column="1" source="standard:indent" />
-        <error line="808" column="1" source="standard:indent" />
-        <error line="809" column="1" source="standard:indent" />
-        <error line="810" column="1" source="standard:indent" />
-        <error line="811" column="1" source="standard:indent" />
-        <error line="812" column="1" source="standard:indent" />
-        <error line="813" column="1" source="standard:indent" />
-        <error line="814" column="1" source="standard:indent" />
-        <error line="815" column="1" source="standard:indent" />
-        <error line="816" column="1" source="standard:indent" />
-        <error line="817" column="1" source="standard:indent" />
-        <error line="818" column="1" source="standard:indent" />
-        <error line="819" column="1" source="standard:indent" />
-        <error line="820" column="1" source="standard:indent" />
-        <error line="821" column="1" source="standard:indent" />
-        <error line="822" column="1" source="standard:indent" />
-        <error line="823" column="1" source="standard:indent" />
-        <error line="824" column="1" source="standard:indent" />
-        <error line="825" column="1" source="standard:indent" />
-        <error line="826" column="1" source="standard:indent" />
-        <error line="827" column="1" source="standard:indent" />
-        <error line="828" column="1" source="standard:indent" />
-        <error line="829" column="1" source="standard:indent" />
-        <error line="830" column="1" source="standard:indent" />
-        <error line="831" column="1" source="standard:indent" />
-        <error line="832" column="1" source="standard:indent" />
-        <error line="833" column="1" source="standard:indent" />
-        <error line="834" column="1" source="standard:indent" />
-        <error line="835" column="1" source="standard:indent" />
-        <error line="836" column="1" source="standard:indent" />
-        <error line="837" column="1" source="standard:indent" />
-        <error line="838" column="1" source="standard:indent" />
-        <error line="839" column="1" source="standard:indent" />
-        <error line="840" column="1" source="standard:indent" />
-        <error line="841" column="1" source="standard:indent" />
-        <error line="842" column="1" source="standard:indent" />
-        <error line="843" column="1" source="standard:indent" />
-        <error line="844" column="1" source="standard:indent" />
-        <error line="845" column="1" source="standard:indent" />
-        <error line="846" column="1" source="standard:indent" />
-        <error line="847" column="1" source="standard:indent" />
-        <error line="848" column="1" source="standard:indent" />
-        <error line="849" column="1" source="standard:indent" />
-        <error line="850" column="1" source="standard:indent" />
-        <error line="851" column="1" source="standard:indent" />
-        <error line="852" column="1" source="standard:indent" />
-        <error line="853" column="1" source="standard:indent" />
-        <error line="854" column="1" source="standard:indent" />
-        <error line="855" column="1" source="standard:indent" />
-        <error line="856" column="1" source="standard:indent" />
-        <error line="857" column="1" source="standard:indent" />
-        <error line="876" column="1" source="standard:indent" />
-        <error line="877" column="1" source="standard:indent" />
-        <error line="878" column="1" source="standard:indent" />
-        <error line="879" column="1" source="standard:indent" />
-        <error line="880" column="1" source="standard:indent" />
-        <error line="881" column="1" source="standard:indent" />
-        <error line="882" column="1" source="standard:indent" />
-        <error line="883" column="1" source="standard:indent" />
-        <error line="884" column="1" source="standard:indent" />
-        <error line="885" column="1" source="standard:indent" />
-        <error line="886" column="1" source="standard:indent" />
-        <error line="887" column="1" source="standard:indent" />
-        <error line="888" column="1" source="standard:indent" />
-        <error line="889" column="1" source="standard:indent" />
-        <error line="890" column="1" source="standard:indent" />
-        <error line="891" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerCountScreen.kt">
         <error line="396" column="77" source="standard:function-signature" />
@@ -431,372 +182,11 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayersScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="635" column="1" source="standard:indent" />
-        <error line="636" column="1" source="standard:indent" />
-        <error line="638" column="1" source="standard:indent" />
-        <error line="639" column="1" source="standard:indent" />
-        <error line="673" column="1" source="standard:indent" />
-        <error line="674" column="1" source="standard:indent" />
-        <error line="675" column="1" source="standard:indent" />
-        <error line="676" column="1" source="standard:indent" />
-        <error line="677" column="1" source="standard:indent" />
-        <error line="678" column="1" source="standard:indent" />
-        <error line="679" column="1" source="standard:indent" />
-        <error line="680" column="1" source="standard:indent" />
-        <error line="681" column="1" source="standard:indent" />
-        <error line="682" column="1" source="standard:indent" />
-        <error line="683" column="1" source="standard:indent" />
-        <error line="684" column="1" source="standard:indent" />
-        <error line="685" column="1" source="standard:indent" />
-        <error line="686" column="1" source="standard:indent" />
-        <error line="687" column="1" source="standard:indent" />
-        <error line="688" column="1" source="standard:indent" />
-        <error line="689" column="1" source="standard:indent" />
-        <error line="690" column="1" source="standard:indent" />
-        <error line="691" column="1" source="standard:indent" />
-        <error line="692" column="1" source="standard:indent" />
-        <error line="693" column="1" source="standard:indent" />
-        <error line="694" column="1" source="standard:indent" />
-        <error line="695" column="1" source="standard:indent" />
-        <error line="696" column="1" source="standard:indent" />
-        <error line="697" column="1" source="standard:indent" />
-        <error line="698" column="1" source="standard:indent" />
-        <error line="699" column="1" source="standard:indent" />
-        <error line="700" column="1" source="standard:indent" />
-        <error line="701" column="1" source="standard:indent" />
-        <error line="702" column="1" source="standard:indent" />
-        <error line="703" column="1" source="standard:indent" />
-        <error line="704" column="1" source="standard:indent" />
-        <error line="705" column="1" source="standard:indent" />
-        <error line="706" column="1" source="standard:indent" />
-        <error line="707" column="1" source="standard:indent" />
-        <error line="708" column="1" source="standard:indent" />
-        <error line="709" column="1" source="standard:indent" />
-        <error line="710" column="1" source="standard:indent" />
-        <error line="711" column="1" source="standard:indent" />
-        <error line="712" column="1" source="standard:indent" />
-        <error line="713" column="1" source="standard:indent" />
-        <error line="714" column="1" source="standard:indent" />
-        <error line="715" column="1" source="standard:indent" />
-        <error line="716" column="1" source="standard:indent" />
-        <error line="717" column="1" source="standard:indent" />
-        <error line="718" column="1" source="standard:indent" />
-        <error line="719" column="1" source="standard:indent" />
-        <error line="720" column="1" source="standard:indent" />
-        <error line="721" column="1" source="standard:indent" />
-        <error line="722" column="1" source="standard:indent" />
-        <error line="723" column="1" source="standard:indent" />
-        <error line="724" column="1" source="standard:indent" />
-        <error line="725" column="1" source="standard:indent" />
-        <error line="726" column="1" source="standard:indent" />
-        <error line="727" column="1" source="standard:indent" />
-        <error line="728" column="1" source="standard:indent" />
-        <error line="729" column="1" source="standard:indent" />
-        <error line="730" column="1" source="standard:indent" />
-        <error line="731" column="1" source="standard:indent" />
-        <error line="732" column="1" source="standard:indent" />
-        <error line="733" column="1" source="standard:indent" />
-        <error line="734" column="1" source="standard:indent" />
-        <error line="735" column="1" source="standard:indent" />
-        <error line="736" column="1" source="standard:indent" />
-        <error line="744" column="1" source="standard:indent" />
-        <error line="745" column="1" source="standard:indent" />
-        <error line="746" column="1" source="standard:indent" />
-        <error line="747" column="1" source="standard:indent" />
-        <error line="748" column="1" source="standard:indent" />
-        <error line="749" column="1" source="standard:indent" />
-        <error line="750" column="1" source="standard:indent" />
-        <error line="751" column="1" source="standard:indent" />
-        <error line="752" column="1" source="standard:indent" />
-        <error line="753" column="1" source="standard:indent" />
-        <error line="754" column="1" source="standard:indent" />
-        <error line="755" column="1" source="standard:indent" />
-        <error line="756" column="1" source="standard:indent" />
-        <error line="757" column="1" source="standard:indent" />
-        <error line="758" column="1" source="standard:indent" />
-        <error line="759" column="1" source="standard:indent" />
-        <error line="760" column="1" source="standard:indent" />
-        <error line="761" column="1" source="standard:indent" />
-        <error line="762" column="1" source="standard:indent" />
-        <error line="763" column="1" source="standard:indent" />
-        <error line="764" column="1" source="standard:indent" />
-        <error line="765" column="1" source="standard:indent" />
-        <error line="766" column="1" source="standard:indent" />
-        <error line="767" column="1" source="standard:indent" />
-        <error line="768" column="1" source="standard:indent" />
-        <error line="769" column="1" source="standard:indent" />
-        <error line="770" column="1" source="standard:indent" />
-        <error line="771" column="1" source="standard:indent" />
-        <error line="772" column="1" source="standard:indent" />
-        <error line="773" column="1" source="standard:indent" />
-        <error line="774" column="1" source="standard:indent" />
-        <error line="775" column="1" source="standard:indent" />
-        <error line="776" column="1" source="standard:indent" />
-        <error line="777" column="1" source="standard:indent" />
-        <error line="778" column="1" source="standard:indent" />
-        <error line="779" column="1" source="standard:indent" />
-        <error line="780" column="1" source="standard:indent" />
-        <error line="781" column="1" source="standard:indent" />
-        <error line="782" column="1" source="standard:indent" />
-        <error line="783" column="1" source="standard:indent" />
-        <error line="784" column="1" source="standard:indent" />
-        <error line="785" column="1" source="standard:indent" />
-        <error line="786" column="1" source="standard:indent" />
-        <error line="787" column="1" source="standard:indent" />
-        <error line="788" column="1" source="standard:indent" />
-        <error line="789" column="1" source="standard:indent" />
-        <error line="790" column="1" source="standard:indent" />
-        <error line="791" column="1" source="standard:indent" />
-        <error line="792" column="1" source="standard:indent" />
-        <error line="793" column="1" source="standard:indent" />
-        <error line="794" column="1" source="standard:indent" />
-        <error line="795" column="1" source="standard:indent" />
-        <error line="796" column="1" source="standard:indent" />
-        <error line="797" column="1" source="standard:indent" />
-        <error line="798" column="1" source="standard:indent" />
-        <error line="799" column="1" source="standard:indent" />
-        <error line="800" column="1" source="standard:indent" />
-        <error line="801" column="1" source="standard:indent" />
-        <error line="802" column="1" source="standard:indent" />
-        <error line="803" column="1" source="standard:indent" />
-        <error line="804" column="1" source="standard:indent" />
-        <error line="805" column="1" source="standard:indent" />
-        <error line="806" column="1" source="standard:indent" />
-        <error line="807" column="1" source="standard:indent" />
-        <error line="808" column="1" source="standard:indent" />
-        <error line="809" column="1" source="standard:indent" />
-        <error line="810" column="1" source="standard:indent" />
-        <error line="811" column="1" source="standard:indent" />
-        <error line="812" column="1" source="standard:indent" />
-        <error line="813" column="1" source="standard:indent" />
-        <error line="814" column="1" source="standard:indent" />
-        <error line="815" column="1" source="standard:indent" />
-        <error line="816" column="1" source="standard:indent" />
-        <error line="817" column="1" source="standard:indent" />
-        <error line="818" column="1" source="standard:indent" />
-        <error line="819" column="1" source="standard:indent" />
-        <error line="820" column="1" source="standard:indent" />
-        <error line="821" column="1" source="standard:indent" />
-        <error line="822" column="1" source="standard:indent" />
-        <error line="823" column="1" source="standard:indent" />
-        <error line="824" column="1" source="standard:indent" />
-        <error line="825" column="1" source="standard:indent" />
-        <error line="826" column="1" source="standard:indent" />
-        <error line="827" column="1" source="standard:indent" />
-        <error line="828" column="1" source="standard:indent" />
-        <error line="829" column="1" source="standard:indent" />
-        <error line="830" column="1" source="standard:indent" />
-        <error line="831" column="1" source="standard:indent" />
-        <error line="832" column="1" source="standard:indent" />
-        <error line="833" column="1" source="standard:indent" />
-        <error line="834" column="1" source="standard:indent" />
-        <error line="835" column="1" source="standard:indent" />
-        <error line="836" column="1" source="standard:indent" />
-        <error line="837" column="1" source="standard:indent" />
-        <error line="838" column="1" source="standard:indent" />
-        <error line="839" column="1" source="standard:indent" />
-        <error line="840" column="1" source="standard:indent" />
-        <error line="841" column="1" source="standard:indent" />
-        <error line="842" column="1" source="standard:indent" />
-        <error line="843" column="1" source="standard:indent" />
-        <error line="844" column="1" source="standard:indent" />
-        <error line="845" column="1" source="standard:indent" />
-        <error line="846" column="1" source="standard:indent" />
-        <error line="847" column="1" source="standard:indent" />
-        <error line="848" column="1" source="standard:indent" />
-        <error line="849" column="1" source="standard:indent" />
-        <error line="850" column="1" source="standard:indent" />
-        <error line="851" column="1" source="standard:indent" />
-        <error line="852" column="1" source="standard:indent" />
-        <error line="853" column="1" source="standard:indent" />
-        <error line="854" column="1" source="standard:indent" />
-        <error line="855" column="1" source="standard:indent" />
-        <error line="856" column="1" source="standard:indent" />
-        <error line="857" column="1" source="standard:indent" />
-        <error line="858" column="1" source="standard:indent" />
-        <error line="859" column="1" source="standard:indent" />
-        <error line="860" column="1" source="standard:indent" />
-        <error line="861" column="1" source="standard:indent" />
-        <error line="862" column="1" source="standard:indent" />
-        <error line="863" column="1" source="standard:indent" />
-        <error line="864" column="1" source="standard:indent" />
-        <error line="865" column="1" source="standard:indent" />
-        <error line="866" column="1" source="standard:indent" />
-        <error line="867" column="1" source="standard:indent" />
-        <error line="868" column="1" source="standard:indent" />
-        <error line="869" column="1" source="standard:indent" />
-        <error line="870" column="1" source="standard:indent" />
-        <error line="871" column="1" source="standard:indent" />
-        <error line="872" column="1" source="standard:indent" />
-        <error line="873" column="1" source="standard:indent" />
-        <error line="874" column="1" source="standard:indent" />
-        <error line="875" column="1" source="standard:indent" />
-        <error line="876" column="1" source="standard:indent" />
-        <error line="877" column="1" source="standard:indent" />
-        <error line="878" column="1" source="standard:indent" />
-        <error line="879" column="1" source="standard:indent" />
-        <error line="880" column="1" source="standard:indent" />
-        <error line="881" column="1" source="standard:indent" />
-        <error line="882" column="1" source="standard:indent" />
-        <error line="883" column="1" source="standard:indent" />
-        <error line="884" column="1" source="standard:indent" />
-        <error line="885" column="1" source="standard:indent" />
-        <error line="886" column="1" source="standard:indent" />
-        <error line="887" column="1" source="standard:indent" />
-        <error line="888" column="1" source="standard:indent" />
-        <error line="889" column="1" source="standard:indent" />
-        <error line="890" column="1" source="standard:indent" />
-        <error line="891" column="1" source="standard:indent" />
-        <error line="892" column="1" source="standard:indent" />
-        <error line="893" column="1" source="standard:indent" />
-        <error line="894" column="1" source="standard:indent" />
-        <error line="895" column="1" source="standard:indent" />
-        <error line="896" column="1" source="standard:indent" />
-        <error line="897" column="1" source="standard:indent" />
-        <error line="898" column="1" source="standard:indent" />
-        <error line="899" column="1" source="standard:indent" />
-        <error line="900" column="1" source="standard:indent" />
-        <error line="901" column="1" source="standard:indent" />
-        <error line="902" column="1" source="standard:indent" />
-        <error line="903" column="1" source="standard:indent" />
-        <error line="904" column="1" source="standard:indent" />
-        <error line="905" column="1" source="standard:indent" />
-        <error line="906" column="1" source="standard:indent" />
-        <error line="907" column="1" source="standard:indent" />
-        <error line="908" column="1" source="standard:indent" />
-        <error line="909" column="1" source="standard:indent" />
-        <error line="910" column="1" source="standard:indent" />
-        <error line="911" column="1" source="standard:indent" />
-        <error line="912" column="1" source="standard:indent" />
-        <error line="913" column="1" source="standard:indent" />
-        <error line="914" column="1" source="standard:indent" />
-        <error line="915" column="1" source="standard:indent" />
-        <error line="916" column="1" source="standard:indent" />
-        <error line="917" column="1" source="standard:indent" />
-        <error line="918" column="1" source="standard:indent" />
-        <error line="919" column="1" source="standard:indent" />
-        <error line="920" column="1" source="standard:indent" />
-        <error line="921" column="1" source="standard:indent" />
-        <error line="922" column="1" source="standard:indent" />
-        <error line="923" column="1" source="standard:indent" />
-        <error line="924" column="1" source="standard:indent" />
-        <error line="925" column="1" source="standard:indent" />
-        <error line="926" column="1" source="standard:indent" />
-        <error line="927" column="1" source="standard:indent" />
-        <error line="928" column="1" source="standard:indent" />
-        <error line="929" column="1" source="standard:indent" />
-        <error line="930" column="1" source="standard:indent" />
-        <error line="931" column="1" source="standard:indent" />
-        <error line="932" column="1" source="standard:indent" />
-        <error line="933" column="1" source="standard:indent" />
-        <error line="934" column="1" source="standard:indent" />
-        <error line="935" column="1" source="standard:indent" />
-        <error line="936" column="1" source="standard:indent" />
-        <error line="937" column="1" source="standard:indent" />
-        <error line="938" column="1" source="standard:indent" />
-        <error line="939" column="1" source="standard:indent" />
-        <error line="940" column="1" source="standard:indent" />
-        <error line="941" column="1" source="standard:indent" />
-        <error line="942" column="1" source="standard:indent" />
-        <error line="943" column="1" source="standard:indent" />
-        <error line="944" column="1" source="standard:indent" />
-        <error line="945" column="1" source="standard:indent" />
-        <error line="946" column="1" source="standard:indent" />
-        <error line="947" column="1" source="standard:indent" />
-        <error line="948" column="1" source="standard:indent" />
-        <error line="949" column="1" source="standard:indent" />
-        <error line="950" column="1" source="standard:indent" />
-        <error line="951" column="1" source="standard:indent" />
-        <error line="952" column="1" source="standard:indent" />
-        <error line="953" column="1" source="standard:indent" />
-        <error line="954" column="1" source="standard:indent" />
-        <error line="955" column="1" source="standard:indent" />
-        <error line="956" column="1" source="standard:indent" />
-        <error line="957" column="1" source="standard:indent" />
-        <error line="958" column="1" source="standard:indent" />
-        <error line="959" column="1" source="standard:indent" />
-        <error line="960" column="1" source="standard:indent" />
-        <error line="961" column="1" source="standard:indent" />
-        <error line="962" column="1" source="standard:indent" />
-        <error line="963" column="1" source="standard:indent" />
-        <error line="964" column="1" source="standard:indent" />
-        <error line="965" column="1" source="standard:indent" />
-        <error line="966" column="1" source="standard:indent" />
-        <error line="967" column="1" source="standard:indent" />
-        <error line="968" column="1" source="standard:indent" />
-        <error line="969" column="1" source="standard:indent" />
-        <error line="970" column="1" source="standard:indent" />
-        <error line="971" column="1" source="standard:indent" />
-        <error line="972" column="1" source="standard:indent" />
-        <error line="973" column="1" source="standard:indent" />
-        <error line="974" column="1" source="standard:indent" />
-        <error line="975" column="1" source="standard:indent" />
-        <error line="976" column="1" source="standard:indent" />
-        <error line="977" column="1" source="standard:indent" />
-        <error line="978" column="1" source="standard:indent" />
-        <error line="979" column="1" source="standard:indent" />
-        <error line="980" column="1" source="standard:indent" />
-        <error line="981" column="1" source="standard:indent" />
-        <error line="982" column="1" source="standard:indent" />
-        <error line="983" column="1" source="standard:indent" />
-        <error line="984" column="1" source="standard:indent" />
-        <error line="985" column="1" source="standard:indent" />
-        <error line="986" column="1" source="standard:indent" />
-        <error line="987" column="1" source="standard:indent" />
-        <error line="988" column="1" source="standard:indent" />
-        <error line="989" column="1" source="standard:indent" />
-        <error line="990" column="1" source="standard:indent" />
-        <error line="991" column="1" source="standard:indent" />
-        <error line="992" column="1" source="standard:indent" />
-        <error line="993" column="1" source="standard:indent" />
-        <error line="994" column="1" source="standard:indent" />
-        <error line="995" column="1" source="standard:indent" />
-        <error line="996" column="1" source="standard:indent" />
-        <error line="997" column="1" source="standard:indent" />
-        <error line="998" column="1" source="standard:indent" />
-        <error line="999" column="1" source="standard:indent" />
-        <error line="1000" column="1" source="standard:indent" />
-        <error line="1001" column="1" source="standard:indent" />
-        <error line="1002" column="1" source="standard:indent" />
-        <error line="1003" column="1" source="standard:indent" />
-        <error line="1004" column="1" source="standard:indent" />
-        <error line="1005" column="1" source="standard:indent" />
-        <error line="1006" column="1" source="standard:indent" />
-        <error line="1007" column="1" source="standard:indent" />
-        <error line="1008" column="1" source="standard:indent" />
-        <error line="1009" column="1" source="standard:indent" />
-        <error line="1010" column="1" source="standard:indent" />
-        <error line="1011" column="1" source="standard:indent" />
-        <error line="1012" column="1" source="standard:indent" />
-        <error line="1013" column="1" source="standard:indent" />
-        <error line="1014" column="1" source="standard:indent" />
-        <error line="1015" column="1" source="standard:indent" />
-        <error line="1016" column="1" source="standard:indent" />
-        <error line="1017" column="1" source="standard:indent" />
-        <error line="1018" column="1" source="standard:indent" />
-        <error line="1019" column="1" source="standard:indent" />
-        <error line="1020" column="1" source="standard:indent" />
-        <error line="1021" column="1" source="standard:indent" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayersTableParts.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PreviousRoundDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RankingStandaloneScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RegistrationDialogs.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RegistrationSettingsPanel.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RegistrationsScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RoundControlScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/RoundEditorSync.kt">
@@ -830,18 +220,18 @@
         <error line="564" column="23" source="standard:function-expression-body" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableGrid.kt">
-        <error line="90" column="43" source="standard:argument-list-wrapping" />
-        <error line="91" column="43" source="standard:argument-list-wrapping" />
-        <error line="96" column="38" source="standard:argument-list-wrapping" />
-        <error line="96" column="72" source="standard:argument-list-wrapping" />
-        <error line="96" column="105" source="standard:argument-list-wrapping" />
+        <error line="72" column="43" source="standard:argument-list-wrapping" />
+        <error line="73" column="43" source="standard:argument-list-wrapping" />
+        <error line="78" column="38" source="standard:argument-list-wrapping" />
+        <error line="78" column="72" source="standard:argument-list-wrapping" />
+        <error line="78" column="105" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableHandsCard.kt">
         <error line="29" column="1" source="standard:no-unused-imports" />
-        <error line="57" column="1" source="standard:no-unused-imports" />
-        <error line="64" column="1" source="standard:no-unused-imports" />
-        <error line="67" column="1" source="standard:no-unused-imports" />
-        <error line="76" column="1" source="standard:no-unused-imports" />
+        <error line="228" column="1" source="standard:indent" />
+        <error line="229" column="1" source="standard:indent" />
+        <error line="230" column="1" source="standard:indent" />
+        <error line="231" column="1" source="standard:indent" />
         <error line="232" column="1" source="standard:indent" />
         <error line="233" column="1" source="standard:indent" />
         <error line="234" column="1" source="standard:indent" />
@@ -855,10 +245,6 @@
         <error line="242" column="1" source="standard:indent" />
         <error line="243" column="1" source="standard:indent" />
         <error line="244" column="1" source="standard:indent" />
-        <error line="245" column="1" source="standard:indent" />
-        <error line="246" column="1" source="standard:indent" />
-        <error line="247" column="1" source="standard:indent" />
-        <error line="248" column="1" source="standard:indent" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableInputs.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -866,7 +252,6 @@
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableQrScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="369" column="55" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TableReconciler.kt">
         <error line="97" column="28" source="standard:argument-list-wrapping" />
@@ -969,153 +354,14 @@
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TimerScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TournamentContent.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TournamentScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="3" column="1" source="standard:no-unused-imports" />
-        <error line="23" column="1" source="standard:no-unused-imports" />
-        <error line="31" column="1" source="standard:no-unused-imports" />
-        <error line="33" column="1" source="standard:no-unused-imports" />
-        <error line="70" column="1" source="standard:no-unused-imports" />
-        <error line="119" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="157" column="27" source="standard:argument-list-wrapping" />
-        <error line="157" column="43" source="standard:argument-list-wrapping" />
-        <error line="157" column="60" source="standard:argument-list-wrapping" />
-        <error line="157" column="81" source="standard:argument-list-wrapping" />
-        <error line="384" column="64" source="standard:statement-wrapping" />
-        <error line="384" column="97" source="standard:statement-wrapping" />
-        <error line="384" column="124" source="standard:statement-wrapping" />
-        <error line="472" column="27" source="standard:statement-wrapping" />
-        <error line="472" column="48" source="standard:statement-wrapping" />
-        <error line="472" column="62" source="standard:statement-wrapping" />
-        <error line="472" column="79" source="standard:statement-wrapping" />
-        <error line="531" column="1" source="standard:indent" />
-        <error line="532" column="1" source="standard:indent" />
-        <error line="533" column="1" source="standard:indent" />
-        <error line="534" column="1" source="standard:indent" />
-        <error line="535" column="1" source="standard:indent" />
-        <error line="536" column="1" source="standard:indent" />
-        <error line="537" column="1" source="standard:indent" />
-        <error line="538" column="1" source="standard:indent" />
-        <error line="539" column="1" source="standard:indent" />
-        <error line="540" column="1" source="standard:indent" />
-        <error line="541" column="1" source="standard:indent" />
-        <error line="542" column="1" source="standard:indent" />
-        <error line="543" column="1" source="standard:indent" />
-        <error line="544" column="1" source="standard:indent" />
-        <error line="545" column="1" source="standard:indent" />
-        <error line="546" column="1" source="standard:indent" />
-        <error line="547" column="1" source="standard:indent" />
-        <error line="548" column="1" source="standard:indent" />
-        <error line="549" column="1" source="standard:indent" />
-        <error line="550" column="1" source="standard:indent" />
-        <error line="551" column="1" source="standard:indent" />
-        <error line="552" column="1" source="standard:indent" />
-        <error line="553" column="1" source="standard:indent" />
-        <error line="554" column="1" source="standard:indent" />
-        <error line="555" column="1" source="standard:indent" />
-        <error line="556" column="1" source="standard:indent" />
-        <error line="557" column="1" source="standard:indent" />
-        <error line="558" column="1" source="standard:indent" />
-        <error line="559" column="1" source="standard:indent" />
-        <error line="560" column="1" source="standard:indent" />
-        <error line="561" column="1" source="standard:indent" />
-        <error line="562" column="1" source="standard:indent" />
-        <error line="563" column="1" source="standard:indent" />
-        <error line="564" column="1" source="standard:indent" />
-        <error line="565" column="1" source="standard:indent" />
-        <error line="566" column="1" source="standard:indent" />
-        <error line="567" column="1" source="standard:indent" />
-        <error line="568" column="1" source="standard:indent" />
-        <error line="569" column="1" source="standard:indent" />
-        <error line="570" column="1" source="standard:indent" />
-        <error line="571" column="1" source="standard:indent" />
-        <error line="572" column="1" source="standard:indent" />
-        <error line="573" column="1" source="standard:indent" />
-        <error line="574" column="1" source="standard:indent" />
-        <error line="575" column="1" source="standard:indent" />
-        <error line="576" column="1" source="standard:indent" />
-        <error line="577" column="1" source="standard:indent" />
-        <error line="578" column="1" source="standard:indent" />
-        <error line="579" column="1" source="standard:indent" />
-        <error line="580" column="1" source="standard:indent" />
-        <error line="581" column="1" source="standard:indent" />
-        <error line="582" column="1" source="standard:indent" />
-        <error line="583" column="1" source="standard:indent" />
-        <error line="584" column="1" source="standard:indent" />
-        <error line="585" column="1" source="standard:indent" />
-        <error line="586" column="1" source="standard:indent" />
-        <error line="587" column="1" source="standard:indent" />
-        <error line="588" column="1" source="standard:indent" />
-        <error line="589" column="1" source="standard:indent" />
-        <error line="590" column="1" source="standard:indent" />
-        <error line="591" column="1" source="standard:indent" />
-        <error line="592" column="1" source="standard:indent" />
-        <error line="593" column="1" source="standard:indent" />
-        <error line="594" column="1" source="standard:indent" />
-        <error line="595" column="1" source="standard:indent" />
-        <error line="596" column="1" source="standard:indent" />
-        <error line="597" column="1" source="standard:indent" />
-        <error line="598" column="1" source="standard:indent" />
-        <error line="599" column="1" source="standard:indent" />
-        <error line="600" column="1" source="standard:indent" />
-        <error line="601" column="1" source="standard:indent" />
-        <error line="602" column="1" source="standard:indent" />
-        <error line="603" column="1" source="standard:indent" />
-        <error line="604" column="1" source="standard:indent" />
-        <error line="605" column="1" source="standard:indent" />
-        <error line="606" column="1" source="standard:indent" />
-        <error line="607" column="1" source="standard:indent" />
-        <error line="608" column="1" source="standard:indent" />
-        <error line="609" column="1" source="standard:indent" />
-        <error line="610" column="1" source="standard:indent" />
-        <error line="611" column="1" source="standard:indent" />
-        <error line="612" column="1" source="standard:indent" />
-        <error line="613" column="1" source="standard:indent" />
-        <error line="614" column="1" source="standard:indent" />
-        <error line="615" column="1" source="standard:indent" />
-        <error line="616" column="1" source="standard:indent" />
-        <error line="617" column="1" source="standard:indent" />
-        <error line="618" column="1" source="standard:indent" />
-        <error line="619" column="1" source="standard:indent" />
-        <error line="620" column="1" source="standard:indent" />
-        <error line="621" column="1" source="standard:indent" />
-        <error line="622" column="1" source="standard:indent" />
-        <error line="623" column="1" source="standard:indent" />
-        <error line="624" column="1" source="standard:indent" />
-        <error line="625" column="1" source="standard:indent" />
-        <error line="626" column="1" source="standard:indent" />
-        <error line="627" column="1" source="standard:indent" />
-        <error line="628" column="1" source="standard:indent" />
-        <error line="629" column="1" source="standard:indent" />
-        <error line="630" column="1" source="standard:indent" />
-        <error line="631" column="1" source="standard:indent" />
-        <error line="632" column="1" source="standard:indent" />
-        <error line="633" column="1" source="standard:indent" />
-        <error line="634" column="1" source="standard:indent" />
-        <error line="635" column="1" source="standard:indent" />
-        <error line="636" column="1" source="standard:indent" />
-        <error line="637" column="1" source="standard:indent" />
-        <error line="638" column="1" source="standard:indent" />
-        <error line="639" column="1" source="standard:indent" />
-        <error line="640" column="1" source="standard:indent" />
-        <error line="641" column="1" source="standard:indent" />
-        <error line="642" column="1" source="standard:indent" />
-        <error line="643" column="1" source="standard:indent" />
-        <error line="644" column="1" source="standard:indent" />
-        <error line="645" column="1" source="standard:indent" />
-    </file>
-    <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TournamentsScreen.kt">
-        <error line="12" column="1" source="standard:no-unused-imports" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/UserDeletesUi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/UsersTable.kt">
         <error line="9" column="1" source="standard:no-unused-imports" />
-        <error line="31" column="1" source="standard:no-unused-imports" />
         <error line="251" column="117" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/store/AppMemoryStore.kt">
@@ -1216,9 +462,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="12" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
-    <file name="src/jvmMain/kotlin/com/etologic/mahjongtournamentsuite/StandaloneWindows.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="src/jvmMain/kotlin/com/etologic/mahjongtournamentsuite/main.kt">
         <error line="1" column="1" source="standard:filename" />
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1237,10 +480,6 @@
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/TournamentScheduleEditorUiTest.kt">
         <error line="121" column="107" source="standard:function-signature" />
-    </file>
-    <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/presenter/AdminActionTrackingTest.kt">
-        <error line="209" column="44" source="standard:wrapping" />
-        <error line="209" column="44" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/presenter/RegistrationsPresenterTest.kt">
         <error line="61" column="112" source="standard:function-signature" />
@@ -1287,38 +526,9 @@
         <error line="88" column="72" source="standard:argument-list-wrapping" />
         <error line="88" column="85" source="standard:argument-list-wrapping" />
     </file>
-    <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screenshots/AdminDialogsScreenshotTest.kt">
-        <error line="268" column="28" source="standard:argument-list-wrapping" />
-        <error line="268" column="37" source="standard:argument-list-wrapping" />
-        <error line="268" column="49" source="standard:argument-list-wrapping" />
-        <error line="268" column="66" source="standard:argument-list-wrapping" />
-        <error line="270" column="31" source="standard:argument-list-wrapping" />
-        <error line="340" column="139" source="standard:function-signature" />
-    </file>
-    <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screenshots/AdminScreensScreenshotTest.kt">
-        <error line="601" column="88" source="standard:function-signature" />
-    </file>
     <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/EditTournamentDialogMatchDurationUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="77" column="20" source="standard:argument-list-wrapping" />
-        <error line="77" column="35" source="standard:argument-list-wrapping" />
-        <error line="77" column="52" source="standard:argument-list-wrapping" />
-        <error line="77" column="68" source="standard:argument-list-wrapping" />
-        <error line="78" column="40" source="standard:argument-list-wrapping" />
-        <error line="78" column="69" source="standard:argument-list-wrapping" />
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="77" column="20" source="standard:argument-list-wrapping" />
-        <error line="77" column="35" source="standard:argument-list-wrapping" />
-        <error line="77" column="52" source="standard:argument-list-wrapping" />
-        <error line="77" column="68" source="standard:argument-list-wrapping" />
-        <error line="78" column="40" source="standard:argument-list-wrapping" />
-        <error line="78" column="69" source="standard:argument-list-wrapping" />
-    </file>
-    <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/EditTournamentDialogTabsUiTest.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="38" column="37" source="standard:wrapping" />
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="38" column="37" source="standard:wrapping" />
     </file>
     <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/TournamentPlaceFieldsUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1418,10 +628,6 @@
         <error line="116" column="125" source="standard:function-signature" />
         <error line="119" column="122" source="standard:function-signature" />
     </file>
-    <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayerBaseErrorsUiTest.kt">
-        <error line="63" column="90" source="standard:function-signature" />
-        <error line="63" column="90" source="standard:function-signature" />
-    </file>
     <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/PlayersScreenFlowsUiTest.kt">
         <error line="90" column="75" source="standard:function-signature" />
         <error line="94" column="73" source="standard:function-signature" />
@@ -1443,18 +649,6 @@
         <error line="8" column="1" source="standard:no-unused-imports" />
         <error line="13" column="1" source="standard:no-unused-imports" />
         <error line="14" column="1" source="standard:no-unused-imports" />
-    </file>
-    <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TournamentScreenUiTest.kt">
-        <error line="773" column="86" source="standard:function-signature" />
-        <error line="773" column="86" source="standard:function-signature" />
-    </file>
-    <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/TournamentsScreenFlowsUiTest.kt">
-        <error line="110" column="106" source="standard:function-signature" />
-        <error line="121" column="92" source="standard:function-signature" />
-        <error line="125" column="91" source="standard:function-signature" />
-        <error line="110" column="106" source="standard:function-signature" />
-        <error line="121" column="92" source="standard:function-signature" />
-        <error line="125" column="91" source="standard:function-signature" />
     </file>
     <file name="src/uiTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/screen/UserFiltersUiTest.kt">
         <error line="76" column="98" source="standard:function-signature" />

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,25 +46,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.tables
 import org.jetbrains.compose.resources.stringResource
 
 internal val TournamentPlayerPhotoSize = 40.dp
-internal val TournamentPlayerPhotoColumnWidth = 48.dp
-internal val TournamentPlayerCountryColumnWidth = 64.dp
-internal val TournamentPlayerIdColumnWidth = 48.dp
-internal val TournamentPlayerEmaColumnWidth = 96.dp
 
 // The widths of the name and the team when there is room. The space left over stays before the menu.
-private val TournamentPlayerNameMaxWidth = 300.dp
-private val TournamentPlayerTeamColumnWidth = 180.dp
-
-/**
- * Inside the row of the name and the team: the same width in the header and in every row, so the columns line up.
- * Not filled: the fixed width, or less when the row is narrower. Never the width of the text.
- * On a narrow screen the name keeps two thirds of the room and the team one third.
- */
-@Composable
-internal fun RowScope.TournamentPlayerNameModifier(): Modifier = Modifier.weight(2f, fill = false).width(TournamentPlayerNameMaxWidth)
-
-@Composable
-internal fun RowScope.TournamentPlayerTeamModifier(): Modifier = Modifier.weight(1f, fill = false).width(TournamentPlayerTeamColumnWidth)
 
 // The photo column of a phone. The tables title below it takes the same width.
 internal val TournamentPlayerCompactLeadingWidth = 44.dp
@@ -176,9 +158,6 @@ private val RoundCellHeight = 42.dp
 private val RoundCellGap = 4.dp
 
 internal val TournamentPlayerActionColumnWidth = 112.dp
-internal val AssignmentPhotoColumnWidth = 48.dp
-internal val AssignmentCountryColumnWidth = 64.dp
-internal val AssignmentEmaColumnWidth = 96.dp
 
 @Composable
 internal fun TournamentPlayerHeader(

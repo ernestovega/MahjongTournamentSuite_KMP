@@ -282,7 +282,6 @@
     <string name="profile_delete_account_title">Удалить учётную запись?</string>
     <string name="profile_delete_account_message">Учётная запись удаляется навсегда: вход, адрес почты, псевдоним и фото. Ваш игрок EMA и результаты турниров сохраняются. Это действие нельзя отменить.</string>
     <string name="profile_delete_account_confirm">Удалить</string>
-    <string name="privacy_policy">Политика конфиденциальности</string>
     <string name="stat_best_hand_points">Больше всего очков за одну руку</string>
     <string name="stat_average_hands_per_table">Ср. раздач за столом</string>
     <string name="app_switch_to_admin">Приложение менеджера</string>
@@ -298,7 +297,6 @@
     <string name="rounds_round_n">Раунд %1$d</string>
     <string name="rounds_cumulative_note">Линии: всё до каждого раунда. Точки: только этот раунд.</string>
     <string name="rounds_points_detail">Раунд %1$d · Стол %2$d · Место %3$d · %4$s очк. · Счёт %5$d</string>
-    <string name="rounds_hands_detail">Раунд %1$d · %2$d из %3$d столов · %4$d раздач · %5$d ничьих · %6$d штрафов</string>
     <string name="rounds_empty_detail">Раунд %1$d · Завершённых столов пока нет</string>
     <string name="rounds_avg_hand_value">Ср. стоимость руки</string>
     <string name="rounds_place_points_detail">Раунд %1$d · Место %2$d из %3$d · %4$s очк. за стол</string>

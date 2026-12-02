@@ -63,27 +63,9 @@ import org.jetbrains.compose.resources.stringResource
 
 internal val GridHeaderHeight = 52.dp
 
-internal val GridRowHeight = 64.dp
-
-internal val HandSubtotalRowHeight = 36.dp
-
 internal val GridPlayerRowHeight = 76.dp
 
 internal val GridLabelColumnWidth = 128.dp
-
-internal val HandsIndexColumnWidth = 48.dp
-
-internal val HandsScoreColumnWidth = 104.dp
-
-internal val HandsChickenColumnWidth = 84.dp
-
-internal val HandsPenaltyColumnWidth = 116.dp
-
-internal val HandsDoneColumnWidth = 76.dp
-
-internal const val HandsPlayerColumnWeight = 1.6f
-
-internal const val HandsSeatColumnWeight = 1f
 
 @Composable
 internal fun seatLabels(): List<String> = listOf(

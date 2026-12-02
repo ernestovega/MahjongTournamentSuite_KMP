@@ -528,7 +528,6 @@
     <string name="profile_delete_account_title">Delete your account?</string>
     <string name="profile_delete_account_message">Your account is deleted for good: the sign-in, the email, the alias and the photo. Your EMA player and your tournament results remain. This cannot be undone.</string>
     <string name="profile_delete_account_confirm">Delete</string>
-    <string name="privacy_policy">Privacy policy</string>
     <string name="stat_best_hand_points">Most points from one hand</string>
     <string name="stat_average_hands_per_table">Avg. hands per table</string>
     <string name="app_switch_to_admin">Manager app</string>
@@ -544,7 +543,6 @@
     <string name="rounds_round_n">Round %1$d</string>
     <string name="rounds_cumulative_note">Lines: everything up to each round. Dots: that round alone.</string>
     <string name="rounds_points_detail">Round %1$d · Table %2$d · Place %3$d · %4$s points · Score %5$d</string>
-    <string name="rounds_hands_detail">Round %1$d · %2$d of %3$d tables · %4$d hands · %5$d drawn · %6$d penalties</string>
     <string name="rounds_empty_detail">Round %1$d · No finished table yet</string>
     <string name="rounds_avg_hand_value">Avg. hand value</string>
     <string name="rounds_place_points_detail">Round %1$d · Place %2$d of %3$d · %4$s table points</string>

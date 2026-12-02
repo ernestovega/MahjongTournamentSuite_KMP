@@ -8,7 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryDialogChoice
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberDialogChoiceTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -35,17 +37,26 @@ fun UnsavedChangesDialog(
         saveFocusRequester.requestFocus()
     }
 
+    val choose = rememberDialogChoiceTracking("UnsavedChanges")
     TrackedDialog("UnsavedChanges") {
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
-            onDismissRequest = { if (!isSaving) onCancel() },
+            onDismissRequest = {
+                if (!isSaving) {
+                    choose(TelemetryDialogChoice.CANCEL)
+                    onCancel()
+                }
+            },
             title = { MtsDialogTitle(stringResource(Res.string.unsaved_changes)) },
             text = { MtsDialogText(stringResource(Res.string.you_have_unsaved_changes_save_them)) },
             confirmButton = {
                 MtsDialogButtons {
                     FocusedButton(
                         enabled = !isSaving,
-                        onClick = onSave,
+                        onClick = {
+                            choose(TelemetryDialogChoice.SAVE)
+                            onSave()
+                        },
                         focusRequester = saveFocusRequester,
                         buttonModifier = Modifier.focusLoop(previous = cancelFocusRequester, next = discardFocusRequester),
                     ) {
@@ -54,7 +65,10 @@ fun UnsavedChangesDialog(
                     // Discarding loses the changes: a secondary destructive action, red and outlined.
                     FocusedOutlinedButton(
                         enabled = !isSaving,
-                        onClick = onDiscard,
+                        onClick = {
+                            choose(TelemetryDialogChoice.DISCARD)
+                            onDiscard()
+                        },
                         focusRequester = discardFocusRequester,
                         buttonModifier = Modifier.focusLoop(previous = saveFocusRequester, next = cancelFocusRequester),
                         colors = MtsButtons.destructiveOutlinedColors(),
@@ -64,7 +78,10 @@ fun UnsavedChangesDialog(
                     }
                     FocusedTextButton(
                         enabled = !isSaving,
-                        onClick = onCancel,
+                        onClick = {
+                            choose(TelemetryDialogChoice.CANCEL)
+                            onCancel()
+                        },
                         focusRequester = cancelFocusRequester,
                         buttonModifier = Modifier.focusLoop(previous = discardFocusRequester, next = saveFocusRequester),
                     ) {

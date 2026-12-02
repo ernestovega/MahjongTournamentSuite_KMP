@@ -64,6 +64,34 @@ object TelemetryEvent {
     /** The tables of Round control. [TelemetryParam.ACTION] is one word of [TelemetryRoundTablesAction]. */
     const val ROUND_CONTROL_TABLES = "round_control_tables"
 
+    /**
+     * The organizer used Timer control, the remote of the projected Timer (admin app). [TelemetryParam.ACTION] is one
+     * word of [TelemetryTimerControlAction]. A projection also has [TelemetryParam.KIND], one word of
+     * [TelemetryTimerKind]; a switch of the alerts has [TelemetryParam.KIND], one word of [TelemetryTimerAlertKind].
+     */
+    const val TIMER_CONTROL = "timer_control"
+
+    /**
+     * A projected Timer showed an alert of a hand over the clock (admin app). [TelemetryParam.KIND] is one word of
+     * [TelemetryTimerAlertKind]. Each open projection counts the alert it shows.
+     */
+    const val TIMER_ALERT_SHOWN = "timer_alert_shown"
+
+    /** The organizer used QR control, the remote of the projected QR of the tables (admin app). [TelemetryParam.ACTION] is one word of [TelemetryQrControlAction]. */
+    const val QR_CONTROL = "qr_control"
+
+    /**
+     * The person answered a dialog that asks before going on (admin app for now). [TelemetryParam.DIALOG] is the name of the
+     * dialog, [TelemetryParam.ACTION] one word of [TelemetryDialogChoice] and [TelemetryParam.SCREEN] the open screen.
+     */
+    const val DIALOG_CHOICE = "dialog_choice"
+
+    /**
+     * The person picked an EMA player in the shared EMA search (both apps). [TelemetryParam.KIND] is one word of
+     * [TelemetryEmaPick] and [TelemetryParam.SCREEN] the open screen.
+     */
+    const val EMA_PLAYER_PICKED = "ema_player_picked"
+
     /** The support form sent a message. */
     const val SUPPORT_SENT = "support_sent"
 
@@ -151,6 +179,11 @@ object TelemetryEvent {
         ROUND_CLOCK,
         RANKING_CONTROL,
         ROUND_CONTROL_TABLES,
+        TIMER_CONTROL,
+        TIMER_ALERT_SHOWN,
+        QR_CONTROL,
+        DIALOG_CHOICE,
+        EMA_PLAYER_PICKED,
         SUPPORT_SENT,
         TABLE_REMINDER,
         LINK_OPENED,
@@ -301,6 +334,9 @@ object TelemetryAction {
     /** The number of players of a tournament changed before its first hand, with a new draw. */
     const val PLAYER_COUNT_CHANGED = "player_count_changed"
 
+    /** Players left a tournament that had started: the rounds left were drawn again. */
+    const val PLAYERS_LEFT = "players_left"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(
         TOURNAMENT_RENAMED,
@@ -356,6 +392,7 @@ object TelemetryAction {
         REGISTRATIONS_EXPORTED,
         DRAW_MADE,
         PLAYER_COUNT_CHANGED,
+        PLAYERS_LEFT,
     )
 }
 
@@ -383,6 +420,9 @@ object TelemetryRegistrationAction {
     /** A person from another country wrote the EMA number that its federation gave it. */
     const val EMA_NUMBER_SENT = "ema_number_sent"
 
+    /** The form asked to sign in, because the EMA number has an account, and the person pressed Sign in. */
+    const val SIGN_IN_ASKED = "sign_in_asked"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(
         REGISTERED,
@@ -397,6 +437,7 @@ object TelemetryRegistrationAction {
         TEAM_MEMBER_REMOVED,
         NO_EMA_REGISTERED,
         EMA_NUMBER_SENT,
+        SIGN_IN_ASKED,
     )
 }
 
@@ -455,6 +496,15 @@ object TelemetryRankingControlAction {
     const val HIDDEN_RESULTS_SHOWN = "hidden_results_shown"
     const val HIDDEN_RESULTS_HIDDEN = "hidden_results_hidden"
 
+    /** How a list shows its top three changed. */
+    const val PODIUM_MODE_CHANGED = "podium_mode_changed"
+
+    /** The ranking of another round chosen to show. */
+    const val ROUND_CHANGED = "round_changed"
+
+    /** One screen back or on, by hand. */
+    const val PAGE_STEPPED = "page_stepped"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
     val all: List<String> = listOf(
         PROJECTION_OPENED,
@@ -467,7 +517,70 @@ object TelemetryRankingControlAction {
         TOP_THREE_HIDDEN,
         HIDDEN_RESULTS_SHOWN,
         HIDDEN_RESULTS_HIDDEN,
+        PODIUM_MODE_CHANGED,
+        ROUND_CHANGED,
+        PAGE_STEPPED,
     )
+}
+
+/** The values of [TelemetryParam.ACTION] in `timer_control`: the controls of Timer control. */
+object TelemetryTimerControlAction {
+    /** The button that opens the projected Timer, or one more projection. */
+    const val PROJECTION_OPENED = "projection_opened"
+
+    /** A switch of the alerts of the hands turned on, or off. */
+    const val ALERT_ON = "alert_on"
+    const val ALERT_OFF = "alert_off"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(PROJECTION_OPENED, ALERT_ON, ALERT_OFF)
+}
+
+/** The values of [TelemetryParam.KIND] in `timer_alert_shown` and in the switches of `timer_control`. */
+object TelemetryTimerAlertKind {
+    const val BEST_HAND = "best_hand"
+    const val CHICKEN_HAND = "chicken_hand"
+
+    /** Biggest payout: what the winner of a hand gets paid. */
+    const val BEST_HAND_SCORE = "best_hand_score"
+    const val BEST_TABLE_SCORE = "best_table_score"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(BEST_HAND, CHICKEN_HAND, BEST_HAND_SCORE, BEST_TABLE_SCORE)
+}
+
+/** The values of [TelemetryParam.ACTION] in `qr_control`. */
+object TelemetryQrControlAction {
+    /** The button that opens the projected QR, or one more projection. */
+    const val PROJECTION_OPENED = "projection_opened"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(PROJECTION_OPENED)
+}
+
+/** The values of [TelemetryParam.ACTION] in `dialog_choice`: the button the person chose. */
+object TelemetryDialogChoice {
+    const val SAVE = "save"
+    const val DISCARD = "discard"
+    const val CANCEL = "cancel"
+
+    /** Hands without Done: mark them done and save. */
+    const val MARK_DONE_AND_SAVE = "mark_done_and_save"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(SAVE, DISCARD, CANCEL, MARK_DONE_AND_SAVE)
+}
+
+/** The values of [TelemetryParam.KIND] in `ema_player_picked`: how the person picked the EMA player. */
+object TelemetryEmaPick {
+    /** A tap or a click on a suggestion. */
+    const val SUGGESTION = "suggestion"
+
+    /** Enter picked the first suggestion. */
+    const val ENTER = "enter"
+
+    /** Every value of this object. A test checks it against the rules of GA4. */
+    val all: List<String> = listOf(SUGGESTION, ENTER)
 }
 
 /** The values of [TelemetryParam.KIND] in `round_clock`. */

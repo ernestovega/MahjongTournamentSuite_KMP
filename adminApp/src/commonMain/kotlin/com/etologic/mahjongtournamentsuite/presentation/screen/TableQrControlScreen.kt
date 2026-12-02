@@ -18,12 +18,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryQrControlAction
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.icon
@@ -60,7 +64,13 @@ fun TableQrControlScreen(
     val projectionOpen by openFlow.collectAsState(initial = link != null && TableQrDisplayLink.isOpen(link))
     // Asks the tabs of the browser which projections they show, so the buttons know whether one is open.
     LaunchedEffect(link) { if (link != null) TableQrDisplayLink.ping() }
-    val open = { if (link != null) onOpenProjection(dark) }
+    val telemetry = LocalTelemetry.current
+    val open = {
+        if (link != null) {
+            telemetry.event(TelemetryEvent.QR_CONTROL, mapOf(TelemetryParam.ACTION to TelemetryQrControlAction.PROJECTION_OPENED))
+            onOpenProjection(dark)
+        }
+    }
     val openLabel = stringResource(if (projectionOpen) Res.string.table_qr_open_another_projection else Res.string.table_qr_open_projection)
 
     AppScaffold(

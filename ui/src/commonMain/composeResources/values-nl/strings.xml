@@ -276,7 +276,6 @@
     <string name="profile_delete_account_title">Je account verwijderen?</string>
     <string name="profile_delete_account_message">Je account wordt definitief verwijderd: de aanmelding, het e-mailadres, de alias en de foto. Je EMA-speler en je toernooiresultaten blijven bestaan. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="profile_delete_account_confirm">Verwijderen</string>
-    <string name="privacy_policy">Privacybeleid</string>
     <string name="stat_best_hand_points">Meeste punten uit één hand</string>
     <string name="stat_average_hands_per_table">Gem. handen per tafel</string>
     <string name="app_switch_to_admin">Beheer-app</string>
@@ -292,7 +291,6 @@
     <string name="rounds_round_n">Ronde %1$d</string>
     <string name="rounds_cumulative_note">Lijnen: alles tot en met elke ronde. Punten: alleen die ronde.</string>
     <string name="rounds_points_detail">Ronde %1$d · Tafel %2$d · Plaats %3$d · %4$s punten · Score %5$d</string>
-    <string name="rounds_hands_detail">Ronde %1$d · %2$d van %3$d tafels · %4$d handen · %5$d remises · %6$d straffen</string>
     <string name="rounds_empty_detail">Ronde %1$d · Nog geen afgeronde tafel</string>
     <string name="rounds_avg_hand_value">Gem. handwaarde</string>
     <string name="rounds_place_points_detail">Ronde %1$d · Plaats %2$d van %3$d · %4$s tafelpunten</string>

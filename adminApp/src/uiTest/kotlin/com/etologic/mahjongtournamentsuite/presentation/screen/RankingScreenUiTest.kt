@@ -374,6 +374,8 @@ class RankingScreenUiTest {
                 TelemetryRankingControlAction.PLACE_HIDDEN,
                 TelemetryRankingControlAction.PLACE_REVEALED,
                 TelemetryRankingControlAction.LIST_SHOWN,
+                TelemetryRankingControlAction.PAGE_STEPPED,
+                TelemetryRankingControlAction.PAGE_STEPPED,
             ),
             telemetry.events.filter { it.first == TelemetryEvent.RANKING_CONTROL }.map { it.second[TelemetryParam.ACTION] },
         )

@@ -386,12 +386,3 @@ private fun FormIndexItem(section: TournamentFormSection, selected: Boolean, onC
         }
     }
 }
-
-/** A thin line between groups of fields inside a section card. */
-@Composable
-fun FormDivider() {
-    androidx.compose.material3.HorizontalDivider(
-        modifier = Modifier.padding(vertical = MtsTheme.spacing.xxs),
-        color = MaterialTheme.colorScheme.outlineVariant,
-    )
-}

@@ -29,21 +29,13 @@
     <string name="scope_players">Joueurs</string>
     <string name="scope_me">Moi</string>
     <string name="scope_my_tournaments">Mes tournois</string>
-    <string name="scope_overall">Global</string>
-    <string name="scope_by_tournaments">Par tournoi</string>
     <string name="scope_player">Joueur</string>
-    <string name="stats_my_statistics">Mes statistiques</string>
     <string name="stats_round_table">Tour %1$d - Table %2$d</string>
     <string name="stats_title">Statistiques</string>
-    <string name="stats_unavailable">Vos statistiques ne sont pas encore disponibles.</string>
     <string name="stats_empty_title">Pas encore de statistiques</string>
     <string name="stats_player_empty_message">Ce joueur n'a pas encore de statistiques dans ce tournoi.</string>
-    <string name="stats_player_field">Joueur (nom ou numéro EMA)</string>
     <string name="action_cancel">Annuler</string>
-    <string name="stats_choose_player_title">Choisir un joueur</string>
-    <string name="stats_choose_player_message">Utilisez le champ ci-dessus pour chercher un joueur par nom ou par numéro EMA. Vous voyez les résultats de ce joueur dans les tournois que vous pouvez consulter.</string>
     <string name="country_n">Pays %1$s</string>
-    <string name="action_change">Changer</string>
     <string name="sign_in_enter_email">Saisissez d'abord votre adresse e-mail.</string>
     <string name="sign_in_reset_sent">Si un compte existe, nous avons envoyé les instructions de réinitialisation du mot de passe à votre e-mail.</string>
     <string name="data_stale">Les données ne se sont pas mises à jour depuis %1$s. L'app réessaie.</string>
@@ -144,7 +136,6 @@
     <string name="entry_hand_score">Score de la main</string>
     <string name="entry_chicken_limit">Une main poule a 16 points ou moins.</string>
     <string name="chicken_hand">Main poule</string>
-    <string name="entry_last_hand">Dernière main de la table</string>
     <string name="entry_back">Retour</string>
     <string name="entry_numpad_delete">Effacer</string>
     <string name="entry_numpad_clear">Vider</string>
@@ -169,7 +160,6 @@
     <string name="entry_shared_multiple">Une pénalité partagée doit être un multiple de 3.</string>
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">Payée aux autres</string>
-    <string name="entry_from">de</string>
     <string name="changed_title">La table a changé</string>
     <string name="changed_not_saved">Votre main n'est pas enregistrée. Vérifiez ci-dessous les données du serveur.</string>
     <string name="changed_table_now">Table maintenant</string>

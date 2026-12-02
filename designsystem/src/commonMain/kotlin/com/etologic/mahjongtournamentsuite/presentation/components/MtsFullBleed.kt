@@ -50,12 +50,6 @@ fun Modifier.bleedHorizontally(start: Dp, end: Dp = start, bottom: Dp = 0.dp): M
     ) { placeable.place(if (extraWidth == 0) 0 else -startPx, 0) }
 }
 
-/**
- * [bleedHorizontally] over the padding of a card ([MtsTheme.layout.cardPadding][com.etologic.mahjongtournamentsuite.presentation.theme.MtsLayout.cardPadding]):
- * for the list that ends a card, which then reaches its sides and its bottom edge.
- */
-fun Modifier.cardFullBleed(cardPadding: Dp): Modifier = bleedHorizontally(cardPadding, cardPadding, bottom = cardPadding)
-
 /** [bleedHorizontally] over the side padding of an AlertDialog, for the scrolling content of its text. */
 fun Modifier.dialogFullBleed(): Modifier = bleedHorizontally(MtsDialogPadding)
 
@@ -71,5 +65,4 @@ fun Modifier.dialogVerticalScroll(state: ScrollState = rememberScrollState()): M
     .padding(horizontal = MtsDialogPadding)
 
 /** The content padding of a lazy list with [dialogFullBleed]: the side margins of the dialog, inside the list. */
-fun dialogListPadding(top: Dp = 0.dp, bottom: Dp = 0.dp): PaddingValues =
-    PaddingValues(start = MtsDialogPadding, top = top, end = MtsDialogPadding, bottom = bottom)
+fun dialogListPadding(top: Dp = 0.dp, bottom: Dp = 0.dp): PaddingValues = PaddingValues(start = MtsDialogPadding, top = top, end = MtsDialogPadding, bottom = bottom)

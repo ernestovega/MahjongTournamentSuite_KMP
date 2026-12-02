@@ -21,7 +21,7 @@ import { closeReportDue, hourlyDecision, localTime, TEAM_SIZE } from "./registra
 /** What the hourly job did with one tournament, for the logs and the tests. */
 export type HourlyResult = {
   tournamentId: string; expired: number; closed: boolean; teamReminders: number; weeklyReport: boolean;
-  /** People from another country removed at the close because their EMA number never came. */
+  /** The organization got the report of the close: who has no EMA number yet and the waiting list (reportAtClose). */
   closeReport: boolean;
 };
 

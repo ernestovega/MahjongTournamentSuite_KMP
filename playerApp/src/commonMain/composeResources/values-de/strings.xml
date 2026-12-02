@@ -29,21 +29,13 @@
     <string name="scope_players">Spieler</string>
     <string name="scope_me">Ich</string>
     <string name="scope_my_tournaments">Meine Turniere</string>
-    <string name="scope_overall">Gesamt</string>
-    <string name="scope_by_tournaments">Nach Turnieren</string>
     <string name="scope_player">Spieler</string>
-    <string name="stats_my_statistics">Meine Statistiken</string>
     <string name="stats_round_table">Runde %1$d - Tisch %2$d</string>
     <string name="stats_title">Statistiken</string>
-    <string name="stats_unavailable">Deine Statistiken sind noch nicht verfügbar.</string>
     <string name="stats_empty_title">Noch keine Statistiken</string>
     <string name="stats_player_empty_message">Dieser Spieler hat in diesem Turnier noch keine Statistiken.</string>
-    <string name="stats_player_field">Spieler (Name oder EMA-Nummer)</string>
     <string name="action_cancel">Abbrechen</string>
-    <string name="stats_choose_player_title">Spieler wählen</string>
-    <string name="stats_choose_player_message">Suche oben einen Spieler nach Name oder EMA-Nummer. Du siehst die Ergebnisse dieses Spielers in den Turnieren, die du sehen kannst.</string>
     <string name="country_n">Land %1$s</string>
-    <string name="action_change">Ändern</string>
     <string name="sign_in_enter_email">Gib zuerst deine E-Mail-Adresse ein.</string>
     <string name="sign_in_reset_sent">Falls ein Konto existiert, haben wir dir eine Anleitung zum Zurücksetzen des Passworts per E-Mail geschickt.</string>
     <string name="data_stale">Die Daten wurden seit %1$s nicht aktualisiert. Die App versucht es erneut.</string>
@@ -144,7 +136,6 @@
     <string name="entry_hand_score">Handwert</string>
     <string name="entry_chicken_limit">Eine Hühnerhand hat 16 Punkte oder weniger.</string>
     <string name="chicken_hand">Hühnerhand</string>
-    <string name="entry_last_hand">Letzte Hand des Tisches</string>
     <string name="entry_back">Zurück</string>
     <string name="entry_numpad_delete">Löschen</string>
     <string name="entry_numpad_clear">Leeren</string>
@@ -169,7 +160,6 @@
     <string name="entry_shared_multiple">Eine geteilte Strafe muss ein Vielfaches von 3 sein.</string>
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">An die anderen gezahlt</string>
-    <string name="entry_from">von</string>
     <string name="changed_title">Der Tisch hat sich geändert</string>
     <string name="changed_not_saved">Deine Hand ist nicht gespeichert. Prüfe unten die Daten des Servers.</string>
     <string name="changed_table_now">Tisch jetzt</string>
