@@ -879,8 +879,15 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         val leaving = if (plan.getBoolean("isTeams")) {
             val avoid = (playersOf(3) + playersOf(7)).toSet()
             val all = plan.getJSONArray("slots").let { list -> (0 until list.length()).map { list.getJSONObject(it) } }
-            all.groupBy { it.getInt("team") }.entries.sortedByDescending { it.key }
-                .first { (_, members) -> members.none { it.getInt("slot") in avoid } }.value.map { it.getInt("slot") }
+            val late = playersOf(3).toSet()
+            val teams = all.groupBy { it.getInt("team") }.entries.sortedByDescending { it.key }
+            // The draw can leave no team away from both tables (game day 2-dic): then one away from the late table, with
+            // the fewest people at the tie table.
+            val team = teams.firstOrNull { (_, members) -> members.none { it.getInt("slot") in avoid } }
+                ?: teams.filter { (_, members) -> members.none { it.getInt("slot") in late } }
+                    .minBy { (_, members) -> members.count { it.getInt("slot") in avoid } }
+                    .also { log("no team is away from tables 3 and 7: team ${it.key} leaves, away from table 3") }
+            team.value.map { it.getInt("slot") }
         } else {
             playersOf(item.getInt("table"))
         }

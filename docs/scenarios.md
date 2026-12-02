@@ -157,7 +157,8 @@ read it, so each one knows its part.
   Done (plan.cornerCases kind player-leave, corners only, round 1). Once round 1 has a hand, the organizer opens
   Number of players in Players: the screen says the tournament is in play. Without teams the 4 players of table 5 of
   round 1 leave (no other case needs them later); with teams a whole team with nobody at the late table (3) or the
-  tie table (7), so no team stays incomplete. The organizer keeps their results, chooses no emails, confirms in the
+  tie table (7), so no team stays incomplete (when the draw leaves none, a team away from table 3 with the fewest people at
+  table 7). The organizer keeps their results, chooses no emails, confirms in the
   red dialog, and the Done step says to tell the room. Rounds 2 and 3 are drawn again with 6 tables, without the
   rivals of round 1 (docs/player-count-change.md, "During the tournament"). The bots of the people who left find no
   table and wait. The checks want the 4 with the withdrawal from round 2 that keeps the results, at the tables of
