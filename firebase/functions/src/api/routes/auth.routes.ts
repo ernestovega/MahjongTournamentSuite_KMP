@@ -9,6 +9,7 @@ import { getGlobalUserRole, getGlobalUserRoles } from "../../models/globalRole";
 import { recordActivity } from "../../services/activityLog";
 import { actorFromToken } from "../../services/changeLog";
 import { setAccountEmaId } from "../../services/playerAccountsService";
+import { foodPlacesOf, setProfileFood } from "../../services/registrationsService";
 import { clearUserPhoto, countEnabledSuperAdmins, deleteManagedUser, getOwnProfile, setOwnPublicPhoto, setUserPhoto, updateOwnAlias } from "../../services/usersService";
 
 /** Turns the error code of the sign-in service into an answer that the apps can show to the user. */
@@ -116,6 +117,29 @@ export function authRouter(): Router {
     try {
       const decoded = res.locals.auth as { uid: string };
       await setOwnPublicPhoto(decoded.uid, req.body?.publicPhoto);
+      const [profile, user] = await Promise.all([getOwnProfile(decoded.uid), auth.getUser(decoded.uid)]);
+      res.status(200).json({ ...profile, roles: getGlobalUserRoles(user) });
+    } catch (e) {
+      next(e);
+    }
+  });
+
+  // The food restrictions of the profile and of the registrations of the person in the tournaments that go on: when
+  // it changes them, it picks where.
+  router.get("/me/food-restrictions", requireAuth, async (_req, res, next) => {
+    try {
+      res.status(200).json(await foodPlacesOf((res.locals.auth as { uid: string }).uid));
+    } catch (e) {
+      next(e);
+    }
+  });
+
+  // The food restrictions of the profile: the next registration starts with them. They need the consent of the person.
+  // `profile: false` leaves the profile alone, and `tournaments` names the registrations that change too.
+  router.put("/me/food-restrictions", requireAuth, async (req, res, next) => {
+    try {
+      const decoded = res.locals.auth as { uid: string };
+      await setProfileFood(decoded.uid, req.body?.foodRestrictions, req.body?.consent === true, req.body?.profile !== false, req.body?.tournaments);
       const [profile, user] = await Promise.all([getOwnProfile(decoded.uid), auth.getUser(decoded.uid)]);
       res.status(200).json({ ...profile, roles: getGlobalUserRoles(user) });
     } catch (e) {

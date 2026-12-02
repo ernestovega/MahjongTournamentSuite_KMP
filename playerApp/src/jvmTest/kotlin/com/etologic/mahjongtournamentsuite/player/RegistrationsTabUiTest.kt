@@ -92,7 +92,7 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     }
     override suspend fun confirm(tournamentId: String, token: String) = AppResult.Success(own!!)
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = AppResult.Success(own)
-    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions, extras = extras ?: own!!.extras).also { own = it })
+    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions, extras = extras ?: own!!.extras).also { own = it })
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> {
         cancelled++
         own = null
@@ -248,6 +248,31 @@ class RegistrationsTabUiTest {
         onNodeWithText("Cancel registration").scrollToAndClick()
         waitUntil { repository.cancelled == 1 }
         waitUntil { onAllNodesWithTagExists("registration-register") }
+    }
+
+    @Test
+    fun aPendingRegistrationAsksToConfirmTheEmailWithoutEdit() = runComposeUiTest {
+        show(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.PENDING, 0)))
+        waitUntil { onAllNodesWithTextExists("Confirm your email") }
+        onNodeWithText("Open the link of the email we sent you to confirm your registration.").assertIsDisplayed()
+        onNodeWithTag("registration-manage").assertDoesNotExist()
+        onNodeWithTag("registration-register").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPersonOnTheWaitingListReadsWhatHappensWhenAPlaceFreesUp() = runComposeUiTest {
+        show(FakeRegistrations(own = OwnRegistration("10990003", "CARLA GIL", "FR", RegistrationStatus.WAITING, 1)))
+        waitUntil { onAllNodesWithTextExists("When a place frees up", substring = true) }
+        onNodeWithTag("registration-manage").assertIsDisplayed()
+    }
+
+    @Test
+    fun theRegistrationWithoutAnEmaNumberAsksTheExtraOptionsToo() = runComposeUiTest {
+        show(FakeRegistrations(list = paidList), paidTournament)
+        waitUntil { onAllNodesWithTagExists("registration-no-ema") }
+        onNodeWithTag("registration-no-ema").scrollToAndClick()
+        waitUntil { onAllNodesWithTagExists("no-ema-name") }
+        waitUntil { onAllNodesWithTextExists("Gala dinner", substring = true) }
     }
 
     @Test

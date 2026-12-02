@@ -29,7 +29,7 @@ The workflow `.github/workflows/firebase.yml` (shown in GitHub as **Deploy · Pr
   The UI tests do not run here until the apps are in production. Run them by hand: see [Instrumented UI tests](instrumented-ui-tests.md).
 
   The last job, named **Build and test**, fails when any check fails. The ruleset of `main` requires only this job. Nothing is deployed.
-- **Deploy to Firebase** runs on every push to `main`. It can also be started by hand from the Actions tab. Until production it runs no test (the tests run on the computer before the push). With the gate on (below), it runs only after every test and a deploy to staging. It deploys hosting (one site with both web apps, see [web-hosting.md](web-hosting.md)), functions, Firestore rules and indexes, and Storage rules. The `predeploy` steps in `firebase.json` build the web apps and the functions.
+- **Deploy to Firebase** runs on every push to `main`. It can also be started by hand from the Actions tab. It runs only after every test and a deploy to staging (the gate, below). It deploys hosting (one site with both web apps, see [web-hosting.md](web-hosting.md)), functions, Firestore rules and indexes, and Storage rules. The `predeploy` steps in `firebase.json` build the web apps and the functions.
 
   At the end, a **smoke test** (`scripts/smoke/smoke.mjs`, a few seconds) checks that both web apps load with every one of
   their scripts, that `/version.json` and `/api/health` give the versions of `main`, that `/api/public/tournaments` has
@@ -95,17 +95,10 @@ Function secrets (`MTS_ID_TOOLKIT_API_KEY`, `MTS_SMTP_URI`, `PLACES_API_KEY`, `M
 
 ## Protect main
 
-In GitHub, **Settings > Rules > Rulesets > New ruleset > New branch ruleset**:
-
-- Name `main`, enforcement **Active**.
-- Target branches: **Include default branch**.
-- Turn on **Restrict deletions**, **Block force pushes** and **Require a pull request before merging** with 0 required approvals.
-- Turn on **Require status checks to pass** and add **Build and test**. It includes the UI tests.
-- Leave the bypass list empty so nobody can push to `main` directly.
-
-## Dependency updates
-
-`.github/dependabot.yml` makes Dependabot open pull requests every week. It covers Gradle, npm (root and `firebase/functions`) and GitHub Actions. Each pull request runs the normal check **Build and test**. Merge it when the check passes. Dependabot opens at most 3 pull requests at a time for Gradle and for functions.
+`main` has no ruleset since 2026-11-10 (Ernesto): releases are a local merge of `develop` into `main` and a push, with
+no pull request. The gate (above) runs every test before production instead. To protect `main` again with a pull
+request, add a branch ruleset in **Settings > Rules > Rulesets** that requires the check **Build and test**; the
+repository deletes the head branch of a merged pull request, so a pull request from `develop` would delete `develop`.
 
 ## Kotlin style (ktlint)
 
@@ -121,6 +114,6 @@ The check **Kotlin tests** runs `./gradlew ktlintCheck`. The rules are in `.edit
 
 ## Plan and status
 
-- **Done:** deploy on merge to `main`, the ruleset on `main`, all tests in the pull request to `main`, ktlint and Dependabot.
+- **Done:** deploy on push to `main` behind the gate (every test and staging first), nightly tests on `develop`, ktlint and Dependabot.
 - **Idea:** UI tests of the web apps with Playwright, in Chromium, Firefox and WebKit. The first tests would check that the app starts and draws the canvas.
 - **Pending, no date:** a release pipeline for the Android apps: build, signing, Play Store. R8 code and resource shrinking is on for release builds since 2026-11-13; the libraries are obfuscated since 2026-11-26, the app code keeps its names (`androidApp/proguard-rules.pro`).

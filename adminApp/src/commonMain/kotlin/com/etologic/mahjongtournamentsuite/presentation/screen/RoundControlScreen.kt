@@ -71,7 +71,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.TABLE_HAS_ALL_HANDS
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
-import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRoundTablesAction
@@ -83,7 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.HelpText
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
@@ -96,7 +95,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitles
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
-import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -171,37 +169,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.timer_stop_confirm_me
 import mahjongtournamentsuite.adminapp.generated.resources.timer_stop_confirm_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import kotlin.time.Clock
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton as SegmentedButton
-
-/**
- * Round control: the plan B of the Timer, for admins. A screen of its own, opened from the tournament screen. It holds
- * the clock buttons of a round, so nobody depends on the Timer, and the manual control of what the players can do:
- * hand entry and seats for the whole round, the hand entry of one table, and whether a table is completed (the same
- * mark as the Completed switch of the table editor). A manual mode stays until an admin sets it back to automatic.
- *
- * It was a dialog over the tournament screen. A screen leaves the table editor behind, so a table closed here does not
- * pop up the "table changed" notice of that editor: the tournament screen loads the tables again when the admin goes back.
- */
-@Composable
-fun RoundControlScreen(
-    tournamentId: String,
-    initialRound: Int,
-    onBack: () -> Unit,
-) {
-    val repository = koinInject<TournamentRepository>()
-    val tournaments = koinInject<TournamentsPresenter>()
-    val telemetry = LocalTelemetry.current
-    val controller = remember(tournamentId) { RoundTimerController(repository, tournamentId, initialRound, telemetry = telemetry) }
-    RoundControlContent(
-        controller = controller,
-        loadTables = { mode -> repository.listTournamentTables(tournamentId, null, mode) },
-        setResultsRevealed = { revealed -> tournaments.setResultsRevealed(tournamentId, revealed) },
-        onBack = onBack,
-    )
-}
 
 /** How often the screen reads the clocks and the tables, to follow the other admins and the players. */
 private const val ROUND_CONTROL_POLL_MS = 5_000L
@@ -844,7 +814,7 @@ private fun TablesCard(
     scrollTo: Int? = null,
     onScrolled: () -> Unit = {},
 ) {
-    Card(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth()) {
+    Card(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth(), infoFirst = true) {
         when {
             tables == null -> AppLoadingCompact()
             tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables))
@@ -1078,15 +1048,16 @@ private fun SegmentLabel(text: String, minHeight: Int, onHeight: (Int) -> Unit) 
 
 private const val SEGMENT_MAX_LINES = 3
 
-/** A centered label with an info button, above its options. The titles of [info] go in bold. */
+/**
+ * A centered label above its options, and what the options do written under them, always visible (Ernesto,
+ * 2026-12-02: no more info icons). The titles of [info] go in bold.
+ */
 @Composable
 private fun LabeledModes(label: String, info: String, modifier: Modifier = Modifier, options: @Composable () -> Unit) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.titleSmall)
-            InfoTooltipIcon(boldHelpTitles(info), iconSize = INFO_ICON_SIZE)
-        }
+        Text(label, style = MaterialTheme.typography.titleSmall)
         options()
+        HelpText(boldHelpTitles(info), Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
 
@@ -1119,18 +1090,23 @@ private fun ModeRadios(
     }
 }
 
-/** A white card with a centred title. [info] adds an info button after the title, with its titles in bold. */
+/**
+ * A white card with a centred title. [info], always visible, explains the card at its end, or under the title when
+ * [infoFirst]. Its titles go in bold.
+ */
 @Composable
-private fun Card(title: String, info: String?, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun Card(title: String, info: String?, modifier: Modifier, infoFirst: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     SectionCard(
         modifier = modifier,
         title = title,
         titleStyle = MaterialTheme.typography.titleLarge,
         centerTitle = true,
-        titleAction = info?.let { { InfoTooltipIcon(boldHelpTitles(it), iconSize = INFO_ICON_SIZE) } },
         verticalSpacing = 12.dp,
-        content = content,
-    )
+    ) {
+        if (info != null && infoFirst) HelpText(boldHelpTitles(info), Modifier.fillMaxWidth())
+        content()
+        if (info != null && !infoFirst) HelpText(boldHelpTitles(info), Modifier.fillMaxWidth())
+    }
 }
 
 /** The open tables of the rounds that are over, with the button that opens their review. About the whole tournament. */
@@ -1245,7 +1221,6 @@ internal fun ConfirmDialog(
 }
 
 /** The info icons of the sections are smaller than the default, so they do not compete with the titles. */
-private val INFO_ICON_SIZE = 18.dp
 
 /** Below this content width the two radio groups of the players card go one under the other. */
 private val RADIO_GROUPS_SIDE_BY_SIDE_MIN_WIDTH = 440.dp

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -168,11 +169,11 @@ class PlayersScreenFlowsUiTest {
 
         click("Assign")
         onNodeWithText("ASSIGN EMA PLAYER TO PLAYER 3").assertExists()
-        // The search of the dialog, the last text field, finds a player by the name of its country too.
-        lastTextField().performTextInput("china")
+        // The EMA search of the dialog, the last text field, suggests the players while typing their name.
+        lastTextField().performTextInput("wong cai")
         waitForIdle()
         assertEquals(0, count("BEN SMITH"))
-        onNode(hasClickAction() and hasText(cai.emaId, substring = true)).scrollToAndClick()
+        onNode(hasTestTag("ema-suggestion-${cai.emaId}")).scrollToAndClick()
 
         waitUntil(timeoutMillis = 5_000) { world.server.writes.isNotEmpty() }
         assertEquals(listOf("assign 3 03000003"), world.server.writes)
@@ -184,7 +185,9 @@ class PlayersScreenFlowsUiTest {
         world.server.writesSucceed = false
         show(world)
         click("Assign")
-        onNode(hasClickAction() and hasText(ana.emaId, substring = true)).scrollToAndClick()
+        lastTextField().performTextInput(ana.emaId)
+        waitForIdle()
+        onNode(hasTestTag("ema-suggestion-${ana.emaId}")).scrollToAndClick()
         awaitText("Error")
         click("OK")
         assertEquals(0, count("Error"))

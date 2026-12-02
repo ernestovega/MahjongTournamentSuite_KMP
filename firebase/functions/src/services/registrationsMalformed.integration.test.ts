@@ -28,7 +28,7 @@ import {
   registryPerson,
   removeExpiredPending,
   requestWithoutEmaNumber,
-  saveFoodRestrictions,
+  setProfileFood,
   tournamentOfSlug,
   validateRegistrationId,
 } from "./registrationsService";
@@ -121,7 +121,8 @@ describe("registrations with malformed documents", () => {
     await assert.rejects(registryPerson("07660020"), refusedWith("EMA_NOT_FOUND"));
     assert.throws(() => validateRegistrationId(undefined));
     assert.equal(validateRegistrationId(" row-7 "), "row-7");
-    await assert.rejects(saveFoodRestrictions("07660020", "Nuts", false), refusedWith("CONSENT_REQUIRED"));
+    await assert.rejects(setProfileFood("any-uid", "Nuts", false), refusedWith("CONSENT_REQUIRED"));
+    await assert.rejects(setProfileFood("no-profile-has-this-uid", "Nuts", true), /User profile not found/);
     assert.equal(emailHint("no-domain"), "");
     await assert.rejects(requestWithoutEmaNumber({ tournamentId, name: undefined, email: "a@example.test", country: "", message: "" } as never),
       refusedWith("INVALID_NAME"));

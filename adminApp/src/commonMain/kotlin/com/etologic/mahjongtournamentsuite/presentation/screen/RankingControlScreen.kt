@@ -1001,7 +1001,10 @@ internal fun rankingControlActions(before: RankingDisplayControl, after: Ranking
     val actions = mutableListOf<String>()
     val revealedSum = after.revealed.values.sum() - before.revealed.values.sum()
     val revealed = revealedSum != 0
+    val roundChanged = after.round != before.round
     when {
+        // Another round starts the reveal again: that is part of the change of round.
+        roundChanged -> actions += TelemetryRankingControlAction.ROUND_CHANGED
         // A reveal, or a hide again, also stops the paging and goes to its list: that is part of it.
         revealedSum > 0 -> actions += TelemetryRankingControlAction.PLACE_REVEALED
         revealedSum < 0 && after.hiddenTopThree == before.hiddenTopThree -> actions += TelemetryRankingControlAction.PLACE_HIDDEN
@@ -1020,6 +1023,9 @@ internal fun rankingControlActions(before: RankingDisplayControl, after: Ranking
     if (after.showHiddenResults != before.showHiddenResults) {
         actions += if (after.showHiddenResults) TelemetryRankingControlAction.HIDDEN_RESULTS_SHOWN else TelemetryRankingControlAction.HIDDEN_RESULTS_HIDDEN
     }
+    // How a list shows its top three, and a step back or on by hand (Ernesto, 2026-11-30).
+    if (after.podiumModes != before.podiumModes) actions += TelemetryRankingControlAction.PODIUM_MODE_CHANGED
+    if (after.stepRequest != before.stepRequest) actions += TelemetryRankingControlAction.PAGE_STEPPED
     return actions
 }
 

@@ -44,6 +44,18 @@
     <string name="profile_ema_number_info">Seul un administrateur peut modifier le numéro EMA.\nIl le fait dans l'écran de gestion des utilisateurs.</string>
     <string name="profile_ema_number_none">Pas de numéro EMA</string>
     <string name="profile_alias_info">Votre pseudo est privé : seuls vous et les organisateurs le voyez.\nIl sert à distinguer les personnes qui ont le même nom.\nIl n'apparaît jamais dans les classements, les statistiques ni ailleurs en public.</string>
+    <string name="profile_food">Restrictions alimentaires</string>
+    <string name="profile_food_info">Privé : ici, vous seul les voyez.\nChaque inscription commence avec elles et vous pouvez les y modifier : vous choisissez si la modification est aussi enregistrée ici.\nLes organisateurs ne voient que ce qu'indique chacune de vos inscriptions.</string>
+    <string name="food_scope_title_registration">Où enregistrer cette modification ?</string>
+    <string name="food_scope_title_profile">Les modifier aussi dans vos inscriptions ?</string>
+    <string name="food_scope_text">Vos restrictions alimentaires sont maintenant différentes de celles de votre profil.</string>
+    <string name="food_scope_only_here">Seulement pour ce tournoi</string>
+    <string name="food_scope_profile">Aussi dans mon profil</string>
+    <string name="food_scope_profile_hint">Vos prochaines inscriptions commenceront avec elles.</string>
+    <string name="food_scope_others">Les modifier aussi dans vos autres inscriptions :</string>
+    <string name="food_scope_others_profile">Les organisateurs de ces tournois voient ce qu'indique chacune de vos inscriptions. Choisissez celles à modifier aussi :</string>
+    <string name="food_scope_none">Aucune restriction</string>
+    <string name="profile_food_consent">J'accepte que l'application conserve cette information pour remplir mes inscriptions.</string>
     <string name="profile_public_photo">Montrer ma photo en public</string>
     <string name="profile_public_photo_info">Votre photo est visible publiquement dans les classements, les statistiques et les listes d'inscrits.\n\nSans photo à vous, celle de votre joueur EMA est utilisée.\nSans aucune des deux, aucune photo n'est affichée.\n\nDésactivez cette option pour n'afficher aucune photo, ni la vôtre ni celle de l'EMA.</string>
     <string name="photo_public_notice_title">Bon à savoir</string>
@@ -528,7 +540,6 @@
     <string name="profile_delete_account_title">Supprimer votre compte ?</string>
     <string name="profile_delete_account_message">Votre compte est supprimé définitivement : la connexion, l'e-mail, le pseudo et la photo. Votre joueur EMA et vos résultats de tournois restent. Action irréversible.</string>
     <string name="profile_delete_account_confirm">Supprimer</string>
-    <string name="privacy_policy">Politique de confidentialité</string>
     <string name="stat_best_hand_points">Plus de points en une main</string>
     <string name="stat_average_hands_per_table">Moy. mains par table</string>
     <string name="app_switch_to_admin">App de gestion</string>
@@ -544,7 +555,6 @@
     <string name="rounds_round_n">Tour %1$d</string>
     <string name="rounds_cumulative_note">Lignes : cumul jusqu’à chaque tour. Points : ce tour seul.</string>
     <string name="rounds_points_detail">Tour %1$d · Table %2$d · Place %3$d · %4$s points · Score %5$d</string>
-    <string name="rounds_hands_detail">Tour %1$d · %2$d tables sur %3$d · %4$d mains · %5$d nulles · %6$d pénalités</string>
     <string name="rounds_empty_detail">Tour %1$d · Aucune table terminée pour l’instant</string>
     <string name="rounds_avg_hand_value">Valeur moyenne de main</string>
     <string name="rounds_place_points_detail">Tour %1$d · Place %2$d sur %3$d · %4$s points de table</string>

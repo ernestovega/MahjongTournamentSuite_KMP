@@ -131,6 +131,11 @@ class RankingDisplayControlTest {
         assertEquals(emptyList(), words(start.withHiddenTopThree("players", false), secret = false))
         assertEquals(listOf(TelemetryRankingControlAction.HIDDEN_RESULTS_SHOWN), words(start.copy(showHiddenResults = true)))
         assertEquals(listOf(TelemetryRankingControlAction.HIDDEN_RESULTS_HIDDEN), words(start, before = start.copy(showHiddenResults = true)))
+        // How a list shows its top three, another round (whose reveal starts again) and a step by hand.
+        assertEquals(listOf(TelemetryRankingControlAction.PODIUM_MODE_CHANGED), words(start.copy(podiumModes = mapOf("players" to RankingPodiumMode.entries.last()))))
+        assertEquals(listOf(TelemetryRankingControlAction.ROUND_CHANGED), words(start.copy(round = 2, revealed = emptyMap()), before = start.reveal("players"), secret = true))
+        assertEquals(listOf(TelemetryRankingControlAction.PAGE_STEPPED), words(start.step(-1)))
+        assertEquals(listOf(TelemetryRankingControlAction.PAGE_STEPPED), words(start.step(1).step(1), before = start.step(1)))
         // The sliders, the logos and the theme send nothing.
         assertEquals(emptyList(), words(start.copy(rowsPerScroll = 30, intervalSeconds = 3, showOrganizerLogo = false, showEmaLogo = false, dark = true)))
     }

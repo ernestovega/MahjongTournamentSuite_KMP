@@ -4,22 +4,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,47 +46,40 @@ import com.etologic.mahjongtournamentsuite.domain.model.ActivityOrigin
 import com.etologic.mahjongtournamentsuite.domain.model.ActivitySource
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
 import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
-import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDatePickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentTimePickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
-import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.toDisplayTournamentDate
 import com.etologic.mahjongtournamentsuite.presentation.components.toIsoTournamentDateOrNull
 import com.etologic.mahjongtournamentsuite.presentation.presenter.ActivityPresenter
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOrNull
@@ -174,9 +166,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.activity_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.activity_unknown_person
 import mahjongtournamentsuite.adminapp.generated.resources.activity_version
 import mahjongtournamentsuite.adminapp.generated.resources.app_activity
-import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.errors_reload
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -188,8 +178,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 
 private val WhenColumnWidth = 150.dp
 
-/** From this width, the filters take two columns. Below it, for example on a phone, they take one. */
-private val WIDE_FILTERS_MIN_WIDTH = 720.dp
+/**
+ * From this width, the filters take two columns. Below it, for example on a phone, they take one. The filters page is
+ * at most 720 dp wide and has margins, so its chips show from a medium width.
+ */
+private val WIDE_FILTERS_MIN_WIDTH = 560.dp
 private val FILTER_COLUMN_GAP = 24.dp
 private const val MILLIS_PER_MINUTE = 60_000L
 
@@ -263,6 +256,7 @@ fun ActivityScreen(
     var searchText by rememberSaveable { mutableStateOf("") }
     var appliedSearch by rememberSaveable { mutableStateOf("") }
     var openEntryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     var restoreEntryId by remember { mutableStateOf<String?>(null) }
     var reloadCount by remember { mutableStateOf(0) }
     // Pulling the list down reads it again, like the Reload button.
@@ -324,6 +318,30 @@ fun ActivityScreen(
         }
     }
 
+    val filterControls: @Composable (Boolean) -> Unit = { inPanel ->
+        ActivityFilterControls(
+            inPanel = inPanel,
+            tournaments = tournaments,
+            tournamentId = tournamentId,
+            onTournament = { tournamentId = it },
+            source = source,
+            onSource = { sourceName = it.name },
+            origin = origin,
+            onOrigin = { originName = it?.name },
+            fromMillis = fromMillis,
+            toMillis = toMillis,
+            onPickPeriod = { periodPicker = it },
+            onClearPeriod = {
+                fromMillis = null
+                toMillis = null
+            },
+            personName = if (personUid == null) null else personName ?: personUid,
+            onClearPerson = {
+                personUid = null
+                personName = null
+            },
+        )
+    }
     AppScaffold(
         pullToRefresh = PullToRefresh(pulled) {
             if (!pulled) {
@@ -348,56 +366,82 @@ fun ActivityScreen(
             )
         },
     ) {
-        HideOnScrollArea {
-            ScreenColumn(
-                maxWidth = 1200.dp,
-                // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space.
-                contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-                // The filters hide when the list scrolls down and show when it scrolls up.
-                val filtersBar: @Composable () -> Unit = {
-                    ActivityFiltersBar(
-                        searchText = searchText,
-                        onSearchText = { searchText = it },
-                        tournaments = tournaments,
-                        tournamentId = tournamentId,
-                        onTournament = { tournamentId = it },
-                        source = source,
-                        onSource = { sourceName = it.name },
-                        origin = origin,
-                        onOrigin = { originName = it?.name },
-                        fromMillis = fromMillis,
-                        toMillis = toMillis,
-                        onPickPeriod = { periodPicker = it },
-                        onClearPeriod = {
-                            fromMillis = null
-                            toMillis = null
-                        },
-                        personName = if (personUid == null) null else personName ?: personUid,
-                        onClearPerson = {
-                            personUid = null
-                            personName = null
+        val openEntry = entries.firstOrNull { it.id == openEntryId }
+        // As Players: the filters at the left of a wide window and the open entry at its right (Ernesto, 2026-12-02).
+        ListWithSidePanels(
+            filters = {
+                AdminSearchField(
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    clearDescription = stringResource(Res.string.activity_search_clear),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                filterControls(true)
+            },
+            detail = openEntry?.let { entry ->
+                { beside ->
+                    SideDetail(name = "ActivityEntry", title = actionLabel(entry.action), beside = beside, onClose = { openEntryId = null }) {
+                        ActivityEntryContent(
+                            entry = entry,
+                            canFilterByPerson = entry.uid != null && entry.uid != personUid,
+                            onFilterByPerson = {
+                                personUid = entry.uid
+                                personName = entry.name
+                                restoreEntryId = null
+                                openEntryId = null
+                            },
+                        )
+                    }
+                }
+            },
+        ) { filtersBeside ->
+            HideOnScrollArea {
+                ScreenColumn(
+                    maxWidth = 1200.dp,
+                    // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space.
+                    contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
+                    // The gap under the filters hides with them (HideOnScrollTabs), so the column adds none.
+                    verticalArrangement = Arrangement.Top,
+                ) {
+                    error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
+                    // The search and the FILTERS button hide when the list scrolls down and show when it scrolls up.
+                    // With the panel at the left, the search goes on top of the filters (Ernesto, 2026-12-02).
+                    val filtersBar: @Composable () -> Unit = {
+                        if (!filtersBeside) {
+                            Row(Modifier.fillMaxWidth().appFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                // Any text of an entry: a player, a person, a tournament, a value.
+                                AdminSearchField(
+                                    value = searchText,
+                                    onValueChange = { searchText = it },
+                                    clearDescription = stringResource(Res.string.activity_search_clear),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                FiltersButton(activeCount = filter.activeCount(), onClick = { filtersOpen = true })
+                            }
+                        }
+                    }
+                    ActivityTable(
+                        filters = filtersBar,
+                        loadedCount = entries.size,
+                        entries = entries,
+                        showEmpty = !loading,
+                        rowFocusRequesters = rowFocusRequesters,
+                        hasMore = nextCursor != null,
+                        loading = loading,
+                        openEntryId = openEntryId,
+                        onLoadMore = { scope.launch { loadPage(nextCursor) } },
+                        onOpen = {
+                            restoreEntryId = it.id
+                            openEntryId = it.id
                         },
                     )
                 }
-                ActivityTable(
-                    filters = filtersBar,
-                    loadedCount = entries.size,
-                    entries = entries,
-                    showEmpty = !loading,
-                    rowFocusRequesters = rowFocusRequesters,
-                    hasMore = nextCursor != null,
-                    loading = loading,
-                    onLoadMore = { scope.launch { loadPage(nextCursor) } },
-                    onOpen = {
-                        restoreEntryId = it.id
-                        openEntryId = it.id
-                    },
-                )
             }
         }
+    }
+
+    if (filtersOpen) {
+        FiltersPage(name = "ActivityFilters", shownCount = null, onBack = { filtersOpen = false }) { filterControls(false) }
     }
 
     periodPicker?.let { end ->
@@ -411,26 +455,21 @@ fun ActivityScreen(
             },
         )
     }
-
-    entries.firstOrNull { it.id == openEntryId }?.let { entry ->
-        ActivityEntryDialog(
-            entry = entry,
-            canFilterByPerson = entry.uid != null && entry.uid != personUid,
-            onFilterByPerson = {
-                personUid = entry.uid
-                personName = entry.name
-                restoreEntryId = null
-                openEntryId = null
-            },
-            onDismiss = { openEntryId = null },
-        )
-    }
 }
 
+/** How many filters are on, for the FILTERS button. The search does not count: it is beside the button. */
+private fun ActivityFilter.activeCount(): Int = listOf(
+    tournamentId != null,
+    uid != null,
+    source != ActivitySource.ALL,
+    origin != null,
+    fromMillis != null || toMillis != null,
+).count { it }
+
+/** The filters of Activity, in the filters page: the tournament, the period, the type, the origin and the person. */
 @Composable
-private fun ActivityFiltersBar(
-    searchText: String,
-    onSearchText: (String) -> Unit,
+@OptIn(ExperimentalLayoutApi::class)
+private fun ActivityFilterControls(
     tournaments: List<Tournament>,
     tournamentId: String,
     onTournament: (String) -> Unit,
@@ -444,6 +483,8 @@ private fun ActivityFiltersBar(
     onClearPeriod: () -> Unit,
     personName: String?,
     onClearPerson: () -> Unit,
+    /** True in the narrow panel at the left of the list: one column, with the chips wrapping to new lines. */
+    inPanel: Boolean = false,
 ) {
     val allLabel = stringResource(Res.string.activity_all_tournaments)
     val options = remember(tournaments, allLabel) { listOf(ALL_TOURNAMENTS to allLabel) + tournaments.map { it.id to it.name } }
@@ -479,28 +520,33 @@ private fun ActivityFiltersBar(
             }
         }
     }
-    // Any text of an entry: a player, a person, a tournament, a value.
-    val searchField: @Composable () -> Unit = {
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = onSearchText,
-            label = { Text(stringResource(Res.string.search)) },
-            singleLine = true,
-            trailingIcon = {
-                if (searchText.isNotEmpty()) {
-                    FocusedIconButton(onClick = { onSearchText("") }) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.activity_search_clear))
+    if (inPanel) {
+        Column(Modifier.fillMaxWidth().appFocusGroup(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            tournamentField(Modifier.fillMaxWidth())
+            periodGroup(Modifier.fillMaxWidth())
+            TitledFilterGroup(stringResource(Res.string.activity_filter_kind), Modifier.fillMaxWidth()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActivitySource.entries.forEach { value ->
+                        FilterChip(selected = source == value, onClick = { onSource(value) }, label = { Text(sourceLabel(value)) })
                     }
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+            }
+            TitledFilterGroup(stringResource(Res.string.activity_filter_origin), Modifier.fillMaxWidth()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = origin == null, onClick = { onOrigin(null) }, label = { Text(stringResource(Res.string.activity_origin_all)) })
+                    ActivityOrigin.entries.forEach { value ->
+                        FilterChip(selected = origin == value, onClick = { onOrigin(value) }, label = { Text(originLabel(value.wire)) })
+                    }
+                }
+            }
+            personGroup()
+        }
+        return
     }
     BoxWithConstraints(Modifier.fillMaxWidth().appFocusGroup()) {
         if (maxWidth >= WIDE_FILTERS_MIN_WIDTH) {
             // Two equal columns, so each row lines up: tournament over type on the left, period over origin on the right.
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                searchField()
                 Row(horizontalArrangement = Arrangement.spacedBy(FILTER_COLUMN_GAP), verticalAlignment = Alignment.Bottom) {
                     tournamentField(Modifier.weight(1f))
                     periodGroup(Modifier.weight(1f))
@@ -523,7 +569,6 @@ private fun ActivityFiltersBar(
         } else {
             // One column on a phone. Each filter takes one full line, and the lists of options become menus.
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                searchField()
                 tournamentField(Modifier.fillMaxWidth())
                 periodGroup(Modifier.fillMaxWidth())
                 SelectField(
@@ -596,6 +641,7 @@ private fun ColumnScope.ActivityTable(
     rowFocusRequesters: Map<String, FocusRequester>,
     hasMore: Boolean,
     loading: Boolean,
+    openEntryId: String?,
     onLoadMore: () -> Unit,
     onOpen: (ActivityEntry) -> Unit,
 ) {
@@ -603,7 +649,7 @@ private fun ColumnScope.ActivityTable(
     val listState = rememberPersistentLazyListState("activity")
     ShowTabsAtTop(listState)
     // The filters hide when the list scrolls down and show when it scrolls up or is back at its top.
-    HideOnScrollTabs { filters() }
+    HideOnScrollTabs(spaceBelow = 16.dp) { filters() }
     LazyColumnWithScrollbar(
         state = listState,
         // The list reaches the edges of the window, so its shadows take the whole width; the margins go inside.
@@ -612,14 +658,12 @@ private fun ColumnScope.ActivityTable(
         contentPadding = screenListPadding(bottom = 24.dp),
     ) {
         item(key = "title") {
-            Column(Modifier.padding(top = MtsTheme.spacing.lg, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(Res.string.app_activity), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    pluralStringResource(Res.plurals.activity_loaded_count, loadedCount, loadedCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            // No title over the list, only how many entries it has (Ernesto, 2026-12-02): the bar already says Activity.
+            Text(
+                pluralStringResource(Res.plurals.activity_loaded_count, loadedCount, loadedCount),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = MtsTheme.spacing.lg, bottom = 8.dp),
+            )
         }
         if (entries.isEmpty()) {
             if (showEmpty) {
@@ -647,6 +691,7 @@ private fun ColumnScope.ActivityTable(
                 DataTableRow(
                     modifier = rowFocusRequesters[entry.id]?.let { Modifier.focusRequester(it) } ?: Modifier,
                     onClick = { onOpen(entry) },
+                    highlighted = entry.id == openEntryId,
                 ) {
                     if (compact) {
                         // A phone shows what happened first, then where, then when and who on one small line.
@@ -712,70 +757,47 @@ private fun ColumnScope.ActivityTable(
     }
 }
 
-/** A routine detail dialog, so it keeps the standard platform width and scrolls its content. */
+/**
+ * What an entry of the log says: when, who and from where, the tournament and the table, the details and the changes.
+ * It shows in the panel at the right of the list, or over the whole screen on a narrow window.
+ */
 @Composable
-private fun ActivityEntryDialog(
+private fun ColumnScope.ActivityEntryContent(
     entry: ActivityEntry,
     canFilterByPerson: Boolean,
     onFilterByPerson: () -> Unit,
-    onDismiss: () -> Unit,
 ) {
-    val closeFocus = remember { FocusRequester() }
-    val personFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { closeFocus.requestFocus() }
-    TrackedDialog("ActivityEntry") {
-        AlertDialog(
-            modifier = Modifier.appFocusGroup(),
-            onDismissRequest = onDismiss,
-            title = { Text(actionLabel(entry.action), Modifier.fillMaxWidth(), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) },
-            text = {
-                ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp), inDialog = true) {
-                    SelectionContainer {
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(dateTime(entry.at), style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                listOf(personLabel(entry), originLabel(originOf(entry))).joinToString(" · "),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            entry.uid?.let { CopyableText(it, kind = CopiedValue.USER_ID, fontFamily = FontFamily.Monospace) }
-                            val where = whereLabel(entry)
-                            if (where.isNotBlank()) Text(where, style = MaterialTheme.typography.bodyMedium)
-                            PlayersLine(entry)
-                            entry.version?.let { CopyableText(stringResource(Res.string.activity_version, it), kind = CopiedValue.TABLE_VERSION, value = it.toString()) }
-                            if (entry.details.isNotEmpty()) {
-                                Text(stringResource(Res.string.activity_details), style = MaterialTheme.typography.titleSmall)
-                                entry.details.forEach { (key, value) -> KeyValueRow(key, value) }
-                            }
-                            if (entry.isTableSave) {
-                                Text(stringResource(Res.string.activity_changes), style = MaterialTheme.typography.titleSmall)
-                                if (entry.changes.isEmpty()) {
-                                    Text(stringResource(Res.string.activity_no_changes), style = MaterialTheme.typography.bodySmall)
-                                } else {
-                                    entry.changes.forEach { ChangeRow(it) }
-                                }
-                            }
-                        }
-                    }
-                    MtsDialogScrollButtons {
-                        FocusedButton(
-                            onClick = onDismiss,
-                            focusRequester = closeFocus,
-                            buttonModifier = if (canFilterByPerson) Modifier.focusLoop(previous = personFocus, next = personFocus) else Modifier,
-                        ) { ButtonText(stringResource(Res.string.close)) }
-
-                        if (canFilterByPerson) {
-                            FocusedTextButton(
-                                onClick = onFilterByPerson,
-                                focusRequester = personFocus,
-                                buttonModifier = Modifier.focusLoop(previous = closeFocus, next = closeFocus),
-                            ) { ButtonText(stringResource(Res.string.activity_only_person)) }
-                        }
-                    }
+    SelectionContainer {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(dateTime(entry.at), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                listOf(personLabel(entry), originLabel(originOf(entry))).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            entry.uid?.let { CopyableText(it, kind = CopiedValue.USER_ID, fontFamily = FontFamily.Monospace) }
+            val where = whereLabel(entry)
+            if (where.isNotBlank()) Text(where, style = MaterialTheme.typography.bodyMedium)
+            PlayersLine(entry)
+            entry.version?.let { CopyableText(stringResource(Res.string.activity_version, it), kind = CopiedValue.TABLE_VERSION, value = it.toString()) }
+            if (entry.details.isNotEmpty()) {
+                Text(stringResource(Res.string.activity_details), style = MaterialTheme.typography.titleSmall)
+                entry.details.forEach { (key, value) -> KeyValueRow(key, value) }
+            }
+            if (entry.isTableSave) {
+                Text(stringResource(Res.string.activity_changes), style = MaterialTheme.typography.titleSmall)
+                if (entry.changes.isEmpty()) {
+                    Text(stringResource(Res.string.activity_no_changes), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    entry.changes.forEach { ChangeRow(it) }
                 }
-            },
-            confirmButton = ButtonsInContent,
-        )
+            }
+        }
+    }
+    if (canFilterByPerson) {
+        FocusedOutlinedButton(onClick = onFilterByPerson, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            ButtonText(stringResource(Res.string.activity_only_person))
+        }
     }
 }
 

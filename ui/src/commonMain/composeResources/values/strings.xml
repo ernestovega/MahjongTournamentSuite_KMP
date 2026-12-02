@@ -44,6 +44,18 @@
     <string name="profile_ema_number_info">Only an admin can change the EMA number.\nThe admin does this in the user management screen.</string>
     <string name="profile_ema_number_none">No EMA number</string>
     <string name="profile_alias_info">Your alias is private: only you and the organizers see it.\nIt helps tell apart people with the same name.\nIt never shows in rankings, statistics or other public places.</string>
+    <string name="profile_food">Food restrictions</string>
+    <string name="profile_food_info">Private: only you see them here.\nEach registration starts with them, and you can change them there: you choose whether the change is saved here too.\nThe organizers only see what each of your registrations says.</string>
+    <string name="food_scope_title_registration">Where should this change go?</string>
+    <string name="food_scope_title_profile">Change them in your registrations too?</string>
+    <string name="food_scope_text">Your food restrictions are now different from the ones in your profile.</string>
+    <string name="food_scope_only_here">Only for this tournament</string>
+    <string name="food_scope_profile">In my profile too</string>
+    <string name="food_scope_profile_hint">Your next registrations will start with them.</string>
+    <string name="food_scope_others">Change them in your other registrations too:</string>
+    <string name="food_scope_others_profile">The organizers of these tournaments read what each of your registrations says. Choose the ones that change too:</string>
+    <string name="food_scope_none">No restrictions</string>
+    <string name="profile_food_consent">I agree that the app keeps this information to fill in my registrations.</string>
     <string name="profile_public_photo">Show my photo publicly</string>
     <string name="profile_public_photo_info">Your photo shows publicly in rankings, statistics and registration lists.\n\nWithout your own photo, the one of your EMA player is used.\nWithout either, no photo is shown.\n\nTurn this off to show no photo at all, neither yours nor the EMA one.</string>
     <string name="photo_public_notice_title">Good to know</string>
@@ -528,7 +540,6 @@
     <string name="profile_delete_account_title">Delete your account?</string>
     <string name="profile_delete_account_message">Your account is deleted for good: the sign-in, the email, the alias and the photo. Your EMA player and your tournament results remain. This cannot be undone.</string>
     <string name="profile_delete_account_confirm">Delete</string>
-    <string name="privacy_policy">Privacy policy</string>
     <string name="stat_best_hand_points">Most points from one hand</string>
     <string name="stat_average_hands_per_table">Avg. hands per table</string>
     <string name="app_switch_to_admin">Manager app</string>
@@ -544,7 +555,6 @@
     <string name="rounds_round_n">Round %1$d</string>
     <string name="rounds_cumulative_note">Lines: everything up to each round. Dots: that round alone.</string>
     <string name="rounds_points_detail">Round %1$d · Table %2$d · Place %3$d · %4$s points · Score %5$d</string>
-    <string name="rounds_hands_detail">Round %1$d · %2$d of %3$d tables · %4$d hands · %5$d drawn · %6$d penalties</string>
     <string name="rounds_empty_detail">Round %1$d · No finished table yet</string>
     <string name="rounds_avg_hand_value">Avg. hand value</string>
     <string name="rounds_place_points_detail">Round %1$d · Place %2$d of %3$d · %4$s table points</string>

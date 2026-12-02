@@ -43,6 +43,18 @@
     <string name="profile_ema_number_info">Bara en administratör kan ändra EMA-numret.\nDet görs i användarhanteringen.</string>
     <string name="profile_ema_number_none">Inget EMA-nummer</string>
     <string name="profile_alias_info">Ditt alias är privat: bara du och arrangörerna ser det.\nDet hjälper till att skilja på personer med samma namn.\nDet visas aldrig i rankningar, statistik eller på andra offentliga ställen.</string>
+    <string name="profile_food">Matrestriktioner</string>
+    <string name="profile_food_info">Privat: här ser bara du dem.\nVarje anmälan börjar med dem och du kan ändra dem där: du väljer om ändringen även sparas här.\nArrangörerna ser bara det som står i var och en av dina anmälningar.</string>
+    <string name="food_scope_title_registration">Var ska ändringen gälla?</string>
+    <string name="food_scope_title_profile">Ändra dem i dina anmälningar också?</string>
+    <string name="food_scope_text">Dina matrestriktioner skiljer sig nu från dem i din profil.</string>
+    <string name="food_scope_only_here">Bara för den här turneringen</string>
+    <string name="food_scope_profile">Även i min profil</string>
+    <string name="food_scope_profile_hint">Dina nästa anmälningar börjar med dem.</string>
+    <string name="food_scope_others">Ändra dem även i dina andra anmälningar:</string>
+    <string name="food_scope_others_profile">Arrangörerna av dessa turneringar ser vad som står i var och en av dina anmälningar. Välj vilka som också ska ändras:</string>
+    <string name="food_scope_none">Inga restriktioner</string>
+    <string name="profile_food_consent">Jag godkänner att appen sparar uppgiften för att fylla i mina anmälningar.</string>
     <string name="profile_public_photo">Visa mitt foto offentligt</string>
     <string name="profile_public_photo_info">Ditt foto syns offentligt i rankningar, statistik och anmälningslistor.\n\nUtan eget foto används fotot från din EMA-spelare.\nUtan något av dem visas inget foto.\n\nStäng av detta för att inte visa något foto alls, varken ditt eller EMA:s.</string>
     <string name="photo_public_notice_title">Bra att veta</string>
@@ -276,7 +288,6 @@
     <string name="profile_delete_account_title">Radera ditt konto?</string>
     <string name="profile_delete_account_message">Ditt konto raderas för gott: inloggningen, e-postadressen, aliaset och fotot. Din EMA-spelare och dina turneringsresultat finns kvar. Det går inte att ångra.</string>
     <string name="profile_delete_account_confirm">Radera</string>
-    <string name="privacy_policy">Integritetspolicy</string>
     <string name="stat_best_hand_points">Flest poäng på en hand</string>
     <string name="stat_average_hands_per_table">Snitt händer per bord</string>
     <string name="app_switch_to_admin">Managerapp</string>
@@ -292,7 +303,6 @@
     <string name="rounds_round_n">Omgång %1$d</string>
     <string name="rounds_cumulative_note">Linjer: allt fram till varje omgång. Punkter: bara den omgången.</string>
     <string name="rounds_points_detail">Omgång %1$d · Bord %2$d · Plats %3$d · %4$s poäng · Resultat %5$d</string>
-    <string name="rounds_hands_detail">Omgång %1$d · %2$d av %3$d bord · %4$d händer · %5$d oavgjorda · %6$d straff</string>
     <string name="rounds_empty_detail">Omgång %1$d · Inget avslutat bord än</string>
     <string name="rounds_avg_hand_value">Snittvärde per hand</string>
     <string name="rounds_place_points_detail">Omgång %1$d · Plats %2$d av %3$d · %4$s bordspoäng</string>

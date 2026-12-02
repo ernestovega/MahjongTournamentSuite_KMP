@@ -43,6 +43,18 @@
     <string name="profile_ema_number_info">Изменить номер EMA может только администратор.\nОн делает это на экране управления пользователями.</string>
     <string name="profile_ema_number_none">Нет номера EMA</string>
     <string name="profile_alias_info">Ваш псевдоним виден только вам и организаторам.\nОн помогает различать людей с одинаковыми именами.\nОн никогда не показывается в рейтингах, статистике и других публичных местах.</string>
+    <string name="profile_food">Ограничения в питании</string>
+    <string name="profile_food_info">Это видите только вы.\nКаждая регистрация начинается с них, и там их можно изменить: вы решаете, сохранять ли изменение и здесь.\nОрганизаторы видят только то, что указано в каждой вашей регистрации.</string>
+    <string name="food_scope_title_registration">Где сохранить это изменение?</string>
+    <string name="food_scope_title_profile">Изменить и в ваших регистрациях?</string>
+    <string name="food_scope_text">Ваши ограничения в питании теперь отличаются от указанных в профиле.</string>
+    <string name="food_scope_only_here">Только для этого турнира</string>
+    <string name="food_scope_profile">И в моём профиле</string>
+    <string name="food_scope_profile_hint">Ваши следующие регистрации начнутся с них.</string>
+    <string name="food_scope_others">Изменить и в других ваших регистрациях:</string>
+    <string name="food_scope_others_profile">Организаторы этих турниров видят то, что указано в каждой вашей регистрации. Выберите, где изменить:</string>
+    <string name="food_scope_none">Без ограничений</string>
+    <string name="profile_food_consent">Я согласен, чтобы приложение хранило эти данные для заполнения моих регистраций.</string>
     <string name="profile_public_photo">Показывать моё фото публично</string>
     <string name="profile_public_photo_info">Ваше фото видно всем в рейтингах, статистике и списках участников.\n\nЕсли своего фото нет, используется фото вашего игрока EMA.\nЕсли нет ни одного, фото не показывается.\n\nВыключите, чтобы не показывать никакого фото: ни вашего, ни фото EMA.</string>
     <string name="photo_public_notice_title">Полезно знать</string>
@@ -282,7 +294,6 @@
     <string name="profile_delete_account_title">Удалить учётную запись?</string>
     <string name="profile_delete_account_message">Учётная запись удаляется навсегда: вход, адрес почты, псевдоним и фото. Ваш игрок EMA и результаты турниров сохраняются. Это действие нельзя отменить.</string>
     <string name="profile_delete_account_confirm">Удалить</string>
-    <string name="privacy_policy">Политика конфиденциальности</string>
     <string name="stat_best_hand_points">Больше всего очков за одну руку</string>
     <string name="stat_average_hands_per_table">Ср. раздач за столом</string>
     <string name="app_switch_to_admin">Приложение менеджера</string>
@@ -298,7 +309,6 @@
     <string name="rounds_round_n">Раунд %1$d</string>
     <string name="rounds_cumulative_note">Линии: всё до каждого раунда. Точки: только этот раунд.</string>
     <string name="rounds_points_detail">Раунд %1$d · Стол %2$d · Место %3$d · %4$s очк. · Счёт %5$d</string>
-    <string name="rounds_hands_detail">Раунд %1$d · %2$d из %3$d столов · %4$d раздач · %5$d ничьих · %6$d штрафов</string>
     <string name="rounds_empty_detail">Раунд %1$d · Завершённых столов пока нет</string>
     <string name="rounds_avg_hand_value">Ср. стоимость руки</string>
     <string name="rounds_place_points_detail">Раунд %1$d · Место %2$d из %3$d · %4$s очк. за стол</string>

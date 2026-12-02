@@ -44,6 +44,18 @@
     <string name="profile_ema_number_info">Solo un administrador puede cambiar el número EMA.\nLo hace en la pantalla de gestión de usuarios.</string>
     <string name="profile_ema_number_none">Sin número EMA</string>
     <string name="profile_alias_info">Tu alias es privado: solo lo ves tú y los organizadores.\nSirve para distinguir a personas con el mismo nombre.\nNunca se muestra en rankings, estadísticas ni otros lugares públicos.</string>
+    <string name="profile_food">Restricciones alimentarias</string>
+    <string name="profile_food_info">Privado: aquí solo las ves tú.\nCada inscripción empieza con ellas y puedes cambiarlas allí: tú eliges si el cambio se guarda también aquí.\nLa organización solo ve lo que dice cada una de tus inscripciones.</string>
+    <string name="food_scope_title_registration">¿Dónde guardas este cambio?</string>
+    <string name="food_scope_title_profile">¿Cambiarlas también en tus inscripciones?</string>
+    <string name="food_scope_text">Tus restricciones alimentarias ahora son distintas de las de tu perfil.</string>
+    <string name="food_scope_only_here">Solo para este torneo</string>
+    <string name="food_scope_profile">También en mi perfil</string>
+    <string name="food_scope_profile_hint">Tus próximas inscripciones empezarán con ellas.</string>
+    <string name="food_scope_others">Cambiarlas también en tus otras inscripciones:</string>
+    <string name="food_scope_others_profile">La organización de cada uno de estos torneos ve lo que dice tu inscripción. Elige en cuáles cambiarlas también:</string>
+    <string name="food_scope_none">Sin restricciones</string>
+    <string name="profile_food_consent">Acepto que la app guarde esta información para rellenar mis inscripciones.</string>
     <string name="profile_public_photo">Mostrar mi foto en público</string>
     <string name="profile_public_photo_info">Tu foto se ve en público en rankings, estadísticas y listas de inscritos.\n\nSi no tienes foto propia, se usa la de tu jugador EMA.\nSi no hay ninguna, no se muestra foto.\n\nDesactívalo para no mostrar ninguna foto, ni la tuya ni la de la EMA.</string>
     <string name="photo_public_notice_title">Debes saber</string>
@@ -528,7 +540,6 @@
     <string name="profile_delete_account_title">¿Eliminar tu cuenta?</string>
     <string name="profile_delete_account_message">Tu cuenta se elimina para siempre: el acceso, el correo, el alias y la foto. Tu jugador EMA y tus resultados de torneos se conservan. No se puede deshacer.</string>
     <string name="profile_delete_account_confirm">Eliminar</string>
-    <string name="privacy_policy">Política de privacidad</string>
     <string name="stat_best_hand_points">Más puntos en una mano</string>
     <string name="stat_average_hands_per_table">Media de manos por mesa</string>
     <string name="app_switch_to_admin">App de gestión</string>
@@ -544,7 +555,6 @@
     <string name="rounds_round_n">Ronda %1$d</string>
     <string name="rounds_cumulative_note">Líneas: acumulado hasta cada ronda. Puntos: solo esa ronda.</string>
     <string name="rounds_points_detail">Ronda %1$d · Mesa %2$d · Puesto %3$d · %4$s puntos · Score %5$d</string>
-    <string name="rounds_hands_detail">Ronda %1$d · %2$d de %3$d mesas · %4$d manos · %5$d empates · %6$d penalizaciones</string>
     <string name="rounds_empty_detail">Ronda %1$d · Aún sin mesas terminadas</string>
     <string name="rounds_avg_hand_value">Valor medio de la mano</string>
     <string name="rounds_place_points_detail">Ronda %1$d · Puesto %2$d de %3$d · %4$s puntos de mesa</string>

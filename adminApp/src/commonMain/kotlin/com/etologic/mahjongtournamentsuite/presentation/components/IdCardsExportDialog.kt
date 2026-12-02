@@ -222,38 +222,18 @@ fun IdCardsExportDialog(
 
     val compact = LocalCompactLayout.current
 
+    val restore = {
+        // The names of the staff are data, not settings, so they stay.
+        layout = IdCardSheetLayout(staffNames = layout.staffNames)
+        widthText = layout.cardWidthMm().oneDecimal()
+        heightText = layout.cardHeightMm().oneDecimal()
+    }
+
     TrackedDialog("CreateIdCards") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(stringResource(Res.string.create_id_cards), modifier = Modifier.weight(1f, fill = false))
-                    val restore = {
-                        // The names of the staff are data, not settings, so they stay.
-                        layout = IdCardSheetLayout(staffNames = layout.staffNames)
-                        widthText = layout.cardWidthMm().oneDecimal()
-                        heightText = layout.cardHeightMm().oneDecimal()
-                    }
-                    val restoreLabel = stringResource(Res.string.restore_settings)
-                    if (compact) {
-                        // On a phone the title takes the width, so the button keeps only its icon.
-                        AppTooltipBox(restoreLabel) {
-                            FocusedIconButton(onClick = restore) {
-                                Icon(Icons.Default.RestartAlt, contentDescription = restoreLabel)
-                            }
-                        }
-                    } else {
-                        FocusedTextButton(onClick = restore) {
-                            Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                            ButtonText(restoreLabel, modifier = Modifier.padding(start = MtsTheme.spacing.sm))
-                        }
-                    }
-                }
-            },
+            // The title is centered as in every dialog; restoring the settings is a button at the end (Ernesto, 2026-12-02).
+            title = { MtsDialogTitle(stringResource(Res.string.create_id_cards)) },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),
@@ -357,7 +337,7 @@ fun IdCardsExportDialog(
                         if (layout.backs) SheetSketch(effective, title = stringResource(Res.string.back_sheet), back = true)
                     }
                     // The back is one choice, so "no back" and "repeat the front" cannot be chosen together.
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         SelectField(
                             label = stringResource(Res.string.card_back),
                             options = listOf(
@@ -367,9 +347,9 @@ fun IdCardsExportDialog(
                             ),
                             selected = layout.backChoice(),
                             onSelect = { layout = layout.withBackChoice(it) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.fillMaxWidth(),
                         )
-                        InfoTooltipIcon(stringResource(Res.string.card_back_help), iconSize = 18.dp)
+                        HelpText(stringResource(Res.string.card_back_help), Modifier.padding(horizontal = 4.dp))
                     }
                     // The checkboxes use a smaller touch target, so the lines stay close to each other.
                     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 32.dp) {
@@ -405,6 +385,10 @@ fun IdCardsExportDialog(
                             ButtonText(stringResource(Res.string.create_pdf))
                         }
 
+                        FocusedOutlinedButton(onClick = restore) {
+                            Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            ButtonText(stringResource(Res.string.restore_settings), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
+                        }
                         FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
@@ -428,14 +412,14 @@ private fun IdCardSheetLayout.withBackChoice(choice: BackChoice): IdCardSheetLay
     backSameAsFront = choice == BackChoice.SAME_AS_FRONT,
 )
 
-/** A checkbox with a short label and its explanation in the tooltip of an info icon. */
+/** A checkbox with a short label and its explanation always visible under the label. */
 @Composable
 private fun CheckboxLine(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String, help: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        MtsCheckboxRow(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.weight(1f, fill = false)) {
-            Text(label, modifier = Modifier.weight(1f, fill = false))
+    MtsCheckboxRow(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label)
+            HelpText(help)
         }
-        InfoTooltipIcon(help, iconSize = 18.dp)
     }
 }
 
@@ -500,10 +484,8 @@ private fun StaffNames(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.staff_names), style = MaterialTheme.typography.labelLarge)
-            InfoTooltipIcon(stringResource(Res.string.staff_names_help), iconSize = 18.dp)
-        }
+        Text(stringResource(Res.string.staff_names), style = MaterialTheme.typography.labelLarge)
+        HelpText(stringResource(Res.string.staff_names_help))
         val removeLabel = stringResource(Res.string.remove_person)
         names.forEachIndexed { index, name ->
             val tooLong = name.trim().length > IdCardSheetLayout.MAX_STAFF_NAME_LENGTH
@@ -589,10 +571,10 @@ private fun SheetCounter(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-        // The explanation lives in the tooltip of the info icon, so each counter takes one line.
-        Row(modifier = Modifier.padding(start = 8.dp).weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f, fill = false))
-            InfoTooltipIcon(help, iconSize = 18.dp)
+        // The explanation is always visible under the label.
+        Column(modifier = Modifier.padding(start = 8.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label)
+            HelpText(help)
         }
         val removeLabel = stringResource(Res.string.remove_a_sheet)
         AppTooltipBox(removeLabel) {
@@ -623,7 +605,7 @@ private fun SheetCounter(
 private fun SheetSketch(layout: IdCardSheetLayout, title: String, back: Boolean) {
     val grid = layout.grid()
     val outline = MaterialTheme.colorScheme.outline
-    val cardFill = MaterialTheme.colorScheme.primary.copy(alpha = if (back) 0.12f else 0.25f)
+    val cardFill = if (back) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.secondaryContainer
     val textColor = MaterialTheme.colorScheme.onSurface
     val textMeasurer = rememberTextMeasurer()
     val sketchHeight = 160.dp

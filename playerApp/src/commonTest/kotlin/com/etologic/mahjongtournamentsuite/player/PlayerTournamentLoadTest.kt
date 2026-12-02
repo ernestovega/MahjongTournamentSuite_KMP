@@ -218,6 +218,8 @@ private class GatedAuthRepository(private val server: GatedServer) : AuthReposit
     override suspend fun removePhoto(): AppResult<UserProfile> = error("unused")
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = error("unused")
+    override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = error("unused")
     override suspend fun deleteAccount(): AppResult<Unit> = error("unused")
 }
 

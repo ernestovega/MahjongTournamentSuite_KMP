@@ -338,7 +338,10 @@ class PlayerCountUiTest {
         val shown = { (1..20).filter { onAllNodesWithTag("playerCountSlot-$it").fetchSemanticsNodes().isNotEmpty() } }
         onNodeWithTag("playerCountSearch").performTextInput("team 4")
         waitForIdle()
-        assertEquals(listOf(13, 14, 15, 16), shown())
+        // The explanation above the list takes room, so the list may show only the first rows of the team in view.
+        val found = shown()
+        assertEquals(13, found.firstOrNull())
+        assertTrue(found.all { it in 13..16 }, "only the people of Team 4: $found")
     }
 
     @Test

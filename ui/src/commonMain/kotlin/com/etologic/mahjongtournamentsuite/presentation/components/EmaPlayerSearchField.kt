@@ -9,19 +9,25 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEmaPick
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberEmaPickTracking
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 
 /** How many EMA players the search suggests at most, so the list stays short while the person types. */
@@ -46,8 +52,8 @@ fun searchEmaPlayers(players: List<Player>, query: String, limit: Int = EMA_SEAR
 
 /**
  * A search field that suggests EMA players while the person types their name or number, below the field.
- * Tapping a suggestion picks it. The registration dialog of the Player app and the account editor of the
- * Admin app share it.
+ * Tapping a suggestion, or Enter for the first one, picks it. Every field of an EMA number shares it: the
+ * registration dialogs, the account editor and the places of a tournament.
  *
  * [unavailableReason] greys out a player that can't be picked, with the reason below its name (for example,
  * another account already has it).
@@ -68,27 +74,47 @@ fun EmaPlayerSearchField(
     fieldTag: String = "ema-search",
     unavailableReason: @Composable (Player) -> String? = { null },
 ) {
+    val matches = if (query.isBlank()) emptyList() else searchEmaPlayers(players, query)
+    val reasons = matches.map { unavailableReason(it) }
+    val firstAvailable = matches.indices.firstOrNull { reasons[it] == null }?.let(matches::get)
+    val trackPick = rememberEmaPickTracking()
     Column(modifier) {
-        OutlinedTextField(
+        // Inside FieldTitlesAbove the label is a title above the field, as in the forms.
+        MtsOutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            label = label?.let { { Text(it) } },
+            title = label,
             placeholder = placeholder?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             supportingText = supportingText?.let { { Text(it) } },
             singleLine = true,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            // The focus, the keys and the tag go on the field itself, also when its title is above it.
+            fieldModifier = Modifier
                 .let { if (focusRequester != null) it.focusRequester(focusRequester) else it }
+                // Enter picks the first player that can be picked, so a keyboard needs no mouse.
+                .onPreviewKeyEvent { event ->
+                    val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (enter && event.type == KeyEventType.KeyDown && enabled && firstAvailable != null) {
+                        trackPick(TelemetryEmaPick.ENTER)
+                        onPick(firstAvailable)
+                        true
+                    } else {
+                        false
+                    }
+                }
                 .testTag(fieldTag),
         )
         if (query.isNotBlank()) {
-            val matches = searchEmaPlayers(players, query)
             Column(Modifier.heightIn(max = 280.dp).testTag("ema-search-suggestions")) {
-                matches.forEach { player ->
-                    val reason = unavailableReason(player)
+                matches.forEachIndexed { index, player ->
+                    val reason = reasons[index]
                     Row(
                         Modifier.fillMaxWidth()
-                            .clickable(enabled = enabled && reason == null) { onPick(player) }
+                            .clickable(enabled = enabled && reason == null) {
+                                trackPick(TelemetryEmaPick.SUGGESTION)
+                                onPick(player)
+                            }
                             .padding(vertical = 8.dp)
                             .testTag("ema-suggestion-${player.emaId}"),
                         verticalAlignment = Alignment.CenterVertically,

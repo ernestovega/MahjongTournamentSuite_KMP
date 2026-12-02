@@ -1,5 +1,8 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusIfAttached
 import kotlinx.coroutines.async
 import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
@@ -20,6 +23,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CUR
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.struckThrough
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
@@ -29,6 +33,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_filters
 import mahjongtournamentsuite.adminapp.generated.resources.players_filters_count
 import mahjongtournamentsuite.adminapp.generated.resources.players_not_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_select_player
+import mahjongtournamentsuite.adminapp.generated.resources.selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.send_count_label
 import mahjongtournamentsuite.adminapp.generated.resources.players_show_n
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton as OutlinedButton
@@ -46,7 +51,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
@@ -56,7 +60,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -157,7 +160,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.assign
 import mahjongtournamentsuite.adminapp.generated.resources.assign_all_before_id_cards
 import mahjongtournamentsuite.adminapp.generated.resources.assign_all_before_id_list
 import mahjongtournamentsuite.adminapp.generated.resources.clear
-import mahjongtournamentsuite.adminapp.generated.resources.clear_search
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.edit_account
 import mahjongtournamentsuite.adminapp.generated.resources.edit_email
@@ -173,7 +175,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.round
 import mahjongtournamentsuite.adminapp.generated.resources.save
 import mahjongtournamentsuite.adminapp.generated.resources.save_id_cards
 import mahjongtournamentsuite.adminapp.generated.resources.save_id_list
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.substitute
 import mahjongtournamentsuite.adminapp.generated.resources.substitution
 import mahjongtournamentsuite.adminapp.generated.resources.tables
@@ -194,6 +195,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 
 /** Links generated tournament slots to players in the shared base. */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     val playerLabel = rememberTemplate(Res.string.player_n)
     val saveIdCardsTitle = stringResource(Res.string.save_id_cards)
@@ -517,21 +519,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         if (detailSlotId != null && detailSlotId !in ids) detailSlotId = null
     }
     val assignedEmaIds = remember(players) { players.mapNotNullTo(mutableSetOf()) { it.assignedEmaId } }
-    val filteredBasePlayers = remember(basePlayers, countries, assignmentSearchQuery, assignedEmaIds) {
-        val query = normalizeSearchText(assignmentSearchQuery.trim())
-        // A deactivated EMA player is not offered for new seats. Its existing seats keep it.
-        val availablePlayers = basePlayers.filterNot { it.emaId in assignedEmaIds || it.disabled }
-        if (query.isEmpty()) {
-            availablePlayers
-        } else {
-            availablePlayers.filter { player ->
-                val countryName = countries.firstOrNull { it.code == player.country }?.name.orEmpty()
-                normalizeSearchText(player.displayName).contains(query) ||
-                    normalizeSearchText(player.emaId).contains(query) ||
-                    normalizeSearchText(player.country).contains(query) ||
-                    normalizeSearchText(countryName).contains(query)
-            }
-        }
+    // A place takes an EMA player that has no place yet. A deactivated EMA player is not offered for new seats; its
+    // existing seats keep it. The search of the dialog filters them by name or number.
+    val assignableBasePlayers = remember(basePlayers, assignedEmaIds) {
+        basePlayers.filterNot { it.emaId in assignedEmaIds || it.disabled }
     }
     val assignmentSlot = assignmentSlotId?.let { id -> players.firstOrNull { it.id == id } }
     val clearAssignmentSlot = clearAssignmentSlotId?.let { id -> players.firstOrNull { it.id == id } }
@@ -656,7 +647,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     if (assignmentSlot != null) {
         AssignEmaPlayerDialog(
             slotId = assignmentSlot.id,
-            players = filteredBasePlayers,
+            players = assignableBasePlayers,
             searchQuery = assignmentSearchQuery,
             onSearchQueryChange = { assignmentSearchQuery = it },
             onAssign = { player -> assign(assignmentSlot.id, player) },
@@ -918,6 +909,13 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                         modifier = Modifier.width(PlayersPanelWidth).fillMaxHeight(),
                         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp),
                     ) {
+                        // With the panel at the left, the search of the list goes on top of it (Ernesto, 2026-12-02).
+                        AdminSearchField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            onClear = { searchFocusRequester.requestFocusIfAttached() },
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp).focusRequester(searchFocusRequester),
+                        )
                         PlayersFilterPanel(
                             grouping = grouping,
                             onGroupingChange = { groupingName = it.name },
@@ -973,45 +971,33 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     onDismiss = { idCardsDialogOpen = false },
                                 )
                             }
-                            SectionCard(container = false) {
-                                if (players.isNotEmpty()) {
-                                    HideOnScrollTabs {
+                            // The gap under the search hides with it (HideOnScrollTabs), so the section adds none.
+                            SectionCard(container = false, verticalSpacing = 0.dp) {
+                                if (players.isNotEmpty() && !showPanel) {
+                                    HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) {
                                         Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                                            OutlinedTextField(
+                                            AdminSearchField(
                                                 value = searchQuery,
                                                 onValueChange = { searchQuery = it },
-                                                label = { Text(stringResource(Res.string.search)) },
-                                                singleLine = true,
-                                                trailingIcon = if (searchQuery.isNotEmpty()) {
-                                                    {
-                                                        IconButton(onClick = {
-                                                            searchQuery = ""
-                                                            searchFocusRequester.requestFocus()
-                                                        }) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search)) }
-                                                    }
-                                                } else {
-                                                    null
-                                                },
+                                                onClear = { searchFocusRequester.requestFocusIfAttached() },
                                                 modifier = Modifier.weight(1f).focusRequester(searchFocusRequester),
                                             )
                                             // Without the panel, the groups and the filters open over the whole screen.
-                                            if (!showPanel) {
-                                                OutlinedButton(onClick = { filtersOpen = true }) {
-                                                    Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
-                                                    ButtonText(
-                                                        if (filters.isEmpty) stringResource(Res.string.players_filters) else stringResource(Res.string.players_filters_count, filters.activeCount),
-                                                        Modifier.padding(start = 8.dp),
-                                                    )
-                                                }
+                                            OutlinedButton(onClick = { filtersOpen = true }) {
+                                                Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                ButtonText(
+                                                    if (filters.isEmpty) stringResource(Res.string.players_filters) else stringResource(Res.string.players_filters_count, filters.activeCount),
+                                                    Modifier.padding(start = 8.dp),
+                                                )
                                             }
                                         }
                                     }
                                 }
                                 if (players.isEmpty() && !loading) {
-                                    AppEmptyState(Icons.Default.People, stringResource(Res.string.no_players_yet), stringResource(Res.string.no_generated_players), compact = true)
+                                    AppEmptyState(Icons.Default.People, stringResource(Res.string.no_players_yet), stringResource(Res.string.no_generated_players), Modifier.padding(bottom = MtsTheme.spacing.md), compact = true)
                                 }
                                 if (players.isNotEmpty() && orderedPlayers.isEmpty() && !loading) {
-                                    AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.no_tournament_players_match), compact = true)
+                                    AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.no_tournament_players_match), Modifier.padding(bottom = MtsTheme.spacing.md), compact = true)
                                 }
                                 val compact = compactLayout
                                 // Account and Paid take only the width of their titles, so the tables get the rest (Ernesto, 30-nov-2026).
@@ -1037,9 +1023,14 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     val tablesOnSecondLine = !stripBeside && tableRounds.isNotEmpty() && orderedPlayers.isNotEmpty()
                                     Column(Modifier.fillMaxWidth()) {
                                         if (orderedPlayers.isNotEmpty() || (grouping == PlayersGrouping.TABLE && tablesRound != null)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                            FlowRow(
+                                                Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                itemVerticalAlignment = Alignment.CenterVertically,
+                                            ) {
                                                 if (orderedPlayers.isNotEmpty()) {
-                                                    // The box selects every player that the list shows; the count says how many it shows.
+                                                    // The box selects every player that the list shows; the count says how many it shows,
+                                                    // and after a "·" how many are selected (Ernesto, 2026-12-02).
                                                     SelectShownCheckbox(
                                                         shownCount = orderedPlayers.size,
                                                         selectedCount = orderedPlayers.count { it.id in selectedIds },
@@ -1048,17 +1039,18 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         onClear = { selectedIds = selectedIds - orderedPlayers.map { it.id }.toSet() },
                                                         label = stringResource(Res.string.players_count_shown, orderedPlayers.size),
                                                     )
+                                                    Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    Text(stringResource(Res.string.selected_count, selectedIds.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
+                                                Spacer(Modifier.weight(1f))
                                                 // The groups by table show the tables of one round, chosen here.
-                                                Box(Modifier.weight(1f).padding(start = 8.dp), contentAlignment = Alignment.CenterEnd) {
-                                                    if (grouping == PlayersGrouping.TABLE && tablesRound != null) {
-                                                        TablesRoundSelector(
-                                                            round = tablesRound,
-                                                            rounds = tableRounds,
-                                                            inPlayRound = currentRound,
-                                                            onRoundChange = { chosenTablesRound = it },
-                                                        )
-                                                    }
+                                                if (grouping == PlayersGrouping.TABLE && tablesRound != null) {
+                                                    TablesRoundSelector(
+                                                        round = tablesRound,
+                                                        rounds = tableRounds,
+                                                        inPlayRound = currentRound,
+                                                        onRoundChange = { chosenTablesRound = it },
+                                                    )
                                                 }
                                                 if (tablesOnSecondLine) {
                                                     TextButton(
@@ -1073,6 +1065,21 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         Spacer(Modifier.width(4.dp))
                                                         ButtonText(stringResource(if (tablesFolded) Res.string.players_show_tables else Res.string.players_hide_tables))
                                                     }
+                                                }
+                                                // The actions on the selected players, at the end of the line as in Users. A phone has no
+                                                // room for them while nothing is selected.
+                                                if (orderedPlayers.isNotEmpty() && (!compact || selectedIds.isNotEmpty())) {
+                                                    val selectedSlots = players.filter { it.id in selectedIds }
+                                                    val plan = planSend(selectedSlots)
+                                                    val unpaidEmaIds = selectedSlots.mapNotNull { slot -> slot.assignedEmaId?.takeIf { paidByEmaId?.get(it) == false } }
+                                                    PlayersBulkActions(
+                                                        unpaidCount = unpaidEmaIds.size,
+                                                        plan = plan,
+                                                        busy = !actionsEnabled,
+                                                        onInvite = { sendPlan = plan.onlyInvitations() },
+                                                        onRemind = { sendPlan = plan.onlyReminders() },
+                                                        onMarkPaid = if (canMarkPaid && showPayment) ({ markPaid(unpaidEmaIds) }) else null,
+                                                    )
                                                 }
                                             }
                                         }
@@ -1399,21 +1406,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                 }
                             }
                         }
-                    }
-                    if (selectedIds.isNotEmpty()) {
-                        val selectedSlots = players.filter { it.id in selectedIds }
-                        val plan = planSend(selectedSlots)
-                        val unpaidEmaIds = selectedSlots.mapNotNull { slot -> slot.assignedEmaId?.takeIf { paidByEmaId?.get(it) == false } }
-                        PlayersSelectionBar(
-                            selectedCount = selectedSlots.size,
-                            plan = plan,
-                            busy = !actionsEnabled,
-                            onInvite = { sendPlan = plan.onlyInvitations() },
-                            onRemind = { sendPlan = plan.onlyReminders() },
-                            onMarkPaid = if (canMarkPaid && unpaidEmaIds.isNotEmpty()) ({ markPaid(unpaidEmaIds) }) else null,
-                            onClear = { selectedIds = emptySet() },
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 16.dp),
-                        )
                     }
                 }
                 if (detailSlot != null && detailBeside) {

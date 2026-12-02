@@ -325,7 +325,6 @@ data class PlayerDto(
      * registry have it; the answer of a create or an update does not, and the list is read again after it.
      */
     val publicPhotoUrl: String? = null,
-    val hiddenFromPublic: Boolean = false,
     val disabled: Boolean = false,
     val createdAt: String? = null,
     val updatedAt: String? = null,
@@ -350,7 +349,6 @@ data class UpdatePlayerRequestDto(
     val firstName: String,
     val lastName: String,
     val country: String,
-    val hiddenFromPublic: Boolean = false,
     val disabled: Boolean = false,
 )
 
@@ -602,6 +600,12 @@ data class RoundClockDto(
     val pausedAtMs: Long? = null,
     val pausedMs: Long = 0,
     val adjustMs: Long = 0,
+)
+
+/** The time of the server, never cached: the apps set their clock by it. */
+@Serializable
+data class ServerTimeDto(
+    val serverNowMs: Long,
 )
 
 @Serializable

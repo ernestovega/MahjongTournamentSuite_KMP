@@ -8,6 +8,8 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -15,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -45,6 +50,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.cacheFirst
 import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
 import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import com.etologic.mahjongtournamentsuite.presentation.RolesRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppSuccessDialog
@@ -59,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -67,10 +74,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.account
 import mahjongtournamentsuite.adminapp.generated.resources.account_created_reset_sent
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_saved
 import mahjongtournamentsuite.adminapp.generated.resources.account_request_rejected
-import mahjongtournamentsuite.adminapp.generated.resources.accounts
 import mahjongtournamentsuite.adminapp.generated.resources.accounts_count_summary
 import mahjongtournamentsuite.adminapp.generated.resources.alias
 import mahjongtournamentsuite.adminapp.generated.resources.app_users
@@ -110,6 +117,8 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     var error by remember { mutableStateOf<UiText?>(null) }
     var notice by remember { mutableStateOf<UiText?>(null) }
     var editingUser by remember { mutableStateOf<ManagedUser?>(null) }
+    // The account whose details show beside the list, or over it on a narrow window.
+    var openUid by rememberSaveable { mutableStateOf<String?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var pendingDisabledUser by remember { mutableStateOf<ManagedUser?>(null) }
     var pendingDeletedUser by remember { mutableStateOf<ManagedUser?>(null) }
@@ -123,6 +132,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedRoles by remember { mutableStateOf<Set<GlobalUserRole>>(emptySet()) }
     var selectedPhotoFilters by remember { mutableStateOf<Set<UserPhotoFilter>>(emptySet()) }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     var selectedTournamentId by rememberSaveable { mutableStateOf<String?>(null) }
     var restoreUid by rememberSaveable { mutableStateOf<String?>(null) }
     // Admins select accounts and send them the password reset email in one go.
@@ -167,7 +177,10 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     // The players screen opens this screen with the account to edit. The dialog opens once the accounts are loaded.
     LaunchedEffect(users, editUid) {
         if (editUid != null && !editUidHandled && users.isNotEmpty()) {
-            users.firstOrNull { it.uid == editUid }?.let { editingUser = it }
+            users.firstOrNull { it.uid == editUid }?.let {
+                openUid = it.uid
+                editingUser = it
+            }
             editUidHandled = true
         }
     }
@@ -337,6 +350,19 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
         }
     }
 
+    fun resetPassword(email: String) {
+        scope.launch {
+            saving = true
+            error = null
+            notice = null
+            when (val result = presenter.requestPasswordReset(email)) {
+                is AppResult.Success -> notice = UiText.of(Res.string.password_reset_sent_to, email)
+                is AppResult.Failure -> error = result.error.toUiText()
+            }
+            saving = false
+        }
+    }
+
     fun deleteUser(user: ManagedUser) {
         scope.launch {
             saving = true
@@ -376,6 +402,25 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     val compact = LocalCompactLayout.current
     val showResetFab = compact && access?.canSendPasswordResets == true && chosenUids.isNotEmpty() && !saving && !loading
     val canCreateUsers = access?.has(Permission.ACCOUNTS_CREATE_PLAYER) == true
+    val filterControls: @Composable () -> Unit = {
+        UserFilterControls(
+            selectedRoles = selectedRoles,
+            onRoleToggle = { role ->
+                selectedRoles = if (role in selectedRoles) selectedRoles - role else selectedRoles + role
+            },
+            tournaments = tournaments,
+            selectedTournamentId = selectedTournamentId,
+            onTournamentSelected = { selectedTournamentId = it },
+            selectedPhotoFilters = selectedPhotoFilters,
+            onPhotoFilterToggle = { filter ->
+                selectedPhotoFilters = if (filter in selectedPhotoFilters) selectedPhotoFilters - filter else selectedPhotoFilters + filter
+            },
+        )
+    }
+    if (filtersOpen) {
+        FiltersPage(name = "UsersFilters", shownCount = filteredUsers.size, onBack = { filtersOpen = false }) { filterControls() }
+    }
+
     AppScaffold(
         // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
         pullToRefresh = rememberPullToRefresh { refresh(force = true).join() },
@@ -386,21 +431,21 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
         // One floating button at a time: while accounts are selected on a phone it sends the password reset,
         // otherwise it creates an account.
         floatingActionButton = {
-                AnimatedVisibility(visible = showResetFab, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
-                    // A long label (Spanish, French) breaks into two lines instead of passing the left edge of a phone.
-                    ExtendedFloatingActionButton(onClick = { confirmResetOpen = true }, modifier = Modifier.widthIn(max = 300.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
-                        ButtonText(stringResource(Res.string.send_password_reset_count, chosenUids.size), Modifier.padding(start = 12.dp))
-                    }
+            AnimatedVisibility(visible = showResetFab, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                // A long label (Spanish, French) breaks into two lines instead of passing the left edge of a phone.
+                ExtendedFloatingActionButton(onClick = { confirmResetOpen = true }, modifier = Modifier.widthIn(max = 300.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
+                    ButtonText(stringResource(Res.string.send_password_reset_count, chosenUids.size), Modifier.padding(start = 12.dp))
                 }
-                // Every editor and admin creates player accounts. A club admin also creates editors and club admins of
-                // its organizations, and a super admin any account.
+            }
+            // Every editor and admin creates player accounts. A club admin also creates editors and club admins of
+            // its organizations, and a super admin any account.
             if (canCreateUsers && !showResetFab) {
-                    ExtendedFloatingActionButton(onClick = { showCreateDialog = true }, modifier = Modifier.focusRequester(addFocusRequester)) {
-                        Icon(Icons.Default.PersonAdd, contentDescription = null)
-                        ButtonText(stringResource(Res.string.top_bar_new_user), Modifier.padding(start = 12.dp))
-                    }
+                ExtendedFloatingActionButton(onClick = { showCreateDialog = true }, modifier = Modifier.focusRequester(addFocusRequester)) {
+                    Icon(Icons.Default.PersonAdd, contentDescription = null)
+                    ButtonText(stringResource(Res.string.top_bar_new_user), Modifier.padding(start = 12.dp))
                 }
+            }
         },
         actions = if (access?.has(Permission.PERMISSIONS_MANAGE) == true) {
             { AppTopBarActions(onRoles = { navController.navigate(RolesRoute) }) }
@@ -408,58 +453,94 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
             null
         },
     ) {
-        // The filters, the requests and the selection bar hide when the list scrolls down and show when it scrolls up.
-        HideOnScrollArea {
-            ScreenColumn(
-                maxWidth = 1200.dp,
-                // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space
-                // (room for the floating buttons, so they do not cover the last account).
-                contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                error?.let {
-                    AppErrorDialog(
-                        message = it,
-                        onDismiss = { error = null },
-                    )
-                }
-                notice?.let { AppSuccessDialog(it, onDismiss = { notice = null }) }
-                    HideOnScrollTabs {
-                                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    UserFilters(
-                                        searchQuery = searchQuery,
-                                        onSearchChange = { searchQuery = it },
-                                        selectedRoles = selectedRoles,
-                                        onRoleToggle = { role ->
-                                            selectedRoles = if (role in selectedRoles) selectedRoles - role else selectedRoles + role
-                                        },
-                                        tournaments = tournaments,
-                                        selectedTournamentId = selectedTournamentId,
-                                        onTournamentSelected = { selectedTournamentId = it },
-                                        selectedPhotoFilters = selectedPhotoFilters,
-                                        onPhotoFilterToggle = { filter ->
-                                            selectedPhotoFilters =
-                                                if (filter in selectedPhotoFilters) selectedPhotoFilters - filter else selectedPhotoFilters + filter
-                                        },
-                                    )
-                                    if (accountRequests.isNotEmpty()) {
-                                        AccountRequestsCard(
-                                            requests = accountRequests,
-                                            enabled = !loading && !saving,
-                                            onApprove = { approvingRequest = it },
-                                            onReject = { resolveRequest(it, approve = false) },
-                                        )
-                                    }
-                                }
+        val openUser = users.firstOrNull { it.uid == openUid }
+        // As Players: the filters at the left of a wide window and the open account at its right (Ernesto, 2026-12-02).
+        ListWithSidePanels(
+            filters = {
+                AdminSearchField(value = searchQuery, onValueChange = { searchQuery = it }, modifier = Modifier.fillMaxWidth())
+                filterControls()
+            },
+            detail = openUser?.let { user ->
+                { beside ->
+                    SideDetail(
+                        name = "AccountDetail",
+                        title = user.alias.ifBlank { if (user.emailHidden) stringResource(Res.string.account) else user.email },
+                        beside = beside,
+                        onClose = { openUid = null },
+                    ) {
+                        UserDetailContent(
+                            user = user,
+                            emaPlayer = user.emaId?.let { id -> emaPlayers.firstOrNull { it.emaId == id } },
+                            organizations = organizations,
+                            access = access ?: AdminStatus(uid = "", role = GlobalUserRole.PLAYER),
+                            isSelf = user.uid == access?.uid,
+                            enabled = !loading && !saving,
+                            actions = UserDetailActions(
+                                onEdit = { editingUser = user },
+                                onResetPassword = { resetPassword(user.email) },
+                                onEditPermissions = { permissionsUser = user },
+                                onRemoveFromMyOrganizations = { pendingRemovalUser = user },
+                                onChangeDisabled = { if (user.disabled) setDisabled(user, false) else pendingDisabledUser = user },
+                                onDelete = { pendingDeletedUser = user },
+                            ),
+                        )
                     }
-                val canReset = access?.canSendPasswordResets == true
-                SectionCard(
-                    container = false,
-                    title = stringResource(Res.string.accounts),
-                    subtitle = if (!loaded) null else pluralStringResource(Res.plurals.accounts_count_summary, users.size, filteredUsers.size, users.size),
+                }
+            },
+        ) { filtersBeside ->
+            // The filters, the requests and the selection bar hide when the list scrolls down and show when it scrolls up.
+            HideOnScrollArea {
+                ScreenColumn(
+                    maxWidth = 1200.dp,
+                    // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space
+                    // (room for the floating buttons, so they do not cover the last account).
+                    contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
+                    // The gaps under the rows that hide on scroll hide with them (HideOnScrollTabs), so the column adds none.
+                    verticalArrangement = Arrangement.Top,
                 ) {
-                    if (canReset) {
-                            HideOnScrollTabs {
+                    error?.let {
+                        AppErrorDialog(
+                            message = it,
+                            onDismiss = { error = null },
+                        )
+                    }
+                    notice?.let { AppSuccessDialog(it, onDismiss = { notice = null }) }
+                    HideOnScrollTabs(spaceBelow = 16.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            // The search and the FILTERS button; the filters open over the whole screen, or show at the
+                            // left of a wide window.
+                            // With the panel at the left, the search goes on top of the filters (Ernesto, 2026-12-02).
+                            if (!filtersBeside) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    AdminSearchField(
+                                        value = searchQuery,
+                                        onValueChange = { searchQuery = it },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    FiltersButton(
+                                        activeCount = selectedRoles.size + selectedPhotoFilters.size + (if (selectedTournamentId != null) 1 else 0),
+                                        onClick = { filtersOpen = true },
+                                    )
+                                }
+                            }
+                            if (accountRequests.isNotEmpty()) {
+                                AccountRequestsCard(
+                                    requests = accountRequests,
+                                    enabled = !loading && !saving,
+                                    onApprove = { approvingRequest = it },
+                                    onReject = { resolveRequest(it, approve = false) },
+                                )
+                            }
+                        }
+                    }
+                    val canReset = access?.canSendPasswordResets == true
+                    // No title over the list: the count of accounts goes in the line of the selected ones.
+                    val summary = if (!loaded) null else pluralStringResource(Res.plurals.accounts_count_summary, users.size, filteredUsers.size, users.size)
+                    SectionCard(container = false, verticalSpacing = 0.dp) {
+                        if (!canReset) {
+                            summary?.let { HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                        } else {
+                            HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) {
                                 PasswordResetBar(
                                     shownCount = filteredUsers.size,
                                     selectedCount = chosenUids.size,
@@ -472,28 +553,31 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                                     onDelete = { confirmDeleteOpen = true },
                                     showSend = !compact,
                                     showSelectAll = compact,
+                                    summary = summary,
                                 )
                             }
                         }
-                    UsersTable(
-                        users = filteredUsers,
-                        bottomPadding = if (canCreateUsers || compact) 88.dp else 24.dp,
-                        selectable = canReset,
-                        selectedUids = selectedUids,
-                        selectedCount = chosenUids.size,
-                        onSelectAllShown = { selectedUids = filteredUsers.map { it.uid }.toSet() },
-                        onClearSelection = { selectedUids = emptySet() },
-                        onToggleSelected = { uid -> selectedUids = if (uid in selectedUids) selectedUids - uid else selectedUids + uid },
-                        countryByEmaId = emaPlayers.associate { it.emaId to it.country },
-                        enabled = !loading && !saving,
-                        isSuperAdmin = access?.isSuperAdmin == true,
-                        selfUid = access?.uid,
-                        rowFocusRequesters = rowFocusRequesters,
-                        onEdit = { user ->
-                            restoreUid = user.uid
-                            editingUser = user
-                        },
-                    )
+                        UsersTable(
+                            users = filteredUsers,
+                            bottomPadding = if (canCreateUsers || compact) 88.dp else 24.dp,
+                            selectable = canReset,
+                            selectedUids = selectedUids,
+                            selectedCount = chosenUids.size,
+                            onSelectAllShown = { selectedUids = filteredUsers.map { it.uid }.toSet() },
+                            onClearSelection = { selectedUids = emptySet() },
+                            onToggleSelected = { uid -> selectedUids = if (uid in selectedUids) selectedUids - uid else selectedUids + uid },
+                            countryByEmaId = emaPlayers.associate { it.emaId to it.country },
+                            enabled = !loading && !saving,
+                            isSuperAdmin = access?.isSuperAdmin == true,
+                            selfUid = access?.uid,
+                            rowFocusRequesters = rowFocusRequesters,
+                            openUid = openUid,
+                            onEdit = { user ->
+                                restoreUid = user.uid
+                                openUid = user.uid
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -525,38 +609,6 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                 }
             },
             onSave = { edit -> saveUser(original, edit) },
-            onResetPassword = { email ->
-                scope.launch {
-                    saving = true
-                    error = null
-                    notice = null
-                    when (val result = presenter.requestPasswordReset(email)) {
-                        is AppResult.Success -> notice = UiText.of(Res.string.password_reset_sent_to, email)
-                        is AppResult.Failure -> error = result.error.toUiText()
-                    }
-                    saving = false
-                }
-            },
-            onChangeDisabled = { user ->
-                if (user.disabled) {
-                    setDisabled(user, false)
-                } else {
-                    editingUser = null
-                    pendingDisabledUser = user
-                }
-            },
-            onDelete = { user ->
-                editingUser = null
-                pendingDeletedUser = user
-            },
-            onRemoveFromMyOrganizations = { user ->
-                editingUser = null
-                pendingRemovalUser = user
-            },
-            onEditPermissions = { user ->
-                editingUser = null
-                permissionsUser = user
-            },
         )
     }
 

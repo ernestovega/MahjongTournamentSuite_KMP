@@ -4,12 +4,12 @@ import { db } from "../firebase";
 import { sendEmail } from "./mailService";
 import { organizationLanguage, teamReminderEmail, weeklyReportEmail } from "./registrationEmails";
 import {
-  accountOfEma,
   adminRegistrationsLink,
   deleteEmaRequestPhoto,
   listStored,
   loadTournament,
   manageLink,
+  migrateLegacyFoodRestrictions,
   recentChanges,
   refreshCounters,
   removeExpiredPending,
@@ -21,7 +21,7 @@ import { closeReportDue, hourlyDecision, localTime, TEAM_SIZE } from "./registra
 /** What the hourly job did with one tournament, for the logs and the tests. */
 export type HourlyResult = {
   tournamentId: string; expired: number; closed: boolean; teamReminders: number; weeklyReport: boolean;
-  /** People from another country removed at the close because their EMA number never came. */
+  /** The organization got the report of the close: who has no EMA number yet and the waiting list (reportAtClose). */
   closeReport: boolean;
 };
 
@@ -119,6 +119,13 @@ export async function runRegistrationsHour(now: Date = new Date()): Promise<Hour
       console.error("The hourly job of the registrations failed for a tournament", doc.id, error);
     }
   }
+  // The food restrictions that were kept by person go into the registrations and the profiles (Ernesto, 2026-12-02).
+  try {
+    const moved = await migrateLegacyFoodRestrictions(() => currentTournaments(now));
+    if (moved.people > 0) console.log("Food restrictions moved", JSON.stringify(moved));
+  } catch (error) {
+    console.error("Moving the old food restrictions failed", error);
+  }
   // Once a day, at night, the private data of the registrations of old tournaments goes away.
   if (now.getUTCHours() === PURGE_HOUR_UTC) {
     try {
@@ -135,7 +142,7 @@ export async function runRegistrationsHour(now: Date = new Date()): Promise<Hour
 export const REGISTRATION_DATA_DAYS = 30;
 const PURGE_HOUR_UTC = 3;
 
-export type PurgeResult = { tournaments: string[]; registrations: number; foodRestrictions: number };
+export type PurgeResult = { tournaments: string[]; registrations: number };
 
 function isoDateDaysBefore(now: Date, days: number): string {
   return new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10);
@@ -146,25 +153,25 @@ function isoDateDaysBefore(now: Date, days: number): string {
  * after the last day of a tournament:
  * - each registration loses its email and the token of its links (the name, country and EMA number are public anyway);
  * - the log of the registrations, with names and times, is deleted;
- * - the food restrictions (`personPrivate/{emaId}`) of a person without an account are deleted, unless the person is
- *   registered in a tournament that has not ended that long ago. An account keeps them: they are in its profile, and it
- *   deletes them there.
+ * - each registration loses its food restrictions. An account keeps its own in its profile, and deletes them there.
  * Each tournament is done once (`registrationsPurgedAt`).
  */
 export async function purgeFinishedRegistrations(now: Date = new Date()): Promise<PurgeResult> {
   const cutoff = isoDateDaysBefore(now, REGISTRATION_DATA_DAYS);
-  const result: PurgeResult = { tournaments: [], registrations: 0, foodRestrictions: 0 };
+  const result: PurgeResult = { tournaments: [], registrations: 0 };
   const finished = await db.collection("tournaments").where("eventEndDate", "<", cutoff).get();
-  const people = new Set<string>();
   for (const tournament of finished.docs) {
     if (tournament.get("registrationsPurgedAt") != null) continue;
     const registrations = await tournament.ref.collection("registrations").get();
     const log = await tournament.ref.collection("registrationLog").get();
     const writes = [
       ...registrations.docs.map((doc) => (batch: FirebaseFirestore.WriteBatch) => {
-        people.add(doc.id);
         // The details for an EMA registration go too (national ID, address, phone, photo).
-        batch.update(doc.ref, { email: "", manageToken: FieldValue.delete(), sharedEmail: false, emaRequest: FieldValue.delete() });
+        batch.update(doc.ref, {
+          email: "", manageToken: FieldValue.delete(), sharedEmail: false, emaRequest: FieldValue.delete(),
+          foodRestrictions: "", foodConsentAt: FieldValue.delete(), pendingFood: FieldValue.delete(),
+          pendingConsent: FieldValue.delete(), importFood: FieldValue.delete(),
+        });
       }),
       ...log.docs.map((doc) => (batch: FirebaseFirestore.WriteBatch) => batch.delete(doc.ref)),
     ];
@@ -178,17 +185,11 @@ export async function purgeFinishedRegistrations(now: Date = new Date()): Promis
     result.tournaments.push(tournament.id);
     result.registrations += registrations.size;
   }
-  if (people.size === 0) return result;
-  // The tournaments that still use the data: they have not ended, or ended less than the days ago.
-  const current = await db.collection("tournaments").where("eventEndDate", ">=", cutoff).get();
-  for (const emaId of people) {
-    const privateRef = db.doc(`personPrivate/${emaId}`);
-    if (!(await privateRef.get()).exists) continue;
-    if ((await accountOfEma(emaId)) != null) continue;
-    const elsewhere = current.empty ? [] : await db.getAll(...current.docs.map((doc) => doc.ref.collection("registrations").doc(emaId)));
-    if (elsewhere.some((snapshot) => snapshot.exists)) continue;
-    await privateRef.delete();
-    result.foodRestrictions++;
-  }
   return result;
+}
+
+/** The tournaments that still use the data of their registrations: not ended, or ended less than the days ago. */
+async function currentTournaments(now: Date): Promise<FirebaseFirestore.DocumentReference[]> {
+  const cutoff = isoDateDaysBefore(now, REGISTRATION_DATA_DAYS);
+  return (await db.collection("tournaments").where("eventEndDate", ">=", cutoff).get()).docs.map((doc) => doc.ref);
 }

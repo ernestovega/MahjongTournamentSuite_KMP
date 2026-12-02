@@ -938,15 +938,6 @@ private val TimeZoneIdPattern = Regex("^(UTC|[A-Za-z_]+(/[A-Za-z0-9_+-]+)+)$")
 /** True when the text looks like an IANA time zone, for example "Europe/Madrid". The server checks the name. */
 fun isTimeZoneIdShape(text: String): Boolean = TimeZoneIdPattern.matches(text.trim())
 
-/** The label of a required field. The red star after the text marks the field as required. */
-@Composable
-fun RequiredLabel(text: String) {
-    Row {
-        Text(text)
-        Text(" *", color = MaterialTheme.colorScheme.error)
-    }
-}
-
 /** The time zone of the venue. The round times use it. The create and edit forms show it in the venue tab. */
 @Composable
 fun VenueTimeZoneField(

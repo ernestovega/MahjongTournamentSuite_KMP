@@ -169,7 +169,7 @@ class PlayerCountPresenter(
                 teamPointsByRound = during?.teamPointsByRound ?: true,
                 sendEmails = during?.sendEmails ?: false,
             ),
-        ).trackAction(telemetry, TelemetryAction.PLAYER_COUNT_CHANGED)
+        ).trackAction(telemetry, if (during == null) TelemetryAction.PLAYER_COUNT_CHANGED else TelemetryAction.PLAYERS_LEFT)
         return when (changed) {
             is AppResult.Success -> AppResult.Success(changed.value.copy(extraMeetings = schedule.extraMeetings))
             is AppResult.Failure -> changed

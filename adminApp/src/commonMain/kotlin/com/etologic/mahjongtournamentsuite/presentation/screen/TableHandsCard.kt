@@ -42,9 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.etologic.mahjongtournamentsuite.domain.model.topHandScores
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStatOptions
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -54,26 +54,21 @@ import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.at_least_one_hand_is_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.calculated_from_hands_trophies_show_the
-import mahjongtournamentsuite.adminapp.generated.resources.chicken
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.completed
 import mahjongtournamentsuite.adminapp.generated.resources.done
 import mahjongtournamentsuite.adminapp.generated.resources.fold_hands
 import mahjongtournamentsuite.adminapp.generated.resources.hands
 import mahjongtournamentsuite.adminapp.generated.resources.hands_done_summary
-import mahjongtournamentsuite.adminapp.generated.resources.loser
 import mahjongtournamentsuite.adminapp.generated.resources.no_hands_yet
 import mahjongtournamentsuite.adminapp.generated.resources.not_used_manual
-import mahjongtournamentsuite.adminapp.generated.resources.penalty
 import mahjongtournamentsuite.adminapp.generated.resources.score
 import mahjongtournamentsuite.adminapp.generated.resources.seat_positions_first
-import mahjongtournamentsuite.adminapp.generated.resources.show_how_the_chicken_and_best
 import mahjongtournamentsuite.adminapp.generated.resources.the_hands_of_this_table_show
 import mahjongtournamentsuite.adminapp.generated.resources.total_scores
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_best_hand_n
 import mahjongtournamentsuite.adminapp.generated.resources.unfold_hands
 import mahjongtournamentsuite.adminapp.generated.resources.when_on_mark_the_table_complete
-import mahjongtournamentsuite.adminapp.generated.resources.winner
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 
@@ -229,7 +224,7 @@ internal fun TableHandsCard(
             )
             editor.hands.forEachIndexed { index, hand ->
                 HandCard(
-                        index = index,
+                    index = index,
                         hand = hand,
                         seatPlayerIds = seatIds,
                         seatNames = seatShortNames,
@@ -356,12 +351,9 @@ internal fun HandSummaryTitleAction(editor: TableManagerEditorState, otherTables
     val bestHands = summaryBestHands(editor, otherTablesBestHandScores)
     val chickenHandCount = if (options.countChickenHands) editor.chickenHandCount else 0
     if (chickenHandCount == 0 && bestHands.isEmpty()) return
-    // Each stat is a group: icon, value and winner. The groups have the same space between them,
-    // and the info icon sits close to the last one.
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // Each stat is a group: icon, value and winner. The groups have the same space between them. How they are
+    // calculated shows when the pointer rests on them or on a long press, without an info icon (Ernesto, 2026-12-02).
+    AppTooltipBox(stringResource(Res.string.calculated_from_hands_trophies_show_the)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
@@ -388,9 +380,5 @@ internal fun HandSummaryTitleAction(editor: TableManagerEditorState, otherTables
                 }
             }
         }
-        InfoTooltipIcon(
-            description = stringResource(Res.string.calculated_from_hands_trophies_show_the),
-            contentDescription = stringResource(Res.string.show_how_the_chicken_and_best),
-        )
     }
 }

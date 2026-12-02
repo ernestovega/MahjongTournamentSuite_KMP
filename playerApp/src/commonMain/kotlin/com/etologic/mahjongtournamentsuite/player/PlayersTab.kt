@@ -51,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.PlayerProfile
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
@@ -426,14 +427,17 @@ private fun PlayerTournamentSelector(emaId: String, current: Tournament, all: Bo
         val played = (presenter.person(emaId) as? AppResult.Success)?.value?.tournaments?.map { it.first } ?: return@produceState
         value = (if (played.any { it.id == current.id }) played else played + current).reversed()
     }
-    SelectField(
-        label = stringResource(Res.string.scope_tournament),
-        // "All" goes first: the statistics of the player over all the tournaments.
-        options = listOf(ALL_TOURNAMENTS to stringResource(Res.string.player_tournaments_all)) + tournaments.map { it.id to it.name },
-        selected = if (all) ALL_TOURNAMENTS else current.id,
-        onSelect = onSelect,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    // The title goes above the dropdown, as in the forms (Ernesto, 2026-12-02).
+    FieldTitlesAbove {
+        SelectField(
+            label = stringResource(Res.string.scope_tournament),
+            // "All" goes first: the statistics of the player over all the tournaments.
+            options = listOf(ALL_TOURNAMENTS to stringResource(Res.string.player_tournaments_all)) + tournaments.map { it.id to it.name },
+            selected = if (all) ALL_TOURNAMENTS else current.id,
+            onSelect = onSelect,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** The key of the choice "All" of the tournaments of a player. A tournament id is never empty. */

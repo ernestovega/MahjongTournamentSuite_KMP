@@ -4,7 +4,6 @@ import { badRequest } from "../httpError";
 import { isStaff, loadAccess } from "../../services/accessService";
 import { visibleTournamentIdSet } from "../../services/tournamentScope";
 import { listAllTournaments } from "../../services/tournamentsService";
-import { listHiddenEmaIds } from "../../services/playersService";
 import { getUserProfile } from "../../services/usersService";
 import { pathParam } from "../pathParam";
 import { readGroupFilter } from "../groupFilter";
@@ -118,9 +117,7 @@ export function registerStatisticsRoutes(router: Router): void {
       const visible = tournaments
         .filter((tournament) => (allowed == null || allowed.has(tournament.id)) && !hiddenResults.has(tournament.id))
         .map(groupTournament);
-      // An administrator also sees the people who asked not to be shown publicly.
-      const hidden = allowed == null ? new Set<string>() : await listHiddenEmaIds();
-      res.status(200).json(await loadGroupStatistics(visible, filter, hidden));
+      res.status(200).json(await loadGroupStatistics(visible, filter));
     } catch (e) {
       next(e);
     }

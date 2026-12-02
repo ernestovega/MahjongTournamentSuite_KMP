@@ -44,12 +44,17 @@ interface RegistrationRepository {
     /** The registration of the person, or null when the person is not registered (or it has no account and no link). */
     suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?>
 
-    /** Saves the food restrictions and, when [extras] is not null, all the answers to the extra options. */
+    /**
+     * Saves the food restrictions and, when [extras] is not null, all the answers to the extra options. The food
+     * restrictions go to the profile of the account too unless [saveFoodToProfile] is false: the person keeps them
+     * only for this tournament.
+     */
     suspend fun updateOwn(
         tournamentId: String,
         foodRestrictions: String,
         consent: Boolean,
         extras: Map<String, RegistrationExtraAnswer>? = null,
+        saveFoodToProfile: Boolean = true,
     ): AppResult<OwnRegistration>
 
     suspend fun cancelOwn(tournamentId: String): AppResult<Unit>

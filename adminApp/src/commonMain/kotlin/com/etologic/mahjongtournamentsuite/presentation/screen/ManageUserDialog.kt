@@ -12,11 +12,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +50,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
@@ -58,21 +65,28 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScro
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PhotoEditor
+import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
-import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
+import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.account
 import mahjongtournamentsuite.adminapp.generated.resources.account_disabled_without_tournaments
 import mahjongtournamentsuite.adminapp.generated.resources.account_grants_outside
-import mahjongtournamentsuite.adminapp.generated.resources.account_permissions
+import mahjongtournamentsuite.adminapp.generated.resources.account_new_reset_info
 import mahjongtournamentsuite.adminapp.generated.resources.accounts
 import mahjongtournamentsuite.adminapp.generated.resources.add_account
 import mahjongtournamentsuite.adminapp.generated.resources.alias
@@ -83,13 +97,12 @@ import mahjongtournamentsuite.adminapp.generated.resources.change
 import mahjongtournamentsuite.adminapp.generated.resources.clear_all
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.confirm_email
+import mahjongtournamentsuite.adminapp.generated.resources.create
 import mahjongtournamentsuite.adminapp.generated.resources.delete
 import mahjongtournamentsuite.adminapp.generated.resources.delete_account
-import mahjongtournamentsuite.adminapp.generated.resources.delete_account_action
 import mahjongtournamentsuite.adminapp.generated.resources.delete_user_message
 import mahjongtournamentsuite.adminapp.generated.resources.disable
 import mahjongtournamentsuite.adminapp.generated.resources.disable_account
-import mahjongtournamentsuite.adminapp.generated.resources.disable_account_action
 import mahjongtournamentsuite.adminapp.generated.resources.disable_user_message
 import mahjongtournamentsuite.adminapp.generated.resources.edit_account
 import mahjongtournamentsuite.adminapp.generated.resources.editor_needs_tournament
@@ -98,10 +111,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.ema_needed_for_player
 import mahjongtournamentsuite.adminapp.generated.resources.ema_owner_other
 import mahjongtournamentsuite.adminapp.generated.resources.email
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
+import mahjongtournamentsuite.adminapp.generated.resources.player
 import mahjongtournamentsuite.adminapp.generated.resources.used_by
 import mahjongtournamentsuite.adminapp.generated.resources.email_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.email_hidden_info
-import mahjongtournamentsuite.adminapp.generated.resources.enable_account
 import mahjongtournamentsuite.adminapp.generated.resources.global_role
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_are_available
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_assigned
@@ -109,16 +122,12 @@ import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_match
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_selected
 import mahjongtournamentsuite.adminapp.generated.resources.optional_display_name
 import mahjongtournamentsuite.adminapp.generated.resources.plus_more
-import mahjongtournamentsuite.adminapp.generated.resources.remove_from_my_organizations
 import mahjongtournamentsuite.adminapp.generated.resources.role
 import mahjongtournamentsuite.adminapp.generated.resources.save
-import mahjongtournamentsuite.adminapp.generated.resources.save_and_send_password_reset
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.search_ema_players
 import mahjongtournamentsuite.adminapp.generated.resources.select_results
 import mahjongtournamentsuite.adminapp.generated.resources.selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.selected_only
-import mahjongtournamentsuite.adminapp.generated.resources.send_password_reset_email
 import mahjongtournamentsuite.adminapp.generated.resources.the_email_addresses_do_not_match
 import mahjongtournamentsuite.adminapp.generated.resources.tournament
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_assignments
@@ -154,6 +163,16 @@ internal fun roleOptions(access: AdminStatus, original: ManagedUser?): List<Glob
     }
 }
 
+/** The keys of the sections of the account form. */
+internal const val ACCOUNT_SECTION_ACCOUNT = "account"
+internal const val ACCOUNT_SECTION_PLAYER = "player"
+internal const val ACCOUNT_SECTION_ROLE = "role"
+
+/**
+ * The form of an account, as a screen with sections like the organization (Ernesto, 2026-12-02): the photo at the top,
+ * then the account, its EMA player and its role. Save floats in the corner while something changed, and leaving with
+ * changes asks first. The actions on the account (password reset, permissions, disable, delete) are in its details.
+ */
 @Composable
 internal fun ManageUserDialog(
     organizations: List<Organization>,
@@ -168,18 +187,8 @@ internal fun ManageUserDialog(
     onUploadPhoto: suspend (ManagedUser, String, ByteArray) -> AppResult<ManagedUser>,
     onRemovePhoto: suspend (ManagedUser) -> AppResult<ManagedUser>,
     onSave: (AccountEdit) -> Unit,
-    onResetPassword: (String) -> Unit,
-    onChangeDisabled: (ManagedUser) -> Unit,
-    /** Deletes the account for good, after a confirmation. Only super admins have it. */
-    onDelete: (ManagedUser) -> Unit,
-    /** A club admin takes the account out of its organizations, after a dialog. */
-    onRemoveFromMyOrganizations: (ManagedUser) -> Unit,
-    /** The custom role and the single permissions of an editor or a club admin. */
-    onEditPermissions: (ManagedUser) -> Unit = {},
 ) {
     val canEditPhoto = access.canEditUserPhotos && original != null
-    val canDisable = access.canDisableUsers
-    val canDelete = access.canDeleteUsers
     val emailHidden = original?.emailHidden == true
     // A new email plus a password reset takes over the account, so only a super admin changes it.
     val canChangeEmail = original == null || access.canChangeEmails
@@ -211,10 +220,11 @@ internal fun ManageUserDialog(
     var photoUser by remember(original) { mutableStateOf(original) }
     var showTournamentSelector by remember { mutableStateOf(false) }
     var restoreTournamentSelectorFocus by remember { mutableStateOf(false) }
+    var triedSave by remember(original) { mutableStateOf(false) }
+    val formState = rememberTournamentFormState()
+    val scope = rememberCoroutineScope()
     val emailFocus = remember { FocusRequester() }
     val tournamentSelectorFocus = remember { FocusRequester() }
-    val saveFocus = remember { FocusRequester() }
-    val cancelFocus = remember { FocusRequester() }
     val normalizedEmail = email.trim()
     val emailsMatch = original != null || normalizedEmail.equals(confirmEmail.trim(), ignoreCase = true)
     // One account per email and one account per EMA ID. The server checks again when it saves.
@@ -226,19 +236,14 @@ internal fun ManageUserDialog(
     // An editor needs a tournament. Tournaments that the viewer does not see count too, and they stay as they are.
     val editorWithoutTournament = role == GlobalUserRole.EDITOR && selectedEditorTournaments.isEmpty() && original?.hasGrantsOutside != true
     val clubAdminWithoutOrganization = role == GlobalUserRole.CLUB_ADMIN && adminOrganizations.isEmpty()
-    val valid = (emailHidden || normalizedEmail.contains("@")) &&
-        emailsMatch &&
-        emailOwner == null &&
-        emaOwner == null &&
-        (!isPlayerRole || emaId.isNotBlank()) &&
-        !editorWithoutTournament &&
-        !clubAdminWithoutOrganization
+    val accountValid = (emailHidden || normalizedEmail.contains("@")) && emailsMatch && emailOwner == null
+    val playerValid = emaOwner == null && (!isPlayerRole || emaId.isNotBlank())
+    val roleValid = !editorWithoutTournament && !clubAdminWithoutOrganization
     var emaQuery by remember(original) { mutableStateOf("") }
     // The email of the account that already has each EMA ID: those players can't be picked again.
     val emaOwners = remember(accounts, original) {
         accounts.filter { it.uid != original?.uid && it.emaId != null }.associate { it.emaId!! to it.email }
     }
-    LaunchedEffect(Unit) { emailFocus.requestFocus() }
     LaunchedEffect(showTournamentSelector, restoreTournamentSelectorFocus) {
         if (!showTournamentSelector && restoreTournamentSelectorFocus) {
             tournamentSelectorFocus.requestFocus()
@@ -246,29 +251,51 @@ internal fun ManageUserDialog(
         }
     }
 
-    if (showTournamentSelector) {
-        TournamentAssignmentsDialog(
-            tournaments = editorTournaments,
-            assignments = assignments,
-            enabled = !saving,
-            onAssignmentChange = { tournamentId, assigned -> assignments[tournamentId] = assigned },
-            onDismiss = { showTournamentSelector = false },
-        )
-        return
+    // What the form shows, to tell whether something changed since it opened.
+    fun formSnapshot(): List<Any?> = listOf(email, alias, confirmEmail, emaId, role, adminOrganizations, assignments.filterValues { it }.keys.toSet())
+    val openedWith = remember(original) { formSnapshot() }
+    // A new account is a change as soon as the form opens with anything typed; a blank one has nothing to save yet.
+    val hasChanges = formSnapshot() != openedWith
+
+    fun save() {
+        triedSave = true
+        when {
+            !accountValid -> scope.launch { formState.scrollTo(ACCOUNT_SECTION_ACCOUNT) }
+            !playerValid -> scope.launch { formState.scrollTo(ACCOUNT_SECTION_PLAYER) }
+            !roleValid -> scope.launch { formState.scrollTo(ACCOUNT_SECTION_ROLE) }
+            else -> onSave(
+                AccountEdit(
+                    // A hidden email goes as empty: the account keeps it.
+                    email = if (emailHidden) "" else normalizedEmail,
+                    alias = alias.trim(),
+                    role = role,
+                    assignments = selectedEditorTournaments.map { TournamentAssignment(it.id, it.name, it.organizerIds) },
+                    emaId = emaId.trim().ifBlank { null },
+                    adminOrganizations = if (role == GlobalUserRole.CLUB_ADMIN) adminOrganizations else emptySet(),
+                ),
+            )
+        }
     }
 
-    TrackedDialog("AddAccount") {
-        AlertDialog(
-            onDismissRequest = { if (!saving) onDismiss() },
-            modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(if (original == null) Res.string.add_account else Res.string.edit_account)) },
-            text = {
-                Column(
-                    modifier = Modifier.heightIn(max = 560.dp).dialogVerticalScroll(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    // Only super admins set the photo of another account. The others do not see this part.
-                    photoUser?.takeIf { canEditPhoto }?.let { target ->
+    fun statusOf(valid: Boolean): TournamentFormSectionStatus = when {
+        valid -> TournamentFormSectionStatus.DONE
+        triedSave -> TournamentFormSectionStatus.ERROR
+        else -> TournamentFormSectionStatus.MISSING
+    }
+
+    TournamentFormDialog(
+        trackingName = "AddAccount",
+        title = stringResource(if (original == null) Res.string.add_account else Res.string.edit_account),
+        subtitle = original?.let { it.alias.ifBlank { if (emailHidden) null else it.email } },
+        onBack = onDismiss,
+        isLoading = saving,
+        state = formState,
+        // The photo at the top, centered, as the logo of an organization (Ernesto, 2026-12-02). Only super admins
+        // change the photo of another account; the others see it only.
+        header = photoUser?.let { target ->
+            {
+                Column(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (canEditPhoto) {
                         PhotoEditor(
                             photoUrl = target.photoUrl,
                             hasOwnPhoto = target.hasOwnPhoto,
@@ -291,255 +318,226 @@ internal fun ManageUserDialog(
                                     is AppResult.Failure -> result.error.toUiText()
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth(),
                         )
+                    } else {
+                        ProfilePhoto(photoUrl = target.photoUrl, name = target.alias.ifBlank { target.email }, size = 120.dp)
                     }
-                    OutlinedTextField(
-                        value = if (emailHidden) stringResource(Res.string.email_hidden) else email,
-                        onValueChange = { email = it },
-                        label = { Text(stringResource(Res.string.email)) },
+                }
+            }
+        },
+        sections = listOfNotNull(
+            TournamentFormSection(
+                key = ACCOUNT_SECTION_ACCOUNT,
+                title = stringResource(Res.string.account),
+                icon = Icons.Default.Person,
+                status = statusOf(accountValid),
+            ) {
+                LaunchedEffect(Unit) { emailFocus.requestFocus() }
+                MtsOutlinedTextField(
+                    value = if (emailHidden) stringResource(Res.string.email_hidden) else email,
+                    onValueChange = { email = it },
+                    title = stringResource(Res.string.email),
+                    required = original == null,
+                    supportingText = {
+                        when {
+                            emailOwner != null -> Text(stringResource(Res.string.another_account_already_uses_this_email))
+                            emailHidden -> Text(stringResource(Res.string.email_hidden_info))
+                        }
+                    },
+                    isError = emailOwner != null || (triedSave && !emailHidden && !normalizedEmail.contains("@")),
+                    singleLine = true,
+                    enabled = !saving && canChangeEmail && !emailHidden,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth(),
+                    fieldModifier = Modifier.focusRequester(emailFocus),
+                )
+                if (original == null) {
+                    MtsOutlinedTextField(
+                        value = confirmEmail,
+                        onValueChange = { confirmEmail = it },
+                        title = stringResource(Res.string.confirm_email),
+                        required = true,
                         supportingText = {
-                            when {
-                                emailOwner != null -> Text(stringResource(Res.string.another_account_already_uses_this_email))
-                                emailHidden -> Text(stringResource(Res.string.email_hidden_info))
-                            }
+                            if (confirmEmail.isNotEmpty() && !emailsMatch) Text(stringResource(Res.string.the_email_addresses_do_not_match))
                         },
-                        isError = emailOwner != null,
-                        singleLine = true,
-                        enabled = !saving && canChangeEmail && !emailHidden,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        modifier = Modifier.fillMaxWidth().focusRequester(emailFocus),
-                    )
-                    OutlinedTextField(
-                        value = alias,
-                        onValueChange = { alias = it },
-                        label = { Text(stringResource(Res.string.alias)) },
-                        supportingText = { Text(stringResource(Res.string.optional_display_name)) },
+                        isError = (confirmEmail.isNotEmpty() || triedSave) && !emailsMatch,
                         singleLine = true,
                         enabled = !saving,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+                MtsOutlinedTextField(
+                    value = alias,
+                    onValueChange = { alias = it },
+                    title = stringResource(Res.string.alias),
+                    supportingText = { Text(stringResource(Res.string.optional_display_name)) },
+                    singleLine = true,
+                    enabled = !saving,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (original == null) {
+                    // A new account gets a password-reset email, so the person chooses the password.
+                    FormHelp(stringResource(Res.string.account_new_reset_info))
+                }
+            },
+            // Without an EMA ID and without the right to set it, there is nothing to show.
+            if (!canChangeEmaId && emaId.isBlank()) {
+                null
+            } else {
+                TournamentFormSection(
+                    key = ACCOUNT_SECTION_PLAYER,
+                    title = stringResource(Res.string.player),
+                    icon = Icons.Default.Badge,
+                    status = if (emaId.isBlank() && !isPlayerRole) null else statusOf(playerValid),
+                ) {
                     // A new account gets its EMA ID here. Later only a super admin changes it, so the others see it only.
-                    if (canChangeEmaId || emaId.isNotBlank()) {
-                        // The same search as the registration dialog: typing a name or a number suggests EMA players.
-                        val emaHint = when {
-                            emaOwner != null -> stringResource(Res.string.ema_owner_other, emaOwner.email)
-                            isPlayerRole && emaId.isBlank() -> stringResource(Res.string.ema_needed_for_player)
-                            else -> null
-                        }
-                        if (emaId.isBlank()) {
-                            EmaPlayerSearchField(
-                                query = emaQuery,
-                                onQueryChange = { emaQuery = it },
-                                players = emaPlayers,
-                                onPick = {
-                                    emaId = it.emaId
-                                    emaQuery = ""
-                                },
-                                noMatchesText = stringResource(Res.string.no_player_found),
-                                label = stringResource(Res.string.ema_id),
-                                placeholder = stringResource(Res.string.search_ema_players),
-                                supportingText = emaHint,
-                                enabled = !saving,
-                                fieldTag = "user-ema-search",
-                                unavailableReason = { player -> emaOwners[player.emaId]?.let { stringResource(Res.string.used_by, it) } },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        } else {
-                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(stringResource(Res.string.ema_id), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                PickedEmaPlayerRow(emaId.trim(), emaPlayers.firstOrNull { it.emaId == emaId.trim() }) {
-                                    if (canChangeEmaId) {
-                                        FocusedTextButton(
-                                            onClick = { emaId = "" },
-                                            enabled = !saving,
-                                            buttonModifier = Modifier.testTag("user-ema-change"),
-                                        ) { ButtonText(stringResource(Res.string.change)) }
-                                    }
-                                }
-                                if (emaHint != null) {
-                                    Text(
-                                        emaHint,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (emaOwner != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
+                    val emaHint = when {
+                        emaOwner != null -> stringResource(Res.string.ema_owner_other, emaOwner.email)
+                        isPlayerRole && emaId.isBlank() -> stringResource(Res.string.ema_needed_for_player)
+                        else -> null
                     }
-                    if (original == null) {
-                        OutlinedTextField(
-                            value = confirmEmail,
-                            onValueChange = { confirmEmail = it },
-                            label = { Text(stringResource(Res.string.confirm_email)) },
-                            supportingText = {
-                                if (confirmEmail.isNotEmpty() && !emailsMatch) Text(stringResource(Res.string.the_email_addresses_do_not_match))
+                    if (emaId.isBlank()) {
+                        // The same search as the registration: typing a name or a number suggests EMA players.
+                        EmaPlayerSearchField(
+                            query = emaQuery,
+                            onQueryChange = { emaQuery = it },
+                            players = emaPlayers,
+                            onPick = {
+                                emaId = it.emaId
+                                emaQuery = ""
                             },
-                            isError = confirmEmail.isNotEmpty() && !emailsMatch,
-                            singleLine = true,
+                            noMatchesText = stringResource(Res.string.no_player_found),
+                            label = stringResource(Res.string.ema_id),
+                            placeholder = stringResource(Res.string.search_ema_players),
+                            supportingText = emaHint,
                             enabled = !saving,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            fieldTag = "user-ema-search",
+                            unavailableReason = { player -> emaOwners[player.emaId]?.let { stringResource(Res.string.used_by, it) } },
                             modifier = Modifier.fillMaxWidth(),
                         )
-                    }
-                    GlobalRoleDropdown(
-                        role = role,
-                        // The own role never changes here. A club admin changes the staff of its organizations only.
-                        options = if (role in options) options else listOf(role) + options,
-                        enabled = options.size > 1 && !isSelf && !saving && (original == null || original.canManage || access.isSuperAdmin),
-                        onSelect = { role = it },
-                    )
-                    if (original?.disabledWithoutRole == true) {
-                        Text(
-                            stringResource(Res.string.account_disabled_without_tournaments),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (original?.hasGrantsOutside == true && !isSelf) {
-                        Text(
-                            stringResource(Res.string.account_grants_outside),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (role == GlobalUserRole.CLUB_ADMIN) {
-                        AdminOrganizationsField(
-                            organizations = organizations,
-                            selected = adminOrganizations,
-                            editable = if (access.isSuperAdmin) null else access.adminOrganizations,
-                            enabled = !saving && !isSelf,
-                            onChange = { adminOrganizations = it },
-                        )
-                    }
-                    if (role == GlobalUserRole.EDITOR || (role == GlobalUserRole.CLUB_ADMIN && editorTournaments.isNotEmpty())) {
-                        Text(
-                            stringResource(
-                                if (role == GlobalUserRole.CLUB_ADMIN) Res.string.tournament_assignments_other_organizations else Res.string.tournament_assignments,
-                            ),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        if (editorTournaments.isEmpty()) {
-                            Text(stringResource(Res.string.no_tournaments_are_available), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else {
-                            val assignmentSummary = when (selectedEditorTournaments.size) {
-                                0 -> stringResource(Res.string.no_tournaments_assigned)
-                                1 -> selectedEditorTournaments.single().name
-                                else -> pluralStringResource(Res.plurals.tournaments_selected, selectedEditorTournaments.size, selectedEditorTournaments.size)
+                    } else {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            FieldTitle(stringResource(Res.string.ema_id))
+                            PickedEmaPlayerRow(emaId.trim(), emaPlayers.firstOrNull { it.emaId == emaId.trim() }) {
+                                if (canChangeEmaId) {
+                                    FocusedTextButton(
+                                        onClick = { emaId = "" },
+                                        enabled = !saving,
+                                        buttonModifier = Modifier.testTag("user-ema-change"),
+                                    ) { ButtonText(stringResource(Res.string.change)) }
+                                }
                             }
-                            FocusedOutlinedButton(
-                                onClick = {
-                                    restoreTournamentSelectorFocus = true
-                                    showTournamentSelector = true
-                                },
-                                enabled = !saving && !isSelf,
-                                modifier = Modifier.fillMaxWidth(),
-                                buttonModifier = Modifier.fillMaxWidth(),
-                                focusRequester = tournamentSelectorFocus,
-                            ) {
-                                ButtonText(
-                                    text = assignmentSummary,
-                                    modifier = Modifier.weight(1f),
-                                    textAlign = TextAlign.Start,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                ButtonText(stringResource(Res.string.change))
-                            }
-                            if (selectedEditorTournaments.size > 1) {
+                            if (emaHint != null) {
                                 Text(
-                                    text = selectedEditorTournaments.take(2).joinToString { it.name } +
-                                        if (selectedEditorTournaments.size > 2) " · " + stringResource(Res.string.plus_more, selectedEditorTournaments.size - 2) else "",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
+                                    emaHint,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (emaOwner != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
-                        if (editorWithoutTournament) {
-                            Text(
-                                stringResource(Res.string.editor_needs_tournament),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    }
-                    // Save on top. The account actions under it, outlined, the destructive ones in red. Cancel last.
-                    MtsDialogScrollButtons {
-                        FocusedButton(
-                            onClick = {
-                                val selectedAssignments = selectedEditorTournaments
-                                    .map { TournamentAssignment(it.id, it.name, it.organizerIds) }
-                                onSave(
-                                    AccountEdit(
-                                        // A hidden email goes as empty: the account keeps it.
-                                        email = if (emailHidden) "" else normalizedEmail,
-                                        alias = alias.trim(),
-                                        role = role,
-                                        assignments = selectedAssignments,
-                                        emaId = emaId.trim().ifBlank { null },
-                                        adminOrganizations = if (role == GlobalUserRole.CLUB_ADMIN) adminOrganizations else emptySet(),
-                                    ),
-                                )
-                            },
-                            enabled = valid && !saving,
-                            focusRequester = saveFocus,
-                            buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
-                        ) { ButtonText(stringResource(if (original == null) Res.string.save_and_send_password_reset else Res.string.save)) }
-                        if (original != null && !isSelf && access.canSendPasswordResets && !emailHidden) {
-                            FocusedOutlinedButton(
-                                onClick = { onResetPassword(original.email) },
-                                enabled = !saving,
-                            ) { ButtonText(stringResource(Res.string.send_password_reset_email)) }
-                        }
-                        // The role of an editor or a club admin can be a custom one, with single permissions changed.
-                        val customizable = original != null &&
-                            GlobalUserRole.SUPER_ADMIN !in original.roles &&
-                            (GlobalUserRole.EDITOR in original.roles || GlobalUserRole.CLUB_ADMIN in original.roles)
-                        if (original != null && !isSelf && customizable && access.canManageStaff && (original.canManage || access.isSuperAdmin)) {
-                            FocusedOutlinedButton(
-                                onClick = { onEditPermissions(original) },
-                                enabled = !saving,
-                            ) { ButtonText(stringResource(Res.string.account_permissions)) }
-                        }
-                        // A club admin takes the account out of its organizations. A super admin disables or deletes it.
-                        if (original != null && !isSelf && access.canRequestRemoval && GlobalUserRole.SUPER_ADMIN !in original.roles) {
-                            FocusedOutlinedButton(
-                                onClick = { onRemoveFromMyOrganizations(original) },
-                                enabled = !saving,
-                                colors = MtsButtons.destructiveOutlinedColors(),
-                                border = MtsButtons.destructiveBorder(!saving),
-                            ) { ButtonText(stringResource(Res.string.remove_from_my_organizations)) }
-                        }
-                        if (original != null && !isSelf && canDisable) {
-                            // Enabling an account again is not destructive: only Disable is red.
-                            FocusedOutlinedButton(
-                                onClick = { onChangeDisabled(original) },
-                                enabled = !saving,
-                                colors = if (original.disabled) ButtonDefaults.outlinedButtonColors() else MtsButtons.destructiveOutlinedColors(),
-                                border = if (original.disabled) ButtonDefaults.outlinedButtonBorder(!saving) else MtsButtons.destructiveBorder(!saving),
-                            ) { ButtonText(stringResource(if (original.disabled) Res.string.enable_account else Res.string.disable_account_action)) }
-                        }
-                        if (original != null && !isSelf && canDelete) {
-                            FocusedOutlinedButton(
-                                onClick = { onDelete(original) },
-                                enabled = !saving,
-                                colors = MtsButtons.destructiveOutlinedColors(),
-                                border = MtsButtons.destructiveBorder(!saving),
-                            ) { ButtonText(stringResource(Res.string.delete_account_action)) }
-                        }
-                        FocusedTextButton(
-                            onClick = onDismiss,
-                            enabled = !saving,
-                            focusRequester = cancelFocus,
-                            buttonModifier = Modifier.focusLoop(saveFocus, saveFocus),
-                        ) { ButtonText(stringResource(Res.string.cancel)) }
                     }
                 }
             },
-            confirmButton = ButtonsInContent,
+            TournamentFormSection(
+                key = ACCOUNT_SECTION_ROLE,
+                title = stringResource(Res.string.role),
+                icon = Icons.Default.AdminPanelSettings,
+                status = statusOf(roleValid),
+            ) {
+                GlobalRoleDropdown(
+                    role = role,
+                    // The own role never changes here. A club admin changes the staff of its organizations only.
+                    options = if (role in options) options else listOf(role) + options,
+                    enabled = options.size > 1 && !isSelf && !saving && (original == null || original.canManage || access.isSuperAdmin),
+                    onSelect = { role = it },
+                )
+                if (original?.disabledWithoutRole == true) FormHelp(stringResource(Res.string.account_disabled_without_tournaments))
+                if (original?.hasGrantsOutside == true && !isSelf) FormHelp(stringResource(Res.string.account_grants_outside))
+                if (role == GlobalUserRole.CLUB_ADMIN) {
+                    AdminOrganizationsField(
+                        organizations = organizations,
+                        selected = adminOrganizations,
+                        editable = if (access.isSuperAdmin) null else access.adminOrganizations,
+                        enabled = !saving && !isSelf,
+                        onChange = { adminOrganizations = it },
+                    )
+                }
+                if (role == GlobalUserRole.EDITOR || (role == GlobalUserRole.CLUB_ADMIN && editorTournaments.isNotEmpty())) {
+                    Text(
+                        stringResource(
+                            if (role == GlobalUserRole.CLUB_ADMIN) Res.string.tournament_assignments_other_organizations else Res.string.tournament_assignments,
+                        ),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    if (editorTournaments.isEmpty()) {
+                        Text(stringResource(Res.string.no_tournaments_are_available), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        val assignmentSummary = when (selectedEditorTournaments.size) {
+                            0 -> stringResource(Res.string.no_tournaments_assigned)
+                            1 -> selectedEditorTournaments.single().name
+                            else -> pluralStringResource(Res.plurals.tournaments_selected, selectedEditorTournaments.size, selectedEditorTournaments.size)
+                        }
+                        FocusedOutlinedButton(
+                            onClick = {
+                                restoreTournamentSelectorFocus = true
+                                showTournamentSelector = true
+                            },
+                            enabled = !saving && !isSelf,
+                            modifier = Modifier.fillMaxWidth(),
+                            buttonModifier = Modifier.fillMaxWidth(),
+                            focusRequester = tournamentSelectorFocus,
+                        ) {
+                            ButtonText(
+                                text = assignmentSummary,
+                                modifier = Modifier.weight(1f),
+                                textAlign = TextAlign.Start,
+                                // Two lines, so "No tournaments assigned" is never cut beside CHANGE.
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            ButtonText(stringResource(Res.string.change))
+                        }
+                        if (selectedEditorTournaments.size > 1) {
+                            Text(
+                                text = selectedEditorTournaments.take(2).joinToString { it.name } +
+                                    if (selectedEditorTournaments.size > 2) " · " + stringResource(Res.string.plus_more, selectedEditorTournaments.size - 2) else "",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    if (editorWithoutTournament) {
+                        Text(
+                            stringResource(Res.string.editor_needs_tournament),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+        ),
+        hasChanges = hasChanges,
+        saveLabel = stringResource(if (original == null) Res.string.create else Res.string.save),
+        onSave = { save() },
+    )
+
+    if (showTournamentSelector) {
+        TournamentAssignmentsDialog(
+            tournaments = editorTournaments,
+            assignments = assignments,
+            enabled = !saving,
+            onAssignmentChange = { tournamentId, assigned -> assignments[tournamentId] = assigned },
+            onDismiss = { showTournamentSelector = false },
         )
     }
+}
+
+/** A short help under the fields of the account form. */
+@Composable
+private fun FormHelp(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -612,11 +610,9 @@ private fun TournamentAssignmentsDialog(
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
+                    AdminSearchField(
                         value = searchText,
                         onValueChange = { searchText = it },
-                        label = { Text(stringResource(Res.string.search)) },
-                        singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(searchFocus)

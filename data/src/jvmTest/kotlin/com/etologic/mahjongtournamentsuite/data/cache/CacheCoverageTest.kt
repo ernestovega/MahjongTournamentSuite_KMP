@@ -51,6 +51,8 @@ class CacheCoverageTest {
         "updateOwnPhoto" to Write(via = "profilePhotoRequest"),
         "removeOwnPhoto" to Write(via = "profilePhotoRequest"),
         "updateOwnPhotoVisibility" to Write(via = "profilePhotoRequest"),
+        "updateOwnFoodRestrictions" to Write(via = "profilePhotoRequest"),
+        "ownFoodRestrictionsPlaces" to Live("Read when the person changes its food restrictions, to ask where."),
         "deleteOwnAccount" to Write(via = "signOut"),
 
         // --- Accounts, roles and organizations (admin) ---
@@ -117,6 +119,7 @@ class CacheCoverageTest {
         "resetTable" to Write(),
         "completeTables" to Write(),
         "roundClocks" to Live("The clocks of the rounds come fresh with each check: the hand buttons follow the Timer."),
+        "serverTime" to Live("The time of the server is never cached: the clocks of the Player app are set by it."),
         "updateRoundClock" to Write(),
         "updateRoundControl" to Write(),
 

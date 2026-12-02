@@ -40,17 +40,10 @@ A hidden tournament answers 404 on every public route.
 settings of the tournament. A signed-in player of a hidden tournament does not see it in the Player app either,
 because the Player app reads only `/public`.
 
-## People who ask to stay hidden
+## No hiding of players
 
-`hiddenFromPublic` on the EMA registry record (`emaPlayerRegistry/{emaId}`). Only an admin changes it, with the
-"Hide from the public" switch on the registry screen (`PUT /ema-player-registry/:emaId`). Then the public routes:
-
-- show the slot as `#<slot id>`, with no country and no EMA number, in `/public/tournaments/:id/players`;
-- leave the person out of `/public/players` and of the leaderboards of `/public/statistics/overview`;
-- answer 404 on `/public/statistics/persons/:emaId` and its standings.
-
-`/me` still gives the person the own slots, so the app marks them when the person signs in. Changing the switch
-bumps the `players` revision of every tournament of the person.
+There is no option to hide a player from the public. An EMA player is already public on the EMA site, with the
+tournaments of the person, so the public routes always show the name, the country and the EMA number.
 
 ## Limits
 

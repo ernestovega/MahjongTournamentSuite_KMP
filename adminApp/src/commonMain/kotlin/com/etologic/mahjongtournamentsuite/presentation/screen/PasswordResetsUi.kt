@@ -75,6 +75,8 @@ internal fun PasswordResetBar(
     showDelete: Boolean = true,
     /** True on a phone, where the list has no header for the box that selects every account. */
     showSelectAll: Boolean = false,
+    /** How many accounts the list shows, before the selected ones and a "·" (Ernesto, 2026-12-02). */
+    summary: String? = null,
 ) {
     // The items wrap on a narrow screen. On a wide one the send button stays at the end of the line.
     FlowRow(
@@ -83,6 +85,10 @@ internal fun PasswordResetBar(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
+        summary?.let {
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         // The box in the header of the list selects every account that it shows. A phone has no header: the box goes here.
         if (showSelectAll) {
             SelectShownCheckbox(

@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.player
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.HandPreview
 import com.etologic.mahjongtournamentsuite.domain.model.HandProposal
@@ -40,6 +41,7 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.preventBrowserA
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 class PlayerSessionPresenter(
     private val authRepository: AuthRepository,
@@ -82,6 +84,17 @@ class PlayerSessionPresenter(
 
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
         .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
+
+    /**
+     * The food restrictions of the person: in its profile when [profile] is true (the next registration starts with
+     * them) and in its registrations of the [tournaments] it picked.
+     */
+    suspend fun setFoodRestrictions(food: String, consent: Boolean, profile: Boolean = true, tournaments: List<String> = emptyList()): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent, profile, tournaments)
+        .also { if (profile) it.profileUpdated(TelemetryProfileAction.FOOD_UPDATED) }
+        .also { if (tournaments.isNotEmpty()) it.profileUpdated(TelemetryProfileAction.FOOD_COPIED) }
+
+    /** The food restrictions of the profile and of the registrations of the person in tournaments that go on. */
+    suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = authRepository.foodRestrictionsPlaces()
 
     private fun <T> AppResult<T>.profileUpdated(action: String) = track(telemetry, TelemetryEvent.PROFILE_UPDATED, mapOf(TelemetryParam.ACTION to action))
 
@@ -154,11 +167,14 @@ class PlayerTournamentPresenter(
         if (cacheOnly) noteCachedRead()
         // The tournament list can be a minute old. The clocks come fresh, so the hand buttons appear soon after the Play.
         // They need no revision, so they go out at the same time as the revisions and not one round trip later.
+        // The time of the server comes from a route that is never cached: the answer of the clocks can be seconds old.
+        // At most once every few minutes (ServerTime.SYNC_EVERY_MS), at the same time as the rest.
+        if (!cacheOnly) launch { ServerTime.sync(tournamentRepository::serverClockOffset) }
         val clocksRequest = async {
             if (cacheOnly) {
                 null
             } else {
-                (tournamentRepository.getRoundClocks(tournamentId) as? AppResult.Success)?.also { ServerTime.learn(it.value.serverNowMs) }
+                tournamentRepository.getRoundClocks(tournamentId) as? AppResult.Success
             }
         }
         // One request answers the revision checks of all the reads below, so it goes first. CACHED reads do not check.

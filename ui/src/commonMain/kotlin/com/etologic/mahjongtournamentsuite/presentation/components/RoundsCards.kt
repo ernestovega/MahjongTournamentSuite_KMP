@@ -348,7 +348,7 @@ private fun PlayerHandsView(
     LaunchedEffect(rounds.size, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
     Row(Modifier.fillMaxWidth().horizontalScrollWithIndicators(scroll), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
         rounds.forEachIndexed { index, round ->
-            val highlight = if (index == selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent
+            val highlight = if (index == selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
             Column(
                 Modifier.clip(MaterialTheme.shapes.medium).background(highlight).clickable { onSelect(index) }.padding(MtsTheme.spacing.xs),
                 horizontalAlignment = Alignment.CenterHorizontally,

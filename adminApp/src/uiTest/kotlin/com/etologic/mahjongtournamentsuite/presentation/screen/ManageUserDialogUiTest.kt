@@ -3,7 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -13,6 +12,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -31,10 +31,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
@@ -104,11 +106,6 @@ class ManageUserDialogUiTest {
                             removePhoto(it)
                         },
                         onSave = { host.saved += it },
-                        onResetPassword = { host.calls += "reset $it" },
-                        onChangeDisabled = { host.calls += "disabled ${it.uid}" },
-                        onDelete = { host.calls += "delete ${it.uid}" },
-                        onRemoveFromMyOrganizations = { host.calls += "remove ${it.uid}" },
-                        onEditPermissions = { host.calls += "permissions ${it.uid}" },
                     )
                 }
             }
@@ -118,6 +115,15 @@ class ManageUserDialogUiTest {
     }
 
     private fun ComposeUiTest.button(text: String) = onNode(hasClickAction() and hasText(text))
+
+    /** The pink floating Save (Create in a new account), which shows only while the form has changes. */
+    private fun ComposeUiTest.save() {
+        pressClock += 1.seconds
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.hasSave() = onAllNodesWithTag(TOURNAMENT_FORM_SAVE_TAG).fetchSemanticsNodes().isNotEmpty()
     private fun ComposeUiTest.field(label: String) = onNode(hasSetTextAction() and hasText(label))
     private fun ComposeUiTest.count(text: String, substring: Boolean = false) = onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().size
 
@@ -135,6 +141,7 @@ class ManageUserDialogUiTest {
     }
 
     private fun ComposeUiTest.openTournamentPicker(summary: String) {
+        pressClock += 1.seconds
         button(summary).performScrollTo().performClick()
         waitForIdle()
         onNodeWithText("Assign tournaments").assertExists()
@@ -158,7 +165,9 @@ class ManageUserDialogUiTest {
         field("Confirm email").performTextReplacement("NEW@example.test")
         waitForIdle()
         assertEquals(0, count("The email addresses do not match."))
-        button("Save and Send password-reset email").assertIsNotEnabled()
+        // Without a tournament the editor does not save: the form stays on the role.
+        save()
+        assertEquals(0, host.saved.size)
 
         openTournamentPicker("No tournaments assigned")
         onNodeWithText("0 selected").assertExists()
@@ -169,8 +178,7 @@ class ManageUserDialogUiTest {
         assertEquals(0, count("An editor needs at least one tournament."))
 
         field("Alias").performTextInput("  Newbie ")
-        button("Save and Send password-reset email").assertIsEnabled().scrollToAndClick()
-        waitForIdle()
+        save()
         assertEquals(
             listOf(
                 AccountEdit(
@@ -248,7 +256,8 @@ class ManageUserDialogUiTest {
         waitForIdle()
         onNodeWithText("Used by taken@example.test").assertExists()
         onNodeWithTag("ema-suggestion-${ben.emaId}").assertIsNotEnabled()
-        button("Save and Send password-reset email").assertIsNotEnabled()
+        save()
+        assertEquals(0, host.saved.size)
 
         onNodeWithTag("user-ema-search").performTextReplacement("01000")
         waitForIdle()
@@ -256,8 +265,7 @@ class ManageUserDialogUiTest {
         waitForIdle()
         onNode(hasTestTag("ema-picked") and hasAnyDescendant(hasText("01000001", substring = true))).assertExists()
         assertEquals(0, count("A player account needs an EMA ID."))
-        button("Save and Send password-reset email").assertIsEnabled().scrollToAndClick()
-        waitForIdle()
+        save()
         assertEquals(GlobalUserRole.PLAYER, host.saved.single().role)
         assertEquals("01000001", host.saved.single().emaId)
         assertEquals(emptyList(), host.saved.single().assignments)
@@ -300,7 +308,8 @@ class ManageUserDialogUiTest {
         typeEmails("club@example.test")
         chooseRole("Club Admin")
         onNodeWithText("Organizations").assertExists()
-        button("Save and Send password-reset email").assertIsNotEnabled()
+        save()
+        assertEquals(0, host.saved.size)
 
         onNodeWithText("Add an organization").scrollToAndClick()
         waitForIdle()
@@ -316,8 +325,7 @@ class ManageUserDialogUiTest {
         waitForIdle()
         closeTournamentPicker()
 
-        button("Save and Send password-reset email").assertIsEnabled().scrollToAndClick()
-        waitForIdle()
+        save()
         val edit = host.saved.single()
         assertEquals(GlobalUserRole.CLUB_ADMIN, edit.role)
         assertEquals(setOf("org-a"), edit.adminOrganizations)
@@ -325,52 +333,36 @@ class ManageUserDialogUiTest {
     }
 
     @Test
-    fun anExistingEditorKeepsItsDataAndHasTheAccountActions() = runComposeUiTest {
+    fun anExistingEditorKeepsItsDataAndSavesOnlyWithChanges() = runComposeUiTest {
         val host = show(original = ed)
         onNodeWithText("Edit account").assertExists()
         assertEquals(0, count("Confirm email"))
         onNodeWithText("Open Madrid").assertExists()
+        // The account actions are in its details, not in the form.
+        assertEquals(0, count("Delete account"))
+        assertFalse(hasSave())
 
-        button("Send password-reset email").scrollToAndClick()
-        button("Permissions").scrollToAndClick()
-        button("Disable account").scrollToAndClick()
-        button("Delete account").scrollToAndClick()
+        field("Alias").performTextReplacement("Eddie")
         waitForIdle()
-        assertEquals(listOf("reset ed@example.test", "permissions u-ed", "disabled u-ed", "delete u-ed"), host.calls)
-
-        button("Save").scrollToAndClick()
-        waitForIdle()
-        assertEquals(AccountEdit("ed@example.test", "Ed", GlobalUserRole.EDITOR, ed.tournamentAssignments, "05000005", emptySet()), host.saved.single())
+        save()
+        assertEquals(AccountEdit("ed@example.test", "Eddie", GlobalUserRole.EDITOR, ed.tournamentAssignments, "05000005", emptySet()), host.saved.single())
     }
 
     @Test
-    fun aDisabledAccountCanBeEnabledAgain() = runComposeUiTest {
-        val host = show(original = ed.copy(disabled = true))
-        button("Enable account").scrollToAndClick()
-        waitForIdle()
-        assertEquals(listOf("disabled u-ed"), host.calls)
-    }
-
-    @Test
-    fun theOwnAccountHasNoAccountActionsAndNoRoleChange() = runComposeUiTest {
+    fun theOwnAccountHasNoRoleChange() = runComposeUiTest {
         show(original = ed, isSelf = true)
-        listOf("Send password-reset email", "Permissions", "Disable account", "Delete account", "Remove from my organizations").forEach {
-            assertEquals(0, count(it), it)
-        }
         onNodeWithText("Global role").assertIsNotEnabled()
     }
 
     @Test
-    fun aClubAdminRemovesAnAccountFromItsOrganizationsAndSeesWhatItDoesNotManage() = runComposeUiTest {
+    fun aClubAdminSeesWhatItDoesNotManageAndSavesWithoutATournamentOfItsOwn() = runComposeUiTest {
         val host = show(original = ed.copy(hasGrantsOutside = true), access = clubAdmin)
         onNodeWithText("This account also has organizations or tournaments that you do not manage.", substring = true).assertExists()
-        assertEquals(0, count("Disable account"))
-        assertEquals(0, count("Delete account"))
-        button("Remove from my organizations").scrollToAndClick()
-        waitForIdle()
-        assertEquals(listOf("remove u-ed"), host.calls)
         // Tournaments outside count for the editor, so it saves without one of the viewer.
-        button("Save").assertIsEnabled()
+        field("Alias").performTextReplacement("Eddie")
+        waitForIdle()
+        save()
+        assertEquals(1, host.saved.size)
     }
 
     @Test
@@ -384,8 +376,9 @@ class ManageUserDialogUiTest {
         onNodeWithText("07000007").assertExists()
         assertEquals(0, onAllNodesWithTag("user-ema-search").fetchSemanticsNodes().size)
         assertEquals(0, onAllNodesWithTag("user-ema-change").fetchSemanticsNodes().size)
-        button("Save").scrollToAndClick()
+        field("Alias").performTextReplacement("Patty")
         waitForIdle()
+        save()
         assertEquals("", host.saved.single().email)
     }
 
@@ -419,17 +412,17 @@ class ManageUserDialogUiTest {
     }
 
     @Test
-    fun whileSavingNothingCanBeChanged() = runComposeUiTest {
+    fun whileSavingTheBackDoesNotClose() = runComposeUiTest {
         val host = show(original = ed, saving = true)
-        button("Save").assertIsNotEnabled()
-        button("Cancel").assertIsNotEnabled()
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
+        waitForIdle()
         assertEquals(0, host.dismissed)
     }
 
     @Test
-    fun cancelClosesTheDialogWithoutSaving() = runComposeUiTest {
+    fun backWithoutChangesClosesWithoutSaving() = runComposeUiTest {
         val host = show(original = ed)
-        button("Cancel").scrollToAndClick()
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onFirst().performClick()
         waitForIdle()
         assertEquals(1, host.dismissed)
         assertEquals(emptyList(), host.saved)

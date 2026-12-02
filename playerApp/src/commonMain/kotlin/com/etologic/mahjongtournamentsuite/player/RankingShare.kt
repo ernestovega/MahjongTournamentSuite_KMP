@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.testTag
@@ -219,7 +218,7 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
             lines.forEachIndexed { index, line ->
                 val background = when {
                     // The own line, softly tinted so its numbers stay easy to read.
-                    line.mine -> colors.primary.copy(alpha = 0.14f).compositeOver(colors.surface)
+                    line.mine -> colors.secondaryContainer
                     index % 2 == 1 -> colors.surfaceContainerHigh
                     else -> colors.surface
                 }

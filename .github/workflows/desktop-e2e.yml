@@ -8,10 +8,6 @@ on:
   # Every night at 03:30 UTC, with the tests of the other platforms.
   schedule:
     - cron: "30 3 * * *"
-  # TEMPORARY while the tests are reviewed on this branch (removed before the merge into develop).
-  push:
-    branches: [claude/project-thread-asvcht]
-    paths: [".github/workflows/desktop-e2e.yml", "suite/src/e2eTest/**", "suite/src/e2eSupport/**", "suite/src/jvmTest/**"]
   workflow_dispatch:
     inputs:
       form:

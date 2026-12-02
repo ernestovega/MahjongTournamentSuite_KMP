@@ -13,16 +13,14 @@ import { closeReportDue } from "./registrationSettings";
 
 describe("emails of a registration without an EMA number", () => {
   const link = "https://mts.example/registration?t=t1&k=abc";
-  const details = { nationalId: "12345678Z", address: "Calle <Mayor> 1", postalCode: "28001", phone: "+34 600", photoUrl: null };
 
   it("has every email in the eight languages, with the tournament, and escapes the html", () => {
     for (const language of LANGUAGES) {
       const emails = [
-        emaRequestEmail(language, { tournament: "Open <X>", person: "Ana", country: "ESP", email: "ana@x.test", selfManaged: false, details }),
-        emaRequestEmail(language, { tournament: "Open <X>", person: "Ana", country: "FRA", email: "", selfManaged: true, details: null }),
+        emaRequestEmail(language, { tournament: "Open <X>", person: "Ana <R>", country: "ESP", email: "ana@x.test" }),
         emaAssignedEmail(language, { tournament: "Open <X>", person: "Ana", emaId: "10990001", link }),
         organizationCloseReportEmail(language, {
-          tournament: "Open <X>", emaPending: [{ label: "Ana", email: "a@x.test", selfManaged: true }], waiting: ["Bea (1)"], confirmed: 4, places: 4, link,
+          tournament: "Open <X>", emaPending: [{ label: "Ana", email: "a@x.test" }], waiting: ["Bea (1)"], confirmed: 4, places: 4, link,
         }),
         organizationEmaSentEmail(language, { tournament: "Open <X>", person: "Ana", emaId: "10990001", registryName: "Ana Ruiz" }),
       ];
@@ -30,29 +28,28 @@ describe("emails of a registration without an EMA number", () => {
         assert.ok(`${email.subject} ${email.text}`.includes("Open <X>"), `${language}: ${email.subject}`);
         assert.ok(!email.html.includes("<X>"), `${language}: html escapes`);
       }
-      assert.ok(emails[2].text.includes(link), language);
-      assert.ok(emails[2].subject.includes("10990001"), language);
-      assert.ok(emails[0].text.includes("12345678Z") && emails[0].text.includes("Calle <Mayor> 1"), language);
-      assert.ok(!emails[0].html.includes("<Mayor>"), language);
-      assert.ok(emaPendingParagraph(language, { selfManaged: true, closesOn: "2027-03-01" }).includes("2027-03-01"), language);
-      assert.notEqual(emaPendingParagraph(language, { selfManaged: false, closesOn: "2027-03-01" }), emaPendingParagraph(language, { selfManaged: true, closesOn: null }));
+      assert.ok(emails[1].text.includes(link), language);
+      assert.ok(emails[1].subject.includes("10990001"), language);
+      assert.ok(emails[0].text.includes("Ana <R>") && emails[0].text.includes("ana@x.test"), language);
+      assert.ok(!emails[0].html.includes("<R>"), language);
+      assert.ok(emaPendingParagraph(language, { closesOn: "2027-03-01" }).includes("2027-03-01"), language);
     }
   });
 
-  it("names the photo, or says that there is none", () => {
-    const withPhoto = emaRequestEmail("en", { tournament: "Open", person: "Ana", country: "ESP", email: "a@x.test", selfManaged: false, details: { ...details, photoUrl: "https://photo" } });
-    assert.match(withPhoto.text, /Photo: https:\/\/photo/);
-    assert.match(emaRequestEmail("en", { tournament: "Open", person: "Ana", country: "ESP", email: "a@x.test", selfManaged: false, details }).text, /Photo: none/);
-    const other = emaRequestEmail("en", { tournament: "Open", person: "Ana", country: "", email: "", selfManaged: true, details: null });
-    assert.match(other.text, /Country: —\nEmail: —/);
-    assert.doesNotMatch(other.text, /National ID/);
-    assert.doesNotMatch(emaPendingParagraph("en", { selfManaged: true, closesOn: null }), /\(/);
+  it("asks the person for no private detail: it writes to its federation itself", () => {
+    const request = emaRequestEmail("en", { tournament: "Open", person: "Ana", country: "", email: "" });
+    assert.match(request.text, /Country: —\nEmail: —/);
+    assert.doesNotMatch(request.text, /National ID|Address|Phone|Photo/);
+    assert.match(request.text, /the person asks for it privately and writes the number in the registration/);
+    const paragraph = emaPendingParagraph("en", { closesOn: null });
+    assert.match(paragraph, /Write to your federation yourself, privately/);
+    assert.doesNotMatch(paragraph, /\(/);
   });
 
   it("tells the organization at the close who has no number and who waits, or only the counts", () => {
     const report = organizationCloseReportEmail("en", {
       tournament: "Open",
-      emaPending: [{ label: "Ana", email: "a@x.test", selfManaged: true }, { label: "Bea", email: "", selfManaged: false }],
+      emaPending: [{ label: "Ana", email: "a@x.test" }, { label: "Bea", email: "" }],
       waiting: ["Carla (10990001)", "Dani (10990002)"],
       confirmed: 3,
       places: 4,
@@ -60,7 +57,7 @@ describe("emails of a registration without an EMA number", () => {
     });
     assert.match(report.subject, /Registrations of Open closed: decide before the draw/);
     assert.match(report.text, /Nobody is removed or moved in on their own for a missing EMA number/);
-    assert.match(report.text, /• Ana · a@x\.test · from another country, gets the number themselves\n• Bea · waiting for the federation/);
+    assert.match(report.text, /• Ana · a@x\.test\n• Bea\n/);
     assert.match(report.text, /Waiting list, in order:\n1\. Carla \(10990001\)\n2\. Dani \(10990002\)/);
     assert.match(report.text, /Places taken: 3 of 4\./);
     assert.ok(report.text.includes("https://admin"));
@@ -68,7 +65,7 @@ describe("emails of a registration without an EMA number", () => {
     assert.doesNotMatch(bare.text, /Still without an EMA number|Waiting list, in order/);
     assert.match(bare.text, /People with a place: 7\./);
     for (const language of LANGUAGES) {
-      assert.doesNotMatch(emaPendingParagraph(language, { selfManaged: true, closesOn: null }), /\$\{/);
+      assert.doesNotMatch(emaPendingParagraph(language, { closesOn: null }), /\$\{/);
     }
   });
 

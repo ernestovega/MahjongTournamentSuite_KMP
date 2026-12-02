@@ -7,11 +7,11 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -140,7 +140,10 @@ class TeamsScreenFiltersUiTest {
     @Test
     fun theCountryFilterKeepsTheTeamsWithAPlayerOfThatCountry() = runComposeUiTest {
         show(world())
-        // The teams come before the registry that gives the countries.
+        // The teams come before the registry that gives the countries; then the FILTERS button shows.
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(FILTERS_BUTTON_TAG)).fetchSemanticsNodes().isNotEmpty() }
+        clock += 1.seconds
+        onNode(hasTestTag(FILTERS_BUTTON_TAG)).performSemanticsAction(SemanticsActions.OnClick)
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasContentDescription("Filter by FR")).fetchSemanticsNodes().isNotEmpty() }
 
         pressChip("Filter by FR")

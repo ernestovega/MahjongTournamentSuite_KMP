@@ -6,6 +6,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryProperty
 import com.etologic.mahjongtournamentsuite.presentation.platform.preventBrowserAutoSignIn
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.Country
 import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
@@ -46,6 +47,17 @@ class TournamentsPresenter(
 
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
         .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
+
+    /**
+     * The food restrictions of the person: in its profile when [profile] is true (the next registration starts with
+     * them) and in its registrations of the [tournaments] it picked.
+     */
+    suspend fun setFoodRestrictions(food: String, consent: Boolean, profile: Boolean = true, tournaments: List<String> = emptyList()): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent, profile, tournaments)
+        .also { if (profile) it.profileUpdated(TelemetryProfileAction.FOOD_UPDATED) }
+        .also { if (tournaments.isNotEmpty()) it.profileUpdated(TelemetryProfileAction.FOOD_COPIED) }
+
+    /** The food restrictions of the profile and of the registrations of the person in tournaments that go on. */
+    suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = authRepository.foodRestrictionsPlaces()
 
     /** Deletes the own account. On success the session ends. */
     suspend fun deleteAccount(): AppResult<Unit> = authRepository.deleteAccount().profileUpdated(TelemetryProfileAction.ACCOUNT_DELETED)
@@ -119,8 +131,7 @@ class TournamentsPresenter(
     ).trackAction(telemetry, TelemetryAction.TOURNAMENT_SETTINGS_UPDATED)
 
     /** The prize giving: reveals the hidden results of the tournament, or hides them again after a reveal by mistake. */
-    suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean): AppResult<Unit> =
-        tournamentRepository.setResultsRevealed(tournamentId, revealed).trackAction(telemetry, TelemetryAction.RESULTS_VISIBILITY_CHANGED)
+    suspend fun setResultsRevealed(tournamentId: String, revealed: Boolean): AppResult<Unit> = tournamentRepository.setResultsRevealed(tournamentId, revealed).trackAction(telemetry, TelemetryAction.RESULTS_VISIBILITY_CHANGED)
 
     /** Hides the results from [round] on in the player app, or shows them all with 0 (Ernesto, 2026-11-30). */
     suspend fun setHideResultsFromRound(tournamentId: String, round: Int): AppResult<Unit> = tournamentRepository.setHideResultsFromRound(tournamentId, round).trackAction(telemetry, TelemetryAction.RESULTS_VISIBILITY_CHANGED)

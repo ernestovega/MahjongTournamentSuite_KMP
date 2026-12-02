@@ -42,6 +42,7 @@ private fun repositoryInPlay(): TournamentRepository = Proxy.newProxyInstance(
     when (method.name) {
         "listMyTournamentSlots" -> AppResult.Success(listOf(MyTournamentSlot("t", 6, 0)))
         "listTournaments" -> AppResult.Success(listOf(Tournament(id = "t", name = "Madrid Open", shortName = "MO", isTeams = false, numPlayers = 8, numRounds = 3)))
+        "serverClockOffset" -> AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.ServerClockOffset(0, 10))
         "getRoundClocks" -> AppResult.Success(
             RoundClocks(listOf(RoundClock(2, startedAtMs = Clock.System.now().toEpochMilliseconds() - 20 * 60_000L - 5_000)), 0),
         )

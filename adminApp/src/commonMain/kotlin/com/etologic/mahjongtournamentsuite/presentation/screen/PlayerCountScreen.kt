@@ -24,14 +24,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +64,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerCountRules
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -75,8 +74,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DrawBackupRun
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.HelpText
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoNotice
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTooltipIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
@@ -203,7 +202,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.pc_top_bar
 import mahjongtournamentsuite.adminapp.generated.resources.pc_waiting_none
 import mahjongtournamentsuite.adminapp.generated.resources.pc_waiting_title
 import mahjongtournamentsuite.adminapp.generated.resources.reg_draw_calculating
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -393,12 +391,10 @@ internal data class PlayerCountForm(
     val sendEmails: Boolean = true,
 ) {
     /** True when, with teams, some team stays incomplete after the removal: the step Teams shows. */
-    fun needsTeams(tournament: Tournament, data: PlayerCountData): Boolean =
-        tournament.isTeams && chosen.isNotEmpty() && PlayerCountRules.incompleteTeams(data.players(), chosen).isNotEmpty()
+    fun needsTeams(tournament: Tournament, data: PlayerCountData): Boolean = tournament.isTeams && chosen.isNotEmpty() && PlayerCountRules.incompleteTeams(data.players(), chosen).isNotEmpty()
 
     /** [slot] goes to [team]; back in its own team it is not a move. */
-    fun movedTo(slot: PlayerCountSlot, team: Int): PlayerCountForm =
-        copy(teamMoves = if (team == slot.team) teamMoves - slot.id else teamMoves + (slot.id to team))
+    fun movedTo(slot: PlayerCountSlot, team: Int): PlayerCountForm = copy(teamMoves = if (team == slot.team) teamMoves - slot.id else teamMoves + (slot.id to team))
 
     fun toggleChosen(id: Int, max: Int): PlayerCountForm = when {
         id in chosen -> copy(chosen = chosen - id)
@@ -413,8 +409,7 @@ internal data class PlayerCountForm(
     }
 
     /** One table more or less; the waiting people beyond the new places are unmarked. */
-    fun withAddedTables(value: Int): PlayerCountForm =
-        copy(addedTables = value, waiting = waiting.take(value * PlayerCountRules.STEP))
+    fun withAddedTables(value: Int): PlayerCountForm = copy(addedTables = value, waiting = waiting.take(value * PlayerCountRules.STEP))
 
     fun targetOf(tournament: Tournament): Int = PlayerCountRules.targetOf(tournament.numPlayers, chosen.size, addedTables)
 
@@ -501,8 +496,7 @@ internal fun PlayerCountSlot.matches(query: String, teamName: String? = null): B
     "#$id $name ${emaId.orEmpty()} ${teamName.orEmpty()}".matchesSearch(query) ||
     id.toString() == query.trim().removePrefix("#")
 
-internal fun PlayerCountWaiting.matches(query: String): Boolean =
-    query.isBlank() || "$name $emaId".matchesSearch(query) || position.toString() == query.trim()
+internal fun PlayerCountWaiting.matches(query: String): Boolean = query.isBlank() || "$name $emaId".matchesSearch(query) || position.toString() == query.trim()
 
 /** The top bar, the steps ([step] null hides them) and the content of each step, in the width of a form. */
 @Composable
@@ -720,7 +714,7 @@ internal fun ColumnScope.ChooseContent(
     }
 }
 
-/** "Now" and "After the change", with what a change does in the ⓘ. */
+/** "Now" and "After the change", with what a change does written under them. */
 @Composable
 private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -740,8 +734,9 @@ private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
                     modifier = Modifier.testTag("playerCountTarget"),
                 )
             }
+            // The explanation is always visible, not in the tooltip of an info icon (Ernesto, 2026-12-02).
+            HelpText(stringResource(if (during) Res.string.pc_info_during else Res.string.pc_info), Modifier.padding(top = 4.dp))
         }
-        InfoTooltipIcon(stringResource(if (during) Res.string.pc_info_during else Res.string.pc_info))
     }
 }
 
@@ -814,13 +809,10 @@ private fun AddTables(
 /** The search field of the lists, with the short hint of every search of the app. */
 @Composable
 private fun ChoiceSearch(form: PlayerCountForm, onFormChange: (PlayerCountForm) -> Unit) {
-    OutlinedTextField(
+    AdminSearchField(
         value = form.query,
         onValueChange = { onFormChange(form.copy(query = it)) },
         modifier = Modifier.fillMaxWidth().testTag("playerCountSearch"),
-        singleLine = true,
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-        label = { Text(stringResource(Res.string.search)) },
     )
 }
 
@@ -915,20 +907,22 @@ internal fun ColumnScope.TeamsContent(
                 enabled = open.size >= 2,
                 buttonModifier = Modifier.testTag("playerCountPropose"),
             ) { ButtonText(stringResource(Res.string.pc_teams_propose)) }
-            InfoTooltipIcon(stringResource(Res.string.pc_teams_propose_info))
             TextButton(
                 onClick = { onFormChange(form.copy(teamMoves = emptyMap())) },
                 enabled = form.teamMoves.isNotEmpty(),
                 modifier = Modifier.testTag("playerCountTeamsReset"),
             ) { ButtonText(stringResource(Res.string.pc_teams_reset)) }
         }
+        HelpText(stringResource(Res.string.pc_teams_propose_info))
         MtsSwitchRow(
             checked = allTeams,
             onCheckedChange = { allTeams = it },
             modifier = Modifier.fillMaxWidth().testTag("playerCountTeamsAll"),
         ) {
-            Text(stringResource(Res.string.pc_teams_all), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            InfoTooltipIcon(stringResource(Res.string.pc_teams_all_info))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(Res.string.pc_teams_all), style = MaterialTheme.typography.bodyMedium)
+                HelpText(stringResource(Res.string.pc_teams_all_info))
+            }
         }
         after.forEach { (team, members) ->
             val from = dragged?.let { id -> after.entries.first { id in it.value }.key }
@@ -938,7 +932,7 @@ internal fun ColumnScope.TeamsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onGloballyPositioned { teamBounds[team] = it.boundsInRoot() }
-                    .background(if (target) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent)
+                    .background(if (target) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .testTag("playerCountTeam-$team"),
             ) {
                 HorizontalDivider()

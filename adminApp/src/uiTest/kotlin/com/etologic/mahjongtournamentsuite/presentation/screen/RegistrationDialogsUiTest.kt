@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -17,7 +18,6 @@ import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
-import com.etologic.mahjongtournamentsuite.domain.model.EmaRequestDetails
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.Player
@@ -70,11 +70,13 @@ class RegistrationDialogsUiTest {
     private fun ComposeUiTest.field(label: String) = onNode(hasSetTextAction() and hasText(label))
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().size
 
+    // The same EMA search as the registration dialog of the Player app: type, then tap the suggestion.
     private fun ComposeUiTest.pickInTheRegistry(player: Player) {
-        onNodeWithText("Select EMA player").assertExists()
-        onNode(hasClickAction() and hasText(player.emaId, substring = true)).performClick()
+        onNodeWithTag("registration-ema-search").performTextInput(player.lastName)
         waitForIdle()
-        onNodeWithText("Select EMA player").assertDoesNotExist()
+        onNodeWithTag("ema-suggestion-${player.emaId}").performClick()
+        waitForIdle()
+        assertEquals(0, onAllNodesWithTag("registration-ema-search").fetchSemanticsNodes().size)
     }
 
     private fun registration(problems: List<String> = emptyList(), fileEmaId: String? = null) = AdminRegistration(
@@ -94,18 +96,19 @@ class RegistrationDialogsUiTest {
     fun toAddAPersonTheEditorPicksTheEmaPlayerFirst() = runComposeUiTest {
         showEdit()
         button("Save").assertIsNotEnabled()
-        button("Choose the EMA player").performClick()
-        waitForIdle()
         pickInTheRegistry(ana)
-        button("ANA LOPEZ · 01000001").assertExists()
+        onNodeWithText("ANA LOPEZ · 01000001").assertExists()
         button("Save").assertIsEnabled()
+        // Change goes back to the search.
+        onNodeWithTag("registration-change-ema").performClick()
+        waitForIdle()
+        onNodeWithTag("registration-ema-search").assertExists()
+        button("Save").assertIsNotEnabled()
     }
 
     @Test
     fun savingANewPersonGivesEveryFieldOfTheForm() = runComposeUiTest {
         val host = showEdit(isTeams = true, teamName = "Dragons")
-        button("Choose the EMA player").performClick()
-        waitForIdle()
         pickInTheRegistry(ben)
         field("Email (optional)").performTextInput(" ben@example.test ")
         field("Team (optional)").performTextReplacement("Tigers")
@@ -121,8 +124,6 @@ class RegistrationDialogsUiTest {
     @Test
     fun theTeamAndTheFoodFieldsKeepTheirLimits() = runComposeUiTest {
         val host = showEdit(isTeams = true)
-        button("Choose the EMA player").performClick()
-        waitForIdle()
         pickInTheRegistry(ana)
         field("Team (optional)").performTextInput("T".repeat(MAX_REGISTRATION_TEAM_NAME_LENGTH + 5))
         field("Food restrictions").performTextInput("F".repeat(MAX_FOOD_RESTRICTIONS_LENGTH + 5))
@@ -173,23 +174,20 @@ class RegistrationDialogsUiTest {
         assertEquals("01000001", host.saved?.emaId)
     }
 
-    private fun pending(request: EmaRequestDetails?, selfManaged: Boolean = false) = registration().copy(
+    private fun pending() = registration().copy(
         emaId = "noema-0123456789abcdef",
         country = "ESP",
         problems = listOf(AdminRegistration.EMA_PENDING),
-        emaSelfManaged = selfManaged,
-        emaRequest = request,
     )
 
     @Test
-    fun aPendingEmaNumberShowsTheDetailsForTheFederationAndPicksTheNewPlayer() = runComposeUiTest {
-        val host = showEdit(registration = pending(EmaRequestDetails("1234X", "Calle Mayor 1", "28001", "600000000")))
+    fun aPendingEmaNumberSaysThatThePersonAsksForItAndPicksTheNewPlayer() = runComposeUiTest {
+        val host = showEdit(registration = pending())
         onNodeWithTag("registration-ema-request").assertExists()
         onNodeWithText("ZOE REG · EMA pending").assertExists()
-        onNodeWithText("Details for the EMA registration").assertExists()
-        onNodeWithText("National ID: 1234X").assertExists()
-        onNodeWithText("Postal code: 28001", substring = true).assertExists()
-        onNodeWithText("No photo").assertExists()
+        onNodeWithText("the person asks their federation for it privately", substring = true).assertExists()
+        onNodeWithText("you decide whether they stay", substring = true).assertExists()
+        assertEquals(0, count("National ID", substring = true))
         onNodeWithText("EMA number pending.").assertExists()
         button("Choose the new EMA player").performClick()
         waitForIdle()
@@ -198,21 +196,6 @@ class RegistrationDialogsUiTest {
         button("Save").performClick()
         waitForIdle()
         assertEquals("01000001", host.saved?.emaId)
-    }
-
-    @Test
-    fun aPendingEmaNumberWithAPhotoShowsIt() = runComposeUiTest {
-        showEdit(registration = pending(EmaRequestDetails("1234X", "Calle Mayor 1", "28001", "600000000", photoUrl = "https://example.test/p.jpg")))
-        onNodeWithTag("registration-ema-request").assertExists()
-        assertEquals(0, count("No photo"))
-    }
-
-    @Test
-    fun aPendingEmaNumberFromAnotherCountrySaysThatThePersonGetsIt() = runComposeUiTest {
-        showEdit(registration = pending(request = null, selfManaged = true))
-        onNodeWithText("From another country", substring = true).assertExists()
-        onNodeWithText("you decide whether they stay", substring = true).assertExists()
-        assertEquals(0, count("Details for the EMA registration"))
     }
 
     @Test

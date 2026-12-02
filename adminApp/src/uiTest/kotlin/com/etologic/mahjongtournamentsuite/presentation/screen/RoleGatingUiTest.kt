@@ -13,16 +13,17 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -42,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerAccountRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
@@ -108,6 +110,14 @@ class RoleGatingUiTest {
                 }
             }
         }
+        waitForIdle()
+    }
+
+    /** Opens the details of an account, then its form with EDIT. */
+    private fun ComposeUiTest.openForm(email: String) {
+        onNodeWithText(email).scrollToAndClick()
+        waitForIdle()
+        onNodeWithTag(USER_DETAIL_EDIT_TAG).scrollToAndClick()
         waitForIdle()
     }
 
@@ -221,7 +231,7 @@ class RoleGatingUiTest {
 
         awaitText("20001")
         onNodeWithText("New player").scrollToAndClick()
-        awaitText("Add player")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("EMA number") and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasText("EMA number") and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("99999")
         onNode(hasText("First name") and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("Test")
         onNode(hasText("Last name") and hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("Zulu")
@@ -229,7 +239,7 @@ class RoleGatingUiTest {
         awaitText("No country")
         onAllNodesWithText("No country").onFirst().scrollToAndClick()
         waitForIdle()
-        onNode(hasText("Add player") and hasClickAction() and hasAnyAncestor(isDialog())).scrollToAndClick()
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
         waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
         assertEquals("", registry.saved.single().country)
 
@@ -294,9 +304,9 @@ class RoleGatingUiTest {
         waitForIdle()
         // The deleted player leaves the list at once. The deactivated one stays, and its details say so.
         onAllNodesWithText("10002", substring = true).assertCountEquals(0)
+        onNodeWithText("0 selected").assertExists()
         onAllNodesWithText("10003", substring = true).onFirst().scrollToAndClick()
         awaitText("Deactivated")
-        onNodeWithText("0 selected").assertExists()
     }
 
     @Test
@@ -331,38 +341,6 @@ class RoleGatingUiTest {
         onAllNodesWithText("Save").assertCountEquals(0)
     }
 
-    @Test
-    fun adminHidesAnEmaPlayerFromThePublic() = runComposeUiTest {
-        val world = World(GlobalUserRole.SUPER_ADMIN, emptyList()).also { it.store.adminStatus.value = AdminStatus("me", GlobalUserRole.SUPER_ADMIN) }
-        // The save checks the three-letter EMA country code.
-        val registry = FakePlayerRepository(listOf(player.copy(country = "GBR")))
-        show(world, registry = registry) { PlayerBaseScreen(rememberNavController()) }
-
-        awaitText("10001")
-        onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
-        waitForIdle()
-        // The details are only to read. Hide saves at once.
-        onNode(hasText("Hide") and hasClickAction()).scrollToAndClick()
-        waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
-
-        assertTrue(registry.saved.single().hiddenFromPublic)
-    }
-
-    @Test
-    fun editorCannotHideAnEmaPlayer() = runComposeUiTest {
-        val world = World(GlobalUserRole.EDITOR, emptyList()).also { it.store.adminStatus.value = AdminStatus("me", GlobalUserRole.EDITOR) }
-        show(world, listOf(player.copy(hiddenFromPublic = true))) { PlayerBaseScreen(rememberNavController()) }
-
-        awaitText("10001")
-        onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
-        waitForIdle()
-
-        // The details say that the player is hidden, and an editor has neither Hide, Show nor Edit.
-        awaitText("Hidden")
-        onAllNodes(hasText("Show") and hasClickAction()).assertCountEquals(0)
-        onAllNodes(hasText("Edit") and hasClickAction()).assertCountEquals(0)
-    }
-
     // ---------------------------------------------------------------- accounts
 
     @Test
@@ -372,7 +350,7 @@ class RoleGatingUiTest {
         awaitText("Edit account")
 
         onNodeWithText("Edit account").assertExists()
-        onNodeWithText("Save").assertExists()
+        onNodeWithTag("tournamentForm").assertExists()
     }
 
     @Test
@@ -392,7 +370,7 @@ class RoleGatingUiTest {
         awaitText("boss@example.test")
         onNodeWithText("boss@example.test").scrollToAndClick()
         waitForIdle()
-        onNodeWithText("Save").assertExists()
+        onNodeWithTag(USER_DETAIL_EDIT_TAG).assertExists()
     }
 
     @Test
@@ -429,15 +407,15 @@ class RoleGatingUiTest {
     }
 
     @Test
-    fun theButtonsGoFromSaveToCancel() = runComposeUiTest {
+    fun theButtonsOfTheDetailsGoFromEditToDelete() = runComposeUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
         onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
 
-        // Save comes first and Cancel last: one under the other, or in a row with Save on the right.
-        val order = listOf("Save", "Send password-reset email", "Disable account", "Delete account", "Cancel")
+        // Edit comes first and Delete last, one under the other.
+        val order = listOf("Edit", "Send password-reset email", "Disable account", "Delete account")
             .map { onNodeWithText(it).getUnclippedBoundsInRoot() }
         order.zipWithNext().forEach { (before, after) ->
             assertTrue(after.top >= before.bottom || (after.top == before.top && after.right <= before.left))
@@ -449,8 +427,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").scrollToAndClick()
-        waitForIdle()
+        openForm("ed@example.test")
         onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
 
@@ -465,7 +442,7 @@ class RoleGatingUiTest {
         onNodeWithText("me@example.test").scrollToAndClick()
         waitForIdle()
 
-        onNodeWithText("Save").assertExists()
+        onNodeWithTag(USER_DETAIL_EDIT_TAG).assertExists()
         onAllNodesWithText("Disable account").assertCountEquals(0)
     }
 
@@ -477,7 +454,7 @@ class RoleGatingUiTest {
         onNodeWithText("ed@example.test").scrollToAndClick()
         waitForIdle()
 
-        onAllNodesWithText("Save").assertCountEquals(0)
+        onAllNodesWithTag(USER_DETAIL_EDIT_TAG).assertCountEquals(0)
     }
 
     @Test
@@ -488,7 +465,7 @@ class RoleGatingUiTest {
         onNodeWithText("boss@example.test").scrollToAndClick()
         waitForIdle()
 
-        onAllNodesWithText("Save").assertCountEquals(0)
+        onAllNodesWithTag(USER_DETAIL_EDIT_TAG).assertCountEquals(0)
     }
 
     @Test
@@ -499,11 +476,12 @@ class RoleGatingUiTest {
         onNodeWithText("New user").scrollToAndClick()
         waitForIdle()
 
-        // The role is Player and cannot change: the field opens no menu, so only the role filter and the row of Ed say Editor.
+        // The role is Player and cannot change: the field opens no menu, so no new Editor shows.
         onNodeWithText("Confirm email").assertExists()
+        val editors = onAllNodesWithText("Editor").fetchSemanticsNodes().size
         onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
-        onAllNodesWithText("Editor").assertCountEquals(2)
+        onAllNodesWithText("Editor").assertCountEquals(editors)
     }
 
     @Test
@@ -513,11 +491,12 @@ class RoleGatingUiTest {
         awaitText("ed@example.test")
         onNodeWithText("New user").scrollToAndClick()
         waitForIdle()
+        val superAdmins = onAllNodesWithText("Super Admin").fetchSemanticsNodes().size
         onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
 
-        // A club admin never creates a super admin: only the role filter and the row of Boss say Super Admin.
-        onAllNodesWithText("Super Admin").assertCountEquals(2)
+        // A club admin never creates a super admin: the menu of the role adds none.
+        onAllNodesWithText("Super Admin").assertCountEquals(superAdmins)
         onAllNodesWithText("Club Admin").onLast().scrollToAndClick()
         waitForIdle()
         onNodeWithText("Add an organization").assertExists()
@@ -560,8 +539,7 @@ class RoleGatingUiTest {
         show(World(GlobalUserRole.CLUB_ADMIN, listOf(boss, former))) { GlobalUsersScreen(rememberNavController()) }
 
         awaitText("former@example.test")
-        onNodeWithText("former@example.test").scrollToAndClick()
-        waitForIdle()
+        openForm("former@example.test")
         onNodeWithText("This account was disabled when it lost its last tournament.", substring = true).assertExists()
         onNodeWithText("Global role").assertIsEnabled()
     }
@@ -581,8 +559,7 @@ class RoleGatingUiTest {
     fun theRoleChoiceOfAnEditorIsLockedWhileAdminsCanChangeIt() = runComposeUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController()) }
         awaitText("ed@example.test")
-        onNodeWithText("ed@example.test").scrollToAndClick()
-        waitForIdle()
+        openForm("ed@example.test")
         onNodeWithText("Global role").assertIsEnabled()
     }
 
@@ -590,9 +567,7 @@ class RoleGatingUiTest {
     fun anEditorCannotChangeTheRoleOfAnAccount() = runComposeUiTest {
         show(World(GlobalUserRole.EDITOR, listOf(boss, ed, me))) { GlobalUsersScreen(rememberNavController()) }
         awaitText("me@example.test")
-        onNodeWithText("me@example.test").scrollToAndClick()
-        waitForIdle()
-
+        openForm("me@example.test")
         onNodeWithText("Global role").assertIsNotEnabled()
     }
 

@@ -222,6 +222,16 @@ class AdminActionTrackingTest {
                 emptyList(),
             ) {}
         },
+        Case(TelemetryAction.PLAYERS_LEFT) {
+            it.playerCountPresenter.change(
+                Tournament(id = "t1", name = "Open", isTeams = false, numPlayers = 20, numRounds = 2),
+                (1..20).map { id -> PlayerCountSlot(id, "Player $id", null, 0) },
+                16,
+                listOf(1, 2, 3, 4),
+                emptyList(),
+                during = PlayerCountDuring(fromRound = 2, played = emptyList()),
+            ) {}
+        },
     )
 
     private fun expected(action: String, outcome: String) = TelemetryEvent.ADMIN_ACTION to mapOf<String, Any>(TelemetryParam.ACTION to action, TelemetryParam.OUTCOME to outcome)

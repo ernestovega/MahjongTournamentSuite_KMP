@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mahjong Tournament Suite API",
-  "version": "1.0.143",
+  "version": "1.0.149",
   "description": "The API of the backend: one HTTP Cloud Function (`api`, Express, Node 22, europe-southwest1).\n\n- The apps never read or write Firestore directly (the rules deny everything): everything goes through here.\n- **Authentication:** header `Authorization: Bearer <Firebase ID token>`, from `POST /auth/signIn`.\n- **App Check:** the apps send `X-Firebase-AppCheck`. Today in *monitor* mode (it is only logged).\n- **Errors:** always `{ error, message, details }` (see the `Error` schema).\n- **Limits:** 600 writes/min per address, 120 per account; 600 reads/min per address on `/public`.\n\nDocumentation with diagrams: `docs/architecture/` in the repository.\n\nOn this page «Try it out» only works for GET: changes are made from the apps."
  },
  "servers": [
@@ -704,6 +704,102 @@
     }
    }
   },
+  "/auth/me/food-restrictions": {
+   "get": {
+    "tags": [
+     "Session"
+    ],
+    "summary": "Where my food restrictions are",
+    "description": "🔑 Any signed-in account (Firebase token).\n\nThose of my profile, and those of each registration of mine in a tournament that has not ended (not the pending ones). When I change them I pick where.",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FoodRestrictionsPlaces"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "409": {
+      "$ref": "#/components/responses/E409"
+     },
+     "429": {
+      "$ref": "#/components/responses/E429"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Session"
+    ],
+    "summary": "Change my food restrictions",
+    "description": "🔑 Any signed-in account (Firebase token).\n\nPrivate. Each registration of the account starts with the ones of the profile. A text needs `consent` true (`CONSENT_REQUIRED`); an empty text removes them. `profile` false leaves the profile as it is; `tournaments` names my registrations that change too, the others keep their own.",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserProfile"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "409": {
+      "$ref": "#/components/responses/E409"
+     },
+     "429": {
+      "$ref": "#/components/responses/E429"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateOwnFoodRestrictionsRequest"
+       }
+      }
+     }
+    }
+   }
+  },
   "/me": {
    "get": {
     "tags": [
@@ -860,7 +956,7 @@
      "Public"
     ],
     "summary": "Players of a tournament",
-    "description": "🌐 Public: no account.\n\nNo emails and no accounts. A player with `hiddenFromPublic` shows as «#N».",
+    "description": "🌐 Public: no account.\n\nNo emails and no accounts.",
     "security": [],
     "responses": {
      "200": {
@@ -969,6 +1065,34 @@
       "description": "Id of the tournament."
      }
     ]
+   }
+  },
+  "/public/time": {
+   "get": {
+    "tags": [
+     "Public"
+    ],
+    "summary": "Time of the server",
+    "description": "🌐 Public: no account.\n\nNever cached: the Player app sets the clocks of the rounds by it.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ServerTime"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "429": {
+      "$ref": "#/components/responses/E429"
+     }
+    }
    }
   },
   "/public/tournaments/{tournamentId}/rounds": {
@@ -5169,7 +5293,7 @@
      "EMA registry"
     ],
     "summary": "Edit an EMA player",
-    "description": "🛡️ Super Admin, or the named permission of the route.\n\nIncludes `hiddenFromPublic` (in public it shows as «#N»).",
+    "description": "🛡️ Super Admin, or the named permission of the route.",
     "security": [
      {
       "bearer": []
@@ -7594,7 +7718,7 @@
      "Registrations"
     ],
     "summary": "«I have no EMA number»",
-    "description": "🌐 Public: no account.\n\nSends a message to the organization. Limit per address.",
+    "description": "🌐 Public: no account.\n\nRegisters a person without an EMA number, with the number pending. The person asks the federation for the number. Without an account it waits for the link of the email. Limit per address.",
     "security": [],
     "responses": {
      "200": {
@@ -7602,7 +7726,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/OkResponse"
+         "$ref": "#/components/schemas/RegisterResult"
         }
        }
       }
@@ -7630,7 +7754,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/NoEmaNumberRequest"
+        "$ref": "#/components/schemas/NoEmaRegistrationRequest"
        }
       }
      }
@@ -9466,6 +9590,37 @@
      }
     }
    },
+   "FoodRegistration": {
+    "type": "object",
+    "properties": {
+     "tournamentId": {
+      "type": "string"
+     },
+     "tournamentName": {
+      "type": "string"
+     },
+     "foodRestrictions": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tournamentId"
+    ]
+   },
+   "FoodRestrictionsPlaces": {
+    "type": "object",
+    "properties": {
+     "foodRestrictions": {
+      "type": "string"
+     },
+     "registrations": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FoodRegistration"
+      }
+     }
+    }
+   },
    "FormerTeam": {
     "type": "object",
     "properties": {
@@ -10252,7 +10407,7 @@
      }
     }
    },
-   "NoEmaNumberRequest": {
+   "NoEmaRegistrationRequest": {
     "type": "object",
     "properties": {
      "name": {
@@ -10264,15 +10419,36 @@
      "email": {
       "type": "string"
      },
-     "message": {
+     "foodRestrictions": {
       "type": "string"
+     },
+     "consent": {
+      "type": "boolean"
+     },
+     "extras": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      }
+     },
+     "register": {
+      "type": "boolean"
+     },
+     "saveToProfile": {
+      "type": "boolean",
+      "description": "Left out when true, as old apps do: the profile keeps the food restrictions."
      }
     },
     "required": [
      "name",
      "country",
      "email",
-     "message"
+     "foodRestrictions",
+     "consent",
+     "register"
     ]
    },
    "OkResponse": {
@@ -10352,6 +10528,17 @@
      }
     }
    },
+   "OwnEmaNumberRequest": {
+    "type": "object",
+    "properties": {
+     "emaId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "emaId"
+    ]
+   },
    "OwnRegistration": {
     "type": "object",
     "properties": {
@@ -10394,6 +10581,9 @@
       "additionalProperties": {
        "$ref": "#/components/schemas/RegistrationExtraAnswer"
       }
+     },
+     "emaPending": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -10591,9 +10781,6 @@
        "null"
       ]
      },
-     "hiddenFromPublic": {
-      "type": "boolean"
-     },
      "disabled": {
       "type": "boolean"
      },
@@ -10746,6 +10933,9 @@
       "type": "boolean"
      },
      "teamPointsByRound": {
+      "type": "boolean"
+     },
+     "sendEmails": {
       "type": "boolean"
      }
     },
@@ -11054,6 +11244,9 @@
        "string",
        "null"
       ]
+     },
+     "emaPending": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -11138,6 +11331,10 @@
       "additionalProperties": {
        "$ref": "#/components/schemas/RegistrationExtraAnswer"
       }
+     },
+     "saveToProfile": {
+      "type": "boolean",
+      "description": "Left out when true, as old apps do: the profile keeps the food restrictions."
      }
     },
     "required": [
@@ -11164,6 +11361,20 @@
       "type": "string"
      },
      "manageToken": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "RegistrationAccount": {
+    "type": "object",
+    "properties": {
+     "hasAccount": {
+      "type": "boolean"
+     },
+     "foodRestrictions": {
       "type": [
        "string",
        "null"
@@ -11973,6 +12184,18 @@
     },
     "required": [
      "tableVersion"
+    ]
+   },
+   "ServerTime": {
+    "type": "object",
+    "properties": {
+     "serverNowMs": {
+      "type": "integer",
+      "format": "int64"
+     }
+    },
+    "required": [
+     "serverNowMs"
     ]
    },
    "SetUserDisabledRequest": {
@@ -13186,6 +13409,32 @@
      "alias"
     ]
    },
+   "UpdateOwnFoodRestrictionsRequest": {
+    "type": "object",
+    "properties": {
+     "foodRestrictions": {
+      "type": "string"
+     },
+     "consent": {
+      "type": "boolean"
+     },
+     "profile": {
+      "type": "boolean",
+      "description": "Left out when true: false leaves the profile as it is."
+     },
+     "tournaments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The registrations of the person, by tournament, that change too."
+     }
+    },
+    "required": [
+     "foodRestrictions",
+     "consent"
+    ]
+   },
    "UpdateOwnRegistrationRequest": {
     "type": "object",
     "properties": {
@@ -13204,6 +13453,10 @@
        "$ref": "#/components/schemas/RegistrationExtraAnswer"
       },
       "description": "Null keeps the answers: the server changes them only when they come."
+     },
+     "saveToProfile": {
+      "type": "boolean",
+      "description": "Left out when true, as old apps do: the profile keeps the food restrictions."
      }
     },
     "required": [
@@ -13251,9 +13504,6 @@
      },
      "country": {
       "type": "string"
-     },
-     "hiddenFromPublic": {
-      "type": "boolean"
      },
      "disabled": {
       "type": "boolean"
@@ -13519,6 +13769,9 @@
       "items": {
        "$ref": "#/components/schemas/GlobalUserRole"
       }
+     },
+     "foodRestrictions": {
+      "type": "string"
      }
     },
     "required": [

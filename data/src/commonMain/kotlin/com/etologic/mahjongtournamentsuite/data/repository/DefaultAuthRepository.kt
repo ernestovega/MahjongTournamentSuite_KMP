@@ -6,6 +6,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.PasswordResetRequest
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RefreshRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SignInRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnAliasRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnFoodRestrictionsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePhotoVisibilityRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePlayerPhotoRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UserProfileDto
@@ -18,6 +19,8 @@ import com.etologic.mahjongtournamentsuite.data.session.StoredAuthSession
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
@@ -177,21 +180,32 @@ class DefaultAuthRepository(
         },
     )
 
-    override suspend fun updatePhoto(contentType: String, bytes: ByteArray): AppResult<UserProfile> =
-        profilePhotoRequest("Changing the photo") { idToken ->
-            backendApi.updateOwnPhoto(
-                idToken,
-                UpdatePlayerPhotoRequestDto(contentType = contentType, dataBase64 = Base64.Default.encode(bytes)),
-            )
-        }
+    override suspend fun updatePhoto(contentType: String, bytes: ByteArray): AppResult<UserProfile> = profilePhotoRequest("Changing the photo") { idToken ->
+        backendApi.updateOwnPhoto(
+            idToken,
+            UpdatePlayerPhotoRequestDto(contentType = contentType, dataBase64 = Base64.Default.encode(bytes)),
+        )
+    }
 
-    override suspend fun removePhoto(): AppResult<UserProfile> =
-        profilePhotoRequest("Removing the photo") { idToken -> backendApi.removeOwnPhoto(idToken) }
+    override suspend fun removePhoto(): AppResult<UserProfile> = profilePhotoRequest("Removing the photo") { idToken -> backendApi.removeOwnPhoto(idToken) }
 
-    override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> =
-        profilePhotoRequest("Changing the photo visibility") { idToken ->
-            backendApi.updateOwnPhotoVisibility(idToken, UpdatePhotoVisibilityRequestDto(publicPhoto = visible))
-        }
+    override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = profilePhotoRequest("Changing the photo visibility") { idToken ->
+        backendApi.updateOwnPhotoVisibility(idToken, UpdatePhotoVisibilityRequestDto(publicPhoto = visible))
+    }
+
+    override suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = runCatching {
+        ensureLoadedFromStore()
+        check(session != null) { "No active session" }
+        val dto = withFreshToken { idToken -> backendApi.ownFoodRestrictionsPlaces(idToken) }
+        FoodRestrictionsPlaces(dto.foodRestrictions, dto.registrations.map { FoodRegistration(it.tournamentId, it.tournamentName, it.foodRestrictions) })
+    }.fold(
+        onSuccess = { AppResult.Success(it) },
+        onFailure = { AppResult.Failure(it.toAppError()) },
+    )
+
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = profilePhotoRequest("Changing the food restrictions") { idToken ->
+        backendApi.updateOwnFoodRestrictions(idToken, UpdateOwnFoodRestrictionsRequestDto(foodRestrictions.trim(), consent, profile, tournaments))
+    }
 
     override suspend fun deleteAccount(): AppResult<Unit> = runCatching {
         ensureLoadedFromStore()
@@ -240,6 +254,7 @@ internal fun UserProfileDto.toDomain(): UserProfile = UserProfile(
     hasOwnPhoto = hasOwnPhoto,
     publicPhoto = publicPhoto,
     roles = roles.map { GlobalUserRole.valueOf(it.name) }.toSet(),
+    foodRestrictions = foodRestrictions,
 )
 
 private fun StoredAuthSession.toDomain(): AuthSession = AuthSession(

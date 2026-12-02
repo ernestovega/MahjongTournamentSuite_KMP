@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -165,24 +164,6 @@ fun ProjectionLanguageButton(
         ) {
             CountryFlag(code = current.flagCode, width = 24.dp)
         }
-        ProjectionLanguageMenu(projection, expanded = open, onDismiss = { open = false })
-    }
-}
-
-/** An item of a menu, "Projection language" with the current language, that opens the menu of the languages. */
-@Composable
-fun ProjectionLanguageMenuItem(projection: Projection) {
-    val languages by ProjectionLanguages.all.collectAsState()
-    val current = languages[projection] ?: AppLanguage.English
-    var open by remember { mutableStateOf(false) }
-    Box {
-        DropdownMenuItem(
-            text = { Text(stringResource(Res.string.projection_language) + ": " + current.endonym) },
-            leadingIcon = { CountryFlag(code = current.flagCode, width = 24.dp) },
-            trailingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowRight, contentDescription = null) },
-            onClick = { open = true },
-            modifier = Modifier.testTag("projection_language_${projection.key}"),
-        )
         ProjectionLanguageMenu(projection, expanded = open, onDismiss = { open = false })
     }
 }

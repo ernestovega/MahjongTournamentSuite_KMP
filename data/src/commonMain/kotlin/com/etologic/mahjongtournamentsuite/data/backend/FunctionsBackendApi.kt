@@ -80,6 +80,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.SaveManagedUserReque
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SaveTableStateRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SeatsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SeatsResponseDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.ServerTimeDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SetUserDisabledRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SignInRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SignInResponseDto
@@ -95,6 +96,8 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentTablesResp
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentTeamsResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentsResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnAliasRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnFoodRestrictionsRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.FoodRestrictionsPlacesDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnRegistrationRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePhotoVisibilityRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePlayerPhotoRequestDto
@@ -179,6 +182,10 @@ class FunctionsBackendApi(
     suspend fun removeOwnPhoto(idToken: String): UserProfileDto = delete(path = "/auth/me/photo", idToken = idToken)
 
     suspend fun updateOwnPhotoVisibility(idToken: String, request: UpdatePhotoVisibilityRequestDto): UserProfileDto = put(path = "/auth/me/photo-visibility", requestBody = request, idToken = idToken)
+
+    suspend fun ownFoodRestrictionsPlaces(idToken: String): FoodRestrictionsPlacesDto = get(path = "/auth/me/food-restrictions", idToken = idToken)
+
+    suspend fun updateOwnFoodRestrictions(idToken: String, request: UpdateOwnFoodRestrictionsRequestDto): UserProfileDto = put(path = "/auth/me/food-restrictions", requestBody = request, idToken = idToken)
 
     suspend fun deleteOwnAccount(idToken: String): OkResponseDto = delete(path = "/auth/me", idToken = idToken)
 
@@ -798,6 +805,9 @@ class FunctionsBackendApi(
     )
 
     /** The clocks of the rounds. The public answer stays a few seconds in the CDN. */
+    /** The time of the server, from a route that is never cached. It needs no account. */
+    suspend fun serverTime(): ServerTimeDto = httpClient.get(url("/public/time")).requireSuccessBody()
+
     suspend fun roundClocks(
         idToken: String,
         tournamentId: String,

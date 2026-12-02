@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +42,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ErrorGroup
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorGroupDetail
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorLogCursor
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorReportEntry
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
@@ -70,8 +69,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.StaggeredColumns
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -90,6 +87,8 @@ import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOr
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.activity_filter_kind
+import mahjongtournamentsuite.adminapp.generated.resources.activity_filter_period
 import mahjongtournamentsuite.adminapp.generated.resources.app_errors
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.errors_app_admin
@@ -103,6 +102,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.errors_col_problem
 import mahjongtournamentsuite.adminapp.generated.resources.errors_col_where
 import mahjongtournamentsuite.adminapp.generated.resources.errors_copy_stack
 import mahjongtournamentsuite.adminapp.generated.resources.errors_days_ago
+import mahjongtournamentsuite.adminapp.generated.resources.errors_filter_app
+import mahjongtournamentsuite.adminapp.generated.resources.errors_filter_platform
+import mahjongtournamentsuite.adminapp.generated.resources.errors_filter_sort
 import mahjongtournamentsuite.adminapp.generated.resources.errors_first_seen
 import mahjongtournamentsuite.adminapp.generated.resources.errors_hours_ago
 import mahjongtournamentsuite.adminapp.generated.resources.errors_just_now
@@ -137,13 +139,12 @@ import mahjongtournamentsuite.adminapp.generated.resources.errors_sort_frequent
 import mahjongtournamentsuite.adminapp.generated.resources.errors_sort_latest
 import mahjongtournamentsuite.adminapp.generated.resources.errors_stack_trace
 import mahjongtournamentsuite.adminapp.generated.resources.errors_summary
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Clock
 import kotlin.time.Instant
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup as TitledFilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 private const val MILLIS_PER_HOUR = 3_600_000L
@@ -172,6 +173,7 @@ fun ErrorsScreen(navController: NavHostController) {
     var productionOnly by rememberSaveable { mutableStateOf(true) }
     var sortFrequent by rememberSaveable { mutableStateOf(false) }
     var openGroupId by rememberSaveable { mutableStateOf<String?>(null) }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     var restoreGroupId by remember { mutableStateOf<String?>(null) }
     val reloadFocusRequester = remember { FocusRequester() }
     val rowFocusRequesters = remember(groups.map(ErrorGroup::id)) { groups.associate { it.id to FocusRequester() } }
@@ -246,31 +248,21 @@ fun ErrorsScreen(navController: NavHostController) {
                 maxWidth = 1200.dp,
                 // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space.
                 contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                // The gap under the filters hides with them (HideOnScrollTabs), so the column adds none.
+                verticalArrangement = Arrangement.Top,
             ) {
                 error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-                    HideOnScrollTabs {
-                                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    ErrorKpis(shown, now)
-                                    ErrorFiltersBar(
-                                        query = query,
-                                        onQueryChange = { query = it },
-                                        periodHours = periodHours,
-                                        onPeriod = { periodHours = it },
-                                        app = app,
-                                        onApp = { app = it },
-                                        platform = platform,
-                                        onPlatform = { platform = it },
-                                        kind = kind,
-                                        onKind = { kind = it },
-                                        productionOnly = productionOnly,
-                                        onProductionOnly = { productionOnly = it },
-                                        sortFrequent = sortFrequent,
-                                        onSortFrequent = { sortFrequent = it },
-                                        reloadFocusRequester = reloadFocusRequester,
-                                        onReload = { reloadCount++ },
-                                        reloadEnabled = !loading,
-                                    )
+                HideOnScrollTabs(spaceBelow = 16.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        ErrorKpis(shown, now)
+                        // The search, Reload and the FILTERS button; the filters open over the whole screen.
+                        Row(Modifier.appFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AdminSearchField(value = query, onValueChange = { query = it }, modifier = Modifier.weight(1f))
+                            FiltersButton(activeCount = filters.activeCount(), onClick = { filtersOpen = true })
+                            FocusedButton(onClick = { reloadCount++ }, enabled = !loading, focusRequester = reloadFocusRequester) {
+                                ButtonText(stringResource(Res.string.errors_reload))
+                            }
+                        }
                     }
                 }
                 SectionCard(
@@ -291,6 +283,25 @@ fun ErrorsScreen(navController: NavHostController) {
                     )
                 }
             }
+        }
+    }
+
+    if (filtersOpen) {
+        FiltersPage(name = "ErrorsFilters", shownCount = shown.size, onBack = { filtersOpen = false }) {
+            ErrorFilterControls(
+                periodHours = periodHours,
+                onPeriod = { periodHours = it },
+                app = app,
+                onApp = { app = it },
+                platform = platform,
+                onPlatform = { platform = it },
+                kind = kind,
+                onKind = { kind = it },
+                productionOnly = productionOnly,
+                onProductionOnly = { productionOnly = it },
+                sortFrequent = sortFrequent,
+                onSortFrequent = { sortFrequent = it },
+            )
         }
     }
 
@@ -333,10 +344,19 @@ private fun KpiTile(label: String, value: String, valueColor: androidx.compose.u
     }
 }
 
+/** How many filters are not at their default, for the FILTERS button. The search does not count. */
+private fun ErrorFilters.activeCount(): Int = listOf(
+    periodHours != null,
+    app != null,
+    platform != null,
+    kind != null,
+    !productionOnly,
+    sort != ErrorSort.LATEST,
+).count { it }
+
+/** The filters of the errors, in the filters page: each group with its title above its chips. */
 @Composable
-private fun ErrorFiltersBar(
-    query: String,
-    onQueryChange: (String) -> Unit,
+private fun ErrorFilterControls(
     periodHours: Int?,
     onPeriod: (Int?) -> Unit,
     app: String?,
@@ -349,57 +369,8 @@ private fun ErrorFiltersBar(
     onProductionOnly: (Boolean) -> Unit,
     sortFrequent: Boolean,
     onSortFrequent: (Boolean) -> Unit,
-    reloadFocusRequester: FocusRequester,
-    onReload: () -> Unit,
-    reloadEnabled: Boolean,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.appFocusGroup()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                label = { Text(stringResource(Res.string.search)) },
-                singleLine = true,
-                trailingIcon = {
-                    if (query.isNotEmpty()) IconButton(onClick = { onQueryChange("") }) { ButtonText("×") }
-                },
-                modifier = Modifier.weight(1f),
-            )
-            FocusedButton(onClick = onReload, enabled = reloadEnabled, focusRequester = reloadFocusRequester) {
-                ButtonText(stringResource(Res.string.errors_reload))
-            }
-        }
-        if (LocalCompactLayout.current) {
-            // A phone has no room for five lines of chips. Each group becomes a menu, two per line.
-            val half = Modifier.weight(1f)
-            val periodOptions = listOf(SelectOption<Int?>(null, stringResource(Res.string.errors_period_all))) +
-                PERIOD_HOURS.map { hours ->
-                    SelectOption<Int?>(hours, if (hours < 48) stringResource(Res.string.errors_last_hours, hours) else stringResource(Res.string.errors_last_days, hours / 24))
-                }
-            val appOptions = listOf(SelectOption<String?>(null, stringResource(Res.string.errors_app_all))) + APPS.map { SelectOption<String?>(it, appLabel(it)) }
-            val platformOptions = listOf(SelectOption<String?>(null, stringResource(Res.string.errors_platform_all))) +
-                PLATFORMS.map { SelectOption<String?>(it, platformLabel(it)) }
-            val kindOptions = listOf(SelectOption<String?>(null, stringResource(Res.string.errors_kind_all))) + ERROR_KINDS.map { SelectOption<String?>(it, kindLabel(it)) }
-            val sortOptions = listOf(
-                SelectOption(false, stringResource(Res.string.errors_sort_latest)),
-                SelectOption(true, stringResource(Res.string.errors_sort_frequent)),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectField(null, periodOptions, periodHours, onPeriod, half, textStyle = MaterialTheme.typography.bodyMedium)
-                SelectField(null, appOptions, app, onApp, half, textStyle = MaterialTheme.typography.bodyMedium)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectField(null, platformOptions, platform, onPlatform, half, textStyle = MaterialTheme.typography.bodyMedium)
-                SelectField(null, kindOptions, kind, onKind, half, textStyle = MaterialTheme.typography.bodyMedium)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SelectField(null, sortOptions, sortFrequent, onSortFrequent, half, textStyle = MaterialTheme.typography.bodyMedium)
-                Box(half) {
-                    FilterChip(selected = productionOnly, onClick = { onProductionOnly(!productionOnly) }, label = { Text(stringResource(Res.string.errors_prod_only)) })
-                }
-            }
-            return@Column
-        }
+    TitledFilterGroup(stringResource(Res.string.activity_filter_period)) {
         ChipRow {
             FilterChip(selected = periodHours == null, onClick = { onPeriod(null) }, label = { Text(stringResource(Res.string.errors_period_all)) })
             PERIOD_HOURS.forEach { hours ->
@@ -408,21 +379,33 @@ private fun ErrorFiltersBar(
             }
             FilterChip(selected = productionOnly, onClick = { onProductionOnly(!productionOnly) }, label = { Text(stringResource(Res.string.errors_prod_only)) })
         }
+    }
+    TitledFilterGroup(stringResource(Res.string.errors_filter_app)) {
         ChipRow {
             FilterChip(selected = app == null, onClick = { onApp(null) }, label = { Text(stringResource(Res.string.errors_app_all)) })
             APPS.forEach { value ->
                 FilterChip(selected = app == value, onClick = { onApp(value) }, label = { Text(appLabel(value)) })
             }
+        }
+    }
+    TitledFilterGroup(stringResource(Res.string.errors_filter_platform)) {
+        ChipRow {
             FilterChip(selected = platform == null, onClick = { onPlatform(null) }, label = { Text(stringResource(Res.string.errors_platform_all)) })
             PLATFORMS.forEach { value ->
                 FilterChip(selected = platform == value, onClick = { onPlatform(value) }, label = { Text(platformLabel(value)) })
             }
         }
+    }
+    TitledFilterGroup(stringResource(Res.string.activity_filter_kind)) {
         ChipRow {
             FilterChip(selected = kind == null, onClick = { onKind(null) }, label = { Text(stringResource(Res.string.errors_kind_all)) })
             ERROR_KINDS.forEach { value ->
                 FilterChip(selected = kind == value, onClick = { onKind(value) }, label = { Text(kindLabel(value)) })
             }
+        }
+    }
+    TitledFilterGroup(stringResource(Res.string.errors_filter_sort)) {
+        ChipRow {
             FilterChip(selected = !sortFrequent, onClick = { onSortFrequent(false) }, label = { Text(stringResource(Res.string.errors_sort_latest)) })
             FilterChip(selected = sortFrequent, onClick = { onSortFrequent(true) }, label = { Text(stringResource(Res.string.errors_sort_frequent)) })
         }

@@ -233,12 +233,12 @@ class RegistrationsChangesUiTest {
         // The screenshots register the first 17 people of the registry, so the last one is free.
         val newcomer = people.last()
         click("Add a person")
-        click("Choose the EMA player", last = true)
-        waitForText("Select EMA player")
-        onAllNodes(hasSetTextAction()).onLast().performTextInput(newcomer.emaId)
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasClickAction() and hasText(newcomer.emaId, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        // The dialog opens with the EMA search, as in the Player app.
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("registration-ema-search")).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasTestTag("registration-ema-search")).performTextInput(newcomer.emaId)
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("ema-suggestion-${newcomer.emaId}")).fetchSemanticsNodes().isNotEmpty() }
         clock += 1.seconds
-        onAllNodes(hasClickAction() and hasText(newcomer.emaId, substring = true)).onLast().performClick()
+        onNode(hasTestTag("ema-suggestion-${newcomer.emaId}")).performClick()
         waitForIdle()
         click("Save", last = true)
         waitUntil(timeoutMillis = 5_000) { registrations.calls.isNotEmpty() }

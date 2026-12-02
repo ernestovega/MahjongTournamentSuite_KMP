@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -139,28 +140,30 @@ internal fun TableFilterBar(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val allRounds = stringResource(Res.string.filter_all_rounds)
-            val roundOptions = rounds.map { it to stringResource(Res.string.round_n, it) }
-            SelectField(
-                label = stringResource(Res.string.filter_round),
-                options = listOf(0 to allRounds) + roundOptions,
-                selected = filter.round ?: 0,
-                onSelect = { onChange(filter.copy(round = it.takeIf { round -> round > 0 })) },
-                modifier = Modifier.weight(1f),
-                compact = false,
-            )
-            val allStatuses = stringResource(Res.string.filter_all_statuses)
-            // Each status has the color of the header of its table cards, in the menu and in the field.
-            val statusOptions = TableStatus.entries.map { SelectOption(it.name, stringResource(it.label), color = it.color()) }
-            SelectField(
-                label = stringResource(Res.string.filter_status),
-                options = listOf(SelectOption("", allStatuses)) + statusOptions,
-                selected = filter.status?.name.orEmpty(),
-                onSelect = { name -> onChange(filter.copy(status = TableStatus.entries.firstOrNull { it.name == name })) },
-                modifier = Modifier.weight(1f),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = filter.status?.color() ?: Color.Unspecified),
-            )
+        FieldTitlesAbove {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val allRounds = stringResource(Res.string.filter_all_rounds)
+                val roundOptions = rounds.map { it to stringResource(Res.string.round_n, it) }
+                SelectField(
+                    label = stringResource(Res.string.filter_round),
+                    options = listOf(0 to allRounds) + roundOptions,
+                    selected = filter.round ?: 0,
+                    onSelect = { onChange(filter.copy(round = it.takeIf { round -> round > 0 })) },
+                    modifier = Modifier.weight(1f),
+                    compact = false,
+                )
+                val allStatuses = stringResource(Res.string.filter_all_statuses)
+                // Each status has the color of the header of its table cards, in the menu and in the field.
+                val statusOptions = TableStatus.entries.map { SelectOption(it.name, stringResource(it.label), color = it.color()) }
+                SelectField(
+                    label = stringResource(Res.string.filter_status),
+                    options = listOf(SelectOption("", allStatuses)) + statusOptions,
+                    selected = filter.status?.name.orEmpty(),
+                    onSelect = { name -> onChange(filter.copy(status = TableStatus.entries.firstOrNull { it.name == name })) },
+                    modifier = Modifier.weight(1f),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = filter.status?.color() ?: Color.Unspecified),
+                )
+            }
         }
     }
 }

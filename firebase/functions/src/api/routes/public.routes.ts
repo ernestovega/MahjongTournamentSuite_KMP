@@ -3,7 +3,7 @@ import { NextFunction, Request, Response, Router } from "express";
 import { db } from "../../firebase";
 import { listCountries } from "../../services/countriesService";
 import { getGlobalDataVersions, getTournamentManifest } from "../../services/dataVersionsService";
-import { listHiddenEmaIds, listPlayers, withPublicPhotos } from "../../services/playersService";
+import { listPlayers, withPublicPhotos } from "../../services/playersService";
 import { readGroupFilter } from "../groupFilter";
 import { groupTournament, loadGroupStatistics } from "../../services/statisticsGroups";
 import { loadOverview, loadPersonStatistics, loadStandings, MAX_STANDINGS_PER_REQUEST, publicTournamentIds } from "../../services/statisticsStore";
@@ -102,6 +102,13 @@ export function publicRouter(): Router {
 
   router.use(rateLimit({ windowMs: 60_000, max: READS_PER_MINUTE }));
 
+  // The time of the server, never cached (Ernesto, 2026-12-02: the clock of the round must be exact). The cached answers
+  // carry a time that can be seconds old, so the apps set their clock only by this one, with the half of the round trip.
+  router.get("/time", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ serverNowMs: Date.now() });
+  });
+
   // Only a public tournament answers. Its cache time comes from its state.
   router.param("tournamentId", (req, res, next, value: string) => {
     try {
@@ -176,19 +183,11 @@ export function publicRouter(): Router {
   }));
 
   router.get("/tournaments/:tournamentId/players", handle(async (req, res) => {
-    const [players, hidden] = await Promise.all([
-      listTournamentPlayers(pathParam(req, "tournamentId"), { withAccounts: false }),
-      listHiddenEmaIds(),
-    ]);
+    const players = await listTournamentPlayers(pathParam(req, "tournamentId"), { withAccounts: false });
     tournamentCache(res);
-    // Who plays and where. Never the accounts or the emails. A person who asked to stay hidden is only a number.
+    // Who plays and where. Never the accounts or the emails.
     res.status(200).json({
-      players: players.map((player) => {
-        const open = { ...player, accountUid: null, hasAccount: false, email: null, hasEmail: false };
-        return player.assignedEmaId != null && hidden.has(player.assignedEmaId)
-          ? { ...open, name: `#${player.id}`, country: "", assignedEmaId: null }
-          : open;
-      }),
+      players: players.map((player) => ({ ...player, accountUid: null, hasAccount: false, email: null, hasEmail: false })),
     });
   }));
 
@@ -241,27 +240,26 @@ export function publicRouter(): Router {
 
   // The sums and leaderboards of all tournaments.
   router.get("/statistics/overview", handle(async (_req, res) => {
-    const [overview, hidden] = await Promise.all([loadOverview(), listHiddenEmaIds()]);
+    const overview = await loadOverview();
     cacheFor(res, PUBLIC_CACHE_SECONDS.lists);
-    res.status(200).json({ ...overview, players: overview.players.filter((player) => !hidden.has(player.emaId)) });
+    res.status(200).json(overview);
   }));
 
   // The statistics of a group of public tournaments and players: see readGroupFilter for the filters.
   router.get("/statistics/groups", handle(async (req, res) => {
     const filter = readGroupFilter(req.query as Record<string, unknown>);
-    const [tournaments, hidden] = await Promise.all([listAllTournaments(), listHiddenEmaIds()]);
+    const tournaments = await listAllTournaments();
     // A tournament that hides its results now stays out until the reveal.
     const visible = tournaments
       .filter((tournament) => tournament.isPublic && tournament.resultsHiddenFromRound == null)
       .map(groupTournament);
     cacheFor(res, PUBLIC_CACHE_SECONDS.lists);
-    res.status(200).json(await loadGroupStatistics(visible, filter, hidden));
+    res.status(200).json(await loadGroupStatistics(visible, filter));
   }));
 
   // The results of one person in the public tournaments.
   router.get("/statistics/persons/:emaId", handle(async (req, res) => {
     const emaId = readEmaParam(pathParam(req, "emaId"));
-    if ((await listHiddenEmaIds()).has(emaId)) throw notFound("Player not found");
     cacheFor(res, PUBLIC_CACHE_SECONDS.lists);
     const [allowed, hiddenRounds] = await Promise.all([publicTournamentIds(), hiddenRoundsByTournament()]);
     // The hidden rounds of a tournament stay out until the reveal.
@@ -272,7 +270,6 @@ export function publicRouter(): Router {
     const emaId = readEmaParam(pathParam(req, "emaId"));
     const ids = String(req.query.tournaments ?? "").split(",").map((id) => id.trim()).filter((id) => id !== "");
     if (ids.length > MAX_STANDINGS_PER_REQUEST) throw badRequest("Too many tournaments", { max: MAX_STANDINGS_PER_REQUEST });
-    if ((await listHiddenEmaIds()).has(emaId)) throw notFound("Player not found");
     const [allowed, hiddenRounds] = await Promise.all([publicTournamentIds(), hiddenRoundsByTournament()]);
     cacheFor(res, PUBLIC_CACHE_SECONDS.lists);
     // The final place of a tournament that hides its results waits for the reveal.
@@ -283,7 +280,7 @@ export function publicRouter(): Router {
   // the one of the EMA website, and none when the person chose not to show a photo. The EMA photo of a person who chose
   // that never leaves the server.
   router.get("/players", handle(async (_req, res) => {
-    const players = (await withPublicPhotos((await listPlayers()).filter((player) => !player.hiddenFromPublic)))
+    const players = (await withPublicPhotos(await listPlayers()))
       .map((player) => ({ ...player, photoUrl: player.publicPhotoUrl }));
     cacheFor(res, PUBLIC_CACHE_SECONDS.registry);
     res.status(200).json({ players });

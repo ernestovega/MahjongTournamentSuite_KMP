@@ -12,6 +12,9 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -22,6 +25,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlin.test.Test
@@ -62,6 +67,201 @@ class ProfileDialogUiTest {
         waitForIdle()
         onNodeWithText("EMA number").assertDoesNotExist()
         onNodeWithText("No EMA number").assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutTheSaveOfTheFoodThereIsNoFoodField() = runComposeUiTest {
+        setContent {
+            TestTheme {
+                ProfileDialog(profile = player, onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") }, onSaved = {}, onDismiss = {})
+            }
+        }
+
+        onNodeWithTag(PROFILE_FOOD_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aNewFoodTextNeedsTheConsentAndSavesWithoutTheAlias() = runComposeUiTest {
+        val calls = mutableListOf<Pair<String, Boolean>>()
+        var saved: UserProfile? = null
+        var closed = false
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player,
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("the alias did not change") },
+                    onSaveFood = { food, consent, _ ->
+                        calls += food to consent
+                        AppResult.Success(player.copy(foodRestrictions = food))
+                    },
+                    onSaved = { saved = it },
+                    onDismiss = { closed = true },
+                )
+            }
+        }
+
+        onNodeWithText("Food restrictions").assertExists()
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).assertDoesNotExist()
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("  Celiac ")
+        onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).performScrollTo().performClick()
+        onNodeWithText("Save").performScrollTo().assertIsEnabled().performClick()
+        waitForIdle()
+
+        assertEquals(listOf("Celiac" to true), calls)
+        assertEquals("Celiac", saved?.foodRestrictions)
+        assertEquals(true, closed)
+    }
+
+    @Test
+    fun savedFoodStartsWithItsConsentAndAnEmptyTextRemovesIt() = runComposeUiTest {
+        val calls = mutableListOf<Pair<String, Boolean>>()
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player.copy(foodRestrictions = "Vegan"),
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("unused") },
+                    onSaveFood = { food, consent, _ ->
+                        calls += food to consent
+                        AppResult.Success(player.copy(foodRestrictions = food))
+                    },
+                    onSaved = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        onNodeWithText("Vegan").assertExists()
+        // The saved text had the consent already: nothing to accept again.
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).assertDoesNotExist()
+        onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("")
+        onNodeWithText("Save").performScrollTo().assertIsEnabled().performClick()
+        waitForIdle()
+
+        assertEquals(listOf("" to true), calls)
+    }
+
+    @Test
+    fun theAliasAndTheFoodSaveTogetherAndAFailureKeepsTheDialogOpen() = runComposeUiTest {
+        val order = mutableListOf<String>()
+        var closed = false
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player,
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = {
+                        order += "alias:$it"
+                        AppResult.Success(player.copy(alias = it))
+                    },
+                    onSaveFood = { food, _, _ ->
+                        order += "food:$food"
+                        AppResult.Failure(AppError.Network)
+                    },
+                    onSaved = {},
+                    onDismiss = { closed = true },
+                )
+            }
+        }
+
+        onNodeWithText("Ada Lovelace").performTextReplacement("Ada")
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("Nuts")
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).performScrollTo().performClick()
+        onNodeWithText("Save").performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(listOf("alias:Ada", "food:Nuts"), order)
+        assertEquals(false, closed)
+    }
+
+    @Test
+    fun aChangeAsksWhichOtherRegistrationsChangeToo() = runComposeUiTest {
+        val calls = mutableListOf<Pair<String, List<String>>>()
+        var closed = false
+        val places = FoodRestrictionsPlaces(
+            "Vegan",
+            listOf(
+                FoodRegistration("t1", "Madrid Open", "Vegan"),
+                FoodRegistration("t2", "Paris Cup", ""),
+                FoodRegistration("t3", "Nuts already", "Nuts"),
+            ),
+        )
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player.copy(foodRestrictions = "Vegan"),
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("unused") },
+                    onSaveFood = { food, _, tournaments ->
+                        calls += food to tournaments
+                        AppResult.Success(player.copy(foodRestrictions = food))
+                    },
+                    loadFoodPlaces = { places },
+                    onSaved = {},
+                    onDismiss = { closed = true },
+                )
+            }
+        }
+
+        // The saved text had the consent already.
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("Nuts")
+        onNodeWithText("Save").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(FOOD_SCOPE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        // Only the registrations that say something else; the profile changes always, so it is not asked.
+        onNodeWithTag(FOOD_SCOPE_PROFILE_TAG).assertDoesNotExist()
+        onNodeWithText("No restrictions").assertExists()
+        onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t3").assertDoesNotExist()
+        // Going back keeps the profile open, with nothing saved.
+        onNodeWithText("Cancel").performScrollTo().performClick()
+        waitForIdle()
+        assertEquals(emptyList(), calls)
+        onNodeWithText("Save").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(FOOD_SCOPE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t2").performScrollTo().performClick()
+        onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t1").performScrollTo().performClick()
+        onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t2").performScrollTo().performClick()
+        onAllNodesWithText("Save").onLast().performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(listOf("Nuts" to listOf("t1")), calls)
+        assertEquals(true, closed)
+    }
+
+    @Test
+    fun withoutOtherRegistrationsTheProfileSavesWithoutAsking() = runComposeUiTest {
+        val calls = mutableListOf<List<String>>()
+        setContent {
+            TestTheme {
+                ProfileDialog(
+                    profile = player,
+                    onSavePhoto = { _, _ -> error("unused") },
+                    onRemovePhoto = { error("unused") },
+                    onSaveAlias = { error("unused") },
+                    onSaveFood = { food, _, tournaments ->
+                        calls += tournaments
+                        AppResult.Success(player.copy(foodRestrictions = food))
+                    },
+                    loadFoodPlaces = { null },
+                    onSaved = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        onNodeWithTag(PROFILE_FOOD_TAG).performTextReplacement("Nuts")
+        onNodeWithTag(PROFILE_FOOD_CONSENT_TAG).performScrollTo().performClick()
+        onNodeWithText("Save").performScrollTo().performClick()
+        waitForIdle()
+
+        onNodeWithTag(FOOD_SCOPE_TAG).assertDoesNotExist()
+        assertEquals(listOf(emptyList()), calls)
     }
 
     @Test

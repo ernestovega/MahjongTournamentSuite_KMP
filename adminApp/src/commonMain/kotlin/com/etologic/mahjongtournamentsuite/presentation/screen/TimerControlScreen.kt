@@ -14,14 +14,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
+import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryTimerControlAction
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryTimerKind
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -105,8 +112,16 @@ internal fun TimerControlContent(
             it.copy(roundId = state.roundId, clocks = state.clocks.map { clock -> clock.shared() }, serverOffsetMs = state.serverOffsetMs)
         }
     }
-    // The projection is counted as the screen view of the Timer, and the buttons of the clock as round_clock.
-    val openProjection = { onOpenProjection(state.roundId) }
+    // The projection is counted as the screen view of the Timer, and the buttons of the clock as round_clock. The
+    // button that opens it counts timer_control.
+    val telemetry = LocalTelemetry.current
+    val openProjection = {
+        telemetry.timerControl(
+            TelemetryTimerControlAction.PROJECTION_OPENED,
+            if (tournamentId == null) TelemetryTimerKind.INDEPENDENT else TelemetryTimerKind.TOURNAMENT,
+        )
+        onOpenProjection(state.roundId)
+    }
     fun change(update: (TimerDisplayControl) -> TimerDisplayControl) = TimerDisplayLink.updateControl(key, update)
 
     RoundControlContent(
@@ -126,12 +141,15 @@ internal fun TimerControlContent(
         },
         topContent = {
             if (!open) {
+                // Centered like the other cards of the screen, Clock and Display (Ernesto, 2026-12-02).
                 SectionCard(
                     modifier = Modifier.fillMaxWidth().testTag("timer_control_not_open"),
                     title = stringResource(Res.string.timer_control_not_open_title),
+                    titleStyle = MaterialTheme.typography.titleLarge,
+                    centerTitle = true,
                 ) {
-                    Text(stringResource(Res.string.timer_control_not_open_message))
-                    FocusedButton(onClick = openProjection) {
+                    Text(stringResource(Res.string.timer_control_not_open_message), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    FocusedButton(onClick = openProjection, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                         ButtonText(stringResource(Res.string.open_projection))
                     }
                 }
@@ -155,9 +173,15 @@ internal fun TimerControlContent(
     )
 }
 
+/** Counts `timer_control` with [action] and its [kind]: the Timer kind of a projection, the alert kind of a switch. */
+internal fun Telemetry.timerControl(action: String, kind: String) {
+    event(TelemetryEvent.TIMER_CONTROL, mapOf(TelemetryParam.ACTION to action, TelemetryParam.KIND to kind))
+}
+
 /** The switches of the alerts that the projections show over the clock, on by default and saved on this device. */
 @Composable
 private fun TimerAlertsCard(kinds: List<TimerAlertKind>, modifier: Modifier) {
+    val telemetry = LocalTelemetry.current
     val switches by TimerAlertSettings.all.collectAsState()
     SectionCard(
         modifier = modifier.testTag("timer_alerts_card"),
@@ -170,7 +194,10 @@ private fun TimerAlertsCard(kinds: List<TimerAlertKind>, modifier: Modifier) {
         kinds.forEach { kind ->
             MtsSwitchRow(
                 checked = switches[kind] ?: true,
-                onCheckedChange = { on -> TimerAlertSettings.set(kind, on) },
+                onCheckedChange = { on ->
+                    TimerAlertSettings.set(kind, on)
+                    telemetry.timerControl(if (on) TelemetryTimerControlAction.ALERT_ON else TelemetryTimerControlAction.ALERT_OFF, kind.telemetryKind)
+                },
                 modifier = Modifier.testTag("timer_alert_switch_${kind.key}"),
             ) {
                 Text(

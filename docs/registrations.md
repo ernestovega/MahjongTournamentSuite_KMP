@@ -31,12 +31,12 @@ the player app, and the import of the old Google Form.
 
 ## The person who registers
 
-- **With an account that has an EMA number:** Register shows the data of the account (name, EMA number, email) and its
-  saved food restrictions, already with their consent. The person changes what it needs and confirms: the place or the
+- **With an account that has an EMA number:** Register shows the data of the account (name, EMA number, email) and the
+  food restrictions of its profile, already with their consent. The person changes what it needs and confirms: the place or the
   waiting list comes at once.
 - **An EMA number that has an account, without signing in** (Ernesto, 1-dic): as soon as the person picks it, the form
   asks to sign in instead of asking for an email (`GET /registrations/{t}/account/{emaId}` says `hasAccount`, and
-  nothing else of the account; only to the account itself it gives its saved `foodRestrictions`). Who does not
+  nothing else of the account; only to the account itself it gives the `foodRestrictions` of its profile). Who does not
   remember the account changes the password from the sign-in screen, or writes to the organization (the contact of the
   tournament). The server refuses it anyway with `SIGN_IN_REQUIRED` (409), also from another signed-in account, and
   sends no email.
@@ -52,34 +52,46 @@ the player app, and the import of the old Google Form.
   number"). The registrations never create accounts or EMA players.
 
 - **Food restrictions** (allergies, intolerances, diets) are private: only the organizers and the person see them.
-  They can be health data, so the app asks for an explicit consent. They are stored in `personPrivate/{emaId}`, so they
-  belong to the person and its account, and not to one tournament.
+  They can be health data, so the app asks for an explicit consent. Since 2026-12-02 (Ernesto) they belong to the
+  profile of the account (`users/{uid}.foodRestrictions`, `PUT /auth/me/food-restrictions`, a field of the profile
+  dialog in both apps): a new account has none; each registration of the account starts with them; the person can
+  always change them in a registration (they change with time, or only for one tournament). The first registration
+  fills an empty profile. Later, a signed-in person who changes them is asked where the change goes (Ernesto,
+  2026-12-02, `FoodScopeDialog`): "Only for this tournament" or "In my profile too" (the registration call sends
+  `saveToProfile: false` for the first; old apps send nothing and the profile changes), and which of its other
+  registrations in tournaments that have not ended change too (they start unchecked). `GET /auth/me/food-restrictions`
+  gives the profile and those registrations (not the pending ones), and `PUT /auth/me/food-restrictions` with
+  `profile` and `tournaments` applies the choice. A change in the profile dialog changes the profile always and asks
+  the same about the registrations. Each registration keeps its own copy (`foodRestrictions` of the registration) for the organizers of
+  its tournament, so leaving a tournament or a change for another one never changes what an organizer sees, and
+  the copy goes away with the registration. A change of the organizers stays in their registration. Without an
+  account only the registration keeps them. They were stored by person in `personPrivate/{emaId}` before: the hourly
+  job moves them into the registrations of the tournaments that still use them and into an empty profile
+  (`migrateLegacyFoodRestrictions`), and until then the registrations read them there.
 - **Cancel:** "Cancel my registration", with a confirmation. The organization gets an email.
 
 ## Without an EMA number
 
 Asked by Ernesto on 2026-12-01. The person registers like everyone else (name, country, email, food, extra options)
 and keeps the place while the EMA number is pending. Only the federation of the person's own country can register it at
-the EMA, so the form depends on the country (`sameCountryAs`: the three-letter code of the person against the two-letter
-`hostCountry` of the tournament):
+the EMA. Since 2026-12-02 (Ernesto) the app asks for **no national ID, address, phone or photo**, whatever the country:
+the person reads that it writes to its federation itself, privately, gives it what it asks for, and writes the number
+in "Your registration" ("I have my EMA number", `PUT /registrations/{id}/me/ema`) once the registration is confirmed.
+The number must be in the EMA registry, and the organization gets an email to check it. The organization also gets an
+email when the person registers (reply-to the person); if the person sends the number to the organization instead, the
+organizer adds the EMA player and picks it with "Choose the new EMA player" in the Edit of the registration: the
+registration takes the number (`changeEmaNumber`) and the person gets an email with it. The person reads that, without
+the number at the close, the organization decides whether it keeps the place.
 
-- **Same country as the tournament:** the person also gives national ID, address, postal code, phone and, optionally, a
-  photo (at most 1.5 MB, in Storage at `emaRequestPhotos/<tournament>_<id>`). Once the registration is confirmed the
-  organization gets an email with those details (reply-to the person) to send them to the federation. In the admin app
-  the Edit of the registration shows them in a card ("Details for the EMA registration") that can be selected and
-  copied. When the number arrives the organizer adds the EMA player and picks it with "Choose the new EMA player": the
-  registration takes the number (`changeEmaNumber`) and the person gets an email with it. Its details and photo are
-  deleted then.
-- **Another country:** no details. The person reads that it must get the number from its local association or its
-  federation and write it in "Your registration" ("I have my EMA number", `PUT /registrations/{id}/me/ema`) or send it to
-  the organization; the number must be in the EMA registry and the organization gets an email to check it. The person
-  reads that, without the number at the close, the organization may remove it from the list.
+The first version (1-2 dic, staging only) asked the people of the country of the tournament for those details
+(`emaRequest` and `emaRequestPhotos/` in Storage). Nothing reads them any more; the purge and `deleteNoEmaData` still
+delete what staging kept.
 
 **At the close nobody is removed for a missing EMA number** (Ernesto, 2026-12-02): the organizer decides who stays
 and who comes in, and then makes the draw. A cancellation before the draw still gives the place to the first of the
 waiting list. The day after `closesOn` the hourly job sends the organization one
 email (`reportAtClose`, once per close date: `registration.closeReportSentFor`) with the people still without an EMA
-number (from another country, or waiting for the federation) and the waiting list in order, with the counts. Nothing
+number and the waiting list in order, with the counts. Nothing
 is sent when there is nothing to decide.
 
 The registration id is `noema-<16 hex>`; `problems` holds `EMA_PENDING`, which blocks the draw like the other EMA
@@ -91,7 +103,7 @@ apps before 2026-12 send no `register` and only write a message to the organizat
 ## Waiting list
 
 Owner, 25-nov-2026: a free place goes to the waiting list by itself, and the organization and the person always get an
-email. `promoteFromWaitingList` (registrationsService.ts) does it, in a transaction, so a place is never given twice:
+email. `promoteFromWaitingList` (registrationsCore.ts) does it, in a transaction, so a place is never given twice:
 
 - **When:** a person with a place cancels, an organizer removes a person with a place, or an organizer gives more
   places. Open or closed registrations alike, but only before the draw (`drawPending`) (Ernesto confirmed it again on
@@ -131,7 +143,7 @@ must be complete before the draw.
 no food restrictions and no registration date. There are no hidden people in this list.
 
 The photo (`photoUrl`) is the one of the account of the person, or else the one of its EMA player (both are public),
-the same order as the profile of an account. `photosOf` (registrationsService.ts) keeps them 5 minutes in memory,
+the same order as the profile of an account. `photosOf` (registrationsLists.ts) keeps them 5 minutes in memory,
 because every viewer reads the list every minute. The organizers' list has the same photo.
 
 The Players tab of the player app (screenshots `tournament-registrations` and `tournament-registrations-team-missing`):
@@ -251,8 +263,8 @@ A link name cannot be a page of the site (`admin`, `api`, `api-docs`, `privacy`,
 `registration`, `inscripcion`...): `RESERVED_SLUGS` in `registrationSettings.ts` (the player web has the same list in
 `Registrations.kt`). A new top-level page of the site must go in both lists. The organizer can change
 it later in the Public link tile of the Registrations screen.
-| `personPrivate/{emaId}` | the food restrictions and their consent |
-| `registrations/{noema-id}.emaRequest`, `emaRequestPhotos/` (Storage) | the details for the EMA registration of a person without an EMA number, deleted when the number arrives or with the purge |
+| `registrations/{id}.foodRestrictions` and `users/{uid}.foodRestrictions` | the food restrictions of a registration and of a profile, with `foodConsentAt` (`personPrivate/{id}` only until the hourly job moves them) |
+| `registrations/{noema-id}.emaRequest`, `emaRequestPhotos/` (Storage) | only staging leftovers of 1-2 dic (the app no longer asks for them), deleted with the purge |
 
 The scheduled function `registrationsHourly` deletes the expired pending registrations, closes on the last day, sends
 the team reminders and the weekly report. Cloud Scheduler does not exist in Madrid, so the schedule runs in Belgium
@@ -264,9 +276,9 @@ account of the functions can run it (`registrationHourRelay.ts`).
 
 The privacy policy promises it (section "Tournament registrations"). Every night at 03:00 UTC the hourly job runs
 `purgeFinishedRegistrations` (`registrationJobs.ts`): 30 days after `eventEndDate` each registration loses its email and
-its `manageToken` (and a pending EMA number its `emaRequest` and photo), `registrationLog` is deleted, and `personPrivate/{emaId}` is deleted for a person without an account
-who is not registered in a tournament that ended less than 30 days ago. The tournament gets `registrationsPurgedAt`, so
-it is done once. An account keeps its food restrictions in its profile.
+its `manageToken` and its food restrictions (and a pending EMA number its `emaRequest` and photo), and `registrationLog`
+is deleted. The tournament gets `registrationsPurgedAt`, so it is done once. An account keeps its food restrictions in
+its profile, and deletes them there.
 
 ## Code
 

@@ -505,7 +505,7 @@ class DefaultRegistrationRepositoryTest {
     }
 
     @Test
-    fun aPersonWithoutAnEmaNumberIsRegisteredWithTheDetailsForTheFederation() = runTest {
+    fun aPersonWithoutAnEmaNumberIsRegisteredWithNoPrivateDetails() = runTest {
         val repository = repository(auth = NoSession()) { ok("""{"status":"PENDING","emailHint":"a***@b.c","manageToken":"token-ema"}""") }
 
         val result = assertIs<AppResult.Success<*>>(
@@ -518,11 +518,6 @@ class DefaultRegistrationRepositoryTest {
                     foodRestrictions = " Vegan ",
                     consent = true,
                     extras = mapOf("lunch" to RegistrationExtraAnswer(listOf("yes"))),
-                    nationalId = " 1X ",
-                    address = " Calle 1 ",
-                    postalCode = " 28001 ",
-                    phone = " 600 ",
-                    photo = com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhoto("image/jpeg", byteArrayOf(1, 2, 3)),
                 ),
             ),
         ).value as com.etologic.mahjongtournamentsuite.domain.model.RegisterResult
@@ -532,15 +527,14 @@ class DefaultRegistrationRepositoryTest {
         assertEquals("/functions/registrations/t-1/no-ema", request.url.encodedPath)
         val json = request.json
         assertEquals(
-            listOf("Ana", "ESP", "a@b.c", "Vegan", "1X", "Calle 1", "28001", "600"),
-            listOf("name", "country", "email", "foodRestrictions", "nationalId", "address", "postalCode", "phone").map { json[it]?.jsonPrimitive?.content },
+            listOf("Ana", "ESP", "a@b.c", "Vegan"),
+            listOf("name", "country", "email", "foodRestrictions").map { json[it]?.jsonPrimitive?.content },
         )
         assertEquals(JsonPrimitive(true), json["register"])
         assertEquals(JsonPrimitive(true), json["consent"])
         assertTrue(json["extras"] is JsonObject)
-        val photo = json["photo"]!!.jsonObject
-        assertEquals("image/jpeg", photo["contentType"]?.jsonPrimitive?.content)
-        assertEquals("AQID", photo["dataBase64"]?.jsonPrimitive?.content)
+        // The app asks for no private details for the EMA registration (Ernesto, 2026-12-02).
+        listOf("nationalId", "address", "postalCode", "phone", "photo").forEach { assertTrue(it !in json, it) }
         assertEquals(RegistrationStatus.PENDING, result.status)
         assertEquals("token-ema", tokens.values["registration-token.t-1"])
 
@@ -691,6 +685,21 @@ class DefaultRegistrationRepositoryTest {
         requests.clear()
         repository.updateOwn("t-1", "Vegan", consent = true)
         assertFalse("extras" in requests.single().json)
+        assertFalse("saveToProfile" in requests.single().json)
+    }
+
+    @Test
+    fun foodKeptOnlyForThisTournamentTellsTheServerToLeaveTheProfile() = runTest {
+        val repository = repository(auth = NoSession()) {
+            ok("""{"status":"CONFIRMED","position":1,"manageToken":"token-1","emaId":"10990001","name":"Ana","country":"ES"}""")
+        }
+        repository.register("t-1", RegisterRequest("10990001", "ana@example.test", "Vegan", true, saveFoodToProfile = false))
+        repository.updateOwn("t-1", "Vegan", consent = true, saveFoodToProfile = false)
+        repository.registerWithoutEma(
+            "t-1",
+            com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest("Ana", "FRA", "a@b.c", "Vegan", consent = true, saveFoodToProfile = false),
+        )
+        assertEquals(listOf("false", "false", "false"), requests.map { it.json["saveToProfile"]?.jsonPrimitive?.content })
     }
 
     @Test

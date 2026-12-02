@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
 import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
@@ -27,7 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Image
@@ -38,7 +38,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -123,7 +122,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.clear_search
 import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.create
 import mahjongtournamentsuite.adminapp.generated.resources.delete
@@ -159,12 +157,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.organizations_empty
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_title
 import mahjongtournamentsuite.adminapp.generated.resources.remove
 import mahjongtournamentsuite.adminapp.generated.resources.save
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton as TextButton
 
 /** The longest name of an organization that the server keeps. */
@@ -299,7 +295,8 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                 ShowTabsAtTop(scroll)
                 error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }
                 val countryNameOf = rememberCountryNames()
-                SectionCard(container = false) {
+                // The gap under the search hides with it (HideOnScrollTabs), so the section adds none.
+                SectionCard(container = false, verticalSpacing = 0.dp) {
                     val all = organizations
                     val countryCodes = all.orEmpty().map { it.country.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
                     val query = searchQuery.trim()
@@ -308,23 +305,12 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                             (query.isEmpty() || organization.name.contains(query, ignoreCase = true))
                     }
                     if (!all.isNullOrEmpty()) {
-                        HideOnScrollTabs {
+                        HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) {
                             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-                                OutlinedTextField(
+                                AdminSearchField(
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
-                                    label = { Text(stringResource(Res.string.search)) },
-                                    singleLine = true,
-                                    trailingIcon = if (searchQuery.isNotEmpty()) {
-                                        {
-                                            IconButton(onClick = {
-                                                searchQuery = ""
-                                                searchFocusRequester.requestFocus()
-                                            }) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search)) }
-                                        }
-                                    } else {
-                                        null
-                                    },
+                                    onClear = { searchFocusRequester.requestFocus() },
                                     modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
                                 )
                                 if (countryCodes.isNotEmpty()) {

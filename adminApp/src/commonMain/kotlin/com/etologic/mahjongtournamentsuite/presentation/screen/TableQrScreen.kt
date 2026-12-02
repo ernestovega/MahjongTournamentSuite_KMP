@@ -23,6 +23,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -160,7 +161,7 @@ internal fun TablesIdsDialogContent(
     TrackedDialog("CreateTablesIds") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text(stringResource(Res.string.table_qr_top_bar)) },
+            title = { MtsDialogTitle(stringResource(Res.string.table_qr_top_bar)) },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),

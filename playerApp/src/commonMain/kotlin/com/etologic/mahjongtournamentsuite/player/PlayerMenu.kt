@@ -131,6 +131,8 @@ class AccountActions(
                 onSavePhoto = session::updatePhoto,
                 onRemovePhoto = session::removePhoto,
                 onSetPublicPhoto = session::setPublicPhoto,
+                onSaveFood = { food, consent, tournaments -> session.setFoodRestrictions(food, consent, tournaments = tournaments) },
+                loadFoodPlaces = { (session.foodRestrictionsPlaces() as? AppResult.Success)?.value },
                 alwaysShowEmaNumber = true,
                 onSaved = {
                     profile = it

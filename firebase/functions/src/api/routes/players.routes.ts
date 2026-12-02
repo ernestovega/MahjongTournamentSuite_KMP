@@ -92,12 +92,11 @@ export function playersRouter(): Router {
       if (!firstName || !lastName) throw badRequest("First name and last name are required");
       // An empty country is a player without country (a guest).
       if (!/^([A-Z]{3})?$/.test(country)) throw badRequest("Player country must use a three-letter EMA code or be empty");
-      const hiddenFromPublic = typeof req.body?.hiddenFromPublic === "boolean" ? req.body.hiddenFromPublic : undefined;
       const disabled = typeof req.body?.disabled === "boolean" ? req.body.disabled : undefined;
-      await updatePlayer({ previousEmaId: emaId, emaId: newEmaId, firstName, lastName, country, hiddenFromPublic, disabled });
+      await updatePlayer({ previousEmaId: emaId, emaId: newEmaId, firstName, lastName, country, disabled });
       await recordActivity({
         action: "registry.update", actor: actorFromToken(res.locals.auth), target: `EMA ${emaId}`,
-        details: { emaId: newEmaId, firstName, lastName, country, hiddenFromPublic, disabled },
+        details: { emaId: newEmaId, firstName, lastName, country, disabled },
       });
       res.status(200).json({ ok: true });
     } catch (error) {

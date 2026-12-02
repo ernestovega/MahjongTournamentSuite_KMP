@@ -30,7 +30,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
@@ -61,6 +60,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.DateField
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
@@ -70,6 +70,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -398,159 +399,165 @@ internal fun RegistrationExtraDialog(
         )
     }
     TrackedDialog(if (initial == null) "AddRegistrationExtra" else "EditRegistrationExtra") {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(if (initial == null) Res.string.regx_new_title else Res.string.regx_edit_title)) },
-            text = {
-                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    OutlinedTextField(
-                        value = title,
-                        onValueChange = { title = it.take(RegistrationExtra.MAX_TITLE_LENGTH) },
-                        label = { Text(stringResource(Res.string.regx_question)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("registration-extra-title"),
-                    )
-                    OutlinedTextField(
-                        value = description,
-                        onValueChange = { description = it.take(RegistrationExtra.MAX_DESCRIPTION_LENGTH) },
-                        label = { Text(stringResource(Res.string.regx_description)) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    val types = listOf(
-                        RegistrationExtraType.YES_NO to Res.string.regx_type_yes_no,
-                        RegistrationExtraType.ONE to Res.string.regx_type_one,
-                        RegistrationExtraType.MANY to Res.string.regx_type_many,
-                        RegistrationExtraType.TEXT to Res.string.regx_type_text,
-                    )
-                    // On a phone the four types do not fit in a row of buttons: a menu shows their whole names (Ernesto, 29-nov).
-                    if (LocalCompactLayout.current) {
-                        SelectField(
-                            label = stringResource(Res.string.regx_type),
-                            options = types.map { (value, label) -> value to stringResource(label) },
-                            selected = type,
-                            onSelect = {
-                                type = it
-                                defaultId = ""
-                            },
-                            modifier = Modifier.fillMaxWidth().testTag("registration-extra-type"),
+        // Each field has its title above it, as in the forms (Ernesto, 2026-12-02).
+        FieldTitlesAbove {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                title = { MtsDialogTitle(stringResource(if (initial == null) Res.string.regx_new_title else Res.string.regx_edit_title)) },
+                text = {
+                    Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                        MtsOutlinedTextField(
+                            value = title,
+                            onValueChange = { title = it.take(RegistrationExtra.MAX_TITLE_LENGTH) },
+                            title = stringResource(Res.string.regx_question),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            fieldModifier = Modifier.testTag("registration-extra-title"),
                         )
-                    } else {
-                        Text(stringResource(Res.string.regx_type), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                            types.forEachIndexed { index, (value, label) ->
-                                SegmentedButton(
-                                    selected = type == value,
-                                    onClick = {
-                                        type = value
-                                        defaultId = ""
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(index, types.size),
-                                    modifier = Modifier.testTag("registration-extra-type-${value.name}"),
-                                    icon = {},
-                                ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) }
+                        MtsOutlinedTextField(
+                            value = description,
+                            onValueChange = { description = it.take(RegistrationExtra.MAX_DESCRIPTION_LENGTH) },
+                            title = stringResource(Res.string.regx_description),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        val types = listOf(
+                            RegistrationExtraType.YES_NO to Res.string.regx_type_yes_no,
+                            RegistrationExtraType.ONE to Res.string.regx_type_one,
+                            RegistrationExtraType.MANY to Res.string.regx_type_many,
+                            RegistrationExtraType.TEXT to Res.string.regx_type_text,
+                        )
+                        // On a phone the four types do not fit in a row of buttons: a menu shows their whole names (Ernesto, 29-nov).
+                        if (LocalCompactLayout.current) {
+                            SelectField(
+                                label = stringResource(Res.string.regx_type),
+                                options = types.map { (value, label) -> value to stringResource(label) },
+                                selected = type,
+                                onSelect = {
+                                    type = it
+                                    defaultId = ""
+                                },
+                                modifier = Modifier.fillMaxWidth().testTag("registration-extra-type"),
+                            )
+                        } else {
+                            Text(stringResource(Res.string.regx_type), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                                types.forEachIndexed { index, (value, label) ->
+                                    SegmentedButton(
+                                        selected = type == value,
+                                        onClick = {
+                                            type = value
+                                            defaultId = ""
+                                        },
+                                        shape = SegmentedButtonDefaults.itemShape(index, types.size),
+                                        modifier = Modifier.testTag("registration-extra-type-${value.name}"),
+                                        icon = {},
+                                    ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium) }
+                                }
                             }
                         }
-                    }
-                    when (type) {
-                        RegistrationExtraType.YES_NO -> Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                            PriceField(stringResource(Res.string.regx_price_yes), yesPrice, { yesPrice = it }, currency, Modifier.weight(1f).testTag("registration-extra-price-yes"))
-                            PriceField(stringResource(Res.string.regx_price_no), noPrice, { noPrice = it }, currency, Modifier.weight(1f).testTag("registration-extra-price-no"))
-                        }
-                        RegistrationExtraType.ONE, RegistrationExtraType.MANY -> {
-                            options.forEachIndexed { index, option ->
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                    OutlinedTextField(
-                                        value = option.label,
-                                        onValueChange = { option.label = it.take(RegistrationExtra.MAX_OPTION_LENGTH) },
-                                        label = { Text(stringResource(Res.string.regx_option, index + 1)) },
-                                        singleLine = true,
-                                        modifier = Modifier.weight(1.4f).testTag("registration-extra-option-$index"),
-                                    )
-                                    PriceField(stringResource(Res.string.regx_option_price), option.price, { option.price = it }, currency, Modifier.weight(1f).testTag("registration-extra-option-price-$index"))
-                                    FocusedIconButton(onClick = { options.removeAt(index) }, enabled = options.size > 2) {
-                                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.regx_remove_option))
+                        when (type) {
+                            RegistrationExtraType.YES_NO -> Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                PriceField(stringResource(Res.string.regx_price_yes), yesPrice, { yesPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-yes")
+                                PriceField(stringResource(Res.string.regx_price_no), noPrice, { noPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-no")
+                            }
+                            RegistrationExtraType.ONE, RegistrationExtraType.MANY -> {
+                                options.forEachIndexed { index, option ->
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                        MtsOutlinedTextField(
+                                            value = option.label,
+                                            onValueChange = { option.label = it.take(RegistrationExtra.MAX_OPTION_LENGTH) },
+                                            title = stringResource(Res.string.regx_option, index + 1),
+                                            singleLine = true,
+                                            modifier = Modifier.weight(1.4f),
+                                            fieldModifier = Modifier.testTag("registration-extra-option-$index"),
+                                        )
+                                        PriceField(stringResource(Res.string.regx_option_price), option.price, { option.price = it }, currency, Modifier.weight(1f), "registration-extra-option-price-$index")
+                                        FocusedIconButton(onClick = { options.removeAt(index) }, enabled = options.size > 2) {
+                                            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.regx_remove_option))
+                                        }
+                                    }
+                                }
+                                if (options.size < RegistrationExtra.MAX_OPTIONS) {
+                                    FocusedTextButton(onClick = { options.add(OptionDraft(newOptionId(), "", "")) }, modifier = Modifier.testTag("registration-extra-add-option")) {
+                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        ButtonText(stringResource(Res.string.regx_add_option), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
                                     }
                                 }
                             }
-                            if (options.size < RegistrationExtra.MAX_OPTIONS) {
-                                FocusedTextButton(onClick = { options.add(OptionDraft(newOptionId(), "", "")) }, modifier = Modifier.testTag("registration-extra-add-option")) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    ButtonText(stringResource(Res.string.regx_add_option), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
-                                }
+                            RegistrationExtraType.TEXT -> Unit
+                        }
+                        if (type != RegistrationExtraType.TEXT) {
+                            Text(
+                                if (feeCents != null) stringResource(Res.string.regx_price_hint, money(feeCents, currency)) else stringResource(Res.string.regx_price_hint_no_fee),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (type == RegistrationExtraType.YES_NO || type == RegistrationExtraType.ONE) {
+                            val choices = listOf("") + if (type == RegistrationExtraType.YES_NO) listOf(RegistrationExtra.YES, RegistrationExtra.NO) else options.map { it.id }.filter(String::isNotEmpty)
+                            val draft = build()
+                            val none = stringResource(Res.string.regx_default_none)
+                            val labels = choices.map { id -> id to if (id.isEmpty()) none else extraOptionLabel(draft, id).ifBlank { "—" } }
+                            SelectField(
+                                label = stringResource(Res.string.regx_default),
+                                options = labels,
+                                selected = defaultId.takeIf { it in choices } ?: "",
+                                onSelect = { defaultId = it },
+                                modifier = Modifier.fillMaxWidth().testTag("registration-extra-default"),
+                            )
+                        }
+                        DateField(
+                            label = stringResource(Res.string.regx_until),
+                            value = changeUntil,
+                            onChange = { changeUntil = it },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(stringResource(Res.string.regx_until_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (parents.isNotEmpty()) {
+                            val always = stringResource(Res.string.regx_depends_always)
+                            val labels = listOf("" to always) + parents.map { it.id to stringResource(Res.string.regx_depends_on, it.title) }
+                            SelectField(
+                                label = stringResource(Res.string.regx_depends),
+                                options = labels,
+                                selected = dependsOn.takeIf { id -> labels.any { it.first == id } } ?: "",
+                                onSelect = { dependsOn = it },
+                                modifier = Modifier.fillMaxWidth().testTag("registration-extra-depends"),
+                            )
+                        }
+                        MtsSwitchRow(checked = required, onCheckedChange = { required = it }, modifier = Modifier.fillMaxWidth().testTag("registration-extra-required")) {
+                            Text(stringResource(Res.string.regx_required), modifier = Modifier.weight(1f))
+                        }
+                        if (initial == null && hasPeople) {
+                            MtsSwitchRow(checked = notify, onCheckedChange = { notify = it }, modifier = Modifier.fillMaxWidth().testTag("registration-extra-notify")) {
+                                Text(stringResource(Res.string.regx_notify), modifier = Modifier.weight(1f))
                             }
                         }
-                        RegistrationExtraType.TEXT -> Unit
-                    }
-                    if (type != RegistrationExtraType.TEXT) {
-                        Text(
-                            if (feeCents != null) stringResource(Res.string.regx_price_hint, money(feeCents, currency)) else stringResource(Res.string.regx_price_hint_no_fee),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (type == RegistrationExtraType.YES_NO || type == RegistrationExtraType.ONE) {
-                        val choices = listOf("") + if (type == RegistrationExtraType.YES_NO) listOf(RegistrationExtra.YES, RegistrationExtra.NO) else options.map { it.id }.filter(String::isNotEmpty)
-                        val draft = build()
-                        val none = stringResource(Res.string.regx_default_none)
-                        val labels = choices.map { id -> id to if (id.isEmpty()) none else extraOptionLabel(draft, id).ifBlank { "—" } }
-                        SelectField(
-                            label = stringResource(Res.string.regx_default),
-                            options = labels,
-                            selected = defaultId.takeIf { it in choices } ?: "",
-                            onSelect = { defaultId = it },
-                            modifier = Modifier.fillMaxWidth().testTag("registration-extra-default"),
-                        )
-                    }
-                    DateField(
-                        label = stringResource(Res.string.regx_until),
-                        value = changeUntil,
-                        onChange = { changeUntil = it },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text(stringResource(Res.string.regx_until_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (parents.isNotEmpty()) {
-                        val always = stringResource(Res.string.regx_depends_always)
-                        val labels = listOf("" to always) + parents.map { it.id to stringResource(Res.string.regx_depends_on, it.title) }
-                        SelectField(
-                            label = stringResource(Res.string.regx_depends),
-                            options = labels,
-                            selected = dependsOn.takeIf { id -> labels.any { it.first == id } } ?: "",
-                            onSelect = { dependsOn = it },
-                            modifier = Modifier.fillMaxWidth().testTag("registration-extra-depends"),
-                        )
-                    }
-                    MtsSwitchRow(checked = required, onCheckedChange = { required = it }, modifier = Modifier.fillMaxWidth().testTag("registration-extra-required")) {
-                        Text(stringResource(Res.string.regx_required), modifier = Modifier.weight(1f))
-                    }
-                    if (initial == null && hasPeople) {
-                        MtsSwitchRow(checked = notify, onCheckedChange = { notify = it }, modifier = Modifier.fillMaxWidth().testTag("registration-extra-notify")) {
-                            Text(stringResource(Res.string.regx_notify), modifier = Modifier.weight(1f))
+                        MtsDialogScrollButtons {
+                            FocusedButton(enabled = valid, onClick = { onSave(build(), notify) }, buttonModifier = Modifier.testTag("registration-extra-save")) {
+                                ButtonText(stringResource(Res.string.regx_save))
+                            }
+                            FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
                         }
                     }
-                    MtsDialogScrollButtons {
-                        FocusedButton(enabled = valid, onClick = { onSave(build(), notify) }, buttonModifier = Modifier.testTag("registration-extra-save")) {
-                            ButtonText(stringResource(Res.string.regx_save))
-                        }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
-                    }
-                }
-            },
-            confirmButton = ButtonsInContent,
-        )
+                },
+                confirmButton = ButtonsInContent,
+            )
+        }
     }
 }
 
 @Composable
-private fun PriceField(label: String, value: String, onChange: (String) -> Unit, currency: String, modifier: Modifier) {
-    OutlinedTextField(
+private fun PriceField(label: String, value: String, onChange: (String) -> Unit, currency: String, modifier: Modifier, tag: String) {
+    MtsOutlinedTextField(
         value = value,
         onValueChange = { typed -> onChange(typed.filter { it.isDigit() || it == ',' || it == '.' || it == '-' }.take(10)) },
-        label = { Text(label) },
+        title = label,
         suffix = { Text(currency) },
         isError = value.isNotBlank() && parseMoneyCents(value) == null,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         modifier = modifier,
+        fieldModifier = Modifier.testTag(tag),
     )
 }
 

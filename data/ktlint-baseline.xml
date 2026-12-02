@@ -53,9 +53,9 @@
         <error line="11" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/data/repository/DefaultAuthRepository.kt">
-        <error line="180" column="102" source="standard:function-signature" />
-        <error line="188" column="65" source="standard:function-signature" />
-        <error line="191" column="84" source="standard:function-signature" />
+        <error line="183" column="102" source="standard:function-signature" />
+        <error line="191" column="65" source="standard:function-signature" />
+        <error line="194" column="84" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/data/repository/DefaultPlayerAccountRepository.kt">
         <error line="50" column="113" source="standard:function-signature" />
@@ -218,7 +218,7 @@
         <error line="38" column="102" source="standard:function-signature" />
         <error line="41" column="65" source="standard:function-signature" />
         <error line="44" column="84" source="standard:function-signature" />
-        <error line="47" column="60" source="standard:function-signature" />
+        <error line="49" column="60" source="standard:function-signature" />
     </file>
     <file name="src/commonTest/kotlin/com/etologic/mahjongtournamentsuite/data/repository/RepositorySupportTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -18,14 +18,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +33,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedAssistChip
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
@@ -80,6 +81,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -103,8 +105,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.clear_search
 import mahjongtournamentsuite.adminapp.generated.resources.clear_slot
+import mahjongtournamentsuite.adminapp.generated.resources.country
 import mahjongtournamentsuite.adminapp.generated.resources.edit
 import mahjongtournamentsuite.adminapp.generated.resources.edit_team_n
 import mahjongtournamentsuite.adminapp.generated.resources.filter_by_code
@@ -123,7 +125,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.remove_country_filter
 import mahjongtournamentsuite.adminapp.generated.resources.rival_ema
 import mahjongtournamentsuite.adminapp.generated.resources.save_team
-import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.select_player_n
 import mahjongtournamentsuite.adminapp.generated.resources.team_members
 import mahjongtournamentsuite.adminapp.generated.resources.team_move_warning
@@ -132,6 +133,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.team_name
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_teams
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup as TitledFilterGroup
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -154,6 +156,7 @@ fun TeamsScreen(
     var error by remember { mutableStateOf<UiText?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedCountryCodes by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     var initialFocusApplied by remember { mutableStateOf(false) }
     val listState = rememberPersistentLazyListState("teams")
     val searchFocusRequester = remember { FocusRequester() }
@@ -299,6 +302,69 @@ fun TeamsScreen(
         )
     }
 
+    val countryTeamCounts = remember(teams, playersByTeamId) {
+        tournamentCountryCodes.associateWith { code ->
+            teams.count { team -> playersByTeamId[team.id].orEmpty().any { it.country.trim().uppercase() == code } }
+        }
+    }
+    if (filtersOpen) {
+        FiltersPage(name = "TeamsFilters", shownCount = filteredTeams.size, onBack = { filtersOpen = false }) {
+            TitledFilterGroup(stringResource(Res.string.country)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    tournamentCountryCodes.forEach { code ->
+                        val isSelected = code in selectedCountryCodes
+                        FocusedTextButton(
+                            onClick = {
+                                selectedCountryCodes = if (isSelected) {
+                                    selectedCountryCodes - code
+                                } else {
+                                    selectedCountryCodes + code
+                                }
+                            },
+                            shape = CircleShape,
+                            colors = if (isSelected) {
+                                ButtonDefaults.textButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            } else {
+                                ButtonDefaults.textButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            border = BorderStroke(
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outline
+                                },
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            CountryFlag(
+                                code = code,
+                                contentDescription = if (isSelected) {
+                                    stringResource(Res.string.remove_country_filter, code)
+                                } else {
+                                    stringResource(Res.string.filter_by_code, code)
+                                },
+                                tooltip = false,
+                            )
+                            // How many teams have a player of that country.
+                            ButtonText("${countryTeamCounts[code] ?: 0}", Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     AppScaffold(
         // Pulling the list down loads it again from the server (Android, iOS and the web on a touch screen).
         pullToRefresh = rememberPullToRefresh { refresh(force = true).join() },
@@ -316,9 +382,10 @@ fun TeamsScreen(
                 maxWidth = 1100.dp,
                 // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space.
                 contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                // The gap under the search hides with it (HideOnScrollTabs), so the column adds none.
+                verticalArrangement = Arrangement.Top,
             ) {
-                    ShowTabsAtTop(listState)
+                ShowTabsAtTop(listState)
                 error?.let {
                     AppErrorDialog(
                         message = it,
@@ -326,85 +393,21 @@ fun TeamsScreen(
                     )
                 }
                 if (teams.isNotEmpty()) {
-                        HideOnScrollTabs {
-                                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                            OutlinedTextField(
-                                                value = searchQuery,
-                                                onValueChange = { searchQuery = it },
-                                                label = { Text(stringResource(Res.string.search)) },
-                                                singleLine = true,
-                                                trailingIcon = if (searchQuery.isNotEmpty()) {
-                                                    {
-                                                        FocusedIconButton(
-                                                            onClick = {
-                                                                searchQuery = ""
-                                                                searchFocusRequester.requestFocus()
-                                                            },
-                                                        ) {
-                                                            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.clear_search))
-                                                        }
-                                                    }
-                                                } else {
-                                                    null
-                                                },
-                                                modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
-                                            )
-                                            if (tournamentCountryCodes.isNotEmpty()) {
-                                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                    FlowRow(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                                    ) {
-                                                        tournamentCountryCodes.forEach { code ->
-                                                            val isSelected = code in selectedCountryCodes
-                                                            FocusedTextButton(
-                                                                onClick = {
-                                                                    selectedCountryCodes = if (isSelected) {
-                                                                        selectedCountryCodes - code
-                                                                    } else {
-                                                                        selectedCountryCodes + code
-                                                                    }
-                                                                },
-                                                                shape = CircleShape,
-                                                                colors = if (isSelected) {
-                                                                    ButtonDefaults.textButtonColors(
-                                                                        containerColor = MaterialTheme.colorScheme.primary,
-                                                                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                                                                    )
-                                                                } else {
-                                                                    ButtonDefaults.textButtonColors(
-                                                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                    )
-                                                                },
-                                                                border = BorderStroke(
-                                                                    width = if (isSelected) 2.dp else 1.dp,
-                                                                    color = if (isSelected) {
-                                                                        MaterialTheme.colorScheme.primary
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.outline
-                                                                    },
-                                                                ),
-                                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                                            ) {
-                                                                CountryFlag(
-                                                                    code = code,
-                                                                    contentDescription = if (isSelected) {
-                                                                        stringResource(Res.string.remove_country_filter, code)
-                                                                    } else {
-                                                                        stringResource(Res.string.filter_by_code, code)
-                                                                    },
-                                                                    tooltip = false,
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
+                    HideOnScrollTabs(spaceBelow = 16.dp) {
+                        // The search and the FILTERS button; the countries open over the whole screen (Ernesto, 2026-12-02).
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AdminSearchField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                onClear = { searchFocusRequester.requestFocus() },
+                                modifier = Modifier.weight(1f).focusRequester(searchFocusRequester),
+                            )
+                            if (tournamentCountryCodes.isNotEmpty()) {
+                                FiltersButton(activeCount = selectedCountryCodes.size, onClick = { filtersOpen = true })
+                            }
                         }
                     }
+                }
                 SectionCard(container = false) {
                     if (teams.isEmpty() && !loading) {
                         AppEmptyState(Icons.Default.Groups, stringResource(Res.string.no_teams), stringResource(Res.string.no_teams_message), compact = true)
@@ -632,77 +635,81 @@ internal fun TeamEditorDialog(
     }
 
     TrackedDialog("EditTeam") {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.edit_team_n, team.id)) },
-            text = {
-                Column(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { if (it.length <= 80) name = it },
-                        label = { Text(stringResource(Res.string.team_name)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
-                    )
+        // Each field has its title above it, as in the forms (Ernesto, 2026-12-02).
+        FieldTitlesAbove {
+            AlertDialog(
+                onDismissRequest = onDismiss,
+                modifier = Modifier.appFocusGroup(),
+                title = { MtsDialogTitle(stringResource(Res.string.edit_team_n, team.id)) },
+                text = {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(
-                            text = stringResource(Res.string.team_members),
-                            style = MaterialTheme.typography.labelLarge,
-                            textAlign = TextAlign.Center,
+                        MtsOutlinedTextField(
+                            value = name,
+                            onValueChange = { if (it.length <= 80) name = it },
+                            title = stringResource(Res.string.team_name),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            fieldModifier = Modifier.focusRequester(nameFocusRequester),
                         )
-                        if (assignmentsLocked) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                        ) {
                             Text(
-                                text = stringResource(Res.string.player_assignments_are_locked_because_table),
-                                color = MaterialTheme.colorScheme.error,
+                                text = stringResource(Res.string.team_members),
+                                style = MaterialTheme.typography.labelLarge,
                                 textAlign = TextAlign.Center,
                             )
-                        }
-                        Column(
-                            modifier = Modifier.wrapContentWidth(),
-                            horizontalAlignment = Alignment.Start,
-                        ) {
-                            teamSlots.forEachIndexed { index, slot ->
-                                val selected = selectedEmaIds.getOrNull(index)?.let(playersByEma::get)
-                                FocusedAssistChip(
-                                    onClick = { playerPickerSlotIndex = index },
-                                    enabled = !saving && !assignmentsLocked,
-                                    focusRequester = slotFocusRequesters[index],
-                                    label = {
-                                        Text(
-                                            text = "${slot.id} - ${selected?.displayName ?: stringResource(Res.string.not_assigned)}",
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    },
+                            if (assignmentsLocked) {
+                                Text(
+                                    text = stringResource(Res.string.player_assignments_are_locked_because_table),
+                                    color = MaterialTheme.colorScheme.error,
+                                    textAlign = TextAlign.Center,
                                 )
                             }
+                            Column(
+                                modifier = Modifier.wrapContentWidth(),
+                                horizontalAlignment = Alignment.Start,
+                            ) {
+                                teamSlots.forEachIndexed { index, slot ->
+                                    val selected = selectedEmaIds.getOrNull(index)?.let(playersByEma::get)
+                                    FocusedAssistChip(
+                                        onClick = { playerPickerSlotIndex = index },
+                                        enabled = !saving && !assignmentsLocked,
+                                        focusRequester = slotFocusRequesters[index],
+                                        label = {
+                                            Text(
+                                                text = "${slot.id} - ${selected?.displayName ?: stringResource(Res.string.not_assigned)}",
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        moveWarning?.let { warningText ->
+                            val warning = warningText.asString()
+                            Text(warning, color = MaterialTheme.colorScheme.error)
                         }
                     }
-                    moveWarning?.let { warningText ->
-                        val warning = warningText.asString()
-                        Text(warning, color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = { onSave(name.trim(), selectedEmaIds.toList()) },
-                        enabled = !saving && name.trim().isNotEmpty() && (!assignmentsLocked || !membershipChanged),
-                    ) { ButtonText(stringResource(Res.string.save_team)) }
+                },
+                confirmButton = {
+                    MtsDialogButtons {
+                        FocusedButton(
+                            onClick = { onSave(name.trim(), selectedEmaIds.toList()) },
+                            enabled = !saving && name.trim().isNotEmpty() && (!assignmentsLocked || !membershipChanged),
+                        ) { ButtonText(stringResource(Res.string.save_team)) }
 
-                    FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
-                }
-            },
-        )
+                        FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -760,11 +767,10 @@ private fun PlayerPickerDialog(
                     modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    OutlinedTextField(
+                    AdminSearchField(
                         value = query,
                         onValueChange = { query = it },
-                        label = { Text(stringResource(Res.string.search)) },
-                        singleLine = true,
+                        onClear = { searchFocusRequester.requestFocus() },
                         modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
                     )
                     if (filteredPlayers.isEmpty()) {

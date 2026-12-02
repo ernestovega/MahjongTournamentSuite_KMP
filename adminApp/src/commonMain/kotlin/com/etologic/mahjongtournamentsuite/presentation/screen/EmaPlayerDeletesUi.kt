@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.layout.Spacer
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
@@ -72,6 +73,10 @@ internal fun PlayerSelectionBar(
     onClear: () -> Unit,
     onDelete: () -> Unit,
     compact: Boolean = false,
+    /** How many players the list shows, before the selected ones and a "·" (Ernesto, 2026-12-02). */
+    summary: String? = null,
+    /** True puts the delete button at the end of the line, as in Users. */
+    actionsAtEnd: Boolean = false,
 ) {
     FlowRow(
         Modifier.fillMaxWidth(),
@@ -80,6 +85,10 @@ internal fun PlayerSelectionBar(
         verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
+        summary?.let {
+            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         // The box in the header of the list selects every player that it shows. A phone has no header: the box goes here.
         if (compact) {
             SelectShownCheckbox(
@@ -93,6 +102,7 @@ internal fun PlayerSelectionBar(
         } else {
             Text(stringResource(Res.string.selected_count, selectedCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (actionsAtEnd) Spacer(Modifier.weight(1f))
         TextButton(
             enabled = selectedCount > 0 && !busy,
             onClick = onDelete,

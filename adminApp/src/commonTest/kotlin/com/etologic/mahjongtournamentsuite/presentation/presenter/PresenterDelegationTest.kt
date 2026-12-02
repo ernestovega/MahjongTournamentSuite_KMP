@@ -261,6 +261,8 @@ private class RecordingAuthRepository(
     override suspend fun removePhoto() = unusedResult<UserProfile>()
 
     override suspend fun setPublicPhoto(visible: Boolean) = unusedResult<UserProfile>()
+    override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>) = unusedResult<UserProfile>()
     override suspend fun deleteAccount() = unusedResult<Unit>()
 }
 

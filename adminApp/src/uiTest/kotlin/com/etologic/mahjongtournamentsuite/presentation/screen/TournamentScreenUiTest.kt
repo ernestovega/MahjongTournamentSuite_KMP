@@ -57,7 +57,6 @@ import com.etologic.mahjongtournamentsuite.presentation.ActivityRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
-import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
@@ -210,10 +209,6 @@ private class ScreenHarness(
                             composable<RankingControlRoute> { Text("Ranking control of ${it.toRoute<RankingControlRoute>().tournamentId}") }
                             composable<TimerControlRoute> { Text("Timer control of ${it.toRoute<TimerControlRoute>().tournamentId}") }
                             composable<TableQrControlRoute> { Text("QR control of ${it.toRoute<TableQrControlRoute>().tournamentId}") }
-                            composable<RoundControlRoute> { entry ->
-                                val args = entry.toRoute<RoundControlRoute>()
-                                RoundControlScreen(args.tournamentId, args.round, onBack = { navController.popBackStack() })
-                            }
                         }
                     }
                 }
