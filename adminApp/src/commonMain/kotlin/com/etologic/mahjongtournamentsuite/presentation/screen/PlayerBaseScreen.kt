@@ -1035,8 +1035,11 @@ fun PlayerBaseScreen(navController: NavHostController) {
                             modifier = modifier.focusRequester(searchFocusRequester),
                         )
                     }
+                    // How many players the list shows, then the selected ones and, at the end of the line, their delete.
                     val selectionBar: @Composable () -> Unit = {
-                        if (canDelete) {
+                        if (!canDelete) {
+                            Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
                             PlayerSelectionBar(
                                 shownCount = filteredPlayers.size,
                                 selectedCount = chosenEmaIds.size,
@@ -1045,6 +1048,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                 onClear = { checkedEmaIds = emptySet() },
                                 onDelete = { openDeleteConfirmation() },
                                 compact = true,
+                                summary = summary,
+                                actionsAtEnd = !compact,
                             )
                         }
                     }
@@ -1140,7 +1145,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                         otherFilters = listOf(withPhotoOnly, hiddenOnly, disabledOnly).count { it },
                                         onClick = { showFiltersDialog = true },
                                     )
-                                    Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     selectionBar()
                                 }
                             }
@@ -1163,6 +1167,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                         modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
+                                        // With the panel at the left, the search of the list goes on top of the filters (Ernesto, 2026-12-02).
+                                        searchField(Modifier.fillMaxWidth())
                                         statusChips()
                                         countrySearch()
                                     }
@@ -1185,10 +1191,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     HideOnScrollTabs {
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                                searchField(Modifier.weight(1f))
-                                                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            }
                                             selectionBar()
                                         }
                                     }

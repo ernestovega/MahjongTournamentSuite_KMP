@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -16,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,7 +77,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.account
 import mahjongtournamentsuite.adminapp.generated.resources.account_created_reset_sent
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_saved
 import mahjongtournamentsuite.adminapp.generated.resources.account_request_rejected
-import mahjongtournamentsuite.adminapp.generated.resources.accounts
 import mahjongtournamentsuite.adminapp.generated.resources.accounts_count_summary
 import mahjongtournamentsuite.adminapp.generated.resources.alias
 import mahjongtournamentsuite.adminapp.generated.resources.app_users
@@ -453,7 +455,10 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
         val openUser = users.firstOrNull { it.uid == openUid }
         // As Players: the filters at the left of a wide window and the open account at its right (Ernesto, 2026-12-02).
         ListWithSidePanels(
-            filters = { filterControls() },
+            filters = {
+                AdminSearchField(value = searchQuery, onValueChange = { searchQuery = it }, modifier = Modifier.fillMaxWidth())
+                filterControls()
+            },
             detail = openUser?.let { user ->
                 { beside ->
                     SideDetail(
@@ -502,13 +507,14 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             // The search and the FILTERS button; the filters open over the whole screen, or show at the
                             // left of a wide window.
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                AdminSearchField(
-                                    value = searchQuery,
-                                    onValueChange = { searchQuery = it },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (!filtersBeside) {
+                            // With the panel at the left, the search goes on top of the filters (Ernesto, 2026-12-02).
+                            if (!filtersBeside) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    AdminSearchField(
+                                        value = searchQuery,
+                                        onValueChange = { searchQuery = it },
+                                        modifier = Modifier.weight(1f),
+                                    )
                                     FiltersButton(
                                         activeCount = selectedRoles.size + selectedPhotoFilters.size + (if (selectedTournamentId != null) 1 else 0),
                                         onClick = { filtersOpen = true },
@@ -526,12 +532,12 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                         }
                     }
                     val canReset = access?.canSendPasswordResets == true
-                    SectionCard(
-                        container = false,
-                        title = stringResource(Res.string.accounts),
-                        subtitle = if (!loaded) null else pluralStringResource(Res.plurals.accounts_count_summary, users.size, filteredUsers.size, users.size),
-                    ) {
-                        if (canReset) {
+                    // No title over the list: the count of accounts goes in the line of the selected ones.
+                    val summary = if (!loaded) null else pluralStringResource(Res.plurals.accounts_count_summary, users.size, filteredUsers.size, users.size)
+                    SectionCard(container = false) {
+                        if (!canReset) {
+                            summary?.let { HideOnScrollTabs { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                        } else {
                             HideOnScrollTabs {
                                 PasswordResetBar(
                                     shownCount = filteredUsers.size,
@@ -545,6 +551,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                                     onDelete = { confirmDeleteOpen = true },
                                     showSend = !compact,
                                     showSelectAll = compact,
+                                    summary = summary,
                                 )
                             }
                         }
