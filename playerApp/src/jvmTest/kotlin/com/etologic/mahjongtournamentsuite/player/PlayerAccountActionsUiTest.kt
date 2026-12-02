@@ -54,8 +54,7 @@ private class AccountAuthRepository(
 ) : AuthRepository {
     var aliases = mutableListOf<String>()
     override suspend fun currentSession(): AuthSession? = session
-    override suspend fun getMe(refreshMode: RefreshMode): AppResult<UserProfile> =
-        if (refreshMode == RefreshMode.FORCE) me else (me as? AppResult.Success)?.let { AppResult.Success(it.value.copy(roles = roles)) } ?: me
+    override suspend fun getMe(refreshMode: RefreshMode): AppResult<UserProfile> = if (refreshMode == RefreshMode.FORCE) me else (me as? AppResult.Success)?.let { AppResult.Success(it.value.copy(roles = roles)) } ?: me
     override suspend fun signIn(email: String, password: String): AppResult<AuthSession> = AppResult.Failure(AppError.Network)
     override suspend fun requestPasswordReset(email: String): AppResult<Unit> = AppResult.Success(Unit)
     override suspend fun savedCredentials(): SavedCredentials? = null
