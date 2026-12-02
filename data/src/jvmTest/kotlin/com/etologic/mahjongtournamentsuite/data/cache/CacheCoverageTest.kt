@@ -41,7 +41,6 @@ class CacheCoverageTest {
 
         // --- Session and own account ---
         "featureFlags" to Live("Read once when the app starts."),
-        "serverTime" to Live("The clock of the server: a cached answer would be the wrong time."),
         "signIn" to Write(),
         "refresh" to Uncached("A new token. The cache belongs to the account, which does not change."),
         "requestPasswordReset" to Uncached("Sends an email."),
@@ -120,6 +119,7 @@ class CacheCoverageTest {
         "resetTable" to Write(),
         "completeTables" to Write(),
         "roundClocks" to Live("The clocks of the rounds come fresh with each check: the hand buttons follow the Timer."),
+        "serverTime" to Live("The time of the server is never cached: the clocks of the Player app are set by it."),
         "updateRoundClock" to Write(),
         "updateRoundControl" to Write(),
 

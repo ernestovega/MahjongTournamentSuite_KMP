@@ -180,21 +180,18 @@ class DefaultAuthRepository(
         },
     )
 
-    override suspend fun updatePhoto(contentType: String, bytes: ByteArray): AppResult<UserProfile> =
-        profilePhotoRequest("Changing the photo") { idToken ->
-            backendApi.updateOwnPhoto(
-                idToken,
-                UpdatePlayerPhotoRequestDto(contentType = contentType, dataBase64 = Base64.Default.encode(bytes)),
-            )
-        }
+    override suspend fun updatePhoto(contentType: String, bytes: ByteArray): AppResult<UserProfile> = profilePhotoRequest("Changing the photo") { idToken ->
+        backendApi.updateOwnPhoto(
+            idToken,
+            UpdatePlayerPhotoRequestDto(contentType = contentType, dataBase64 = Base64.Default.encode(bytes)),
+        )
+    }
 
-    override suspend fun removePhoto(): AppResult<UserProfile> =
-        profilePhotoRequest("Removing the photo") { idToken -> backendApi.removeOwnPhoto(idToken) }
+    override suspend fun removePhoto(): AppResult<UserProfile> = profilePhotoRequest("Removing the photo") { idToken -> backendApi.removeOwnPhoto(idToken) }
 
-    override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> =
-        profilePhotoRequest("Changing the photo visibility") { idToken ->
-            backendApi.updateOwnPhotoVisibility(idToken, UpdatePhotoVisibilityRequestDto(publicPhoto = visible))
-        }
+    override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = profilePhotoRequest("Changing the photo visibility") { idToken ->
+        backendApi.updateOwnPhotoVisibility(idToken, UpdatePhotoVisibilityRequestDto(publicPhoto = visible))
+    }
 
     override suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = runCatching {
         ensureLoadedFromStore()
