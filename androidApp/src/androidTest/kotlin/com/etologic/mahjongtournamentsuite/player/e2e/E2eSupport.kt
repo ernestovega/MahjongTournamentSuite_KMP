@@ -204,9 +204,15 @@ fun SemanticsNodeInteraction.tap() {
         // A touch can fail with either message.
         val refused = listOf("Failed to inject touch input", "Failed to perform OnClick action")
         if (refused.none { error.message?.contains(it) == true }) throw error
-        // A button that went away took the touch (Save, Start timer): a second press would repeat it.
-        if (runCatching { fetchSemanticsNode() }.isFailure) return
-        performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        // A button that went away took the touch (Save, Start timer): a second press would repeat it. The tree can be
+        // missing for a moment while the screen recomposes, so the button counts as gone only after a few looks.
+        repeat(4) { look ->
+            if (runCatching { fetchSemanticsNode() }.isSuccess) {
+                performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                return
+            }
+            if (look < 3) Thread.sleep(300)
+        }
     }
 }
 
