@@ -1036,7 +1036,10 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                     }
                     typed.getOrThrow()
                 }
-                c.clickLastButton("Send (${manual.size})")
+                // The buttons are at the end of the dialog, under the list of the emails (2026-12-01).
+                c.scrollListTo("Send (${manual.size})")
+                c.onAllNodes(hasText("Send (${manual.size})") and hasClickAction()).onLast()
+                    .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             }
             c.waitForText("Done", timeoutMs = 300_000)
             // The summary has one section for each outcome: its title, then its count.
