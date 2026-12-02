@@ -4,6 +4,29 @@ The instrumented UI tests run the real Android app on an emulator. One app (`and
 The API runs on the Firebase Auth and Firestore emulators on your computer.
 No test touches the production project.
 
+## One copy of the tests for every platform
+
+Since 2-dec the common UI tests live once, in `suite/src/e2eTest/kotlin` (support code in `suite/src/e2eSupport/kotlin`),
+and run on four platforms against the same local backend:
+
+| Platform | How | Workflow |
+| --- | --- | --- |
+| Android emulator | `androidApp` compiles the same folder into its `androidTest` (`run-e2e-tests.sh`) | Test · UI (emulators) |
+| iOS simulator | `:suite:iosSimulatorArm64Test` | Test · UI (iOS simulator) |
+| Desktop (JVM) | `E2E_BACKEND_URL=http://127.0.0.1:5055/api ./gradlew :suite:jvmTest`, in four parts on CI | Test · UI (desktop) |
+| Web (Chromium and WebKit, the engine of Safari) | Playwright in `e2e/web` | Test · Web E2E |
+
+What differs between them, and how the tests handle it:
+
+- The desktop and the web open Timer Control, Ranking Control and QR Control instead of the Timer and the ranking
+  with their own buttons. `RankingAndTimerTest` tests the phone and tablet way and ends at once on the desktop;
+  `TimerAndRankingControlTest` tests the control screens and ends at once on a phone or a tablet.
+- The desktop has no back of the system: tests of the system back end at once when `E2ePlatform.hasSystemBack` is false.
+- The desktop runs as the suite (`DesktopSuite.isSuite`), with both parts, like the app that ships.
+- The local backend has no request limits (`setRateLimitsOffForTests`), because every test signs in from the same
+  address, and it sends support messages to a test mailbox (`GET /__e2e/mail`).
+- A button ignores a second press within half a second: a test that presses the same button twice waits 700 ms.
+
 ## What runs where
 
 | Part | Where it lives | What it does |
@@ -126,6 +149,16 @@ The pull request from `develop` to `main` does not run the UI tests until the ap
 | `PlayerRoundStartTest` | 4 | Waiting for the gong until the Timer starts the round, and a player who sets the seats of a table without seats. |
 | `PlayerMatchTimeTest` | 3 | Extra time and time over at the end of a match. |
 | `PlayerSelectFieldTest` | 3 | The search field of the ranking. |
+| `OrganizationsTest` | 7 | Clubs: the list, create, edit, delete, the unsaved changes question, an editor without New organization. |
+| `RolesTest` | 5 | Users > Roles: standard and custom roles, duplicate, rename, delete, a name already taken. |
+| `ActivityTest` | 5 | The activity of a tournament and of all of them: a table saved on the server, its details, the filters. |
+| `RegistrationsTest` | 5 | The Registrations screen of the organizer: open and close, add a person with the EMA search, remove. |
+| `PlayerCountTest` | 6 | Number of players: groups of 4, the review, an added table, cancel, a finished tournament. |
+| `TimerAndRankingControlTest` | 8 | Timer, Ranking and QR Control of the desktop and the web, the projections, the alerts of the tournament. |
+| `PlayerRegistrationTest` | 3 | The registration of a signed-in player: Confirm, the place, the cancellation. |
+| `PlayerRulesTest` | 6 | Combinations (search, fold), Penalties overview. |
+| `PlayerProfileTest` | 6 | The profile: data, the private alias, the version that copies with a tap, delete account, close. |
+| `PlayerInfoMenuTest` | 5 | The More menu: credits, how the draw works, Support with a message that reaches the mailbox. |
 | `SuiteSwitchTest` | 4 | The switch between the player part and the admin part on a phone. |
 | `RehearsalPlayerTest` | 1 | The automatic player of a rehearsal (`docs/rehearsal.md`). It runs only with the rehearsal arguments. |
 | `TournamentJourneyTest` | 1 | A whole tournament from the admin app: the form, the picker for a player, Play on the Timer for each round, tables that the phones fill in, the last hand in the table editor and the ranking. |
@@ -172,4 +205,4 @@ The route `POST /__e2e/reset?only=test-a,test-b` exists only in the local backen
 - The emulator must use the time zone of the computer, because the seed writes round times in that zone. The run script sets it.
 - A test never closes the activity at its end. The orchestrator ends the process.
 - Dates show in the language of the emulator. Tests do not check dates.
-- The tests do not send real emails. The local backend has no mail server.
+- The tests do not send real emails. The local backend keeps them in memory: `GET /__e2e/mail`.
