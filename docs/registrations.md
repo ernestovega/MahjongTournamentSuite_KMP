@@ -97,7 +97,7 @@ apps before 2026-12 send no `register` and only write a message to the organizat
 ## Waiting list
 
 Owner, 25-nov-2026: a free place goes to the waiting list by itself, and the organization and the person always get an
-email. `promoteFromWaitingList` (registrationsService.ts) does it, in a transaction, so a place is never given twice:
+email. `promoteFromWaitingList` (registrationsCore.ts) does it, in a transaction, so a place is never given twice:
 
 - **When:** a person with a place cancels, an organizer removes a person with a place, or an organizer gives more
   places. Open or closed registrations alike, but only before the draw (`drawPending`) (Ernesto confirmed it again on
@@ -137,7 +137,7 @@ must be complete before the draw.
 no food restrictions and no registration date. There are no hidden people in this list.
 
 The photo (`photoUrl`) is the one of the account of the person, or else the one of its EMA player (both are public),
-the same order as the profile of an account. `photosOf` (registrationsService.ts) keeps them 5 minutes in memory,
+the same order as the profile of an account. `photosOf` (registrationsLists.ts) keeps them 5 minutes in memory,
 because every viewer reads the list every minute. The organizers' list has the same photo.
 
 The Players tab of the player app (screenshots `tournament-registrations` and `tournament-registrations-team-missing`):
