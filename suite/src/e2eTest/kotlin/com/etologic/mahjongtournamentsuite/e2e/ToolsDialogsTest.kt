@@ -42,7 +42,9 @@ class ToolsDialogsTest : AdminE2eTest() {
         c.waitForText("40 selected")
         c.waitForText("Invite (", substring = true)
         c.waitForText("Remind (", substring = true)
-        c.clickButton("Clear selection")
+        // The same box clears the selection. A second press of the same button within half a second does nothing.
+        E2ePlatform.sleep(700)
+        c.clickButton("Select all shown (40)")
         c.waitForNoText("40 selected")
     }
 }

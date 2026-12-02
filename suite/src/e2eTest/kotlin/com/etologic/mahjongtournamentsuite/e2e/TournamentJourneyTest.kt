@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -79,8 +80,8 @@ class TournamentJourneyTest : AdminE2eTest() {
     private fun assignTheFirstSlotWithThePicker(player: JourneyApi.Player) {
         c.clickButton("Assign")
         c.waitForText("ASSIGN EMA PLAYER TO PLAYER 1")
-        // The players screen behind the dialog has a "Search" field too. The dialog is the last root in the tree.
-        c.onAllNodes(hasSetTextAction() and hasText("Search")).onLast().performTextInput(player.emaId)
+        // The shared search of the EMA registry, as in every EMA number field (Ernesto, 2026-12-02).
+        c.onNodeWithTag("assign-ema-search").performTextInput(player.emaId)
         val row = hasClickAction() and hasText(player.emaId, substring = true) and !hasSetTextAction()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
         c.onAllNodes(row).onLast().performClick()
