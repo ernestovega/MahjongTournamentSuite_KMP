@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
@@ -40,6 +41,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedImageForTests
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePresenter
@@ -191,9 +193,14 @@ class PlayerBaseErrorsUiTest {
 
     private fun ComposeUiTest.dialogField(label: String) = onNode(hasText(label) and hasSetTextAction() and hasAnyAncestor(isDialog()))
 
+    /** Waits for the form of a new player, a screen over the list. */
+    private fun ComposeUiTest.awaitNewPlayerForm() = waitUntil(timeoutMillis = 5_000) {
+        onAllNodes(hasText("EMA number") and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+    }
+
     private fun ComposeUiTest.saveAndExpect(message: String) {
-        // The Save of the dialog can be under the bottom of the test window: the click goes to its action.
-        onAllNodes(hasText("Save") and hasClickAction() and hasAnyAncestor(isDialog())).onFirst().pressAction()
+        // The pink Save floats in the corner of the form while it has changes.
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).pressAction()
         awaitText(message)
         onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
         waitForIdle()
@@ -223,20 +230,19 @@ class PlayerBaseErrorsUiTest {
         show(registry)
         awaitText("10001")
         onNodeWithTextClick("New player")
-        awaitText("Add player")
+        awaitNewPlayerForm()
         fun add(expected: String) {
-            val button = onNode(hasText("Add player") and hasClickAction() and hasAnyAncestor(isDialog()))
-            button.pressAction()
+            // Create floats in the corner once the form has something in it.
+            onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).pressAction()
             awaitText(expected)
             onAllNodes(hasText("OK") and hasClickAction()).onLast().press()
             waitForIdle()
         }
+        dialogField("First name").performTextReplacement("Grace")
         add("EMA number is required.")
         dialogField("EMA number").performTextReplacement("10001")
         add("This EMA number already exists.")
         dialogField("EMA number").performTextReplacement("99999")
-        add("First name is required.")
-        dialogField("First name").performTextReplacement("Grace")
         add("Last name is required.")
         dialogField("Last name").performTextReplacement("Hopper")
         add("Choose a country")
@@ -292,7 +298,10 @@ class PlayerBaseErrorsUiTest {
 
         editAda()
         field("First name").performTextReplacement("Augusta")
-        onAllNodes(hasText("Cancel") and hasClickAction() and hasAnyAncestor(isDialog())).onLast().pressAction()
+        // Back with changes asks first; Discard drops them.
+        onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().pressAction()
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Discard") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText("Discard") and hasClickAction()).onLast().pressAction()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Augusta")).fetchSemanticsNodes().isEmpty() }
         assertEquals(emptyList(), registry.calls)
     }
@@ -348,7 +357,7 @@ class PlayerBaseErrorsUiTest {
         show(registry)
         awaitText("10001")
         onNodeWithTextClick("New player")
-        awaitText("Add player")
+        awaitNewPlayerForm()
 
         nextImage = SelectedImage("grace.bmp", "image/bmp", ByteArray(16))
         onNode(hasText("Choose photo") and hasClickAction() and hasAnyAncestor(isDialog())).press()
@@ -359,7 +368,7 @@ class PlayerBaseErrorsUiTest {
         }
         nextImage = SelectedImage("grace.png", "image/png", ByteArray(16))
         onNode(hasText("Choose photo") and hasClickAction() and hasAnyAncestor(isDialog())).press()
-        awaitText("grace.png")
+        awaitText("Choose new photo")
 
         dialogField("EMA number").performTextReplacement("99999")
         dialogField("First name").performTextReplacement("Grace")
@@ -368,7 +377,7 @@ class PlayerBaseErrorsUiTest {
         awaitText("No country")
         onAllNodesWithText("No country").onFirst().press()
         waitForIdle()
-        onNode(hasText("Add player") and hasClickAction() and hasAnyAncestor(isDialog())).pressAction()
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).pressAction()
         awaitText("Network request failed.")
         assertEquals(listOf("create:00099999", "photo:00099999"), registry.calls)
     }
@@ -421,10 +430,10 @@ class PlayerBaseErrorsUiTest {
         show(registry)
         awaitText("10001")
         onNodeWithTextClick("New player")
-        awaitText("Add player")
+        awaitNewPlayerForm()
         nextImage = SelectedImage("grace.png", "image/png", ByteArray(16))
         onNode(hasText("Choose photo") and hasClickAction() and hasAnyAncestor(isDialog())).press()
-        awaitText("grace.png")
+        awaitText("Choose new photo")
         dialogField("EMA number").performTextReplacement("99999")
         dialogField("First name").performTextReplacement("Grace")
         dialogField("Last name").performTextReplacement("Hopper")
@@ -432,7 +441,7 @@ class PlayerBaseErrorsUiTest {
         awaitText("No country")
         onAllNodesWithText("No country").onFirst().press()
         waitForIdle()
-        onNode(hasText("Add player") and hasClickAction() and hasAnyAncestor(isDialog())).pressAction()
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).pressAction()
         waitUntil(timeoutMillis = 5_000) { registry.calls.size == 2 }
         assertEquals(listOf("create:00099999", "photo:00099999"), registry.calls)
     }

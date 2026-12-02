@@ -132,6 +132,7 @@
     <string name="no_tournaments_are_available">Нет доступных турниров.</string>
     <string name="change">Изменить</string>
     <string name="save_and_send_password_reset">Сохранить и отправить письмо для сброса пароля</string>
+    <string name="account_new_reset_info">После создания на почту аккаунта придёт письмо, чтобы выбрать пароль.</string>
     <string name="send_password_reset_email">Отправить письмо для сброса пароля</string>
     <string name="global_role">Общая роль</string>
     <string name="assign_tournaments">Назначить турниры</string>

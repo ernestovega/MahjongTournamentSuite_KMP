@@ -4,11 +4,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
@@ -38,6 +40,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
+import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalPickedImageForTests
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
@@ -177,10 +180,25 @@ class GlobalUsersScreenFlowsUiTest {
         waitForIdle()
     }
 
+    /** Opens the details of an account, beside the list or over it. */
     private fun ComposeUiTest.open(email: String) {
         onNodeWithText(email).scrollToAndClick()
         waitForIdle()
+        onNodeWithTag(USER_DETAIL_EDIT_TAG).assertExists()
+    }
+
+    /** Opens the form of an account from its details. */
+    private fun ComposeUiTest.edit(email: String) {
+        open(email)
+        onNodeWithTag(USER_DETAIL_EDIT_TAG).scrollToAndClick()
+        waitForIdle()
         onNodeWithText("Edit account").assertExists()
+    }
+
+    /** The pink floating Save (Create in a new account) of the form. */
+    private fun ComposeUiTest.saveForm() {
+        onNodeWithTag(TOURNAMENT_FORM_SAVE_TAG).performClick()
+        waitForIdle()
     }
 
     private fun ComposeUiTest.lastButton(text: String) {
@@ -203,7 +221,7 @@ class GlobalUsersScreenFlowsUiTest {
         waitForIdle()
         onNodeWithTag("ema-suggestion-55").performScrollTo().performClick()
         waitForIdle()
-        click("Save and Send password-reset email")
+        saveForm()
 
         awaitText("Account created. Firebase sent a password-reset email to new@example.test.")
         assertEquals(listOf("create PLAYER "), world.admin.calls)
@@ -228,7 +246,7 @@ class GlobalUsersScreenFlowsUiTest {
         waitForIdle()
         onNodeWithTag("ema-suggestion-55").performScrollTo().performClick()
         waitForIdle()
-        click("Save and Send password-reset email")
+        saveForm()
         awaitText("Network request failed.")
         click("OK")
         onNodeWithText("Add account").assertExists()
@@ -238,10 +256,10 @@ class GlobalUsersScreenFlowsUiTest {
     fun aChangedAccountIsSavedAndTheDialogCloses() = runComposeUiTest {
         val world = world(me, ann)
         show(world)
-        open("ann@example.test")
+        edit("ann@example.test")
         onNode(hasSetTextAction() and hasText("Alias")).performTextInput(" B")
         waitForIdle()
-        click("Save")
+        saveForm()
         waitUntil(timeoutMillis = 5_000) { "update p1" in world.admin.calls }
         waitForIdle()
         assertEquals(0, count("Edit account"))
@@ -372,10 +390,14 @@ class GlobalUsersScreenFlowsUiTest {
     fun theRoleFilterShowsOnlyTheAccountsOfTheChosenRoles() = runComposeUiTest {
         show(world(me, ann, ed))
         awaitText("ed@example.test")
-        // The role buttons are in the filters page, which opens over the list, so the last "Editor" is the button.
-        onNode(hasTestTag(FILTERS_BUTTON_TAG)).scrollToAndClick()
-        waitForIdle()
-        onAllNodes(hasClickAction() and hasText("Editor")).onLast().scrollToAndClick()
+        // The role buttons are in the panel at the left of a wide window, or in the filters page that opens over the list.
+        if (onAllNodesWithTag(FILTERS_BUTTON_TAG).fetchSemanticsNodes().isEmpty()) {
+            onNode(hasClickAction() and hasText("Editor") and hasAnyAncestor(hasTestTag(SIDE_FILTERS_PANEL_TAG))).scrollToAndClick()
+        } else {
+            onNode(hasTestTag(FILTERS_BUTTON_TAG)).scrollToAndClick()
+            waitForIdle()
+            onAllNodes(hasClickAction() and hasText("Editor")).onLast().scrollToAndClick()
+        }
         waitForIdle()
         assertEquals(0, count("ann@example.test"))
         onNodeWithText("ed@example.test").assertExists()
@@ -445,7 +467,7 @@ class GlobalUsersScreenFlowsUiTest {
     fun aSuperAdminRemovesAndUploadsThePhotoOfAnAccount() = runComposeUiTest {
         val world = world(me, ann.copy(photoUrl = "https://example.test/ann.png", hasOwnPhoto = true))
         show(world)
-        open("ann@example.test")
+        edit("ann@example.test")
 
         click("Remove photo")
         waitUntil(timeoutMillis = 5_000) { "remove photo p1" in world.admin.calls }

@@ -132,6 +132,7 @@
     <string name="no_tournaments_are_available">Aucun tournoi n'est disponible.</string>
     <string name="change">Changer</string>
     <string name="save_and_send_password_reset">Enregistrer et envoyer l'e-mail de réinitialisation du mot de passe</string>
+    <string name="account_new_reset_info">À la création, le compte reçoit un e-mail pour choisir son mot de passe.</string>
     <string name="send_password_reset_email">Envoyer l'e-mail de réinitialisation du mot de passe</string>
     <string name="global_role">Rôle global</string>
     <string name="assign_tournaments">Attribuer des tournois</string>

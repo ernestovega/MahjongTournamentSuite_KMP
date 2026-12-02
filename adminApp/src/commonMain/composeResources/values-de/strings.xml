@@ -132,6 +132,7 @@
     <string name="no_tournaments_are_available">Es sind keine Turniere verfügbar.</string>
     <string name="change">Ändern</string>
     <string name="save_and_send_password_reset">Speichern und E-Mail zum Zurücksetzen des Passworts senden</string>
+    <string name="account_new_reset_info">Beim Erstellen erhält das Konto eine E-Mail, um sein Passwort festzulegen.</string>
     <string name="send_password_reset_email">E-Mail zum Zurücksetzen des Passworts senden</string>
     <string name="global_role">Globale Rolle</string>
     <string name="assign_tournaments">Turniere zuordnen</string>

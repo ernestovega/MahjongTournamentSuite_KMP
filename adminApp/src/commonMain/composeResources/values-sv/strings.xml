@@ -132,6 +132,7 @@
     <string name="no_tournaments_are_available">Det finns inga turneringar.</string>
     <string name="change">Ändra</string>
     <string name="save_and_send_password_reset">Spara och skicka e-post för att återställa lösenordet</string>
+    <string name="account_new_reset_info">När kontot skapas får det ett e-postmeddelande för att välja lösenord.</string>
     <string name="send_password_reset_email">Skicka e-post för att återställa lösenordet</string>
     <string name="global_role">Global roll</string>
     <string name="assign_tournaments">Tilldela turneringar</string>

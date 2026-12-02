@@ -95,6 +95,8 @@ internal fun UsersTable(
     selectedCount: Int = 0,
     onSelectAllShown: () -> Unit = {},
     onClearSelection: () -> Unit = {},
+    /** The account whose details are open: its row stays lit. */
+    openUid: String? = null,
 ) {
     val compact = LocalCompactLayout.current
     val listState = rememberPersistentLazyListState("users")
@@ -142,6 +144,7 @@ internal fun UsersTable(
                     modifier = Modifier.focusRequester(rowFocusRequesters.getValue(user.uid)),
                     onClick = { if (canEdit) onEdit(user) },
                     clickFocusable = canEdit,
+                    highlighted = user.uid == openUid,
                 ) {
                     if (selectable) {
                         Checkbox(

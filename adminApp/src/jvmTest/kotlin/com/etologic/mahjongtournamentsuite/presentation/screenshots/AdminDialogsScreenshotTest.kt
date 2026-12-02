@@ -661,10 +661,6 @@ class AdminDialogsScreenshotTest {
         onUploadPhoto = { user, _, _ -> AppResult.Success(user) },
         onRemovePhoto = { user -> AppResult.Success(user) },
         onSave = {},
-        onResetPassword = {},
-        onChangeDisabled = {},
-        onDelete = {},
-        onRemoveFromMyOrganizations = {},
     )
 
     /** The organizer adds a person to the registrations by hand. */

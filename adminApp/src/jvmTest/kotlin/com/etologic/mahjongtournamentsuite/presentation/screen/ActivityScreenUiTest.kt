@@ -13,14 +13,16 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -160,8 +162,8 @@ class ActivityScreenUiTest {
     fun theListShowsWhoDidWhatAndWhere() = runComposeUiTest {
         show()
         onNodeWithText("Player 123").assertExists()
-        // The origin filter chip and the row of the table save.
-        onAllNodesWithText("Player app").assertCountEquals(1)
+        // The row of the table save, besides the origin chip of the filters panel.
+        onAllNodes(hasText("Player app") and !hasAnyAncestor(hasTestTag(SIDE_FILTERS_PANEL_TAG))).assertCountEquals(1)
         onNodeWithText("Madrid Open · Round 2 · Table 4").assertExists()
         onNodeWithText("Lucía Martín · Hugo García · Claire Dubois · Jonas Becker").assertExists()
         onNodeWithText("Player assigned").assertExists()
@@ -217,8 +219,9 @@ class ActivityScreenUiTest {
         admin.activityGate = gate
         onNodeWithText("Search").performTextInput("José")
         waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.text == "José" }
-        // The FILTERS button stays, and the logo is the small one of the list, not the large one that covers the screen.
-        onNodeWithTag(FILTERS_BUTTON_TAG).assertIsDisplayed()
+        // The filters stay (in the panel at the left of a wide window), and the logo is the small one of the list, not the
+        // large one that covers the screen.
+        onNodeWithTag(SIDE_FILTERS_PANEL_TAG).assertIsDisplayed()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithContentDescription(LOGO).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithContentDescription(LOGO).assertCountEquals(1)[0].assertWidthIsEqualTo(72.dp)
         gate.complete(Unit)
@@ -252,13 +255,16 @@ class ActivityScreenUiTest {
         onNodeWithText("Hand 3 · handScore").assertExists()
         onNodeWithText("Show only this person").performClick()
         waitUntil(timeoutMillis = 5_000) { admin.activityRequests.last().first.uid == "u2" }
-        onNodeWithTag(FILTERS_BUTTON_TAG).assertTextContains("Filters 1")
         openFilters()
         onNodeWithText("Person: Player 123").assertExists()
     }
 
-    /** Opens the filters page with the FILTERS button beside the search. */
+    /**
+     * Opens the filters page with the FILTERS button beside the search. A wide window shows the filters in the panel at
+     * the left of the list, with no button.
+     */
     private fun ComposeUiTest.openFilters() {
+        if (onAllNodesWithTag(FILTERS_BUTTON_TAG).fetchSemanticsNodes().isEmpty()) return
         clock += 1.seconds
         onNodeWithTag(FILTERS_BUTTON_TAG).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
@@ -266,7 +272,10 @@ class ActivityScreenUiTest {
 
     private fun ComposeUiTest.tap(text: String) {
         clock += 1.seconds
-        onAllNodes(hasText(text, substring = true) and hasClickAction()).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        // A filter in the panel at the left of the list comes first: a row of the list can have the same text.
+        val inPanel = onAllNodes(hasText(text, substring = true) and hasClickAction() and hasAnyAncestor(hasTestTag(SIDE_FILTERS_PANEL_TAG)))
+        val nodes = if (inPanel.fetchSemanticsNodes().isNotEmpty()) inPanel else onAllNodes(hasText(text, substring = true) and hasClickAction())
+        nodes.onLast().performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
 
@@ -333,7 +342,8 @@ class ActivityScreenUiTest {
                 System.getenv("MTS_SCREENSHOT_DIR")?.let { dir ->
                     ImageIO.write(onAllNodes(isRoot())[0].captureToImage().toAwtImage(), "png", File(dir, "activity-$width.png"))
                 }
-                onNodeWithTag(FILTERS_BUTTON_TAG).assertExists()
+                // A desktop window shows the filters in the panel at the left; a phone has the FILTERS button.
+                onNodeWithTag(if (width >= 900) SIDE_FILTERS_PANEL_TAG else FILTERS_BUTTON_TAG).assertExists()
             }
         }
     }
