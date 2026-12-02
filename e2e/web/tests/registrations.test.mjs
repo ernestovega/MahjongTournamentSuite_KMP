@@ -87,7 +87,10 @@ describe("Registrations web", () => {
     tournamentId = await createRegistrationTournament(token, slug);
     const { players } = await call("GET", "/public/players");
     // Other people on each run: the backend allows a few registration emails per person and hour.
-    const visible = players.filter((it) => !it.hiddenFromPublic && !it.disabled);
+    // A person with an account signs in to register (Ernesto, 2026-12-01): these people have none.
+    const { users } = await call("GET", "/admin/users", token);
+    const withAccount = new Set(users.map((it) => it.emaId).filter(Boolean));
+    const visible = players.filter((it) => !it.disabled && !withAccount.has(it.emaId));
     const start = Math.floor(Math.random() * (visible.length - PLACES - 1));
     people = visible.slice(start, start + PLACES + 1);
     assert.equal(people.length, PLACES + 1);

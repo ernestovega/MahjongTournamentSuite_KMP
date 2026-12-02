@@ -2,6 +2,7 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.test.onNodeWithTag
 import kotlin.test.AfterTest
 import kotlin.test.Test
 
@@ -55,9 +56,8 @@ class RegistrationsTest : AdminE2eTest() {
     fun theOrganizerAddsAPersonWhoTakesAPlace() = e2e {
         openRegistrations()
         c.clickButton("Add a person")
-        c.clickButton("Choose the EMA player")
-        c.waitForText("Select EMA player")
-        c.field("Name, EMA ID or country").performTextInputText("10000119")
+        // The EMA player is found as you type, in the form itself (Ernesto, 2026-12-02).
+        c.onNodeWithTag("registration-ema-search").performTextInputText("10000119")
         c.waitForText("CARMEN ALVAREZ", substring = true)
         c.clickLastButton("CARMEN ALVAREZ")
         c.waitForText("10000119", substring = true)
@@ -74,8 +74,7 @@ class RegistrationsTest : AdminE2eTest() {
     fun aRemovedRegistrationLeavesTheList() = e2e {
         openRegistrations()
         c.clickButton("Add a person")
-        c.clickButton("Choose the EMA player")
-        c.field("Name, EMA ID or country").performTextInputText("10000119")
+        c.onNodeWithTag("registration-ema-search").performTextInputText("10000119")
         c.waitForText("CARMEN ALVAREZ", substring = true)
         c.clickLastButton("CARMEN ALVAREZ")
         c.clickButton("Save")

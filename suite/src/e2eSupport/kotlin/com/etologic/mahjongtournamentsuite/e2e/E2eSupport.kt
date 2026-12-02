@@ -288,7 +288,11 @@ fun ComposeUiTest.clickButton(text: String) {
 fun ComposeUiTest.clickBackOf(title: String) {
     val back = onAllNodes(hasLabel("Back") and hasClickAction() and isEnabled() and hasAnyAncestor(hasAnyDescendant(hasText(title))))
     waitUntil(timeoutMillis = WAIT_MS) { back.fetchSemanticsNodes().isNotEmpty() }
-    back[0].performSemanticsAction(SemanticsActions.OnClick)
+    // The screen under a form can show the same title (the New player button under the New player form): the form is
+    // the window on top, the last one.
+    val nodes = back.fetchSemanticsNodes()
+    val top = windowOf(nodes.last())
+    back[nodes.indexOfFirst { windowOf(it) == top }].performSemanticsAction(SemanticsActions.OnClick)
 }
 
 /**

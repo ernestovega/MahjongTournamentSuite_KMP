@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
 import kotlin.test.Test
@@ -74,6 +75,54 @@ class PlayerProfileTest : PlayerE2eTest() {
         } finally {
             c.mainClock.autoAdvance = true
         }
+    }
+
+    /** The EMA number is read only and a tap copies it (Ernesto, 2026-12-01). */
+    @Test
+    fun theEmaNumberIsCopiedWithATap() = e2e {
+        openProfile()
+        c.waitForText("EMA number")
+        c.mainClock.autoAdvance = false
+        try {
+            c.onNodeWithTag("profile-ema-number").performClick()
+            c.mainClock.advanceTimeBy(300)
+            c.waitForText("Copied: 1000", substring = true)
+        } finally {
+            c.mainClock.autoAdvance = true
+        }
+    }
+
+    @Test
+    fun anAccountWithoutAnEmaNumberSaysSo() = e2e {
+        start(E2eAccounts.STRANGER, ready = "My tournaments")
+        c.clickButton("Profile")
+        c.waitForText("Alias")
+        c.waitForText("No EMA number")
+    }
+
+    /**
+     * The food restrictions belong to the profile (Ernesto, 2026-12-02): new ones need the consent of the person, and
+     * they stay for the next time. The account plays in no tournament, so no registration asks to change too.
+     */
+    @Test
+    fun foodRestrictionsNeedTheConsentAndStayInTheProfile() = e2e {
+        start(E2eAccounts.STRANGER, ready = "My tournaments")
+        c.clickButton("Profile")
+        c.waitForText("Alias")
+        c.scrollListTo("Food restrictions")
+        c.onNodeWithTag("profile-food").performTextReplacementText("E2E vegetarian")
+        c.scrollListTo("I agree that the app keeps this information to fill in my registrations.")
+        c.onNode(hasText("Save") and hasClickAction()).assertIsNotEnabled()
+        c.onNodeWithTag("profile-food-consent").performClick()
+        c.clickButton("Save")
+        c.waitForNoText("Alias")
+        E2ePlatform.sleep(700)
+        c.clickButton("Profile")
+        c.scrollListTo("E2E vegetarian")
+        // Empty again for the other tests: no restrictions need no consent.
+        c.onNodeWithTag("profile-food").performTextReplacementText("")
+        c.clickButton("Save")
+        c.waitForNoText("Alias")
     }
 
     @Test

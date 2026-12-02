@@ -108,6 +108,23 @@ export async function tapButton(page, name) {
   await tap(button(page, name));
 }
 
+/**
+ * Scrolls the list that holds the buttons [near] until the button [name] is in the tree: a lazy list only has the rows
+ * in view.
+ */
+export async function scrollToButton(page, name, near) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    if (await button(page, name).count()) return;
+    const box = await button(page, near).boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, 120);
+    }
+    await page.waitForTimeout(300);
+  }
+  await button(page, name).waitFor();
+}
+
 /** Waits until [text] is somewhere in the accessibility tree. */
 export async function seeText(page, text, timeout = TIMEOUT) {
   // The text nodes of the tree have no size, so Playwright never takes them as visible: read the tree instead.
