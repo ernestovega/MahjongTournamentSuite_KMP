@@ -54,11 +54,12 @@ object E2ePlatform {
 
     fun resetAppState() {
         IosPlatform.backendUrlOverride = backendUrl
-        listOf(IosFiles.supportDirectory(), IosFiles.cachesDirectory()).forEach { folder ->
-            NSFileManager.defaultManager.contentsOfDirectoryAtPath(folder, error = null)?.forEach { name ->
-                NSFileManager.defaultManager.removeItemAtPath(IosFiles.child(folder, name.toString()), error = null)
-            }
+        NSFileManager.defaultManager.contentsOfDirectoryAtPath(IosFiles.supportDirectory(), error = null)?.forEach { name ->
+            NSFileManager.defaultManager.removeItemAtPath(IosFiles.child(IosFiles.supportDirectory(), name.toString()), error = null)
         }
+        // Only the cache of the app. The other folders of Caches belong to the system: NSURLCache keeps its open
+        // database there, and deleting it under the running process made it fail ("disk I/O error", then a bus error).
+        NSFileManager.defaultManager.removeItemAtPath(IosFiles.child(IosFiles.cachesDirectory(), "repository-cache"), error = null)
         // The keys of the app. The global ones that the dictionary also lists stay, since only the app domain changes.
         defaults.dictionaryRepresentation().keys.forEach { key -> defaults.removeObjectForKey(key.toString()) }
         NSURLCache.sharedURLCache.removeAllCachedResponses()
