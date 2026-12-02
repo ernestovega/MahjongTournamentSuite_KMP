@@ -11,14 +11,16 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
@@ -28,7 +30,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The dialog that assigns an EMA player to a tournament place, and the dialog that clears the assignment. */
+/** The dialog that assigns an EMA player to a tournament place with the shared EMA search, and the dialog that clears the assignment. */
 @OptIn(ExperimentalTestApi::class)
 class PlayerAssignmentDialogsUiTest {
     private val ana = Player(emaId = "01000001", firstName = "Ana", lastName = "Lopez", country = "ES")
@@ -66,9 +68,7 @@ class PlayerAssignmentDialogsUiTest {
     }
 
     private fun ComposeUiTest.search() = onNode(hasSetTextAction())
-    private fun ComposeUiTest.row(player: Player) = onNode(hasClickAction() and hasText(player.emaId, substring = true))
     private fun ComposeUiTest.cancel() = onNode(hasClickAction() and hasText("Cancel"))
-    private fun ComposeUiTest.clearSearch() = onNode(hasClickAction() and hasContentDescription("Clear search"))
     private fun ComposeUiTest.focused() = onNode(isFocused())
 
     private fun ComposeUiTest.press(key: Key, shift: Boolean = false) {
@@ -81,141 +81,48 @@ class PlayerAssignmentDialogsUiTest {
     private fun SemanticsNodeInteraction.isTheFocus() = assertIsFocused()
 
     @Test
-    fun theDialogNamesThePlaceAndListsThePlayers() = runComposeUiTest {
+    fun theDialogNamesThePlaceAndSuggestsNobodyBeforeTyping() = runComposeUiTest {
         showAssign()
         onNodeWithText("ASSIGN EMA PLAYER TO PLAYER 7").assertExists()
-        listOf("ANA LOPEZ", "BEN SMITH", "CAI WONG").forEach { onNodeWithText(it).assertExists() }
+        onNodeWithText("Search EMA players").assertExists()
+        assertEquals(0, onAllNodesWithText("ANA LOPEZ").fetchSemanticsNodes().size)
     }
 
     @Test
-    fun typingInTheSearchFieldGivesTheTextToTheScreen() = runComposeUiTest {
+    fun typingGivesTheTextToTheScreenAndSuggestsThePlayers() = runComposeUiTest {
         val host = showAssign()
         search().performTextInput("smi")
         waitForIdle()
         assertEquals("smi", host.query)
-        clearSearch().assertExists()
+        onNodeWithText("BEN SMITH").assertExists()
+        assertEquals(0, onAllNodesWithText("ANA LOPEZ").fetchSemanticsNodes().size)
+        // The number finds the player too.
+        search().performTextReplacement("0300")
+        waitForIdle()
+        onNodeWithText("CAI WONG").assertExists()
     }
 
     @Test
-    fun aClickOnAPlayerAssignsThatPlayer() = runComposeUiTest {
-        val host = showAssign()
-        row(ben).performClick()
+    fun aClickOnASuggestionAssignsThatPlayer() = runComposeUiTest {
+        val host = showAssign(query = "ben")
+        onNodeWithTag("ema-suggestion-${ben.emaId}").performClick()
         waitForIdle()
         assertEquals(listOf(ben), host.assigned)
     }
 
     @Test
-    fun enterInTheSearchFieldGoesToTheFirstPlayerAndEnterThereAssignsIt() = runComposeUiTest {
-        val host = showAssign()
-        press(Key.Enter)
-        row(ana).isTheFocus()
+    fun enterInTheSearchFieldAssignsTheFirstSuggestion() = runComposeUiTest {
+        val host = showAssign(query = "o")
         press(Key.Enter)
         assertEquals(listOf(ana), host.assigned)
     }
 
     @Test
-    fun theDownAndUpArrowsWalkThroughTheSearchThePlayersAndCancel() = runComposeUiTest {
-        showAssign()
-        press(Key.DirectionDown)
-        row(ana).isTheFocus()
-        press(Key.DirectionDown)
-        row(ben).isTheFocus()
-        press(Key.DirectionDown)
-        row(cai).isTheFocus()
-        press(Key.DirectionDown)
-        cancel().isTheFocus()
-        press(Key.DirectionDown)
-        search().isTheFocus()
-        press(Key.DirectionUp)
-        cancel().isTheFocus()
-        press(Key.DirectionUp)
-        // Up on Cancel returns to the last player that had the focus.
-        row(cai).isTheFocus()
-        press(Key.DirectionUp)
-        row(ben).isTheFocus()
-        press(Key.DirectionUp)
-        row(ana).isTheFocus()
-        press(Key.DirectionUp)
-        search().isTheFocus()
-    }
-
-    @Test
-    fun tabGoesFromTheSearchToThePlayersToCancelAndBack() = runComposeUiTest {
-        showAssign()
-        press(Key.Tab)
-        row(ana).isTheFocus()
-        press(Key.Tab)
-        cancel().isTheFocus()
-        press(Key.Tab)
-        search().isTheFocus()
-        press(Key.Tab, shift = true)
-        cancel().isTheFocus()
-        press(Key.Tab, shift = true)
-        row(ana).isTheFocus()
-        press(Key.Tab, shift = true)
-        search().isTheFocus()
-    }
-
-    @Test
-    fun tabFromTheSearchReturnsToThePlayerThatHadTheFocusLast() = runComposeUiTest {
-        showAssign()
-        press(Key.DirectionDown)
-        press(Key.DirectionDown)
-        row(ben).isTheFocus()
-        press(Key.DirectionLeft)
-        search().isTheFocus()
-        press(Key.DirectionRight)
-        row(ben).isTheFocus()
-        press(Key.DirectionRight)
-        cancel().isTheFocus()
-        press(Key.DirectionLeft)
-        row(ben).isTheFocus()
-        press(Key.DirectionLeft)
-        search().isTheFocus()
-        press(Key.Tab)
-        row(ben).isTheFocus()
-    }
-
-    @Test
-    fun withAnEmptySearchLeftGoesToCancelAndRightOfCancelGoesToTheSearch() = runComposeUiTest {
-        showAssign()
-        press(Key.DirectionLeft)
-        cancel().isTheFocus()
-        press(Key.DirectionRight)
-        search().isTheFocus()
-    }
-
-    @Test
-    fun withASearchTheArrowsMoveTheCaretAndTabGoesToTheClearButton() = runComposeUiTest {
-        showAssign(query = "an")
-        press(Key.DirectionLeft)
-        search().isTheFocus()
-        press(Key.DirectionRight)
-        search().isTheFocus()
-        press(Key.Tab)
-        clearSearch().isTheFocus()
-        press(Key.Tab, shift = true)
-        search().isTheFocus()
-        press(Key.Tab)
-        press(Key.Tab)
-        row(ana).isTheFocus()
-        press(Key.Tab, shift = true)
-        clearSearch().isTheFocus()
-        press(Key.DirectionRight)
-        row(ana).isTheFocus()
-        press(Key.Tab, shift = true)
-        press(Key.DirectionLeft)
-        search().isTheFocus()
-    }
-
-    @Test
-    fun theClearButtonEmptiesTheSearchAndReturnsToTheField() = runComposeUiTest {
-        val host = showAssign(query = "an")
-        clearSearch().performClick()
-        waitForIdle()
-        assertEquals("", host.query)
-        search().isTheFocus()
-        clearSearch().assertDoesNotExist()
+    fun enterWithoutSuggestionsAssignsNobody() = runComposeUiTest {
+        val host = showAssign(query = "zz")
+        onNodeWithText("No EMA players match this search.").assertExists()
+        press(Key.Enter)
+        assertEquals(emptyList(), host.assigned)
     }
 
     @Test
@@ -225,39 +132,6 @@ class PlayerAssignmentDialogsUiTest {
         waitForIdle()
         assertEquals(1, host.dismissed)
         assertEquals(emptyList(), host.assigned)
-    }
-
-    @Test
-    fun withoutPlayersTheDialogSaysSoAndEveryKeyGoesToCancel() = runComposeUiTest {
-        showAssign(players = emptyList())
-        onNodeWithText("No matches").assertExists()
-        onNodeWithText("No EMA players match this search.").assertExists()
-        press(Key.Enter)
-        cancel().isTheFocus()
-        press(Key.DirectionLeft)
-        search().isTheFocus()
-        press(Key.Tab)
-        cancel().isTheFocus()
-        press(Key.DirectionUp)
-        search().isTheFocus()
-        press(Key.DirectionRight)
-        cancel().isTheFocus()
-        press(Key.Tab, shift = true)
-        search().isTheFocus()
-    }
-
-    @Test
-    fun withASearchAndNoPlayersTheClearButtonGoesToCancel() = runComposeUiTest {
-        showAssign(players = emptyList(), query = "zz")
-        press(Key.Tab)
-        clearSearch().isTheFocus()
-        press(Key.Tab)
-        cancel().isTheFocus()
-        press(Key.Tab)
-        press(Key.Tab)
-        clearSearch().isTheFocus()
-        press(Key.DirectionRight)
-        cancel().isTheFocus()
     }
 
     private class ClearHost {

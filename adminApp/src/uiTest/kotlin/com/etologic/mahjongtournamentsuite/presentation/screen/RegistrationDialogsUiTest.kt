@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -70,11 +71,13 @@ class RegistrationDialogsUiTest {
     private fun ComposeUiTest.field(label: String) = onNode(hasSetTextAction() and hasText(label))
     private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().size
 
+    // The same EMA search as the registration dialog of the Player app: type, then tap the suggestion.
     private fun ComposeUiTest.pickInTheRegistry(player: Player) {
-        onNodeWithText("Select EMA player").assertExists()
-        onNode(hasClickAction() and hasText(player.emaId, substring = true)).performClick()
+        onNodeWithTag("registration-ema-search").performTextInput(player.lastName)
         waitForIdle()
-        onNodeWithText("Select EMA player").assertDoesNotExist()
+        onNodeWithTag("ema-suggestion-${player.emaId}").performClick()
+        waitForIdle()
+        assertEquals(0, onAllNodesWithTag("registration-ema-search").fetchSemanticsNodes().size)
     }
 
     private fun registration(problems: List<String> = emptyList(), fileEmaId: String? = null) = AdminRegistration(
@@ -94,18 +97,19 @@ class RegistrationDialogsUiTest {
     fun toAddAPersonTheEditorPicksTheEmaPlayerFirst() = runComposeUiTest {
         showEdit()
         button("Save").assertIsNotEnabled()
-        button("Choose the EMA player").performClick()
-        waitForIdle()
         pickInTheRegistry(ana)
-        button("ANA LOPEZ · 01000001").assertExists()
+        onNodeWithText("ANA LOPEZ · 01000001").assertExists()
         button("Save").assertIsEnabled()
+        // Change goes back to the search.
+        onNodeWithTag("registration-change-ema").performClick()
+        waitForIdle()
+        onNodeWithTag("registration-ema-search").assertExists()
+        button("Save").assertIsNotEnabled()
     }
 
     @Test
     fun savingANewPersonGivesEveryFieldOfTheForm() = runComposeUiTest {
         val host = showEdit(isTeams = true, teamName = "Dragons")
-        button("Choose the EMA player").performClick()
-        waitForIdle()
         pickInTheRegistry(ben)
         field("Email (optional)").performTextInput(" ben@example.test ")
         field("Team (optional)").performTextReplacement("Tigers")
@@ -121,8 +125,6 @@ class RegistrationDialogsUiTest {
     @Test
     fun theTeamAndTheFoodFieldsKeepTheirLimits() = runComposeUiTest {
         val host = showEdit(isTeams = true)
-        button("Choose the EMA player").performClick()
-        waitForIdle()
         pickInTheRegistry(ana)
         field("Team (optional)").performTextInput("T".repeat(MAX_REGISTRATION_TEAM_NAME_LENGTH + 5))
         field("Food restrictions").performTextInput("F".repeat(MAX_FOOD_RESTRICTIONS_LENGTH + 5))

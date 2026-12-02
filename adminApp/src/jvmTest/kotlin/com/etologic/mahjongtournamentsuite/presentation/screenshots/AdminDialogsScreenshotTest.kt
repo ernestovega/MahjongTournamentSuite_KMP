@@ -48,7 +48,6 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.DeleteRoleDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.DoneContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.EmaPlayerDeletesConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.EmaPlayerDeletesResultDialog
-import com.etologic.mahjongtournamentsuite.presentation.screen.EmaPlayerPickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.HandNotDone
 import com.etologic.mahjongtournamentsuite.presentation.screen.HandsNotDoneDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.LockedContent
@@ -487,11 +486,6 @@ class AdminDialogsScreenshotTest {
     @Test
     fun missingEmails() = dialog("missing-emails") {
         MissingEmailsDialog(players.filter { !it.hasEmail }, { nameOf(it.id) }, busy = false, confirmLabel = "Send", onConfirm = {}, onDismiss = {})
-    }
-
-    @Test
-    fun emaPlayerPicker() = dialog("ema-player-picker") {
-        EmaPlayerPickerDialog(ScreenshotData.players, owners = mapOf("04010002" to "Player 2"), selectedEmaId = "04010001", onSelect = {}, onDismiss = {})
     }
 
     @Test

@@ -16,6 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,8 +51,8 @@ fun searchEmaPlayers(players: List<Player>, query: String, limit: Int = EMA_SEAR
 
 /**
  * A search field that suggests EMA players while the person types their name or number, below the field.
- * Tapping a suggestion picks it. The registration dialog of the Player app and the account editor of the
- * Admin app share it.
+ * Tapping a suggestion, or Enter for the first one, picks it. Every field of an EMA number shares it: the
+ * registration dialogs, the account editor and the places of a tournament.
  *
  * [unavailableReason] greys out a player that can't be picked, with the reason below its name (for example,
  * another account already has it).
@@ -68,6 +73,9 @@ fun EmaPlayerSearchField(
     fieldTag: String = "ema-search",
     unavailableReason: @Composable (Player) -> String? = { null },
 ) {
+    val matches = if (query.isBlank()) emptyList() else searchEmaPlayers(players, query)
+    val reasons = matches.map { unavailableReason(it) }
+    val firstAvailable = matches.indices.firstOrNull { reasons[it] == null }?.let(matches::get)
     Column(modifier) {
         OutlinedTextField(
             value = query,
@@ -79,13 +87,22 @@ fun EmaPlayerSearchField(
             enabled = enabled,
             modifier = Modifier.fillMaxWidth()
                 .let { if (focusRequester != null) it.focusRequester(focusRequester) else it }
+                // Enter picks the first player that can be picked, so a keyboard needs no mouse.
+                .onPreviewKeyEvent { event ->
+                    val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (enter && event.type == KeyEventType.KeyDown && enabled && firstAvailable != null) {
+                        onPick(firstAvailable)
+                        true
+                    } else {
+                        false
+                    }
+                }
                 .testTag(fieldTag),
         )
         if (query.isNotBlank()) {
-            val matches = searchEmaPlayers(players, query)
             Column(Modifier.heightIn(max = 280.dp).testTag("ema-search-suggestions")) {
-                matches.forEach { player ->
-                    val reason = unavailableReason(player)
+                matches.forEachIndexed { index, player ->
+                    val reason = reasons[index]
                     Row(
                         Modifier.fillMaxWidth()
                             .clickable(enabled = enabled && reason == null) { onPick(player) }

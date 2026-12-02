@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
@@ -57,6 +60,8 @@ import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.change
+import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_ema_pending
 import mahjongtournamentsuite.adminapp.generated.resources.reg_choose_new_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_ema_self_managed
@@ -116,19 +121,7 @@ internal fun RegistrationEditDialog(
     var notify by remember { mutableStateOf(true) }
     // A new person starts with the options that the organizer marks at first.
     var extras by remember { mutableStateOf(registration?.extras ?: RegistrationExtras.defaults(settings.extras)) }
-    if (picking) {
-        EmaPlayerPickerDialog(
-            players = registry,
-            owners = emptyMap(),
-            selectedEmaId = person?.emaId,
-            onSelect = {
-                person = it
-                picking = false
-            },
-            onDismiss = { picking = false },
-        )
-        return
-    }
+    var query by remember { mutableStateOf("") }
     TrackedDialog(if (registration == null) "AddRegistration" else "EditRegistration") {
         AlertDialog(
             onDismissRequest = onDismiss,
@@ -136,8 +129,19 @@ internal fun RegistrationEditDialog(
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (registration == null) {
-                        OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
-                            ButtonText(person?.let { "${it.displayName.ifBlank { it.emaId }} · ${it.emaId}" } ?: stringResource(Res.string.reg_pick_person))
+                        // The same EMA search as the registration dialog of the Player app.
+                        val chosen = person
+                        if (chosen == null) {
+                            EmaSearch(registry, query, { query = it }, stringResource(Res.string.reg_pick_person)) {
+                                person = it
+                                query = ""
+                            }
+                        } else {
+                            PickedEmaPlayerRow(chosen.emaId, chosen) {
+                                FocusedTextButton(onClick = { person = null }, buttonModifier = Modifier.testTag("registration-change-ema")) {
+                                    ButtonText(stringResource(Res.string.change))
+                                }
+                            }
                         }
                     } else {
                         val shown = person?.takeIf { it.emaId != registration.emaId }
@@ -153,8 +157,16 @@ internal fun RegistrationEditDialog(
                                     Text(stringResource(Res.string.reg_file_ema, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
-                            OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth().testTag("registration-choose-ema")) {
-                                ButtonText(stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema))
+                            if (picking) {
+                                EmaSearch(registry, query, { query = it }, stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema)) {
+                                    person = it
+                                    query = ""
+                                    picking = false
+                                }
+                            } else {
+                                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth().testTag("registration-choose-ema")) {
+                                    ButtonText(stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema))
+                                }
                             }
                         }
                     }
@@ -215,6 +227,24 @@ internal fun RegistrationEditDialog(
  * A person who registered without an EMA number. From the country of the tournament: the details that the federation
  * needs, which the organizer can select and copy. From another country: the person gets the number itself.
  */
+/** The shared EMA search, with the texts of this dialog. */
+@Composable
+private fun EmaSearch(registry: List<Player>, query: String, onQueryChange: (String) -> Unit, label: String, onPick: (Player) -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    EmaPlayerSearchField(
+        query = query,
+        onQueryChange = onQueryChange,
+        players = registry,
+        onPick = onPick,
+        noMatchesText = stringResource(Res.string.no_player_found),
+        label = label,
+        focusRequester = focus,
+        fieldTag = "registration-ema-search",
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
 @Composable
 private fun EmaPendingCard(registration: AdminRegistration) {
     Card(

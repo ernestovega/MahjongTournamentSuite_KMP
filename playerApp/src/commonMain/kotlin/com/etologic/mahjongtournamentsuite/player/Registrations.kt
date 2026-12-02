@@ -597,6 +597,7 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
     }
     if (emaNumber) {
         OwnEmaNumberDialog(
+            loadRegistry = { (presenter.loadRegistry() as? AppResult.Success)?.value.orEmpty() },
             onSave = { emaId ->
                 when (val result = presenter.setOwnEmaNumber(tournament.id, emaId)) {
                     is AppResult.Success -> {
@@ -1390,11 +1391,18 @@ private fun OwnEmaPending(own: OwnRegistration, onEmaNumber: () -> Unit) {
     }
 }
 
-/** The person from another country writes the EMA number that its federation gave it. [onSave] gives an error or null. */
+/**
+ * The person from another country finds the EMA number that its federation gave it, with the same EMA search as
+ * the registration. [onSave] gives an error or null.
+ */
 @Composable
-private fun OwnEmaNumberDialog(onSave: suspend (String) -> UiText?, onDismiss: () -> Unit) {
+private fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave: suspend (String) -> UiText?, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
-    var emaId by remember { mutableStateOf("") }
+    var registry by remember { mutableStateOf<List<Player>>(emptyList()) }
+    var query by remember { mutableStateOf("") }
+    var picked by remember { mutableStateOf<Player?>(null) }
+    val emaId = picked?.emaId.orEmpty()
+    LaunchedEffect(Unit) { registry = loadRegistry() }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
@@ -1407,16 +1415,29 @@ private fun OwnEmaNumberDialog(onSave: suspend (String) -> UiText?, onDismiss: (
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     MtsDialogText(stringResource(Res.string.preg_ema_number_info))
                     RegistrationFieldTitle(stringResource(Res.string.preg_ema_number_field))
-                    OutlinedTextField(
-                        value = emaId,
-                        onValueChange = { value -> emaId = value.filter(Char::isDigit).take(8) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth().testTag("registration-ema-number-field"),
-                    )
+                    val chosen = picked
+                    if (chosen == null) {
+                        EmaPlayerSearchField(
+                            query = query,
+                            onQueryChange = { query = it },
+                            players = registry,
+                            onPick = { picked = it },
+                            noMatchesText = stringResource(Res.string.preg_no_matches),
+                            placeholder = stringResource(Res.string.preg_pick_hint),
+                            enabled = !busy,
+                            fieldTag = "registration-ema-number-field",
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        PickedEmaPlayerRow(chosen.emaId, chosen) {
+                            TextButton(onClick = { picked = null }, enabled = !busy, modifier = Modifier.testTag("registration-ema-number-change")) {
+                                ButtonText(stringResource(Res.string.action_cancel))
+                            }
+                        }
+                    }
                     MtsDialogScrollButtons {
                         Button(
-                            enabled = !busy && emaId.length == 8,
+                            enabled = !busy && emaId.isNotEmpty(),
                             onClick = {
                                 busy = true
                                 scope.launch {

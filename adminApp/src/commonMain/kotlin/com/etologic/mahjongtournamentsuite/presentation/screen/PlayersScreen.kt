@@ -497,21 +497,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         if (detailSlotId != null && detailSlotId !in ids) detailSlotId = null
     }
     val assignedEmaIds = remember(players) { players.mapNotNullTo(mutableSetOf()) { it.assignedEmaId } }
-    val filteredBasePlayers = remember(basePlayers, countries, assignmentSearchQuery, assignedEmaIds) {
-        val query = normalizeSearchText(assignmentSearchQuery.trim())
-        // A deactivated EMA player is not offered for new seats. Its existing seats keep it.
-        val availablePlayers = basePlayers.filterNot { it.emaId in assignedEmaIds || it.disabled }
-        if (query.isEmpty()) {
-            availablePlayers
-        } else {
-            availablePlayers.filter { player ->
-                val countryName = countries.firstOrNull { it.code == player.country }?.name.orEmpty()
-                normalizeSearchText(player.displayName).contains(query) ||
-                    normalizeSearchText(player.emaId).contains(query) ||
-                    normalizeSearchText(player.country).contains(query) ||
-                    normalizeSearchText(countryName).contains(query)
-            }
-        }
+    // A place takes an EMA player that has no place yet. A deactivated EMA player is not offered for new seats; its
+    // existing seats keep it. The search of the dialog filters them by name or number.
+    val assignableBasePlayers = remember(basePlayers, assignedEmaIds) {
+        basePlayers.filterNot { it.emaId in assignedEmaIds || it.disabled }
     }
     val assignmentSlot = assignmentSlotId?.let { id -> players.firstOrNull { it.id == id } }
     val clearAssignmentSlot = clearAssignmentSlotId?.let { id -> players.firstOrNull { it.id == id } }
@@ -636,7 +625,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     if (assignmentSlot != null) {
         AssignEmaPlayerDialog(
             slotId = assignmentSlot.id,
-            players = filteredBasePlayers,
+            players = assignableBasePlayers,
             searchQuery = assignmentSearchQuery,
             onSearchQueryChange = { assignmentSearchQuery = it },
             onAssign = { player -> assign(assignmentSlot.id, player) },

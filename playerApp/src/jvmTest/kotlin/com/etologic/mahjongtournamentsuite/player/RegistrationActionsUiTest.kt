@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -342,10 +343,15 @@ class RegistrationActionsUiTest {
         waitFor("Get it from your association or your federation")
         onNodeWithTag("registration-ema-number").scrollToAndClick()
         waitForTag("registration-ema-number-field")
-        onNodeWithTag("registration-ema-number-field").performTextInput("0400-0012x")
+        // The same EMA search as the registration: the number is picked from the EMA players, not typed.
+        onNodeWithTag("registration-ema-number-save").assertIsNotEnabled()
+        onNodeWithTag("registration-ema-number-field").performTextInput("sol dani")
+        waitForTag("ema-suggestion-10990004")
+        onNodeWithTag("ema-suggestion-10990004").scrollToAndClick()
+        waitForTag("ema-picked")
         onNodeWithTag("registration-ema-number-save").scrollToAndClick()
         waitFor("Your EMA number is saved")
-        assertEquals(listOf("ema:04000012"), repository.calls)
+        assertEquals(listOf("ema:10990004"), repository.calls)
     }
 
     @Test
@@ -374,12 +380,17 @@ class RegistrationActionsUiTest {
         waitForTag("registration-ema-number")
         onNodeWithTag("registration-ema-number").scrollToAndClick()
         waitForTag("registration-ema-number-field")
-        onNodeWithTag("registration-ema-number-field").performTextInput("04000012")
+        onNodeWithTag("registration-ema-number-field").performTextInput("10990004")
+        waitForTag("ema-suggestion-10990004")
+        onNodeWithTag("ema-suggestion-10990004").scrollToAndClick()
         onNodeWithTag("registration-ema-number-save").scrollToAndClick()
         waitFor("OK")
         click("OK")
+        // Another person can be picked instead, and Cancel closes the dialog.
+        onNodeWithTag("registration-ema-number-change").scrollToAndClick()
+        waitForTag("registration-ema-number-field")
         click("Cancel", scroll = true)
-        assertEquals(listOf("ema:04000012"), repository.calls)
+        assertEquals(listOf("ema:10990004"), repository.calls)
     }
 
     @Test
