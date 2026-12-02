@@ -382,7 +382,8 @@ fun TeamsScreen(
                 maxWidth = 1100.dp,
                 // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space.
                 contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                // The gap under the search hides with it (HideOnScrollTabs), so the column adds none.
+                verticalArrangement = Arrangement.Top,
             ) {
                 ShowTabsAtTop(listState)
                 error?.let {
@@ -392,7 +393,7 @@ fun TeamsScreen(
                     )
                 }
                 if (teams.isNotEmpty()) {
-                    HideOnScrollTabs {
+                    HideOnScrollTabs(spaceBelow = 16.dp) {
                         // The search and the FILTERS button; the countries open over the whole screen (Ernesto, 2026-12-02).
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             AdminSearchField(

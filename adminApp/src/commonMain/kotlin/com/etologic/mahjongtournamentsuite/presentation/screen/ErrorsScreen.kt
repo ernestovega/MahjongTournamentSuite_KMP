@@ -248,10 +248,11 @@ fun ErrorsScreen(navController: NavHostController) {
                 maxWidth = 1200.dp,
                 // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space.
                 contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                // The gap under the filters hides with them (HideOnScrollTabs), so the column adds none.
+                verticalArrangement = Arrangement.Top,
             ) {
                 error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-                HideOnScrollTabs {
+                HideOnScrollTabs(spaceBelow = 16.dp) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         ErrorKpis(shown, now)
                         // The search, Reload and the FILTERS button; the filters open over the whole screen.

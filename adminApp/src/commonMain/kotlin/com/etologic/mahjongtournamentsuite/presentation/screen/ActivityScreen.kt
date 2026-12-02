@@ -400,7 +400,8 @@ fun ActivityScreen(
                     maxWidth = 1200.dp,
                     // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space.
                     contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    // The gap under the filters hides with them (HideOnScrollTabs), so the column adds none.
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
                     // The search and the FILTERS button hide when the list scrolls down and show when it scrolls up.
@@ -648,7 +649,7 @@ private fun ColumnScope.ActivityTable(
     val listState = rememberPersistentLazyListState("activity")
     ShowTabsAtTop(listState)
     // The filters hide when the list scrolls down and show when it scrolls up or is back at its top.
-    HideOnScrollTabs { filters() }
+    HideOnScrollTabs(spaceBelow = 16.dp) { filters() }
     LazyColumnWithScrollbar(
         state = listState,
         // The list reaches the edges of the window, so its shadows take the whole width; the margins go inside.
