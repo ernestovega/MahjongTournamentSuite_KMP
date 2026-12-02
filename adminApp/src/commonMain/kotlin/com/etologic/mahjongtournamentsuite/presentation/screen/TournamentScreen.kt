@@ -605,6 +605,8 @@ fun TournamentScreen(
                 round = selectedRoundId,
                 onSelectRound = { requestAction(RoundEditorAction.SelectRound(it)) },
                 onTablesChanged = { scope.launch { refresh(force = true) } },
+                // Reveal results and Hide again of the last round: without it the buttons did nothing (2-dic).
+                setResultsRevealed = { revealed -> tournamentsPresenter.setResultsRevealed(tournamentId, revealed) },
             )
         }
     }
