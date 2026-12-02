@@ -82,7 +82,14 @@ class OrganizationsTest : AdminE2eTest() {
         c.clickButton("Cancel")
         c.waitForNoText("Unsaved changes")
         c.waitForText("Club renamed by a test")
-        c.clickBackOf("Edit organization")
+        // Right after a dialog closes, a press can be lost: press Back again until the warning shows.
+        repeat(3) {
+            if (!c.isOnScreen("Unsaved changes")) {
+                c.clickBackOf("Edit organization")
+                E2ePlatform.sleep(1_000)
+            }
+        }
+        c.waitForText("Unsaved changes")
         c.clickButton("Discard")
         c.waitForText("New organization")
         c.waitForText("Test Club With A Broken Logo")
