@@ -133,6 +133,15 @@ class TableEditingTest : AdminE2eTest() {
         c.waitForText("15 of 16 hands done.")
     }
 
+    /** The question about the hands without Done (1-dec): its main button marks them and saves, and the hand counts. */
+    @Test
+    fun theMainButtonOfTheQuestionMarksTheHandDoneAndSaves() = e2e {
+        openLastTable()
+        enterLastHand(done = false)
+        saveAndWaitForTheServer(confirm = "Mark as done and save")
+        c.waitForText("16 of 16 hands done.")
+    }
+
     @Test
     fun markingTheLastTableCompletedCompletesTheTournament() = e2e {
         openLastTable()

@@ -2,6 +2,11 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import kotlin.test.Test
 
 /** The numbers come from the seeded live tournament, so they are the same on every run. */
@@ -91,6 +96,15 @@ class PlayerStatisticsTest : PlayerE2eTest() {
         // The seed gives the player 5 played tables of 16 hands: 2 of test-large and rounds 1 to 3 of the live tournament.
         listOf("Tournaments", "Tables", "Hands").forEach { c.waitForText(it) }
         c.waitForText("80")
+    }
+
+    /** Best Rivals (26-nov): a compact list, and Compare puts the rival in the filters as "vs NAME". */
+    @Test
+    fun aBestRivalIsComparedWithItsButton() = e2e {
+        openMyStatistics()
+        c.scrollListTo("Best Rivals")
+        c.onAllNodes(hasText("Compare") and hasClickAction()).onFirst().performScrollTo().performClick()
+        c.waitForText("vs ", substring = true)
     }
 
     @Test
