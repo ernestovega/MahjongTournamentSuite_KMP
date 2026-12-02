@@ -50,14 +50,14 @@ class PlayerCountTest : AdminE2eTest() {
         mark(1)
         c.waitForText("Marked: 1. Mark 3 more", substring = true)
         mark(2, 3, 4)
-        c.waitForText("Marked: 4. Tables that leave: 1.")
+        c.scrollListTo("Marked: 4. Tables that leave: 1.")
     }
 
     @Test
     fun theReviewSaysWhatChangesAndBackGoesToTheChoice() = e2e {
         openPlayerCount()
         mark(1, 2, 3, 4)
-        c.waitForText("Marked: 4. Tables that leave: 1.")
+        c.scrollListTo("Marked: 4. Tables that leave: 1.")
         c.clickButton("Continue")
         c.waitForText("Make a new draw?")
         c.waitForText("From 28 to 24 players")
@@ -65,7 +65,7 @@ class PlayerCountTest : AdminE2eTest() {
         c.waitForText("#1 · RAUL RUIZ")
         c.waitForText("Make the new draw")
         c.clickButton("Back")
-        c.waitForText("Marked: 4. Tables that leave: 1.")
+        c.scrollListTo("Marked: 4. Tables that leave: 1.")
     }
 
     @Test

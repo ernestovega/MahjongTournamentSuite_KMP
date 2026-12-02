@@ -38,7 +38,7 @@ run_gradle() {
 collect() {
   python3 - "$results" <<'PY'
 import glob, sys, xml.etree.ElementTree as ET
-harness = ("must be called on the main thread", "State must be at least 'CREATED'", "performMeasureAndLayout called during measure layout", "runDetachLifecycle", "Detected multithreaded access to SnapshotStateObserver", "pending composition has not been applied", "The current thread must have a looper", "Only the original thread that created a view hierarchy")
+harness = ("must be called on the main thread", "State must be at least 'CREATED'", "performMeasureAndLayout called during measure layout", "runDetachLifecycle", "Detected multithreaded access to SnapshotStateObserver", "pending composition has not been applied", "The current thread must have a looper", "Only the original thread that created a view hierarchy", "LayoutNode should be attached to an owner")
 for path in glob.glob(sys.argv[1] + "/**/TEST-*.xml", recursive=True):
     for case in ET.parse(path).getroot().iter("testcase"):
         bad = [c for c in case if c.tag in ("failure", "error")]

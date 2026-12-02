@@ -18,6 +18,22 @@ class SuiteSwitchTest : PlayerE2eTest() {
         const val ADMIN_LIST = "Edit Test - Live ongoing tournament"
     }
 
+    /**
+     * Presses Manager app in the first menu of the top bar. The hidden top bar button is also in the tree with the same
+     * label: the item of the open menu is the last one. The list can still be loading and close the menu: it opens again.
+     */
+    private fun openManagerApp() {
+        val item = c.onAllNodes(hasText("Manager app") and hasClickAction())
+        c.waitUntil(timeoutMillis = 30_000) {
+            if (item.fetchSemanticsNodes().isEmpty()) {
+                c.clickButton("Menu")
+                E2ePlatform.sleep(1_000)
+            }
+            item.fetchSemanticsNodes().isNotEmpty()
+        }
+        item.onLast().tap()
+    }
+
     @Test
     fun adminChoosesManagementAfterTheSignIn() = e2e {
         app.launch()
@@ -34,10 +50,7 @@ class SuiteSwitchTest : PlayerE2eTest() {
         // The admin plays in no tournament: the list opens on All, where the live tournament can be far down.
         start(E2eAccounts.ADMIN, ready = "Menu")
         // On a phone the buttons at the start of the top bar (Profile, Manager app) are in the first menu.
-        c.clickButton("Menu")
-        // The hidden top bar button is also in the tree with the same label. The item of the open menu is the last one.
-        c.waitForText("Manager app")
-        c.onAllNodes(hasText("Manager app") and hasClickAction()).onLast().tap()
+        openManagerApp()
         c.waitForText(ADMIN_LIST)
         // Back on the first screen of the admin part returns to the player part. The desktop has no back of the system.
         if (!E2ePlatform.hasSystemBack) return@e2e
@@ -51,10 +64,7 @@ class SuiteSwitchTest : PlayerE2eTest() {
         // The admin plays in no tournament: the list opens on All, where the live tournament can be far down.
         start(E2eAccounts.ADMIN, ready = "Menu")
         // On a phone the buttons at the start of the top bar (Profile, Manager app) are in the first menu.
-        c.clickButton("Menu")
-        // The hidden top bar button is also in the tree with the same label. The item of the open menu is the last one.
-        c.waitForText("Manager app")
-        c.onAllNodes(hasText("Manager app") and hasClickAction()).onLast().tap()
+        openManagerApp()
         c.waitForText(ADMIN_LIST)
         // On a phone the buttons at the start of the top bar are in the first menu.
         c.clickButton("Menu")
