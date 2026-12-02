@@ -45,7 +45,16 @@
     <string name="profile_ema_number_none">Nessun numero EMA</string>
     <string name="profile_alias_info">Il tuo alias è privato: lo vedete solo tu e gli organizzatori.\nServe a distinguere persone con lo stesso nome.\nNon appare mai in classifiche, statistiche o altri luoghi pubblici.</string>
     <string name="profile_food">Restrizioni alimentari</string>
-    <string name="profile_food_info">Privato: qui le vedi solo tu.\nOgni iscrizione parte da queste e puoi cambiarle lì: la modifica viene salvata anche qui.\nGli organizzatori vedono solo ciò che dice ciascuna delle tue iscrizioni.</string>
+    <string name="profile_food_info">Privato: qui le vedi solo tu.\nOgni iscrizione parte da queste e puoi cambiarle lì: scegli tu se salvare la modifica anche qui.\nGli organizzatori vedono solo ciò che dice ciascuna delle tue iscrizioni.</string>
+    <string name="food_scope_title_registration">Dove salvare questa modifica?</string>
+    <string name="food_scope_title_profile">Cambiarle anche nelle tue iscrizioni?</string>
+    <string name="food_scope_text">Le tue restrizioni alimentari ora sono diverse da quelle del tuo profilo.</string>
+    <string name="food_scope_only_here">Solo per questo torneo</string>
+    <string name="food_scope_profile">Anche nel mio profilo</string>
+    <string name="food_scope_profile_hint">Le tue prossime iscrizioni partiranno da queste.</string>
+    <string name="food_scope_others">Cambiarle anche nelle tue altre iscrizioni:</string>
+    <string name="food_scope_others_profile">Gli organizzatori di questi tornei vedono ciò che dice ciascuna delle tue iscrizioni. Scegli in quali cambiarle:</string>
+    <string name="food_scope_none">Nessuna restrizione</string>
     <string name="profile_food_consent">Accetto che l'app conservi questa informazione per compilare le mie iscrizioni.</string>
     <string name="profile_public_photo">Mostra la mia foto in pubblico</string>
     <string name="profile_public_photo_info">La tua foto è visibile pubblicamente in classifiche, statistiche e liste degli iscritti.\n\nSenza una foto tua, si usa quella del tuo giocatore EMA.\nSenza nessuna delle due, non si mostra alcuna foto.\n\nDisattiva questa opzione per non mostrare nessuna foto, né la tua né quella dell'EMA.</string>

@@ -127,6 +127,7 @@ internal fun ManageRegistrationDialog(
     var consent by remember(own.emaId) { mutableStateOf(own.foodRestrictions.isNotBlank()) }
     var signedIn by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { signedIn = presenter.signedIn() }
+    val askFoodScope = rememberFoodScopeAsk(tournamentId)
     val fields = settings?.extras.orEmpty()
     var extras by remember(own.emaId, own.extras) { mutableStateOf(own.extras) }
     val locked = lockedExtras(tournament, settings)
@@ -175,6 +176,7 @@ internal fun ManageRegistrationDialog(
         }
         return
     }
+    askFoodScope.Dialog()
     TrackedDialog("ManageRegistration") {
         AlertDialog(
             onDismissRequest = onDismiss,
@@ -258,7 +260,16 @@ internal fun ManageRegistrationDialog(
                                 (food.isBlank() || consent) &&
                                 (food != own.foodRestrictions || extrasChanged) &&
                                 RegistrationExtras.firstMissing(fields, extras) == null,
-                            onClick = { run { presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null) } },
+                            onClick = {
+                                busy = true
+                                val changed = signedIn && food.trim() != own.foodRestrictions.trim()
+                                askFoodScope.ask(food, changed, cancel = { busy = false }) { where ->
+                                    run {
+                                        presenter.saveOwn(tournamentId, food, consent, if (extrasChanged) RegistrationExtras.clean(fields, extras) else null, where.profile)
+                                            .also { if (it is AppResult.Success) presenter.copyFood(food, consent, where.tournaments) }
+                                    }
+                                }
+                            },
                             modifier = Modifier.testTag("registration-save"),
                         ) { ButtonText(stringResource(Res.string.preg_save)) }
                         TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.preg_close)) }

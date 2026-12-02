@@ -6,6 +6,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryProperty
 import com.etologic.mahjongtournamentsuite.presentation.platform.preventBrowserAutoSignIn
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.Country
 import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
@@ -47,9 +48,16 @@ class TournamentsPresenter(
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
         .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
 
-    /** The food restrictions of the profile: the next registration starts with them. */
-    suspend fun setFoodRestrictions(food: String, consent: Boolean): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent)
-        .profileUpdated(TelemetryProfileAction.FOOD_UPDATED)
+    /**
+     * The food restrictions of the person: in its profile when [profile] is true (the next registration starts with
+     * them) and in its registrations of the [tournaments] it picked.
+     */
+    suspend fun setFoodRestrictions(food: String, consent: Boolean, profile: Boolean = true, tournaments: List<String> = emptyList()): AppResult<UserProfile> = authRepository.setFoodRestrictions(food, consent, profile, tournaments)
+        .also { if (profile) it.profileUpdated(TelemetryProfileAction.FOOD_UPDATED) }
+        .also { if (tournaments.isNotEmpty()) it.profileUpdated(TelemetryProfileAction.FOOD_COPIED) }
+
+    /** The food restrictions of the profile and of the registrations of the person in tournaments that go on. */
+    suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = authRepository.foodRestrictionsPlaces()
 
     /** Deletes the own account. On success the session ends. */
     suspend fun deleteAccount(): AppResult<Unit> = authRepository.deleteAccount().profileUpdated(TelemetryProfileAction.ACCOUNT_DELETED)

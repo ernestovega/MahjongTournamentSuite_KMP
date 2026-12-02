@@ -55,8 +55,14 @@ the player app, and the import of the old Google Form.
   They can be health data, so the app asks for an explicit consent. Since 2026-12-02 (Ernesto) they belong to the
   profile of the account (`users/{uid}.foodRestrictions`, `PUT /auth/me/food-restrictions`, a field of the profile
   dialog in both apps): a new account has none; each registration of the account starts with them; the person can
-  always change them in a registration (they change with time, or only for one tournament), and that change goes to
-  the profile too. Each registration keeps its own copy (`foodRestrictions` of the registration) for the organizers of
+  always change them in a registration (they change with time, or only for one tournament). The first registration
+  fills an empty profile. Later, a signed-in person who changes them is asked where the change goes (Ernesto,
+  2026-12-02, `FoodScopeDialog`): "Only for this tournament" or "In my profile too" (the registration call sends
+  `saveToProfile: false` for the first; old apps send nothing and the profile changes), and which of its other
+  registrations in tournaments that have not ended change too (they start unchecked). `GET /auth/me/food-restrictions`
+  gives the profile and those registrations (not the pending ones), and `PUT /auth/me/food-restrictions` with
+  `profile` and `tournaments` applies the choice. A change in the profile dialog changes the profile always and asks
+  the same about the registrations. Each registration keeps its own copy (`foodRestrictions` of the registration) for the organizers of
   its tournament, so leaving a tournament or a change for another one never changes what an organizer sees, and
   the copy goes away with the registration. A change of the organizers stays in their registration. Without an
   account only the registration keeps them. They were stored by person in `personPrivate/{emaId}` before: the hourly

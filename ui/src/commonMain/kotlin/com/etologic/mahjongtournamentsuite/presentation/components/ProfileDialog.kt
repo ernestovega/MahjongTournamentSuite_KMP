@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.presentation.language.LanguageSelector
@@ -120,10 +121,16 @@ fun ProfileDialog(
      */
     alwaysShowEmaNumber: Boolean = false,
     /**
-     * Saves the food restrictions of the profile, with the consent of the person (Ernesto, 2026-12-02). The registrations
-     * start with them. Without it, the dialog has no field for them.
+     * Saves the food restrictions of the profile, with the consent of the person (Ernesto, 2026-12-02), and in the
+     * registrations of the tournaments that the person picks. The registrations start with them. Without it, the dialog
+     * has no field for them.
      */
-    onSaveFood: (suspend (food: String, consent: Boolean) -> AppResult<UserProfile>)? = null,
+    onSaveFood: (suspend (food: String, consent: Boolean, tournaments: List<String>) -> AppResult<UserProfile>)? = null,
+    /**
+     * Where the food restrictions of the person are. When its registrations in tournaments that go on have others, a
+     * change asks which ones change too ([FoodScopeDialog]). Null, or a failure to read them, asks nothing.
+     */
+    loadFoodPlaces: (suspend () -> FoodRestrictionsPlaces?)? = null,
 ) {
     val scope = rememberCoroutineScope()
     var alias by remember(profile.uid) { mutableStateOf(profile.alias) }
@@ -135,6 +142,9 @@ fun ProfileDialog(
     var error by remember { mutableStateOf<UiText?>(null) }
     var savingVisibility by remember { mutableStateOf(false) }
     var visibilityError by remember { mutableStateOf<UiText?>(null) }
+    // The question of the registrations that change too, and its answer, which the next save uses.
+    var foodQuestion by remember { mutableStateOf<FoodScopeQuestion?>(null) }
+    var askedTournaments by remember { mutableStateOf<List<String>?>(null) }
     val trimmedAlias = alias.trim()
     val aliasChanged = trimmedAlias.isNotEmpty() && trimmedAlias != profile.alias.trim()
     val foodChanged = onSaveFood != null && food.trim() != profile.foodRestrictions.trim()
@@ -150,6 +160,19 @@ fun ProfileDialog(
         saving = true
         error = null
         scope.launch {
+            val tournaments = if (saveFood && askedTournaments == null) {
+                val question = loadFoodPlaces?.invoke()?.let { FoodScopeQuestion.of(it, newFood, null) }
+                if (question != null) {
+                    // The dialog asks, and its Save comes back here with the answer.
+                    foodQuestion = question
+                    saving = false
+                    return@launch
+                }
+                emptyList()
+            } else {
+                askedTournaments.orEmpty()
+            }
+            askedTournaments = null
             var saved: UserProfile? = null
             var failure: UiText? = null
             if (saveAlias) {
@@ -159,7 +182,7 @@ fun ProfileDialog(
                 }
             }
             if (failure == null && saveFood && onSaveFood != null) {
-                when (val result = onSaveFood(newFood, foodConsent)) {
+                when (val result = onSaveFood(newFood, foodConsent, tournaments)) {
                     is AppResult.Success -> saved = result.value
                     is AppResult.Failure -> failure = result.error.toUiText()
                 }
@@ -231,6 +254,20 @@ fun ProfileDialog(
                     }
                 }
             },
+        )
+        return
+    }
+
+    foodQuestion?.let { question ->
+        FoodScopeDialog(
+            question = question,
+            inRegistration = false,
+            onConfirm = {
+                foodQuestion = null
+                askedTournaments = it.tournaments
+                save()
+            },
+            onDismiss = { foodQuestion = null },
         )
         return
     }

@@ -92,7 +92,7 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     }
     override suspend fun confirm(tournamentId: String, token: String) = AppResult.Success(own!!)
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = AppResult.Success(own)
-    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions, extras = extras ?: own!!.extras).also { own = it })
+    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions, extras = extras ?: own!!.extras).also { own = it })
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> {
         cancelled++
         own = null

@@ -122,7 +122,10 @@ internal fun RegisterDialog(
     var query by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var food by remember { mutableStateOf("") }
+    // What the profile of the signed-in account says: a different text asks where the change goes.
+    var profileFood by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
+    val askFoodScope = rememberFoodScopeAsk(tournament.id)
     val fields = settings?.extras.orEmpty()
     var extras by remember { mutableStateOf(RegistrationExtras.defaults(fields)) }
     var busy by remember { mutableStateOf(false) }
@@ -136,6 +139,7 @@ internal fun RegisterDialog(
             // The food restrictions of the profile of the account: the person consented to them already.
             (presenter.loadAccount(tournament.id, signedIn.emaId) as? AppResult.Success)?.value?.foodRestrictions?.takeIf { it.isNotBlank() }?.let {
                 food = it
+                profileFood = it
                 consent = true
             }
         }
@@ -153,6 +157,7 @@ internal fun RegisterDialog(
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val person = me ?: picked
     val signInNeeded = me == null && picked?.let { it.emaId in withAccount } == true
+    askFoodScope.Dialog()
     TrackedDialog("Register") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
@@ -224,20 +229,26 @@ internal fun RegisterDialog(
                                 onClick = {
                                     val chosen = person ?: return@Button
                                     busy = true
-                                    scope.launch {
-                                        when (val result = presenter.register(tournament.id, RegisterRequest(chosen.emaId, email, food, consent, RegistrationExtras.clean(fields, extras)))) {
-                                            is AppResult.Success -> onDone(result.value)
-                                            is AppResult.Failure -> {
-                                                val refusal = result.error as? AppError.Registration
-                                                // The account showed up after the check: the form asks to sign in, with no error.
-                                                if (refusal?.code == RegistrationErrorCode.SIGN_IN_REQUIRED && me == null) {
-                                                    withAccount = withAccount + chosen.emaId
-                                                } else {
-                                                    error = result.error.toUiText()
+                                    askFoodScope.ask(food, changed = me != null && food.trim() != profileFood.trim(), cancel = { busy = false }) { where ->
+                                        scope.launch {
+                                            val request = RegisterRequest(chosen.emaId, email, food, consent, RegistrationExtras.clean(fields, extras), saveFoodToProfile = where.profile)
+                                            when (val result = presenter.register(tournament.id, request)) {
+                                                is AppResult.Success -> {
+                                                    presenter.copyFood(food, consent, where.tournaments)
+                                                    onDone(result.value)
+                                                }
+                                                is AppResult.Failure -> {
+                                                    val refusal = result.error as? AppError.Registration
+                                                    // The account showed up after the check: the form asks to sign in, with no error.
+                                                    if (refusal?.code == RegistrationErrorCode.SIGN_IN_REQUIRED && me == null) {
+                                                        withAccount = withAccount + chosen.emaId
+                                                    } else {
+                                                        error = result.error.toUiText()
+                                                    }
                                                 }
                                             }
+                                            busy = false
                                         }
-                                        busy = false
                                     }
                                 },
                                 modifier = Modifier.testTag("registration-submit"),

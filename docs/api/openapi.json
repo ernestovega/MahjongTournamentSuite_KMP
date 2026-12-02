@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mahjong Tournament Suite API",
-  "version": "1.0.148",
+  "version": "1.0.149",
   "description": "The API of the backend: one HTTP Cloud Function (`api`, Express, Node 22, europe-southwest1).\n\n- The apps never read or write Firestore directly (the rules deny everything): everything goes through here.\n- **Authentication:** header `Authorization: Bearer <Firebase ID token>`, from `POST /auth/signIn`.\n- **App Check:** the apps send `X-Firebase-AppCheck`. Today in *monitor* mode (it is only logged).\n- **Errors:** always `{ error, message, details }` (see the `Error` schema).\n- **Limits:** 600 writes/min per address, 120 per account; 600 reads/min per address on `/public`.\n\nDocumentation with diagrams: `docs/architecture/` in the repository.\n\nOn this page «Try it out» only works for GET: changes are made from the apps."
  },
  "servers": [
@@ -705,12 +705,54 @@
    }
   },
   "/auth/me/food-restrictions": {
+   "get": {
+    "tags": [
+     "Session"
+    ],
+    "summary": "Where my food restrictions are",
+    "description": "🔑 Any signed-in account (Firebase token).\n\nThose of my profile, and those of each registration of mine in a tournament that has not ended (not the pending ones). When I change them I pick where.",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FoodRestrictionsPlaces"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "409": {
+      "$ref": "#/components/responses/E409"
+     },
+     "429": {
+      "$ref": "#/components/responses/E429"
+     }
+    }
+   },
    "put": {
     "tags": [
      "Session"
     ],
-    "summary": "Change the food restrictions of my profile",
-    "description": "🔑 Any signed-in account (Firebase token).\n\nPrivate. Each registration of the account starts with them, and a change in a registration comes back here. A text needs `consent` true (`CONSENT_REQUIRED`); an empty text removes them. The registrations keep their own.",
+    "summary": "Change my food restrictions",
+    "description": "🔑 Any signed-in account (Firebase token).\n\nPrivate. Each registration of the account starts with the ones of the profile. A text needs `consent` true (`CONSENT_REQUIRED`); an empty text removes them. `profile` false leaves the profile as it is; `tournaments` names my registrations that change too, the others keep their own.",
     "security": [
      {
       "bearer": []
@@ -9548,6 +9590,37 @@
      }
     }
    },
+   "FoodRegistration": {
+    "type": "object",
+    "properties": {
+     "tournamentId": {
+      "type": "string"
+     },
+     "tournamentName": {
+      "type": "string"
+     },
+     "foodRestrictions": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "tournamentId"
+    ]
+   },
+   "FoodRestrictionsPlaces": {
+    "type": "object",
+    "properties": {
+     "foodRestrictions": {
+      "type": "string"
+     },
+     "registrations": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/FoodRegistration"
+      }
+     }
+    }
+   },
    "FormerTeam": {
     "type": "object",
     "properties": {
@@ -10363,6 +10436,10 @@
      },
      "register": {
       "type": "boolean"
+     },
+     "saveToProfile": {
+      "type": "boolean",
+      "description": "Left out when true, as old apps do: the profile keeps the food restrictions."
      }
     },
     "required": [
@@ -11254,6 +11331,10 @@
       "additionalProperties": {
        "$ref": "#/components/schemas/RegistrationExtraAnswer"
       }
+     },
+     "saveToProfile": {
+      "type": "boolean",
+      "description": "Left out when true, as old apps do: the profile keeps the food restrictions."
      }
     },
     "required": [
@@ -13336,6 +13417,17 @@
      },
      "consent": {
       "type": "boolean"
+     },
+     "profile": {
+      "type": "boolean",
+      "description": "Left out when true: false leaves the profile as it is."
+     },
+     "tournaments": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The registrations of the person, by tournament, that change too."
      }
     },
     "required": [
@@ -13361,6 +13453,10 @@
        "$ref": "#/components/schemas/RegistrationExtraAnswer"
       },
       "description": "Null keeps the answers: the server changes them only when they come."
+     },
+     "saveToProfile": {
+      "type": "boolean",
+      "description": "Left out when true, as old apps do: the profile keeps the food restrictions."
      }
     },
     "required": [

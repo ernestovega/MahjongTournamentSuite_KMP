@@ -685,6 +685,21 @@ class DefaultRegistrationRepositoryTest {
         requests.clear()
         repository.updateOwn("t-1", "Vegan", consent = true)
         assertFalse("extras" in requests.single().json)
+        assertFalse("saveToProfile" in requests.single().json)
+    }
+
+    @Test
+    fun foodKeptOnlyForThisTournamentTellsTheServerToLeaveTheProfile() = runTest {
+        val repository = repository(auth = NoSession()) {
+            ok("""{"status":"CONFIRMED","position":1,"manageToken":"token-1","emaId":"10990001","name":"Ana","country":"ES"}""")
+        }
+        repository.register("t-1", RegisterRequest("10990001", "ana@example.test", "Vegan", true, saveFoodToProfile = false))
+        repository.updateOwn("t-1", "Vegan", consent = true, saveFoodToProfile = false)
+        repository.registerWithoutEma(
+            "t-1",
+            com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest("Ana", "FRA", "a@b.c", "Vegan", consent = true, saveFoodToProfile = false),
+        )
+        assertEquals(listOf("false", "false", "false"), requests.map { it.json["saveToProfile"]?.jsonPrimitive?.content })
     }
 
     @Test

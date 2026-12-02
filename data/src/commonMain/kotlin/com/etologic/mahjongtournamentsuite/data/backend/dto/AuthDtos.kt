@@ -48,6 +48,24 @@ data class UserProfileDto(
 data class UpdateOwnFoodRestrictionsRequestDto(
     val foodRestrictions: String,
     val consent: Boolean,
+    /** Left out when true: false leaves the profile as it is. */
+    val profile: Boolean = true,
+    /** The registrations of the person, by tournament, that change too. */
+    val tournaments: List<String> = emptyList(),
+)
+
+/** Where the food restrictions of the person are. */
+@Serializable
+data class FoodRestrictionsPlacesDto(
+    val foodRestrictions: String = "",
+    val registrations: List<FoodRegistrationDto> = emptyList(),
+)
+
+@Serializable
+data class FoodRegistrationDto(
+    val tournamentId: String,
+    val tournamentName: String = "",
+    val foodRestrictions: String = "",
 )
 
 @Serializable

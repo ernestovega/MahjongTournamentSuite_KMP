@@ -19,8 +19,10 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryProfileAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryRegistrationAction
 import com.etologic.mahjongtournamentsuite.domain.telemetry.track
+import com.etologic.mahjongtournamentsuite.presentation.components.FoodScopeQuestion
 
 /** The registrations of the player app. Every change counts the `registration` event. See docs/registrations.md. */
 class PlayerRegistrationPresenter(
@@ -80,7 +82,13 @@ class PlayerRegistrationPresenter(
      * Saves the food restrictions and, when they come, the answers to the extra options. A save that changes the
      * answers counts as [TelemetryRegistrationAction.EXTRAS_UPDATED], one with only the food as FOOD_UPDATED.
      */
-    suspend fun saveOwn(tournamentId: String, food: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>? = null): AppResult<OwnRegistration> = repository.updateOwn(tournamentId, food, consent, extras)
+    suspend fun saveOwn(
+        tournamentId: String,
+        food: String,
+        consent: Boolean,
+        extras: Map<String, RegistrationExtraAnswer>? = null,
+        saveFoodToProfile: Boolean = true,
+    ): AppResult<OwnRegistration> = repository.updateOwn(tournamentId, food, consent, extras, saveFoodToProfile)
         .counted(if (extras != null) TelemetryRegistrationAction.EXTRAS_UPDATED else TelemetryRegistrationAction.FOOD_UPDATED)
 
     suspend fun cancel(tournamentId: String): AppResult<Unit> = repository.cancelOwn(tournamentId).counted(TelemetryRegistrationAction.CANCELLED)
@@ -109,6 +117,29 @@ class PlayerRegistrationPresenter(
     suspend fun profileFood(): String? {
         if (authRepository.currentSession() == null) return null
         return (authRepository.getMe(RefreshMode.FORCE) as? AppResult.Success)?.value?.foodRestrictions
+    }
+
+    /**
+     * What to ask a signed-in person who changed its food restrictions to [food] in the registration of [tournamentId]:
+     * see [FoodScopeQuestion]. Null without an account, with nothing to ask, or when the server does not answer: then
+     * the change goes to the profile, as before.
+     */
+    suspend fun foodQuestion(food: String, tournamentId: String): FoodScopeQuestion? {
+        if (authRepository.currentSession() == null) return null
+        val places = (authRepository.foodRestrictionsPlaces() as? AppResult.Success)?.value ?: return null
+        return FoodScopeQuestion.of(places, food, tournamentId)
+    }
+
+    /** Changes the food restrictions also in the other registrations of the person that it picked ([tournaments]). */
+    suspend fun copyFood(food: String, consent: Boolean, tournaments: List<String>): AppResult<Unit> {
+        if (tournaments.isEmpty()) return AppResult.Success(Unit)
+        return when (
+            val result = authRepository.setFoodRestrictions(food, consent, profile = false, tournaments = tournaments)
+                .track(telemetry, TelemetryEvent.PROFILE_UPDATED, mapOf(TelemetryParam.ACTION to TelemetryProfileAction.FOOD_COPIED))
+        ) {
+            is AppResult.Success -> AppResult.Success(Unit)
+            is AppResult.Failure -> result
+        }
     }
 
     /** True with an account signed in: what the person writes in a registration goes to its profile too. */

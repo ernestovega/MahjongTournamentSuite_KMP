@@ -41,6 +41,7 @@ class CacheCoverageTest {
 
         // --- Session and own account ---
         "featureFlags" to Live("Read once when the app starts."),
+        "serverTime" to Live("The clock of the server: a cached answer would be the wrong time."),
         "signIn" to Write(),
         "refresh" to Uncached("A new token. The cache belongs to the account, which does not change."),
         "requestPasswordReset" to Uncached("Sends an email."),
@@ -52,6 +53,7 @@ class CacheCoverageTest {
         "removeOwnPhoto" to Write(via = "profilePhotoRequest"),
         "updateOwnPhotoVisibility" to Write(via = "profilePhotoRequest"),
         "updateOwnFoodRestrictions" to Write(via = "profilePhotoRequest"),
+        "ownFoodRestrictionsPlaces" to Live("Read when the person changes its food restrictions, to ask where."),
         "deleteOwnAccount" to Write(via = "signOut"),
 
         // --- Accounts, roles and organizations (admin) ---

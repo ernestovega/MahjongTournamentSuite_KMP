@@ -70,7 +70,8 @@ private class ProfileAuthRepository(private val profile: AppResult<UserProfile>)
     override suspend fun removePhoto(): AppResult<UserProfile> = unused()
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = unused()
-    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = unused()
+    override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = unused()
     override suspend fun deleteAccount(): AppResult<Unit> = unused()
 
     private fun <T> unused(): AppResult<T> = AppResult.Failure(AppError.Unexpected("Unused test repository method"))

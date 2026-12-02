@@ -19,6 +19,8 @@ import com.etologic.mahjongtournamentsuite.data.session.StoredAuthSession
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
@@ -194,10 +196,19 @@ class DefaultAuthRepository(
             backendApi.updateOwnPhotoVisibility(idToken, UpdatePhotoVisibilityRequestDto(publicPhoto = visible))
         }
 
-    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> =
-        profilePhotoRequest("Changing the food restrictions") { idToken ->
-            backendApi.updateOwnFoodRestrictions(idToken, UpdateOwnFoodRestrictionsRequestDto(foodRestrictions.trim(), consent))
-        }
+    override suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = runCatching {
+        ensureLoadedFromStore()
+        check(session != null) { "No active session" }
+        val dto = withFreshToken { idToken -> backendApi.ownFoodRestrictionsPlaces(idToken) }
+        FoodRestrictionsPlaces(dto.foodRestrictions, dto.registrations.map { FoodRegistration(it.tournamentId, it.tournamentName, it.foodRestrictions) })
+    }.fold(
+        onSuccess = { AppResult.Success(it) },
+        onFailure = { AppResult.Failure(it.toAppError()) },
+    )
+
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = profilePhotoRequest("Changing the food restrictions") { idToken ->
+        backendApi.updateOwnFoodRestrictions(idToken, UpdateOwnFoodRestrictionsRequestDto(foodRestrictions.trim(), consent, profile, tournaments))
+    }
 
     override suspend fun deleteAccount(): AppResult<Unit> = runCatching {
         ensureLoadedFromStore()

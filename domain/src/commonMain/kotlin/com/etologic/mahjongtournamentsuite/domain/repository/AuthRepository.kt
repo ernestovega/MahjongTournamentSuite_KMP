@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.domain.repository
 
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.model.SavedCredentials
 
@@ -38,10 +39,17 @@ interface AuthRepository {
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile>
 
     /**
-     * Changes the food restrictions of the profile of the signed-in account: the next registration starts with them. A
-     * text needs the [consent] of the person, because it can tell about health. An empty text removes them.
+     * The food restrictions of the profile of the signed-in account, and of each of its registrations in a tournament
+     * that has not ended: when the person changes them, it picks where.
      */
-    suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile>
+    suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces>
+
+    /**
+     * Changes the food restrictions of the signed-in account: in its profile when [profile] is true (the next
+     * registration starts with them), and in its registrations of the [tournaments]. A text needs the [consent] of the
+     * person, because it can tell about health. An empty text removes them.
+     */
+    suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile>
 
     /**
      * Deletes the signed-in account for good: the sign-in, the email, the alias and the own photo. The EMA player and

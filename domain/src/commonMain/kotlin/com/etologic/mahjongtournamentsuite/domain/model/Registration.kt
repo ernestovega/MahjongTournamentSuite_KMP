@@ -175,6 +175,8 @@ data class RegisterRequest(
     val consent: Boolean,
     /** The answers to the extra options. */
     val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
+    /** False when the person keeps its food restrictions only for this tournament, not in its profile. */
+    val saveFoodToProfile: Boolean = true,
 )
 
 /**
@@ -211,6 +213,8 @@ data class NoEmaRegistrationRequest(
     val foodRestrictions: String,
     val consent: Boolean,
     val extras: Map<String, RegistrationExtraAnswer> = emptyMap(),
+    /** False when the person keeps its food restrictions only for this tournament, not in its profile. */
+    val saveFoodToProfile: Boolean = true,
 )
 
 /** What an organizer changes in one registration. Null keeps the value. */

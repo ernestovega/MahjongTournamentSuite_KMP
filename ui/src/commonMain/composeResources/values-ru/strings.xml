@@ -44,7 +44,16 @@
     <string name="profile_ema_number_none">Нет номера EMA</string>
     <string name="profile_alias_info">Ваш псевдоним виден только вам и организаторам.\nОн помогает различать людей с одинаковыми именами.\nОн никогда не показывается в рейтингах, статистике и других публичных местах.</string>
     <string name="profile_food">Ограничения в питании</string>
-    <string name="profile_food_info">Это видите только вы.\nКаждая регистрация начинается с них, и там их можно изменить: изменение сохранится и здесь.\nОрганизаторы видят только то, что указано в каждой вашей регистрации.</string>
+    <string name="profile_food_info">Это видите только вы.\nКаждая регистрация начинается с них, и там их можно изменить: вы решаете, сохранять ли изменение и здесь.\nОрганизаторы видят только то, что указано в каждой вашей регистрации.</string>
+    <string name="food_scope_title_registration">Где сохранить это изменение?</string>
+    <string name="food_scope_title_profile">Изменить и в ваших регистрациях?</string>
+    <string name="food_scope_text">Ваши ограничения в питании теперь отличаются от указанных в профиле.</string>
+    <string name="food_scope_only_here">Только для этого турнира</string>
+    <string name="food_scope_profile">И в моём профиле</string>
+    <string name="food_scope_profile_hint">Ваши следующие регистрации начнутся с них.</string>
+    <string name="food_scope_others">Изменить и в других ваших регистрациях:</string>
+    <string name="food_scope_others_profile">Организаторы этих турниров видят то, что указано в каждой вашей регистрации. Выберите, где изменить:</string>
+    <string name="food_scope_none">Без ограничений</string>
     <string name="profile_food_consent">Я согласен, чтобы приложение хранило эти данные для заполнения моих регистраций.</string>
     <string name="profile_public_photo">Показывать моё фото публично</string>
     <string name="profile_public_photo_info">Ваше фото видно всем в рейтингах, статистике и списках участников.\n\nЕсли своего фото нет, используется фото вашего игрока EMA.\nЕсли нет ни одного, фото не показывается.\n\nВыключите, чтобы не показывать никакого фото: ни вашего, ни фото EMA.</string>

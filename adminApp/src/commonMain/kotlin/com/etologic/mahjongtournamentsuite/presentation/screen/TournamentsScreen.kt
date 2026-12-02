@@ -685,7 +685,12 @@ fun ProfileInfo(
                 onRemovePhoto = presenter::removePhoto,
                 onSetPublicPhoto = presenter::setPublicPhoto,
                 // Only a player registers in tournaments: an organizer without an EMA number nor the player role has no use for them.
-                onSaveFood = if (user.emaId != null || GlobalUserRole.PLAYER in user.roles) presenter::setFoodRestrictions else null,
+                onSaveFood = if (user.emaId != null || GlobalUserRole.PLAYER in user.roles) {
+                    { food, consent, tournaments -> presenter.setFoodRestrictions(food, consent, tournaments = tournaments) }
+                } else {
+                    null
+                },
+                loadFoodPlaces = { (presenter.foodRestrictionsPlaces() as? AppResult.Success)?.value },
                 onSaved = { store.profile.value = it },
                 onDismiss = { showProfile = false },
                 onSignOut = {

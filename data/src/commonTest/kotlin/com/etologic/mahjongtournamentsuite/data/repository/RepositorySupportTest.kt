@@ -160,7 +160,8 @@ class RepositorySupportTest {
         override suspend fun removePhoto() = error("Not used")
 
         override suspend fun setPublicPhoto(visible: Boolean) = error("Not used")
-        override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean) = error("Not used")
+        override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
+        override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>) = error("Not used")
         override suspend fun deleteAccount() = error("Not used")
     }
 

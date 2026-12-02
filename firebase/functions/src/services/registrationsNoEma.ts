@@ -74,6 +74,8 @@ export async function registerWithoutEma(params: {
   email: unknown;
   foodRestrictions: unknown;
   consent: boolean;
+  /** False when the person keeps its food restrictions only for this tournament. Old apps do not send it: true. */
+  saveToProfile?: boolean;
   extras?: unknown;
   language: Language;
 }): Promise<RegisterResult> {
@@ -126,7 +128,7 @@ export async function registerWithoutEma(params: {
   };
   if (accountEmail != null) {
     const placed = await placeRegistration(tournament, id, { ...base, ...foodFields(food) });
-    await saveProfileFood(params.uid, food);
+    await saveProfileFood(params.uid, food, params.saveToProfile !== false);
     await refreshCounters(tournament);
     await logChange(tournament, "registered", registration);
     await sendSafely(email, registeredEmail(params.language, {

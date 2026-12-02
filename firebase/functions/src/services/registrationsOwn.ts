@@ -79,6 +79,8 @@ export async function register(params: {
   email: unknown;
   foodRestrictions: unknown;
   consent: boolean;
+  /** False when the person keeps its food restrictions only for this tournament. Old apps do not send it: true. */
+  saveToProfile?: boolean;
   /** The answers to the extra options. Every required one needs an answer. */
   extras?: unknown;
   language: Language;
@@ -125,7 +127,7 @@ export async function register(params: {
   };
   if (ownAccount) {
     const placed = await placeRegistration(tournament, person.emaId, { ...base, ...foodFields(food) });
-    await saveProfileFood(params.uid, food);
+    await saveProfileFood(params.uid, food, params.saveToProfile !== false);
     await refreshCounters(tournament);
     await logChange(tournament, "registered", person);
     await sendSafely(email, registeredEmail(params.language, {
@@ -239,10 +241,12 @@ export async function sendEmaRequest(tournament: TournamentForRegistrations, reg
  * The person changes its food restrictions or its answers to the extra options. Each one is optional: an app that
  * does not send [extras] keeps them. A changed answer needs its option still open (registrationExtras.isLocked), also
  * after the draw, until the tournament starts. The food restrictions change always, and go to the profile of the
- * account too (Ernesto, 2026-12-02).
+ * account too unless the person keeps them only for this tournament (Ernesto, 2026-12-02).
  */
 export async function updateOwnRegistration(params: {
   tournamentId: string; uid: string | null; token: string | null; foodRestrictions?: unknown; consent: boolean; extras?: unknown;
+  /** False when the person changes its food restrictions only for this tournament. Old apps do not send it: true. */
+  saveToProfile?: boolean;
 }): Promise<OwnRegistration> {
   const { tournament, registration } = await resolveOwnRegistration(params);
   if (registration.status === "PENDING") throw conflict("Confirm the registration first", { code: "PENDING" });
@@ -260,7 +264,7 @@ export async function updateOwnRegistration(params: {
     ...(extras != null ? { extras } : {}),
     updatedAt: FieldValue.serverTimestamp(),
   });
-  if (food != null) await saveProfileFood(await profileUidOf(registration), food);
+  if (food != null && params.saveToProfile !== false) await saveProfileFood(await profileUidOf(registration), food);
   return ownView(tournament, {
     ...registration,
     ...(food != null ? { foodRestrictions: food } : {}),

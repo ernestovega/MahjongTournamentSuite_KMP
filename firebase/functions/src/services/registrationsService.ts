@@ -52,8 +52,11 @@ export {
 } from "./registrationsLists";
 export {
   type FoodMigration,
+  type FoodPlaces,
+  type FoodRegistration,
   migrateLegacyFoodRestrictions,
   profileFoodOf,
+  foodPlacesOf,
   setProfileFood,
 } from "./registrationsFood";
 export {

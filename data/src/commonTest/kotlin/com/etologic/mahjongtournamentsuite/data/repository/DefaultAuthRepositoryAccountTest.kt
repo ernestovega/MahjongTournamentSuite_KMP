@@ -10,6 +10,8 @@ import com.etologic.mahjongtournamentsuite.data.session.SavedCredentials
 import com.etologic.mahjongtournamentsuite.data.session.StoredAuthSession
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
@@ -63,6 +65,9 @@ class DefaultAuthRepositoryAccountTest {
                     refuse -> respond(ByteReadChannel("""{"error":"refused"}"""), HttpStatusCode.BadRequest)
                     path == "/auth/signIn" -> jsonResponse("""{"idToken":"id-2","refreshToken":"refresh-2","uid":"u2"}""")
                     path == "/auth/passwordReset" || (path == "/auth/me" && request.method.value == "DELETE") -> jsonResponse("""{"ok":true}""")
+                    path == "/auth/me/food-restrictions" && request.method.value == "GET" -> jsonResponse(
+                        """{"foodRestrictions":"Celiac","registrations":[{"tournamentId":"t1","tournamentName":"Madrid Open","foodRestrictions":"Vegan"}]}""",
+                    )
                     path.startsWith("/auth/me") -> jsonResponse(PROFILE)
                     else -> respond(ByteReadChannel("unexpected"), HttpStatusCode.NotFound)
                 }
@@ -154,16 +159,28 @@ class DefaultAuthRepositoryAccountTest {
     fun theFoodRestrictionsOfTheProfileGoTrimmedWithTheirConsent() = runTest {
         val (_, auth) = repository()
 
-        assertIs<AppResult.Success<UserProfile>>(auth.setFoodRestrictions("  Celiac ", consent = true))
-        assertIs<AppResult.Success<UserProfile>>(auth.setFoodRestrictions("", consent = false))
+        assertIs<AppResult.Success<UserProfile>>(auth.setFoodRestrictions("  Celiac ", consent = true, profile = true, tournaments = emptyList()))
+        assertIs<AppResult.Success<UserProfile>>(auth.setFoodRestrictions("", consent = false, profile = false, tournaments = listOf("t1", "t2")))
 
         assertEquals(
             listOf(
                 """PUT /auth/me/food-restrictions {"foodRestrictions":"Celiac","consent":true}""",
-                """PUT /auth/me/food-restrictions {"foodRestrictions":"","consent":false}""",
+                """PUT /auth/me/food-restrictions {"foodRestrictions":"","consent":false,"profile":false,"tournaments":["t1","t2"]}""",
             ),
             requests,
         )
+    }
+
+    @Test
+    fun thePlacesOfTheFoodRestrictionsComeFromTheServer() = runTest {
+        val (_, auth) = repository()
+
+        val places = assertIs<AppResult.Success<FoodRestrictionsPlaces>>(auth.foodRestrictionsPlaces()).value
+
+        assertEquals(FoodRestrictionsPlaces("Celiac", listOf(FoodRegistration("t1", "Madrid Open", "Vegan"))), places)
+        assertEquals(listOf("GET /auth/me/food-restrictions"), requests)
+        refuse = true
+        assertIs<AppResult.Failure>(auth.foodRestrictionsPlaces())
     }
 
     @Test
@@ -187,7 +204,8 @@ class DefaultAuthRepositoryAccountTest {
         assertIs<AppResult.Failure>(auth.updateAlias("Ana"))
         assertIs<AppResult.Failure>(auth.updatePhoto("image/png", byteArrayOf()))
         assertIs<AppResult.Failure>(auth.removePhoto())
-        assertIs<AppResult.Failure>(auth.setFoodRestrictions("Vegan", consent = true))
+        assertIs<AppResult.Failure>(auth.setFoodRestrictions("Vegan", consent = true, profile = true, tournaments = emptyList()))
+        assertIs<AppResult.Failure>(auth.foodRestrictionsPlaces())
         assertIs<AppResult.Failure>(auth.deleteAccount())
         assertEquals(emptyList(), requests)
     }

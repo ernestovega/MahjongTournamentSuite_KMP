@@ -43,8 +43,8 @@ internal class FakeAuthRepository : AuthRepository {
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> =
         error("Not used in this test")
-    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> =
-        error("Not used in this test")
+    override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = error("Not used in this test")
 
     override suspend fun deleteAccount(): AppResult<Unit> =
         error("Not used in this test")

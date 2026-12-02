@@ -44,7 +44,16 @@
     <string name="profile_ema_number_none">Inget EMA-nummer</string>
     <string name="profile_alias_info">Ditt alias är privat: bara du och arrangörerna ser det.\nDet hjälper till att skilja på personer med samma namn.\nDet visas aldrig i rankningar, statistik eller på andra offentliga ställen.</string>
     <string name="profile_food">Matrestriktioner</string>
-    <string name="profile_food_info">Privat: här ser bara du dem.\nVarje anmälan börjar med dem och du kan ändra dem där: ändringen sparas även här.\nArrangörerna ser bara det som står i var och en av dina anmälningar.</string>
+    <string name="profile_food_info">Privat: här ser bara du dem.\nVarje anmälan börjar med dem och du kan ändra dem där: du väljer om ändringen även sparas här.\nArrangörerna ser bara det som står i var och en av dina anmälningar.</string>
+    <string name="food_scope_title_registration">Var ska ändringen gälla?</string>
+    <string name="food_scope_title_profile">Ändra dem i dina anmälningar också?</string>
+    <string name="food_scope_text">Dina matrestriktioner skiljer sig nu från dem i din profil.</string>
+    <string name="food_scope_only_here">Bara för den här turneringen</string>
+    <string name="food_scope_profile">Även i min profil</string>
+    <string name="food_scope_profile_hint">Dina nästa anmälningar börjar med dem.</string>
+    <string name="food_scope_others">Ändra dem även i dina andra anmälningar:</string>
+    <string name="food_scope_others_profile">Arrangörerna av dessa turneringar ser vad som står i var och en av dina anmälningar. Välj vilka som också ska ändras:</string>
+    <string name="food_scope_none">Inga restriktioner</string>
     <string name="profile_food_consent">Jag godkänner att appen sparar uppgiften för att fylla i mina anmälningar.</string>
     <string name="profile_public_photo">Visa mitt foto offentligt</string>
     <string name="profile_public_photo_info">Ditt foto syns offentligt i rankningar, statistik och anmälningslistor.\n\nUtan eget foto används fotot från din EMA-spelare.\nUtan något av dem visas inget foto.\n\nStäng av detta för att inte visa något foto alls, varken ditt eller EMA:s.</string>

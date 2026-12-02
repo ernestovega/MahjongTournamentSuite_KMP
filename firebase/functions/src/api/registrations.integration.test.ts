@@ -263,6 +263,52 @@ describe("registrations", () => {
     assert.equal(((await server.request("GET", "/auth/me", { token: account.token })).body as { foodRestrictions: string }).foodRestrictions, "Halal");
   });
 
+  it("changes the food restrictions only where the person chooses", async () => {
+    const headers = { "x-forwarded-for": "10.7.4.1" };
+    const organizer = await createAccount({ role: "SUPER_ADMIN" });
+    const first = await createTournament({ token: organizer.token });
+    const second = await createTournament({ token: organizer.token });
+    const account = await createAccount({ role: "PLAYER" });
+    const emaId = await newEma();
+    await giveEmaIdToAccount(account.uid, emaId);
+    type Places = { foodRestrictions: string; registrations: Array<{ tournamentId: string; tournamentName: string; foodRestrictions: string }> };
+    const places = async () => (await server.request("GET", "/auth/me/food-restrictions", { token: account.token })).body as Places;
+    const foodIn = async (id: string) => (await places()).registrations.find((it) => it.tournamentId === id)?.foodRestrictions;
+    assert.deepEqual(await places(), { foodRestrictions: "", registrations: [] });
+    assert.equal((await server.request("POST", `/registrations/${first}`, { headers, token: account.token, body: { foodRestrictions: "Celiac", consent: true } })).status, 200);
+    // Only for this tournament: the profile keeps what it had.
+    const onlyHere = await server.request("POST", `/registrations/${second}`, {
+      headers, token: account.token, body: { foodRestrictions: "Celiac, no pork", consent: true, saveToProfile: false },
+    });
+    assert.equal(onlyHere.status, 200, JSON.stringify(onlyHere.body));
+    const both = await places();
+    assert.equal(both.foodRestrictions, "Celiac");
+    assert.deepEqual(both.registrations.map((it) => [it.tournamentId, it.tournamentName, it.foodRestrictions]).sort(), [
+      [first, "Registration open", "Celiac"], [second, "Registration open", "Celiac, no pork"],
+    ].sort());
+    const changed = await server.request("PUT", `/registrations/${first}/me`, { headers, token: account.token, body: { foodRestrictions: "Vegan", consent: true, saveToProfile: false } });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    assert.equal((await places()).foodRestrictions, "Celiac");
+    // The registrations it picks change too, and the profile only when it says so. Unknown tournaments change nothing.
+    const elsewhere = await server.request("PUT", "/auth/me/food-restrictions", {
+      token: account.token, body: { foodRestrictions: "Nuts", consent: true, profile: false, tournaments: [second, "nowhere", 7] },
+    });
+    assert.equal(elsewhere.status, 200, JSON.stringify(elsewhere.body));
+    assert.equal((elsewhere.body as { foodRestrictions: string }).foodRestrictions, "Celiac");
+    assert.equal(await foodIn(first), "Vegan");
+    assert.equal(await foodIn(second), "Nuts");
+    const everywhere = await server.request("PUT", "/auth/me/food-restrictions", {
+      token: account.token, body: { foodRestrictions: "", tournaments: [first, second] },
+    });
+    assert.equal((everywhere.body as { foodRestrictions: string }).foodRestrictions, "");
+    assert.equal(await foodIn(first), "");
+    assert.equal(await foodIn(second), "");
+    // A pending registration is not one yet, and a tournament that ended is not offered.
+    await db.doc(`tournaments/${first}/registrations/${emaId}`).update({ status: "PENDING" });
+    await db.doc(`tournaments/${second}`).update({ eventEndDate: "2001-01-01" });
+    assert.deepEqual((await places()).registrations, []);
+  });
+
   it("needs the consent for food restrictions", async () => {
     const id = await createTournament();
     const result = await registerSignedIn(id, { foodRestrictions: "Nuts" });

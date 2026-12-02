@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -25,6 +26,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.AuthSession
 import com.etologic.mahjongtournamentsuite.domain.model.DrawAssignment
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
@@ -52,6 +55,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.FOOD_SCOPE_ONLY_HERE_TAG
+import com.etologic.mahjongtournamentsuite.presentation.components.FOOD_SCOPE_PROFILE_TAG
+import com.etologic.mahjongtournamentsuite.presentation.components.FOOD_SCOPE_TAG
+import com.etologic.mahjongtournamentsuite.presentation.components.FOOD_SCOPE_TOURNAMENT_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.SELECT_SEARCH_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import kotlinx.coroutines.runBlocking
@@ -109,7 +116,7 @@ private class RecordingRegistrations(
         return AppResult.Success(accountAnswer)
     }
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> {
-        calls += "register:${request.emaId}:${request.foodRestrictions}"
+        calls += "register:${request.emaId}:${request.foodRestrictions}" + if (request.saveFoodToProfile) "" else ":only-here"
         return when {
             refusal != null -> AppResult.Failure(AppError.Registration(refusal, emptyList()))
             failing -> AppResult.Failure(AppError.Network)
@@ -121,7 +128,7 @@ private class RecordingRegistrations(
         return if (token == "bad") AppResult.Failure(AppError.Network) else AppResult.Success(captain)
     }
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = AppResult.Success(own)
-    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?) = change(if (extras == null) "food:$foodRestrictions:$consent" else "extras:${extras.entries.joinToString { "${it.key}=${it.value.optionIds.joinToString("+")}${it.value.text}" }}")
+    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean) = change(if (extras == null) "food:$foodRestrictions:$consent" + (if (saveFoodToProfile) "" else ":only-here") else "extras:${extras.entries.joinToString { "${it.key}=${it.value.optionIds.joinToString("+")}${it.value.text}" }}")
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> {
         calls += "cancel"
         return if (failing) AppResult.Failure(AppError.Network) else AppResult.Success(Unit)
@@ -160,10 +167,21 @@ private class RecordingRegistrations(
  * An account: with [emaId] it is the account of an EMA player. Without [signedIn] there is no session. [food] is the
  * food restrictions of its profile.
  */
-private fun account(signedIn: Boolean, emaId: String? = null, food: String = ""): AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, _ ->
+private fun account(
+    signedIn: Boolean,
+    emaId: String? = null,
+    food: String = "",
+    others: List<FoodRegistration> = emptyList(),
+    copies: MutableList<String> = mutableListOf(),
+): AuthRepository = Proxy.newProxyInstance(AuthRepository::class.java.classLoader, arrayOf(AuthRepository::class.java)) { _, method, args ->
     when (method.name) {
         "currentSession" -> if (signedIn) AuthSession("u1", "id", "r") else null
         "getMe" -> AppResult.Success(UserProfile("u1", "dani@x.es", emaId = emaId, foodRestrictions = food))
+        "foodRestrictionsPlaces" -> AppResult.Success(FoodRestrictionsPlaces(food, others))
+        "setFoodRestrictions" -> {
+            copies += "${args[0]}:${args[2]}:${args[3]}"
+            AppResult.Success(UserProfile("u1", "dani@x.es"))
+        }
         else -> error("Unexpected call ${method.name}")
     }
 } as AuthRepository
@@ -231,6 +249,55 @@ class RegistrationActionsUiTest {
         waitUntil(timeoutMillis = 5_000) { repository.calls.size == 5 }
         assertEquals(listOf("food:Vegan:true", "rename:Tigers", "remove:10990002", "add:10990005", "leave"), repository.calls)
         click("Close")
+    }
+
+    @Test
+    fun aSignedInPersonWhoChangesItsFoodChoosesOnlyThisTournamentAndTheOtherRegistrations() = runComposeUiTest {
+        val repository = RecordingRegistrations(own = captain)
+        val copies = mutableListOf<String>()
+        val others = listOf(FoodRegistration("t", "Madrid Open", "Celiac"), FoodRegistration("t2", "Paris Cup", "Celiac"), FoodRegistration("t3", "Rome Cup", "Vegan"))
+        show(repository, auth = account(signedIn = true, emaId = "10990001", food = "Celiac", others = others, copies = copies))
+        waitForTag("registration-manage")
+        onNodeWithTag("registration-manage").scrollToAndClick()
+        waitFor("ANA LOPEZ")
+        onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextReplacement("Vegan")
+        click("Save")
+        waitForTag(FOOD_SCOPE_TAG)
+        // This tournament is not among the others, and Rome says Vegan already.
+        onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t").assertDoesNotExist()
+        onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t3").assertDoesNotExist()
+        // Save waits for the choice.
+        onAllNodes(hasText("Save") and hasClickAction()).onLast().assertIsNotEnabled()
+        onNodeWithTag(FOOD_SCOPE_ONLY_HERE_TAG).performClick()
+        onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t2").performScrollTo().performClick()
+        onAllNodes(hasText("Save") and hasClickAction()).onLast().performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5_000) { copies.isNotEmpty() }
+        assertEquals(listOf("food:Vegan:true:only-here"), repository.calls)
+        assertEquals(listOf("Vegan:false:[t2]"), copies)
+    }
+
+    @Test
+    fun aSignedInPlayerWhoGoesBackFromTheQuestionSavesNothing() = runComposeUiTest {
+        val repository = RecordingRegistrations(own = captain)
+        show(repository, auth = account(signedIn = true, emaId = "10990001", food = "Celiac"))
+        waitForTag("registration-manage")
+        onNodeWithTag("registration-manage").scrollToAndClick()
+        waitFor("ANA LOPEZ")
+        onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextReplacement("Vegan")
+        click("Save")
+        waitForTag(FOOD_SCOPE_TAG)
+        onNodeWithTag(FOOD_SCOPE_PROFILE_TAG).performClick()
+        onAllNodes(hasText("Cancel") and hasClickAction()).onLast().performScrollTo().performClick()
+        waitForIdle()
+        onNodeWithTag(FOOD_SCOPE_TAG).assertDoesNotExist()
+        assertEquals(emptyList(), repository.calls)
+        // The form is there again: the person saves, and now it keeps them in its profile too.
+        click("Save")
+        waitForTag(FOOD_SCOPE_TAG)
+        onNodeWithTag(FOOD_SCOPE_PROFILE_TAG).performClick()
+        onAllNodes(hasText("Save") and hasClickAction()).onLast().performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5_000) { repository.calls.isNotEmpty() }
+        assertEquals(listOf("food:Vegan:true"), repository.calls)
     }
 
     @Test
@@ -347,7 +414,7 @@ class RegistrationActionsUiTest {
         onNode(hasTestTag("registration-food") and hasSetTextAction()).assertTextContains("Lactose free")
         // The consent came with the profile, and the field says that the profile keeps a change.
         onNodeWithTag("registration-consent").assertIsOn()
-        waitFor("Your profile keeps it for your next registrations")
+        waitFor("if you change it, you choose where it is saved")
     }
 
     @Test
@@ -438,6 +505,25 @@ class RegistrationActionsUiTest {
         onNodeWithTag("registration-submit").assertTextContains("CONFIRM", ignoreCase = true).scrollToAndClick()
         waitFor("You are number 3 on the waiting list")
         assertEquals(listOf("account:10990004", "register:10990004:Celiac"), repository.calls)
+    }
+
+    @Test
+    fun aSignedInPlayerWhoChangesItsSavedFoodKeepsItOnlyForThisTournament() = runComposeUiTest {
+        val repository = RecordingRegistrations(
+            list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList())),
+            accountAnswer = RegistrationAccount(hasAccount = true, foodRestrictions = "Celiac"),
+        )
+        show(repository, auth = account(signedIn = true, emaId = "10990004", food = "Celiac"))
+        waitFor("Nobody has registered yet.")
+        onNodeWithTag("registration-register").scrollToAndClick()
+        waitFor("DANI SOL")
+        onNode(hasTestTag("registration-food") and hasSetTextAction()).performTextReplacement("Celiac, no pork")
+        onNodeWithTag("registration-submit").scrollToAndClick()
+        waitForTag(FOOD_SCOPE_TAG)
+        onNodeWithTag(FOOD_SCOPE_ONLY_HERE_TAG).performClick()
+        onAllNodes(hasText("Save") and hasClickAction()).onLast().performScrollTo().performClick()
+        waitFor("You are number 3 on the waiting list")
+        assertEquals(listOf("account:10990004", "register:10990004:Celiac, no pork:only-here"), repository.calls)
     }
 
     @Test

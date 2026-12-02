@@ -296,7 +296,7 @@
     <string name="preg_email_account">L'email de ton compte. Seule l'organisation le voit.</string>
     <string name="preg_food">Restrictions alimentaires (facultatif)</string>
     <string name="preg_food_hint">Privé : seule l'organisation le voit.</string>
-    <string name="preg_food_hint_profile">Privé : seule l'organisation le voit. Votre profil le garde pour vos prochaines inscriptions.</string>
+    <string name="preg_food_hint_profile">Privé : seule l'organisation le voit. Il reprend ce que dit votre profil ; si vous le modifiez, vous choisissez où l'enregistrer.</string>
     <string name="preg_consent">J'accepte que l'organisation conserve cette information pour préparer les repas du tournoi.</string>
     <string name="preg_manage_title">Mon inscription</string>
     <string name="preg_shared_email_note">Une autre inscription à ce tournoi utilise aussi %1$s. Ce n'est pas un problème, par exemple pour un parent et son enfant.

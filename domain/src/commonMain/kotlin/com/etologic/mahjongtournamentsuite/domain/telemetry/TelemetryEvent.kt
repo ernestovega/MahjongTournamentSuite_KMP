@@ -734,8 +734,11 @@ object TelemetryProfileAction {
     /** The person changed the food restrictions of its profile, outside a registration. */
     const val FOOD_UPDATED = "food_updated"
 
+    /** The person copied its food restrictions to other registrations of its own (it picked them in the dialog). */
+    const val FOOD_COPIED = "food_copied"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
-    val all: List<String> = listOf(ALIAS, PHOTO_UPDATED, PHOTO_REMOVED, PHOTO_SHOWN, PHOTO_HIDDEN, ACCOUNT_DELETED, FOOD_UPDATED)
+    val all: List<String> = listOf(ALIAS, PHOTO_UPDATED, PHOTO_REMOVED, PHOTO_SHOWN, PHOTO_HIDDEN, ACCOUNT_DELETED, FOOD_UPDATED, FOOD_COPIED)
 }
 
 /** The values of [TelemetryParam.KIND] in `preference_changed`. */

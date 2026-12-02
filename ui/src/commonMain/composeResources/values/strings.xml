@@ -45,7 +45,16 @@
     <string name="profile_ema_number_none">No EMA number</string>
     <string name="profile_alias_info">Your alias is private: only you and the organizers see it.\nIt helps tell apart people with the same name.\nIt never shows in rankings, statistics or other public places.</string>
     <string name="profile_food">Food restrictions</string>
-    <string name="profile_food_info">Private: only you see them here.\nEach registration starts with them, and you can change them there: the change is saved here too.\nThe organizers only see what each of your registrations says.</string>
+    <string name="profile_food_info">Private: only you see them here.\nEach registration starts with them, and you can change them there: you choose whether the change is saved here too.\nThe organizers only see what each of your registrations says.</string>
+    <string name="food_scope_title_registration">Where should this change go?</string>
+    <string name="food_scope_title_profile">Change them in your registrations too?</string>
+    <string name="food_scope_text">Your food restrictions are now different from the ones in your profile.</string>
+    <string name="food_scope_only_here">Only for this tournament</string>
+    <string name="food_scope_profile">In my profile too</string>
+    <string name="food_scope_profile_hint">Your next registrations will start with them.</string>
+    <string name="food_scope_others">Change them in your other registrations too:</string>
+    <string name="food_scope_others_profile">The organizers of these tournaments read what each of your registrations says. Choose the ones that change too:</string>
+    <string name="food_scope_none">No restrictions</string>
     <string name="profile_food_consent">I agree that the app keeps this information to fill in my registrations.</string>
     <string name="profile_public_photo">Show my photo publicly</string>
     <string name="profile_public_photo_info">Your photo shows publicly in rankings, statistics and registration lists.\n\nWithout your own photo, the one of your EMA player is used.\nWithout either, no photo is shown.\n\nTurn this off to show no photo at all, neither yours nor the EMA one.</string>

@@ -109,6 +109,7 @@ class DefaultRegistrationRepository(
                 foodRestrictions = request.foodRestrictions.trim(),
                 consent = request.consent,
                 extras = request.extras.takeIf { it.isNotEmpty() }?.toDto(),
+                saveToProfile = request.saveFoodToProfile,
             ),
         )
         dto.manageToken?.takeIf(String::isNotBlank)?.let { saveToken(tournamentId, it) }
@@ -147,12 +148,13 @@ class DefaultRegistrationRepository(
         foodRestrictions: String,
         consent: Boolean,
         extras: Map<String, RegistrationExtraAnswer>?,
+        saveFoodToProfile: Boolean,
     ): AppResult<OwnRegistration> = personCall(tournamentId, "Saving the own registration") { idToken, token ->
         backendApi.updateOwnRegistration(
             idToken,
             token,
             tournamentId,
-            UpdateOwnRegistrationRequestDto(foodRestrictions.trim(), consent, extras?.toDto()),
+            UpdateOwnRegistrationRequestDto(foodRestrictions.trim(), consent, extras?.toDto(), saveFoodToProfile),
         ).toDomain().also { profileChanged() }
     }
 
@@ -194,6 +196,7 @@ class DefaultRegistrationRepository(
                 consent = request.consent,
                 extras = request.extras.takeIf { it.isNotEmpty() }?.toDto(),
                 register = true,
+                saveToProfile = request.saveFoodToProfile,
             ),
         )
         dto.manageToken?.takeIf(String::isNotBlank)?.let { saveToken(tournamentId, it) }

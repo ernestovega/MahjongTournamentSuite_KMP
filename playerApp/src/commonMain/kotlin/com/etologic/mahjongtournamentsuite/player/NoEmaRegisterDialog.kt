@@ -91,7 +91,10 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
     var country by remember { mutableStateOf<String?>(null) }
     var email by remember { mutableStateOf("") }
     var food by remember { mutableStateOf("") }
+    // What the profile of the signed-in account says: a different text asks where the change goes.
+    var profileFood by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
+    val askFoodScope = rememberFoodScopeAsk(tournament.id)
     val fields = settings?.extras.orEmpty()
     var extras by remember { mutableStateOf(RegistrationExtras.defaults(fields)) }
     var busy by remember { mutableStateOf(false) }
@@ -102,12 +105,14 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
         if (accountEmail != null) {
             presenter.profileFood()?.takeIf { it.isNotBlank() && food.isBlank() }?.let {
                 food = it
+                profileFood = it
                 consent = true
             }
         }
     }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val chosen = country
+    askFoodScope.Dialog()
     TrackedDialog("NoEmaRegister") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
@@ -161,20 +166,27 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                             onClick = {
                                 val code = chosen ?: return@Button
                                 busy = true
-                                scope.launch {
-                                    val request = NoEmaRegistrationRequest(
-                                        name = name,
-                                        country = code,
-                                        email = accountEmail ?: email,
-                                        foodRestrictions = food,
-                                        consent = consent,
-                                        extras = RegistrationExtras.clean(fields, extras),
-                                    )
-                                    when (val result = presenter.registerWithoutEma(tournament.id, request)) {
-                                        is AppResult.Success -> onDone(result.value)
-                                        is AppResult.Failure -> error = result.error.toUiText()
+                                val changed = accountEmail != null && food.trim() != profileFood.trim()
+                                askFoodScope.ask(food, changed, cancel = { busy = false }) { where ->
+                                    scope.launch {
+                                        val request = NoEmaRegistrationRequest(
+                                            name = name,
+                                            country = code,
+                                            email = accountEmail ?: email,
+                                            foodRestrictions = food,
+                                            consent = consent,
+                                            extras = RegistrationExtras.clean(fields, extras),
+                                            saveFoodToProfile = where.profile,
+                                        )
+                                        when (val result = presenter.registerWithoutEma(tournament.id, request)) {
+                                            is AppResult.Success -> {
+                                                presenter.copyFood(food, consent, where.tournaments)
+                                                onDone(result.value)
+                                            }
+                                            is AppResult.Failure -> error = result.error.toUiText()
+                                        }
+                                        busy = false
                                     }
-                                    busy = false
                                 }
                             },
                             modifier = Modifier.testTag("no-ema-submit"),

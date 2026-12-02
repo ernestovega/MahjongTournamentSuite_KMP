@@ -211,7 +211,8 @@ open class ScreenshotAuthRepository(private val profile: UserProfile? = Screensh
     override suspend fun removePhoto(): AppResult<UserProfile> = noWrite()
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = noWrite()
-    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = noWrite()
+    override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = noWrite()
     override suspend fun deleteAccount(): AppResult<Unit> = noWrite()
 }
 
@@ -365,7 +366,7 @@ open class ScreenshotRegistrationRepository(private val own: OwnRegistration? = 
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> = noWrite()
     override suspend fun confirm(tournamentId: String, token: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = ok(own)
-    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?): AppResult<OwnRegistration> = noWrite()
+    override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean): AppResult<OwnRegistration> = noWrite()
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> = noWrite()
     override suspend fun createTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = noWrite()
     override suspend fun renameTeam(tournamentId: String, name: String): AppResult<OwnRegistration> = noWrite()

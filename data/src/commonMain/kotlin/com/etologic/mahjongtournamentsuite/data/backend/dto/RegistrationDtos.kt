@@ -138,6 +138,8 @@ data class RegisterRequestDto(
     val consent: Boolean,
     val language: String? = null,
     val extras: Map<String, RegistrationExtraAnswerDto>? = null,
+    /** Left out when true, as old apps do: the profile keeps the food restrictions. */
+    val saveToProfile: Boolean = true,
 )
 
 @Serializable
@@ -165,6 +167,8 @@ data class UpdateOwnRegistrationRequestDto(
     val consent: Boolean,
     /** Null keeps the answers: the server changes them only when they come. */
     val extras: Map<String, RegistrationExtraAnswerDto>? = null,
+    /** Left out when true, as old apps do: the profile keeps the food restrictions. */
+    val saveToProfile: Boolean = true,
 )
 
 @Serializable
@@ -187,6 +191,8 @@ data class NoEmaRegistrationRequestDto(
     val consent: Boolean,
     val extras: Map<String, RegistrationExtraAnswerDto>? = null,
     val register: Boolean,
+    /** Left out when true, as old apps do: the profile keeps the food restrictions. */
+    val saveToProfile: Boolean = true,
 )
 
 @Serializable

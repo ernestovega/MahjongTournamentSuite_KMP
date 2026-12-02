@@ -47,7 +47,8 @@ private class SessionAuthRepository(
     override suspend fun removePhoto(): AppResult<UserProfile> = AppResult.Failure(AppError.Network)
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = AppResult.Failure(AppError.Network)
-    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = AppResult.Failure(AppError.Network)
+    override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = AppResult.Failure(AppError.Network)
     override suspend fun deleteAccount(): AppResult<Unit> = AppResult.Failure(AppError.Network)
 }
 

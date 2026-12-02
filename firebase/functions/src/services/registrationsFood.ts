@@ -3,7 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../firebase";
 import { badRequest, notFound } from "../api/httpError";
 import { normalizeFoodRestrictions } from "./registrationSettings";
-import { accountOfEma, PERSON_PRIVATE, REGISTRATIONS } from "./registrationsCore";
+import { accountOfEma, emaIdOfUid, PERSON_PRIVATE, REGISTRATIONS } from "./registrationsCore";
 
 /** The food restrictions can tell about health (allergies, intolerances), so they need the consent of the person. */
 export function assertFoodConsent(food: string, consent: boolean): void {
@@ -28,11 +28,11 @@ export async function profileUidOf(registration: { emaId: string; uid: string | 
 }
 
 /**
- * The person wrote its food restrictions in a registration: its profile keeps them for the next one. A deleted account
- * has no profile to keep them.
+ * The person wrote its food restrictions in a registration: its profile keeps them for the next one, unless the person
+ * chose to keep them only for this tournament ([save] false). A deleted account has no profile to keep them.
  */
-export async function saveProfileFood(uid: string | null, food: string): Promise<void> {
-  if (uid == null) return;
+export async function saveProfileFood(uid: string | null, food: string, save = true): Promise<void> {
+  if (uid == null || !save) return;
   try {
     await db.doc(`users/${uid}`).update({ ...foodFields(food), updatedAt: FieldValue.serverTimestamp() });
   } catch (error) {
@@ -88,11 +88,69 @@ export async function profileFoodOf(uid: string): Promise<string> {
   return String((await db.doc(`users/${uid}`).get()).get("foodRestrictions") ?? "");
 }
 
-/** The person changes the food restrictions of its profile, outside a registration. The registrations keep theirs. */
-export async function setProfileFood(uid: string, foodValue: unknown, consent: boolean): Promise<void> {
+/** A registration of the person in a tournament that has not ended, with the food restrictions it keeps. */
+export type FoodRegistration = { tournamentId: string; tournamentName: string; foodRestrictions: string };
+
+/** Where the food restrictions of a person are: its profile, and each registration of its tournaments that go on. */
+export type FoodPlaces = { foodRestrictions: string; registrations: FoodRegistration[] };
+
+/**
+ * The registrations of an account in the tournaments that have not ended: the ones it made (`uid`) and the one of its
+ * EMA number. A pending one is not a registration yet. When the person changes its food restrictions it chooses which
+ * of them change too (Ernesto, 2026-12-02).
+ */
+export async function ownFoodRegistrations(uid: string, today: string = new Date().toISOString().slice(0, 10)): Promise<
+  { ref: FirebaseFirestore.DocumentReference; registration: FoodRegistration }[]
+> {
+  const [tournaments, emaId] = await Promise.all([
+    db.collection("tournaments").where("eventEndDate", ">=", today).get(),
+    emaIdOfUid(uid),
+  ]);
+  const found: { ref: FirebaseFirestore.DocumentReference; registration: FoodRegistration }[] = [];
+  for (const tournament of tournaments.docs) {
+    const registrations = tournament.ref.collection(REGISTRATIONS);
+    const [byUid, byEma] = await Promise.all([
+      registrations.where("uid", "==", uid).get(),
+      emaId == null ? null : registrations.doc(emaId).get(),
+    ]);
+    const docs = [...byUid.docs, ...(byEma?.exists ? [byEma] : [])];
+    const seen = new Set<string>();
+    for (const doc of docs) {
+      if (seen.has(doc.id) || doc.get("status") === "PENDING") continue;
+      seen.add(doc.id);
+      found.push({
+        ref: doc.ref,
+        registration: {
+          tournamentId: tournament.id,
+          tournamentName: String(tournament.get("name") ?? ""),
+          foodRestrictions: String(doc.get("foodRestrictions") ?? ""),
+        },
+      });
+    }
+  }
+  return found.sort((a, b) => a.registration.tournamentName.localeCompare(b.registration.tournamentName));
+}
+
+/** The food restrictions of the profile and of the registrations of the account that go on. */
+export async function foodPlacesOf(uid: string): Promise<FoodPlaces> {
+  const [foodRestrictions, registrations] = await Promise.all([profileFoodOf(uid), ownFoodRegistrations(uid)]);
+  return { foodRestrictions, registrations: registrations.map((it) => it.registration) };
+}
+
+/**
+ * The person changes its food restrictions: in its profile ([profile], true for the apps that do not send it) and in
+ * the registrations of the [tournaments] it picked. A tournament where it has no registration that goes on is left
+ * alone: the registration may have gone meanwhile.
+ */
+export async function setProfileFood(uid: string, foodValue: unknown, consent: boolean, profile = true, tournaments: unknown = []): Promise<void> {
   const food = normalizeFoodRestrictions(foodValue);
   assertFoodConsent(food, consent);
+  const picked = new Set(Array.isArray(tournaments) ? tournaments.filter((it): it is string => typeof it === "string") : []);
   const ref = db.doc(`users/${uid}`);
   if (!(await ref.get()).exists) throw notFound("User profile not found");
-  await ref.update({ ...foodFields(food), updatedAt: FieldValue.serverTimestamp() });
+  if (profile) await ref.update({ ...foodFields(food), updatedAt: FieldValue.serverTimestamp() });
+  if (picked.size === 0) return;
+  for (const { ref: registration, registration: { tournamentId } } of await ownFoodRegistrations(uid)) {
+    if (picked.has(tournamentId)) await registration.update({ ...foodFields(food), updatedAt: FieldValue.serverTimestamp() });
+  }
 }

@@ -310,6 +310,17 @@ describe("registrations without an EMA number", () => {
     });
     assert.equal(changed.status, 200, JSON.stringify(changed.body));
     assert.equal(((await server.request("GET", "/auth/me", { token: account.token })).body as { foodRestrictions: string }).foodRestrictions, "");
+    // Only for this tournament: the profile keeps what it had, and the account finds the registration by its uid.
+    const other = await createTournament();
+    const onlyHere = await server.request("POST", `/registrations/${other}/no-ema`, {
+      token: account.token, body: french({ foodRestrictions: "Kosher", consent: true, saveToProfile: false }),
+    });
+    assert.equal(onlyHere.status, 200, JSON.stringify(onlyHere.body));
+    const places = (await server.request("GET", "/auth/me/food-restrictions", { token: account.token })).body as {
+      foodRestrictions: string; registrations: Array<{ tournamentId: string; foodRestrictions: string }>;
+    };
+    assert.equal(places.foodRestrictions, "");
+    assert.deepEqual(places.registrations.map((it) => [it.tournamentId, it.foodRestrictions]).sort(), [[id, ""], [other, "Kosher"]].sort());
   });
 
   it("keeps the message of the old apps", async () => {
