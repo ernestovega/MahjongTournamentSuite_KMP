@@ -29,21 +29,13 @@
     <string name="scope_players">Jugadores</string>
     <string name="scope_me">Yo</string>
     <string name="scope_my_tournaments">Mis torneos</string>
-    <string name="scope_overall">General</string>
-    <string name="scope_by_tournaments">Por torneos</string>
     <string name="scope_player">Jugador</string>
-    <string name="stats_my_statistics">Mis estadísticas</string>
     <string name="stats_round_table">Ronda %1$d - Mesa %2$d</string>
     <string name="stats_title">Estadísticas</string>
-    <string name="stats_unavailable">Tus estadísticas aún no están disponibles.</string>
     <string name="stats_empty_title">Aún no hay estadísticas</string>
     <string name="stats_player_empty_message">Este jugador aún no tiene estadísticas en este torneo.</string>
-    <string name="stats_player_field">Jugador (nombre o número EMA)</string>
     <string name="action_cancel">Cancelar</string>
-    <string name="stats_choose_player_title">Elige un jugador</string>
-    <string name="stats_choose_player_message">Usa el campo de arriba para buscar un jugador por nombre o número EMA. Verás los resultados de ese jugador en los torneos que puedes ver.</string>
     <string name="country_n">País %1$s</string>
-    <string name="action_change">Cambiar</string>
     <string name="sign_in_enter_email">Escribe primero tu correo electrónico.</string>
     <string name="sign_in_reset_sent">Si existe una cuenta, hemos enviado las instrucciones para restablecer la contraseña a tu correo electrónico.</string>
     <string name="data_stale">Los datos no se actualizan desde hace %1$s. La app lo intenta de nuevo.</string>
@@ -144,7 +136,6 @@
     <string name="entry_hand_score">Puntuación de la mano</string>
     <string name="entry_chicken_limit">Una mano del pollo tiene 16 puntos o menos.</string>
     <string name="chicken_hand">Mano del pollo</string>
-    <string name="entry_last_hand">Última mano de la mesa</string>
     <string name="entry_back">Atrás</string>
     <string name="entry_numpad_delete">Borrar</string>
     <string name="entry_numpad_clear">Limpiar</string>
@@ -169,7 +160,6 @@
     <string name="entry_shared_multiple">Una penalización compartida debe ser múltiplo de 3.</string>
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">Pagada a los demás</string>
-    <string name="entry_from">a</string>
     <string name="changed_title">La mesa ha cambiado</string>
     <string name="changed_not_saved">Tu mano no se ha guardado. Comprueba abajo los datos del servidor.</string>
     <string name="changed_table_now">Mesa ahora</string>

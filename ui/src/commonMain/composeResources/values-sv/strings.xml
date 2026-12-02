@@ -276,7 +276,6 @@
     <string name="profile_delete_account_title">Radera ditt konto?</string>
     <string name="profile_delete_account_message">Ditt konto raderas för gott: inloggningen, e-postadressen, aliaset och fotot. Din EMA-spelare och dina turneringsresultat finns kvar. Det går inte att ångra.</string>
     <string name="profile_delete_account_confirm">Radera</string>
-    <string name="privacy_policy">Integritetspolicy</string>
     <string name="stat_best_hand_points">Flest poäng på en hand</string>
     <string name="stat_average_hands_per_table">Snitt händer per bord</string>
     <string name="app_switch_to_admin">Managerapp</string>
@@ -292,7 +291,6 @@
     <string name="rounds_round_n">Omgång %1$d</string>
     <string name="rounds_cumulative_note">Linjer: allt fram till varje omgång. Punkter: bara den omgången.</string>
     <string name="rounds_points_detail">Omgång %1$d · Bord %2$d · Plats %3$d · %4$s poäng · Resultat %5$d</string>
-    <string name="rounds_hands_detail">Omgång %1$d · %2$d av %3$d bord · %4$d händer · %5$d oavgjorda · %6$d straff</string>
     <string name="rounds_empty_detail">Omgång %1$d · Inget avslutat bord än</string>
     <string name="rounds_avg_hand_value">Snittvärde per hand</string>
     <string name="rounds_place_points_detail">Omgång %1$d · Plats %2$d av %3$d · %4$s bordspoäng</string>

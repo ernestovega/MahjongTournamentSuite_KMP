@@ -54,7 +54,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.at_least_one_hand_is_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.calculated_from_hands_trophies_show_the
-import mahjongtournamentsuite.adminapp.generated.resources.chicken
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.completed
 import mahjongtournamentsuite.adminapp.generated.resources.done

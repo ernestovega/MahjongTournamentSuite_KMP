@@ -528,7 +528,6 @@
     <string name="profile_delete_account_title">¿Eliminar tu cuenta?</string>
     <string name="profile_delete_account_message">Tu cuenta se elimina para siempre: el acceso, el correo, el alias y la foto. Tu jugador EMA y tus resultados de torneos se conservan. No se puede deshacer.</string>
     <string name="profile_delete_account_confirm">Eliminar</string>
-    <string name="privacy_policy">Política de privacidad</string>
     <string name="stat_best_hand_points">Más puntos en una mano</string>
     <string name="stat_average_hands_per_table">Media de manos por mesa</string>
     <string name="app_switch_to_admin">App de gestión</string>
@@ -544,7 +543,6 @@
     <string name="rounds_round_n">Ronda %1$d</string>
     <string name="rounds_cumulative_note">Líneas: acumulado hasta cada ronda. Puntos: solo esa ronda.</string>
     <string name="rounds_points_detail">Ronda %1$d · Mesa %2$d · Puesto %3$d · %4$s puntos · Score %5$d</string>
-    <string name="rounds_hands_detail">Ronda %1$d · %2$d de %3$d mesas · %4$d manos · %5$d empates · %6$d penalizaciones</string>
     <string name="rounds_empty_detail">Ronda %1$d · Aún sin mesas terminadas</string>
     <string name="rounds_avg_hand_value">Valor medio de la mano</string>
     <string name="rounds_place_points_detail">Ronda %1$d · Puesto %2$d de %3$d · %4$s puntos de mesa</string>

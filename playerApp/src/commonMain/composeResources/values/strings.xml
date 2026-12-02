@@ -29,21 +29,13 @@
     <string name="scope_players">Players</string>
     <string name="scope_me">Me</string>
     <string name="scope_my_tournaments">My tournaments</string>
-    <string name="scope_overall">Overall</string>
-    <string name="scope_by_tournaments">By tournaments</string>
     <string name="scope_player">Player</string>
-    <string name="stats_my_statistics">My statistics</string>
     <string name="stats_round_table">Round %1$d - Table %2$d</string>
     <string name="stats_title">Stats</string>
-    <string name="stats_unavailable">Your statistics are not available yet.</string>
     <string name="stats_empty_title">No statistics yet</string>
     <string name="stats_player_empty_message">This player has no statistics in this tournament yet.</string>
-    <string name="stats_player_field">Player (name or EMA number)</string>
     <string name="action_cancel">Cancel</string>
-    <string name="stats_choose_player_title">Choose a player</string>
-    <string name="stats_choose_player_message">Use the field above to search a player by name or EMA number. You see the results of that player in the tournaments that you can see.</string>
     <string name="country_n">Country %1$s</string>
-    <string name="action_change">Change</string>
     <string name="sign_in_enter_email">Enter your email address first.</string>
     <string name="sign_in_reset_sent">If an account exists, we sent password reset instructions to your email.</string>
     <string name="data_stale">The data has not updated for %1$s. The app tries again.</string>
@@ -144,7 +136,6 @@
     <string name="entry_hand_score">Hand score</string>
     <string name="entry_chicken_limit">A chicken hand has 16 points or less.</string>
     <string name="chicken_hand">Chicken hand</string>
-    <string name="entry_last_hand">Last hand of the table</string>
     <string name="entry_back">Back</string>
     <string name="entry_numpad_delete">Delete</string>
     <string name="entry_numpad_clear">Clear</string>
@@ -169,7 +160,6 @@
     <string name="entry_shared_multiple">A shared penalty must be a multiple of 3.</string>
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">Paid to the others</string>
-    <string name="entry_from">from</string>
     <string name="changed_title">The table changed</string>
     <string name="changed_not_saved">Your hand is not saved. Check the data of the server below.</string>
     <string name="changed_table_now">Table now</string>

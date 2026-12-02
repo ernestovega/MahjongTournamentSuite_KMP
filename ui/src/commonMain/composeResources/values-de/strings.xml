@@ -276,7 +276,6 @@
     <string name="profile_delete_account_title">Dein Konto löschen?</string>
     <string name="profile_delete_account_message">Dein Konto wird endgültig gelöscht: die Anmeldung, die E-Mail-Adresse, der Alias und das Foto. Dein EMA-Spieler und deine Turnierergebnisse bleiben erhalten. Das kann nicht rückgängig gemacht werden.</string>
     <string name="profile_delete_account_confirm">Löschen</string>
-    <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="stat_best_hand_points">Meiste Punkte mit einer Hand</string>
     <string name="stat_average_hands_per_table">Ø Hände pro Tisch</string>
     <string name="app_switch_to_admin">Manager-App</string>
@@ -292,7 +291,6 @@
     <string name="rounds_round_n">Runde %1$d</string>
     <string name="rounds_cumulative_note">Linien: alles bis zu jeder Runde. Punkte: nur diese Runde.</string>
     <string name="rounds_points_detail">Runde %1$d · Tisch %2$d · Platz %3$d · %4$s Punkte · Score %5$d</string>
-    <string name="rounds_hands_detail">Runde %1$d · %2$d von %3$d Tischen · %4$d Hände · %5$d Remis · %6$d Strafen</string>
     <string name="rounds_empty_detail">Runde %1$d · Noch kein beendeter Tisch</string>
     <string name="rounds_avg_hand_value">Ø Handwert</string>
     <string name="rounds_place_points_detail">Runde %1$d · Platz %2$d von %3$d · %4$s Tischpunkte</string>

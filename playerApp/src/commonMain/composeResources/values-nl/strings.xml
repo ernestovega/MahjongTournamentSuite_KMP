@@ -29,21 +29,13 @@
     <string name="scope_players">Spelers</string>
     <string name="scope_me">Ik</string>
     <string name="scope_my_tournaments">Mijn toernooien</string>
-    <string name="scope_overall">Totaal</string>
-    <string name="scope_by_tournaments">Per toernooi</string>
     <string name="scope_player">Speler</string>
-    <string name="stats_my_statistics">Mijn statistieken</string>
     <string name="stats_round_table">Ronde %1$d - Tafel %2$d</string>
     <string name="stats_title">Statistieken</string>
-    <string name="stats_unavailable">Je statistieken zijn nog niet beschikbaar.</string>
     <string name="stats_empty_title">Nog geen statistieken</string>
     <string name="stats_player_empty_message">Deze speler heeft nog geen statistieken in dit toernooi.</string>
-    <string name="stats_player_field">Speler (naam of EMA-nummer)</string>
     <string name="action_cancel">Annuleren</string>
-    <string name="stats_choose_player_title">Kies een speler</string>
-    <string name="stats_choose_player_message">Zoek met het veld hierboven een speler op naam of EMA-nummer. Je ziet de resultaten van die speler in de toernooien die jij kunt zien.</string>
     <string name="country_n">Land %1$s</string>
-    <string name="action_change">Wijzigen</string>
     <string name="sign_in_enter_email">Vul eerst je e-mailadres in.</string>
     <string name="sign_in_reset_sent">Als er een account bestaat, hebben we instructies om je wachtwoord te herstellen naar je e-mail gestuurd.</string>
     <string name="data_stale">De gegevens zijn al %1$s niet bijgewerkt. De app probeert het opnieuw.</string>
@@ -144,7 +136,6 @@
     <string name="entry_hand_score">Waarde van de hand</string>
     <string name="entry_chicken_limit">Een kippenhand heeft 16 punten of minder.</string>
     <string name="chicken_hand">Kippenhand</string>
-    <string name="entry_last_hand">Laatste hand van de tafel</string>
     <string name="entry_back">Terug</string>
     <string name="entry_numpad_delete">Wissen</string>
     <string name="entry_numpad_clear">Leegmaken</string>
@@ -169,7 +160,6 @@
     <string name="entry_shared_multiple">Een gedeelde straf moet een veelvoud van 3 zijn.</string>
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">Betaald aan de anderen</string>
-    <string name="entry_from">van</string>
     <string name="changed_title">De tafel is gewijzigd</string>
     <string name="changed_not_saved">Je hand is niet opgeslagen. Controleer hieronder de gegevens van de server.</string>
     <string name="changed_table_now">Tafel nu</string>
