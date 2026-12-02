@@ -1555,9 +1555,14 @@ class ScenarioOrganizerTest : AdminE2eTest() {
 
     /** A closed hand shows only its summary: its arrow opens it. */
     private fun openHand(handId: Int) {
-        if (c.onAllNodes(hasTestTag("hand-$handId-score"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) return
-        tapCell(handId, "toggle")
-        c.waitUntil(5_000) { c.onAllNodes(hasTestTag("hand-$handId-score"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val opened = { c.onAllNodes(hasTestTag("hand-$handId-score"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        // A tap while the table is drawn again after a poll does nothing (game day 2-dic): the editor taps again.
+        repeat(3) {
+            if (opened()) return
+            tapCell(handId, "toggle")
+            runCatching { c.waitUntil(8_000) { opened() } }
+        }
+        check(opened()) { "Hand $handId does not open" }
     }
 
     /**
