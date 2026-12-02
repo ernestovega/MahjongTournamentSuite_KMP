@@ -22,6 +22,9 @@ import platform.posix.usleep
  */
 @OptIn(ExperimentalForeignApi::class)
 object E2ePlatform {
+    /** The swipe from the left edge. */
+    const val hasSystemBack = true
+
     /** Null when no backend runs, as in the normal test run: then the end-to-end tests do nothing. */
     val backendUrl: String? = getenv("E2E_BACKEND_URL")?.toKString()?.ifBlank { null }
 

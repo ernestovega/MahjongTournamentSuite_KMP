@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import type { Request } from "express";
 
 import { HttpError } from "../httpError";
-import { rateLimit } from "./rateLimit";
+import { rateLimit, setRateLimitsOffForTests } from "./rateLimit";
 
 /** A request as Google forwards it: the caller's address at the end of X-Forwarded-For. */
 function request(forwardedFor: string): Request {
@@ -17,6 +17,18 @@ function call(limit: ReturnType<typeof rateLimit>, ip: string): unknown {
 }
 
 describe("rateLimit", () => {
+  it("lets every request pass while the limits are off for the end-to-end tests", () => {
+    const limit = rateLimit({ windowMs: 1000, max: 1, now: () => 0 });
+    setRateLimitsOffForTests(true);
+    try {
+      for (let i = 0; i < 5; i++) assert.equal(call(limit, "1.1.1.1"), undefined);
+    } finally {
+      setRateLimitsOffForTests(false);
+    }
+    assert.equal(call(limit, "1.1.1.1"), undefined);
+    assert.ok(call(limit, "1.1.1.1") instanceof HttpError);
+  });
+
   it("lets requests pass until the maximum and then answers 429", () => {
     const limit = rateLimit({ windowMs: 1000, max: 2, now: () => 0 });
 

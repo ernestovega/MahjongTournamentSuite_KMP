@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
 import kotlin.test.Test
 
 class PlayerTournamentTest : PlayerE2eTest() {
@@ -49,6 +50,7 @@ class PlayerTournamentTest : PlayerE2eTest() {
      */
     @Test
     fun backFromAnotherTabOpensTablesAndThenTheList() = e2e {
+        if (!E2ePlatform.hasSystemBack) return@e2e
         open()
         val tablesSelected = hasText("Tables", ignoreCase = true) and isSelected()
         c.clickButton("Ranking")

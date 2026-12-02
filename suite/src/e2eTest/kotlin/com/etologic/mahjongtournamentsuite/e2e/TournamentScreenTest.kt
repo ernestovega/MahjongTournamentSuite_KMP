@@ -33,7 +33,10 @@ class TournamentScreenTest : AdminE2eTest() {
     @Test
     fun adminSeesTournamentActionsInTheTopBar() = e2e {
         open("Test - Live ongoing tournament")
-        listOf("Back", "Timer", "Ranking", "QR", "More").forEach { c.waitForText(it) }
+        listOf("Back", "QR", "More").forEach { c.waitForText(it) }
+        // On the desktop and the web the Timer and the Ranking open their control screens.
+        c.waitForAnyText("Timer", "Timer Control")
+        c.waitForAnyText("Ranking", "Ranking Control")
         // The screens that are not used during the rounds are in the "More" menu.
         c.openMoreMenu()
         listOf("Players", "Tables IDs", "Stats", "EMA report").forEach { c.waitForText(it) }

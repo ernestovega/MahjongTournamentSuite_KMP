@@ -19,7 +19,7 @@ class PlayerSignInTest : PlayerE2eTest() {
         c.signIn(E2eAccounts.EDITOR)
         c.waitForText("What do you want to open?")
         c.clickButton("Player app")
-        c.waitForText("Test - Live ongoing tournament")
+        c.scrollListTo("Test - Live ongoing tournament")
         c.assertNoText("What do you want to open?")
     }
 

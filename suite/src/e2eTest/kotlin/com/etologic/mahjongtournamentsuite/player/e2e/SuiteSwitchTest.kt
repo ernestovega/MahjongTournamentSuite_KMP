@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
 import kotlin.test.Test
 
 /**
@@ -38,7 +39,8 @@ class SuiteSwitchTest : PlayerE2eTest() {
         c.waitForText("Manager app")
         c.onAllNodes(hasText("Manager app") and hasClickAction()).onLast().performClick()
         c.waitForText(ADMIN_LIST)
-        // Back on the first screen of the admin part returns to the player part.
+        // Back on the first screen of the admin part returns to the player part. The desktop has no back of the system.
+        if (!E2ePlatform.hasSystemBack) return@e2e
         c.pressBack()
         c.waitForText("Manager app")
         c.assertNoText(ADMIN_LIST)

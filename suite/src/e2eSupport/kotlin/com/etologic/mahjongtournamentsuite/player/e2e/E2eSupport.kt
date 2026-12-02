@@ -315,7 +315,8 @@ abstract class PlayerE2eTest {
     protected fun start(email: String, ready: String = "Test - Live ongoing tournament") {
         app.signInThroughFile(email)
         app.launch()
-        c.waitForText(ready)
+        // A long list of tournaments (a wide window shows them all) can have it further down.
+        c.scrollListTo(ready)
     }
 }
 

@@ -88,9 +88,9 @@ class PlayerStatisticsTest : PlayerE2eTest() {
         openMyStatistics()
         c.scrollListTo("Totals")
         c.waitForText("Totals")
-        // The seed gives the player 6 finished tables of 16 hands.
+        // The seed gives the player 5 played tables of 16 hands: 2 of test-large and rounds 1 to 3 of the live tournament.
         listOf("Tournaments", "Tables", "Hands").forEach { c.waitForText(it) }
-        c.waitForText("96")
+        c.waitForText("80")
     }
 
     @Test

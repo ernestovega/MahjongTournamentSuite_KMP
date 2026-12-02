@@ -11,16 +11,23 @@ import kotlin.test.Test
  * Control instead.
  */
 class RankingAndTimerTest : AdminE2eTest() {
-    private fun openRanking(tournament: String = "Test - Live ongoing tournament") {
+    /**
+     * Opens the ranking board. False on the desktop, where Ranking Control runs it instead: TimerAndRankingControlTest
+     * tests that one.
+     */
+    private fun openRanking(tournament: String = "Test - Live ongoing tournament"): Boolean {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
         c.openTournament(tournament)
         c.waitForTournamentScreen()
+        c.waitForAnyText("Ranking", "Ranking Control")
+        if (c.isOnScreen("Ranking Control")) return false
         c.clickButton("Ranking")
+        return true
     }
 
     @Test
     fun rankingShowsPagesAndControls() = e2e {
-        openRanking()
+        if (!openRanking()) return@e2e
         listOf("Start automatic paging", "Previous ranking list", "Next ranking list")
             .forEach { c.waitForText(it) }
         c.waitForText("1 / ", substring = true)
@@ -28,7 +35,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun rankingListsPlayersWithTeams() = e2e {
-        openRanking()
+        if (!openRanking()) return@e2e
         // The first three rows hide until the organizer shows them. Each row below says "NAME · team".
         c.waitForText("Jade", substring = true)
         c.waitForText("Honors", substring = true)
@@ -36,7 +43,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun nextAndPreviousPageChangeThePageNumber() = e2e {
-        openRanking()
+        if (!openRanking()) return@e2e
         c.waitForText("1 / ", substring = true)
         c.clickButton("Next ranking list")
         c.waitForText("2 / ", substring = true)
@@ -46,29 +53,34 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun automaticPagingCanStart() = e2e {
-        openRanking()
+        if (!openRanking()) return@e2e
         c.clickButton("Start automatic paging")
         c.waitForNoText("Start automatic paging")
     }
 
     @Test
     fun rankingOfFinishedTournamentOpens() = e2e {
-        openRanking("Test - Draws and penalties")
+        if (!openRanking("Test - Draws and penalties")) return@e2e
         c.waitForText("Start automatic paging")
     }
 
     /** The Timer opens from a tournament. Its round has not started, so it waits for the gong. */
-    private fun openTimer(account: String = E2eAccounts.ADMIN, tournament: String = UPCOMING) {
+    private fun openTimer(account: String = E2eAccounts.ADMIN, tournament: String = UPCOMING): Boolean {
         if (account == E2eAccounts.ADMIN) start(account, ready = PROFILE_BUTTON) else start(account)
         c.openTournament(tournament)
         c.waitForTournamentScreen()
+        c.waitForAnyText("Timer", "Timer Control")
+        if (c.isOnScreen("Timer Control")) return false
         c.clickButton("Timer")
+        return true
     }
 
     /** The tournament list opens a Timer without a tournament. It picks its round and never waits for a gong. */
     @Test
     fun theTournamentListOpensAnIndependentTimer() = e2e {
         start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
+        c.waitForAnyText("Timer", "Timer Control")
+        if (c.isOnScreen("Timer Control")) return@e2e
         c.clickButton("Timer")
         c.waitForText("Round 1")
         c.waitForText("Start timer")
@@ -81,7 +93,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun timerOfARoundNotStartedWaitsForTheGong() = e2e {
-        openTimer()
+        if (!openTimer()) return@e2e
         listOf("Round 1", "2:00:00", "Start timer", "Reset timer", "The round started earlier")
             .forEach { c.waitForText(it) }
         c.waitForText("Strike the gong when the round starts", substring = true)
@@ -91,7 +103,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun playStartsTheRoundOnTheServerAndPauseStopsIt() = e2e {
-        openTimer()
+        if (!openTimer()) return@e2e
         c.waitForText("2:00:00")
         c.clickButton("Start timer")
         c.waitForNoText("2:00:00")
@@ -106,7 +118,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun stopEndsTheRoundOnTheServerAfterAConfirmation() = e2e {
-        openTimer()
+        if (!openTimer()) return@e2e
         c.waitForText("2:00:00")
         // A round that has not started cannot stop.
         c.assertNoText("Stop the round")
@@ -125,7 +137,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun cancelingTheStopKeepsTheRoundRunning() = e2e {
-        openTimer()
+        if (!openTimer()) return@e2e
         c.clickButton("Start timer")
         c.waitForNoText("2:00:00")
         c.clickButton("Stop the round")
@@ -137,7 +149,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun aRoundInPlayOpensWithItsClock() = e2e {
-        openTimer(tournament = "Test - Live ongoing tournament")
+        if (!openTimer(tournament = "Test - Live ongoing tournament")) return@e2e
         // Round 4 of the live tournament started at its planned time, so the Timer opens on it and runs.
         c.waitForText("Round 4")
         c.waitForText("Pause timer")
@@ -145,7 +157,7 @@ class RankingAndTimerTest : AdminE2eTest() {
 
     @Test
     fun editorCanOpenTheTimer() = e2e {
-        openTimer(E2eAccounts.EDITOR, "Test - Live ongoing tournament")
+        if (!openTimer(E2eAccounts.EDITOR, "Test - Live ongoing tournament")) return@e2e
         c.waitForText("Pause timer")
     }
 

@@ -35,6 +35,7 @@ class PlayerHomeTest : PlayerE2eTest() {
      */
     @Test
     fun backFromAnotherTabOpensTheFirstTabAndStaysInTheApp() = e2e {
+        if (!E2ePlatform.hasSystemBack) return@e2e
         home(E2eAccounts.PLAYER)
         val inPlaySelected = hasText("In play", ignoreCase = true) and isSelected()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }

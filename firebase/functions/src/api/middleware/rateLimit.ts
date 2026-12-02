@@ -5,6 +5,16 @@ import { HttpError } from "../httpError";
 
 const MAX_TRACKED_CLIENTS = 5000;
 
+let limitsOff = false;
+
+/**
+ * Turns every limit off, for the local backend of the end-to-end tests: all their requests come from one address, and
+ * the UI tests of a platform sign in hundreds of times in a row.
+ */
+export function setRateLimitsOffForTests(off: boolean): void {
+  limitsOff = off;
+}
+
 /**
  * Limits the requests of one client address in a time window. The counters live in the memory of one function
  * instance, so this is a brake against bulk use and not an exact limit.
@@ -20,6 +30,10 @@ export function rateLimit(options: {
   const windows = new Map<string, { resetAt: number; count: number }>();
 
   return (req: Request, _res: Response, next: NextFunction): void => {
+    if (limitsOff) {
+      next();
+      return;
+    }
     const time = now();
     const key = options.key?.(req) ?? clientAddress(req);
     let entry = windows.get(key);

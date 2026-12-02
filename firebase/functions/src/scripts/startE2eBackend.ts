@@ -159,6 +159,12 @@ async function main(): Promise<void> {
     if (email.to.startsWith("fail")) throw new Error("The test mailbox refuses this address.");
     sentEmails.push(email);
   });
+  // Every test signs in, and all of them come from this computer: the limits per address would refuse them.
+  const { setRateLimitsOffForTests } = await import("../api/middleware/rateLimit");
+  setRateLimitsOffForTests(true);
+  // The support form writes to a test mailbox here: the real address is a secret of the server.
+  const { setSupportRecipientForTests } = await import("../services/supportService");
+  setSupportRecipientForTests("support@e2e.test");
   // The email to choose a password goes through the Google password API, which the emulator cannot replace.
   // The test mailbox takes it too, so tests can read it.
   const { setPasswordResetSenderForTests } = await import("../services/firebaseAuthRest");

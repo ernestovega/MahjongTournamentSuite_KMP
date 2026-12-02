@@ -98,6 +98,26 @@ class TournamentJourneyTest : AdminE2eTest() {
 
     /** Play on the Timer of the tournament. The Timer opens in its own window, which the test closes again. */
     private fun startRoundOnTheTimer(tournamentId: String, round: Int) {
+        // On the desktop and the web the clock runs from Timer Control: a tab for each round.
+        if (c.isOnScreen("Timer Control")) {
+            c.clickButton("Timer Control")
+            c.waitForText("Timer control")
+            if (round > 1) {
+                c.goToRound(round - 1)
+                c.settle()
+                if (c.isOnScreen("Pause timer")) {
+                    c.clickButton("Pause timer")
+                    c.waitForNoText("Pause timer")
+                }
+            }
+            c.goToRound(round)
+            c.clickButton("Start")
+            c.waitForText("Pause timer")
+            check(JourneyApi.hasClock(tournamentId, round)) { "Round $round has no clock on the server" }
+            c.clickButton("Back")
+            c.waitForTournamentScreen()
+            return
+        }
         c.clickButton("Timer")
         c.waitForAnyText("Start timer", "Pause timer")
         // The Timer opens on the round in play, and it hides the round arrows while its clock runs.

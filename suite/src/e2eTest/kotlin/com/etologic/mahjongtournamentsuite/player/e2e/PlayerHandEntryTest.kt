@@ -2,6 +2,12 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotEnabled
+import androidx.compose.ui.test.onFirst
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -104,6 +110,34 @@ class PlayerHandEntryTest : PlayerE2eTest() {
         listOf("Who discarded?", "Self-draw").forEach { c.waitForText(it) }
         c.pickPlayer(0)
         listOf("Hand score", "Chicken hand").forEach { c.waitForText(it) }
+    }
+
+    /** A self-drawn hand is never a chicken hand (Ernesto, 2026-12-01): the box is not there. */
+    @Test
+    fun aSelfDrawHasNoChickenHandBox() = e2e {
+        openActivePlayerTable()
+        c.clickButton("Add win")
+        c.pickPlayer(1)
+        c.clickButton("Self-draw")
+        c.waitForText("Hand score")
+        // The hands of the table keep their chicken icons: only the box goes.
+        c.onAllNodes(hasText("Chicken hand") and hasClickAction()).assertCountEquals(0)
+    }
+
+    /** A chicken hand has 16 points at most: with more the box turns off. */
+    @Test
+    fun theChickenHandBoxTurnsOffAbove16Points() = e2e {
+        openActivePlayerTable()
+        c.clickButton("Add win")
+        c.pickPlayer(1)
+        c.pickPlayer(0)
+        c.waitForText("Chicken hand")
+        c.typeHandScore("16")
+        c.onAllNodes(hasText("Chicken hand") and hasClickAction()).onFirst().assertIsEnabled()
+        c.typeHandScore("0")
+        c.waitUntil(timeoutMillis = 30_000) {
+            c.onAllNodes(hasText("Chicken hand") and hasClickAction() and isNotEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test

@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Density
 import com.etologic.mahjongtournamentsuite.data.platform.DesktopPlatform
 import com.etologic.mahjongtournamentsuite.player.PlayerProcessStateForTests
+import com.etologic.mahjongtournamentsuite.presentation.platform.DesktopSuite
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.setMain
@@ -18,6 +19,9 @@ import java.util.TimeZone
  * home folder of its own (`suite/build/e2e-home`), so the files of the app never touch the ones of the person.
  */
 object E2ePlatform {
+    /** The desktop has no back of the system: the screens go back with their own Back button. */
+    const val hasSystemBack = false
+
     /** Null when no backend runs, as in the normal test run: then the end-to-end tests do nothing. */
     val backendUrl: String? = System.getenv("E2E_BACKEND_URL")?.ifBlank { null }
 
@@ -49,6 +53,8 @@ object E2ePlatform {
         // The test presses buttons from its own thread. The navigation library wants the main thread, so on the
         // desktop the test thread counts as the main one, like the other Compose tests of the desktop do.
         Dispatchers.setMain(Dispatchers.Unconfined)
+        // Both parts in one app, as the desktop app ships (`:suite`): a player session goes to the player part.
+        DesktopSuite.isSuite = true
         useBackend(backendUrl ?: return)
         check(System.getProperty("user.home").orEmpty().contains("e2e-home")) { "The end-to-end tests need the home folder of the build (suite/build.gradle.kts)" }
         appFolder().deleteRecursively()

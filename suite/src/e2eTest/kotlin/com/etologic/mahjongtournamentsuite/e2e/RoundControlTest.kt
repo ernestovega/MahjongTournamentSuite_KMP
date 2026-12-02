@@ -24,6 +24,23 @@ class RoundControlTest : AdminE2eTest() {
         c.openRoundControl()
     }
 
+    /**
+     * Opens the clock of the rounds: in Round control on a phone and a tablet, in Timer Control on the desktop and the
+     * web, where Round control keeps only the tables.
+     */
+    private fun openRoundClock(tournament: String = LIVE) {
+        start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
+        c.openTournament(tournament)
+        c.waitForTournamentScreen()
+        c.waitForAnyText("Timer", "Timer Control")
+        if (c.isOnScreen("Timer Control")) {
+            c.clickButton("Timer Control")
+            c.waitForText("Timer control")
+        } else {
+            c.openRoundControl()
+        }
+    }
+
     private fun controls(tournamentId: String): JSONArray = E2eApi.call("GET", "/public/tournaments/$tournamentId/round-clocks", null).json().getJSONArray("roundControls")
 
     private fun clocks(tournamentId: String): JSONArray = E2eApi.call("GET", "/public/tournaments/$tournamentId/round-clocks", null).json().getJSONArray("roundClocks")
@@ -111,7 +128,7 @@ class RoundControlTest : AdminE2eTest() {
 
     @Test
     fun startRunsTheClockOfARoundWithoutTheTimer() = e2e {
-        openRoundControl(UPCOMING)
+        openRoundClock(UPCOMING)
         c.waitForText("Not started")
         c.waitForText("2:00:00")
         c.clickButton("Start")
@@ -128,7 +145,7 @@ class RoundControlTest : AdminE2eTest() {
     /** One round at a time: round 5 cannot start while round 4 is in play, and the screen says to stop it first. */
     @Test
     fun aStartWhileTheRoundBeforePlaysIsRefusedAndSaysWhy() = e2e {
-        openRoundControl()
+        openRoundClock()
         c.goToRound(5)
         c.waitForText("Not started")
         c.clickButton("Start")
@@ -143,7 +160,7 @@ class RoundControlTest : AdminE2eTest() {
      */
     @Test
     fun afterAStopTheStartOfTheNextRoundClosesTheOpenTablesFirst() = e2e {
-        openRoundControl()
+        openRoundClock()
         c.waitForText("Stop the round")
         c.clickButton("Stop the round")
         c.waitForText("Stop the round?")
@@ -168,7 +185,7 @@ class RoundControlTest : AdminE2eTest() {
         start(E2eAccounts.EDITOR)
         c.openTournament(LIVE)
         c.waitForTournamentScreen()
-        c.waitForText("Timer")
+        c.waitForAnyText("Timer", "Timer Control")
         c.openRoundControl()
     }
 

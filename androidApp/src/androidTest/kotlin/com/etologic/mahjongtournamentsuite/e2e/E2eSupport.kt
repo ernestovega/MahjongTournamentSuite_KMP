@@ -484,6 +484,9 @@ fun ComposeTestRule.openRoundControl() {
  * Android always runs them against the local backend of the instrumentation arguments.
  */
 object E2ePlatform {
+    /** The back button of Android. */
+    const val hasSystemBack = true
+
     val backendUrl: String = E2E_BACKEND_URL
 
     val waitMs: Long = WAIT_MS
