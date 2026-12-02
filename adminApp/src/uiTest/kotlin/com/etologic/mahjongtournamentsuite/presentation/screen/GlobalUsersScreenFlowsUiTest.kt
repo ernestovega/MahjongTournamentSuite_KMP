@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onAllNodesWithText
@@ -371,8 +372,10 @@ class GlobalUsersScreenFlowsUiTest {
     fun theRoleFilterShowsOnlyTheAccountsOfTheChosenRoles() = runComposeUiTest {
         show(world(me, ann, ed))
         awaitText("ed@example.test")
-        // The role buttons come above the list, so the first "Editor" is the button.
-        onAllNodes(hasClickAction() and hasText("Editor"))[0].scrollToAndClick()
+        // The role buttons are in the filters page, which opens over the list, so the last "Editor" is the button.
+        onNode(hasTestTag(FILTERS_BUTTON_TAG)).scrollToAndClick()
+        waitForIdle()
+        onAllNodes(hasClickAction() and hasText("Editor")).onLast().scrollToAndClick()
         waitForIdle()
         assertEquals(0, count("ann@example.test"))
         onNodeWithText("ed@example.test").assertExists()

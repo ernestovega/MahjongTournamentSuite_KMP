@@ -161,7 +161,7 @@ class ActivityScreenUiTest {
         show()
         onNodeWithText("Player 123").assertExists()
         // The origin filter chip and the row of the table save.
-        onAllNodesWithText("Player app").assertCountEquals(2)
+        onAllNodesWithText("Player app").assertCountEquals(1)
         onNodeWithText("Madrid Open · Round 2 · Table 4").assertExists()
         onNodeWithText("Lucía Martín · Hugo García · Claire Dubois · Jonas Becker").assertExists()
         onNodeWithText("Player assigned").assertExists()

@@ -628,7 +628,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                     title = stringResource(Res.string.ema_number),
                                     enabled = canEditEmaNumber && !saving,
                                     singleLine = true,
-                                    modifier = Modifier.fillMaxWidth().focusRequester(editFocusRequester),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    fieldModifier = Modifier.focusRequester(editFocusRequester),
                                 )
                                 MtsOutlinedTextField(
                                     value = firstName,
@@ -721,7 +722,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                     },
                                     title = stringResource(Res.string.ema_number),
                                     singleLine = true,
-                                    modifier = Modifier.fillMaxWidth().focusRequester(newEmaFocusRequester),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    fieldModifier = Modifier.focusRequester(newEmaFocusRequester),
                                 )
                                 MtsOutlinedTextField(
                                     value = newFirstName,

@@ -31,7 +31,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
  */
 @Composable
 internal fun FiltersButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(onClick = onClick, modifier = modifier.testTag(FILTERS_BUTTON_TAG)) {
+    OutlinedButton(onClick = onClick, modifier = modifier, buttonModifier = Modifier.testTag(FILTERS_BUTTON_TAG)) {
         Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
         ButtonText(
             if (activeCount == 0) stringResource(Res.string.players_filters) else stringResource(Res.string.players_filters_count, activeCount),
@@ -56,7 +56,7 @@ internal fun FiltersPage(
         title = stringResource(Res.string.players_filters),
         onBack = onBack,
         bottomBar = {
-            Button(onClick = onBack, modifier = Modifier.fillMaxWidth().testTag(FILTERS_SHOW_TAG)) {
+            Button(onClick = onBack, modifier = Modifier.fillMaxWidth(), buttonModifier = Modifier.fillMaxWidth().testTag(FILTERS_SHOW_TAG)) {
                 ButtonText(if (shownCount != null) stringResource(Res.string.filters_show_n, shownCount) else stringResource(Res.string.filters_show))
             }
         },

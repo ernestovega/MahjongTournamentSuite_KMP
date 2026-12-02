@@ -312,7 +312,8 @@ internal fun ManageUserDialog(
                             singleLine = true,
                             enabled = !saving && canChangeEmail && !emailHidden,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                            modifier = Modifier.fillMaxWidth().focusRequester(emailFocus),
+                            modifier = Modifier.fillMaxWidth(),
+                            fieldModifier = Modifier.focusRequester(emailFocus),
                         )
                         MtsOutlinedTextField(
                             value = alias,

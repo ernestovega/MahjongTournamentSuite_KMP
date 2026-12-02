@@ -499,11 +499,11 @@ class RoleGatingUiTest {
         onNodeWithText("New user").scrollToAndClick()
         waitForIdle()
 
-        // The role is Player and cannot change: the field opens no menu, so only the role filter and the row of Ed say Editor.
+        // The role is Player and cannot change: the field opens no menu, so only the row of Ed says Editor (the role filter is in the filters page).
         onNodeWithText("Confirm email").assertExists()
         onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
-        onAllNodesWithText("Editor").assertCountEquals(2)
+        onAllNodesWithText("Editor").assertCountEquals(1)
     }
 
     @Test
@@ -516,8 +516,8 @@ class RoleGatingUiTest {
         onNodeWithText("Global role").scrollToAndClick()
         waitForIdle()
 
-        // A club admin never creates a super admin: only the role filter and the row of Boss say Super Admin.
-        onAllNodesWithText("Super Admin").assertCountEquals(2)
+        // A club admin never creates a super admin: only the row of Boss says Super Admin (the role filter is in the filters page).
+        onAllNodesWithText("Super Admin").assertCountEquals(1)
         onAllNodesWithText("Club Admin").onLast().scrollToAndClick()
         waitForIdle()
         onNodeWithText("Add an organization").assertExists()

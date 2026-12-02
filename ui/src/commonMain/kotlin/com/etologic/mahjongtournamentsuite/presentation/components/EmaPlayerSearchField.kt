@@ -88,7 +88,9 @@ fun EmaPlayerSearchField(
             supportingText = supportingText?.let { { Text(it) } },
             singleLine = true,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            // The focus, the keys and the tag go on the field itself, also when its title is above it.
+            fieldModifier = Modifier
                 .let { if (focusRequester != null) it.focusRequester(focusRequester) else it }
                 // Enter picks the first player that can be picked, so a keyboard needs no mouse.
                 .onPreviewKeyEvent { event ->

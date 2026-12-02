@@ -650,7 +650,8 @@ internal fun TeamEditorDialog(
                             onValueChange = { if (it.length <= 80) name = it },
                             title = stringResource(Res.string.team_name),
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth().focusRequester(nameFocusRequester),
+                            modifier = Modifier.fillMaxWidth(),
+                            fieldModifier = Modifier.focusRequester(nameFocusRequester),
                         )
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

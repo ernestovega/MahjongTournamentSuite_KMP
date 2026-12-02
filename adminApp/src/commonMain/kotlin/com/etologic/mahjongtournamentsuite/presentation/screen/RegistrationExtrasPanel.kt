@@ -411,7 +411,8 @@ internal fun RegistrationExtraDialog(
                             onValueChange = { title = it.take(RegistrationExtra.MAX_TITLE_LENGTH) },
                             title = stringResource(Res.string.regx_question),
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth().testTag("registration-extra-title"),
+                            modifier = Modifier.fillMaxWidth(),
+                            fieldModifier = Modifier.testTag("registration-extra-title"),
                         )
                         MtsOutlinedTextField(
                             value = description,
@@ -456,8 +457,8 @@ internal fun RegistrationExtraDialog(
                         }
                         when (type) {
                             RegistrationExtraType.YES_NO -> Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                PriceField(stringResource(Res.string.regx_price_yes), yesPrice, { yesPrice = it }, currency, Modifier.weight(1f).testTag("registration-extra-price-yes"))
-                                PriceField(stringResource(Res.string.regx_price_no), noPrice, { noPrice = it }, currency, Modifier.weight(1f).testTag("registration-extra-price-no"))
+                                PriceField(stringResource(Res.string.regx_price_yes), yesPrice, { yesPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-yes")
+                                PriceField(stringResource(Res.string.regx_price_no), noPrice, { noPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-no")
                             }
                             RegistrationExtraType.ONE, RegistrationExtraType.MANY -> {
                                 options.forEachIndexed { index, option ->
@@ -467,9 +468,10 @@ internal fun RegistrationExtraDialog(
                                             onValueChange = { option.label = it.take(RegistrationExtra.MAX_OPTION_LENGTH) },
                                             title = stringResource(Res.string.regx_option, index + 1),
                                             singleLine = true,
-                                            modifier = Modifier.weight(1.4f).testTag("registration-extra-option-$index"),
+                                            modifier = Modifier.weight(1.4f),
+                                            fieldModifier = Modifier.testTag("registration-extra-option-$index"),
                                         )
-                                        PriceField(stringResource(Res.string.regx_option_price), option.price, { option.price = it }, currency, Modifier.weight(1f).testTag("registration-extra-option-price-$index"))
+                                        PriceField(stringResource(Res.string.regx_option_price), option.price, { option.price = it }, currency, Modifier.weight(1f), "registration-extra-option-price-$index")
                                         FocusedIconButton(onClick = { options.removeAt(index) }, enabled = options.size > 2) {
                                             Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.regx_remove_option))
                                         }
@@ -545,7 +547,7 @@ internal fun RegistrationExtraDialog(
 }
 
 @Composable
-private fun PriceField(label: String, value: String, onChange: (String) -> Unit, currency: String, modifier: Modifier) {
+private fun PriceField(label: String, value: String, onChange: (String) -> Unit, currency: String, modifier: Modifier, tag: String) {
     MtsOutlinedTextField(
         value = value,
         onValueChange = { typed -> onChange(typed.filter { it.isDigit() || it == ',' || it == '.' || it == '-' }.take(10)) },
@@ -555,6 +557,7 @@ private fun PriceField(label: String, value: String, onChange: (String) -> Unit,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         modifier = modifier,
+        fieldModifier = Modifier.testTag(tag),
     )
 }
 

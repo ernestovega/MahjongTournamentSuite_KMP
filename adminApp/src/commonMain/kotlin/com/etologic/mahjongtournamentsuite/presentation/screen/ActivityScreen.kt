@@ -187,8 +187,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 
 private val WhenColumnWidth = 150.dp
 
-/** From this width, the filters take two columns. Below it, for example on a phone, they take one. */
-private val WIDE_FILTERS_MIN_WIDTH = 720.dp
+/**
+ * From this width, the filters take two columns. Below it, for example on a phone, they take one. The filters page is
+ * at most 720 dp wide and has margins, so its chips show from a medium width.
+ */
+private val WIDE_FILTERS_MIN_WIDTH = 560.dp
 private val FILTER_COLUMN_GAP = 24.dp
 private const val MILLIS_PER_MINUTE = 60_000L
 

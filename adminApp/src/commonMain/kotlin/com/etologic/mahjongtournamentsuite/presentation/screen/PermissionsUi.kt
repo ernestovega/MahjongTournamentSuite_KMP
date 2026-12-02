@@ -498,7 +498,8 @@ internal fun RoleEditorDialog(
                                     supportingText = if (taken) ({ Text(stringResource(Res.string.role_name_taken)) }) else null,
                                     singleLine = true,
                                     enabled = !saving,
-                                    modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    fieldModifier = Modifier.focusRequester(nameFocus),
                                 )
                                 SelectField(
                                     label = stringResource(Res.string.role_base),
@@ -708,7 +709,8 @@ internal fun NewRoleNameDialog(
                         supportingText = if (taken) ({ Text(stringResource(Res.string.role_name_taken)) }) else null,
                         singleLine = true,
                         enabled = !saving,
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                        modifier = Modifier.fillMaxWidth(),
+                        fieldModifier = Modifier.focusRequester(focus),
                     )
                 },
                 confirmButton = {

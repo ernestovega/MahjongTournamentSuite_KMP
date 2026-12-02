@@ -91,12 +91,14 @@ fun MtsOutlinedTextField(
     interactionSource: MutableInteractionSource? = null,
     shape: Shape = OutlinedTextFieldDefaults.shape,
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
+    /** Modifiers of the field itself, such as a focus requester or a test tag, also when its title is above it. */
+    fieldModifier: Modifier = Modifier,
 ) {
     @Composable
-    fun Field(fieldModifier: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
+    fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = fieldModifier,
+        modifier = fieldLayout,
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
@@ -119,12 +121,12 @@ fun MtsOutlinedTextField(
         colors = colors,
     )
     when {
-        title == null -> Field(modifier, label)
+        title == null -> Field(modifier.then(fieldModifier), label)
         LocalFieldTitlesAbove.current -> Column(modifier) {
             FieldTitle(title, required)
-            Field(Modifier.fillMaxWidth().semantics { text = AnnotatedString(title) }, null)
+            Field(Modifier.fillMaxWidth().semantics { text = AnnotatedString(title) }.then(fieldModifier), null)
         }
-        else -> Field(modifier) { InsideLabel(title, required) }
+        else -> Field(modifier.then(fieldModifier)) { InsideLabel(title, required) }
     }
 }
 
@@ -159,12 +161,14 @@ fun MtsOutlinedTextField(
     interactionSource: MutableInteractionSource? = null,
     shape: Shape = OutlinedTextFieldDefaults.shape,
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
+    /** Modifiers of the field itself, such as a focus requester or a test tag, also when its title is above it. */
+    fieldModifier: Modifier = Modifier,
 ) {
     @Composable
-    fun Field(fieldModifier: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
+    fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = fieldModifier,
+        modifier = fieldLayout,
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
@@ -187,11 +191,11 @@ fun MtsOutlinedTextField(
         colors = colors,
     )
     when {
-        title == null -> Field(modifier, label)
+        title == null -> Field(modifier.then(fieldModifier), label)
         LocalFieldTitlesAbove.current -> Column(modifier) {
             FieldTitle(title, required)
-            Field(Modifier.fillMaxWidth().semantics { text = AnnotatedString(title) }, null)
+            Field(Modifier.fillMaxWidth().semantics { text = AnnotatedString(title) }.then(fieldModifier), null)
         }
-        else -> Field(modifier) { InsideLabel(title, required) }
+        else -> Field(modifier.then(fieldModifier)) { InsideLabel(title, required) }
     }
 }
