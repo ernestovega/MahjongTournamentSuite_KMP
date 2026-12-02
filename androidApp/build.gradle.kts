@@ -84,6 +84,10 @@ android {
     // staging app.
     testBuildType = providers.gradleProperty("mts.testBuildType").orNull ?: "debug"
 
+    // The end-to-end tests are the same ones as on iOS and the desktop (suite/src/e2eTest). This folder holds their
+    // Android harness (src/androidTest: E2eSupport, E2eApi, JourneyApi) and the tests of rehearsals and scenarios.
+    sourceSets["androidTest"].kotlin.directories += "../suite/src/e2eTest/kotlin"
+
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
         animationsDisabled = true
@@ -110,6 +114,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.test.espresso.intents)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    // kotlin.test.Test of the shared tests is org.junit.Test on Android.
+    androidTestImplementation(libs.kotlin.test.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     "stagingImplementation"(libs.androidx.compose.ui.test.manifest)
     // The one Android app of the suite holds both applications. See SuiteRoot.

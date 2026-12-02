@@ -384,6 +384,9 @@ abstract class AdminE2eTest {
 
     protected val c get() = app.compose
 
+    /** Runs a test. On Android the rules of the class give each test a clean app; the shared tests call it as on iOS. */
+    protected fun e2e(block: () -> Unit) = block()
+
     /** Starts the app with a saved session of the account. [ready] is a text that shows when the first screen has loaded. */
     protected fun start(email: String, ready: String = "Test - Live ongoing tournament") {
         app.signInThroughFile(email)
@@ -475,3 +478,43 @@ fun ComposeTestRule.openRoundControl() {
         }
     }
 }
+
+/**
+ * What the shared end-to-end tests (suite/src/e2eTest) need from the platform, as E2ePlatform of iOS and the desktop.
+ * Android always runs them against the local backend of the instrumentation arguments.
+ */
+object E2ePlatform {
+    val backendUrl: String = E2E_BACKEND_URL
+
+    val waitMs: Long = WAIT_MS
+
+    /** Points the app at [url], the local backend or, in a test of a backend that does not answer, another address. */
+    fun useBackend(url: String) {
+        // The emulator reaches the computer at 10.0.2.2, not 127.0.0.1.
+        BackendUrlOverride.functionsBaseUrl = url.replace("127.0.0.1", "10.0.2.2")
+    }
+
+    fun sleep(millis: Long) = Thread.sleep(millis)
+
+    fun timeZoneId(): String = java.util.TimeZone.getDefault().id
+}
+
+/** The back of the system. */
+fun ComposeTestRule.pressBack() {
+    waitForIdle()
+    androidx.test.espresso.Espresso.pressBack()
+    waitForIdle()
+}
+
+/** The clock of the device in milliseconds, for the waits of the tests. */
+fun currentTimeMillis(): Long = System.currentTimeMillis()
+
+/** Today as the date fields show it. */
+fun todayDdMmYyyy(): String = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ROOT).format(java.util.Date())
+
+/** A text field has the focus, so the keyboard of the device shows. */
+fun ComposeTestRule.keyboardShown(): Boolean =
+    onAllNodes(androidx.compose.ui.test.isFocused() and hasSetTextAction()).fetchSemanticsNodes().isNotEmpty()
+
+/** On Android the local backend always runs, so [block] always runs. */
+fun onlyWithBackend(block: () -> Unit) = block()

@@ -51,6 +51,8 @@ kotlin {
             // The end-to-end tests of src/e2eTest run on the desktop too, against the local test backend
             // (E2E_BACKEND_URL). Without it they do nothing, so the normal test run skips them.
             kotlin.srcDir("src/e2eTest/kotlin")
+            // The harness of iOS and the desktop. Android has its own (androidApp/src/androidTest) for the same tests.
+            kotlin.srcDir("src/e2eSupport/kotlin")
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(compose.desktop.currentOs)
@@ -72,6 +74,8 @@ kotlin {
             // The end-to-end tests of the whole app against the local test backend (docs/ios-release.md). They do
             // nothing without the backend, so the normal test run skips them.
             kotlin.srcDir("src/e2eTest/kotlin")
+            // The harness of iOS and the desktop. Android has its own (androidApp/src/androidTest) for the same tests.
+            kotlin.srcDir("src/e2eSupport/kotlin")
             dependencies {
                 implementation(libs.kotlin.test)
                 implementation(libs.compose.ui.test)

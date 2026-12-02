@@ -169,6 +169,7 @@ private fun hasLabel(text: String, substring: Boolean = false): SemanticsMatcher
     hasText(text, substring = substring) or hasContentDescription(text, substring = substring) or hasClickLabel(text)
 
 fun ComposeTestRule.clickButton(text: String) {
+    if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true) && !text.equals(TABLE_REMINDER_LATER, ignoreCase = true)) closeTableReminder()
     // On a phone the keyboard can cover the button.
     runCatching { androidx.test.espresso.Espresso.closeSoftKeyboard() }
     val label = hasLabel(text)
@@ -291,6 +292,9 @@ abstract class PlayerE2eTest {
 
     protected val c get() = app.compose
 
+    /** Runs a test. On Android the rules of the class give each test a clean app; the shared tests call it as on iOS. */
+    protected fun e2e(block: () -> Unit) = block()
+
     /** Starts the app with a saved session of the account. [ready] is a text that shows when the first screen has loaded. */
     protected fun start(email: String, ready: String = "Test - Live ongoing tournament") {
         app.signInThroughFile(email)
@@ -355,3 +359,26 @@ fun ComposeTestRule.typeHandScore(score: String) {
         waitForIdle()
     }
 }
+
+/** Closes the "Go to my table" notice of a player whose round plays, with its Later button, when it shows. */
+fun ComposeTestRule.closeTableReminder() {
+    // The floating button that stays while the round plays says "Go to my table" too, but has no Later next to it.
+    val later = hasText(TABLE_REMINDER_LATER, ignoreCase = true) and hasClickAction()
+    val reminder = later and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasAnyDescendant(hasText(TABLE_REMINDER_GO, ignoreCase = true) and hasClickAction()))
+    if (onAllNodes(reminder).fetchSemanticsNodes().isEmpty()) return
+    onAllNodes(reminder).onLast().tap()
+    runCatching { waitUntil(WAIT_MS) { onAllNodes(reminder).fetchSemanticsNodes().isEmpty() } }
+}
+
+private const val TABLE_REMINDER_GO = "Go to my table"
+private const val TABLE_REMINDER_LATER = "Later"
+
+/** The back of the system. */
+fun ComposeTestRule.pressBack() {
+    waitForIdle()
+    androidx.test.espresso.Espresso.pressBack()
+    waitForIdle()
+}
+
+/** On Android the local backend always runs, so [block] always runs. */
+fun onlyWithBackend(block: () -> Unit) = block()
