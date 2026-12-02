@@ -131,7 +131,7 @@ export function registrationsRouter(): Router {
     res.status(200).json({ ok: true });
   }));
 
-  // The person from another country writes the EMA number that its federation gave it. The organization gets an email.
+  // The person without an EMA number writes the one that its federation gave it. The organization gets an email.
   router.put("/:tournamentId/me/ema", personMailLimit, allMailLimit, handle(async (req, res, caller) => {
     res.status(200).json(await setOwnEmaNumber({ ...caller, emaId: body(req).emaId }));
   }));
@@ -181,11 +181,6 @@ export function registrationsRouter(): Router {
         foodRestrictions: input.foodRestrictions,
         consent: input.consent === true,
         extras: input.extras,
-        nationalId: input.nationalId,
-        address: input.address,
-        postalCode: input.postalCode,
-        phone: input.phone,
-        photo: input.photo,
         language: caller.language,
       }));
       return;

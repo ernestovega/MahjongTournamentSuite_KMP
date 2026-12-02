@@ -1421,15 +1421,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="reg_ema_pending">EMA en attente</string>
     <string name="reg_problem_ema_pending">Numéro EMA en attente.</string>
     <string name="reg_choose_new_ema">Choisir le nouveau joueur EMA</string>
-    <string name="reg_ema_request_title">Données pour l'inscription à l'EMA</string>
-    <string name="reg_ema_request_hint">Envoyez-les à la fédération. Quand le numéro arrive, ajoutez la personne dans les joueurs EMA et choisissez-la ici : elle reçoit un e-mail avec son numéro.</string>
-    <string name="reg_ema_self_managed">D'un autre pays : la personne obtient le numéro EMA auprès de sa propre association ou fédération. S'il n'est pas arrivé à la clôture des inscriptions, rien ne se fait automatiquement : c'est vous qui décidez si elle reste.</string>
-    <string name="reg_national_id">Pièce d'identité</string>
-    <string name="reg_address">Adresse</string>
-    <string name="reg_postal_code">Code postal</string>
-    <string name="reg_phone">Téléphone</string>
-    <string name="reg_photo">Photo</string>
-    <string name="reg_no_photo">Pas de photo</string>
+    <string name="reg_ema_self_managed">Le numéro EMA est en attente : la personne le demande en privé à sa fédération et l'indique dans son inscription. Vous pouvez aussi l'écrire ici quand il arrive. S'il n'est pas arrivé à la clôture des inscriptions, rien ne se fait automatiquement : c'est vous qui décidez si elle reste.</string>
     <string name="logo_change">Changer le logo</string>
     <string name="organization_logo_hint">JPEG ou PNG, jusqu’à 2 Mo.</string>
     <string name="organization_color_info">Les tournois organisés par cette organisation affichent son logo et cette couleur.</string>

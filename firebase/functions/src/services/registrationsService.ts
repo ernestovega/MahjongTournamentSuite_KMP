@@ -7,7 +7,7 @@ import { bumpGlobalDataVersion } from "./dataVersionsService";
 import type { Language } from "./i18n";
 import { LANGUAGES } from "./i18n";
 import { sendEmail } from "./mailService";
-import { EMA_PLAYER_REGISTRY_COLLECTION, listHiddenEmaIds, publicPhotoOf, readAccountPhoto, storePhotoFile, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
+import { EMA_PLAYER_REGISTRY_COLLECTION, listHiddenEmaIds, publicPhotoOf, readAccountPhoto, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
 import { threeLetterCountryCodeToIso2, WORLD_COUNTRY_CODES } from "./countryCodes";
 import { readSpreadsheetRecords } from "./playerImport";
 import {
@@ -36,7 +36,6 @@ import {
   emaRequestEmail,
   organizationCloseReportEmail,
   organizationEmaSentEmail,
-  type EmaRequestDetails,
 } from "./registrationEmaEmails";
 import {
   extrasAddedEmail,
@@ -90,14 +89,6 @@ export type StoredRegistration = {
   fileEmaId: string | null;
   /** The answers to the extra options, as the document keeps them: [readExtraAnswers] checks them against the fields. */
   extras: unknown;
-  /**
-   * Registered without an EMA number ([EMA_PENDING] in [problems]) by a person from another country than the
-   * tournament: it gets the number itself. Nobody is removed at the close for a missing number: the organization decides
-   * before the draw (reportAtClose).
-   */
-  emaSelfManaged: boolean;
-  /** The details for the EMA registration of a person from the country of the tournament. Only the organizers see them. */
-  emaRequest: EmaRequestDetails | null;
 };
 
 /**
@@ -161,9 +152,6 @@ export type AdminRegistration = Omit<PublicRegistration, "status"> & {
   fileEmaId: string | null;
   /** The answers to the extra options. Private. */
   extras: ExtraAnswers;
-  /** Only with [emaPending]: see [StoredRegistration.emaSelfManaged] and [StoredRegistration.emaRequest]. */
-  emaSelfManaged?: boolean;
-  emaRequest?: EmaRequestDetails | null;
 };
 
 export type OwnRegistration = Omit<PublicRegistration, "status"> & {
@@ -176,8 +164,6 @@ export type OwnRegistration = Omit<PublicRegistration, "status"> & {
   sharedEmail: boolean;
   /** The answers to the extra options. Private. */
   extras: ExtraAnswers;
-  /** Only with [emaPending]: the person gets its EMA number itself, and writes it here when it has it. */
-  emaSelfManaged?: boolean;
 };
 
 const REGISTRATIONS = "registrations";
@@ -236,20 +222,6 @@ function toStored(doc: FirebaseFirestore.DocumentSnapshot): StoredRegistration {
     problems: Array.isArray(doc.get("problems")) ? (doc.get("problems") as unknown[]).map(String) : [],
     fileEmaId: typeof doc.get("fileEmaId") === "string" ? String(doc.get("fileEmaId")) : null,
     extras: doc.get("extras") ?? null,
-    emaSelfManaged: doc.get("emaSelfManaged") === true,
-    emaRequest: readEmaRequest(doc.get("emaRequest")),
-  };
-}
-
-function readEmaRequest(value: unknown): EmaRequestDetails | null {
-  if (value == null || typeof value !== "object") return null;
-  const map = value as Record<string, unknown>;
-  return {
-    nationalId: String(map.nationalId ?? ""),
-    address: String(map.address ?? ""),
-    postalCode: String(map.postalCode ?? ""),
-    phone: String(map.phone ?? ""),
-    photoUrl: typeof map.photoUrl === "string" && map.photoUrl !== "" ? map.photoUrl : null,
   };
 }
 
@@ -481,7 +453,6 @@ export async function adminRegistrations(tournamentId: string): Promise<{
         problems: registration.problems,
         fileEmaId: registration.fileEmaId,
         extras: answersOf(tournament, registration),
-        ...(isEmaPending(registration) ? { emaSelfManaged: registration.emaSelfManaged, emaRequest: registration.emaRequest } : {}),
       };
     }),
     teams: await listTeams(tournament, nonPending),
@@ -805,7 +776,6 @@ async function ownView(tournament: TournamentForRegistrations, registration: Sto
     manageToken: registration.manageToken,
     sharedEmail: registration.email !== "" && all.some((other) => other.emaId !== registration.emaId && other.email === registration.email),
     extras: answersOf(tournament, registration),
-    ...(isEmaPending(registration) ? { emaSelfManaged: registration.emaSelfManaged } : {}),
   };
 }
 
@@ -839,18 +809,16 @@ export async function confirmRegistration(params: { tournamentId: string; token:
 /** The paragraph about the pending EMA number in the emails of the person, or nothing. */
 function emaNoteOf(tournament: TournamentForRegistrations, registration: StoredRegistration): string | undefined {
   if (!isEmaPending(registration)) return undefined;
-  return emaPendingParagraph(registration.language, { selfManaged: registration.emaSelfManaged, closesOn: tournament.settings.closesOn });
+  return emaPendingParagraph(registration.language, { closesOn: tournament.settings.closesOn });
 }
 
-/** The organization learns that a person without an EMA number has a place, with the details for the federation. */
+/** The organization learns that a person without an EMA number has a place, and asks its federation for it. */
 async function sendEmaRequest(tournament: TournamentForRegistrations, registration: StoredRegistration): Promise<void> {
   await sendSafely(tournament.contactEmail, emaRequestEmail(organizationLanguage(tournament.hostCountry), {
     tournament: tournament.name,
     person: registration.name,
     country: registration.country,
     email: registration.email,
-    selfManaged: registration.emaSelfManaged,
-    details: registration.emaSelfManaged ? null : registration.emaRequest,
   }), registration.email);
 }
 
@@ -1040,32 +1008,13 @@ export async function requestWithoutEmaNumber(params: {
   if (!sent) throw new HttpError(502, "email_failed", "The email could not be sent. Try again.");
 }
 
-/** The longest text of each detail for the EMA registration. */
-const MAX_EMA_DETAIL = { nationalId: 40, address: 200, postalCode: 20, phone: 40 };
-/** The photo for the EMA registration: the app sends a small square image, so 1.5 MB is plenty. */
-const MAX_EMA_PHOTO_BYTES = 1_500_000;
-
-/** The two-letter code of a country (the host country of a tournament) from the three-letter code of a person. */
-export function sameCountry(personCountry: string, hostCountry: string): boolean {
-  const iso2 = threeLetterCountryCodeToIso2[personCountry.trim().toUpperCase()] ?? "";
-  return iso2 !== "" && iso2 === hostCountry.trim().toUpperCase();
-}
-
-function emaDetail(value: unknown, max: number, code: string): string {
-  const text = String(value ?? "").trim().replace(/\s+/g, " ");
-  if (text === "") throw badRequest("Write all the details for the EMA registration", { code });
-  return text.slice(0, max);
-}
-
 /**
  * A person without an EMA number registers (Ernesto, 2026-12-01). The place is kept with the EMA number pending, so the
- * draw waits for it (EMA_PENDING). Only the federation of the country of the person registers it at the EMA:
- * - From the country of the tournament: the person gives the details that the federation needs (national ID, address,
- *   postal code, phone and an optional photo). The organization gets them in an email, asks the federation, and writes
- *   the number in the registration when it arrives: the person gets it in an email.
- * - From another country ([StoredRegistration.emaSelfManaged]): the person gets the number from its own association or
- *   federation, and writes it in its registration. At the close nobody is removed: the organization gets who still has
- *   no number (reportAtClose) and decides before the draw (Ernesto, 2026-12-02).
+ * draw waits for it (EMA_PENDING). Only the federation of the country of the person registers it at the EMA. The app
+ * asks for no national ID, address, phone or photo (Ernesto, 2026-12-02): the person writes to its federation
+ * privately, gives it those details, and writes the number in its registration (setOwnEmaNumber). The organization
+ * can write it too. At the close nobody is removed: the organization gets who still has no number (reportAtClose) and
+ * decides before the draw (Ernesto, 2026-12-02).
  * As any registration without an account, it waits for the link of the email. A signed-in account confirms at once
  * with the email of the account.
  */
@@ -1078,11 +1027,6 @@ export async function registerWithoutEma(params: {
   foodRestrictions: unknown;
   consent: boolean;
   extras?: unknown;
-  nationalId?: unknown;
-  address?: unknown;
-  postalCode?: unknown;
-  phone?: unknown;
-  photo?: unknown;
   language: Language;
 }): Promise<RegisterResult> {
   const tournament = await loadTournament(params.tournamentId);
@@ -1098,25 +1042,6 @@ export async function registerWithoutEma(params: {
   if (food !== "" && !params.consent) throw badRequest("The food restrictions need the consent", { code: "CONSENT_REQUIRED" });
   const accountEmail = params.uid == null ? null : (await auth.getUser(params.uid).catch(() => null))?.email?.toLowerCase() ?? null;
   const email = accountEmail ?? normalizedEmail(params.email);
-  const selfManaged = !sameCountry(country, tournament.hostCountry);
-  let details: Omit<EmaRequestDetails, "photoUrl"> | null = null;
-  let photo: { contentType: string; dataBase64: string } | null = null;
-  if (!selfManaged) {
-    details = {
-      nationalId: emaDetail(params.nationalId, MAX_EMA_DETAIL.nationalId, "INVALID_NATIONAL_ID"),
-      address: emaDetail(params.address, MAX_EMA_DETAIL.address, "INVALID_ADDRESS"),
-      postalCode: emaDetail(params.postalCode, MAX_EMA_DETAIL.postalCode, "INVALID_POSTAL_CODE"),
-      phone: emaDetail(params.phone, MAX_EMA_DETAIL.phone, "INVALID_PHONE"),
-    };
-    if (params.photo != null && typeof params.photo === "object") {
-      const raw = params.photo as Record<string, unknown>;
-      const dataBase64 = String(raw.dataBase64 ?? "").trim();
-      if (dataBase64 !== "") {
-        if (Buffer.byteLength(dataBase64, "base64") > MAX_EMA_PHOTO_BYTES) throw badRequest("The photo is too big", { code: "PHOTO_TOO_BIG" });
-        photo = { contentType: String(raw.contentType ?? "").trim().toLowerCase(), dataBase64 };
-      }
-    }
-  }
   // An account with an EMA number registers with it: a second registration without one would give it two places.
   if (params.uid != null && (await emaIdOfUid(params.uid)) != null) {
     throw conflict("The account has an EMA number", { code: "HAS_EMA_NUMBER" });
@@ -1129,7 +1054,6 @@ export async function registerWithoutEma(params: {
     ?? all.find((other) => isEmaPending(other) && other.email === email && other.name.toLowerCase() === name.toLowerCase());
   if (same != null && same.status !== "PENDING") throw conflict("You are already registered", { code: "ALREADY_REGISTERED" });
   const id = same?.emaId ?? `noema-${randomBytes(9).toString("hex").slice(0, 16)}`;
-  const photoUrl = photo == null ? null : await storePhotoFile({ folder: EMA_REQUEST_PHOTOS, id: `${tournament.ref.id}_${id}`, ...photo });
   const sharedEmail = all.some((other) => other.emaId !== id && other.email === email);
   const token = newToken();
   const base = {
@@ -1144,15 +1068,12 @@ export async function registerWithoutEma(params: {
     manageToken: token,
     extras,
     problems: [EMA_PENDING],
-    emaSelfManaged: selfManaged,
-    emaRequest: details == null ? FieldValue.delete() : { ...details, photoUrl },
     ...(params.uid != null ? { uid: params.uid } : {}),
     ...(same == null ? { createdAt: FieldValue.serverTimestamp() } : {}),
   };
   const registration: StoredRegistration = {
     emaId: id, name, country, email, status: "PENDING", order: 0, paid: false, teamId: null, language: params.language,
     source: "SELF", manageToken: token, pendingUntil: null, problems: [EMA_PENDING], fileEmaId: null, extras,
-    emaSelfManaged: selfManaged, emaRequest: details == null ? null : { ...details, photoUrl },
   };
   if (accountEmail != null) {
     await saveFoodRestrictions(id, food, params.consent);
@@ -1196,7 +1117,10 @@ export async function deleteNoEmaData(tournamentId: string, registrationId: stri
   }
 }
 
-/** The folder of the photos for the EMA registration: `<tournamentId>_<registrationId>.<extension>`. */
+/**
+ * The folder of the photos for the EMA registration: `<tournamentId>_<registrationId>.<extension>`. The app stopped
+ * asking for them on 2026-12-02, before they reached production; this only cleans what staging kept.
+ */
 const EMA_REQUEST_PHOTOS = "emaRequestPhotos";
 
 /** Deletes the photo for the EMA registration of a registration, if it has one. */
@@ -1210,7 +1134,7 @@ export async function deleteEmaRequestPhoto(tournamentId: string, registrationId
 }
 
 /**
- * The person from another country writes the EMA number that its federation gave it. The registration moves to the
+ * The person writes the EMA number that its federation gave it. The registration moves to the
  * number, with the name and country of the EMA registry, and the organization gets an email to check it.
  */
 export async function setOwnEmaNumber(params: { tournamentId: string; uid: string | null; token: string | null; emaId: unknown }): Promise<OwnRegistration> {
@@ -1239,7 +1163,7 @@ export async function reportAtClose(tournament: TournamentForRegistrations, link
   const settings = await refreshCounters(tournament);
   return sendSafely(tournament.contactEmail, organizationCloseReportEmail(organizationLanguage(tournament.hostCountry), {
     tournament: tournament.name,
-    emaPending: emaPending.map((registration) => ({ label: registration.name, email: registration.email, selfManaged: registration.emaSelfManaged })),
+    emaPending: emaPending.map((registration) => ({ label: registration.name, email: registration.email })),
     waiting: waiting.map(personLabelOf),
     confirmed: settings.confirmed,
     places: tournament.settings.maxPlayers,

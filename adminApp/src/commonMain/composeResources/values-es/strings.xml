@@ -1421,15 +1421,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="reg_ema_pending">EMA pendiente</string>
     <string name="reg_problem_ema_pending">Número EMA pendiente.</string>
     <string name="reg_choose_new_ema">Elegir el nuevo jugador EMA</string>
-    <string name="reg_ema_request_title">Datos para el alta en la EMA</string>
-    <string name="reg_ema_request_hint">Envíalos a la federación. Cuando llegue el número, da de alta a la persona en Jugadores EMA y elígela aquí: le llegará un correo con su número.</string>
-    <string name="reg_ema_self_managed">De otro país: la persona consigue el número EMA con su propia asociación o federación. Si no ha llegado al cierre de inscripciones, no pasa nada solo: decides tú si sigue.</string>
-    <string name="reg_national_id">DNI / documento de identidad</string>
-    <string name="reg_address">Dirección</string>
-    <string name="reg_postal_code">Código postal</string>
-    <string name="reg_phone">Teléfono</string>
-    <string name="reg_photo">Foto</string>
-    <string name="reg_no_photo">Sin foto</string>
+    <string name="reg_ema_self_managed">El número EMA está pendiente: la persona lo pide en privado a su federación y lo escribe en su inscripción. También puedes escribirlo tú aquí cuando llegue. Si no ha llegado al cierre de inscripciones, no pasa nada solo: decides tú si sigue.</string>
     <string name="logo_change">Cambiar logo</string>
     <string name="organization_logo_hint">JPEG o PNG, de hasta 2 MB.</string>
     <string name="organization_color_info">Los torneos que organiza esta organización muestran su logo y este color.</string>
