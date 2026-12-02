@@ -597,6 +597,10 @@ fun PlayerBaseScreen(navController: NavHostController) {
             playerFocusApplied = true
         }
     }
+    // The layout says whether the details fit beside the list a frame after the list loads: then the first player shows.
+    LaunchedEffect(autoSelect, loading) {
+        if (autoSelect && !loading && selected == null) orderedPlayers.firstOrNull()?.let { select(it) }
+    }
     LaunchedEffect(Unit) {
         when (val result = presenter.loadCountries()) {
             is AppResult.Success -> countries = result.value
