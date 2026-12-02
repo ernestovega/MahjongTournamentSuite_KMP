@@ -487,6 +487,10 @@ export function cornerCaseVerdicts(plan, botReports, check = null) {
 export function verdicts(check, botReports, integrity) {
   const lines = [];
   const add = (ok, textLine) => lines.push(`${ok ? "✅" : "❌"} ${textLine}`);
+  // The public routes give the hidden rounds without hands, so the count here would miss them.
+  if ((check.visibility?.hiddenTables ?? 0) > 0) {
+    add(false, `The results are hidden from round ${check.visibility.hideResultsFromRound} on (${check.visibility.hiddenTables} tables): reveal them in Round control, as at the prize giving, and run the checks again.`);
+  }
   const statuses = {};
   const handMs = [];
   for (const report of botReports) {

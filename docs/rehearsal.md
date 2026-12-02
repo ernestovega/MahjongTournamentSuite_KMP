@@ -77,6 +77,11 @@ saved. It prints one line per target:
 - saving a hand under 1.5 s (p95), and a hand on the other phones of the table in under 20 s (p95);
 - every table closed, and the integrity check without errors (calibration).
 
+A new tournament hides the results of its last round until the prize giving (2026-11-30). In that round the bots read
+their own table from `/player/tournaments/{id}/my-hidden-tables`, as the app does, and the public routes give the tables
+without hands. So reveal the results in Round control (Reveal results) before the checks: while a round is hidden, the
+checks say so and fail. `calibrate` reveals them by itself at the end.
+
 ```bash
 node scripts/rehearsal/report.mjs --tournament="Ensayo General MTS 2026" build/rehearsal/bots-*.json
 ```

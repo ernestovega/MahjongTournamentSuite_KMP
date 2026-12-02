@@ -119,6 +119,17 @@ async function playRound(api, session, metrics, tournamentId, roundId, minutes, 
   console.log(`Round ${roundId}: done${open.length ? `, the admin closed tables ${open.join(", ")}` : ""}.`);
 }
 
+/** The prize giving: reveals the results that the tournament hides, if any. */
+export async function revealResults(api, session, tournamentId) {
+  const tournament = await api.call("GET", `/public/tournaments/${tournamentId}`, { label: "admin GET tournament" });
+  if (tournament.json?.hideResultsFromRound == null || tournament.json?.resultsRevealed === true) return false;
+  await must(api.call("POST", `/tournaments/${tournamentId}/results-visibility`, {
+    token: await session.bearer(), body: { revealed: true }, label: "admin POST results visibility",
+  }), "Revealing the results");
+  console.log("The results of the hidden rounds are revealed.");
+  return true;
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const password = process.env.REHEARSAL_PASSWORD ?? "";
@@ -166,6 +177,9 @@ async function main() {
   finished = true;
   const report = await bots;
   writeReport(args.report ?? "out/calibration.json", "Calibration: bots", report);
+  // A new tournament hides its last round until the prize giving (2026-11-30): the admin reveals it, as Ernesto does
+  // in Round control, so the checks read every hand.
+  await revealResults(api, admin, tournamentId);
 
   const check = await checkTournament(api, tournamentId, [report]);
   const integrity = await api.call("GET", `/tournaments/${tournamentId}/integrity`, { token: await admin.bearer(), label: "admin GET integrity" });
