@@ -1511,8 +1511,17 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     /** The table editor of the tournament screen: the tab of the round, then the chip of the table. */
     private fun openTable(round: Int, table: Int) {
         // Each round has its tab under the top bar.
+        // The message of a table changed by a player covers the screen: the editor closes it first, also when it comes
+        // while the chip is pressed (game day 2-dic).
+        dismissTableUpdated()
         c.goToRound(round)
-        c.selectTable(table)
+        var selected: Result<Unit> = Result.failure(IllegalStateException("not selected"))
+        for (attempt in 1..3) {
+            selected = runCatching { c.selectTable(table) }
+            if (selected.isSuccess) break
+            dismissTableUpdated()
+        }
+        selected.getOrThrow()
         c.waitForText("hands done.", substring = true, timeoutMs = 60_000)
     }
 
