@@ -327,7 +327,10 @@ fun SemanticsNodeInteraction.performTextReplacementText(text: String) = performT
 
 /** True when a text is on the screen now. */
 fun ComposeTestRule.isOnScreen(text: String): Boolean =
-    onAllNodes(hasText(text) or hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty()
+    // While a window opens or closes (the Timer) the app can have no compose tree for a moment: nothing is on the screen.
+    runCatching { onAllNodes(hasText(text) or hasContentDescription(text)).fetchSemanticsNodes().isNotEmpty() }.getOrElse { error ->
+        if (error.message?.contains("No compose hierarchies found") == true) false else throw error
+    }
 
 /** Waits until one of the texts is on the screen. */
 @OptIn(ExperimentalTestApi::class)
