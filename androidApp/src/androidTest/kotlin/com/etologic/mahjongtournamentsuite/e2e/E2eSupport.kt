@@ -18,6 +18,8 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -338,6 +340,7 @@ fun ComposeTestRule.selectTable(number: Int) {
     val header = SemanticsMatcher("header of table $number") { node ->
         node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Table $number" } == true
     }
+    var presses = 0
     waitUntil(WAIT_MS) {
         if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
         // The chips are at the top of the card of the table, which scrolls with the screen. A scroll past the top would
@@ -346,8 +349,21 @@ fun ComposeTestRule.selectTable(number: Int) {
         onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
             runCatching { onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(chip) }
         }
+        // A list scrolled far down can have left the chips out of its tree (game day 2-dic): back to its top, by the
+        // scroll action and not by a swipe, which would pull to refresh.
+        if (onAllNodes(chip).fetchSemanticsNodes().isEmpty()) {
+            onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().indices.forEach { index ->
+                runCatching { onAllNodes(hasScrollToIndexAction())[index].performScrollToIndex(0) }
+            }
+        }
         if (onAllNodes(chip and isEnabled()).fetchSemanticsNodes().isNotEmpty()) {
-            runCatching { onNode(chip and isEnabled()).performClick() }
+            // A touch can be lost while the table recomposes (game day 2-dic): every other press uses the click action.
+            presses += 1
+            if (presses % 2 == 0 && onAllNodes(chip and isEnabled() and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) {
+                runCatching { onNode(chip and isEnabled() and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick) }
+            } else {
+                runCatching { onNode(chip and isEnabled()).performClick() }
+            }
             Thread.sleep(300)
         }
         false
