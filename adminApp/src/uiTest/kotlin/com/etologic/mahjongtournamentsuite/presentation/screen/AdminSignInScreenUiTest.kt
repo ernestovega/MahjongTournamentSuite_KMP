@@ -92,6 +92,7 @@ class AdminSignInScreenUiTest {
         override suspend fun removePhoto(): AppResult<UserProfile> = error("unused")
 
         override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = error("unused")
+        override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = error("unused")
         override suspend fun deleteAccount(): AppResult<Unit> = error("unused")
     }
 

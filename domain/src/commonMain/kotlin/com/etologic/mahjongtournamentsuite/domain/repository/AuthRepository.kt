@@ -38,6 +38,12 @@ interface AuthRepository {
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile>
 
     /**
+     * Changes the food restrictions of the profile of the signed-in account: the next registration starts with them. A
+     * text needs the [consent] of the person, because it can tell about health. An empty text removes them.
+     */
+    suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile>
+
+    /**
      * Deletes the signed-in account for good: the sign-in, the email, the alias and the own photo. The EMA player and
      * the results stay. On success the session ends on this device.
      */

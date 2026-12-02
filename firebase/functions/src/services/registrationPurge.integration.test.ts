@@ -14,13 +14,10 @@ async function tournament(id: string, eventEndDate: string, people: string[]): P
   for (const emaId of people) {
     await db.doc(`tournaments/${id}/registrations/${emaId}`).set({
       emaId, name: `Person ${emaId}`, email: `${emaId}@example.test`, manageToken: `token-${emaId}`, status: "CONFIRMED", sharedEmail: false,
+      foodRestrictions: "Gluten free", foodConsentAt: new Date(),
     });
   }
   await db.collection(`tournaments/${id}/registrationLog`).add({ kind: "registered", emaId: people[0] ?? "", name: "x" });
-}
-
-async function food(emaId: string): Promise<void> {
-  await db.doc(`personPrivate/${emaId}`).set({ foodRestrictions: "Gluten free", foodConsentAt: new Date() });
 }
 
 describe("purge of the registrations of finished tournaments", () => {
@@ -36,9 +33,9 @@ describe("purge of the registrations of finished tournaments", () => {
     const recentEnd = new Date(NOW.getTime() - (REGISTRATION_DATA_DAYS - 1) * 86_400_000).toISOString().slice(0, 10);
     await tournament(old, oldEnd, [alone, withAccount, inRecent]);
     await tournament(recent, recentEnd, [inRecent]);
-    await Promise.all([alone, withAccount, inRecent].map(food));
     const account = await createAccount({ role: "PLAYER" });
     await giveEmaIdToAccount(account.uid, withAccount);
+    await db.doc(`users/${account.uid}`).set({ foodRestrictions: "Gluten free" }, { merge: true });
 
     const result = await purgeFinishedRegistrations(NOW);
 
@@ -50,10 +47,13 @@ describe("purge of the registrations of finished tournaments", () => {
     assert.equal(registration.get("name"), `Person ${alone}`);
     assert.equal((await db.collection(`tournaments/${old}/registrationLog`).get()).size, 0);
     assert.equal((await db.doc(`tournaments/${recent}/registrations/${inRecent}`).get()).get("email"), `${inRecent}@example.test`);
-    // Without an account and in no other tournament: deleted. With an account, or still registered elsewhere: kept.
-    assert.equal((await db.doc(`personPrivate/${alone}`).get()).exists, false);
-    assert.equal((await db.doc(`personPrivate/${withAccount}`).get()).exists, true);
-    assert.equal((await db.doc(`personPrivate/${inRecent}`).get()).exists, true);
+    // The food restrictions of the old registrations go; the recent ones and the profile of an account keep theirs.
+    for (const emaId of [alone, withAccount, inRecent]) {
+      const row = await db.doc(`tournaments/${old}/registrations/${emaId}`).get();
+      assert.deepEqual([row.get("foodRestrictions"), row.get("foodConsentAt")], ["", undefined]);
+    }
+    assert.equal((await db.doc(`tournaments/${recent}/registrations/${inRecent}`).get()).get("foodRestrictions"), "Gluten free");
+    assert.equal((await db.doc(`users/${account.uid}`).get()).get("foodRestrictions"), "Gluten free");
 
     // Once per tournament.
     const again = await purgeFinishedRegistrations(NOW);

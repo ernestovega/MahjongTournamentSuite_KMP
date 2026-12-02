@@ -51,6 +51,7 @@ class CacheCoverageTest {
         "updateOwnPhoto" to Write(via = "profilePhotoRequest"),
         "removeOwnPhoto" to Write(via = "profilePhotoRequest"),
         "updateOwnPhotoVisibility" to Write(via = "profilePhotoRequest"),
+        "updateOwnFoodRestrictions" to Write(via = "profilePhotoRequest"),
         "deleteOwnAccount" to Write(via = "signOut"),
 
         // --- Accounts, roles and organizations (admin) ---

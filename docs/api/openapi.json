@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mahjong Tournament Suite API",
-  "version": "1.0.143",
+  "version": "1.0.145",
   "description": "The API of the backend: one HTTP Cloud Function (`api`, Express, Node 22, europe-southwest1).\n\n- The apps never read or write Firestore directly (the rules deny everything): everything goes through here.\n- **Authentication:** header `Authorization: Bearer <Firebase ID token>`, from `POST /auth/signIn`.\n- **App Check:** the apps send `X-Firebase-AppCheck`. Today in *monitor* mode (it is only logged).\n- **Errors:** always `{ error, message, details }` (see the `Error` schema).\n- **Limits:** 600 writes/min per address, 120 per account; 600 reads/min per address on `/public`.\n\nDocumentation with diagrams: `docs/architecture/` in the repository.\n\nOn this page «Try it out» only works for GET: changes are made from the apps."
  },
  "servers": [
@@ -698,6 +698,60 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/UpdatePhotoVisibilityRequest"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/me/food-restrictions": {
+   "put": {
+    "tags": [
+     "Session"
+    ],
+    "summary": "Change the food restrictions of my profile",
+    "description": "🔑 Any signed-in account (Firebase token).\n\nPrivate. Each registration of the account starts with them, and a change in a registration comes back here. A text needs `consent` true (`CONSENT_REQUIRED`); an empty text removes them. The registrations keep their own.",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserProfile"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/E400"
+     },
+     "401": {
+      "$ref": "#/components/responses/E401"
+     },
+     "403": {
+      "$ref": "#/components/responses/E403"
+     },
+     "404": {
+      "$ref": "#/components/responses/E404"
+     },
+     "409": {
+      "$ref": "#/components/responses/E409"
+     },
+     "429": {
+      "$ref": "#/components/responses/E429"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateOwnFoodRestrictionsRequest"
        }
       }
      }
@@ -7594,7 +7648,7 @@
      "Registrations"
     ],
     "summary": "«I have no EMA number»",
-    "description": "🌐 Public: no account.\n\nSends a message to the organization. Limit per address.",
+    "description": "🌐 Public: no account.\n\nRegisters a person without an EMA number, with the number pending: a person of the country of the tournament sends the details for the federation. Without an account it waits for the link of the email. Limit per address.",
     "security": [],
     "responses": {
      "200": {
@@ -7602,7 +7656,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/OkResponse"
+         "$ref": "#/components/schemas/RegisterResult"
         }
        }
       }
@@ -7630,7 +7684,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/NoEmaNumberRequest"
+        "$ref": "#/components/schemas/NoEmaRegistrationRequest"
        }
       }
      }
@@ -8495,6 +8549,19 @@
       "additionalProperties": {
        "$ref": "#/components/schemas/RegistrationExtraAnswer"
       }
+     },
+     "emaSelfManaged": {
+      "type": "boolean"
+     },
+     "emaRequest": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EmaRequestDetails"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -9219,6 +9286,29 @@
     "required": [
      "rows"
     ]
+   },
+   "EmaRequestDetails": {
+    "type": "object",
+    "properties": {
+     "nationalId": {
+      "type": "string"
+     },
+     "address": {
+      "type": "string"
+     },
+     "postalCode": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "photoUrl": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
    },
    "Error": {
     "type": "object",
@@ -10252,7 +10342,7 @@
      }
     }
    },
-   "NoEmaNumberRequest": {
+   "NoEmaRegistrationRequest": {
     "type": "object",
     "properties": {
      "name": {
@@ -10264,15 +10354,54 @@
      "email": {
       "type": "string"
      },
-     "message": {
+     "foodRestrictions": {
       "type": "string"
+     },
+     "consent": {
+      "type": "boolean"
+     },
+     "extras": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {
+       "$ref": "#/components/schemas/RegistrationExtraAnswer"
+      }
+     },
+     "nationalId": {
+      "type": "string"
+     },
+     "address": {
+      "type": "string"
+     },
+     "postalCode": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "photo": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RegistrationPhoto"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "register": {
+      "type": "boolean"
      }
     },
     "required": [
      "name",
      "country",
      "email",
-     "message"
+     "foodRestrictions",
+     "consent",
+     "register"
     ]
    },
    "OkResponse": {
@@ -10352,6 +10481,17 @@
      }
     }
    },
+   "OwnEmaNumberRequest": {
+    "type": "object",
+    "properties": {
+     "emaId": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "emaId"
+    ]
+   },
    "OwnRegistration": {
     "type": "object",
     "properties": {
@@ -10394,6 +10534,12 @@
       "additionalProperties": {
        "$ref": "#/components/schemas/RegistrationExtraAnswer"
       }
+     },
+     "emaPending": {
+      "type": "boolean"
+     },
+     "emaSelfManaged": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -10747,6 +10893,9 @@
      },
      "teamPointsByRound": {
       "type": "boolean"
+     },
+     "sendEmails": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -11054,6 +11203,9 @@
        "string",
        "null"
       ]
+     },
+     "emaPending": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -11164,6 +11316,20 @@
       "type": "string"
      },
      "manageToken": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "RegistrationAccount": {
+    "type": "object",
+    "properties": {
+     "hasAccount": {
+      "type": "boolean"
+     },
+     "foodRestrictions": {
       "type": [
        "string",
        "null"
@@ -11383,6 +11549,21 @@
       "format": "int32"
      }
     }
+   },
+   "RegistrationPhoto": {
+    "type": "object",
+    "properties": {
+     "contentType": {
+      "type": "string"
+     },
+     "dataBase64": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "contentType",
+     "dataBase64"
+    ]
    },
    "RegistrationSettings": {
     "type": "object",
@@ -13186,6 +13367,21 @@
      "alias"
     ]
    },
+   "UpdateOwnFoodRestrictionsRequest": {
+    "type": "object",
+    "properties": {
+     "foodRestrictions": {
+      "type": "string"
+     },
+     "consent": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "foodRestrictions",
+     "consent"
+    ]
+   },
    "UpdateOwnRegistrationRequest": {
     "type": "object",
     "properties": {
@@ -13519,6 +13715,9 @@
       "items": {
        "$ref": "#/components/schemas/GlobalUserRole"
       }
+     },
+     "foodRestrictions": {
+      "type": "string"
      }
     },
     "required": [

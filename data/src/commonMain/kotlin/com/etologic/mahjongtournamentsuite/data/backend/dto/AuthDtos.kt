@@ -41,6 +41,13 @@ data class UserProfileDto(
     val hasOwnPhoto: Boolean = false,
     val publicPhoto: Boolean = true,
     val roles: List<GlobalUserRoleDto> = emptyList(),
+    val foodRestrictions: String = "",
+)
+
+@Serializable
+data class UpdateOwnFoodRestrictionsRequestDto(
+    val foodRestrictions: String,
+    val consent: Boolean,
 )
 
 @Serializable

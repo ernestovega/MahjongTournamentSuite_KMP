@@ -39,6 +39,12 @@ export type OwnProfile = UserProfile & {
    * neither the own one nor the one of the EMA player. The person still sees its photo in its profile.
    */
   publicPhoto: boolean;
+  /**
+   * The food restrictions of the person (Ernesto, 2026-12-02): empty for a new account. Each registration starts with
+   * them, and what the person writes in a registration comes back here. Private: only the person sees its profile; the
+   * organizers see the ones of each registration.
+   */
+  foodRestrictions: string;
 };
 
 export const MAX_ALIAS_LENGTH = 60;
@@ -82,6 +88,7 @@ export async function getOwnProfile(uid: string): Promise<OwnProfile> {
     ...profile,
     ...(await resolvePhoto(userSnap.get("photoUrl"), profile.emaId)),
     publicPhoto: readAccountPhoto(userSnap.data()).publicPhoto,
+    foodRestrictions: String(userSnap.get("foodRestrictions") ?? ""),
   };
 }
 

@@ -33,4 +33,10 @@ class UserProfileMappingTest {
         assertNull(UserProfileDto(uid = "u1", email = "a@example.test").toDomain().photoUrl)
         assertNull(UserProfileDto(uid = "u1", email = "a@example.test").toDomain().emaId)
     }
+
+    @Test
+    fun keepsTheFoodRestrictionsAndANewAccountHasNone() {
+        assertEquals("Vegan", UserProfileDto(uid = "u1", email = "a@example.test", foodRestrictions = "Vegan").toDomain().foodRestrictions)
+        assertEquals("", UserProfileDto(uid = "u1", email = "a@example.test").toDomain().foodRestrictions)
+    }
 }

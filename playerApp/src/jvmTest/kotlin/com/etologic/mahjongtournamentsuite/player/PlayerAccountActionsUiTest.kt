@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.navigation.compose.NavHost
@@ -71,6 +72,7 @@ private class AccountAuthRepository(
     override suspend fun removePhoto(): AppResult<UserProfile> = AppResult.Failure(AppError.Network)
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = AppResult.Failure(AppError.Network)
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = AppResult.Failure(AppError.Network)
     override suspend fun deleteAccount(): AppResult<Unit> {
         session = null
         return AppResult.Success(Unit)
@@ -133,7 +135,10 @@ class PlayerAccountActionsUiTest {
 
     private fun ComposeUiTest.click(text: String) {
         clock += 1.seconds
-        onNode(hasClickAction() and (hasText(text) or hasContentDescription(text))).performClick()
+        val node = onNode(hasClickAction() and (hasText(text) or hasContentDescription(text)))
+        // The profile scrolls on a small window: the buttons under its fields may be below the fold.
+        runCatching { node.performScrollTo() }
+        node.performClick()
         waitForIdle()
         mainClock.advanceTimeBy(700)
     }

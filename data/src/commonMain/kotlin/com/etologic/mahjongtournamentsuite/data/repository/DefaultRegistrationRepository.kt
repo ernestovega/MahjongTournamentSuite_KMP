@@ -116,6 +116,7 @@ class DefaultRegistrationRepository(
         )
         dto.manageToken?.takeIf(String::isNotBlank)?.let { saveToken(tournamentId, it) }
         countersChanged()
+        profileChanged()
         RegisterResult(
             status = dto.status.toStatus(),
             position = dto.position,
@@ -128,6 +129,7 @@ class DefaultRegistrationRepository(
         backendApi.confirmRegistration(tournamentId, token.trim()).toDomain().also {
             saveToken(tournamentId, it.manageToken.ifBlank { token.trim() })
             countersChanged()
+            profileChanged()
         }
     }
 
@@ -154,7 +156,7 @@ class DefaultRegistrationRepository(
             token,
             tournamentId,
             UpdateOwnRegistrationRequestDto(foodRestrictions.trim(), consent, extras?.toDto()),
-        ).toDomain()
+        ).toDomain().also { profileChanged() }
     }
 
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> = personCall(tournamentId, "Cancelling the own registration") { idToken, token ->
@@ -204,6 +206,7 @@ class DefaultRegistrationRepository(
         )
         dto.manageToken?.takeIf(String::isNotBlank)?.let { saveToken(tournamentId, it) }
         countersChanged()
+        profileChanged()
         RegisterResult(status = dto.status.toStatus(), position = dto.position, emailHint = dto.emailHint, manageToken = dto.manageToken)
     }
 
@@ -336,6 +339,11 @@ class DefaultRegistrationRepository(
     /** The tournament list shows how many people have a place and how many wait. */
     private suspend fun countersChanged() {
         cache?.markStale(TOURNAMENTS_CACHE_KEY)
+    }
+
+    /** The food restrictions that the person writes in a registration go to the profile of its account too. */
+    private suspend fun profileChanged() {
+        cache?.markStale(GLOBAL_PROFILE_CACHE_KEY)
     }
 
     private suspend fun savedToken(tournamentId: String): String? = tokens.read(tokenName(tournamentId))?.takeIf(String::isNotBlank)

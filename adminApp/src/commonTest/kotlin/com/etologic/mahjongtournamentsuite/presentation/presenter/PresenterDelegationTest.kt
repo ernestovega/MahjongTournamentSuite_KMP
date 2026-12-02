@@ -261,6 +261,7 @@ private class RecordingAuthRepository(
     override suspend fun removePhoto() = unusedResult<UserProfile>()
 
     override suspend fun setPublicPhoto(visible: Boolean) = unusedResult<UserProfile>()
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean) = unusedResult<UserProfile>()
     override suspend fun deleteAccount() = unusedResult<Unit>()
 }
 

@@ -57,8 +57,11 @@ import {
  * `tournaments/{id}/registrations/{emaId}`. The EMA number is the key, so a person registers once.
  * - PENDING: registered without an account. It waits for the link of its email ([PENDING_HOURS] hours).
  * - CONFIRMED: has a place. WAITING: on the waiting list, because the places were full.
- * The food restrictions belong to the person, not to one registration: `personPrivate/{emaId}`. An account with
- * this EMA number sees them in its profile, also when the account comes later.
+ * The food restrictions (Ernesto, 2026-12-02): each registration keeps its own, for the organizers of its tournament, and
+ * goes away with them. An account keeps the last ones in its profile (`users/{uid}`): the form of the next registration
+ * starts with them, and each change that the person makes in a registration goes to the profile too. They can change
+ * with time, or only for one tournament. A changed text of the organizers stays in the registration. The account starts
+ * without them. Before, they were kept by person in `personPrivate/{emaId}`: [migrateLegacyFoodRestrictions] moves them.
  * Teams: `tournaments/{id}/registrationTeams/{teamId}` with a name and a captain. The members are the
  * registrations with that teamId. The draw turns them into the teams of the tournament.
  * See docs/registrations.md.
@@ -98,6 +101,13 @@ export type StoredRegistration = {
   emaSelfManaged: boolean;
   /** The details for the EMA registration of a person from the country of the tournament. Only the organizers see them. */
   emaRequest: EmaRequestDetails | null;
+  /**
+   * The food restrictions of this registration, for the organizers. Null for an old registration that kept them in
+   * `personPrivate` ([legacyFoodOf]); a pending registration keeps them in `pendingFood` until its email is confirmed.
+   */
+  foodRestrictions: string | null;
+  /** The account that registered, when it was signed in. */
+  uid: string | null;
 };
 
 /**
@@ -238,6 +248,8 @@ function toStored(doc: FirebaseFirestore.DocumentSnapshot): StoredRegistration {
     extras: doc.get("extras") ?? null,
     emaSelfManaged: doc.get("emaSelfManaged") === true,
     emaRequest: readEmaRequest(doc.get("emaRequest")),
+    foodRestrictions: typeof doc.get("foodRestrictions") === "string" ? String(doc.get("foodRestrictions")) : null,
+    uid: typeof doc.get("uid") === "string" && doc.get("uid") !== "" ? String(doc.get("uid")) : null,
   };
 }
 
@@ -409,7 +421,11 @@ export async function publicRegistrations(tournamentId: string): Promise<PublicR
   };
 }
 
-async function foodOf(emaIds: string[]): Promise<Map<string, string>> {
+/**
+ * The food restrictions that the old registrations kept by person, in `personPrivate/{id}`, until
+ * [migrateLegacyFoodRestrictions] moves them into the registrations.
+ */
+async function legacyFoodOf(emaIds: string[]): Promise<Map<string, string>> {
   const result = new Map<string, string>();
   for (let start = 0; start < emaIds.length; start += 300) {
     const refs = emaIds.slice(start, start + 300).map((emaId) => db.doc(`${PERSON_PRIVATE}/${emaId}`));
@@ -445,13 +461,13 @@ export async function adminRegistrations(tournamentId: string): Promise<{
   const stored = await listStored(tournament);
   const emaIds = stored.map((registration) => registration.emaId);
   const [food, accounts, photos, docs] = await Promise.all([
-    foodOf(emaIds),
+    legacyFoodOf(stored.filter((registration) => registration.foodRestrictions == null).map((registration) => registration.emaId)),
     accountsOf(emaIds),
     photosOf(emaIds),
     tournament.ref.collection(REGISTRATIONS).select("createdAt", "importFood").get(),
   ]);
   const createdAt = new Map(docs.docs.map((doc) => [doc.id, doc.get("createdAt")]));
-  // A row of an import without a valid EMA number keeps its food restrictions until the number is fixed.
+  // An old import kept the food restrictions of a row without a valid EMA number in `importFood`.
   docs.docs.forEach((doc) => {
     if (typeof doc.get("importFood") === "string" && !food.has(doc.id)) food.set(doc.id, String(doc.get("importFood")));
   });
@@ -473,7 +489,7 @@ export async function adminRegistrations(tournamentId: string): Promise<{
         status: registration.status,
         email: registration.email,
         paid: registration.paid,
-        foodRestrictions: food.get(registration.emaId) ?? "",
+        foodRestrictions: registration.foodRestrictions ?? food.get(registration.emaId) ?? "",
         source: registration.source,
         registeredAt: new Date(registration.order || (created instanceof Timestamp ? created.toMillis() : 0)).toISOString(),
         hasAccount: accounts.has(registration.emaId),
@@ -530,21 +546,96 @@ async function emaIdOfUid(uid: string): Promise<string | null> {
   return typeof emaId === "string" && emaId !== "" ? emaId : null;
 }
 
-/** Saves the food restrictions of a person. An empty text removes them. */
-export async function saveFoodRestrictions(emaId: string, food: string, consent: boolean): Promise<void> {
-  const ref = db.doc(`${PERSON_PRIVATE}/${emaId}`);
-  if (food === "") {
-    await ref.set({ foodRestrictions: FieldValue.delete(), foodConsentAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    return;
-  }
-  // The restrictions can tell about health (allergies, intolerances), so they need the consent of the person.
-  if (!consent) throw badRequest("The food restrictions need the consent", { code: "CONSENT_REQUIRED" });
-  await ref.set({ foodRestrictions: food, foodConsentAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+/** The food restrictions can tell about health (allergies, intolerances), so they need the consent of the person. */
+function assertFoodConsent(food: string, consent: boolean): void {
+  if (food !== "" && !consent) throw badRequest("The food restrictions need the consent", { code: "CONSENT_REQUIRED" });
 }
 
-export async function foodRestrictionsOf(emaId: string): Promise<string> {
-  const snapshot = await db.doc(`${PERSON_PRIVATE}/${emaId}`).get();
-  return String(snapshot.get("foodRestrictions") ?? "");
+/** The fields of a registration, or of a profile, with these food restrictions. An empty text removes them. */
+function foodFields(food: string): Record<string, unknown> {
+  return food === ""
+    ? { foodRestrictions: "", foodConsentAt: FieldValue.delete() }
+    : { foodRestrictions: food, foodConsentAt: FieldValue.serverTimestamp() };
+}
+
+/**
+ * The account whose profile keeps the food restrictions of a registration: the account that registered, or the account
+ * of its EMA number. None for a registration without one.
+ */
+async function profileUidOf(registration: { emaId: string; uid: string | null }): Promise<string | null> {
+  if (registration.uid != null) return registration.uid;
+  if (!/^\d+$/.test(registration.emaId)) return null;
+  return (await accountOfEma(registration.emaId))?.uid ?? null;
+}
+
+/**
+ * The person wrote its food restrictions in a registration: its profile keeps them for the next one. A deleted account
+ * has no profile to keep them.
+ */
+async function saveProfileFood(uid: string | null, food: string): Promise<void> {
+  if (uid == null) return;
+  try {
+    await db.doc(`users/${uid}`).update({ ...foodFields(food), updatedAt: FieldValue.serverTimestamp() });
+  } catch (error) {
+    if ((error as { code?: unknown }).code !== 5) throw error;
+  }
+}
+
+/** What [migrateLegacyFoodRestrictions] moved. */
+export type FoodMigration = { people: number; registrations: number; profiles: number };
+
+/**
+ * Moves the food restrictions that were kept by person (`personPrivate/{id}`) into its registrations in the tournaments
+ * that still use them ([currentTournaments]), and into the profile of the account of the person when the profile has
+ * none. Then deletes the old document. The hourly job runs it: once everything is moved, it reads one empty query.
+ */
+export async function migrateLegacyFoodRestrictions(
+  currentTournaments: () => Promise<FirebaseFirestore.DocumentReference[]>,
+): Promise<FoodMigration> {
+  const result: FoodMigration = { people: 0, registrations: 0, profiles: 0 };
+  const legacy = await db.collection(PERSON_PRIVATE).limit(200).get();
+  if (legacy.empty) return result;
+  const tournaments = await currentTournaments();
+  for (const person of legacy.docs) {
+    const food = String(person.get("foodRestrictions") ?? "");
+    let uid: string | null = null;
+    if (food !== "") {
+      const registrations = tournaments.length === 0 ? []
+        : await db.getAll(...tournaments.map((tournament) => tournament.collection(REGISTRATIONS).doc(person.id)));
+      for (const doc of registrations) {
+        if (!doc.exists) continue;
+        uid ??= typeof doc.get("uid") === "string" && doc.get("uid") !== "" ? String(doc.get("uid")) : null;
+        if (typeof doc.get("foodRestrictions") === "string" || doc.get("status") === "PENDING") continue;
+        await doc.ref.update({ foodRestrictions: food, foodConsentAt: person.get("foodConsentAt") ?? FieldValue.serverTimestamp() });
+        result.registrations++;
+      }
+      uid ??= await profileUidOf({ emaId: person.id, uid: null });
+      if (uid != null) {
+        const profile = await db.doc(`users/${uid}`).get();
+        if (profile.exists && typeof profile.get("foodRestrictions") !== "string") {
+          await profile.ref.update({ foodRestrictions: food, foodConsentAt: person.get("foodConsentAt") ?? FieldValue.serverTimestamp() });
+          result.profiles++;
+        }
+      }
+    }
+    await person.ref.delete();
+    result.people++;
+  }
+  return result;
+}
+
+/** The food restrictions of the profile of an account. Empty for a new account (Ernesto, 2026-12-02). */
+export async function profileFoodOf(uid: string): Promise<string> {
+  return String((await db.doc(`users/${uid}`).get()).get("foodRestrictions") ?? "");
+}
+
+/** The person changes the food restrictions of its profile, outside a registration. The registrations keep theirs. */
+export async function setProfileFood(uid: string, foodValue: unknown, consent: boolean): Promise<void> {
+  const food = normalizeFoodRestrictions(foodValue);
+  assertFoodConsent(food, consent);
+  const ref = db.doc(`users/${uid}`);
+  if (!(await ref.get()).exists) throw notFound("User profile not found");
+  await ref.update({ ...foodFields(food), updatedAt: FieldValue.serverTimestamp() });
 }
 
 function normalizedEmail(value: unknown): string {
@@ -673,13 +764,13 @@ export function emailHint(email: string): string {
 /**
  * Whether an account owns the EMA number, so the registration form asks the person to sign in instead of asking for
  * its data again. It tells nothing else of the account: no email and no name. Only to the account itself
- * ([uid] owns the EMA number) it gives its saved food restrictions, so the form starts with them.
+ * ([uid] owns the EMA number) it gives the food restrictions of its profile, so the form starts with them.
  */
 export async function emaAccount(params: { uid: string | null; emaId: unknown }): Promise<{ hasAccount: boolean; foodRestrictions: string | null }> {
   const person = await registryPerson(params.emaId);
   const account = await accountOfEma(person.emaId);
   const own = account != null && params.uid != null && account.uid === params.uid;
-  return { hasAccount: account != null, foodRestrictions: own ? await foodRestrictionsOf(person.emaId) : null };
+  return { hasAccount: account != null, foodRestrictions: own ? await profileFoodOf(account.uid) : null };
 }
 
 /**
@@ -719,7 +810,7 @@ export async function register(params: {
   // A person with an account signs in to register: its data is there already, and nobody else registers it.
   if (account != null && !ownAccount) throw conflict("This EMA number has an account. Sign in to register", { code: "SIGN_IN_REQUIRED" });
   const email = ownAccount ? account?.email ?? "" : normalizedEmail(params.email);
-  if (food !== "" && !params.consent) throw badRequest("The food restrictions need the consent", { code: "CONSENT_REQUIRED" });
+  assertFoodConsent(food, params.consent);
   // Allowed, for example a parent who registers a child, but the email tells it: one email has only one account.
   const sharedEmail = email !== "" && (await listStored(tournament)).some((other) => other.emaId !== person.emaId && other.email === email);
   // A pending registration that another email asks for again gets a new link: the link of the first email must never
@@ -741,8 +832,8 @@ export async function register(params: {
     ...(existing == null ? { createdAt: FieldValue.serverTimestamp() } : {}),
   };
   if (ownAccount) {
-    await saveFoodRestrictions(person.emaId, food, params.consent);
-    const placed = await placeRegistration(tournament, person.emaId, base);
+    const placed = await placeRegistration(tournament, person.emaId, { ...base, ...foodFields(food) });
+    await saveProfileFood(params.uid, food);
     await refreshCounters(tournament);
     await logChange(tournament, "registered", person);
     await sendSafely(email, registeredEmail(params.language, {
@@ -801,7 +892,7 @@ async function ownView(tournament: TournamentForRegistrations, registration: Sto
     ...toPublic({ ...registration, position: positioned?.position ?? 0 }),
     status: registration.status,
     email: registration.email,
-    foodRestrictions: pendingFood ?? await foodRestrictionsOf(registration.emaId),
+    foodRestrictions: pendingFood ?? registration.foodRestrictions ?? (await legacyFoodOf([registration.emaId])).get(registration.emaId) ?? "",
     manageToken: registration.manageToken,
     sharedEmail: registration.email !== "" && all.some((other) => other.emaId !== registration.emaId && other.email === registration.email),
     extras: answersOf(tournament, registration),
@@ -822,10 +913,11 @@ export async function confirmRegistration(params: { tournamentId: string; token:
   assertOpen(tournament);
   const doc = await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).get();
   const food = String(doc.get("pendingFood") ?? "");
-  if (food !== "") await saveFoodRestrictions(registration.emaId, food, doc.get("pendingConsent") === true);
   const placed = await placeRegistration(tournament, registration.emaId, {
-    order: Date.now(), pendingFood: FieldValue.delete(), pendingConsent: FieldValue.delete(), confirmedAt: FieldValue.serverTimestamp(),
+    ...foodFields(food), order: Date.now(), pendingFood: FieldValue.delete(), pendingConsent: FieldValue.delete(), confirmedAt: FieldValue.serverTimestamp(),
   });
+  // An account that came after the registration keeps them too.
+  await saveProfileFood(await profileUidOf(registration), food);
   await refreshCounters(tournament);
   await logChange(tournament, "registered", registration);
   await sendSafely(registration.email, registeredEmail(registration.language, {
@@ -833,7 +925,7 @@ export async function confirmRegistration(params: { tournamentId: string; token:
     waitingPosition: placed.status === "WAITING" ? placed.position : null, note: emaNoteOf(tournament, registration),
   }));
   if (isEmaPending(registration)) await sendEmaRequest(tournament, registration);
-  return ownView(tournament, { ...registration, status: placed.status });
+  return ownView(tournament, { ...registration, status: placed.status, foodRestrictions: food });
 }
 
 /** The paragraph about the pending EMA number in the emails of the person, or nothing. */
@@ -857,7 +949,8 @@ async function sendEmaRequest(tournament: TournamentForRegistrations, registrati
 /**
  * The person changes its food restrictions or its answers to the extra options. Each one is optional: an app that
  * does not send [extras] keeps them. A changed answer needs its option still open (registrationExtras.isLocked), also
- * after the draw, until the tournament starts.
+ * after the draw, until the tournament starts. The food restrictions change always, and go to the profile of the
+ * account too (Ernesto, 2026-12-02).
  */
 export async function updateOwnRegistration(params: {
   tournamentId: string; uid: string | null; token: string | null; foodRestrictions?: unknown; consent: boolean; extras?: unknown;
@@ -871,12 +964,19 @@ export async function updateOwnRegistration(params: {
     extras = parseExtraAnswers(fields, params.extras, true);
     assertChangesOpen(fields, answersOf(tournament, registration), extras, venueToday(tournament), eventStartOf(tournament));
   }
-  if (food != null) await saveFoodRestrictions(registration.emaId, food, params.consent);
-  if (extras != null) {
-    await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).update({ extras, updatedAt: FieldValue.serverTimestamp() });
-    return ownView(tournament, { ...registration, extras });
-  }
-  return ownView(tournament, registration);
+  if (food != null) assertFoodConsent(food, params.consent);
+  if (food == null && extras == null) return ownView(tournament, registration);
+  await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).update({
+    ...(food != null ? foodFields(food) : {}),
+    ...(extras != null ? { extras } : {}),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  if (food != null) await saveProfileFood(await profileUidOf(registration), food);
+  return ownView(tournament, {
+    ...registration,
+    ...(food != null ? { foodRestrictions: food } : {}),
+    ...(extras != null ? { extras } : {}),
+  });
 }
 
 /** Removes the person from its team. A captain hands the team to the next member, and an empty team goes away. */
@@ -1095,7 +1195,7 @@ export async function registerWithoutEma(params: {
     throw badRequest("Choose your country", { code: "INVALID_COUNTRY" });
   }
   const food = normalizeFoodRestrictions(params.foodRestrictions);
-  if (food !== "" && !params.consent) throw badRequest("The food restrictions need the consent", { code: "CONSENT_REQUIRED" });
+  assertFoodConsent(food, params.consent);
   const accountEmail = params.uid == null ? null : (await auth.getUser(params.uid).catch(() => null))?.email?.toLowerCase() ?? null;
   const email = accountEmail ?? normalizedEmail(params.email);
   const selfManaged = !sameCountry(country, tournament.hostCountry);
@@ -1152,11 +1252,12 @@ export async function registerWithoutEma(params: {
   const registration: StoredRegistration = {
     emaId: id, name, country, email, status: "PENDING", order: 0, paid: false, teamId: null, language: params.language,
     source: "SELF", manageToken: token, pendingUntil: null, problems: [EMA_PENDING], fileEmaId: null, extras,
-    emaSelfManaged: selfManaged, emaRequest: details == null ? null : { ...details, photoUrl },
+    emaSelfManaged: selfManaged, emaRequest: details == null ? null : { ...details, photoUrl }, foodRestrictions: food,
+    uid: params.uid,
   };
   if (accountEmail != null) {
-    await saveFoodRestrictions(id, food, params.consent);
-    const placed = await placeRegistration(tournament, id, base);
+    const placed = await placeRegistration(tournament, id, { ...base, ...foodFields(food) });
+    await saveProfileFood(params.uid, food);
     await refreshCounters(tournament);
     await logChange(tournament, "registered", registration);
     await sendSafely(email, registeredEmail(params.language, {
@@ -1183,8 +1284,9 @@ export async function registerWithoutEma(params: {
 }
 
 /**
- * Deletes what a registration without an EMA number keeps outside its document: the photo for the EMA registration and
- * the food restrictions under its id (`personPrivate/noema-...`). Nobody else uses them, so they go with the registration.
+ * Deletes what a registration without an EMA number keeps outside its document: the photo for the EMA registration and,
+ * for an old registration, the food restrictions under its id (`personPrivate/noema-...`). Nobody else uses them, so
+ * they go with the registration.
  */
 export async function deleteNoEmaData(tournamentId: string, registrationId: string): Promise<void> {
   if (!registrationId.startsWith("noema-")) return;
@@ -1270,14 +1372,14 @@ export async function adminAddRegistration(params: {
   const account = await accountOfEma(person.emaId);
   const typed = String(params.email ?? "").trim();
   const email = typed === "" ? account?.email ?? "" : normalizedEmail(typed);
+  // The organizer writes what the person said, with the consent that the person gave to the organization. Only this
+  // registration keeps it: the profile of the person keeps what the person writes.
   const food = normalizeFoodRestrictions(params.foodRestrictions);
-  // The organizer writes what the person said, with the consent that the person gave to the organization.
-  if (food !== "") await saveFoodRestrictions(person.emaId, food, true);
   const token = existing.exists ? toStored(existing).manageToken || newToken() : newToken();
   const forced = params.status === "WAITING" ? "WAITING" : params.status === "CONFIRMED" ? "CONFIRMED" : undefined;
   const placed = await placeRegistration(tournament, person.emaId, {
     emaId: person.emaId, name: person.name, country: person.country, email, paid: params.paid === true, teamId: null,
-    language: params.language, source: "ADMIN", manageToken: token, extras, createdAt: FieldValue.serverTimestamp(),
+    language: params.language, source: "ADMIN", manageToken: token, extras, ...foodFields(food), createdAt: FieldValue.serverTimestamp(),
   }, forced);
   if (params.teamName != null && String(params.teamName).trim() !== "") {
     await adminSetTeam(tournament, person.emaId, params.teamName);
@@ -1366,6 +1468,8 @@ export async function adminUpdateRegistration(params: {
   }
   if (params.paid !== undefined) update.paid = params.paid === true;
   if (params.extras !== undefined) update.extras = parseExtraAnswers(tournament.settings.extras, params.extras, false);
+  // Only this registration: the profile of the person keeps what the person writes.
+  if (params.foodRestrictions !== undefined) Object.assign(update, foodFields(normalizeFoodRestrictions(params.foodRestrictions)));
   let promoted = false;
   if (params.status !== undefined) {
     if (params.status !== "CONFIRMED" && params.status !== "WAITING") throw badRequest("status must be CONFIRMED or WAITING");
@@ -1375,7 +1479,6 @@ export async function adminUpdateRegistration(params: {
     promoted = params.status === "CONFIRMED" && before.status === "WAITING";
   }
   await ref.update(update);
-  if (params.foodRestrictions !== undefined) await saveFoodRestrictions(emaId, normalizeFoodRestrictions(params.foodRestrictions), true);
   if (params.teamName !== undefined) await adminSetTeam(tournament, emaId, params.teamName);
   if (params.status !== undefined) await refreshCounters(tournament);
   if (promoted) {
@@ -1403,11 +1506,15 @@ async function changeEmaNumber(tournament: TournamentForRegistrations, id: strin
     fileEmaId: _fileEmaId, importFood: _importFood, emaSelfManaged: _selfManaged, emaRequest: _emaRequest, ...data
   } = oldDoc.data() as FirebaseFirestore.DocumentData;
   const problems = toStored(oldDoc).problems.filter((problem) => !EMA_PROBLEMS.includes(problem));
-  // A person without an EMA number kept its food restrictions under the id of the registration.
-  const food = typeof _importFood === "string" ? _importFood : id.startsWith("noema-") ? await foodRestrictionsOf(id) : "";
+  // An old registration kept its food restrictions outside: an old import in `importFood`, a person without an EMA
+  // number under the id of the registration.
+  const food = typeof data.foodRestrictions === "string" ? null
+    : typeof _importFood === "string" ? _importFood
+      : (await legacyFoodOf([id])).get(id) ?? null;
   const batch = db.batch();
   batch.set(newRef, {
-    ...data, emaId: person.emaId, name: person.name, country: person.country, problems, updatedAt: FieldValue.serverTimestamp(),
+    ...data, ...(food != null ? { foodRestrictions: food } : {}),
+    emaId: person.emaId, name: person.name, country: person.country, problems, updatedAt: FieldValue.serverTimestamp(),
   });
   batch.delete(oldRef);
   const teamId = typeof data.teamId === "string" && data.teamId !== "" ? data.teamId : null;
@@ -1417,7 +1524,6 @@ async function changeEmaNumber(tournament: TournamentForRegistrations, id: strin
   }
   if (id.startsWith("noema-")) batch.delete(db.doc(`${PERSON_PRIVATE}/${id}`));
   await batch.commit();
-  if (food !== "") await saveFoodRestrictions(person.emaId, food, true);
   await deleteEmaRequestPhoto(tournament.ref.id, id);
   return person.emaId;
 }
@@ -1662,7 +1768,7 @@ export async function importRegistrations(params: {
       email: row.email,
       problems: row.problems,
       ...(withoutEma ? { fileEmaId: row.emaId } : {}),
-      ...(withoutEma && row.foodRestrictions !== "" ? { importFood: row.foodRestrictions } : {}),
+      ...foodFields(row.foodRestrictions),
       paid: false,
       teamId: null,
       language: params.language,
@@ -1671,7 +1777,6 @@ export async function importRegistrations(params: {
       order: row.registeredAt ?? Date.now() + row.line,
       createdAt: FieldValue.serverTimestamp(),
     });
-    if (!withoutEma && row.foodRestrictions !== "") await saveFoodRestrictions(row.emaId, row.foodRestrictions, true);
     if (tournament.isTeams && row.team != null) {
       try {
         await adminSetTeam(tournament, id, row.team);
