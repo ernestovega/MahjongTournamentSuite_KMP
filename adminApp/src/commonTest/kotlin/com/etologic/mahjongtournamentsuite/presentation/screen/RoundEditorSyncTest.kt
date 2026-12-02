@@ -144,6 +144,20 @@ class RoundEditorSyncTest {
     }
 
     @Test
+    fun aTableThatChangesTwiceBeforeTheNoticeIsReadHasOneNotice() = runTest {
+        val server = FakeTournamentRepository().withTables(1)
+        val user = TestUser(server).also { it.open(1) }
+        server.otherUserSaves(1, 1, handScore = "24")
+        user.sync.checkForChanges()
+        server.otherUserSaves(1, 1, handScore = "32")
+        user.sync.checkForChanges()
+
+        val notice = user.sync.updateNotices.single()
+        assertEquals(TableKey(1, 1), notice.key)
+        assertEquals("32", user.editor().hands.first { it.handId == 1 }.handScore)
+    }
+
+    @Test
     fun unsavedTypingIsReplacedAndListedAsLost() = runTest {
         val server = FakeTournamentRepository().withTables(1)
         val user = TestUser(server).also { it.open(1) }
@@ -254,7 +268,8 @@ class RoundEditorSyncTest {
         server.otherUserSaves(1, 1, handScore = "9")
         user.sync.checkForChanges()
 
-        assertEquals(2, user.sync.updateNotices.size)
+        // One entry for the table, however many times it changed (2-dic).
+        assertEquals(1, user.sync.updateNotices.size)
 
         val token = user.sync.focusToken
         user.sync.dismissNotices()

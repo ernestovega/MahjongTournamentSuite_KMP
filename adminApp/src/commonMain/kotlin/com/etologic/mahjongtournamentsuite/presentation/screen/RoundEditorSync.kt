@@ -265,7 +265,12 @@ internal class RoundEditorSync(
             notice.saveRejected || notice.lostChanges.isNotEmpty() ||
                 (notice.key.roundId == selectedRoundId() && notice.key.tableId == selectedTableId())
         }
-        if (needed.isNotEmpty()) updateNotices = updateNotices + needed
+        if (needed.isEmpty()) return
+        // One notice for each table: a table that changes again before the user reads the notice keeps one entry, with
+        // every value lost since (game day 2-dic: the same table listed a dozen times).
+        updateNotices = (updateNotices + needed).groupBy { it.key }.map { (key, same) ->
+            TableUpdateNotice(key, same.flatMap { it.lostChanges }.distinct(), same.any { it.saveRejected })
+        }
     }
 
     fun dismissNotices() {
