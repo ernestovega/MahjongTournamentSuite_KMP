@@ -243,9 +243,11 @@ fun SemanticsNodeInteraction.tap() {
     try {
         performClick()
     } catch (error: AssertionError) {
-        // The system can refuse the touch with either message; then the touch never reached the app.
+        // A touch can fail with either message.
         val refused = listOf("Failed to inject touch input", "Failed to perform OnClick action")
         if (refused.none { error.message?.contains(it) == true }) throw error
+        // A button that went away took the touch (Save, Start timer): a second press would repeat it.
+        if (runCatching { fetchSemanticsNode() }.isFailure) return
         performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
     }
 }
