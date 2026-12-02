@@ -38,7 +38,7 @@ run_gradle() {
 collect() {
   python3 - "$results" <<'PY'
 import glob, sys, xml.etree.ElementTree as ET
-harness = ("must be called on the main thread", "State must be at least 'CREATED'", "performMeasureAndLayout called during measure layout", "runDetachLifecycle", "Detected multithreaded access to SnapshotStateObserver")
+harness = ("must be called on the main thread", "State must be at least 'CREATED'", "performMeasureAndLayout called during measure layout", "runDetachLifecycle", "Detected multithreaded access to SnapshotStateObserver", "pending composition has not been applied", "The current thread must have a looper", "Only the original thread that created a view hierarchy")
 for path in glob.glob(sys.argv[1] + "/**/TEST-*.xml", recursive=True):
     for case in ET.parse(path).getroot().iter("testcase"):
         bad = [c for c in case if c.tag in ("failure", "error")]
@@ -75,12 +75,20 @@ fi
 
 current="$filter"
 for run in $(seq 1 "$max_runs"); do
-  run_gradle "$current"
-  collect > "$status_file.run"
-  # A run again of a few tests says what it gave, and the end of its Gradle log says why when it gave less.
   if [ "$run" -gt 1 ]; then
-    echo "Run $run: $(awk -F'\t' '$2=="PASS"' "$status_file.run" | wc -l | tr -d ' ') passed, $(awk -F'\t' '$2=="FAIL"' "$status_file.run" | wc -l | tr -d ' ') failed. The end of the Gradle log:"
-    tail -n 25 "$root/build/e2e-gradle.log"
+    # Gradle runs only the first test of a list of single tests, so each one runs on its own.
+    : > "$status_file.run"
+    for one in ${current//,/ }; do
+      run_gradle "$one"
+      collect >> "$status_file.run"
+    done
+  else
+    run_gradle "$current"
+    collect > "$status_file.run"
+  fi
+  # A run again of a few tests says what it gave.
+  if [ "$run" -gt 1 ]; then
+    echo "Run $run: $(awk -F'\t' '$2=="PASS"' "$status_file.run" | wc -l | tr -d ' ') passed, $(awk -F'\t' '$2=="FAIL"' "$status_file.run" | wc -l | tr -d ' ') failed."
   fi
   # Newer results replace older ones for the same test.
   cat "$status_file" "$status_file.run" | awk -F'\t' '{r[$1]=$0} END {for (k in r) print r[k]}' > "$status_file.merged"

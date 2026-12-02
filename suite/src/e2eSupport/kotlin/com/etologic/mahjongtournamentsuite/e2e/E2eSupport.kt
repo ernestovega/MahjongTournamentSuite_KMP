@@ -274,7 +274,9 @@ fun ComposeUiTest.clickButton(text: String) {
     val button = if (nodes.isNotEmpty()) merged[nodes.indexOfFirst { windowOf(it) == topWindow }] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
     runCatching { button.performScrollTo() }
-    button.tap()
+    // A full-screen dialog has its button where the screen under it has the same one (the Back of a form). On Android a
+    // touch there can still reach the screen under it, so the button of the dialog gets its click action instead.
+    if (nodes.map(::windowOf).distinct().size > 1) button.performSemanticsAction(SemanticsActions.OnClick) else button.tap()
 }
 
 /**
