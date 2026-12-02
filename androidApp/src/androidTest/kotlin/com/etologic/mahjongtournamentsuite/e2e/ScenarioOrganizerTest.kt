@@ -1008,14 +1008,26 @@ class ScenarioOrganizerTest : AdminE2eTest() {
 
     private fun sendTheInvitations() {
         val invited = slots.count { !it.accountBefore }
+        // The reminders go first: once the invitations create the accounts, Remind counts every player selected.
+        val reminded = slots.size - invited
+        if (reminded > 0) {
+            selectEveryPlayer()
+            c.clickButton("Remind ($reminded)")
+            c.clickButton("Send $reminded emails")
+            c.waitForText("Done", timeoutMs = 300_000)
+            c.waitForText("Reminded")
+            c.clickLastButton("OK")
+        }
         if (invited > 0) {
             selectEveryPlayer()
             c.clickButton("Invite ($invited)")
             c.clickButton("Send $invited emails")
             // The slots assigned by hand have no email yet, unless the person had an account before.
             val manual = slots.filter { it.via == "manual" && !it.accountBefore }
-            if (manual.isNotEmpty()) {
-                c.waitForText("Emails are missing", timeoutMs = 60_000)
+            // The slots chosen in the EMA search can come with the email of the person already (2026-12-02): then the
+            // app asks for none.
+            if (manual.isNotEmpty()) c.waitForAnyText("Emails are missing", "Done", timeoutMs = 300_000)
+            if (manual.isNotEmpty() && c.isOnScreen("Emails are missing")) {
                 manual.forEach { slot ->
                     val field = hasSetTextAction() and hasText("${slot.slot} · ", substring = true)
                     // The list of the dialog is lazy: a field further down exists once the list scrolls to it, and a scroll
@@ -1045,15 +1057,6 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             // The summary has one section for each outcome: its title, then its count.
             c.waitForText("Invited", timeoutMs = 60_000)
             check(c.onAllNodes(hasText("$invited")).fetchSemanticsNodes().isNotEmpty()) { "The summary does not count $invited invited players." }
-            c.clickLastButton("OK")
-        }
-        val reminded = slots.size - invited
-        if (reminded > 0) {
-            selectEveryPlayer()
-            c.clickButton("Remind ($reminded)")
-            c.clickButton("Send $reminded emails")
-            c.waitForText("Done", timeoutMs = 300_000)
-            c.waitForText("Reminded")
             c.clickLastButton("OK")
         }
         log("invitations sent: $invited new accounts, $reminded reminders")
