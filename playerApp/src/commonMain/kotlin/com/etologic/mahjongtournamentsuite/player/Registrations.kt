@@ -1,10 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.BorderStroke
-import org.jetbrains.compose.resources.StringResource
-import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
-import com.etologic.mahjongtournamentsuite.presentation.components.normalizedFlagCountryCode
-import com.etologic.mahjongtournamentsuite.presentation.components.PhotoEditor
 import com.etologic.mahjongtournamentsuite.presentation.components.CountrySelectField
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -75,8 +71,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LE
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.MY_TABLE_PATH_WORD
 import com.etologic.mahjongtournamentsuite.domain.model.NoEmaRegistrationRequest
-import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhoto
-import com.etologic.mahjongtournamentsuite.domain.model.sameCountryAs
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PublicRegistration
@@ -146,21 +140,11 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_choose_country
-import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_same_title
-import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_same
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_deadline
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema_other_deadline_open
-import mahjongtournamentsuite.playerapp.generated.resources.preg_national_id
-import mahjongtournamentsuite.playerapp.generated.resources.preg_address
-import mahjongtournamentsuite.playerapp.generated.resources.preg_postal_code
-import mahjongtournamentsuite.playerapp.generated.resources.preg_phone
-import mahjongtournamentsuite.playerapp.generated.resources.preg_photo_optional
-import mahjongtournamentsuite.playerapp.generated.resources.preg_private_details
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_pending
-import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_ema_same
 import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_ema_other
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_have
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_title
@@ -1397,20 +1381,20 @@ internal fun OwnRegistrationInfoCard(tournament: Tournament) {
 }
 
 /**
- * The EMA number of the own registration is pending: from the country of the tournament the organization asks the
- * federation for it; from another country the person gets it and writes it here ([onEmaNumber]).
+ * The EMA number of the own registration is pending: the person asks its federation for it privately and writes it
+ * here ([onEmaNumber]) once the registration is confirmed.
  */
 @Composable
 private fun OwnEmaPending(own: OwnRegistration, onEmaNumber: () -> Unit) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), modifier = Modifier.testTag("registration-ema-pending")) {
         Icon(Icons.Default.Badge, contentDescription = null, tint = MtsTheme.colors.warning, modifier = Modifier.size(20.dp))
         Text(
-            stringResource(if (own.emaSelfManaged) Res.string.preg_mine_ema_other else Res.string.preg_mine_ema_same),
+            stringResource(Res.string.preg_mine_ema_other),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
     }
-    if (own.emaSelfManaged && own.status != RegistrationStatus.PENDING) {
+    if (own.status != RegistrationStatus.PENDING) {
         OutlinedButton(onClick = onEmaNumber, modifier = Modifier.testTag("registration-ema-number")) {
             ButtonText(stringResource(Res.string.preg_ema_number_have))
         }
@@ -1418,7 +1402,7 @@ private fun OwnEmaPending(own: OwnRegistration, onEmaNumber: () -> Unit) {
 }
 
 /**
- * The person from another country finds the EMA number that its federation gave it, with the same EMA search as
+ * The person finds the EMA number that its federation gave it, with the same EMA search as
  * the registration. [onSave] gives an error or null.
  */
 @Composable
@@ -1482,22 +1466,12 @@ private fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave:
     }
 }
 
-/** The details for the EMA registration of a person from the country of the tournament: all of them are needed. */
-internal data class EmaDetailsForm(
-    val nationalId: String = "",
-    val address: String = "",
-    val postalCode: String = "",
-    val phone: String = "",
-) {
-    val isComplete: Boolean get() = listOf(nationalId, address, postalCode, phone).all { it.isNotBlank() }
-}
-
 /**
  * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01): the same form as a
  * registration, with the name and the country in place of the EMA number. Only the federation of its country registers
- * it at the EMA: from the country of the tournament it gives the details for the federation (national ID, address,
- * postal code, phone and an optional photo); from another country it reads that it gets the number itself, before the
- * close, or loses the place. See docs/registrations.md, "Without an EMA number".
+ * it at the EMA: the person reads that it asks for it privately, gives the federation what it asks for, and writes the
+ * number in its registration. The app asks for no national ID, address, phone or photo (Ernesto, 2026-12-02). See
+ * docs/registrations.md, "Without an EMA number".
  */
 @Composable
 private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSettings?, onDone: (RegisterResult) -> Unit, onDismiss: () -> Unit) {
@@ -1507,8 +1481,6 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
     var name by remember { mutableStateOf("") }
     var country by remember { mutableStateOf<String?>(null) }
     var email by remember { mutableStateOf("") }
-    var details by remember { mutableStateOf(EmaDetailsForm()) }
-    var photo by remember { mutableStateOf<SelectedImage?>(null) }
     var food by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
     val fields = settings?.extras.orEmpty()
@@ -1518,7 +1490,6 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
     LaunchedEffect(Unit) { accountEmail = presenter.accountEmail() }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
     val chosen = country
-    val sameCountry = chosen != null && sameCountryAs(chosen, tournament.hostCountry, ::normalizedFlagCountryCode)
     TrackedDialog("NoEmaRegister") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
@@ -1554,11 +1525,7 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
                     )
-                    when {
-                        chosen == null -> Text(stringResource(Res.string.preg_no_ema_choose_country), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        sameCountry -> EmaDetailsFields(details, { details = it }, photo, { photo = it }, name)
-                        else -> OtherCountryNotice(settings?.closesOn)
-                    }
+                    FederationNotice(settings?.closesOn)
                     if (fields.isNotEmpty()) {
                         HorizontalDivider()
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
@@ -1571,7 +1538,6 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
                                 name.trim().length >= 2 &&
                                 chosen != null &&
                                 (accountEmail != null || email.contains('@')) &&
-                                (!sameCountry || details.isComplete) &&
                                 (food.isBlank() || consent) &&
                                 RegistrationExtras.firstMissing(fields, extras) == null,
                             onClick = {
@@ -1585,11 +1551,6 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
                                         foodRestrictions = food,
                                         consent = consent,
                                         extras = RegistrationExtras.clean(fields, extras),
-                                        nationalId = if (sameCountry) details.nationalId else "",
-                                        address = if (sameCountry) details.address else "",
-                                        postalCode = if (sameCountry) details.postalCode else "",
-                                        phone = if (sameCountry) details.phone else "",
-                                        photo = photo?.takeIf { sameCountry }?.let { RegistrationPhoto(it.contentType, it.bytes) },
                                     )
                                     when (val result = presenter.registerWithoutEma(tournament.id, request)) {
                                         is AppResult.Success -> onDone(result.value)
@@ -1609,59 +1570,12 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
     }
 }
 
-/** What the federation needs, with what happens next. Only for a person from the country of the tournament. */
+/**
+ * Only the federation of the country of the person registers it at the EMA: the person asks for it privately and
+ * writes the number in its registration. At the close the organization decides whether it keeps the place.
+ */
 @Composable
-private fun EmaDetailsFields(
-    details: EmaDetailsForm,
-    onDetails: (EmaDetailsForm) -> Unit,
-    photo: SelectedImage?,
-    onPhoto: (SelectedImage?) -> Unit,
-    name: String,
-) {
-    NoEmaNotice(
-        title = stringResource(Res.string.preg_no_ema_same_title),
-        text = stringResource(Res.string.preg_no_ema_same),
-        color = MtsTheme.colors.link,
-        modifier = Modifier.testTag("no-ema-same-country"),
-    )
-    @Composable
-    fun field(title: StringResource, value: String, tag: String, keyboard: KeyboardType = KeyboardType.Text, onValue: (String) -> Unit) {
-        RegistrationFieldTitle(stringResource(title))
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValue,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-            modifier = Modifier.fillMaxWidth().testTag(tag),
-        )
-    }
-    field(Res.string.preg_national_id, details.nationalId, "no-ema-national-id") { onDetails(details.copy(nationalId = it.take(40))) }
-    field(Res.string.preg_address, details.address, "no-ema-address") { onDetails(details.copy(address = it.take(200))) }
-    field(Res.string.preg_postal_code, details.postalCode, "no-ema-postal-code") { onDetails(details.copy(postalCode = it.take(20))) }
-    field(Res.string.preg_phone, details.phone, "no-ema-phone", KeyboardType.Phone) { onDetails(details.copy(phone = it.take(40))) }
-    RegistrationFieldTitle(stringResource(Res.string.preg_photo_optional))
-    PhotoEditor(
-        photoUrl = photo?.dataUrl,
-        hasOwnPhoto = photo != null,
-        name = name,
-        onUpload = { contentType, bytes ->
-            onPhoto(SelectedImage("photo", contentType, bytes))
-            null
-        },
-        onRemove = {
-            onPhoto(null)
-            null
-        },
-        photoSize = 96.dp,
-        showSourceInfo = false,
-        modifier = Modifier.fillMaxWidth().testTag("no-ema-photo"),
-    )
-    Text(stringResource(Res.string.preg_private_details), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/** A person from another country: it gets its EMA number itself, before the close, or it loses the place. */
-@Composable
-private fun OtherCountryNotice(closesOn: String?) {
+private fun FederationNotice(closesOn: String?) {
     val deadline = if (closesOn != null) {
         stringResource(Res.string.preg_no_ema_other_deadline, formatLocalizedDate(closesOn))
     } else {
@@ -1671,7 +1585,7 @@ private fun OtherCountryNotice(closesOn: String?) {
         title = stringResource(Res.string.preg_no_ema_other_title),
         text = "${stringResource(Res.string.preg_no_ema_other)}\n$deadline",
         color = MtsTheme.colors.warning,
-        modifier = Modifier.testTag("no-ema-other-country"),
+        modifier = Modifier.testTag("no-ema-federation"),
     )
 }
 

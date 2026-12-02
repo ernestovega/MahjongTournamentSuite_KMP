@@ -1421,15 +1421,7 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="reg_ema_pending">EMA in attesa</string>
     <string name="reg_problem_ema_pending">Numero EMA in attesa.</string>
     <string name="reg_choose_new_ema">Scegli il nuovo giocatore EMA</string>
-    <string name="reg_ema_request_title">Dati per la registrazione all'EMA</string>
-    <string name="reg_ema_request_hint">Inviali alla federazione. Quando arriva il numero, aggiungi la persona nei giocatori EMA e sceglila qui: riceverà un'email con il numero.</string>
-    <string name="reg_ema_self_managed">Da un altro paese: la persona ottiene il numero EMA dalla sua associazione o federazione. Se non è arrivato alla chiusura delle iscrizioni, non succede nulla da solo: decidi tu se resta.</string>
-    <string name="reg_national_id">Documento d'identità</string>
-    <string name="reg_address">Indirizzo</string>
-    <string name="reg_postal_code">CAP</string>
-    <string name="reg_phone">Telefono</string>
-    <string name="reg_photo">Foto</string>
-    <string name="reg_no_photo">Nessuna foto</string>
+    <string name="reg_ema_self_managed">Il numero EMA è in attesa: la persona lo chiede in privato alla sua federazione e lo scrive nella sua iscrizione. Puoi anche scriverlo tu qui quando arriva. Se non è arrivato alla chiusura delle iscrizioni, non succede nulla da solo: decidi tu se resta.</string>
     <string name="logo_change">Cambia logo</string>
     <string name="organization_logo_hint">JPEG o PNG, fino a 2 MB.</string>
     <string name="organization_color_info">I tornei organizzati da questa organizzazione mostrano il suo logo e questo colore.</string>

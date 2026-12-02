@@ -1421,15 +1421,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="reg_ema_pending">EMA på väg</string>
     <string name="reg_problem_ema_pending">EMA-nummer på väg.</string>
     <string name="reg_choose_new_ema">Välj den nya EMA-spelaren</string>
-    <string name="reg_ema_request_title">Uppgifter för registreringen hos EMA</string>
-    <string name="reg_ema_request_hint">Skicka dem till förbundet. När numret kommer, lägg till personen bland EMA-spelarna och välj den här: personen får ett mejl med numret.</string>
-    <string name="reg_ema_self_managed">Från ett annat land: personen får EMA-numret via sin egen förening eller sitt förbund. Om det inte har kommit när anmälan stänger händer inget automatiskt: du bestämmer om personen får vara kvar.</string>
-    <string name="reg_national_id">ID-nummer</string>
-    <string name="reg_address">Adress</string>
-    <string name="reg_postal_code">Postnummer</string>
-    <string name="reg_phone">Telefonnummer</string>
-    <string name="reg_photo">Foto</string>
-    <string name="reg_no_photo">Inget foto</string>
+    <string name="reg_ema_self_managed">EMA-numret saknas än: personen ber sitt förbund om det privat och skriver in det i sin anmälan. Du kan också skriva in det här när det kommer. Om det inte har kommit när anmälan stänger händer inget av sig självt: du bestämmer om personen får stanna.</string>
     <string name="logo_change">Byt logotyp</string>
     <string name="organization_logo_hint">JPEG eller PNG, upp till 2 MB.</string>
     <string name="organization_color_info">Turneringarna som organisationen anordnar visar dess logotyp och denna färg.</string>

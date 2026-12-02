@@ -102,17 +102,6 @@ data class AdminRegistrationDto(
     val problems: List<String> = emptyList(),
     val fileEmaId: String? = null,
     val extras: Map<String, RegistrationExtraAnswerDto> = emptyMap(),
-    val emaSelfManaged: Boolean = false,
-    val emaRequest: EmaRequestDetailsDto? = null,
-)
-
-@Serializable
-data class EmaRequestDetailsDto(
-    val nationalId: String = "",
-    val address: String = "",
-    val postalCode: String = "",
-    val phone: String = "",
-    val photoUrl: String? = null,
 )
 
 @Serializable
@@ -139,7 +128,6 @@ data class OwnRegistrationDto(
     val sharedEmail: Boolean = false,
     val extras: Map<String, RegistrationExtraAnswerDto> = emptyMap(),
     val emaPending: Boolean = false,
-    val emaSelfManaged: Boolean = false,
 )
 
 @Serializable
@@ -198,18 +186,7 @@ data class NoEmaRegistrationRequestDto(
     val foodRestrictions: String,
     val consent: Boolean,
     val extras: Map<String, RegistrationExtraAnswerDto>? = null,
-    val nationalId: String = "",
-    val address: String = "",
-    val postalCode: String = "",
-    val phone: String = "",
-    val photo: RegistrationPhotoDto? = null,
     val register: Boolean,
-)
-
-@Serializable
-data class RegistrationPhotoDto(
-    val contentType: String,
-    val dataBase64: String,
 )
 
 @Serializable
