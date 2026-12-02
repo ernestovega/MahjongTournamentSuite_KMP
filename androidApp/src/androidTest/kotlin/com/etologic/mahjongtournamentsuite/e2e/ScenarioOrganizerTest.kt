@@ -302,7 +302,14 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             c.onAllNodes(choice).onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             c.waitUntil(10_000) { c.onAllNodes(hasContentDescription("Remove $ORGANIZATION", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         }
-        c.clickLastButton("Save")
+        // Save shows only with a change: an account that was already Club Admin of the club (an earlier game day) has
+        // none, and its untouched form closes with Back.
+        c.settle()
+        if (c.onAllNodes(hasText("Save") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) {
+            c.clickLastButton("Save")
+        } else {
+            c.clickBackOf("Edit account")
+        }
         c.waitForNoText("Edit account", timeoutMs = 60_000)
         c.clickButton("Back")
         c.waitForText("New tournament", timeoutMs = 60_000)
