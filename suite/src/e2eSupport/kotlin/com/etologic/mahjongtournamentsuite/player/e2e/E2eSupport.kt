@@ -367,7 +367,7 @@ fun ComposeUiTest.pickPlayer(index: Int) {
 
 /** Presses the last button with this text. A dialog is the last one in the tree, so this reaches its button, not the page's. */
 fun ComposeUiTest.clickLastButton(text: String) {
-    onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().performClick()
+    onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().tap()
 }
 
 /**
