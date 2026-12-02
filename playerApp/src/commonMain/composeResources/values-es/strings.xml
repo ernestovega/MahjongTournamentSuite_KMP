@@ -280,6 +280,7 @@
     <string name="preg_edit">Editar</string>
     <string name="preg_register">Inscribirme</string>
     <string name="preg_no_ema">No tengo número EMA</string>
+    <string name="preg_account_without_ema">Tu cuenta no tiene número EMA. Inscríbete con «No tengo número EMA».\nSi ya tienes uno, pide a la organización que lo añada a tu cuenta.</string>
     <string name="preg_search_ema">Buscar</string>
     <string name="preg_empty">Todavía no se ha inscrito nadie.</string>
     <string name="preg_no_matches">Nadie coincide con la búsqueda.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Nombre o número EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Solo la ve la organización.</string>
+    <string name="preg_email_account">El email de tu cuenta. Solo lo ve la organización.</string>
     <string name="preg_food">Restricciones alimentarias (opcional)</string>
     <string name="preg_food_hint">Privado: solo lo ve la organización.</string>
     <string name="preg_consent">Acepto que la organización guarde esta información para preparar la comida del torneo.</string>
@@ -369,8 +371,8 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="preg_no_ema_same">La organización enviará estos datos a la federación para darte de alta en la EMA. Tu inscripción queda guardada ya, con el número EMA pendiente.\nCuando llegue el alta, te avisaremos por correo con tu número EMA y tu inscripción lo mostrará.</string>
     <string name="preg_no_ema_other_title">Tu número EMA lo gestionas tú</string>
     <string name="preg_no_ema_other">Solo la federación de tu propio país puede darte de alta en la EMA y este torneo es en otro país, así que la organización no puede hacerlo.\nPide tu número EMA a tu asociación local o directamente a tu federación. Cuando lo tengas, escríbelo en tu inscripción o envíaselo a la organización.</string>
-    <string name="preg_no_ema_other_deadline">Si no lo tienes cuando se cierren las inscripciones (%1$s), se te quitará de la lista de participantes.</string>
-    <string name="preg_no_ema_other_deadline_open">Si no lo tienes cuando se cierren las inscripciones, se te quitará de la lista de participantes.</string>
+    <string name="preg_no_ema_other_deadline">Si no lo tienes cuando se cierren las inscripciones (%1$s), la organización podrá quitarte de la lista de participantes.</string>
+    <string name="preg_no_ema_other_deadline_open">Si no lo tienes cuando se cierren las inscripciones, la organización podrá quitarte de la lista de participantes.</string>
     <string name="preg_national_id">DNI / documento de identidad</string>
     <string name="preg_address">Dirección</string>
     <string name="preg_postal_code">Código postal</string>
@@ -379,7 +381,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="preg_private_details">Privado: solo los ven la organización y la federación.</string>
     <string name="preg_ema_pending">EMA pendiente</string>
     <string name="preg_mine_ema_same">Tu número EMA está pendiente: la organización lo está pidiendo a la federación. Te escribiremos cuando llegue.</string>
-    <string name="preg_mine_ema_other">Tu número EMA está pendiente. Consíguelo con tu asociación o tu federación y escríbelo aquí antes de que se cierren las inscripciones, o se te quitará de la lista.</string>
+    <string name="preg_mine_ema_other">Tu número EMA está pendiente. Consíguelo con tu asociación o tu federación y escríbelo aquí antes de que se cierren las inscripciones, o la organización podrá quitarte de la lista.</string>
     <string name="preg_ema_number_have">Ya tengo mi número EMA</string>
     <string name="preg_ema_number_title">Mi número EMA</string>
     <string name="preg_ema_number_info">Escribe el número EMA que te ha dado tu federación. Tu inscripción toma el nombre del registro EMA y a la organización le llega un correo para comprobarlo.</string>

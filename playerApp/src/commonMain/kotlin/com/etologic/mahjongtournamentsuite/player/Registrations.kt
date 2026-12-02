@@ -171,6 +171,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_done_ema_pendin
 import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member
 import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member_hint
+import mahjongtournamentsuite.playerapp.generated.resources.preg_account_without_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_confirm
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_message
@@ -191,6 +192,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_done_waiting
 import mahjongtournamentsuite.playerapp.generated.resources.preg_edit
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email
+import mahjongtournamentsuite.playerapp.generated.resources.preg_email_account
 import mahjongtournamentsuite.playerapp.generated.resources.preg_email_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_empty
 import mahjongtournamentsuite.playerapp.generated.resources.preg_extras_until
@@ -334,9 +336,13 @@ class PlayerRegistrationPresenter(
     suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = repository.loadOwn(tournamentId)
 
     /** Whether the signed-in account has an EMA number: then "I have no EMA number" does not apply to the person. */
-    suspend fun hasOwnEmaNumber(): Boolean {
-        if (authRepository.currentSession() == null) return false
-        return (authRepository.getMe(RefreshMode.IF_CHANGED) as? AppResult.Success)?.value?.emaId?.isNotBlank() == true
+    suspend fun hasOwnEmaNumber(): Boolean = accountEma() == AccountEma.WITH_EMA
+
+    /** The person in front of the registration: a guest, or an account with or without an EMA number. */
+    suspend fun accountEma(): AccountEma {
+        if (authRepository.currentSession() == null) return AccountEma.GUEST
+        val profile = (authRepository.getMe(RefreshMode.IF_CHANGED) as? AppResult.Success)?.value ?: return AccountEma.GUEST
+        return if (profile.emaId?.isNotBlank() == true) AccountEma.WITH_EMA else AccountEma.WITHOUT_EMA
     }
 
     /** The EMA player of the signed-in account, or null without an account or without an EMA number. */
@@ -403,6 +409,12 @@ class PlayerRegistrationPresenter(
     }
 }
 
+/**
+ * Who registers. An account without an EMA number registers only through "I have no EMA number": its EMA number, if
+ * it has one, is set by the organization in the account, never picked in the form (Ernesto, 2-dic).
+ */
+enum class AccountEma { GUEST, WITH_EMA, WITHOUT_EMA }
+
 /** How often the list of registrations is read again while it is on screen. */
 private const val REGISTRATIONS_REFRESH_MS = 60_000L
 
@@ -423,8 +435,8 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
     var managing by remember { mutableStateOf(false) }
     var noEma by remember { mutableStateOf(false) }
     // A signed-in account with an EMA number has no use for "I have no EMA number" (Ernesto, 2-dic).
-    var hasOwnEma by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { hasOwnEma = presenter.hasOwnEmaNumber() }
+    var accountEma by remember { mutableStateOf(AccountEma.GUEST) }
+    LaunchedEffect(Unit) { accountEma = presenter.accountEma() }
     var emaNumber by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<UiText?>(null) }
     var query by remember { mutableStateOf("") }
@@ -490,8 +502,9 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
                         tournament = tournament,
                         settings = settings,
                         onManage = { managing = true },
-                        onRegister = { registering = true },
-                        onNoEma = if (hasOwnEma) null else ({ noEma = true }),
+                        // An account without an EMA number does not pick one: the organization links it.
+                        onRegister = if (accountEma == AccountEma.WITHOUT_EMA) null else ({ registering = true }),
+                        onNoEma = if (accountEma == AccountEma.WITH_EMA) null else ({ noEma = true }),
                         onEmaNumber = { emaNumber = true },
                     )
                 }
@@ -726,7 +739,8 @@ private fun OwnRegistrationCard(
     tournament: Tournament,
     settings: RegistrationSettings?,
     onManage: () -> Unit,
-    onRegister: () -> Unit,
+    /** Null for an account without an EMA number: it only registers through [onNoEma]. */
+    onRegister: (() -> Unit)?,
     /** Null hides "I have no EMA number": the signed-in account has one. */
     onNoEma: (() -> Unit)?,
     onEmaNumber: () -> Unit,
@@ -774,7 +788,7 @@ private fun OwnRegistrationCard(
                 RegistrationStatus.CONFIRMED -> null
                 RegistrationStatus.WAITING -> stringResource(Res.string.preg_mine_waiting_detail)
                 RegistrationStatus.PENDING -> stringResource(Res.string.preg_status_pending)
-                null -> stringResource(Res.string.preg_join_detail)
+                null -> stringResource(if (onRegister == null) Res.string.preg_account_without_ema else Res.string.preg_join_detail)
             }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             if (own != null && own.emaPending) OwnEmaPending(own, onEmaNumber)
             if (own != null && own.status != RegistrationStatus.PENDING) OwnExtrasLines(own, tournament, settings)
@@ -785,11 +799,22 @@ private fun OwnRegistrationCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Button(onClick = onRegister, modifier = Modifier.testTag("registration-register")) {
-                        Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp))
-                        ButtonText(stringResource(Res.string.preg_register), Modifier.padding(start = 8.dp))
+                    if (onRegister != null) {
+                        Button(onClick = onRegister, modifier = Modifier.testTag("registration-register")) {
+                            Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp))
+                            ButtonText(stringResource(Res.string.preg_register), Modifier.padding(start = 8.dp))
+                        }
+                        if (onNoEma != null) TextButton(onClick = onNoEma, modifier = Modifier.testTag("registration-no-ema")) { ButtonText(stringResource(Res.string.preg_no_ema)) }
+                    } else if (onNoEma != null) {
+                        // The only way for an account without an EMA number, so it is the main button.
+                        Button(onClick = onNoEma, modifier = Modifier.testTag("registration-no-ema")) { ButtonText(stringResource(Res.string.preg_no_ema)) }
                     }
-                    if (onNoEma != null) TextButton(onClick = onNoEma, modifier = Modifier.testTag("registration-no-ema")) { ButtonText(stringResource(Res.string.preg_no_ema)) }
+                    if (onRegister == null && tournament.venue.contactEmail.isNotBlank()) {
+                        val openEmail = rememberOpenLink(TelemetryLink.ORGANIZER_EMAIL)
+                        TextButton(onClick = { openEmail("mailto:${tournament.venue.contactEmail}") }, modifier = Modifier.testTag("registration-contact")) {
+                            ButtonText(stringResource(Res.string.preg_contact_organization))
+                        }
+                    }
                 }
             }
         }
@@ -1495,17 +1520,18 @@ private fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationSe
                         required = true,
                         modifier = Modifier.fillMaxWidth().testTag("no-ema-country"),
                     )
-                    if (accountEmail == null) {
-                        RegistrationFieldTitle(stringResource(Res.string.preg_email))
-                        OutlinedTextField(
-                            value = email,
-                            onValueChange = { email = it.trim() },
-                            supportingText = { Text(stringResource(Res.string.preg_email_hint)) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                            modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
-                        )
-                    }
+                    // With a session the email is the one of the account, already filled in: the server uses it.
+                    val ownEmail = accountEmail
+                    RegistrationFieldTitle(stringResource(Res.string.preg_email))
+                    OutlinedTextField(
+                        value = ownEmail ?: email,
+                        onValueChange = { if (ownEmail == null) email = it.trim() },
+                        readOnly = ownEmail != null,
+                        supportingText = { Text(stringResource(if (ownEmail != null) Res.string.preg_email_account else Res.string.preg_email_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),
+                    )
                     when {
                         chosen == null -> Text(stringResource(Res.string.preg_no_ema_choose_country), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         sameCountry -> EmaDetailsFields(details, { details = it }, photo, { photo = it }, name)

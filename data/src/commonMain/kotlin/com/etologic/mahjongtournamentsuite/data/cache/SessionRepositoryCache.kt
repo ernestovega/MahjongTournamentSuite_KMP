@@ -2,6 +2,8 @@ package com.etologic.mahjongtournamentsuite.data.cache
 
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Deferred
@@ -75,7 +77,9 @@ interface RepositoryCache {
  *
  * [RefreshMode.IF_CHANGED] never returns old data. A cached value is returned at once only if the server
  * confirmed its revision less than [freshFor] ago. Otherwise the cache waits for a revision check and
- * loads again if the revision changed. [markStale] always forces a new load.
+ * loads again if the revision changed. [markStale] always forces a new load. Inside
+ * [com.etologic.mahjongtournamentsuite.domain.repository.cacheFirst] any cached value that no write made old is
+ * returned at once, also one restored from the device.
  */
 class SessionRepositoryCache(
     @Suppress("unused") private val logger: Logger,
@@ -119,6 +123,12 @@ class SessionRepositoryCache(
         selectOwner(ownerUid)
         val cached = mutex.withLock { entries[key] }
         if (cached != null && cached.revision != STALE_REVISION) {
+            // A screen that opens again shows what the device holds at once, and checks for changes right after.
+            if (refreshMode != RefreshMode.FORCE && isCacheFirst()) {
+                // Only a value the server did not confirm a moment ago needs the check after.
+                if (!cached.isFresh()) noteCachedRead()
+                return cached.value.cast()
+            }
             when (refreshMode) {
                 // A value from the device may be old. Polling does not know it, so check its revision once.
                 RefreshMode.CACHED -> if (!cached.restored) return cached.value.cast()

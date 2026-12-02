@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.cacheFirst
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -126,6 +127,8 @@ internal object PollSchedule {
  * The checks of a screen, until the screen closes. [isStarted] is true while the app is in the foreground.
  * - Nothing is checked in the background. The return to the foreground checks at once.
  * - Only the first check uses [RefreshMode.FORCE], and only when [forceFirst] is true (a manual reload).
+ * - Otherwise the first read uses [cacheFirst]: what the device holds shows at once, and the check follows at once
+ *   when some of it did not come from the server.
  * - [nextDelay] is read after each answer. Null waits until the app goes to the background and comes back.
  * - A pull of the list ([refresh]) ends the wait and reads everything again with [RefreshMode.FORCE]. Its indicator
  *   stays until that check answers.
@@ -140,13 +143,26 @@ internal suspend fun <T> pollForChanges(
 ): Nothing {
     var forceNext = forceFirst
     var pulled = false
+    // The first read shows at once what the device holds, also when it is old, so a screen that opens again does not
+    // wait for the server. When some of it came from the device, the check for changes follows right away.
+    var skipCheck = false
     try {
-        while (true) {
+        if (!forceFirst) {
             isStarted.first { it }
-            val mode = if (forceNext) RefreshMode.FORCE else RefreshMode.IF_CHANGED
-            forceNext = false
-            onResult(load(mode))
-            if (pulled) refresh?.done()
+            val quick = cacheFirst { load(RefreshMode.IF_CHANGED) }
+            onResult(quick.value)
+            // All of it came from the server, so it is as new as a check.
+            skipCheck = !quick.usedCache
+        }
+        while (true) {
+            if (!skipCheck) {
+                isStarted.first { it }
+                val mode = if (forceNext) RefreshMode.FORCE else RefreshMode.IF_CHANGED
+                forceNext = false
+                onResult(load(mode))
+                if (pulled) refresh?.done()
+            }
+            skipCheck = false
             // Going to the background ends the wait, so the return checks at once. The wait counts with delay and not
             // with withTimeout: in the Compose UI tests the test clock moves delay, while withTimeout keeps the real time.
             val wait = nextDelay()

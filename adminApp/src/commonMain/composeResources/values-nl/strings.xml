@@ -1487,7 +1487,7 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="reg_choose_new_ema">Kies de nieuwe EMA-speler</string>
     <string name="reg_ema_request_title">Gegevens voor de inschrijving bij de EMA</string>
     <string name="reg_ema_request_hint">Stuur ze naar de federatie. Als het nummer binnen is, voeg de persoon toe bij de EMA-spelers en kies die hier: de persoon krijgt een e-mail met het nummer.</string>
-    <string name="reg_ema_self_managed">Uit een ander land: de persoon krijgt het EMA-nummer via de eigen vereniging of federatie. Als het er niet is voordat de inschrijving sluit, wordt de inschrijving vanzelf verwijderd.</string>
+    <string name="reg_ema_self_managed">Uit een ander land: de persoon krijgt het EMA-nummer via de eigen vereniging of federatie. Als het er niet is wanneer de inschrijving sluit, gebeurt er niets vanzelf: jij beslist of de persoon blijft.</string>
     <string name="reg_national_id">Identiteitsnummer</string>
     <string name="reg_address">Adres</string>
     <string name="reg_postal_code">Postcode</string>

@@ -1487,7 +1487,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="reg_choose_new_ema">Choisir le nouveau joueur EMA</string>
     <string name="reg_ema_request_title">Données pour l'inscription à l'EMA</string>
     <string name="reg_ema_request_hint">Envoyez-les à la fédération. Quand le numéro arrive, ajoutez la personne dans les joueurs EMA et choisissez-la ici : elle reçoit un e-mail avec son numéro.</string>
-    <string name="reg_ema_self_managed">D'un autre pays : la personne obtient le numéro EMA auprès de sa propre association ou fédération. S'il n'arrive pas avant la clôture des inscriptions, l'inscription est retirée automatiquement.</string>
+    <string name="reg_ema_self_managed">D'un autre pays : la personne obtient le numéro EMA auprès de sa propre association ou fédération. S'il n'est pas arrivé à la clôture des inscriptions, rien ne se fait automatiquement : c'est vous qui décidez si elle reste.</string>
     <string name="reg_national_id">Pièce d'identité</string>
     <string name="reg_address">Adresse</string>
     <string name="reg_postal_code">Code postal</string>

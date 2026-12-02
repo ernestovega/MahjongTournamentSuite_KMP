@@ -280,6 +280,7 @@
     <string name="preg_edit">Modifier</string>
     <string name="preg_register">M'inscrire</string>
     <string name="preg_no_ema">Je n'ai pas de numéro EMA</string>
+    <string name="preg_account_without_ema">Ton compte n'a pas de numéro EMA. Inscris-toi avec « Je n'ai pas de numéro EMA ».\nSi tu en as déjà un, demande à l'organisation de l'ajouter à ton compte.</string>
     <string name="preg_search_ema">Rechercher</string>
     <string name="preg_empty">Personne ne s'est encore inscrit.</string>
     <string name="preg_no_matches">Personne ne correspond à la recherche.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Nom ou numéro EMA</string>
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Seule l'organisation le voit.</string>
+    <string name="preg_email_account">L'email de ton compte. Seule l'organisation le voit.</string>
     <string name="preg_food">Restrictions alimentaires (facultatif)</string>
     <string name="preg_food_hint">Privé : seule l'organisation le voit.</string>
     <string name="preg_consent">J'accepte que l'organisation conserve cette information pour préparer les repas du tournoi.</string>
@@ -369,8 +371,8 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="preg_no_ema_same">L'organisation enverra ces données à la fédération pour vous inscrire à l'EMA. Votre inscription est enregistrée dès maintenant, avec le numéro EMA en attente.\nQuand l'inscription arrivera, nous vous préviendrons par e-mail avec votre numéro EMA, et votre inscription l'affichera.</string>
     <string name="preg_no_ema_other_title">Vous obtenez vous-même votre numéro EMA</string>
     <string name="preg_no_ema_other">Seule la fédération de votre propre pays peut vous inscrire à l'EMA et ce tournoi a lieu dans un autre pays : l'organisation ne peut donc pas le faire.\nDemandez votre numéro EMA à votre association locale ou directement à votre fédération. Quand vous l'aurez, écrivez-le dans votre inscription ou envoyez-le à l'organisation.</string>
-    <string name="preg_no_ema_other_deadline">Si vous ne l'avez pas à la clôture des inscriptions (%1$s), vous serez retiré de la liste des participants.</string>
-    <string name="preg_no_ema_other_deadline_open">Si vous ne l'avez pas à la clôture des inscriptions, vous serez retiré de la liste des participants.</string>
+    <string name="preg_no_ema_other_deadline">Si vous ne l'avez pas à la clôture des inscriptions (%1$s), l'organisation pourra vous retirer de la liste des participants.</string>
+    <string name="preg_no_ema_other_deadline_open">Si vous ne l'avez pas à la clôture des inscriptions, l'organisation pourra vous retirer de la liste des participants.</string>
     <string name="preg_national_id">Numéro de pièce d'identité</string>
     <string name="preg_address">Adresse</string>
     <string name="preg_postal_code">Code postal</string>
@@ -379,7 +381,7 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="preg_private_details">Privé : seules l'organisation et la fédération les voient.</string>
     <string name="preg_ema_pending">EMA en attente</string>
     <string name="preg_mine_ema_same">Votre numéro EMA est en attente : l'organisation le demande à la fédération. Nous vous écrirons quand il arrivera.</string>
-    <string name="preg_mine_ema_other">Votre numéro EMA est en attente. Obtenez-le auprès de votre association ou de votre fédération et écrivez-le ici avant la clôture des inscriptions, sinon vous serez retiré de la liste.</string>
+    <string name="preg_mine_ema_other">Votre numéro EMA est en attente. Obtenez-le auprès de votre association ou de votre fédération et écrivez-le ici avant la clôture des inscriptions, sinon l'organisation pourra vous retirer de la liste.</string>
     <string name="preg_ema_number_have">J'ai mon numéro EMA</string>
     <string name="preg_ema_number_title">Mon numéro EMA</string>
     <string name="preg_ema_number_info">Écrivez le numéro EMA que votre fédération vous a donné. Votre inscription prend le nom du registre EMA et l'organisation reçoit un e-mail pour le vérifier.</string>

@@ -1,5 +1,9 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
+import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -190,9 +194,11 @@ fun OrganizationsScreen(navController: NavHostController) {
 @Composable
 internal fun OrganizationsContent(onBack: () -> Unit) {
     val presenter = koinInject<OrganizationsPresenter>()
+    val store = koinInject<AppMemoryStore>()
     val scope = rememberCoroutineScope()
     var access by remember { mutableStateOf<AdminStatus?>(null) }
-    var organizations by remember { mutableStateOf<List<Organization>?>(null) }
+    // The organizations are not cached by the repositories. The list of the last visit shows at once.
+    var organizations by remember { mutableStateOf(store.organizations.value) }
     var loading by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
@@ -202,19 +208,30 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
     var selectedCountryCodes by remember { mutableStateOf(emptySet<String>()) }
     val searchFocusRequester = remember { FocusRequester() }
 
-    fun reload(): Job = scope.launch {
-        loading = true
+    suspend fun readAll() {
         when (val status = presenter.loadAdminStatus()) {
             is AppResult.Success -> access = status.value
             is AppResult.Failure -> error = status.error.toUiText()
         }
-        when (val result = presenter.loadOrganizations()) {
-            is AppResult.Success -> organizations = result.value
-            is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+        // The first read of a screen opened again keeps the list of the last visit, and the check right after reads it.
+        if (isCacheFirst() && store.organizations.value != null) {
+            noteCachedRead()
+        } else {
+            when (val result = presenter.loadOrganizations()) {
+                is AppResult.Success -> organizations = result.value
+                is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+            }
         }
+    }
+
+    fun reload(first: Boolean = false): Job = scope.launch {
+        loading = true
+        if (first) showCachedThenCheck { readAll() } else readAll()
         loading = false
     }
-    LaunchedEffect(presenter) { reload() }
+    LaunchedEffect(presenter) { reload(first = true) }
+    // Every change of the list is kept for the next visit, also the ones of a save or a delete.
+    LaunchedEffect(organizations) { organizations?.let { store.organizations.value = it } }
 
     fun save(target: OrganizationEditing, draft: OrganizationDraft) {
         scope.launch {

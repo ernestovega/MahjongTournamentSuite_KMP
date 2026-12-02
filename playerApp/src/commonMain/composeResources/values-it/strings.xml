@@ -280,6 +280,7 @@
     <string name="preg_edit">Modifica</string>
     <string name="preg_register">Iscrivimi</string>
     <string name="preg_no_ema">Non ho un numero EMA</string>
+    <string name="preg_account_without_ema">Il tuo account non ha un numero EMA. Iscriviti con «Non ho un numero EMA».\nSe ne hai già uno, chiedi all'organizzazione di aggiungerlo al tuo account.</string>
     <string name="preg_search_ema">Cerca</string>
     <string name="preg_empty">Non si è ancora iscritto nessuno.</string>
     <string name="preg_no_matches">Nessuno corrisponde alla ricerca.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Nome o numero EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">La vede solo l'organizzazione.</string>
+    <string name="preg_email_account">L'email del tuo account. La vede solo l'organizzazione.</string>
     <string name="preg_food">Restrizioni alimentari (facoltativo)</string>
     <string name="preg_food_hint">Privato: lo vede solo l'organizzazione.</string>
     <string name="preg_consent">Accetto che l'organizzazione conservi questa informazione per preparare i pasti del torneo.</string>
@@ -369,8 +371,8 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="preg_no_ema_same">L'organizzazione invierà questi dati alla federazione per registrarti all'EMA. La tua iscrizione è già salvata, con il numero EMA in attesa.\nQuando arriverà la registrazione, ti avviseremo per email con il tuo numero EMA e la tua iscrizione lo mostrerà.</string>
     <string name="preg_no_ema_other_title">Il numero EMA lo ottieni tu</string>
     <string name="preg_no_ema_other">Solo la federazione del tuo paese può registrarti all'EMA e questo torneo si svolge in un altro paese, quindi l'organizzazione non può farlo.\nChiedi il tuo numero EMA alla tua associazione locale o direttamente alla tua federazione. Quando lo avrai, scrivilo nella tua iscrizione o invialo all'organizzazione.</string>
-    <string name="preg_no_ema_other_deadline">Se non lo avrai alla chiusura delle iscrizioni (%1$s), sarai tolto dalla lista dei partecipanti.</string>
-    <string name="preg_no_ema_other_deadline_open">Se non lo avrai alla chiusura delle iscrizioni, sarai tolto dalla lista dei partecipanti.</string>
+    <string name="preg_no_ema_other_deadline">Se non lo avrai alla chiusura delle iscrizioni (%1$s), l'organizzazione potrà toglierti dalla lista dei partecipanti.</string>
+    <string name="preg_no_ema_other_deadline_open">Se non lo avrai alla chiusura delle iscrizioni, l'organizzazione potrà toglierti dalla lista dei partecipanti.</string>
     <string name="preg_national_id">Numero del documento d'identità</string>
     <string name="preg_address">Indirizzo</string>
     <string name="preg_postal_code">CAP</string>
@@ -379,7 +381,7 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="preg_private_details">Privato: li vedono solo l'organizzazione e la federazione.</string>
     <string name="preg_ema_pending">EMA in attesa</string>
     <string name="preg_mine_ema_same">Il tuo numero EMA è in attesa: l'organizzazione lo sta chiedendo alla federazione. Ti scriveremo quando arriverà.</string>
-    <string name="preg_mine_ema_other">Il tuo numero EMA è in attesa. Ottienilo dalla tua associazione o federazione e scrivilo qui prima della chiusura delle iscrizioni, altrimenti sarai tolto dalla lista.</string>
+    <string name="preg_mine_ema_other">Il tuo numero EMA è in attesa. Ottienilo dalla tua associazione o federazione e scrivilo qui prima della chiusura delle iscrizioni, altrimenti l'organizzazione potrà toglierti dalla lista.</string>
     <string name="preg_ema_number_have">Ho il mio numero EMA</string>
     <string name="preg_ema_number_title">Il mio numero EMA</string>
     <string name="preg_ema_number_info">Scrivi il numero EMA che ti ha dato la tua federazione. La tua iscrizione prende il nome del registro EMA e l'organizzazione riceve un'email per controllarlo.</string>

@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -396,12 +397,17 @@ fun PlayerBaseScreen(navController: NavHostController) {
         }
         saving = false
     }
-    fun refresh(force: Boolean = false) = scope.launch {
-        loading = true
+    suspend fun loadAll(force: Boolean) {
         when (val result = presenter.loadPlayers(force)) {
             is AppResult.Success -> store.upsertBasePlayers(result.value)
             is AppResult.Failure -> error = result.error.toUiText()
         }
+    }
+
+    // The first read shows what the device holds at once, and checks for changes right after.
+    fun refresh(force: Boolean = false, first: Boolean = false) = scope.launch {
+        loading = true
+        if (first) showCachedThenCheck { loadAll(force = false) } else loadAll(force)
         loading = false
     }
     fun save() = scope.launch {
@@ -517,7 +523,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
         scrollToEmaId = finalPlayer.emaId
         saving = false
     }
-    LaunchedEffect(Unit) { refresh() }
+    LaunchedEffect(Unit) { refresh(first = true) }
     // A search or a filter that hides the selected player selects the first player of the list (a phone, with no
     // details beside the list, selects nobody). Unsaved changes keep the player, so they are not lost.
     LaunchedEffect(orderedPlayers.map { it.emaId }, loading) {

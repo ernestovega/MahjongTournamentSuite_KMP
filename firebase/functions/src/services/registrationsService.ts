@@ -33,9 +33,8 @@ import {
 import {
   emaAssignedEmail,
   emaPendingParagraph,
-  emaRemovedEmail,
   emaRequestEmail,
-  organizationEmaRemovedEmail,
+  organizationCloseReportEmail,
   organizationEmaSentEmail,
   type EmaRequestDetails,
 } from "./registrationEmaEmails";
@@ -908,9 +907,10 @@ export async function cancelOwnRegistration(params: { tournamentId: string; uid:
   // The place that is free goes to the first of the waiting list: the organization reads both in one email.
   const promoted = registration.status === "CONFIRMED" ? await promoteFromWaitingList(tournament, { organizationEmail: false }) : [];
   const settings = await refreshCounters(tournament);
+  const language = organizationLanguage(tournament.hostCountry);
   await Promise.all([
     sendSafely(registration.email, leftEmail(registration.language, { tournament: tournament.name })),
-    sendSafely(tournament.contactEmail, organizationLeftEmail(organizationLanguage(tournament.hostCountry), {
+    sendSafely(tournament.contactEmail, organizationLeftEmail(language, {
       tournament: tournament.name,
       person: personLabel(registration),
       promoted: promoted.map(personLabel),
@@ -1202,31 +1202,29 @@ export async function setOwnEmaNumber(params: { tournamentId: string; uid: strin
 }
 
 /**
- * The registrations closed: the people from another country who still have no EMA number lose their registration,
- * each with an email, and the organization gets one email with all of them. Their places go to the waiting list.
- * Returns how many went away.
+ * The registrations closed (Ernesto, 2026-12-02): nobody is removed for a missing EMA number. The organization gets one email
+ * with who still has no EMA number and the waiting list in order, to decide before the draw. Nothing is sent when there
+ * is nothing to decide. Returns whether it was sent.
  */
-export async function removeUnresolvedEma(tournament: TournamentForRegistrations): Promise<number> {
-  const all = (await tournament.ref.collection(REGISTRATIONS).get()).docs.map(toStored);
-  const unresolved = all.filter((registration) => isEmaPending(registration) && registration.emaSelfManaged).sort(byOrder);
-  if (unresolved.length === 0) return 0;
-  for (const registration of unresolved) {
-    await leaveTeamOf(tournament, registration);
-    await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).delete();
-    await deleteEmaRequestPhoto(tournament.ref.id, registration.emaId);
-    if (registration.status === "PENDING") continue;
-    await logChange(tournament, "removed", registration);
-    await sendSafely(registration.email, emaRemovedEmail(registration.language, { tournament: tournament.name, contact: tournament.contactEmail || "—" }));
-  }
-  const removed = unresolved.filter((registration) => registration.status !== "PENDING");
-  await refreshCounters(tournament);
-  if (removed.length > 0) {
-    await sendSafely(tournament.contactEmail, organizationEmaRemovedEmail(organizationLanguage(tournament.hostCountry), {
-      tournament: tournament.name, removed: removed.map((registration) => registration.name),
-    }));
-  }
-  if (removed.some((registration) => registration.status === "CONFIRMED")) await promoteFromWaitingList(tournament);
-  return removed.length;
+export async function reportAtClose(tournament: TournamentForRegistrations, link: string): Promise<boolean> {
+  const all = (await tournament.ref.collection(REGISTRATIONS).get()).docs.map(toStored).filter((registration) => registration.status !== "PENDING");
+  const emaPending = all.filter(isEmaPending).sort(byOrder);
+  const waiting = all.filter((registration) => registration.status === "WAITING").sort(byOrder);
+  if (emaPending.length === 0 && waiting.length === 0) return false;
+  const settings = await refreshCounters(tournament);
+  return sendSafely(tournament.contactEmail, organizationCloseReportEmail(organizationLanguage(tournament.hostCountry), {
+    tournament: tournament.name,
+    emaPending: emaPending.map((registration) => ({ label: registration.name, email: registration.email, selfManaged: registration.emaSelfManaged })),
+    waiting: waiting.map(personLabelOf),
+    confirmed: settings.confirmed,
+    places: tournament.settings.maxPlayers,
+    link,
+  }));
+}
+
+/** The name of a person for the organization: with the EMA number, or alone while it is pending. */
+function personLabelOf(registration: StoredRegistration): string {
+  return isEmaPending(registration) ? registration.name : personLabel(registration);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

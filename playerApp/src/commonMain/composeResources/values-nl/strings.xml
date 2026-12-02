@@ -280,6 +280,7 @@
     <string name="preg_edit">Bewerken</string>
     <string name="preg_register">Inschrijven</string>
     <string name="preg_no_ema">Ik heb geen EMA-nummer</string>
+    <string name="preg_account_without_ema">Je account heeft geen EMA-nummer. Schrijf je in met 'Ik heb geen EMA-nummer'.\nHeb je er al een, vraag de organisatie dan om het aan je account toe te voegen.</string>
     <string name="preg_search_ema">Zoeken</string>
     <string name="preg_empty">Er heeft zich nog niemand ingeschreven.</string>
     <string name="preg_no_matches">Niemand komt overeen met de zoekopdracht.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Naam of EMA-nummer</string>
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Alleen de organisatie ziet het.</string>
+    <string name="preg_email_account">Het e-mailadres van je account. Alleen de organisatie ziet het.</string>
     <string name="preg_food">Dieetwensen (optioneel)</string>
     <string name="preg_food_hint">Privé: alleen de organisatie ziet het.</string>
     <string name="preg_consent">Ik ga ermee akkoord dat de organisatie dit bewaart om het eten van het toernooi voor te bereiden.</string>
@@ -369,8 +371,8 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_no_ema_same">De organisatie stuurt deze gegevens naar de federatie om je bij de EMA in te schrijven. Je inschrijving is nu al opgeslagen, met het EMA-nummer onderweg.\nAls de inschrijving binnen is, laten we je je EMA-nummer per e-mail weten en toont je inschrijving het.</string>
     <string name="preg_no_ema_other_title">Je EMA-nummer regel je zelf</string>
     <string name="preg_no_ema_other">Alleen de federatie van je eigen land kan je bij de EMA inschrijven, en dit toernooi is in een ander land, dus de organisatie kan dat niet doen.\nVraag je EMA-nummer aan je lokale vereniging of direct aan je federatie. Als je het hebt, vul het in bij je inschrijving of stuur het naar de organisatie.</string>
-    <string name="preg_no_ema_other_deadline">Als je het niet hebt wanneer de inschrijving sluit (%1$s), word je van de deelnemerslijst gehaald.</string>
-    <string name="preg_no_ema_other_deadline_open">Als je het niet hebt wanneer de inschrijving sluit, word je van de deelnemerslijst gehaald.</string>
+    <string name="preg_no_ema_other_deadline">Als je het niet hebt wanneer de inschrijving sluit (%1$s), kan de organisatie je van de deelnemerslijst halen.</string>
+    <string name="preg_no_ema_other_deadline_open">Als je het niet hebt wanneer de inschrijving sluit, kan de organisatie je van de deelnemerslijst halen.</string>
     <string name="preg_national_id">Identiteitsnummer</string>
     <string name="preg_address">Adres</string>
     <string name="preg_postal_code">Postcode</string>
@@ -379,7 +381,7 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_private_details">Privé: alleen de organisatie en de federatie zien ze.</string>
     <string name="preg_ema_pending">EMA onderweg</string>
     <string name="preg_mine_ema_same">Je EMA-nummer is onderweg: de organisatie vraagt het aan bij de federatie. We schrijven je als het binnen is.</string>
-    <string name="preg_mine_ema_other">Je EMA-nummer ontbreekt nog. Vraag het aan bij je vereniging of federatie en vul het hier in voordat de inschrijving sluit, anders word je van de lijst gehaald.</string>
+    <string name="preg_mine_ema_other">Je EMA-nummer ontbreekt nog. Vraag het aan bij je vereniging of federatie en vul het hier in voordat de inschrijving sluit, anders kan de organisatie je van de lijst halen.</string>
     <string name="preg_ema_number_have">Ik heb mijn EMA-nummer</string>
     <string name="preg_ema_number_title">Mijn EMA-nummer</string>
     <string name="preg_ema_number_info">Vul het EMA-nummer in dat je federatie je gaf. Je inschrijving krijgt de naam uit het EMA-register en de organisatie krijgt een e-mail om het te controleren.</string>

@@ -296,12 +296,26 @@ class RegistrationActionsUiTest {
         show(repository, shown = teamsTournament.copy(hostCountry = "ES"))
         startWithoutEma("Zoe Fern", "france", "France")
         waitForTag("no-ema-other-country")
-        waitFor("you will be removed from the list of participants")
+        waitFor("the organization may remove you from the list of participants")
         assertEquals(0, onAllNodes(hasTestTag("no-ema-national-id")).fetchSemanticsNodes().size)
         type("no-ema-email", "zoe@x.fr")
         onNodeWithTag("no-ema-submit").scrollToAndClick()
         waitFor("zo***@x.fr")
         assertEquals(listOf("no-ema:Zoe Fern:FRA:zoe@x.fr:|||:false"), repository.calls)
+    }
+
+    @Test
+    fun anAccountWithoutAnEmaNumberOnlyHasIHaveNoEmaNumberAndTheContact() = runComposeUiTest {
+        show(
+            RecordingRegistrations(list = AppResult.Success(teamsList.copy(registrations = emptyList(), teams = emptyList()))),
+            auth = account(signedIn = true),
+            shown = teamsTournament.copy(venue = TournamentVenue(contactEmail = "org@x.es")),
+        )
+        waitFor("Your account has no EMA number.")
+        waitFor("ask the organization to add it to your account")
+        onNodeWithTag("registration-register").assertDoesNotExist()
+        onNodeWithTag("registration-no-ema").assertExists()
+        onNodeWithTag("registration-contact").assertExists()
     }
 
     @Test
@@ -313,8 +327,9 @@ class RegistrationActionsUiTest {
         )
         show(repository, auth = account(signedIn = true), shown = teamsTournament.copy(hostCountry = "ES", registration = open))
         startWithoutEma("Dani Sol", "france", "France")
-        waitFor("when the registrations close, you will be removed")
-        assertEquals(0, onAllNodes(hasTestTag("no-ema-email")).fetchSemanticsNodes().size)
+        waitFor("when the registrations close, the organization may remove you")
+        onNodeWithTag("no-ema-email").assertTextContains("dani@x.es", substring = true)
+        waitFor("The email of your account")
         onNodeWithTag("no-ema-submit").scrollToAndClick()
         waitFor("with place 4")
         assertEquals(listOf("no-ema:Dani Sol:FRA:dani@x.es:|||:false"), repository.calls)
@@ -553,6 +568,10 @@ class RegistrationActionsUiTest {
         // The email of the account shows only to the account itself.
         assertEquals("dani@x.es", presenter.loadMyEmail())
         assertNull(PlayerRegistrationPresenter(repository, account(signedIn = false), emaRegistry).loadMyEmail())
+        // Who registers: a guest, an account with an EMA number, or one without.
+        assertEquals(AccountEma.GUEST, PlayerRegistrationPresenter(repository, account(signedIn = false), emaRegistry).accountEma())
+        assertEquals(AccountEma.WITH_EMA, PlayerRegistrationPresenter(repository, account(signedIn = true, emaId = "10990007"), emaRegistry).accountEma())
+        assertEquals(AccountEma.WITHOUT_EMA, presenter.accountEma())
     }
 
     @Test

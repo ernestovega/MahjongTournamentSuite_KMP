@@ -1487,7 +1487,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="reg_choose_new_ema">Neuen EMA-Spieler wählen</string>
     <string name="reg_ema_request_title">Daten für die EMA-Anmeldung</string>
     <string name="reg_ema_request_hint">Schick sie an den Verband. Sobald die Nummer da ist, lege die Person in den EMA-Spielern an und wähle sie hier: Sie bekommt eine E-Mail mit der Nummer.</string>
-    <string name="reg_ema_self_managed">Aus einem anderen Land: Die Person bekommt die EMA-Nummer über ihren eigenen Verein oder Verband. Kommt sie nicht vor dem Anmeldeschluss, wird die Anmeldung automatisch entfernt.</string>
+    <string name="reg_ema_self_managed">Aus einem anderen Land: Die Person bekommt die EMA-Nummer über ihren eigenen Verein oder Verband. Ist sie beim Anmeldeschluss nicht da, passiert nichts automatisch: Du entscheidest, ob sie bleibt.</string>
     <string name="reg_national_id">Ausweisnummer</string>
     <string name="reg_address">Adresse</string>
     <string name="reg_postal_code">Postleitzahl</string>

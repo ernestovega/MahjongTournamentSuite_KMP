@@ -280,6 +280,7 @@
     <string name="preg_edit">Redigera</string>
     <string name="preg_register">Anmäl mig</string>
     <string name="preg_no_ema">Jag har inget EMA-nummer</string>
+    <string name="preg_account_without_ema">Ditt konto har inget EMA-nummer. Anmäl dig med ”Jag har inget EMA-nummer”.\nOm du redan har ett, be organisationen lägga till det på ditt konto.</string>
     <string name="preg_search_ema">Sök</string>
     <string name="preg_empty">Ingen har anmält sig än.</string>
     <string name="preg_no_matches">Ingen matchar sökningen.</string>
@@ -303,6 +304,7 @@
     <string name="preg_pick_hint">Namn eller EMA-nummer</string>
     <string name="preg_email">E-post</string>
     <string name="preg_email_hint">Bara arrangören ser den.</string>
+    <string name="preg_email_account">E-postadressen för ditt konto. Bara organisationen ser den.</string>
     <string name="preg_food">Matrestriktioner (valfritt)</string>
     <string name="preg_food_hint">Privat: bara arrangören ser det.</string>
     <string name="preg_consent">Jag godkänner att arrangören sparar uppgiften för att förbereda maten på turneringen.</string>
@@ -369,8 +371,8 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="preg_no_ema_same">Organisationen skickar de här uppgifterna till förbundet för att registrera dig hos EMA. Din anmälan sparas nu, med EMA-numret på väg.\nNär registreringen kommer meddelar vi dig ditt EMA-nummer via mejl, och din anmälan visar det.</string>
     <string name="preg_no_ema_other_title">Du ordnar ditt EMA-nummer själv</string>
     <string name="preg_no_ema_other">Bara förbundet i ditt eget land kan registrera dig hos EMA, och den här turneringen är i ett annat land, så organisationen kan inte göra det.\nBe din lokala förening, eller ditt förbund direkt, om ditt EMA-nummer. När du har det, skriv in det i din anmälan eller skicka det till organisationen.</string>
-    <string name="preg_no_ema_other_deadline">Om du inte har det när anmälan stänger (%1$s) tas du bort från deltagarlistan.</string>
-    <string name="preg_no_ema_other_deadline_open">Om du inte har det när anmälan stänger tas du bort från deltagarlistan.</string>
+    <string name="preg_no_ema_other_deadline">Om du inte har det när anmälan stänger (%1$s) kan arrangören ta bort dig från deltagarlistan.</string>
+    <string name="preg_no_ema_other_deadline_open">Om du inte har det när anmälan stänger kan arrangören ta bort dig från deltagarlistan.</string>
     <string name="preg_national_id">ID-nummer</string>
     <string name="preg_address">Adress</string>
     <string name="preg_postal_code">Postnummer</string>
@@ -379,7 +381,7 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="preg_private_details">Privat: bara organisationen och förbundet ser dem.</string>
     <string name="preg_ema_pending">EMA på väg</string>
     <string name="preg_mine_ema_same">Ditt EMA-nummer är på väg: organisationen begär det hos förbundet. Vi skriver till dig när det kommer.</string>
-    <string name="preg_mine_ema_other">Ditt EMA-nummer saknas. Skaffa det via din förening eller ditt förbund och skriv in det här innan anmälan stänger, annars tas du bort från listan.</string>
+    <string name="preg_mine_ema_other">Ditt EMA-nummer saknas. Skaffa det via din förening eller ditt förbund och skriv in det här innan anmälan stänger, annars kan arrangören ta bort dig från listan.</string>
     <string name="preg_ema_number_have">Jag har mitt EMA-nummer</string>
     <string name="preg_ema_number_title">Mitt EMA-nummer</string>
     <string name="preg_ema_number_info">Skriv EMA-numret som ditt förbund gav dig. Din anmälan får namnet från EMA-registret och organisationen får ett mejl för att kontrollera det.</string>

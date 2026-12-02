@@ -18,6 +18,8 @@ import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
 import com.etologic.mahjongtournamentsuite.domain.telemetry.Telemetry
@@ -146,17 +148,21 @@ class PlayerTournamentPresenter(
         tournamentId: String,
         refreshMode: RefreshMode = RefreshMode.IF_CHANGED,
     ): AppResult<PlayerTournamentView> = coroutineScope {
+        // A CACHED load, or a screen that opens again (cacheFirst), uses what the device holds and asks the server nothing.
+        val cacheOnly = refreshMode == RefreshMode.CACHED || (refreshMode != RefreshMode.FORCE && isCacheFirst())
+        // The clocks and the own hidden tables are not asked, so the screen checks for changes right after.
+        if (cacheOnly) noteCachedRead()
         // The tournament list can be a minute old. The clocks come fresh, so the hand buttons appear soon after the Play.
         // They need no revision, so they go out at the same time as the revisions and not one round trip later.
         val clocksRequest = async {
-            if (refreshMode == RefreshMode.CACHED) {
+            if (cacheOnly) {
                 null
             } else {
                 (tournamentRepository.getRoundClocks(tournamentId) as? AppResult.Success)?.also { ServerTime.learn(it.value.serverNowMs) }
             }
         }
         // One request answers the revision checks of all the reads below, so it goes first. CACHED reads do not check.
-        if (refreshMode != RefreshMode.CACHED) tournamentRepository.prefetchRevisions(tournamentId)
+        if (!cacheOnly) tournamentRepository.prefetchRevisions(tournamentId)
         val tournamentsRequest = async { tournamentRepository.listTournaments(refreshMode) }
         val slotsRequest = async { tournamentRepository.listTournamentPlayers(tournamentId, refreshMode) }
         val registryRequest = async { playerRepository.listPlayers(refreshMode) }
@@ -203,7 +209,7 @@ class PlayerTournamentPresenter(
         // The public tables of the hidden rounds have no results. The own ones come with them, for the own table screen.
         val shownTables = if (tournament.resultsHiddenFromRound != null && myEmaId != null) {
             // A CACHED load makes no request: it uses the own tables of the last load.
-            val own = if (refreshMode == RefreshMode.CACHED) {
+            val own = if (cacheOnly) {
                 ownHiddenTables[tournamentId].orEmpty()
             } else {
                 (tournamentRepository.getOwnHiddenTables(tournamentId) as? AppResult.Success)?.value

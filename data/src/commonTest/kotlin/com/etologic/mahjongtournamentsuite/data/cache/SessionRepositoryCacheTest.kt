@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.data.cache
 
 import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.domain.repository.cacheFirst
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -12,6 +13,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
@@ -36,6 +39,69 @@ class SessionRepositoryCacheTest {
         read()
 
         assertEquals(1, revisionChecks)
+    }
+
+    @Test
+    fun cacheFirstGivesAnOldValueAtOnceAndTheNextCheckAsksTheServer() = runTest {
+        val clock = TestTimeSource()
+        val cache = newCache(clock)
+        var revision = 1L
+        var revisionChecks = 0
+        var loads = 0
+        suspend fun read() = cache.getOrLoad("one", "users", RefreshMode.IF_CHANGED, { revisionChecks++; revision }) { "load ${++loads}" }
+
+        read()
+        revision = 2L
+        clock += 1.seconds * 60
+
+        // A screen that opens again shows what the device holds, without waiting for the server.
+        val quick = cacheFirst { read() }
+        assertEquals("load 1", quick.value)
+        assertTrue(quick.usedCache)
+        assertEquals(1, revisionChecks)
+        // The check right after brings the change.
+        assertEquals("load 2", read())
+        assertEquals(2, revisionChecks)
+    }
+
+    @Test
+    fun cacheFirstWithAValueTheServerJustConfirmedNeedsNoCheck() = runTest {
+        val clock = TestTimeSource()
+        val cache = newCache(clock)
+        suspend fun read() = cache.getOrLoad("one", "users", RefreshMode.IF_CHANGED, { 1L }) { "value" }
+
+        read()
+        clock += 5.seconds
+
+        assertFalse(cacheFirst { read() }.usedCache)
+    }
+
+    @Test
+    fun cacheFirstLoadsWhenNothingIsHeldOrAWriteMadeItOld() = runTest {
+        val clock = TestTimeSource()
+        val cache = newCache(clock)
+        var loads = 0
+        suspend fun read() = cache.getOrLoad("one", "table:1", RefreshMode.IF_CHANGED, { 1L }) { "load ${++loads}" }
+
+        val first = cacheFirst { read() }
+        assertEquals("load 1", first.value)
+        assertFalse(first.usedCache, "A value loaded from the server is new.")
+
+        cache.markStale("table:")
+        assertEquals("load 2", cacheFirst { read() }.value)
+    }
+
+    @Test
+    fun cacheFirstDoesNotChangeAForcedRead() = runTest {
+        val clock = TestTimeSource()
+        val cache = newCache(clock)
+        var loads = 0
+        suspend fun read(mode: RefreshMode) = cache.getOrLoad("one", "users", mode, { 1L }) { "load ${++loads}" }
+
+        read(RefreshMode.IF_CHANGED)
+        clock += 1.seconds * 60
+
+        assertEquals("load 2", cacheFirst { read(RefreshMode.FORCE) }.value)
     }
 
     @Test

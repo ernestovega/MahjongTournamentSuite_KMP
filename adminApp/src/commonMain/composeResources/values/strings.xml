@@ -1487,7 +1487,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="reg_choose_new_ema">Choose the new EMA player</string>
     <string name="reg_ema_request_title">Details for the EMA registration</string>
     <string name="reg_ema_request_hint">Send them to the federation. When the number arrives, add the person in EMA players and choose it here: the person gets an email with the number.</string>
-    <string name="reg_ema_self_managed">From another country: the person gets the EMA number from their own association or federation. If it does not arrive before the registrations close, the registration is removed on its own.</string>
+    <string name="reg_ema_self_managed">From another country: the person gets the EMA number from their own association or federation. If it has not arrived when the registrations close, nothing happens on its own: you decide whether they stay.</string>
     <string name="reg_national_id">National ID</string>
     <string name="reg_address">Address</string>
     <string name="reg_postal_code">Postal code</string>
