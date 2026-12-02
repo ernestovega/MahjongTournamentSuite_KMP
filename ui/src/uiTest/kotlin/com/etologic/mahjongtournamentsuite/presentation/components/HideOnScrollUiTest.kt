@@ -240,6 +240,36 @@ class HideOnScrollUiTest {
     }
 
     @Test
+    fun theContentBelowMovesUpSmoothlyToTheTopWhenTheRowsHide() = runComposeUiTest {
+        // The gap under the rows hides with them. A gap from the column (Arrangement.spacedBy) stayed while the rows
+        // shrank and went at once when they left, so the list jumped up at the end of the animation.
+        val state = HideOnScrollState(hideDistance)
+        setContent {
+            CompositionLocalProvider(LocalHideOnScroll provides state) {
+                Column {
+                    HideOnScrollTabs(spaceBelow = 16.dp) {
+                        Box(Modifier.height(48.dp)) { Text("Tabs") }
+                    }
+                    Box(Modifier.height(300.dp).testTag("content"))
+                }
+            }
+        }
+        val gap = with(density) { 16.dp.toPx() }
+        fun contentTop() = onNodeWithTag("content").fetchSemanticsNode().positionInRoot.y
+        assertTrue(contentTop() >= with(density) { 64.dp.toPx() } - 1f, "The gap shows under the rows.")
+        mainClock.autoAdvance = false
+        state.scroll(-200f)
+        val tops = mutableListOf(contentTop())
+        repeat(120) {
+            mainClock.advanceTimeByFrame()
+            tops += contentTop()
+        }
+        assertTrue(tops.last() == 0f, "The content ends at the top, at ${tops.last()}.")
+        val lastMove = tops.zipWithNext().last { (before, after) -> before != after }
+        assertTrue(lastMove.first < gap / 4, "The content jumped from ${lastMove.first} to the top.")
+    }
+
+    @Test
     fun theRowsAlwaysShowWithoutAHideOnScrollState() = runComposeUiTest {
         setContent { HideOnScrollTabs { Text("Tabs") } }
         onNodeWithText("Tabs").assertIsDisplayed()

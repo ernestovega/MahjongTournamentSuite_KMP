@@ -295,7 +295,8 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                 ShowTabsAtTop(scroll)
                 error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }
                 val countryNameOf = rememberCountryNames()
-                SectionCard(container = false) {
+                // The gap under the search hides with it (HideOnScrollTabs), so the section adds none.
+                SectionCard(container = false, verticalSpacing = 0.dp) {
                     val all = organizations
                     val countryCodes = all.orEmpty().map { it.country.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
                     val query = searchQuery.trim()
@@ -304,7 +305,7 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                             (query.isEmpty() || organization.name.contains(query, ignoreCase = true))
                     }
                     if (!all.isNullOrEmpty()) {
-                        HideOnScrollTabs {
+                        HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) {
                             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
                                 AdminSearchField(
                                     value = searchQuery,
