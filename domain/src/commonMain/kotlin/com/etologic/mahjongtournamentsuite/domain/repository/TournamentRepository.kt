@@ -5,6 +5,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClocks
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
+import com.etologic.mahjongtournamentsuite.domain.model.ServerClockOffset
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
 import com.etologic.mahjongtournamentsuite.domain.model.Country
@@ -262,6 +263,12 @@ interface TournamentRepository {
      * tournament costs one request when nothing changed. A failure is ignored: the reads then ask themselves.
      */
     suspend fun prefetchRevisions(tournamentId: String) {}
+
+    /**
+     * The clock of the server minus the clock of this device, in milliseconds, from a route that is never cached. The
+     * time of the server counts at the middle of the round trip.
+     */
+    suspend fun serverClockOffset(): AppResult<ServerClockOffset> = AppResult.Failure(AppError.Unexpected("The time of the server is not available"))
 
     /** The clocks of the rounds, read fresh from the server. The tournament list can be a minute old. */
     suspend fun getRoundClocks(tournamentId: String): AppResult<RoundClocks> = AppResult.Failure(AppError.Unexpected("The round clocks are not available"))

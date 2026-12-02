@@ -68,26 +68,24 @@ the player app, and the import of the old Google Form.
 
 Asked by Ernesto on 2026-12-01. The person registers like everyone else (name, country, email, food, extra options)
 and keeps the place while the EMA number is pending. Only the federation of the person's own country can register it at
-the EMA, so the form depends on the country (`sameCountryAs`: the three-letter code of the person against the two-letter
-`hostCountry` of the tournament):
+the EMA. Since 2026-12-02 (Ernesto) the app asks for **no national ID, address, phone or photo**, whatever the country:
+the person reads that it writes to its federation itself, privately, gives it what it asks for, and writes the number
+in "Your registration" ("I have my EMA number", `PUT /registrations/{id}/me/ema`) once the registration is confirmed.
+The number must be in the EMA registry, and the organization gets an email to check it. The organization also gets an
+email when the person registers (reply-to the person); if the person sends the number to the organization instead, the
+organizer adds the EMA player and picks it with "Choose the new EMA player" in the Edit of the registration: the
+registration takes the number (`changeEmaNumber`) and the person gets an email with it. The person reads that, without
+the number at the close, the organization decides whether it keeps the place.
 
-- **Same country as the tournament:** the person also gives national ID, address, postal code, phone and, optionally, a
-  photo (at most 1.5 MB, in Storage at `emaRequestPhotos/<tournament>_<id>`). Once the registration is confirmed the
-  organization gets an email with those details (reply-to the person) to send them to the federation. In the admin app
-  the Edit of the registration shows them in a card ("Details for the EMA registration") that can be selected and
-  copied. When the number arrives the organizer adds the EMA player and picks it with "Choose the new EMA player": the
-  registration takes the number (`changeEmaNumber`) and the person gets an email with it. Its details and photo are
-  deleted then.
-- **Another country:** no details. The person reads that it must get the number from its local association or its
-  federation and write it in "Your registration" ("I have my EMA number", `PUT /registrations/{id}/me/ema`) or send it to
-  the organization; the number must be in the EMA registry and the organization gets an email to check it. The person
-  reads that, without the number at the close, the organization may remove it from the list.
+The first version (1-2 dic, staging only) asked the people of the country of the tournament for those details
+(`emaRequest` and `emaRequestPhotos/` in Storage). Nothing reads them any more; the purge and `deleteNoEmaData` still
+delete what staging kept.
 
 **At the close nobody is removed for a missing EMA number** (Ernesto, 2026-12-02): the organizer decides who stays
 and who comes in, and then makes the draw. A cancellation before the draw still gives the place to the first of the
 waiting list. The day after `closesOn` the hourly job sends the organization one
 email (`reportAtClose`, once per close date: `registration.closeReportSentFor`) with the people still without an EMA
-number (from another country, or waiting for the federation) and the waiting list in order, with the counts. Nothing
+number and the waiting list in order, with the counts. Nothing
 is sent when there is nothing to decide.
 
 The registration id is `noema-<16 hex>`; `problems` holds `EMA_PENDING`, which blocks the draw like the other EMA
@@ -260,7 +258,7 @@ A link name cannot be a page of the site (`admin`, `api`, `api-docs`, `privacy`,
 `Registrations.kt`). A new top-level page of the site must go in both lists. The organizer can change
 it later in the Public link tile of the Registrations screen.
 | `registrations/{id}.foodRestrictions` and `users/{uid}.foodRestrictions` | the food restrictions of a registration and of a profile, with `foodConsentAt` (`personPrivate/{id}` only until the hourly job moves them) |
-| `registrations/{noema-id}.emaRequest`, `emaRequestPhotos/` (Storage) | the details for the EMA registration of a person without an EMA number, deleted when the number arrives or with the purge |
+| `registrations/{noema-id}.emaRequest`, `emaRequestPhotos/` (Storage) | only staging leftovers of 1-2 dic (the app no longer asks for them), deleted with the purge |
 
 The scheduled function `registrationsHourly` deletes the expired pending registrations, closes on the last day, sends
 the team reminders and the weekly report. Cloud Scheduler does not exist in Madrid, so the schedule runs in Belgium

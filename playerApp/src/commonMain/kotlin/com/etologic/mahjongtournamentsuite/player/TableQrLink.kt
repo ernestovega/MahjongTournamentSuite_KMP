@@ -28,8 +28,8 @@ class TableQrLinkPresenter(private val tournamentRepository: TournamentRepositor
             ?: return null
         if (listed.drawPending || listed.isCompleted) return null
         // The listed tournament can be a minute old. The clocks come fresh, as on the tournament screen.
+        ServerTime.sync(tournamentRepository::serverClockOffset)
         val answer = (tournamentRepository.getRoundClocks(tournamentId) as? AppResult.Success)?.value
-        answer?.let { ServerTime.learn(it.serverNowMs) }
         val tournament = answer?.let { listed.copy(roundClocks = it.clocks, roundControls = it.controls) } ?: listed
         val tables = (tournamentRepository.listTournamentTables(tournamentId) as? AppResult.Success)?.value.orEmpty()
         val table = tournament.myQrTable(slot.playerId, tournament.currentVenueDateTime(), tables) ?: return null

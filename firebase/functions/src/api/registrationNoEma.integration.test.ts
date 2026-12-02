@@ -3,29 +3,24 @@ import { randomUUID } from "node:crypto";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import { FieldValue } from "firebase-admin/firestore";
 
-import { db, storage } from "../firebase";
+import { db } from "../firebase";
 import { setMailTransportForTests, type OutgoingEmail } from "../services/mailService";
 import { runRegistrationsHour } from "../services/registrationJobs";
-import { sameCountry, validateRegistrationId } from "../services/registrationsService";
+import { validateRegistrationId } from "../services/registrationsService";
 import { createAccount, requireAuthEmulator, startServer, type TestAccount, type TestServer } from "../testing/authFixtures";
 import { seedOrganization } from "../testing/firestoreFixtures";
 import { fullRoundSchedules } from "../testing/schedule";
 
 type Row = { emaId: string; name: string; status: string; position: number; emaPending?: boolean };
-type AdminRow = Row & {
-  problems: string[];
-  emaSelfManaged?: boolean;
-  emaRequest?: { nationalId: string; address: string; postalCode: string; phone: string; photoUrl: string | null } | null;
-};
-
-const PNG_1X1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+type AdminRow = Row & { problems: string[] };
 const linkIn = (email: OutgoingEmail) => email.text.match(/https?:\/\/\S+\/registration\?\S+/)?.[0] ?? "";
 const tokenOf = (link: string) => new URL(link).searchParams.get("k") ?? "";
 
 /**
  * A person without an EMA number registers with the number pending (Ernesto, 2026-12-01): the place is kept, the draw
- * waits, and the number comes from the organization (same country) or from the person (another country), who loses
- * the place at the close without it. In a file of its own: the writes of an address have a limit per minute that the
+ * waits. The person asks its federation for the number privately and writes it in its registration, or the
+ * organization writes it (Ernesto, 2026-12-02: the app asks for no national ID, address, phone or photo). At the close
+ * nobody is removed: the organization decides. In a file of its own: the writes of an address have a limit per minute that the
  * other registration tests use up.
  */
 describe("registrations without an EMA number", () => {
@@ -57,8 +52,7 @@ describe("registrations without an EMA number", () => {
   }
 
   const spanish = (extra: Record<string, unknown> = {}) => ({
-    register: true, name: "Lucía Pérez", country: "ESP", email: "lucia@example.test", foodRestrictions: "", consent: false,
-    nationalId: "12345678Z", address: "Calle Mayor 1", postalCode: "28001", phone: "+34 600 000 000", ...extra,
+    register: true, name: "Lucía Pérez", country: "ESP", email: "lucia@example.test", foodRestrictions: "", consent: false, ...extra,
   });
   const french = (extra: Record<string, unknown> = {}) => ({
     register: true, name: "Jean Martin", country: "FRA", email: "jean@example.test", foodRestrictions: "", consent: false, ...extra,
@@ -101,52 +95,45 @@ describe("registrations without an EMA number", () => {
     setMailTransportForTests(null);
   });
 
-  it("keeps the place of a person of the country with its EMA number pending, and sends the details to the organization", async () => {
+  it("keeps the place with the EMA number pending, and the organizer writes the number when it arrives", async () => {
     const id = await createTournament();
-    await registerAndConfirm(id, spanish({ photo: { contentType: "image/png", dataBase64: PNG_1X1 } }));
+    // An old staging app could still send the private details: they are never kept nor sent.
+    await registerAndConfirm(id, spanish({ nationalId: "12345678Z", address: "Calle Mayor 1", phone: "+34 600 000 000" }));
 
-    // The person reads that the organization asks the federation and writes when the number comes.
+    // The person reads that it asks its own federation privately and writes the number in its registration.
     const own = sent.find((email) => email.to === "lucia@example.test")!;
     assert.match(own.subject, /You are registered in No EMA Open/);
-    assert.match(own.text, /organization will send your details to the federation/);
-    // The organization gets the details for the federation, in the language of the host country.
+    assert.match(own.text, /Write to your federation yourself, privately/);
+    // The organization learns it, in the language of the host country, with no private details.
     const organization = sent.find((email) => email.to === "org@example.test")!;
     assert.match(organization.subject, /Inscripción con número EMA pendiente en No EMA Open: Lucía Pérez/);
-    for (const value of ["12345678Z", "Calle Mayor 1", "28001", "+34 600 000 000", "lucia@example.test", "emaRequestPhotos"]) {
-      assert.ok(organization.text.includes(value), value);
-    }
+    assert.match(organization.text, /la persona la pide en privado/);
+    for (const value of ["12345678Z", "Calle Mayor 1", "+34 600 000 000"]) assert.ok(!organization.text.includes(value), value);
     assert.equal(organization.replyTo, "lucia@example.test");
 
     const [row] = await publicList(id);
     assert.match(row.emaId, /^noema-[a-z0-9]+$/);
     assert.deepEqual([row.status, row.emaPending, row.name], ["CONFIRMED", true, "Lucía Pérez"]);
-    assert.equal("emaRequest" in row, false, "the public list never shows the details");
     const [adminRow] = await adminList(id);
     assert.deepEqual(adminRow.problems, ["EMA_PENDING"]);
-    assert.equal(adminRow.emaSelfManaged, false);
-    assert.equal(adminRow.emaRequest?.nationalId, "12345678Z");
-    assert.match(adminRow.emaRequest?.photoUrl ?? "", /emaRequestPhotos/);
-    const [photos] = await storage.getFiles({ prefix: `emaRequestPhotos/${id}_${row.emaId}.` });
-    assert.equal(photos.length, 1);
+    assert.equal("emaRequest" in adminRow, false);
+    const stored = (await db.collection(`tournaments/${id}/registrations`).get()).docs[0];
+    for (const field of ["emaRequest", "nationalId", "address", "phone"]) assert.equal(stored.get(field), undefined, field);
 
-    // The number arrives: the organizer writes it, the person gets it, and the private details go away.
+    // The number arrives: the organizer writes it and the person gets it.
     const emaId = await newEma();
     sent.length = 0;
     const changed = await server.request("PUT", `/tournaments/${id}/registrations/${row.emaId}`, { token: admin.token, body: { newEmaId: emaId } });
     assert.equal(changed.status, 200, JSON.stringify(changed.body));
     const moved = changed.body as AdminRow;
-    assert.deepEqual([moved.emaId, moved.problems, moved.emaRequest, moved.status], [emaId, [], undefined, "CONFIRMED"]);
+    assert.deepEqual([moved.emaId, moved.problems, moved.status], [emaId, [], "CONFIRMED"]);
     const assigned = sent.find((email) => email.to === "lucia@example.test")!;
     assert.equal(assigned.subject, `Your EMA number: ${emaId}`);
     assert.match(linkIn(assigned), /registration\?t=/);
-    const stored = await db.doc(`tournaments/${id}/registrations/${emaId}`).get();
-    assert.equal(stored.get("emaRequest"), undefined);
-    assert.equal(stored.get("emaSelfManaged"), undefined);
-    assert.equal((await storage.getFiles({ prefix: `emaRequestPhotos/${id}_${row.emaId}.` }))[0].length, 0);
     assert.equal((await publicList(id))[0].emaPending, undefined);
   });
 
-  it("asks a person of the country for every detail for the federation, and refuses a wrong country or photo", async () => {
+  it("refuses a wrong name, country or food restrictions without consent", async () => {
     const id = await createTournament();
     let attempt = 0;
     const refused = async (body: Record<string, unknown>) => {
@@ -154,45 +141,33 @@ describe("registrations without an EMA number", () => {
       const response = await server.request("POST", `/registrations/${id}/no-ema`, { body: { ...body, email: `try${++attempt}@example.test` } });
       return [response.status, (response.body as { details?: { code?: string } }).details?.code];
     };
-    assert.deepEqual(await refused(spanish({ nationalId: " " })), [400, "INVALID_NATIONAL_ID"]);
-    assert.deepEqual(await refused(spanish({ address: "" })), [400, "INVALID_ADDRESS"]);
-    assert.deepEqual(await refused(spanish({ postalCode: undefined })), [400, "INVALID_POSTAL_CODE"]);
-    assert.deepEqual(await refused(spanish({ phone: "" })), [400, "INVALID_PHONE"]);
     assert.deepEqual(await refused(spanish({ country: "XX" })), [400, "INVALID_COUNTRY"]);
     assert.deepEqual(await refused(spanish({ name: "A" })), [400, "INVALID_NAME"]);
     assert.deepEqual(await refused(spanish({ foodRestrictions: "Vegan" })), [400, "CONSENT_REQUIRED"]);
-    const big = Buffer.alloc(1_510_000, 1).toString("base64");
-    assert.deepEqual(await refused(spanish({ photo: { contentType: "image/png", dataBase64: big } })), [400, "PHOTO_TOO_BIG"]);
     assert.equal(sent.length, 0);
   });
 
   it("registers the same person once, and a link asked again replaces the first", async () => {
     const id = await createTournament();
     await server.request("POST", `/registrations/${id}/no-ema`, { body: spanish() });
-    await server.request("POST", `/registrations/${id}/no-ema`, { body: spanish({ phone: "+34 611 111 111" }) });
+    await server.request("POST", `/registrations/${id}/no-ema`, { body: spanish() });
     const pending = await db.collection(`tournaments/${id}/registrations`).get();
     assert.equal(pending.size, 1);
-    assert.equal(pending.docs[0].get("emaRequest.phone"), "+34 611 111 111");
     const token = tokenOf(linkIn(sent[sent.length - 1]));
     assert.equal((await server.request("POST", `/registrations/${id}/confirm`, { body: { token } })).status, 200);
     const again = await server.request("POST", `/registrations/${id}/no-ema`, { body: spanish() });
     assert.equal(again.status, 409);
   });
 
-  it("tells a person of another country to get its number itself, and takes the number that it writes", async () => {
+  it("tells the person the close date, and takes the number that it writes", async () => {
     const id = await createTournament();
     await db.doc(`tournaments/${id}`).update({ "registration.closesOn": "2027-03-01" });
-    const token = await registerAndConfirm(id, french({ nationalId: "ignored" }));
+    const token = await registerAndConfirm(id, french());
     const own = sent.find((email) => email.to === "jean@example.test")!;
-    assert.match(own.text, /Only the federation of your own country can register you at the EMA/);
+    assert.match(own.text, /Only the federation of your country can register you at the EMA/);
     assert.match(own.text, /\(2027-03-01\)/);
-    const organization = sent.find((email) => email.to === "org@example.test")!;
-    assert.match(organization.text, /Es de otro país/);
-    assert.doesNotMatch(organization.text, /ignored/, "no details for the federation of another country");
-    const [row] = await adminList(id);
-    assert.deepEqual([row.emaSelfManaged, row.emaRequest], [true, null]);
     const own1 = await server.request("GET", `/registrations/${id}/me`, { headers: { "x-registration-token": token } });
-    assert.deepEqual([(own1.body as Row).emaPending, (own1.body as { emaSelfManaged?: boolean }).emaSelfManaged], [true, true]);
+    assert.equal((own1.body as Row).emaPending, true);
 
     // The number comes from the federation of the person: it writes it in its registration.
     const emaId = await newEma();
@@ -239,8 +214,7 @@ describe("registrations without an EMA number", () => {
     const report = sent.filter((email) => email.to === "org@example.test");
     assert.equal(report.length, 1);
     assert.match(report[0].subject, /Inscripciones de Close Open cerradas: decide antes del sorteo/);
-    assert.ok(report[0].text.includes("• Jean Martin · jean@example.test · de otro país, lo gestiona él mismo"), report[0].text);
-    assert.ok(report[0].text.includes("• Lucía Pérez · lucia@example.test · pendiente de la federación"), report[0].text);
+    assert.ok(report[0].text.includes("• Jean Martin · jean@example.test\n• Lucía Pérez · lucia@example.test\n"), report[0].text);
     assert.ok(report[0].text.includes("1. Marie Durand\n2. "), report[0].text);
     assert.ok(report[0].text.includes(waiting) && report[0].text.includes("Plazas ocupadas: 4 de 4."), report[0].text);
 
@@ -338,24 +312,15 @@ describe("registrations without an EMA number", () => {
     assert.equal(((await server.request("GET", "/auth/me", { token: account.token })).body as { foodRestrictions: string }).foodRestrictions, "");
   });
 
-  it("removes the photo with the registration, and keeps the message of the old apps", async () => {
+  it("keeps the message of the old apps", async () => {
     const id = await createTournament();
-    await registerAndConfirm(id, spanish({ photo: { contentType: "image/png", dataBase64: PNG_1X1 } }));
-    const [row] = await publicList(id);
-    assert.equal((await server.request("DELETE", `/tournaments/${id}/registrations/${row.emaId}?notify=false`, { token: admin.token })).status, 200);
-    assert.equal((await storage.getFiles({ prefix: `emaRequestPhotos/${id}_${row.emaId}.` }))[0].length, 0);
-
-    sent.length = 0;
     const old = await server.request("POST", `/registrations/${id}/no-ema`, { body: { name: "Ana Ruiz", country: "ES", email: "ana@example.test", message: "Hola" } });
     assert.equal(old.status, 200);
     assert.match(sent[0].subject, /Inscripción sin número EMA en No EMA Open/);
   });
 
-  it("knows the ids and the countries", () => {
+  it("knows the ids", () => {
     assert.equal(validateRegistrationId("noema-abcdef1234"), "noema-abcdef1234");
     assert.throws(() => validateRegistrationId("noema-x"));
-    assert.equal(sameCountry("ESP", "ES"), true);
-    assert.equal(sameCountry("FRA", "ES"), false);
-    assert.equal(sameCountry("", "ES"), false);
   });
 });

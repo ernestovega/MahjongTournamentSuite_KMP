@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,12 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,7 +55,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.edit_team_n
-import mahjongtournamentsuite.adminapp.generated.resources.players_clear_selection
 import mahjongtournamentsuite.adminapp.generated.resources.players_mark_paid
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_confirm
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_invitations
@@ -70,7 +65,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_send_title
 import mahjongtournamentsuite.adminapp.generated.resources.round
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_in_play
 import mahjongtournamentsuite.adminapp.generated.resources.round_n
-import mahjongtournamentsuite.adminapp.generated.resources.selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.send_invitation
 import mahjongtournamentsuite.adminapp.generated.resources.send_reminder
 import org.jetbrains.compose.resources.stringResource
@@ -81,56 +75,32 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconBu
 internal const val PlayersSelectionBarTag = "players-selection-bar"
 
 /**
- * The bar that replaces nothing and floats over the bottom of the list while some players are selected: how many,
- * the invitations and the reminders they can get, and Mark as paid when the tournament had registrations.
+ * What the selected players can get: the invitations and the reminders, and Mark as paid when the tournament had
+ * registrations.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PlayersSelectionBar(
-    selectedCount: Int,
+internal fun PlayersBulkActions(
+    /** The selected players that are not paid yet: Mark as paid works for them. */
+    unpaidCount: Int,
     plan: SendPlan,
     busy: Boolean,
     onInvite: () -> Unit,
     onRemind: () -> Unit,
     onMarkPaid: (() -> Unit)?,
-    onClear: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.inverseSurface,
-        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        shadowElevation = 6.dp,
-        modifier = modifier.testTag(PlayersSelectionBarTag),
-    ) {
-        FlowRow(
-            Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(Res.string.selected_count, selectedCount),
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(end = 8.dp),
-            )
-            Button(onClick = onInvite, enabled = !busy && plan.invitationCount > 0) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
-                ButtonText("${stringResource(Res.string.send_invitation)} (${plan.invitationCount})", Modifier.padding(start = 8.dp))
-            }
-            Button(onClick = onRemind, enabled = !busy && plan.reminders.isNotEmpty()) {
-                Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(18.dp))
-                ButtonText("${stringResource(Res.string.send_reminder)} (${plan.reminders.size})", Modifier.padding(start = 8.dp))
-            }
-            onMarkPaid?.let {
-                TextButton(
-                    onClick = it,
-                    enabled = !busy,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.inversePrimary),
-                ) { ButtonText(stringResource(Res.string.players_mark_paid)) }
-            }
-            IconButton(onClick = onClear) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.players_clear_selection))
-            }
+    // At the end of the line of the count, as in Users (Ernesto, 2026-12-02); they work once a player is selected.
+    Row(modifier.testTag(PlayersSelectionBarTag), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        onMarkPaid?.let {
+            TextButton(onClick = it, enabled = !busy && unpaidCount > 0) { ButtonText(stringResource(Res.string.players_mark_paid)) }
+        }
+        Button(onClick = onInvite, enabled = !busy && plan.invitationCount > 0) {
+            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+            ButtonText("${stringResource(Res.string.send_invitation)} (${plan.invitationCount})", Modifier.padding(start = 8.dp))
+        }
+        Button(onClick = onRemind, enabled = !busy && plan.reminders.isNotEmpty()) {
+            Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(18.dp))
+            ButtonText("${stringResource(Res.string.send_reminder)} (${plan.reminders.size})", Modifier.padding(start = 8.dp))
         }
     }
 }

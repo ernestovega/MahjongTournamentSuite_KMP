@@ -369,7 +369,15 @@ fun ActivityScreen(
         val openEntry = entries.firstOrNull { it.id == openEntryId }
         // As Players: the filters at the left of a wide window and the open entry at its right (Ernesto, 2026-12-02).
         ListWithSidePanels(
-            filters = { filterControls(true) },
+            filters = {
+                AdminSearchField(
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    clearDescription = stringResource(Res.string.activity_search_clear),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                filterControls(true)
+            },
             detail = openEntry?.let { entry ->
                 { beside ->
                     SideDetail(name = "ActivityEntry", title = actionLabel(entry.action), beside = beside, onClose = { openEntryId = null }) {
@@ -396,16 +404,19 @@ fun ActivityScreen(
                 ) {
                     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
                     // The search and the FILTERS button hide when the list scrolls down and show when it scrolls up.
+                    // With the panel at the left, the search goes on top of the filters (Ernesto, 2026-12-02).
                     val filtersBar: @Composable () -> Unit = {
-                        Row(Modifier.fillMaxWidth().appFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            // Any text of an entry: a player, a person, a tournament, a value.
-                            AdminSearchField(
-                                value = searchText,
-                                onValueChange = { searchText = it },
-                                clearDescription = stringResource(Res.string.activity_search_clear),
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (!filtersBeside) FiltersButton(activeCount = filter.activeCount(), onClick = { filtersOpen = true })
+                        if (!filtersBeside) {
+                            Row(Modifier.fillMaxWidth().appFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                // Any text of an entry: a player, a person, a tournament, a value.
+                                AdminSearchField(
+                                    value = searchText,
+                                    onValueChange = { searchText = it },
+                                    clearDescription = stringResource(Res.string.activity_search_clear),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                FiltersButton(activeCount = filter.activeCount(), onClick = { filtersOpen = true })
+                            }
                         }
                     }
                     ActivityTable(
@@ -646,14 +657,12 @@ private fun ColumnScope.ActivityTable(
         contentPadding = screenListPadding(bottom = 24.dp),
     ) {
         item(key = "title") {
-            Column(Modifier.padding(top = MtsTheme.spacing.lg, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(Res.string.app_activity), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    pluralStringResource(Res.plurals.activity_loaded_count, loadedCount, loadedCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            // No title over the list, only how many entries it has (Ernesto, 2026-12-02): the bar already says Activity.
+            Text(
+                pluralStringResource(Res.plurals.activity_loaded_count, loadedCount, loadedCount),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = MtsTheme.spacing.lg, bottom = 8.dp),
+            )
         }
         if (entries.isEmpty()) {
             if (showEmpty) {
