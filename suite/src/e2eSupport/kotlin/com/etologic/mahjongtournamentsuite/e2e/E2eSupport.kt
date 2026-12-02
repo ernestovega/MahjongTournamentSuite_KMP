@@ -26,7 +26,6 @@ import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -34,7 +33,6 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
@@ -258,18 +256,22 @@ fun ComposeUiTest.signIn(email: String, password: String = E2eAccounts.PASSWORD)
 }
 
 /** Presses a button by its text. A screen title can have the same text, so only nodes that click are used. */
+/** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
+private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
+
 fun ComposeUiTest.clickButton(text: String) {
     val label = hasLabel(text)
     // The screens turn their buttons off while they load. A tap on a button that is off does nothing.
     if (onAllNodes(label and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) {
         waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(label and hasClickAction() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
     }
-    // A dialog covers the screen under it, and on Android it is a window of its own over the screen: its button is the
-    // one to press, also when the screen has one with the same text (the Back of a form that opens as a dialog).
-    val inDialog = onAllNodes(label and hasClickAction() and isEnabled() and hasAnyAncestor(isDialog()))
-    val enabled = if (inDialog.fetchSemanticsNodes().isNotEmpty()) inDialog else onAllNodes(label and hasClickAction() and isEnabled())
+    val enabled = onAllNodes(label and hasClickAction() and isEnabled())
     val merged = if (enabled.fetchSemanticsNodes().isNotEmpty()) enabled else onAllNodes(label and hasClickAction())
-    val button = if (merged.fetchSemanticsNodes().isNotEmpty()) merged[0] else onAllNodes(label, useUnmergedTree = true)[0]
+    val nodes = merged.fetchSemanticsNodes()
+    // A dialog is a window of its own over the screen, and its tree comes after the screen's: its button is the one to
+    // press, also when the screen under it has one with the same text (the Back of a form that opens as a dialog).
+    val topWindow = nodes.lastOrNull()?.let(::windowOf)
+    val button = if (nodes.isNotEmpty()) merged[nodes.indexOfFirst { windowOf(it) == topWindow }] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
     runCatching { button.performScrollTo() }
     button.tap()
