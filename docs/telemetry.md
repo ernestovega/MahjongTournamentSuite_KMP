@@ -52,7 +52,7 @@ A platform without Analytics settings also sends no error log and shows no conse
 | `view_time` | A screen, dialog or tab closes | `kind` (`screen`, `dialog` or `tab`), `view`, `screen`, `seconds` |
 | `screen_load` | A screen shows its content after loading | `kind` (`open` for the first load of the screen, `tab` for a later load such as a tab change), `screen`, `tab` (the open tab, if any), `ms` |
 | `list_refreshed` | The person pulled a list down to load it again (both apps, on Android, iOS and the web on a touch screen) | `screen`, `tab` (the open tab, if any) |
-| `value_copied` | The person tapped a version or an ID and it went to the clipboard, with a short notice (both apps, every platform) | `kind` (`app_version`, `data_revision`, `table_version`, `report_id`, `user_id`), `screen` |
+| `value_copied` | The person tapped a version or an ID and it went to the clipboard, with a short notice (both apps, every platform) | `kind` (`app_version`, `data_revision`, `table_version`, `report_id`, `user_id`, `ema_number`), `screen` |
 | `login`, `logout` | Sign in worked, sign out | none |
 | `password_reset_requested` | A reset email went out | `kind=bulk`, `players` for the mass reset. `kind=single`, `players=1` for the reset of one account in Users. Nothing for the reset of the sign-in screen |
 | `tournament_created` | A tournament is created | `players`, `rounds`, `is_teams` |

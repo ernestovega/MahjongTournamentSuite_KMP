@@ -54,6 +54,7 @@ enum class CopiedValue(val key: String) {
     TABLE_VERSION("table_version"),
     REPORT_ID("report_id"),
     USER_ID("user_id"),
+    EMA_NUMBER("ema_number"),
 }
 
 /** Puts a text in the clipboard of the system. Tests replace it to read what was copied. */
@@ -86,34 +87,42 @@ fun CopyOnClick(
         Box(modifier) { content() }
         return
     }
+    val copy = rememberCopyAction(value, kind)
+    val interactionSource = remember { MutableInteractionSource() }
+    FocusHighlightContainer(modifier = modifier, interactionSource = interactionSource, lightsUpContent = true) {
+        val click = Modifier
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClickLabel = stringResource(Res.string.copy_to_clipboard),
+                onClick = copy,
+            )
+            .activateOnEnter(enabled = true, onClick = copy)
+        Box(click) { content() }
+    }
+}
+
+/**
+ * The copy of [value] for a control that takes the taps itself, such as a read-only text field: call the action on its
+ * click. It shows the "Copied" notice of [CopyOnClick].
+ */
+@Composable
+fun rememberCopyAction(value: String, kind: CopiedValue): () -> Unit {
     val writer = LocalClipboardWriter.current ?: rememberSystemClipboardWriter()
     val track = rememberCopyTracking(kind.key)
     // Each copy restarts the time of the notice. 0 hides it.
     var notice by remember { mutableIntStateOf(0) }
-    val copy: () -> Unit = {
-        writer.write(value)
-        notice++
-        track()
-    }
-    val interactionSource = remember { MutableInteractionSource() }
-    FocusHighlightContainer(modifier = modifier, interactionSource = interactionSource, lightsUpContent = true) {
-        Box(
-            Modifier
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClickLabel = stringResource(Res.string.copy_to_clipboard),
-                    onClick = copy,
-                )
-                .activateOnEnter(enabled = true, onClick = copy),
-        ) { content() }
-    }
     if (notice > 0) {
         CopiedNotice(value)
         LaunchedEffect(notice) {
             delay(CopiedNoticeDuration)
             notice = 0
         }
+    }
+    return {
+        writer.write(value)
+        notice++
+        track()
     }
 }
 

@@ -1,17 +1,22 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
@@ -68,6 +73,40 @@ class ProfileDialogUiTest {
         }
 
         onNodeWithText("10001").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetText))
+    }
+
+    @Test
+    fun aClickOnTheEmaNumberCopiesItAndSaysSo() = runComposeUiTest {
+        val copied = mutableListOf<String>()
+        setContent {
+            CompositionLocalProvider(LocalClipboardWriter provides ClipboardWriter { copied += it }) {
+                TestTheme {
+                    ProfileDialog(profile = player, onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") }, onSaved = {}, onDismiss = {}, alwaysShowEmaNumber = true)
+                }
+            }
+        }
+
+        onNodeWithTag("profile-ema-number").performMouseInput { click(Offset(width * 0.3f, height / 2f)) }
+
+        assertEquals(listOf("10001"), copied)
+        onNodeWithText("Copied: 10001").assertExists()
+    }
+
+    @Test
+    fun withoutAnEmaNumberAClickCopiesNothing() = runComposeUiTest {
+        val copied = mutableListOf<String>()
+        setContent {
+            CompositionLocalProvider(LocalClipboardWriter provides ClipboardWriter { copied += it }) {
+                TestTheme {
+                    ProfileDialog(profile = player.copy(emaId = null), onSavePhoto = { _, _ -> error("unused") }, onRemovePhoto = { error("unused") }, onSaveAlias = { error("unused") }, onSaved = {}, onDismiss = {}, alwaysShowEmaNumber = true)
+                }
+            }
+        }
+
+        onNodeWithTag("profile-ema-number").performMouseInput { click(Offset(width * 0.3f, height / 2f)) }
+
+        assertEquals(emptyList(), copied)
+        onNodeWithTag(CopiedNoticeTag).assertDoesNotExist()
     }
 
     @Test

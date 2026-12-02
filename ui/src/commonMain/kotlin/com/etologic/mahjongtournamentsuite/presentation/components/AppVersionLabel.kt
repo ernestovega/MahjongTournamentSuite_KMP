@@ -33,4 +33,3 @@ fun AppVersionLabel(
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.42f),
     )
 }
-
