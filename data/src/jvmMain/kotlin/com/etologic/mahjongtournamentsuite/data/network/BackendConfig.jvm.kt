@@ -1,7 +1,9 @@
 package com.etologic.mahjongtournamentsuite.data.network
 
-actual fun functionsBaseUrlPlatform(): String = PublicSite.apiThroughHosting(functionsDirectUrlPlatform())
+import com.etologic.mahjongtournamentsuite.data.platform.DesktopPlatform
 
-actual fun functionsDirectUrlPlatform(): String = PublicSite.PRODUCTION_FUNCTIONS
+actual fun functionsBaseUrlPlatform(): String = DesktopPlatform.backendUrlOverride ?: PublicSite.apiThroughHosting(functionsDirectUrlPlatform())
+
+actual fun functionsDirectUrlPlatform(): String = DesktopPlatform.backendUrlOverride ?: PublicSite.PRODUCTION_FUNCTIONS
 
 actual fun publicSiteUrlPlatform(): String = PublicSite.PRODUCTION

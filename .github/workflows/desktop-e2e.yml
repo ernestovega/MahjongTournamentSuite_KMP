@@ -1,0 +1,130 @@
+# Runs the end-to-end tests of the whole app (suite/src/e2eTest) as the desktop app, against the local test backend:
+# the same tests as on the iOS simulator (ios-e2e.yml), with the admin part in a laptop-sized window and the player part
+# in a phone-sized one. On a computer: start the backend (`npm run e2e:backend` in firebase/functions) and run
+# `E2E_BACKEND_URL=http://127.0.0.1:5055/api ./gradlew :suite:jvmTest`. See docs/instrumented-ui-tests.md.
+name: Test · UI (desktop)
+
+on:
+  # Every night at 03:30 UTC, with the tests of the other platforms.
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      form:
+        description: "Window: default (admin in a laptop window, player in a phone-sized one), phone or tablet (every test there)"
+        type: choice
+        options: [default, phone, tablet]
+        default: default
+      tests:
+        description: Optional test class or class.method, comma separated (for example com.etologic.mahjongtournamentsuite.e2e.SignInTest)
+        type: string
+        required: false
+
+concurrency:
+  group: desktop-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The seed writes round times in the time zone of the backend, like on Android and iOS.
+  TZ: UTC
+
+jobs:
+  e2e:
+    name: End-to-end tests of the desktop app
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            firebase/functions/package-lock.json
+
+      # The tests compile without the backend, so they go first.
+      - name: Build the tests
+        run: ./gradlew :suite:jvmTestClasses
+
+      - name: Install the backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix firebase/functions
+
+      - name: Start the local backend
+        working-directory: firebase/functions
+        env:
+          E2E_JAVA_HOME: ${{ env.JAVA_HOME }}
+        run: |
+          export PATH="$GITHUB_WORKSPACE/node_modules/.bin:$PATH"
+          nohup npm run e2e:backend > "$RUNNER_TEMP/e2e-backend.log" 2>&1 &
+          for _ in $(seq 1 120); do
+            curl -s -o /dev/null http://127.0.0.1:5055/ && exit 0
+            sleep 5
+          done
+          cat "$RUNNER_TEMP/e2e-backend.log"
+          exit 1
+
+      # A test that fails runs again up to two times, alone, as on iOS. Other failures stay failures.
+      - name: Run the tests
+        env:
+          E2E_BACKEND_URL: http://127.0.0.1:5055/api
+          E2E_WAIT_MS: "45000"
+          E2E_FORM: ${{ inputs.form != 'default' && inputs.form || '' }}
+          TESTS: ${{ inputs.tests }}
+        run: |
+          results=suite/build/test-results/jvmTest
+          filters=()
+          IFS=',' read -ra wanted <<< "$TESTS"
+          for test in "${wanted[@]}"; do [ -n "$test" ] && filters+=(--tests "$test"); done
+          failed() {
+            python3 - "$results" <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          for path in glob.glob(sys.argv[1] + "/*.xml"):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  if any(c.tag in ("failure", "error") for c in case):
+                      name = case.get("name").split("[")[0]
+                      print(f"{case.get('classname')}.{name}")
+          PY
+          }
+          ./gradlew :suite:jvmTest "${filters[@]}" --continue && exit 0
+          for attempt in 2 3; do
+            again=$(failed)
+            [ -n "$again" ] || exit 1
+            echo "Run $attempt of the failed tests:"; echo "$again"
+            args=(); for test in $again; do args+=(--tests "$test"); done
+            ./gradlew :suite:jvmTest "${args[@]}" --continue && exit 0
+          done
+          exit 1
+
+      - name: Report
+        if: always()
+        run: |
+          for f in suite/build/test-results/jvmTest/*.xml; do
+            [ -f "$f" ] || continue
+            grep -o 'testsuite name="[^"]*" tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*"' "$f"
+          done
+          grep -l "<failure" suite/build/test-results/jvmTest/*.xml 2>/dev/null | while read f; do
+            grep -B1 -A30 "<failure" "$f" | head -60
+          done
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: desktop-e2e
+          path: |
+            suite/build/test-results/jvmTest/
+            ${{ runner.temp }}/e2e-backend.log
+          if-no-files-found: ignore

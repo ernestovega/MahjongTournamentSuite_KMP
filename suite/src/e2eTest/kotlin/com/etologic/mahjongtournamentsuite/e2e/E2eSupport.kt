@@ -59,7 +59,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.etologic.mahjongtournamentsuite.SuiteRoot
 import com.etologic.mahjongtournamentsuite.SuiteSection
 import com.etologic.mahjongtournamentsuite.SuiteStart
-import com.etologic.mahjongtournamentsuite.data.platform.IosPlatform
 import com.etologic.mahjongtournamentsuite.data.session.storedSessionUid
 import com.etologic.mahjongtournamentsuite.presentation.platform.externalScreenForTests
 import kotlinx.datetime.number
@@ -180,7 +179,7 @@ class AdminApp {
     }
 
     fun launch() {
-        IosPlatform.backendUrlOverride = E2E_BACKEND_URL
+        E2ePlatform.useBackend(E2E_BACKEND_URL)
         launchKeepingBackend()
     }
 

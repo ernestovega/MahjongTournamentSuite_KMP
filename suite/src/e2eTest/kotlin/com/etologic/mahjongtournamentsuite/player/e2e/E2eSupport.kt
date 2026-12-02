@@ -42,7 +42,6 @@ import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.etologic.mahjongtournamentsuite.SuiteRoot
-import com.etologic.mahjongtournamentsuite.data.platform.IosPlatform
 import com.etologic.mahjongtournamentsuite.data.session.storedSessionUid
 import com.etologic.mahjongtournamentsuite.e2e.E2eBack
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
@@ -127,7 +126,7 @@ class PlayerApp {
     }
 
     fun launch() {
-        IosPlatform.backendUrlOverride = E2E_BACKEND_URL
+        E2ePlatform.useBackend(E2E_BACKEND_URL)
         launchKeepingBackend()
     }
 

@@ -47,8 +47,23 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(projects.data)
         }
-        jvmTest.dependencies {
-            implementation(libs.kotlin.test)
+        jvmTest {
+            // The end-to-end tests of src/e2eTest run on the desktop too, against the local test backend
+            // (E2E_BACKEND_URL). Without it they do nothing, so the normal test run skips them.
+            kotlin.srcDir("src/e2eTest/kotlin")
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(compose.desktop.currentOs)
+                implementation(libs.compose.ui.test)
+                implementation(libs.androidx.navigation.compose)
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.kotlinx.datetime)
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.ktor.client.core)
+                implementation(libs.androidx.navigationevent.compose)
+                implementation(libs.kotlinx.coroutines.swing)
+                implementation(projects.data)
+            }
         }
         iosMain.dependencies {
             implementation(projects.data)
@@ -76,6 +91,19 @@ kotlin {
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
     listOf("E2E_BACKEND_URL", "E2E_WAIT_MS", "E2E_FORM").forEach { name ->
         providers.environmentVariable(name).orNull?.let { environment("SIMCTL_CHILD_$name", it) }
+    }
+}
+
+// The end-to-end tests on the desktop: a home folder of their own, so the session, the cache and the Java preferences
+// of the app under test never touch the ones of the person who runs them.
+tasks.named<Test>("jvmTest") {
+    val home = layout.buildDirectory.dir("e2e-home").get().asFile
+    listOf("E2E_BACKEND_URL", "E2E_WAIT_MS", "E2E_FORM").forEach { name -> inputs.property(name, providers.environmentVariable(name).orElse("")) }
+    if (providers.environmentVariable("E2E_BACKEND_URL").isPresent) {
+        systemProperty("user.home", home.absolutePath)
+        systemProperty("java.util.prefs.userRoot", File(home, "prefs").absolutePath)
+        maxHeapSize = "3g"
+        testLogging { events("passed", "failed", "skipped"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
     }
 }
 

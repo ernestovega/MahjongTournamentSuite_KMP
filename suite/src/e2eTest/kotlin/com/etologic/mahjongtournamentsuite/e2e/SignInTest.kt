@@ -3,7 +3,6 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
 import androidx.compose.ui.test.performTextInput
-import com.etologic.mahjongtournamentsuite.data.platform.IosPlatform
 import kotlin.test.Test
 
 class SignInTest : AdminE2eTest() {
@@ -98,7 +97,7 @@ class SignInTest : AdminE2eTest() {
 
     @Test
     fun unreachableBackendShowsNetworkMessage() = e2e {
-        IosPlatform.backendUrlOverride = "http://127.0.0.1:5999/api"
+        E2ePlatform.useBackend("http://127.0.0.1:5999/api")
         app.launchKeepingBackend()
         c.signIn(E2eAccounts.ADMIN)
         c.waitForText("Network request failed.")

@@ -78,6 +78,8 @@ class CreateTournamentTest : AdminE2eTest() {
     @Test
     fun emptyNameIsRejected() = e2e {
         openForm()
+        // Create shows once the form has a change.
+        c.field("Short name").performTextInputText("E2E")
         c.clickButton("Create")
         c.waitForText("Name is required.")
     }
@@ -102,6 +104,7 @@ class CreateTournamentTest : AdminE2eTest() {
     @Test
     fun venueIsRequired() = e2e {
         openForm()
+        c.field("Name").performTextInputText("Created by a test")
         c.clickButton("Create")
         c.waitForText("Add a Google Maps link, or type the venue name and the address.")
     }
@@ -109,6 +112,7 @@ class CreateTournamentTest : AdminE2eTest() {
     @Test
     fun contactEmailIsRequired() = e2e {
         openForm()
+        c.field("Name").performTextInputText("Created by a test")
         c.clickButton("Create")
         c.waitForText("Contact email is required.")
     }
@@ -124,6 +128,7 @@ class CreateTournamentTest : AdminE2eTest() {
     @Test
     fun fieldErrorGoesAwayWhenTheFieldChanges() = e2e {
         openForm()
+        c.field("Short name").performTextInputText("E2E")
         c.clickButton("Create")
         c.waitForText("Name is required.")
         c.field("Name").performTextInputText("E2E created")

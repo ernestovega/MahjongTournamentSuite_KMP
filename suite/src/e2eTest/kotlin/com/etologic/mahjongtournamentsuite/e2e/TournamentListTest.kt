@@ -19,9 +19,9 @@ class TournamentListTest : AdminE2eTest() {
         c.waitForText("Individual tournament")
         // BARE has both switches off. LASTTABLE counts best hands but not chicken hands.
         // Those rows can be below the screen, so the test scrolls to them.
-        c.scrollListTo("Best hands not counted")
+        c.scrollListTo("Highest hands not counted")
         c.scrollListTo("Chicken hands not counted")
-        c.waitForText("Best hands counted")
+        c.waitForText("Highest hands counted")
         c.waitForText("Chicken hands counted")
     }
 

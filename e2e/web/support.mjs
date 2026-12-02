@@ -2,7 +2,7 @@
 // accessibility tree in the DOM (playerApp main.kt). The tests find texts and buttons there by role and name, and press
 // them with a real mouse click at their place on the canvas (`force`: the canvas lies over the tree).
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 
 export const PASSWORD = "Passw0rd!-e2e";
 export const API = process.env.MTS_E2E_API ?? "http://127.0.0.1:5055";
@@ -35,8 +35,13 @@ export async function resetTournaments(...ids) {
   assert.equal(response.status, 200, `reset ${ids}: HTTP ${response.status}`);
 }
 
+/** The browser of the run: `MTS_E2E_BROWSER` = chromium (the default), webkit (the engine of Safari) or firefox. */
+export const BROWSER = process.env.MTS_E2E_BROWSER ?? "chromium";
+
 export async function launch() {
-  return chromium.launch(process.env.MTS_E2E_HEADED ? { headless: false } : {});
+  const engine = { chromium, webkit, firefox }[BROWSER];
+  assert.ok(engine, `Unknown MTS_E2E_BROWSER ${BROWSER}`);
+  return engine.launch(process.env.MTS_E2E_HEADED ? { headless: false } : {});
 }
 
 /**
@@ -79,7 +84,7 @@ export async function openApp(browser, siteUrl, path = "/", { phone = true } = {
 }
 
 async function acceptAnalyticsIfAsked(page) {
-  const accept = page.getByRole("button", { name: "Accept and continue" });
+  const accept = page.getByRole("button", { name: "Accept", exact: true });
   const ready = page.getByRole("button", { name: /^(Sign in|Menu|Profile|Back|Go to my table)$/ }).first();
   await Promise.race([accept.waitFor(), ready.waitFor()]);
   if (await accept.isVisible()) await tap(accept);

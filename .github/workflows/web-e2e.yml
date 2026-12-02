@@ -13,7 +13,12 @@ permissions:
 
 jobs:
   web-e2e:
-    name: Web E2E (Player and admin)
+    name: Web E2E (Player and admin, ${{ matrix.browser }})
+    # Chromium (Chrome, Edge, Android) and WebKit (the engine of Safari on the Mac, the iPhone and the iPad).
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -43,7 +48,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm ci --no-audit --no-fund --prefix firebase/functions
           npm ci --no-audit --no-fund --prefix e2e/web
-          npx --prefix e2e/web playwright install --with-deps chromium
+          npx --prefix e2e/web playwright install --with-deps ${{ matrix.browser }}
 
       - name: Start the test backend
         run: |
@@ -60,13 +65,14 @@ jobs:
       - name: Run the web E2E tests
         env:
           MTS_E2E_VERBOSE: "1"
+          MTS_E2E_BROWSER: ${{ matrix.browser }}
         run: npm test --prefix e2e/web
 
       - name: Keep the screens of the failed tests
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: web-e2e-failures
+          name: web-e2e-failures-${{ matrix.browser }}
           path: e2e/web/failures/
           if-no-files-found: ignore
 

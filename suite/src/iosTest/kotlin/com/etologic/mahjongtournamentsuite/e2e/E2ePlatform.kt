@@ -47,6 +47,11 @@ object E2ePlatform {
      * and the answers that the backend lets clients keep for a few seconds (Cache-Control) go, or they would reach the
      * next test after its fresh seed: a table with the hand that the last test saved, for example.
      */
+    /** Points the app at [url], the local backend or, in a test of a backend that does not answer, another address. */
+    fun useBackend(url: String) {
+        IosPlatform.backendUrlOverride = url
+    }
+
     fun resetAppState() {
         IosPlatform.backendUrlOverride = backendUrl
         listOf(IosFiles.supportDirectory(), IosFiles.cachesDirectory()).forEach { folder ->
