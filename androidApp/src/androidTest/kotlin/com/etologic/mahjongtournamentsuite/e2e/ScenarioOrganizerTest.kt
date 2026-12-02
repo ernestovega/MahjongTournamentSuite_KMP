@@ -1555,6 +1555,14 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 runCatching { c.onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(hasTestTag("hand-$handId-$field")) }
             }
             c.waitForIdle()
+            // By its click action when it has one: a cell at the bottom edge sits under the floating "Results r… ·
+            // checked" label, and a touch there copies the revision instead (game day 2-dic).
+            val tag = hasTestTag("hand-$handId-$field")
+            val clickable = c.onAllNodes(hasClickAction() and (tag or hasAnyAncestor(tag)), useUnmergedTree = true)
+            if (clickable.fetchSemanticsNodes().isNotEmpty()) {
+                clickable.onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                break
+            }
             val tapped = runCatching {
                 cell(handId, field).apply { runCatching { performScrollTo() } }.performTouchInput { click(center) }
             }
