@@ -659,8 +659,6 @@
     <string name="public_tournament_description">Vem som helst kan se turneringen, dess resultat och statistik utan konto.\nStäng av det för en testturnering: då ser bara personalen den.</string>
     <string name="show_table_diffs">Skillnader vid borden</string>
     <string name="show_table_diffs_description">Spelarna ser knappen som visar skillnaderna på bordsskärmen.\nSpelarappen får ändringen på ungefär en minut, utan ny version.</string>
-    <string name="player_hidden_from_public">Dölj för allmänheten</string>
-    <string name="player_hidden_from_public_description">På personens begäran: utan konto visar turneringarna platsnumret i stället för namnet, och det finns ingen offentlig profil eller statistik.</string>
     <string name="app_activity">Aktivitet</string>
     <string name="activity_all_tournaments">Alla turneringar</string>
     <string name="activity_tournament">Turnering</string>
@@ -1347,14 +1345,8 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="all_countries">Alla länder</string>
     <string name="search_country">Sök land</string>
     <string name="filters">Filter</string>
-    <string name="filter_hidden">Dolda</string>
     <string name="filter_deactivated">Inaktiverade</string>
-    <string name="player_hidden">Dold</string>
-    <string name="player_visible">Synlig</string>
     <string name="player_active">Aktiv</string>
-    <string name="player_public">Offentligt</string>
-    <string name="hide_player">Dölj</string>
-    <string name="show_player">Visa</string>
     <string name="reactivate_player">Återaktivera</string>
     <string name="edit_player">Redigera spelare</string>
     <string name="form_section_tournament">Turnering</string>

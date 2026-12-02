@@ -281,15 +281,8 @@ async function emaIdsOfCountry(country: string): Promise<Set<string>> {
   return new Set(snapshot.docs.map((doc) => doc.id));
 }
 
-/**
- * The statistics of a group. [tournaments] are the tournaments that the caller may see. [hidden] are people who asked
- * not to be shown: their numbers count in the table sums, but they are not listed.
- */
-export async function loadGroupStatistics(
-  tournaments: GroupTournament[],
-  filter: GroupFilter,
-  hidden: Set<string> = new Set(),
-): Promise<GroupStatistics> {
+/** The statistics of a group. [tournaments] are the tournaments that the caller may see. */
+export async function loadGroupStatistics(tournaments: GroupTournament[], filter: GroupFilter): Promise<GroupStatistics> {
   const kept = tournamentsOf(tournaments, filter);
   const [summaries, countryPeople] = await Promise.all([
     loadTournamentSummaries(kept.map((tournament) => tournament.id)),
@@ -306,7 +299,7 @@ export async function loadGroupStatistics(
     withData.push(summary.tournamentId);
     TABLE_FIELDS.forEach((field) => { tables[field] += summary.tables[field]; });
     tables.highestHand = Math.max(tables.highestHand, summary.tables.highestHand);
-    people.filter((person) => !hidden.has(person.emaId)).forEach((person) => {
+    people.forEach((person) => {
       const sum = persons.get(person.emaId) ?? emptyPerson(person.emaId);
       addPerson(sum, person);
       persons.set(person.emaId, sum);

@@ -57,6 +57,7 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 
@@ -458,23 +459,14 @@ class PlayerBaseErrorsUiTest {
     }
 
     @Test
-    fun hideSavesAtOnceAndTheStatusFiltersShowOnlyThoseTagged() = runComposeUiTest {
+    fun theDeactivatedFilterShowsOnlyThoseTagged() = runComposeUiTest {
         val gone = babbage.copy(disabled = true)
         val curie = Player(emaId = "00020001", firstName = "Marie", lastName = "Curie", country = "FRA")
-        val registry = KeepingRegistry(listOf(ada, gone, curie))
-        show(registry)
-        selectAda()
-        onAllNodes(hasText("Hide") and hasClickAction()).onFirst().pressAction()
-        waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
-        assertEquals(true, registry.saved.single().hiddenFromPublic)
-        // The button turns into Show, and the Hidden filter counts Ada.
-        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Show") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
-        onAllNodes(hasText("Hidden (1)") and hasClickAction()).onFirst().press()
-        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("20001", substring = true).fetchSemanticsNodes().isEmpty() }
+        show(KeepingRegistry(listOf(ada, gone, curie)))
         awaitText("10001")
-        onAllNodes(hasText("Hidden (1)") and hasClickAction()).onFirst().press()
         onAllNodes(hasText("Deactivated (1)") and hasClickAction()).onFirst().press()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("10001", substring = true).fetchSemanticsNodes().isEmpty() }
         awaitText("10002")
+        assertTrue(onAllNodesWithText("20001", substring = true).fetchSemanticsNodes().isEmpty())
     }
 }

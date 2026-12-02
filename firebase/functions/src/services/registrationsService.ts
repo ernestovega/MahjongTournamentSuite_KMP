@@ -7,7 +7,7 @@ import { bumpGlobalDataVersion } from "./dataVersionsService";
 import type { Language } from "./i18n";
 import { LANGUAGES } from "./i18n";
 import { sendEmail } from "./mailService";
-import { EMA_PLAYER_REGISTRY_COLLECTION, listHiddenEmaIds, publicPhotoOf, readAccountPhoto, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
+import { EMA_PLAYER_REGISTRY_COLLECTION, publicPhotoOf, readAccountPhoto, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
 import { threeLetterCountryCodeToIso2, WORLD_COUNTRY_CODES } from "./countryCodes";
 import { readSpreadsheetRecords } from "./playerImport";
 import {
@@ -369,14 +369,11 @@ export async function photosOf(emaIds: string[]): Promise<Map<string, string>> {
 export async function publicRegistrations(tournamentId: string): Promise<PublicRegistrations> {
   const tournament = await loadTournament(tournamentId);
   const registrations = (await listStored(tournament)).filter((registration) => registration.status !== "PENDING");
-  const [photos, hidden] = await Promise.all([photosOf(registrations.map((registration) => registration.emaId)), listHiddenEmaIds()]);
+  const photos = await photosOf(registrations.map((registration) => registration.emaId));
   return {
     settings: tournament.settings,
     isTeams: tournament.isTeams,
-    // A person who asked to stay hidden from the public is only a number in its list, as in the players of a tournament.
-    registrations: withPositions(registrations).map((registration) => (hidden.has(registration.emaId)
-      ? { ...toPublic(registration), name: `#${registration.position}`, country: "", photoUrl: null }
-      : { ...toPublic(registration), photoUrl: photos.get(registration.emaId) ?? null })),
+    registrations: withPositions(registrations).map((registration) => ({ ...toPublic(registration), photoUrl: photos.get(registration.emaId) ?? null })),
     teams: await listTeams(tournament, registrations),
   };
 }

@@ -11,7 +11,7 @@ flowchart TB
     organizations["organizations/{id}<br/>name, type (CLUB/FEDERATION),<br/>country, primaryColor, logoUrl,<br/>place (club venue, optional)"]
     roles["roles/{id}<br/>name, base, permissions<br/>(custom roles)"]
     emaIdIndex["emaIdIndex/{emaId}<br/>uid (who owns the EMA number)"]
-    registry["emaPlayerRegistry/{emaId}<br/>firstName, lastName, country,<br/>photoUrl, hiddenFromPublic"]
+    registry["emaPlayerRegistry/{emaId}<br/>firstName, lastName, country,<br/>photoUrl"]
     countries["countries/{code}<br/>code, name"]
     tournaments["tournaments/{tournamentId}<br/>organizerIds (principal primero)"]
     stats["statsTables · statsPlayers ·<br/>statsTournaments · statsGlobal"]
@@ -91,7 +91,6 @@ erDiagram
     string firstName
     string lastName
     string country
-    bool hiddenFromPublic
   }
   TOURNAMENT {
     string id PK

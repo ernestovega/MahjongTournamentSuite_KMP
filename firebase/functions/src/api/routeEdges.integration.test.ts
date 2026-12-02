@@ -178,10 +178,9 @@ describe("route edges", () => {
     const emaId = String(10_000_000 + Math.floor(Math.random() * 89_000_000));
     assert.equal((await server.request("POST", "/ema-player-registry", { token: admin.token, body: { emaId } })).status, 400);
     assert.equal((await server.request("POST", "/ema-player-registry", { token: admin.token, body: { emaId, firstName: "Ana", lastName: "Gil", country: "ESP" } })).status, 200);
-    const hidden = await server.request("PUT", `/ema-player-registry/${emaId}`, {
-      token: admin.token, body: { firstName: "Ana", lastName: "Gil", country: "ESP", hiddenFromPublic: true },
+    const edited = await server.request("PUT", `/ema-player-registry/${emaId}`, {
+      token: admin.token, body: { firstName: "Ana", lastName: "Gil", country: "ESP" },
     });
-    assert.equal(hidden.status, 200, JSON.stringify(hidden.body));
-    assert.equal((await db.doc(`emaPlayerRegistry/${emaId}`).get()).get("hiddenFromPublic"), true);
+    assert.equal(edited.status, 200, JSON.stringify(edited.body));
   });
 });

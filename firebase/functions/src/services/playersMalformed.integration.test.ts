@@ -33,17 +33,14 @@ describe("EMA players with malformed documents", () => {
     await assert.rejects(store("image/png", base64(Buffer.alloc(5 * 1024 * 1024 + 1))), /5 MB or smaller/);
   });
 
-  it("loads the tournaments again when a person hides from the public, and moves a slot without an id field", async () => {
+  it("moves a slot without an id field to the new EMA number", async () => {
     const tournament = db.doc(`tournaments/players-malformed-hidden-${Date.now()}`);
     await tournament.set({ dataVersions: {} });
     await db.doc("emaPlayerRegistry/07710031").set({ firstName: "Hidden", lastName: "Person", country: "ES" });
     await tournament.collection("players").doc("4").set({ assignedEmaId: "07710031" });
 
-    await updatePlayer({ previousEmaId: "07710031", emaId: "07710031", firstName: "Hidden", lastName: "Person", country: "ES", hiddenFromPublic: true });
-    assert.ok((await tournament.get()).get("dataVersions.players.revision") >= 1);
-
     await updatePlayer({ previousEmaId: "07710031", emaId: "07710032", firstName: "Hidden", lastName: "Person", country: "ES" });
     assert.equal((await tournament.collection("emaPlayerAssignments").doc("07710032").get()).get("playerId"), 4);
-    assert.equal((await db.doc("emaPlayerRegistry/07710032").get()).get("hiddenFromPublic"), true);
+    assert.ok((await tournament.get()).get("dataVersions.players.revision") >= 1);
   });
 });

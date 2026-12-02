@@ -671,8 +671,6 @@
     <string name="public_tournament_description">Любой может видеть турнир, его результаты и статистику без аккаунта.\nВыключите для тестового турнира: его увидит только персонал.</string>
     <string name="show_table_diffs">Разница за столами</string>
     <string name="show_table_diffs_description">Игроки видят кнопку, показывающую разницу, на экране стола.\nПриложение игрока получает изменение примерно через минуту, без новой версии.</string>
-    <string name="player_hidden_from_public">Скрыть от публики</string>
-    <string name="player_hidden_from_public_description">По просьбе человека: без аккаунта турниры показывают номер места вместо имени, и нет публичного профиля и статистики.</string>
     <string name="app_activity">Активность</string>
     <string name="activity_all_tournaments">Все турниры</string>
     <string name="activity_tournament">Турнир</string>
@@ -1405,14 +1403,8 @@
     <string name="all_countries">Все страны</string>
     <string name="search_country">Найти страну</string>
     <string name="filters">Фильтры</string>
-    <string name="filter_hidden">Скрытые</string>
     <string name="filter_deactivated">Деактивированные</string>
-    <string name="player_hidden">Скрыт</string>
-    <string name="player_visible">Виден</string>
     <string name="player_active">Активен</string>
-    <string name="player_public">Публично</string>
-    <string name="hide_player">Скрыть</string>
-    <string name="show_player">Показать</string>
     <string name="reactivate_player">Активировать</string>
     <string name="edit_player">Изменить игрока</string>
     <string name="form_section_tournament">Турнир</string>

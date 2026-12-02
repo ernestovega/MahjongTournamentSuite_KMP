@@ -659,8 +659,6 @@
     <string name="public_tournament_description">Anyone can see the tournament, its results and its statistics without an account.\nTurn it off for a test tournament: only its staff will see it.</string>
     <string name="show_table_diffs">Differences on tables</string>
     <string name="show_table_diffs_description">Players see the button that shows the differences on the table screen.\nThe player app gets the change in about a minute, without a new release.</string>
-    <string name="player_hidden_from_public">Hide from the public</string>
-    <string name="player_hidden_from_public_description">At the person's request: without an account, the tournaments show the slot number instead of the name, and there is no public profile or statistics.</string>
     <string name="app_activity">Activity</string>
     <string name="activity_all_tournaments">All tournaments</string>
     <string name="activity_tournament">Tournament</string>
@@ -1347,14 +1345,8 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="all_countries">All countries</string>
     <string name="search_country">Search country</string>
     <string name="filters">Filters</string>
-    <string name="filter_hidden">Hidden</string>
     <string name="filter_deactivated">Deactivated</string>
-    <string name="player_hidden">Hidden</string>
-    <string name="player_visible">Visible</string>
     <string name="player_active">Active</string>
-    <string name="player_public">Public</string>
-    <string name="hide_player">Hide</string>
-    <string name="show_player">Show</string>
     <string name="reactivate_player">Reactivate</string>
     <string name="edit_player">Edit player</string>
     <string name="form_section_tournament">Tournament</string>

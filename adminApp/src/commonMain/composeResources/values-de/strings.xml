@@ -659,8 +659,6 @@
     <string name="public_tournament_description">Jeder kann das Turnier, seine Ergebnisse und Statistiken ohne Konto sehen.\nSchalte es für ein Testturnier aus: Dann sieht es nur sein Personal.</string>
     <string name="show_table_diffs">Abstände an den Tischen</string>
     <string name="show_table_diffs_description">Die Spieler sehen die Schaltfläche, die die Abstände auf dem Tischbildschirm zeigt.\nDie Spieler-App erhält die Änderung in etwa einer Minute, ohne neue Version.</string>
-    <string name="player_hidden_from_public">Vor der Öffentlichkeit verbergen</string>
-    <string name="player_hidden_from_public_description">Auf Wunsch der Person: Ohne Konto zeigen die Turniere die Platznummer statt des Namens, und es gibt kein öffentliches Profil und keine Statistiken.</string>
     <string name="app_activity">Aktivität</string>
     <string name="activity_all_tournaments">Alle Turniere</string>
     <string name="activity_tournament">Turnier</string>
@@ -1347,14 +1345,8 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="all_countries">Alle Länder</string>
     <string name="search_country">Land suchen</string>
     <string name="filters">Filter</string>
-    <string name="filter_hidden">Verborgen</string>
     <string name="filter_deactivated">Deaktiviert</string>
-    <string name="player_hidden">Verborgen</string>
-    <string name="player_visible">Sichtbar</string>
     <string name="player_active">Aktiv</string>
-    <string name="player_public">Öffentlich</string>
-    <string name="hide_player">Verbergen</string>
-    <string name="show_player">Anzeigen</string>
     <string name="reactivate_player">Reaktivieren</string>
     <string name="edit_player">Spieler bearbeiten</string>
     <string name="form_section_tournament">Turnier</string>

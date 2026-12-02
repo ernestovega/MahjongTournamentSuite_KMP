@@ -45,7 +45,7 @@ class DefaultPlayerRepository(
         backendApi.updatePlayer(
             token,
             previousEmaId,
-            UpdatePlayerRequestDto(player.emaId, player.firstName, player.lastName, player.country, player.hiddenFromPublic, player.disabled),
+            UpdatePlayerRequestDto(player.emaId, player.firstName, player.lastName, player.country, disabled = player.disabled),
         )
         cache.markStale(PLAYERS_CACHE_KEY)
     }
@@ -134,7 +134,6 @@ class DefaultPlayerRepository(
         country = country.toPlayerCountryCode(),
         photoUrl = photoUrl,
         publicPhotoUrl = publicPhotoUrl,
-        hiddenFromPublic = hiddenFromPublic,
         disabled = disabled,
         createdAt = createdAt,
         updatedAt = updatedAt,

@@ -44,8 +44,6 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -159,11 +157,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.edit_player
 import mahjongtournamentsuite.adminapp.generated.resources.ema_number
 import mahjongtournamentsuite.adminapp.generated.resources.filter_by_code
 import mahjongtournamentsuite.adminapp.generated.resources.filter_deactivated
-import mahjongtournamentsuite.adminapp.generated.resources.filter_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.filter_with_photo
 import mahjongtournamentsuite.adminapp.generated.resources.filters
 import mahjongtournamentsuite.adminapp.generated.resources.first_name
-import mahjongtournamentsuite.adminapp.generated.resources.hide_player
 import mahjongtournamentsuite.adminapp.generated.resources.last_name
 import mahjongtournamentsuite.adminapp.generated.resources.name
 import mahjongtournamentsuite.adminapp.generated.resources.new_player
@@ -190,17 +186,11 @@ import mahjongtournamentsuite.adminapp.generated.resources.player_error_ema_requ
 import mahjongtournamentsuite.adminapp.generated.resources.player_error_first_name
 import mahjongtournamentsuite.adminapp.generated.resources.player_error_last_name
 import mahjongtournamentsuite.adminapp.generated.resources.player_error_required_fields
-import mahjongtournamentsuite.adminapp.generated.resources.player_hidden
-import mahjongtournamentsuite.adminapp.generated.resources.player_hidden_from_public
-import mahjongtournamentsuite.adminapp.generated.resources.player_hidden_from_public_description
-import mahjongtournamentsuite.adminapp.generated.resources.player_public
-import mahjongtournamentsuite.adminapp.generated.resources.player_visible
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.reactivate_player
 import mahjongtournamentsuite.adminapp.generated.resources.remove_country_filter
 import mahjongtournamentsuite.adminapp.generated.resources.save
 import mahjongtournamentsuite.adminapp.generated.resources.search_country
-import mahjongtournamentsuite.adminapp.generated.resources.show_player
 import mahjongtournamentsuite.adminapp.generated.resources.status
 import mahjongtournamentsuite.adminapp.generated.resources.top_bar_ema_players
 import org.jetbrains.compose.resources.pluralStringResource
@@ -242,7 +232,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
     var lastName by remember { mutableStateOf("") }
     var country by remember { mutableStateOf("") }
     var photoUrl by remember { mutableStateOf("") }
-    var hiddenFromPublic by remember { mutableStateOf(false) }
     var disabled by remember { mutableStateOf(false) }
     var pendingPhoto by remember { mutableStateOf<SelectedImage?>(null) }
     var photoUploadRequested by remember { mutableStateOf(false) }
@@ -260,8 +249,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
     var selectedCountryCodes by remember { mutableStateOf<Set<String>>(emptySet()) }
     // Only the players with a photo, so an admin reviews the photos quickly.
     var withPhotoOnly by remember { mutableStateOf(false) }
-    // Only the players hidden from the public, or the deactivated ones. Both on show either.
-    var hiddenOnly by remember { mutableStateOf(false) }
+    // Only the deactivated players.
     var disabledOnly by remember { mutableStateOf(false) }
     var countryQuery by remember { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
@@ -274,7 +262,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
             firstName.trim() != player.firstName ||
             lastName.trim() != player.lastName ||
             country.trim() != player.country ||
-            hiddenFromPublic != player.hiddenFromPublic ||
             disabled != player.disabled ||
             pendingPhoto != null
     } == true
@@ -290,7 +277,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 )
             }
     }
-    val filteredPlayers = remember(players, searchQuery, selectedCountryCodes, withPhotoOnly, hiddenOnly, disabledOnly) {
+    val filteredPlayers = remember(players, searchQuery, selectedCountryCodes, withPhotoOnly, disabledOnly) {
         val query = normalizeSearchText(searchQuery.trim())
         players.filter {
             val matchesSearch = query.isEmpty() ||
@@ -298,7 +285,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 normalizeSearchText(it.displayName).contains(query)
             val matchesCountry = selectedCountryCodes.isEmpty() ||
                 it.country.trim().uppercase() in selectedCountryCodes
-            val matchesStatus = (!hiddenOnly && !disabledOnly) || (hiddenOnly && it.hiddenFromPublic) || (disabledOnly && it.disabled)
+            val matchesStatus = !disabledOnly || it.disabled
             matchesSearch && matchesCountry && matchesStatus && (!withPhotoOnly || !it.photoUrl.isNullOrBlank())
         }
     }
@@ -347,7 +334,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
         lastName = player?.lastName.orEmpty()
         country = player?.country.orEmpty()
         photoUrl = player?.photoUrl.orEmpty()
-        hiddenFromPublic = player?.hiddenFromPublic == true
         disabled = player?.disabled == true
         pendingPhoto = null
     }
@@ -455,7 +441,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
             lastName = lastName.trim(),
             country = country.trim().uppercase(),
             photoUrl = currentPlayer.photoUrl,
-            hiddenFromPublic = hiddenFromPublic,
             disabled = disabled,
         )
         val savedPlayer = when (val result = presenter.updatePlayer(currentPlayer.emaId, player)) {
@@ -570,7 +555,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 searchQuery = ""
                 selectedCountryCodes = emptySet()
                 withPhotoOnly = false
-                hiddenOnly = false
                 disabledOnly = false
             }
         }
@@ -698,21 +682,14 @@ fun PlayerBaseScreen(navController: NavHostController) {
                         )
                     },
                 )
-                add(
-                    TournamentFormSection(
-                        key = PLAYER_SECTION_STATUS,
-                        title = stringResource(Res.string.status),
-                        icon = Icons.Default.Visibility,
-                    ) {
-                        TournamentOptionSwitch(
-                            label = stringResource(Res.string.player_hidden_from_public),
-                            description = stringResource(Res.string.player_hidden_from_public_description),
-                            checked = hiddenFromPublic,
-                            enabled = !saving,
-                            onCheckedChange = { hiddenFromPublic = it },
-                        )
-                        // Only a deactivated player shows it. Turning it off reactivates the player.
-                        if (selected.disabled) {
+                // Only a deactivated player has a status to change. Turning it off reactivates the player.
+                if (selected.disabled) {
+                    add(
+                        TournamentFormSection(
+                            key = PLAYER_SECTION_STATUS,
+                            title = stringResource(Res.string.status),
+                            icon = Icons.Default.Block,
+                        ) {
                             TournamentOptionSwitch(
                                 label = stringResource(Res.string.player_disabled),
                                 description = stringResource(Res.string.player_disabled_description),
@@ -720,9 +697,9 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                 enabled = canDelete && !saving,
                                 onCheckedChange = { disabled = it },
                             )
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             },
             hasChanges = hasPlayerChanges,
             saveLabel = stringResource(Res.string.save),
@@ -873,7 +850,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
         }
     }
     val photoCount = players.count { !it.photoUrl.isNullOrBlank() }
-    val hiddenCount = players.count { it.hiddenFromPublic }
     val disabledCount = players.count { it.disabled }
     val statusChips: @Composable () -> Unit = {
         FilterGroup(stringResource(Res.string.photo)) {
@@ -887,12 +863,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
         }
         FilterGroup(stringResource(Res.string.status)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = hiddenOnly,
-                    onClick = { hiddenOnly = !hiddenOnly },
-                    label = { Text(stringResource(Res.string.filter_hidden) + " ($hiddenCount)") },
-                    leadingIcon = { Icon(Icons.Default.VisibilityOff, contentDescription = null, Modifier.size(18.dp)) },
-                )
                 FilterChip(
                     selected = disabledOnly,
                     onClick = { disabledOnly = !disabledOnly },
@@ -962,7 +932,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                 onClick = {
                                     selectedCountryCodes = emptySet()
                                     withPhotoOnly = false
-                                    hiddenOnly = false
                                     disabledOnly = false
                                     countryQuery = ""
                                 },
@@ -1112,11 +1081,6 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                     showEditDialog = true
                                 },
                                 onChoosePhoto = imagePicker::launch,
-                                onToggleHidden = {
-                                    select(player)
-                                    hiddenFromPublic = !player.hiddenFromPublic
-                                    save()
-                                },
                                 onReactivate = {
                                     select(player)
                                     disabled = false
@@ -1142,7 +1106,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                     searchField(Modifier.fillMaxWidth())
                                     FiltersButton(
                                         countries = selectedCountryCodes.map { countryLabel(it) }.sorted(),
-                                        otherFilters = listOf(withPhotoOnly, hiddenOnly, disabledOnly).count { it },
+                                        otherFilters = listOf(withPhotoOnly, disabledOnly).count { it },
                                         onClick = { showFiltersDialog = true },
                                     )
                                     selectionBar()
@@ -1400,13 +1364,10 @@ private fun PlayerPhoto(player: Player, size: Dp) {
     }
 }
 
-/** Hidden from the public and Deactivated, as small tags. A phone shows only their icons. */
+/** Deactivated, as a small tag. A phone shows only its icon. */
 @Composable
 private fun PlayerStatusTags(player: Player, iconsOnly: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (player.hiddenFromPublic) {
-            StatusTag(Icons.Default.VisibilityOff, stringResource(Res.string.player_hidden), iconsOnly, MtsTheme.colors.warningContainer, MtsTheme.colors.onWarningContainer)
-        }
         if (player.disabled) {
             StatusTag(
                 Icons.Default.Block,
@@ -1437,7 +1398,7 @@ private fun StatusTag(icon: ImageVector, text: String, iconOnly: Boolean, contai
 
 /**
  * The details of a player, to read: the photo on a band of the header color, the name and the country, and the EMA
- * number, the public visibility and the status. Edit opens the fields in a dialog. Hide/Show and Reactivate save at once.
+ * number and the status. Edit opens the fields in a dialog. Reactivate saves at once.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1449,7 +1410,6 @@ private fun EmaPlayerProfile(
     busy: Boolean,
     onEdit: () -> Unit,
     onChoosePhoto: () -> Unit,
-    onToggleHidden: () -> Unit,
     onReactivate: () -> Unit,
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -1524,13 +1484,6 @@ private fun EmaPlayerProfile(
                 }
                 Spacer(Modifier.height(12.dp))
                 ProfileFact(stringResource(Res.string.ema_number)) { Text(player.emaId, fontWeight = FontWeight.Medium) }
-                ProfileFact(stringResource(Res.string.player_public)) {
-                    Text(
-                        stringResource(if (player.hiddenFromPublic) Res.string.player_hidden else Res.string.player_visible),
-                        fontWeight = FontWeight.Medium,
-                        color = if (player.hiddenFromPublic) MtsTheme.colors.warning else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
                 ProfileFact(stringResource(Res.string.status)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(
@@ -1545,13 +1498,6 @@ private fun EmaPlayerProfile(
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedButton(onClick = onToggleHidden, enabled = !busy) {
-                            Icon(if (player.hiddenFromPublic) Icons.Default.Visibility else Icons.Default.VisibilityOff, contentDescription = null, Modifier.size(18.dp))
-                            ButtonText(
-                                stringResource(if (player.hiddenFromPublic) Res.string.show_player else Res.string.hide_player),
-                                Modifier.padding(start = 8.dp),
-                            )
-                        }
                         if (player.disabled && canReactivate) {
                             OutlinedButton(onClick = onReactivate, enabled = !busy) {
                                 Icon(Icons.Default.Restore, contentDescription = null, Modifier.size(18.dp))

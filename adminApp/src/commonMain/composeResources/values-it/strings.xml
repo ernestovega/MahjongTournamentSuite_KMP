@@ -659,8 +659,6 @@
     <string name="public_tournament_description">Chiunque può vedere il torneo, i risultati e le statistiche senza account.\nDisattivalo per un torneo di prova: lo vedrà solo il suo staff.</string>
     <string name="show_table_diffs">Differenze ai tavoli</string>
     <string name="show_table_diffs_description">I giocatori vedono il pulsante che mostra le differenze nella schermata del tavolo.\nL'app dei giocatori riceve la modifica in circa un minuto, senza una nuova versione.</string>
-    <string name="player_hidden_from_public">Nascondi al pubblico</string>
-    <string name="player_hidden_from_public_description">Su richiesta della persona: senza account, i tornei mostrano il numero del posto invece del nome e non ci sono scheda né statistiche pubbliche.</string>
     <string name="app_activity">Attività</string>
     <string name="activity_all_tournaments">Tutti i tornei</string>
     <string name="activity_tournament">Torneo</string>
@@ -1347,14 +1345,8 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="all_countries">Tutti i paesi</string>
     <string name="search_country">Cerca paese</string>
     <string name="filters">Filtri</string>
-    <string name="filter_hidden">Nascosti</string>
     <string name="filter_deactivated">Disattivati</string>
-    <string name="player_hidden">Nascosto</string>
-    <string name="player_visible">Visibile</string>
     <string name="player_active">Attivo</string>
-    <string name="player_public">Pubblico</string>
-    <string name="hide_player">Nascondi</string>
-    <string name="show_player">Mostra</string>
     <string name="reactivate_player">Riattiva</string>
     <string name="edit_player">Modifica giocatore</string>
     <string name="form_section_tournament">Torneo</string>

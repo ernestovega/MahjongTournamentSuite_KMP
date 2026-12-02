@@ -133,8 +133,6 @@ data class Player(
      * account, or else [photoUrl]. Null when there is neither, or when the person chose not to show a photo publicly.
      */
     val publicPhotoUrl: String? = photoUrl,
-    /** The person asked not to be shown publicly: everyone without an account sees "#<slot>" and no profile. */
-    val hiddenFromPublic: Boolean = false,
     /** An admin deleted the player, but it has data in tournaments, so it stays deactivated. */
     val disabled: Boolean = false,
     val createdAt: String? = null,

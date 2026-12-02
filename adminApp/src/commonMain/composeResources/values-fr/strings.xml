@@ -659,8 +659,6 @@
     <string name="public_tournament_description">Tout le monde peut voir le tournoi, ses résultats et ses statistiques sans compte.\nDésactivez-le pour un tournoi de test : seule son équipe le verra.</string>
     <string name="show_table_diffs">Différences aux tables</string>
     <string name="show_table_diffs_description">Les joueurs voient le bouton qui affiche les différences sur l'écran de la table.\nL'app des joueurs reçoit le changement en une minute environ, sans nouvelle version.</string>
-    <string name="player_hidden_from_public">Masquer au public</string>
-    <string name="player_hidden_from_public_description">À la demande de la personne : sans compte, les tournois affichent le numéro de place au lieu du nom, et il n'y a ni fiche ni statistiques publiques.</string>
     <string name="app_activity">Activité</string>
     <string name="activity_all_tournaments">Tous les tournois</string>
     <string name="activity_tournament">Tournoi</string>
@@ -1347,14 +1345,8 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="all_countries">Tous les pays</string>
     <string name="search_country">Rechercher un pays</string>
     <string name="filters">Filtres</string>
-    <string name="filter_hidden">Masqués</string>
     <string name="filter_deactivated">Désactivés</string>
-    <string name="player_hidden">Masqué</string>
-    <string name="player_visible">Visible</string>
     <string name="player_active">Actif</string>
-    <string name="player_public">Public</string>
-    <string name="hide_player">Masquer</string>
-    <string name="show_player">Afficher</string>
     <string name="reactivate_player">Réactiver</string>
     <string name="edit_player">Modifier le joueur</string>
     <string name="form_section_tournament">Tournoi</string>

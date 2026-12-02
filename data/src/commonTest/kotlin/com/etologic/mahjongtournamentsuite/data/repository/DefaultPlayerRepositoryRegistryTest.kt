@@ -82,9 +82,9 @@ class DefaultPlayerRepositoryRegistryTest {
         repository.listPlayers(RefreshMode.IF_CHANGED)
         assertEquals(1, count("GET /ema-player-registry"))
 
-        assertIs<AppResult.Success<Unit>>(repository.updatePlayer("10000001", Player("10000009", "Ana", "Gil B", "ES", hiddenFromPublic = true)))
+        assertIs<AppResult.Success<Unit>>(repository.updatePlayer("10000001", Player("10000009", "Ana", "Gil B", "ES")))
         val update = requests.single { it.startsWith("PUT /ema-player-registry/10000001") }
-        assertTrue(""""emaId":"10000009"""" in update && """"hiddenFromPublic":true""" in update, update)
+        assertTrue(""""emaId":"10000009"""" in update && "hiddenFromPublic" !in update, update)
         repository.listPlayers(RefreshMode.IF_CHANGED)
         assertEquals(2, count("GET /ema-player-registry"))
     }

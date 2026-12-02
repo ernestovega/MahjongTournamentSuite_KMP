@@ -659,8 +659,6 @@
     <string name="public_tournament_description">Iedereen kan het toernooi, de resultaten en de statistieken zien zonder account.\nZet dit uit voor een testtoernooi: alleen de staf ziet het dan.</string>
     <string name="show_table_diffs">Verschillen aan tafels</string>
     <string name="show_table_diffs_description">Spelers zien de knop die de verschillen toont op het tafelscherm.\nDe spelers-app krijgt de wijziging binnen ongeveer een minuut, zonder nieuwe release.</string>
-    <string name="player_hidden_from_public">Verbergen voor het publiek</string>
-    <string name="player_hidden_from_public_description">Op verzoek van de persoon: zonder account tonen de toernooien het plaatsnummer in plaats van de naam, en is er geen openbaar profiel of statistieken.</string>
     <string name="app_activity">Activiteit</string>
     <string name="activity_all_tournaments">Alle toernooien</string>
     <string name="activity_tournament">Toernooi</string>
@@ -1347,14 +1345,8 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="all_countries">Alle landen</string>
     <string name="search_country">Land zoeken</string>
     <string name="filters">Filters</string>
-    <string name="filter_hidden">Verborgen</string>
     <string name="filter_deactivated">Gedeactiveerd</string>
-    <string name="player_hidden">Verborgen</string>
-    <string name="player_visible">Zichtbaar</string>
     <string name="player_active">Actief</string>
-    <string name="player_public">Openbaar</string>
-    <string name="hide_player">Verbergen</string>
-    <string name="show_player">Tonen</string>
     <string name="reactivate_player">Heractiveren</string>
     <string name="edit_player">Speler bewerken</string>
     <string name="form_section_tournament">Toernooi</string>

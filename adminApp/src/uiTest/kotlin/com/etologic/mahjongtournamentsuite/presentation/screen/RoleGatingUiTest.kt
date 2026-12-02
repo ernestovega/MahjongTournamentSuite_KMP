@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -340,38 +339,6 @@ class RoleGatingUiTest {
         waitForIdle()
 
         onAllNodesWithText("Save").assertCountEquals(0)
-    }
-
-    @Test
-    fun adminHidesAnEmaPlayerFromThePublic() = runComposeUiTest {
-        val world = World(GlobalUserRole.SUPER_ADMIN, emptyList()).also { it.store.adminStatus.value = AdminStatus("me", GlobalUserRole.SUPER_ADMIN) }
-        // The save checks the three-letter EMA country code.
-        val registry = FakePlayerRepository(listOf(player.copy(country = "GBR")))
-        show(world, registry = registry) { PlayerBaseScreen(rememberNavController()) }
-
-        awaitText("10001")
-        onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
-        waitForIdle()
-        // The details are only to read. Hide saves at once.
-        onNode(hasText("Hide") and hasClickAction()).scrollToAndClick()
-        waitUntil(timeoutMillis = 5_000) { registry.saved.isNotEmpty() }
-
-        assertTrue(registry.saved.single().hiddenFromPublic)
-    }
-
-    @Test
-    fun editorCannotHideAnEmaPlayer() = runComposeUiTest {
-        val world = World(GlobalUserRole.EDITOR, emptyList()).also { it.store.adminStatus.value = AdminStatus("me", GlobalUserRole.EDITOR) }
-        show(world, listOf(player.copy(hiddenFromPublic = true))) { PlayerBaseScreen(rememberNavController()) }
-
-        awaitText("10001")
-        onAllNodesWithText("10001", substring = true).onFirst().scrollToAndClick()
-        waitForIdle()
-
-        // The details say that the player is hidden, and an editor has neither Hide, Show nor Edit.
-        awaitText("Hidden")
-        onAllNodes(hasText("Show") and hasClickAction()).assertCountEquals(0)
-        onAllNodes(hasText("Edit") and hasClickAction()).assertCountEquals(0)
     }
 
     // ---------------------------------------------------------------- accounts

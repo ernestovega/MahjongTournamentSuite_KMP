@@ -67,8 +67,6 @@ describe("statistics groups", () => {
     assert.deepEqual(nobody.tournamentIds.filter((id) => id === spain || id === sweden), []);
     const noCountry = await loadGroupStatistics(tournaments, { playerCountry: "" });
     assert.deepEqual(mine(noCountry.persons).map((person) => person.emaId), [ema(3)]);
-    const hidden = await loadGroupStatistics(tournaments, {}, new Set([ema(4)]));
-    assert.ok(!hidden.persons.some((person) => person.emaId === ema(4)));
 
     // An edit raises the revision, so the next read builds the summary again.
     await saveTotals(spain, 1, ["50", "10", "-10", "-50"]);
