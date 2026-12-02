@@ -942,8 +942,10 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         }
         c.waitForText("Players: $imported ·", substring = true, timeoutMs = 60_000)
         c.waitForText("· Errors: 0 ·", substring = true)
-        c.waitForText("Import ($imported)")
-        c.clickButton("Import ($imported)")
+        // The buttons are at the end of the dialog, under the preview (2026-12-01).
+        c.scrollListTo("Import ($imported)")
+        c.onAllNodes(hasText("Import ($imported)") and hasClickAction()).onLast()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         // The app asks before it replaces players. A new tournament has none, so the import goes on at once.
         c.waitForAnyText("Replace all players?", "Import finished", timeoutMs = 120_000)
         if (c.isOnScreen("Replace all players?")) c.clickButton("Replace")
