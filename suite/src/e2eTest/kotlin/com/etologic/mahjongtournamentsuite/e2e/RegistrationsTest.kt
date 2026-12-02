@@ -65,8 +65,9 @@ class RegistrationsTest : AdminE2eTest() {
         c.waitForText("1 of 4 places taken")
         c.waitForText("With a place (1)")
         // The list writes the name as "Carmen ALVAREZ".
-        c.waitForText("Carmen ALVAREZ")
-        c.waitForText("EMA 10000119")
+        // The list is below the settings: on a tablet it starts out of view.
+        c.scrollListTo("Carmen ALVAREZ")
+        c.scrollListTo("EMA 10000119")
     }
 
     @Test
@@ -79,6 +80,7 @@ class RegistrationsTest : AdminE2eTest() {
         c.clickLastButton("CARMEN ALVAREZ")
         c.clickButton("Save")
         c.waitForText("With a place (1)")
+        c.scrollListTo("More actions for Carmen ALVAREZ")
         c.clickButton("More actions for Carmen ALVAREZ")
         c.clickButton("Remove")
         c.waitForText("Remove the registration?")

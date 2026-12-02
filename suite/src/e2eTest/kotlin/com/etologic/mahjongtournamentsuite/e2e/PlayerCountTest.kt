@@ -5,7 +5,7 @@ package com.etologic.mahjongtournamentsuite.e2e
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import kotlin.test.Test
 
 /**
@@ -25,7 +25,11 @@ class PlayerCountTest : AdminE2eTest() {
     }
 
     private fun mark(vararg numbers: Int) = numbers.forEach {
-        c.onAllNodes(hasText("#$it · ", substring = true) and hasClickAction()).onFirst().performClick()
+        // The list of the people is a short scroll inside the screen: a row out of view takes no touch.
+        c.scrollListTo("#$it · ", substring = true)
+        val row = c.onAllNodes(hasText("#$it · ", substring = true) and hasClickAction()).onFirst()
+        runCatching { row.performScrollTo() }
+        row.tap()
         c.waitForIdle()
     }
 

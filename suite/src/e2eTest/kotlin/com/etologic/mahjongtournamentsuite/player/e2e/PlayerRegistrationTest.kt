@@ -22,7 +22,9 @@ class PlayerRegistrationTest : PlayerE2eTest() {
             """"registration":{"maxPlayers":4,"closesOn":null,"slug":"reg-pl-${currentTimeMillis() % 1_000_000}"}}"""
         val reply = E2eApi.call("POST", "/tournaments", E2eApi.signIn(E2eAccounts.ADMIN), body)
         check(reply.status in 200..299) { "The tournament was not created: ${reply.status} ${reply.body}" }
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        // The player of a finished table: one with a table in play gets the "Go to my table" reminder and, on an iPhone,
+        // the tap on the tournament can land on the floating button that opens the table.
+        start(E2eAccounts.DONE, ready = "My tournaments")
         c.clickButton("All")
         c.openTournament(NAME)
         // A tournament that takes registrations opens on the list of the registrations.

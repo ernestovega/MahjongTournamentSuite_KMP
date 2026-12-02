@@ -77,6 +77,11 @@ current="$filter"
 for run in $(seq 1 "$max_runs"); do
   run_gradle "$current"
   collect > "$status_file.run"
+  # A run that ends without results (the instrumentation crashed, or Gradle failed) says why in the Gradle log.
+  if [ -n "$current" ] && [ ! -s "$status_file.run" ]; then
+    echo "Run $run gave no results. The end of the Gradle log:"
+    tail -n 40 "$root/build/e2e-gradle.log"
+  fi
   # Newer results replace older ones for the same test.
   cat "$status_file" "$status_file.run" | awk -F'\t' '{r[$1]=$0} END {for (k in r) print r[k]}' > "$status_file.merged"
   mv "$status_file.merged" "$status_file"

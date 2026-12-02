@@ -221,6 +221,8 @@ fun ComposeUiTest.closeTableReminder() {
 private const val TABLE_REMINDER_GO = "Go to my table"
 private const val TABLE_REMINDER_LATER = "Later"
 
+private const val BACK = "Back"
+
 fun ComposeUiTest.clickButton(text: String) {
     if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true) && !text.equals(TABLE_REMINDER_LATER, ignoreCase = true)) closeTableReminder()
     val label = hasLabel(text)
@@ -230,6 +232,11 @@ fun ComposeUiTest.clickButton(text: String) {
     }
     val enabled = onAllNodes(label and hasClickAction() and isEnabled())
     val merged = if (enabled.fetchSemanticsNodes().isNotEmpty()) enabled else onAllNodes(label and hasClickAction())
+    // While a screen slides in over the one below, both are in the tree with a Back each: wait for the one below to go.
+    // A screen can also have two Backs of its own (a step of a form): then the first one is pressed.
+    if (text == BACK && merged.fetchSemanticsNodes().size > 1) {
+        runCatching { waitUntil(timeoutMillis = 2_000) { merged.fetchSemanticsNodes().size < 2 } }
+    }
     val button = if (merged.fetchSemanticsNodes().isNotEmpty()) merged[0] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
     runCatching { button.performScrollTo() }
