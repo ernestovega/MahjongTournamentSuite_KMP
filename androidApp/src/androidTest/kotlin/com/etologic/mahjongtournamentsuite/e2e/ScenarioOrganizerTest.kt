@@ -930,8 +930,16 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         check(c.onAllNodes(hasText("· Errors: 0 ·", substring = true)).fetchSemanticsNodes().isEmpty()) { "The preview found no mistakes in the file with mistakes" }
         log("the file with mistakes shows its errors")
         pickNext("players.csv")
-        c.clickButton("Choose another file")
+        // The file with mistakes has as many rows as the right one: the preview changed when its errors are gone. The
+        // button is at the end of the dialog, under the preview, and a tap there could be lost (game day 2-dic).
         val imported = slots.count { it.via == "import" }
+        val noErrors = hasText("· Errors: 0 ·", substring = true)
+        for (attempt in 1..3) {
+            c.scrollListTo("Choose another file")
+            c.onAllNodes(hasText("Choose another file") and hasClickAction()).onLast()
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            if (runCatching { c.waitUntil(30_000) { c.onAllNodes(noErrors).fetchSemanticsNodes().isNotEmpty() } }.isSuccess) break
+        }
         c.waitForText("Players: $imported ·", substring = true, timeoutMs = 60_000)
         c.waitForText("· Errors: 0 ·", substring = true)
         c.waitForText("Import ($imported)")
