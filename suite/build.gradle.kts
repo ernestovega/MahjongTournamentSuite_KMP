@@ -63,7 +63,7 @@ kotlin {
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.ktor.client.core)
                 implementation(libs.androidx.navigationevent.compose)
-                implementation(libs.kotlinx.coroutines.swing)
+                implementation(libs.kotlinx.coroutines.test)
                 implementation(projects.data)
             }
         }

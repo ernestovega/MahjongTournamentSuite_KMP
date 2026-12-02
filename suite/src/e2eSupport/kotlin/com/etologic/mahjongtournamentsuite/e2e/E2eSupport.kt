@@ -110,9 +110,12 @@ class AdminApp {
         sheet = null
         externalScreenForTests = { content -> sheet = content }
         var passed = false
+        failure = null
         try {
             runTestOnScreen(screen, block) { passed = true }
         } catch (error: IllegalStateException) {
+            // The same failure of the navigation library when the app is removed after a failed test hides the failure.
+            failure?.let { throw it }
             // A test that ends on a screen opened over another one that never showed (the tournament under its players)
             // makes the navigation library fail when the test removes the app. The test itself passed, so this is not
             // a failure of the app. Android's run-e2e-tests.sh treats it the same way.
@@ -121,6 +124,9 @@ class AdminApp {
             externalScreenForTests = null
         }
     }
+
+    /** The failure of the running test, kept in case removing the app fails afterwards and hides it. */
+    private var failure: Throwable? = null
 
     private fun Throwable.isNavigationTeardown(): Boolean = generateSequence(this) { it.cause }.any { it.message.orEmpty().contains("to be moved to 'DESTROYED'") }
 
@@ -167,7 +173,7 @@ class AdminApp {
                     // The top window, for example a dialog, comes first. A long screen is cut at the end of the report.
                     onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().reversed().joinToString("\n") { it.toDebugString() }
                 }.getOrElse { "(no screen: ${it.message})" }
-                throw AssertionError("${error.message}\n--- screen ---\n$screen", error)
+                throw AssertionError("${error.message}\n--- screen ---\n$screen", error).also { failure = it }
             } finally {
                 // Let a running screen change end before the test ends. Ending during it can crash the navigation library.
                 runCatching {

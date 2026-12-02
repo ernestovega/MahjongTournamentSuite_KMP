@@ -125,12 +125,17 @@ class PlayerHomeTest : PlayerE2eTest() {
         home(E2eAccounts.PLAYER)
         c.clickButton("Profile")
         c.waitForText("Theme")
-        // The theme buttons show their name next to the icon.
+        // The theme buttons show their name next to the icon. Dark first, so the test does not depend on the theme that
+        // the device had.
+        val dark = hasText("Dark") and hasClickAction()
         val light = hasText("Light") and hasClickAction()
         c.waitUntil(timeoutMillis = 5_000) { c.onAllNodes(light).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(dark).onLast().performClick()
+        c.onAllNodes(dark).onLast().assertIsSelected()
         c.onAllNodes(light).onLast().assertIsNotSelected()
         c.onAllNodes(light).onLast().performClick()
         c.onAllNodes(light).onLast().assertIsSelected()
+        c.onAllNodes(dark).onLast().assertIsNotSelected()
     }
 
     /**

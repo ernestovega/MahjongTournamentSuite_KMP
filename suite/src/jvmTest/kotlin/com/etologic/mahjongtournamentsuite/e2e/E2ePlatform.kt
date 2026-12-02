@@ -4,7 +4,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Density
 import com.etologic.mahjongtournamentsuite.data.platform.DesktopPlatform
 import com.etologic.mahjongtournamentsuite.player.PlayerProcessStateForTests
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.setMain
 import java.io.File
+import java.util.prefs.Preferences
 import java.util.TimeZone
 
 /**
@@ -40,10 +44,21 @@ object E2ePlatform {
     }
 
     /** A fresh app, pointed at the local backend. All the tests run in one process, as on iOS. */
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun resetAppState() {
+        // The test presses buttons from its own thread. The navigation library wants the main thread, so on the
+        // desktop the test thread counts as the main one, like the other Compose tests of the desktop do.
+        Dispatchers.setMain(Dispatchers.Unconfined)
         useBackend(backendUrl ?: return)
         check(System.getProperty("user.home").orEmpty().contains("e2e-home")) { "The end-to-end tests need the home folder of the build (suite/build.gradle.kts)" }
         appFolder().deleteRecursively()
+        // The settings of the app (theme, language, analytics) are Java preferences. On Linux the build keeps them in its
+        // own folder (java.util.prefs.userRoot), so they go too. macOS and Windows keep them with the ones of the person.
+        if (System.getProperty("os.name").orEmpty().startsWith("Linux")) {
+            val root = Preferences.userRoot()
+            root.childrenNames().forEach { root.node(it).removeNode() }
+            root.flush()
+        }
         // A new start of the app opens the In play tab again.
         PlayerProcessStateForTests.reset()
     }

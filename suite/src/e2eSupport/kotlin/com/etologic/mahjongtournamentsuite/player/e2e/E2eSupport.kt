@@ -87,6 +87,16 @@ class PlayerApp {
         // Like on Android, the admin part runs on a tablet (an iPad on its side) and the player part on a phone (an
         // iPhone). E2E_FORM=phone or E2E_FORM=tablet runs every test on the other one too.
         val screen = E2ePlatform.screen(tablet = false)
+        var failure: Throwable? = null
+        try {
+            runOnScreen(screen, block) { failure = it }
+        } catch (error: IllegalStateException) {
+            // Removing the app after a failed test can make the navigation library fail too, which hides the failure.
+            throw failure ?: error
+        }
+    }
+
+    private fun runOnScreen(screen: E2ePlatform.Screen, block: () -> Unit, onFailure: (Throwable) -> Unit) {
         runSkikoComposeUiTest(size = screen.size, density = screen.density, testTimeout = 30.minutes) {
             compose = this
             setContent {
@@ -114,7 +124,7 @@ class PlayerApp {
                     // The top window, for example a dialog, comes first. A long screen is cut at the end of the report.
                     onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().reversed().joinToString("\n") { it.toDebugString() }
                 }.getOrElse { "(no screen: ${it.message})" }
-                throw AssertionError("${error.message}\n--- screen ---\n$screen", error)
+                throw AssertionError("${error.message}\n--- screen ---\n$screen", error).also(onFailure)
             } finally {
                 // Let a running screen change end before the test ends. Ending during it can crash the navigation library.
                 runCatching {

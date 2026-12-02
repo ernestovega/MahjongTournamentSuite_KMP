@@ -120,10 +120,15 @@ class GlobalScreensTest : AdminE2eTest() {
         start(E2eAccounts.ADMIN)
         c.clickButton("Super Admin")
         c.waitForText("Theme")
-        // The theme buttons show their name next to the icon.
+        // The theme buttons show their name next to the icon. Dark first, so the test does not depend on the theme that
+        // the device had.
+        val dark = hasText("Dark") and hasClickAction()
         val light = hasText("Light") and hasClickAction()
+        c.onAllNodes(dark).onLast().performClick()
+        c.onAllNodes(dark).onLast().assertIsSelected()
         c.onAllNodes(light).onLast().assertIsNotSelected()
         c.onAllNodes(light).onLast().performClick()
         c.onAllNodes(light).onLast().assertIsSelected()
+        c.onAllNodes(dark).onLast().assertIsNotSelected()
     }
 }
