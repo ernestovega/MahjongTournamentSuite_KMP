@@ -118,6 +118,7 @@ class CacheCoverageTest {
         "resetTable" to Write(),
         "completeTables" to Write(),
         "roundClocks" to Live("The clocks of the rounds come fresh with each check: the hand buttons follow the Timer."),
+        "serverTime" to Live("The time of the server is never cached: the clocks of the Player app are set by it."),
         "updateRoundClock" to Write(),
         "updateRoundControl" to Write(),
 

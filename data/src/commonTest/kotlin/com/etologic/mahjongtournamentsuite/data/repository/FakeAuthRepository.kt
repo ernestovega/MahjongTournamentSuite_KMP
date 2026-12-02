@@ -43,9 +43,7 @@ internal class FakeAuthRepository : AuthRepository {
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> =
         error("Not used in this test")
-    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> =
-        error("Not used in this test")
+    override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean): AppResult<UserProfile> = error("Not used in this test")
 
-    override suspend fun deleteAccount(): AppResult<Unit> =
-        error("Not used in this test")
+    override suspend fun deleteAccount(): AppResult<Unit> = error("Not used in this test")
 }
