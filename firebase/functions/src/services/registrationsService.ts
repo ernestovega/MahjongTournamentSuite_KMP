@@ -7,7 +7,7 @@ import { bumpGlobalDataVersion } from "./dataVersionsService";
 import type { Language } from "./i18n";
 import { LANGUAGES } from "./i18n";
 import { sendEmail } from "./mailService";
-import { EMA_PLAYER_REGISTRY_COLLECTION, publicPhotoOf, readAccountPhoto, storePhotoFile, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
+import { EMA_PLAYER_REGISTRY_COLLECTION, listHiddenEmaIds, publicPhotoOf, readAccountPhoto, storePhotoFile, toPlayer, validateEmaId, type AccountPhoto } from "./playersService";
 import { threeLetterCountryCodeToIso2, WORLD_COUNTRY_CODES } from "./countryCodes";
 import { readSpreadsheetRecords } from "./playerImport";
 import {
@@ -396,11 +396,14 @@ export async function photosOf(emaIds: string[]): Promise<Map<string, string>> {
 export async function publicRegistrations(tournamentId: string): Promise<PublicRegistrations> {
   const tournament = await loadTournament(tournamentId);
   const registrations = (await listStored(tournament)).filter((registration) => registration.status !== "PENDING");
-  const photos = await photosOf(registrations.map((registration) => registration.emaId));
+  const [photos, hidden] = await Promise.all([photosOf(registrations.map((registration) => registration.emaId)), listHiddenEmaIds()]);
   return {
     settings: tournament.settings,
     isTeams: tournament.isTeams,
-    registrations: withPositions(registrations).map((registration) => ({ ...toPublic(registration), photoUrl: photos.get(registration.emaId) ?? null })),
+    // A person who asked to stay hidden from the public is only a number in its list, as in the players of a tournament.
+    registrations: withPositions(registrations).map((registration) => (hidden.has(registration.emaId)
+      ? { ...toPublic(registration), name: `#${registration.position}`, country: "", photoUrl: null }
+      : { ...toPublic(registration), photoUrl: photos.get(registration.emaId) ?? null })),
     teams: await listTeams(tournament, registrations),
   };
 }
@@ -901,7 +904,7 @@ export async function cancelOwnRegistration(params: { tournamentId: string; uid:
   assertBeforeDraw(tournament);
   await leaveTeamOf(tournament, registration);
   await tournament.ref.collection(REGISTRATIONS).doc(registration.emaId).delete();
-  await deleteEmaRequestPhoto(tournament.ref.id, registration.emaId);
+  await deleteNoEmaData(tournament.ref.id, registration.emaId);
   if (registration.status === "PENDING") return;
   await logChange(tournament, "left", registration);
   // The place that is free goes to the first of the waiting list: the organization reads both in one email.
@@ -1113,9 +1116,16 @@ export async function registerWithoutEma(params: {
       }
     }
   }
-  // One person, one registration: the same email and name without an EMA number count as the same person.
+  // An account with an EMA number registers with it: a second registration without one would give it two places.
+  if (params.uid != null && (await emaIdOfUid(params.uid)) != null) {
+    throw conflict("The account has an EMA number", { code: "HAS_EMA_NUMBER" });
+  }
+  // One person, one registration: the same email and name without an EMA number count as the same person, and so does
+  // the same account.
   const all = (await tournament.ref.collection(REGISTRATIONS).get()).docs.map(toStored);
-  const same = all.find((other) => isEmaPending(other) && other.email === email && other.name.toLowerCase() === name.toLowerCase());
+  const accountRegistration = params.uid == null ? null : (await tournament.ref.collection(REGISTRATIONS).where("uid", "==", params.uid).limit(1).get()).docs[0];
+  const same = (accountRegistration == null ? null : all.find((other) => other.emaId === accountRegistration.id))
+    ?? all.find((other) => isEmaPending(other) && other.email === email && other.name.toLowerCase() === name.toLowerCase());
   if (same != null && same.status !== "PENDING") throw conflict("You are already registered", { code: "ALREADY_REGISTERED" });
   const id = same?.emaId ?? `noema-${randomBytes(9).toString("hex").slice(0, 16)}`;
   const photoUrl = photo == null ? null : await storePhotoFile({ folder: EMA_REQUEST_PHOTOS, id: `${tournament.ref.id}_${id}`, ...photo });
@@ -1169,6 +1179,20 @@ export async function registerWithoutEma(params: {
   }));
   if (!sent) throw new HttpError(502, "email_failed", "The email could not be sent. Try again.");
   return { status: "PENDING", position: null, emailHint: emailHint(email), manageToken: null };
+}
+
+/**
+ * Deletes what a registration without an EMA number keeps outside its document: the photo for the EMA registration and
+ * the food restrictions under its id (`personPrivate/noema-...`). Nobody else uses them, so they go with the registration.
+ */
+export async function deleteNoEmaData(tournamentId: string, registrationId: string): Promise<void> {
+  if (!registrationId.startsWith("noema-")) return;
+  await deleteEmaRequestPhoto(tournamentId, registrationId);
+  try {
+    await db.doc(`${PERSON_PRIVATE}/${registrationId}`).delete();
+  } catch (error) {
+    console.error("Deleting the food restrictions of a registration without an EMA number failed", error);
+  }
 }
 
 /** The folder of the photos for the EMA registration: `<tournamentId>_<registrationId>.<extension>`. */
@@ -1407,7 +1431,7 @@ export async function adminRemoveRegistration(params: { tournamentId: string; em
   const registration = toStored(doc);
   await leaveTeamOf(tournament, registration);
   await doc.ref.delete();
-  await deleteEmaRequestPhoto(tournament.ref.id, registration.emaId);
+  await deleteNoEmaData(tournament.ref.id, registration.emaId);
   await refreshCounters(tournament);
   if (registration.status === "PENDING") return;
   await logChange(tournament, "removed", registration);
@@ -1547,7 +1571,7 @@ export async function removeExpiredPending(tournament: TournamentForRegistration
   const batch = db.batch();
   expired.forEach((doc) => batch.delete(doc.ref));
   await batch.commit();
-  for (const doc of expired) await deleteEmaRequestPhoto(tournament.ref.id, doc.id);
+  for (const doc of expired) await deleteNoEmaData(tournament.ref.id, doc.id);
   return expired.length;
 }
 
@@ -1672,6 +1696,7 @@ async function removeAllRegistrations(tournament: TournamentForRegistrations, do
   }
   for (const doc of docs) {
     const registration = toStored(doc);
+    await deleteNoEmaData(tournament.ref.id, registration.emaId);
     if (registration.status !== "PENDING") await logChange(tournament, "removed", registration);
   }
 }
@@ -1694,6 +1719,7 @@ export async function applyPlayerCountToRegistrations(params: {
     const registration = toStored(doc);
     await leaveTeamOf(tournament, registration);
     await doc.ref.delete();
+    await deleteNoEmaData(tournament.ref.id, registration.emaId);
     if (registration.status !== "PENDING") await logChange(tournament, "removed", registration);
   }
   for (const emaId of params.promotedEmaIds) {
