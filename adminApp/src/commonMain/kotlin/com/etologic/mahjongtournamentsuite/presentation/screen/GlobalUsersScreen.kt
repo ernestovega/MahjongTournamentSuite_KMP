@@ -65,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -494,7 +495,8 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                     // No bottom margin: the list reaches the bottom of the window, and its own content padding keeps the space
                     // (room for the floating buttons, so they do not cover the last account).
                     contentPadding = PaddingValues(start = 24.dp, top = 24.dp, end = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    // The gaps under the rows that hide on scroll hide with them (HideOnScrollTabs), so the column adds none.
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     error?.let {
                         AppErrorDialog(
@@ -503,7 +505,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                         )
                     }
                     notice?.let { AppSuccessDialog(it, onDismiss = { notice = null }) }
-                    HideOnScrollTabs {
+                    HideOnScrollTabs(spaceBelow = 16.dp) {
                         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             // The search and the FILTERS button; the filters open over the whole screen, or show at the
                             // left of a wide window.
@@ -534,11 +536,11 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                     val canReset = access?.canSendPasswordResets == true
                     // No title over the list: the count of accounts goes in the line of the selected ones.
                     val summary = if (!loaded) null else pluralStringResource(Res.plurals.accounts_count_summary, users.size, filteredUsers.size, users.size)
-                    SectionCard(container = false) {
+                    SectionCard(container = false, verticalSpacing = 0.dp) {
                         if (!canReset) {
-                            summary?.let { HideOnScrollTabs { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                            summary?.let { HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
                         } else {
-                            HideOnScrollTabs {
+                            HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) {
                                 PasswordResetBar(
                                     shownCount = filteredUsers.size,
                                     selectedCount = chosenUids.size,

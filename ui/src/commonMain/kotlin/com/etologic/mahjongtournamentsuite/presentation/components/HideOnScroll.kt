@@ -6,6 +6,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +22,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
@@ -180,15 +182,20 @@ fun HideOnScrollArea(modifier: Modifier = Modifier, content: @Composable () -> U
 /**
  * Shows [content] while the closest [hideOnScroll] state is visible.
  * The rows show again when [resetKey] changes, for example when the user chooses another tab.
+ *
+ * [spaceBelow] is the gap between the rows and what follows them. It shrinks and grows together with the rows. Do not
+ * put the rows in a column with `Arrangement.spacedBy`: the column keeps its gap while the rows shrink and drops it
+ * at once when they leave, so the content below jumps up at the end of the animation.
  */
 @Composable
-fun HideOnScrollTabs(resetKey: Any? = null, content: @Composable () -> Unit) {
+fun HideOnScrollTabs(resetKey: Any? = null, spaceBelow: Dp = 0.dp, content: @Composable () -> Unit) {
     val state = LocalHideOnScroll.current
     LaunchedEffect(resetKey) { state?.show() }
     AnimatedVisibility(
         visible = state?.visible ?: true,
         enter = expandVertically(),
         exit = shrinkVertically(),
-        content = { content() },
-    )
+    ) {
+        if (spaceBelow > 0.dp) Box(Modifier.padding(bottom = spaceBelow)) { content() } else content()
+    }
 }

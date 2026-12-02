@@ -1018,7 +1018,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                     } else {
                         PaddingValues(start = 24.dp, top = 16.dp, end = 24.dp, bottom = if (canCreate) FabClearance else 24.dp)
                     },
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    // The gap under the search hides with it (HideOnScrollTabs), so the column adds none.
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     ShowTabsAtTop(playersListState)
                     error?.let {
@@ -1137,7 +1138,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                         if (selected != null) {
                             details(Modifier.fillMaxWidth().weight(1f))
                         } else {
-                            HideOnScrollTabs {
+                            HideOnScrollTabs(spaceBelow = 8.dp) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     searchField(Modifier.fillMaxWidth())
                                     FiltersButton(
@@ -1188,8 +1189,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                                 // Between the two widths the details take the place of the list, as on a phone.
                                 details(Modifier.weight(1f).fillMaxHeight())
                             } else {
-                                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    HideOnScrollTabs {
+                                Column(Modifier.weight(1f).fillMaxHeight()) {
+                                    HideOnScrollTabs(spaceBelow = 8.dp) {
                                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                             selectionBar()
                                         }

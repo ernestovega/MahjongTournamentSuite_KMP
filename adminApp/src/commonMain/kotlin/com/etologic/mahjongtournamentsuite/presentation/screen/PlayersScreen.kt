@@ -971,9 +971,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     onDismiss = { idCardsDialogOpen = false },
                                 )
                             }
-                            SectionCard(container = false) {
+                            // The gap under the search hides with it (HideOnScrollTabs), so the section adds none.
+                            SectionCard(container = false, verticalSpacing = 0.dp) {
                                 if (players.isNotEmpty() && !showPanel) {
-                                    HideOnScrollTabs {
+                                    HideOnScrollTabs(spaceBelow = MtsTheme.spacing.md) {
                                         Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                                             AdminSearchField(
                                                 value = searchQuery,
@@ -993,10 +994,10 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     }
                                 }
                                 if (players.isEmpty() && !loading) {
-                                    AppEmptyState(Icons.Default.People, stringResource(Res.string.no_players_yet), stringResource(Res.string.no_generated_players), compact = true)
+                                    AppEmptyState(Icons.Default.People, stringResource(Res.string.no_players_yet), stringResource(Res.string.no_generated_players), Modifier.padding(bottom = MtsTheme.spacing.md), compact = true)
                                 }
                                 if (players.isNotEmpty() && orderedPlayers.isEmpty() && !loading) {
-                                    AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.no_tournament_players_match), compact = true)
+                                    AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.no_tournament_players_match), Modifier.padding(bottom = MtsTheme.spacing.md), compact = true)
                                 }
                                 val compact = compactLayout
                                 // Account and Paid take only the width of their titles, so the tables get the rest (Ernesto, 30-nov-2026).
