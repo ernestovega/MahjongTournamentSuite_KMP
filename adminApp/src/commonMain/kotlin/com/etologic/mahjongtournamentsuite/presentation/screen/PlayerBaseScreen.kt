@@ -1005,7 +1005,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                 // of the list.
                 val narrow = compact || maxWidth < SidePanelFiltersMinWidth
                 val detailBeside = !compact && maxWidth >= SidePanelDetailMinWidth
-            SideEffect { autoSelect = detailBeside }
+                SideEffect { autoSelect = detailBeside }
                 ScreenColumn(
                     maxWidth = 1440.dp,
                     // With the New player floating button the panels end above it, so it covers no row.
