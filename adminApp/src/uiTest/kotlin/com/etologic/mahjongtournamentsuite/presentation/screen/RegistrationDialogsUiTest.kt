@@ -18,7 +18,6 @@ import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
-import com.etologic.mahjongtournamentsuite.domain.model.EmaRequestDetails
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_FOOD_RESTRICTIONS_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
 import com.etologic.mahjongtournamentsuite.domain.model.Player
@@ -175,23 +174,20 @@ class RegistrationDialogsUiTest {
         assertEquals("01000001", host.saved?.emaId)
     }
 
-    private fun pending(request: EmaRequestDetails?, selfManaged: Boolean = false) = registration().copy(
+    private fun pending() = registration().copy(
         emaId = "noema-0123456789abcdef",
         country = "ESP",
         problems = listOf(AdminRegistration.EMA_PENDING),
-        emaSelfManaged = selfManaged,
-        emaRequest = request,
     )
 
     @Test
-    fun aPendingEmaNumberShowsTheDetailsForTheFederationAndPicksTheNewPlayer() = runComposeUiTest {
-        val host = showEdit(registration = pending(EmaRequestDetails("1234X", "Calle Mayor 1", "28001", "600000000")))
+    fun aPendingEmaNumberSaysThatThePersonAsksForItAndPicksTheNewPlayer() = runComposeUiTest {
+        val host = showEdit(registration = pending())
         onNodeWithTag("registration-ema-request").assertExists()
         onNodeWithText("ZOE REG · EMA pending").assertExists()
-        onNodeWithText("Details for the EMA registration").assertExists()
-        onNodeWithText("National ID: 1234X").assertExists()
-        onNodeWithText("Postal code: 28001", substring = true).assertExists()
-        onNodeWithText("No photo").assertExists()
+        onNodeWithText("the person asks their federation for it privately", substring = true).assertExists()
+        onNodeWithText("you decide whether they stay", substring = true).assertExists()
+        assertEquals(0, count("National ID", substring = true))
         onNodeWithText("EMA number pending.").assertExists()
         button("Choose the new EMA player").performClick()
         waitForIdle()
@@ -200,21 +196,6 @@ class RegistrationDialogsUiTest {
         button("Save").performClick()
         waitForIdle()
         assertEquals("01000001", host.saved?.emaId)
-    }
-
-    @Test
-    fun aPendingEmaNumberWithAPhotoShowsIt() = runComposeUiTest {
-        showEdit(registration = pending(EmaRequestDetails("1234X", "Calle Mayor 1", "28001", "600000000", photoUrl = "https://example.test/p.jpg")))
-        onNodeWithTag("registration-ema-request").assertExists()
-        assertEquals(0, count("No photo"))
-    }
-
-    @Test
-    fun aPendingEmaNumberFromAnotherCountrySaysThatThePersonGetsIt() = runComposeUiTest {
-        showEdit(registration = pending(request = null, selfManaged = true))
-        onNodeWithText("From another country", substring = true).assertExists()
-        onNodeWithText("you decide whether they stay", substring = true).assertExists()
-        assertEquals(0, count("Details for the EMA registration"))
     }
 
     @Test

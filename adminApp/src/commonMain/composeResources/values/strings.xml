@@ -1421,15 +1421,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="reg_ema_pending">EMA pending</string>
     <string name="reg_problem_ema_pending">EMA number pending.</string>
     <string name="reg_choose_new_ema">Choose the new EMA player</string>
-    <string name="reg_ema_request_title">Details for the EMA registration</string>
-    <string name="reg_ema_request_hint">Send them to the federation. When the number arrives, add the person in EMA players and choose it here: the person gets an email with the number.</string>
-    <string name="reg_ema_self_managed">From another country: the person gets the EMA number from their own association or federation. If it has not arrived when the registrations close, nothing happens on its own: you decide whether they stay.</string>
-    <string name="reg_national_id">National ID</string>
-    <string name="reg_address">Address</string>
-    <string name="reg_postal_code">Postal code</string>
-    <string name="reg_phone">Phone number</string>
-    <string name="reg_photo">Photo</string>
-    <string name="reg_no_photo">No photo</string>
+    <string name="reg_ema_self_managed">The EMA number is pending: the person asks their federation for it privately and writes it in the registration. You can also write it here when it arrives. If it has not arrived when the registrations close, nothing happens on its own: you decide whether they stay.</string>
     <string name="logo_change">Change logo</string>
     <string name="organization_logo_hint">JPEG or PNG, up to 2 MB.</string>
     <string name="organization_color_info">The tournaments that this organization organizes show its logo and this color.</string>

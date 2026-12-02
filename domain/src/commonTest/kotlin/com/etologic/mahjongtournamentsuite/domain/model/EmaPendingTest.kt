@@ -5,18 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** A registration without an EMA number: the pending number and the country that registers the person at the EMA. */
+/** A registration without an EMA number: the number is pending. */
 class EmaPendingTest {
-    private val iso2 = mapOf("ESP" to "ES", "FRA" to "FR", "XXX" to "")
-
-    @Test
-    fun onlyThePersonFromTheCountryOfTheTournamentIsRegisteredByItsFederation() {
-        assertTrue(sameCountryAs(" esp ", "es", iso2::get))
-        assertFalse(sameCountryAs("FRA", "ES", iso2::get))
-        assertFalse(sameCountryAs("ZZZ", "ES", iso2::get))
-        assertFalse(sameCountryAs("XXX", "", iso2::get))
-    }
-
     @Test
     fun aPendingNumberShowsNoEmaNumberAndIsAProblemOfTheEma() {
         val pending = AdminRegistration(

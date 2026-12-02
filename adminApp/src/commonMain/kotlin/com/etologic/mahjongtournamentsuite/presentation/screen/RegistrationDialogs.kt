@@ -1,13 +1,9 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.layout.Row
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
-import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,14 +62,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_ema_pending
 import mahjongtournamentsuite.adminapp.generated.resources.reg_choose_new_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_ema_self_managed
-import mahjongtournamentsuite.adminapp.generated.resources.reg_ema_request_title
-import mahjongtournamentsuite.adminapp.generated.resources.reg_ema_request_hint
-import mahjongtournamentsuite.adminapp.generated.resources.reg_national_id
-import mahjongtournamentsuite.adminapp.generated.resources.reg_address
-import mahjongtournamentsuite.adminapp.generated.resources.reg_postal_code
-import mahjongtournamentsuite.adminapp.generated.resources.reg_phone
-import mahjongtournamentsuite.adminapp.generated.resources.reg_photo
-import mahjongtournamentsuite.adminapp.generated.resources.reg_no_photo
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.reg_choose_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_email
@@ -256,34 +244,7 @@ private fun EmaPendingCard(registration: AdminRegistration) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-            val request = registration.emaRequest
-            if (registration.emaSelfManaged || request == null) {
-                Text(stringResource(Res.string.reg_ema_self_managed), style = MaterialTheme.typography.bodyMedium)
-                return@Column
-            }
-            Text(stringResource(Res.string.reg_ema_request_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            SelectionContainer {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    listOf(
-                        Res.string.reg_national_id to request.nationalId,
-                        Res.string.reg_address to request.address,
-                        Res.string.reg_postal_code to request.postalCode,
-                        Res.string.reg_phone to request.phone,
-                        Res.string.reg_email to registration.email,
-                    ).forEach { (label, value) ->
-                        Text("${stringResource(label)}: $value", style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                Text("${stringResource(Res.string.reg_photo)}:", style = MaterialTheme.typography.bodyMedium)
-                if (request.photoUrl != null) {
-                    PlayerPhoto(photoUrl = request.photoUrl, name = registration.name, size = 72.dp)
-                } else {
-                    Text(stringResource(Res.string.reg_no_photo), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Text(stringResource(Res.string.reg_ema_request_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.reg_ema_self_managed), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
