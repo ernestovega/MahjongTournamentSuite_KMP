@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -186,11 +187,19 @@ fun ComposeTestRule.clickButton(text: String) {
     }
     val enabled = onAllNodes(label and hasClickAction() and isEnabled())
     val merged = if (enabled.fetchSemanticsNodes().isNotEmpty()) enabled else onAllNodes(label and hasClickAction())
-    val button = if (merged.fetchSemanticsNodes().isNotEmpty()) merged[0] else onAllNodes(label, useUnmergedTree = true)[0]
+    val nodes = merged.fetchSemanticsNodes()
+    // A dialog is a window of its own over the screen, and its tree comes after the screen's: its button is the one to
+    // press, also when the screen under it has one with the same text (the Back of a form that opens as a dialog).
+    val topWindow = nodes.lastOrNull()?.let(::windowOf)
+    val button = if (nodes.isNotEmpty()) merged[nodes.indexOfFirst { windowOf(it) == topWindow }] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
     runCatching { button.performScrollTo() }
-    button.tap()
+    // There a touch can still reach the screen under the dialog, so the button of the dialog gets its click action.
+    if (nodes.map(::windowOf).distinct().size > 1) button.performSemanticsAction(SemanticsActions.OnClick) else button.tap()
 }
+
+/** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
+private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
 
 /**
  * Presses an option of the "More" menu of the top bar of a tournament (Teams, Players, Stats, EMA report, Activity).
@@ -210,6 +219,16 @@ fun ComposeTestRule.openMoreMenu() {
         if (onAllNodes(hasLabel("More") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()) clickButton("More")
     }
     waitForIdle()
+}
+
+/**
+ * Presses the Back of the form that shows [title]. A form that opens as a full-screen dialog has its Back where the
+ * screen under it has another one; the click action, not a touch, makes sure that the form's is pressed.
+ */
+fun ComposeTestRule.clickBackOf(title: String) {
+    val back = onAllNodes(hasLabel("Back") and hasClickAction() and isEnabled() and hasAnyAncestor(hasAnyDescendant(hasText(title))))
+    waitUntil(WAIT_MS) { back.fetchSemanticsNodes().isNotEmpty() }
+    back[0].performSemanticsAction(SemanticsActions.OnClick)
 }
 
 /**

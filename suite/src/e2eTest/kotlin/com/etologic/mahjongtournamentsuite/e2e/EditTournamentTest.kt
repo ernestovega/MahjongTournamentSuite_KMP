@@ -54,7 +54,7 @@ class EditTournamentTest : AdminE2eTest() {
     fun cancelClosesWithoutSaving() = e2e {
         openDialog()
         // The form has no Cancel: its back arrow closes it.
-        c.clickButton("Back")
+        c.clickBackOf(DIALOG_TAB)
         c.waitForNoText(DIALOG_TAB)
         c.waitForTournamentScreen()
     }

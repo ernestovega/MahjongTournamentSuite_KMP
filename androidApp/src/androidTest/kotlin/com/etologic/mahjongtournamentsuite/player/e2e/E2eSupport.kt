@@ -179,11 +179,19 @@ fun ComposeTestRule.clickButton(text: String) {
     }
     val enabled = onAllNodes(label and hasClickAction() and isEnabled())
     val merged = if (enabled.fetchSemanticsNodes().isNotEmpty()) enabled else onAllNodes(label and hasClickAction())
-    val button = if (merged.fetchSemanticsNodes().isNotEmpty()) merged[0] else onAllNodes(label, useUnmergedTree = true)[0]
+    val nodes = merged.fetchSemanticsNodes()
+    // A dialog is a window of its own over the screen, and its tree comes after the screen's: its button is the one to
+    // press, also when the screen under it has one with the same text (the Back of a form that opens as a dialog).
+    val topWindow = nodes.lastOrNull()?.let(::windowOf)
+    val button = if (nodes.isNotEmpty()) merged[nodes.indexOfFirst { windowOf(it) == topWindow }] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
     runCatching { button.performScrollTo() }
-    button.tap()
+    // There a touch can still reach the screen under the dialog, so the button of the dialog gets its click action.
+    if (nodes.map(::windowOf).distinct().size > 1) button.performSemanticsAction(SemanticsActions.OnClick) else button.tap()
 }
+
+/** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
+private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
 
 /**
  * A tap, or the click action of the node when the system refuses the touch ("Failed to inject touch input"): the window
@@ -341,7 +349,7 @@ fun ComposeTestRule.pickPlayer(index: Int) {
 
 /** Presses the last button with this text. A dialog is the last one in the tree, so this reaches its button, not the page's. */
 fun ComposeTestRule.clickLastButton(text: String) {
-    onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().performClick()
+    onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onLast().tap()
 }
 
 /**

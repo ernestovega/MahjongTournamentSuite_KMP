@@ -26,6 +26,7 @@ import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -277,6 +278,17 @@ fun ComposeUiTest.clickButton(text: String) {
     // A full-screen dialog has its button where the screen under it has the same one (the Back of a form). On Android a
     // touch there can still reach the screen under it, so the button of the dialog gets its click action instead.
     if (nodes.map(::windowOf).distinct().size > 1) button.performSemanticsAction(SemanticsActions.OnClick) else button.tap()
+}
+
+/**
+ * Presses the Back of the form that shows [title]. A form that opens as a full-screen dialog has its Back where the
+ * screen under it has another one; the click action, not a touch, makes sure that the form's is pressed.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.clickBackOf(title: String) {
+    val back = onAllNodes(hasLabel("Back") and hasClickAction() and isEnabled() and hasAnyAncestor(hasAnyDescendant(hasText(title))))
+    waitUntil(timeoutMillis = WAIT_MS) { back.fetchSemanticsNodes().isNotEmpty() }
+    back[0].performSemanticsAction(SemanticsActions.OnClick)
 }
 
 /**
