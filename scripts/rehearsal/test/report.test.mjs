@@ -277,3 +277,17 @@ test("people who leave pass when they played the rounds before, sit nowhere afte
   assert.ok(ok(cornerCaseVerdicts(count, run([]), good)));
   assert.ok(!ok(cornerCaseVerdicts(count, run([]), with3([[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], [[1, 9, 2, 10], [3, 11, 4, 12]]], { withdrawals: {} }))));
 });
+
+test("hidden results pass when the public sees no hands, the players read their own tables, and the organizer reveals them", () => {
+  const plan = planOf({ kind: "hidden-results", round: 3, table: 0 });
+  const events = [
+    event("hidden-public-table", { table: "3_1", doneHands: 0 }),
+    event("hidden-own-table", { table: "3_1", status: 200, found: true }),
+  ];
+  const revealed = checkWith({}, { visibility: { hideResultsFromRound: 3, resultsRevealed: true, hiddenTables: 0 } });
+  assert.ok(ok(cornerCaseVerdicts(plan, run(events), revealed)));
+  assert.ok(!ok(cornerCaseVerdicts(plan, run(events), checkWith({}, { visibility: { hideResultsFromRound: 3, resultsRevealed: false, hiddenTables: 7 } }))), "not revealed");
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([{ ...events[0], doneHands: 2 }, events[1]]), revealed)), "hands on the public route");
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([events[0], { ...events[1], status: 403, found: false }]), revealed)), "own route refused");
+  assert.ok(!ok(cornerCaseVerdicts(plan, run([]), revealed)), "never hidden");
+});

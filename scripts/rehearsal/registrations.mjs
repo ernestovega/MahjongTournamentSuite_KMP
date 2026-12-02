@@ -3,14 +3,17 @@
 // the bot admin opens a second tournament with registrations, and the people of the plan go through the whole process
 // as they would in the apps.
 //
-// - The organizer creates the tournament with 16 places, imports the old Google Form and adds people by hand.
+// - The organizer creates the tournament with 16 places, a fee and a dinner as extra option, imports the old Google
+//   Form and adds people by hand.
 // - People register: with their account (players of earlier game days), or with an email and the link that comes in
-//   it. One person never opens the link and stays pending, out of the public list. One person writes "I have no EMA
-//   number". The last ones go to the waiting list.
+//   it. The first one says yes to the dinner and has food restrictions. One person never opens the link and stays
+//   pending, out of the public list. One person has no EMA number: it registers with the number pending, and the
+//   organization writes it later. The last ones go to the waiting list.
 // - A person with a place cancels: the first of the waiting list gets the place by itself (docs/registrations.md,
 //   "Waiting list"), and both that person and the organization get an email.
 // - With teams, four captains create their teams and add three people each.
-// - The organizer closes the registrations and makes the draw, as the admin app does.
+// - The organizer closes the registrations: nobody moves on its own. A person with a place cancels after the close,
+//   and the waiting list still moves until the draw. Then the organizer makes the draw, as the admin app does.
 //
 //   node scripts/rehearsal/registrations.mjs --plan=out/scenario/plan.json [--minutes=20] --report=out/registrations.json
 //
@@ -26,6 +29,10 @@ export const DRAW_ROUNDS = 3;
 /** The registrations and confirmations that one address can send in 15 minutes (registrations.routes.ts). */
 export const REGISTER_BUDGET = 19;
 export const TOKEN_HEADER = "x-registration-token";
+/** The fee and the dinner of the extra options, in cents. */
+export const FEE_CENTS = 3000;
+export const DINNER = "dinner";
+export const DINNER_CENTS = 2500;
 
 function shuffle(list, random) {
   const copy = [...list];
@@ -46,10 +53,11 @@ export function registrationRoles(slots, { places = PLACES, budget = REGISTER_BU
   const people = slots.slice(0, total + 2);
   if (people.length < total + 2) throw new Error(`The plan has ${slots.length} players; the registrations need ${total + 2}.`);
   const imported = people.slice(0, 4);
-  // The last two: one never opens the link of its email, and one writes that it has no EMA number (no registration).
+  // The last two: one never opens the link of its email (one call), and one registers without an EMA number and opens
+  // its link (two calls).
   const pendingForever = people[total];
   const noEma = people[total + 1];
-  let left = budget - 1;
+  let left = budget - 3;
   const self = [];
   const added = [];
   for (const slot of people.slice(4, total)) {
@@ -223,6 +231,15 @@ export async function runRegistrations({
     const link = await api.call("GET", `/public/registration-links/${slug}`, { label: "registrations public GET link" });
     step("The public link opens the tournament", link.status === 200 && link.json?.tournamentId === tournamentId);
 
+    // The fee and an extra option: the dinner adds to the fee. The answers are private, as the food restrictions.
+    const options = await admin("PUT", `/tournaments/${tournamentId}/registration-options`, {
+      feeCents: FEE_CENTS, currency: "EUR",
+      extras: [{ id: DINNER, title: "Dinner on Saturday", type: "YES_NO", options: [{ id: "yes", priceCents: DINNER_CENTS }], required: false }],
+    }, "PUT options");
+    const dinner = (options.json?.settings?.extras ?? []).find((field) => field.id === DINNER);
+    step("The organizer sets the fee and a dinner as extra option", options.status === 200 && options.json?.settings?.feeCents === FEE_CENTS
+      && dinner?.options?.find((option) => option.id === "yes")?.priceCents === DINNER_CENTS, `${options.status}`);
+
     // 2. The organizer imports the old Google Form: first the preview, then the import.
     const csv = formCsv(roles.imported, isTeams);
     const preview = await must(admin("POST", `/tournaments/${tournamentId}/registrations/import`, { csv }, "POST import preview"), "Preview the import");
@@ -237,7 +254,7 @@ export async function runRegistrations({
     const waitingForLink = [];
     // A player of an earlier game day has an account, so it registers only signed in: when its password does not work,
     // the organizer adds it. Who does not fit in the calls of the address is added by the organizer too.
-    let budget = REGISTER_BUDGET - 1;
+    let budget = REGISTER_BUDGET - 3;
     const registering = [];
     for (const slot of roles.self) {
       const token = slot.returning ? await signIn(slot.email) : null;
@@ -251,7 +268,11 @@ export async function runRegistrations({
     }
     roles.self = registering.map((each) => each.slot);
     for (const { slot, token } of [...registering, { slot: roles.pendingForever, token: null }]) {
-      const body = { emaId: slot.emaId, email: token ? "" : slot.email, foodRestrictions: slot === roles.self[0] ? "Celiac" : "", consent: slot === roles.self[0] };
+      const first = slot === roles.self[0];
+      const body = {
+        emaId: slot.emaId, email: token ? "" : slot.email, foodRestrictions: first ? "Celiac" : "", consent: first,
+        ...(first ? { extras: { [DINNER]: { optionIds: ["yes"] } } } : {}),
+      };
       const reply = await person("POST", `/registrations/${tournamentId}`, { token, body, label: "POST register" });
       if (reply.status !== 200) {
         step(`Register ${slot.emaId}`, false, `${reply.status} ${reply.json?.details?.code ?? reply.json?.message ?? ""}`);
@@ -265,29 +286,37 @@ export async function runRegistrations({
     step("People register in the app", access.size + waitingForLink.length === roles.self.length,
       `${access.size} with their account, ${waitingForLink.length} with an email`);
 
-    // The people with an email open the link of their email, which confirms it.
-    const mailbox = waitingForLink.length > 0 ? await openMailbox() : null;
-    try {
-      const deadline = Date.now() + minutes * 60_000;
-      const pending = new Map(waitingForLink.map((slot) => [slot.email, slot]));
-      while (pending.size > 0 && Date.now() < deadline) {
-        for (const [email, slot] of [...pending]) {
-          for (const number of (await mailbox.search(email, startedAt)).reverse()) {
-            const found = manageToken(await mailbox.read(number), tournamentId);
-            if (found == null) continue;
-            const confirmed = await person("POST", `/registrations/${tournamentId}/confirm`, { body: { token: found }, label: "POST confirm" });
-            if (confirmed.status === 200) access.set(slot.emaId, { token: null, registration: found });
-            else step(`Confirm ${slot.emaId}`, false, String(confirmed.status));
-            pending.delete(email);
-            break;
+    // Opens the link of the email of each person, which confirms the registration, for up to [minutes]. Returns how many
+    // are left without it.
+    const openLinks = async (people, confirmed) => {
+      if (people.length === 0) return 0;
+      const mailbox = await openMailbox();
+      try {
+        const deadline = Date.now() + minutes * 60_000;
+        const pending = new Map(people.map((slot) => [slot.email, slot]));
+        while (pending.size > 0 && Date.now() < deadline) {
+          for (const [email, slot] of [...pending]) {
+            for (const number of (await mailbox.search(email, startedAt)).reverse()) {
+              const found = manageToken(await mailbox.read(number), tournamentId);
+              if (found == null) continue;
+              const reply = await person("POST", `/registrations/${tournamentId}/confirm`, { body: { token: found }, label: "POST confirm" });
+              if (reply.status === 200) confirmed(slot, found);
+              else step(`Confirm ${slot.emaId}`, false, String(reply.status));
+              pending.delete(email);
+              break;
+            }
           }
+          if (pending.size > 0) await pause(15_000);
         }
-        if (pending.size > 0) await pause(15_000);
+        return pending.size;
+      } finally {
+        mailbox?.close();
       }
-      step("People open the link of their email", pending.size === 0, `${waitingForLink.length - pending.size} of ${waitingForLink.length}`);
-    } finally {
-      mailbox?.close();
-    }
+    };
+
+    // The people with an email open the link of their email, which confirms it.
+    const notConfirmed = await openLinks(waitingForLink, (slot, registration) => access.set(slot.emaId, { token: null, registration }));
+    step("People open the link of their email", notConfirmed === 0, `${waitingForLink.length - notConfirmed} of ${waitingForLink.length}`);
 
     // The organizer adds the people who registered elsewhere, without an email to them.
     for (const slot of roles.added) {
@@ -295,12 +324,29 @@ export async function runRegistrations({
     }
     step("The organizer adds people by hand", true, `${roles.added.length} people`);
 
-    // One person has no EMA number: a message to the organization.
-    const [first, ...rest] = roles.noEma.name.split(" ");
-    const message = await person("POST", `/registrations/${tournamentId}/no-ema`, {
-      body: { name: `${first} ${rest.join(" ")}`, country: "Spain", email: roles.noEma.email, message: "Game day" }, label: "POST no EMA",
+    // One person has no EMA number: it registers with the number pending and opens the link of its email. The places
+    // are taken, so it waits in the waiting list. The organization gets the details to ask its federation.
+    const noEmaName = roles.noEma.name.trim().replace(/\s+/g, " ");
+    const noEma = await person("POST", `/registrations/${tournamentId}/no-ema`, {
+      body: { register: true, name: noEmaName, country: "ESP", email: roles.noEma.email, foodRestrictions: "Vegetarian", consent: true },
+      label: "POST no EMA",
     });
-    step("\"I have no EMA number\" writes to the organization", message.status === 200);
+    step("A person without an EMA number registers", noEma.status === 200 && noEma.json?.status === "PENDING", `${noEma.status} ${noEma.json?.details?.code ?? ""}`);
+    const noEmaLeft = noEma.status === 200 ? await openLinks([roles.noEma], () => {}) : 1;
+    const rowOfNoEma = async () => (await admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list")).json?.registrations
+      ?.find((row) => row.name === noEmaName && String(row.emaId).startsWith("noema-"));
+    const pendingRow = await rowOfNoEma();
+    step("It opens its link and waits with the EMA number pending", noEmaLeft === 0 && pendingRow?.status === "WAITING"
+      && (pendingRow?.problems ?? []).includes("EMA_PENDING") && pendingRow?.foodRestrictions === "Vegetarian",
+    `${pendingRow?.status ?? "not in the list"}, ${(pendingRow?.problems ?? []).join(" ") || "no problems"}`);
+
+    // The first person of the app sees its dinner and its food restrictions; the public list has neither.
+    const withDinner = (await admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list")).json?.registrations?.find((row) => row.emaId === roles.self[0]?.emaId);
+    step("The organizer sees the dinner and the food restrictions of a person", roles.self[0] == null
+      || (withDinner?.extras?.[DINNER]?.optionIds?.includes("yes") === true && withDinner?.foodRestrictions === "Celiac"),
+    withDinner == null ? "not in the list" : `${JSON.stringify(withDinner.extras ?? {})}, ${withDinner.foodRestrictions || "no food"}`);
+    const shown = await api.call("GET", `/public/tournaments/${tournamentId}/registrations`, { label: "registrations public GET list" });
+    step("The public list has no food restrictions nor extra options", !/Celiac|Vegetarian|"extras"/.test(JSON.stringify(shown.json ?? {})));
 
     // 4. The public list: places, waiting list, the pending person out of it, and no email at all.
     const list = await api.call("GET", `/public/tournaments/${tournamentId}/registrations`, { label: "registrations public GET list" });
@@ -351,8 +397,10 @@ export async function runRegistrations({
     let adminList = (await must(admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list"), "Read the list")).json;
     const confirmed = adminList.registrations.filter((row) => row.status === "CONFIRMED");
     step("16 people with a place", confirmed.length === PLACES, `${confirmed.length}`);
+    const captainIds = new Set();
     if (isTeams) {
       const captains = confirmed.filter((row) => access.has(row.emaId)).slice(0, PLACES / TEAM_SIZE);
+      captains.forEach((row) => captainIds.add(row.emaId));
       const others = confirmed.filter((row) => !captains.includes(row));
       for (const [index, captain] of captains.entries()) {
         const who = access.get(captain.emaId);
@@ -380,11 +428,52 @@ export async function runRegistrations({
       step("The teams are complete", full === PLACES / TEAM_SIZE, `${full} teams of ${TEAM_SIZE}`);
     }
 
-    // 7. The organizer closes the registrations and makes the draw with the people with a place.
+    // 7. The organizer closes the registrations. Nobody moves on its own at the close (Ernesto, 2026-12-02).
+    const statuses = (list) => list.registrations.map((row) => `${row.emaId}:${row.status}`).sort().join(",");
+    const beforeClose = statuses(adminList);
     const closed = await must(admin("PUT", `/tournaments/${tournamentId}/registration-settings`, {
       status: "CLOSED", maxPlayers: PLACES, closesOn: addDays(today, 14), slug,
     }, "PUT close"), "Close the registrations");
     step("Close the registrations", closed.json.status === "CLOSED");
+    adminList = (await must(admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list"), "Read the list")).json;
+    step("Nobody moves at the close", statuses(adminList) === beforeClose);
+
+    // Until the draw, a person with a place who cancels still gives it to the first of the waiting list. With teams, the
+    // organizer puts the new person in the team of who left.
+    const memberIds = (team) => team.members.map((member) => String(member?.emaId ?? member));
+    const leaver = adminList.registrations.find((row) => row.status === "CONFIRMED" && access.has(row.emaId) && !captainIds.has(row.emaId));
+    const nextWaiting = adminList.registrations.filter((row) => row.status === "WAITING").sort((a, b) => a.position - b.position)[0];
+    if (leaver != null && nextWaiting != null) {
+      const teamName = adminList.teams.find((team) => memberIds(team).includes(leaver.emaId))?.name;
+      const who = access.get(leaver.emaId);
+      const gone = await person("DELETE", `/registrations/${tournamentId}/me`, { token: who.token, registration: who.registration, label: "DELETE me" });
+      access.delete(leaver.emaId);
+      adminList = (await must(admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list"), "Read the list")).json;
+      const moved = adminList.registrations.find((row) => row.emaId === nextWaiting.emaId);
+      step("After the close, a cancellation still gives the place to the first of the waiting list", gone.status === 200 && moved?.status === "CONFIRMED",
+        `${gone.status}, ${moved?.status ?? "gone"}`);
+      if (isTeams && teamName != null) {
+        await must(admin("PUT", `/tournaments/${tournamentId}/registrations/${nextWaiting.emaId}`, { teamName }, "PUT team"), "Put the new person in the team");
+        adminList = (await must(admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list"), "Read the list")).json;
+      }
+    } else {
+      step("After the close, a cancellation still gives the place to the first of the waiting list", false,
+        leaver == null ? "nobody with a place can sign in" : "nobody waiting");
+    }
+
+    // The organization writes the EMA number of the person who had none: its problem goes away.
+    const noEmaRow = await rowOfNoEma();
+    if (noEmaRow != null) {
+      const written = await admin("PUT", `/tournaments/${tournamentId}/registrations/${noEmaRow.emaId}`, { newEmaId: roles.noEma.emaId }, "PUT EMA number");
+      const now = (await admin("GET", `/tournaments/${tournamentId}/registrations`, undefined, "GET list")).json?.registrations
+        ?.find((row) => row.emaId === roles.noEma.emaId);
+      step("The organization writes the EMA number of the person who had none", written.status === 200 && now != null
+        && !(now.problems ?? []).includes("EMA_PENDING"), `${written.status} ${written.json?.details?.code ?? ""}`);
+    } else {
+      step("The organization writes the EMA number of the person who had none", false, "not in the list");
+    }
+
+    // The draw with the people with a place.
     const people = adminList.registrations.filter((row) => row.status === "CONFIRMED");
     const schedule = makeSchedule(people.length, DRAW_ROUNDS, isTeams, random);
     const assignments = drawAssignments(people, adminList.teams.filter((team) => team.members.length === TEAM_SIZE), isTeams, random);
@@ -394,8 +483,7 @@ export async function runRegistrations({
     step("Make the draw", draw.status === 200 && draw.json?.drawPending !== true,
       draw.status === 200 ? `${people.length} players, ${DRAW_ROUNDS} rounds` : `${draw.status} ${draw.json?.details?.code ?? ""}`);
     const slots = await api.call("GET", `/public/tournaments/${tournamentId}/players`, { label: "registrations public GET players" });
-    // A person who asked to stay hidden shows only as its number.
-    const assigned = (slots.json?.players ?? []).filter((player) => player.assignedEmaId || String(player.name ?? "").startsWith("#")).length;
+    const assigned = (slots.json?.players ?? []).filter((player) => player.assignedEmaId).length;
     step("Every person with a place has a slot", assigned === people.length, `${assigned} of ${people.length}`);
     report.counts = { confirmed: people.length, imported: roles.imported.length, self: roles.self.length, added: roles.added.length };
   } catch (error) {

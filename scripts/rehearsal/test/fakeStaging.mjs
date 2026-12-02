@@ -64,6 +64,10 @@ export class FakeStaging {
     this.editorDue = new Map();
     this.edits = [];
     this.clockSteps = [];
+    // The results hidden until the prize giving: the public routes give the tables of those rounds without hands or
+    // points, the player reads its own table from its own route, and the organizer reveals them at the end.
+    this.hideFrom = plan.cornerCases.find((each) => each.kind === "hidden-results")?.round ?? null;
+    this.revealed = false;
     this.startRound(1);
     // The organizer substitutes the player of a late table in Players (the corner case "substitution").
     for (const item of plan.cornerCases.filter((each) => each.kind === "substitution")) {
@@ -129,6 +133,21 @@ export class FakeStaging {
     return { table: json, hands: table.hands.map((hand) => ({ ...hand })) };
   }
 
+  isHidden(table) {
+    return this.hideFrom != null && !this.revealed && table.roundId >= this.hideFrom;
+  }
+
+  /** A table as the public routes give it: without hands or points in a hidden round. */
+  publicJson(table) {
+    const data = this.tableJson(table);
+    if (!this.isHidden(table)) return data;
+    SEATS.forEach((name) => {
+      data.table[`player${name}Score`] = "";
+      data.table[`player${name}Points`] = "";
+    });
+    return { table: { ...data.table, resultsHidden: true }, hands: table.hands.map((hand) => emptyHand(hand.handId)) };
+  }
+
   /** The API: { status, json, ms }, recorded in the metrics as the real client does. */
   async call(method, path, { token, body, label } = {}) {
     const [status, json] = this.route(method, path, token, body ?? {});
@@ -148,7 +167,14 @@ export class FakeStaging {
       const slot = Number(/s(\d+)@/.exec(token ?? "")?.[1]);
       return [200, { tournaments: [{ tournamentId: "t1", playerId: slot }] }];
     }
-    if (method === "GET" && route === "/public/tournaments/t1") return [200, { id: "t1", isCompleted: this.allDone }];
+    if (method === "GET" && route === "/public/tournaments/t1") {
+      return [200, { id: "t1", isCompleted: this.allDone, hideResultsFromRound: this.hideFrom, resultsRevealed: this.revealed }];
+    }
+    if (method === "GET" && route === "/player/tournaments/t1/my-hidden-tables") {
+      const slot = Number(/s(\d+)@/.exec(token ?? "")?.[1]);
+      const mine = [...this.tables.values()].filter((table) => this.isHidden(table) && table.playerIds.includes(slot));
+      return [200, { tables: mine.map((table) => this.tableJson(table)) }];
+    }
     if (method === "GET" && route === "/public/tournaments/t1/round-clocks") {
       return [200, { roundClocks: this.clocks.map(({ stopped, ...clock }) => ({ ...clock })) }];
     }
@@ -161,11 +187,11 @@ export class FakeStaging {
       return [200, { tables: this.roundTables(roundId).map((table) => ({ tableId: table.tableId, playerIds: table.playerIds })) }];
     }
     if (method === "GET" && route === "/public/tournaments/t1/tables-with-hands") {
-      return [200, { tables: [...this.tables.values()].map((table) => this.tableJson(table)) }];
+      return [200, { tables: [...this.tables.values()].map((table) => this.publicJson(table)) }];
     }
     if ((match = /^\/public\/tournaments\/t1\/tables\/(\d+)\/(\d+)$/.exec(route)) && method === "GET") {
       const table = this.tables.get(`${match[1]}_${match[2]}`);
-      return table == null ? [404, { message: "Table not found" }] : [200, this.tableJson(table)];
+      return table == null ? [404, { message: "Table not found" }] : [200, this.publicJson(table)];
     }
     if ((match = /^\/player\/tournaments\/t1\/tables\/(\d+)\/(\d+)\/(seats|penalties|hands|hands\/preview)$/.exec(route)) && method === "POST") {
       const table = this.tables.get(`${match[1]}_${match[2]}`);
@@ -252,6 +278,8 @@ export class FakeStaging {
       this.editorDone.add(key);
       this.edits.push({ kind: item.kind, table: key, handId: target.handId, newest });
     }
+    // The prize giving: once every table is done, the organizer reveals the results in Round control.
+    if (this.hideFrom != null && this.allDone) this.revealed = true;
     const current = Math.max(...this.clocks.map((clock) => clock.roundId));
     if (this.playTheClock(current)) return;
     if (current < this.rounds && this.roundTables(current).every((table) => table.isCompleted)) this.startRound(current + 1);

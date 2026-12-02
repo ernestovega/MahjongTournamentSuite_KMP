@@ -162,6 +162,9 @@ class PlayerBot {
     Object.assign(this, context);
     this.slotNumber = slotNumber;
     this.session = session;
+    /** The tables of a hidden round that this bot found without hands on the public route. */
+    this.hiddenSeen = new Set();
+    this.hiddenOwn = new Set();
     this.playerId = null;
     this.lastManifest = null;
     this.seen = new Map();
@@ -184,9 +187,30 @@ class PlayerBot {
     return reply.status === 200 ? reply.json : null;
   }
 
+  /**
+   * The table as the app reads it. A round with hidden results (until the prize giving) comes from the public route
+   * without hands or points, so the app reads the own table of the player from its own route.
+   */
   async readTable(roundId, tableId) {
     const reply = await this.api.call("GET", `/public/tournaments/${this.tournament.id}/tables/${roundId}/${tableId}`, { label: "GET table" });
-    return reply.status === 200 ? reply.json : null;
+    if (reply.status !== 200) return null;
+    if (reply.json?.table?.resultsHidden !== true) return reply.json;
+    const key = `${roundId}_${tableId}`;
+    const shown = (reply.json.hands ?? []).filter((hand) => hand.isDone).length;
+    if (!this.hiddenSeen.has(key)) {
+      this.hiddenSeen.add(key);
+      this.metrics.event("hidden-public-table", { table: key, doneHands: shown, slot: this.slotNumber });
+    }
+    const own = await this.api.call("GET", `/player/tournaments/${this.tournament.id}/my-hidden-tables`, {
+      token: await this.session.bearer(), label: "GET my hidden tables",
+    });
+    const mine = (own.json?.tables ?? []).find((entry) => entry.table?.roundId === roundId && entry.table?.tableId === tableId);
+    // The first read of each table, and every one that fails.
+    if (mine == null || !this.hiddenOwn.has(key)) {
+      if (mine != null) this.hiddenOwn.add(key);
+      this.metrics.event("hidden-own-table", { table: key, status: own.status, found: mine != null, slot: this.slotNumber });
+    }
+    return mine ?? null;
   }
 
   /** Records when this bot first sees each hand, to measure how long a hand takes to reach the other phones. */

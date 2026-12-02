@@ -150,6 +150,8 @@ export async function checkTournament(api, tournamentId, botReports = []) {
   const sorted = [...ranking.values()].sort((a, b) => b.points - a.points || b.score - a.score);
   // The clocks of the rounds, for the corner cases of the clock (pause, Set time, Stop, one round at a time).
   const clocks = await api.call("GET", `/public/tournaments/${tournamentId}/round-clocks`, { label: "GET round-clocks" });
+  // The results hidden until the prize giving, and whether the organizer revealed them.
+  const tournament = await api.call("GET", `/public/tournaments/${tournamentId}`, { label: "GET tournament" });
   const result = {
     tournamentId,
     tables: tables.length,
@@ -168,6 +170,11 @@ export async function checkTournament(api, tournamentId, botReports = []) {
     chickenBySlot: Object.fromEntries(chickenBySlot),
     bestBySlotTable,
     roundClocks: clocks.status === 200 ? (clocks.json?.roundClocks ?? []) : [],
+    visibility: {
+      hideResultsFromRound: tournament.json?.hideResultsFromRound ?? null,
+      resultsRevealed: tournament.json?.resultsRevealed === true,
+      hiddenTables: tables.filter((item) => item.table?.resultsHidden === true).length,
+    },
   };
   // The tables as the server has them, for the corner cases. Not in the JSON of the check: it would be too large.
   Object.defineProperty(result, "tablesByKey", { value: byKey, enumerable: false });
@@ -437,6 +444,20 @@ export function cornerCaseVerdicts(plan, botReports, check = null) {
       add(ok,
         `Round ${item.round}: the organizer stopped the round before its end, a player of table ${key} still sent a hand and was refused (answer ${tried?.status ?? "none"}${tried?.message ? `, "${tried.message}"` : ""}), and no hand of the round was saved after the Stop (${after.length}).`);
       if (!ok) detail(key);
+    } else if (item.kind === "hidden-results") {
+      // The last round hid its results until the prize giving: the public saw its tables without hands, each player read
+      // its own table through its own route, and the organizer revealed the results at the end.
+      const inRound = (kind) => events.filter((event) => event.kind === kind && String(event.table).startsWith(`${item.round}_`));
+      const masked = inRound("hidden-public-table");
+      const leaked = masked.filter((event) => event.doneHands > 0);
+      const own = inRound("hidden-own-table");
+      const failed = own.filter((event) => event.status !== 200);
+      const ownTables = new Set(own.filter((event) => event.found).map((event) => event.table));
+      const visibility = check?.visibility ?? {};
+      const ok = masked.length > 0 && leaked.length === 0 && ownTables.size > 0 && failed.length === 0
+        && visibility.hideResultsFromRound === item.round && visibility.resultsRevealed === true && visibility.hiddenTables === 0;
+      add(ok,
+        `Round ${item.round} hid its results until the prize giving: the public saw ${new Set(masked.map((event) => event.table)).size} tables without hands (${leaked.length} with hands), the players read ${ownTables.size} tables through their own route (${failed.length} failed reads), and the organizer revealed them (hidden from round ${visibility.hideResultsFromRound ?? "-"}, ${visibility.resultsRevealed ? "revealed" : "not revealed"}, ${visibility.hiddenTables ?? "-"} tables still hidden).`);
     } else if (item.kind === "reopen") {
       // The organizer opened the table again after the Stop, and the Play of the next round closed it (the dialog
       // "Close them and start" of the organizer app).

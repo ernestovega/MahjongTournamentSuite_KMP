@@ -287,6 +287,10 @@ export async function makePlan(args) {
       // server refuses: one round at a time), and stops round 2 before its end. The scorer of [table] tries a hand after
       // the Stop (refused). Then the organizer opens table [table] of the reopen case again (a pending table), and the
       // Play of round 3 offers to close it first: the organizer closes it and starts.
+      // Every scenario: a new tournament hides the results of its last round until the prize giving (Ernesto,
+      // 2026-11-30). The public sees the tables of that round without hands, each player reads its own table through
+      // its own route, as the app does, and after the round the organizer presses Reveal results in Round control.
+      { kind: "hidden-results", round: size.rounds, table: 0 },
       ...(size.clockRound ? [
         { kind: "pause", round: size.clockRound, table: 0, atMinutes: 1.5, seconds: 60 },
         { kind: "set-time", round: size.clockRound, table: 0, steps: [{ atMinutes: 2.5, change: 2 }, { atMinutes: 4, change: -1 }] },

@@ -165,10 +165,16 @@ class FakeServer {
       }
       return ok({ rows: lines.map((line, index) => ({ line: index + 2, problems: [] })), imported: body.apply ? lines.length : 0 });
     }
+    if (route === "PUT /tournaments/:id/registration-options") {
+      this.tournament.options = { feeCents: body.feeCents, currency: body.currency, extras: body.extras.map((field) => ({ ...field, options: [{ id: "yes", priceCents: field.options[0].priceCents }, { id: "no", priceCents: 0 }] })) };
+      return ok({ settings: this.tournament.options, notified: 0 });
+    }
     if (route === "POST /registrations/:id") {
       this.registerCalls += 1;
       const emaId = this.accounts.get(options.token) ?? body.emaId;
-      const registration = { emaId, name: emaId, email: body.email, teamId: null, token: `tok-${emaId}` };
+      const registration = {
+        emaId, name: emaId, email: body.email, teamId: null, token: `tok-${emaId}`, problems: [], foodRestrictions: body.foodRestrictions ?? "", extras: body.extras ?? {},
+      };
       if (options.token) this.place(registration);
       else {
         Object.assign(registration, { status: "PENDING", position: 0 });
@@ -185,8 +191,16 @@ class FakeServer {
       return ok(registration);
     }
     if (route === "POST /registrations/:id/no-ema") {
-      this.outbox.push({ to: this.tournament.contactEmail, links: [] });
-      return ok({ ok: true });
+      if (body.register !== true || !/^[A-Z]{3}$/.test(body.country)) return { status: 400, json: { details: { code: "INVALID_COUNTRY" } } };
+      this.registerCalls += 1;
+      const emaId = `noema-${this.registrations.size}`;
+      const registration = {
+        emaId, name: body.name, email: body.email, teamId: null, token: `tok-${emaId}`, status: "PENDING", position: 0,
+        problems: ["EMA_PENDING"], foodRestrictions: body.foodRestrictions, extras: {},
+      };
+      this.registrations.set(emaId, registration);
+      this.outbox.push({ to: body.email, links: [`https://mts.example.test/registration?t=t1&k=${registration.token}`] });
+      return ok({ status: "PENDING", position: null, emailHint: "x***", manageToken: null });
     }
     if (route === "GET /public/tournaments/:id/registrations") {
       const registrations = [...this.registrations.values()].filter((each) => each.status !== "PENDING")
@@ -209,9 +223,15 @@ class FakeServer {
       this.outbox.push({ to: this.tournament.contactEmail, text: first == null ? "" : `• ${first.name} (${first.emaId})`, links: [] });
       return ok({ ok: true });
     }
-    let match = /^PUT \/tournaments\/:id\/registrations\/(\d+)$/.exec(route);
+    let match = /^PUT \/tournaments\/:id\/registrations\/([^/]+)$/.exec(route);
     if (match) {
-      const registration = this.registrations.get(match[1]);
+      let registration = this.registrations.get(match[1]);
+      if (body.newEmaId != null) {
+        if (this.registrations.has(body.newEmaId)) return { status: 409, json: { details: { code: "ALREADY_REGISTERED" } } };
+        this.registrations.delete(registration.emaId);
+        registration = { ...registration, emaId: body.newEmaId, problems: [] };
+        this.registrations.set(registration.emaId, registration);
+      }
       if (body.paid !== undefined) registration.paid = body.paid === true;
       if (body.status === "CONFIRMED") {
         const confirmed = [...this.registrations.values()].filter((each) => each.status === "CONFIRMED").length;
@@ -226,7 +246,7 @@ class FakeServer {
       return ok(registration);
     }
     if (route === "POST /tournaments/:id/registrations") {
-      const registration = { emaId: body.emaId, name: body.emaId, email: body.email, teamId: null };
+      const registration = { emaId: body.emaId, name: body.emaId, email: body.email, teamId: null, problems: [] };
       this.place(registration);
       this.registrations.set(body.emaId, registration);
       return ok(registration);
@@ -292,9 +312,13 @@ for (const isTeams of [false, true]) {
     assert.equal(server.tournament.drawPending, false);
     assert.equal(server.slots.length, PLACES);
     assert.ok(server.registerCalls <= REGISTER_BUDGET, `${server.registerCalls} register calls`);
-    // The person who never opened the link is still pending, and the organization got the no-EMA message and the cancellation.
-    assert.equal(server.registrations.get(registrationRoles(plan.slots).pendingForever.emaId).status, "PENDING");
+    // The person who never opened the link is still pending, and the organization got both cancellations, before and
+    // after the close. The person without an EMA number waits, now with the number the organization wrote.
+    const roles = registrationRoles(plan.slots);
+    assert.equal(server.registrations.get(roles.pendingForever.emaId).status, "PENDING");
     assert.equal(server.outbox.filter((email) => email.to === "box+gd-org@example.test").length, 2);
+    assert.equal(server.registrations.get(roles.noEma.emaId)?.status, "WAITING");
+    assert.deepEqual(server.registrations.get(roles.noEma.emaId)?.problems, []);
     if (isTeams) assert.ok(server.teamList().every((team) => team.members.length === 4));
   });
 }

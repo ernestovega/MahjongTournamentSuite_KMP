@@ -176,6 +176,14 @@ read it, so each one knows its part.
   checks want a pause of about a minute seen by the phones with hands saved in it, each change of Set time seen
   (give or take 45 s, as the dialog takes whole minutes), the hand after the Stop refused and no hand saved after it,
   table 6 completed, and no hand of a round saved after the first hand of the next one.
+- The results of the last round hidden until the prize giving (every scenario).
+
+  Done (plan.cornerCases kind hidden-results, the last round). A new tournament hides the results of its last round
+  from the players and the public (Ernesto, 2026-11-30). The public routes give the tables of that round without hands
+  or points, so each bot reads its own table from `/player/tournaments/{id}/my-hidden-tables`, as the app does. Once
+  the last round is over, the organizer presses Reveal results in Round control and confirms. The checks want the
+  public tables of the round seen without hands, the own tables read without a refusal, and the results revealed
+  before the checks (no table still hidden), so the ranking and the places compare with every hand.
 - `small` only: a private championship, a disabled user, editors and admins added, changed and removed in the middle,
   a change of branding and of venue in the middle.
 
@@ -241,16 +249,23 @@ organizer fails, the whole run stops, so the bots do not play on for nothing. Th
 The job **Registrations before the tournament** (`scripts/rehearsal/registrations.mjs`) runs beside the tournament of
 the scenario, in a second tournament that opens registrations (docs/registrations.md). With the people of the plan:
 
-- The bot admin creates it with 16 places and a public link, checks the link, previews and imports a Google Form of 4
-  people, and adds by hand those who do not fit in the 20 registrations that one address can send in 15 minutes.
+- The bot admin creates it with 16 places and a public link, checks the link, sets a fee of 30 € and a dinner as extra
+  option (+25 €), previews and imports a Google Form of 4 people, and adds by hand those who do not fit in the 20
+  registrations that one address can send in 15 minutes.
 - Players of earlier game days register with their account. New players register with their email and open the link
-  of the registration email in the mailbox of the tests. One person never opens it: it stays pending and out of the
-  public list. One person writes "I have no EMA number".
+  of the registration email in the mailbox of the tests. The first one says yes to the dinner and is celiac: the
+  organizer sees both, the public list neither. One person never opens it: it stays pending and out of the public
+  list. One person has no EMA number: it registers with the number pending (no national ID, address or phone), opens
+  its link and waits in the waiting list.
 - The public list has 16 places, the waiting list and no email. A person with a place cancels (the organization gets the
   email), and the bot admin gives the place to the first of the waiting list.
 - With teams, four captains create their teams and add three people each.
-- The bot admin closes the registrations and makes the draw (3 rounds, nobody meets twice, four teams at each table),
-  and every person with a place gets a slot.
+- The bot admin closes the registrations: nobody moves at the close (Ernesto, 2026-12-02). A person with a place
+  cancels after the close and the first of the waiting list still takes the place, until the draw (with teams, the
+  organizer puts it in the team of who left). The organization writes the EMA number of the person who had none, and
+  its problem goes away.
+- The bot admin makes the draw (3 rounds, nobody meets twice, four teams at each table), and every person with a
+  place gets a slot.
 
 Each step prints ✓ or ✗ in the summary of the job, and `registrations.json` keeps them. A ✗ fails the job.
 

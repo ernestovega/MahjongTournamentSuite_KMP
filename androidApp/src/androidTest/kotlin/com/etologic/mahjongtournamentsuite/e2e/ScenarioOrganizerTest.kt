@@ -166,10 +166,16 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.field("Email").performTextInput(slot.email)
         c.field("Confirm email").performTextInput(slot.email)
         chooseInSelect("Global role", "Player")
-        c.field("EMA ID").performTextInput(slot.emaId)
-        // The field shows the EMA player of the number when the registry has it.
-        c.waitForText("EMA Player: ", substring = true, timeoutMs = 30_000)
-        c.clickButton("Save and Send password-reset email")
+        // The EMA player is found as you type, as in the registrations (2026-12-02): the suggestion of the number.
+        val search = hasTestTag("user-ema-search")
+        c.waitUntil(30_000) { c.onAllNodes(search).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(search).onLast().apply { runCatching { performScrollTo() } }.performTextInput(slot.emaId)
+        val suggestion = hasTestTag("ema-suggestion-${slot.emaId}")
+        c.waitUntil(30_000) { c.onAllNodes(suggestion).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(suggestion).onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        c.waitUntil(30_000) { c.onAllNodes(hasTestTag("ema-picked")).fetchSemanticsNodes().isNotEmpty() }
+        // The form saves with its button at the bottom (the pink one), which says Create for a new account.
+        c.clickLastButton("Create")
         c.waitForText("Account created", substring = true, timeoutMs = 60_000)
         c.clickButton("OK")
         log("account of slot ${slot.slot} created")
@@ -196,8 +202,9 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             c.onAllNodes(hasText("Federation") and hasClickAction()).onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
             c.waitForNoText("Club premises")
             chooseCountry("Spain")
-            c.clickLastButton("Save")
-            c.waitUntil(60_000) { c.onAllNodes(hasText("Save") and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+            // The form of a new organization saves with Create (1 December).
+            c.clickLastButton("Create")
+            c.waitUntil(60_000) { c.onAllNodes(hasText("Create") and hasClickAction()).fetchSemanticsNodes().isEmpty() }
             c.waitForText(name, timeoutMs = 30_000)
             log("organization $name created")
         }
@@ -268,14 +275,18 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         // The row of the account, not the search field that has the same text.
         val row = hasClickAction() and !hasSetTextAction() and hasText(CLUB_ADMIN)
         c.waitUntil(30_000) { c.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+        // The row opens the details of the account (beside the list on a tablet), and Edit opens its form (2026-12-02).
         // While the list loads, a row does not open: the organizer taps again.
         for (attempt in 1..6) {
-            if (c.isOnScreen("Edit account")) break
+            if (c.isOnScreen("Send password-reset email")) break
             c.settle()
             runCatching { c.onAllNodes(row).onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
-            runCatching { c.waitForText("Edit account", timeoutMs = 10_000) }
+            runCatching { c.waitForText("Send password-reset email", timeoutMs = 10_000) }
         }
-        c.waitForText("Edit account", timeoutMs = 10_000)
+        c.waitForText("Send password-reset email", timeoutMs = 10_000)
+        c.scrollListTo("Edit")
+        c.clickLastButton("Edit")
+        c.waitForText("Edit account", timeoutMs = 30_000)
         chooseInSelect("Global role", "Club Admin")
         c.waitForText("Add an organization", timeoutMs = 10_000)
         // The chip of the organization shows once the account is of the club; the field adds it.
@@ -407,12 +418,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.onNode(registrationCard(mistyped.getString("file"))).tap()
         c.waitForText("The EMA number is not in the EMA registry.", timeoutMs = 30_000)
         clickTagged("registration-choose-ema")
-        c.waitUntil(30_000) { c.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        c.onAllNodes(hasSetTextAction()).onLast().performTextInput(mistyped.getString("emaId"))
-        val row = hasClickAction() and hasText(mistyped.getString("emaId"), substring = true) and !hasSetTextAction()
-        c.waitUntil(30_000) { c.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
-        c.onAllNodes(row).onLast().tap()
-        c.waitForText(mistyped.getString("emaId"), substring = true)
+        pickInTheEmaSearch(mistyped.getString("emaId"))
         c.clickLastButton("Save")
         // The registration now has the EMA number of the person, so its card has a new tag.
         showCard(mistyped.getString("emaId"))
@@ -458,17 +464,22 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.onAllNodes(item).onLast().tap()
     }
 
+    /** The shared EMA search of the registration dialog: types the number and picks its suggestion. */
+    private fun pickInTheEmaSearch(emaId: String) {
+        val field = hasTestTag("registration-ema-search")
+        c.waitUntil(30_000) { c.onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(field).onLast().performTextInput(emaId)
+        val suggestion = hasTestTag("ema-suggestion-$emaId")
+        c.waitUntil(30_000) { c.onAllNodes(suggestion).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(suggestion).onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        c.waitForText(emaId, substring = true)
+    }
+
     /** Add a person: the EMA player from the registry. The places are full, so the person goes to the waiting list. */
     private fun addAPersonByHand(emaId: String) {
         c.clickButton("Add a person")
-        c.waitForText("Choose the EMA player", timeoutMs = 30_000)
-        c.clickButton("Choose the EMA player")
-        c.waitUntil(30_000) { c.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        c.onAllNodes(hasSetTextAction()).onLast().performTextInput(emaId)
-        val row = hasClickAction() and hasText(emaId, substring = true) and !hasSetTextAction()
-        c.waitUntil(30_000) { c.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
-        c.onAllNodes(row).onLast().tap()
-        c.waitForText(emaId, substring = true)
+        // The EMA player is found as you type, in the dialog itself (2026-12-02).
+        pickInTheEmaSearch(emaId)
         c.clickLastButton("Save")
         // The summary at the top counts the waiting list: its section is further down the lazy list.
         waitForCounts(byHand.getJSONArray("form").length(), 1)
@@ -732,6 +743,9 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         setSwitch("Teams", plan.getBoolean("isTeams"))
         setSwitch("Highest hands", plan.getBoolean("countBestHands"))
         setSwitch("Chicken hands", plan.getBoolean("countChickenHands"))
+        // The prizes of 1 December go with the best hands: what the winner of a hand gets paid, and the best tables.
+        setSwitch("Biggest payouts", plan.getBoolean("countBestHands"))
+        setSwitch("Best table scores", plan.getBoolean("countBestHands"))
         c.field("Match duration (minutes)").performTextReplacement(plan.getInt("matchDurationMinutes").toString())
         // The extra time shows once the switch is on. The form has more switches now (Open registrations): the switch
         // is set to on by its state, not tapped blindly.
@@ -934,10 +948,11 @@ class ScenarioOrganizerTest : AdminE2eTest() {
 
     private fun assignByHand(slot: Slot) {
         openAssignDialogOf(slot.slot)
-        c.onAllNodes(hasSetTextAction() and hasText("Search")).onLast().performTextInput(slot.emaId)
-        val row = hasClickAction() and hasText(slot.emaId, substring = true) and !hasSetTextAction()
-        c.waitUntil(20_000) { c.onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
-        c.onAllNodes(row).onLast().tap()
+        // The shared search of the EMA registry, as in every EMA number field (2026-12-02).
+        c.onAllNodes(hasTestTag("assign-ema-search")).onLast().performTextInput(slot.emaId)
+        val suggestion = hasTestTag("ema-suggestion-${slot.emaId}")
+        c.waitUntil(20_000) { c.onAllNodes(suggestion).fetchSemanticsNodes().isNotEmpty() }
+        c.onAllNodes(suggestion).onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         c.waitForNoText("ASSIGN EMA PLAYER TO PLAYER ${slot.slot}")
         log("slot ${slot.slot} assigned by hand")
     }
@@ -1052,7 +1067,35 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         }
         // The last round has no next round: its clock with the extra time is over, so its open tables show in the review.
         closeOpenTablesOfEndedRounds()
+        revealTheResults(tournamentId)
         log("play done")
+    }
+
+    /**
+     * The prize giving: a new tournament hides the results of its last round from the players and the public (Ernesto,
+     * 2026-11-30). Once the last round is over, the organizer presses Reveal results in Round control and confirms, so
+     * the public, the rankings and the checks see every table again.
+     */
+    private fun revealTheResults(tournamentId: String) {
+        fun visibility() = E2eApi.call("GET", "/public/tournaments/$tournamentId").json()
+        val before = visibility()
+        if (before.isNull("hideResultsFromRound") || before.optBoolean("resultsRevealed")) {
+            log("results: nothing hidden")
+            return
+        }
+        openRoundControl(plan.getInt("rounds"))
+        c.scrollListTo("Reveal results")
+        c.clickButton("Reveal results")
+        c.waitForText("Reveal the results?", timeoutMs = 30_000)
+        // The confirm button of the dialog has the same text as the button under it: the dialog is the last one.
+        c.clickLastButton("Reveal results")
+        val until = System.currentTimeMillis() + 120_000
+        while (!visibility().optBoolean("resultsRevealed")) {
+            check(System.currentTimeMillis() < until) { "The results were not revealed" }
+            idle(5_000)
+        }
+        log("results revealed")
+        backToTheTournament()
     }
 
     // The corner cases of the clock (corners, round 2): the organizer pauses and resumes the clock in Round control, gives
