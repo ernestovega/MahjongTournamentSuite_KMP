@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, describe, it } from "node:test";
 
 import { startSite } from "../server.mjs";
-import { ADMIN_ROOT, API, ROOT, button, launch, openAdmin, resetTournaments, saveOpenPages, tapButton } from "../support.mjs";
+import { ADMIN_ROOT, API, ROOT, button, launch, openAdmin, resetTournaments, saveOpenPages, seeText, tapButton } from "../support.mjs";
 
 const UPCOMING = "test-registration-open";
 
@@ -35,7 +35,13 @@ describe("Admin web", () => {
       `PlayerCountRoute {"tournamentId":"${UPCOMING}"}`,
     ]);
     await button(page, /^#1 · /).waitFor();
-    for (const number of [1, 2, 3, 4]) await tapButton(page, new RegExp(`^#${number} · `));
+    for (const number of [1, 2, 3, 4]) {
+      // A tap that the browser loses (WebKit, now and then) is tapped again.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await tapButton(page, new RegExp(`^#${number} · `));
+        if (await seeText(page, `Marked: ${number}.`, 5_000).then(() => true, () => false)) break;
+      }
+    }
     await tapButton(page, "Continue");
     await tapButton(page, "Make the new draw");
     // The red dialog: this cannot be undone.

@@ -94,8 +94,12 @@ async function acceptAnalyticsIfAsked(page) {
 export async function tap(locator) {
   await locator.waitFor();
   await locator.click({ force: true });
+  // The pointer leaves the place it tapped: a tooltip under it (a flag, an icon) takes the whole accessibility tree of the
+  // page while it shows, and hides the dialog that the tap opened.
+  const page = locator.page();
+  await page.mouse.move(0, (page.viewportSize()?.height ?? 800) / 2);
   // Every button ignores a second press within 500 ms; the next tap may be the same button.
-  await locator.page().waitForTimeout(600);
+  await page.waitForTimeout(600);
 }
 
 export const button = (page, name) => page.getByRole("button", { name, exact: typeof name === "string" }).first();

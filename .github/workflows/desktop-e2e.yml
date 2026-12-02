@@ -8,6 +8,10 @@ on:
   # Every night at 03:30 UTC, with the tests of the other platforms.
   schedule:
     - cron: "30 3 * * *"
+  # TEMPORARY while the tests are reviewed on this branch (removed before the merge into develop).
+  push:
+    branches: [claude/project-thread-asvcht]
+    paths: [".github/workflows/desktop-e2e.yml", "suite/src/e2eTest/**", "suite/src/e2eSupport/**", "suite/src/jvmTest/**"]
   workflow_dispatch:
     inputs:
       form:
@@ -33,7 +37,12 @@ env:
 
 jobs:
   e2e:
-    name: End-to-end tests of the desktop app
+    name: End-to-end tests of the desktop app (part ${{ matrix.shard }} of 4)
+    # Four runners, each with its own backend and a quarter of the test classes: one runner takes about two hours.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -84,11 +93,21 @@ jobs:
           E2E_WAIT_MS: "45000"
           E2E_FORM: ${{ inputs.form != 'default' && inputs.form || '' }}
           TESTS: ${{ inputs.tests }}
+          SHARD: ${{ matrix.shard }}
         run: |
           results=suite/build/test-results/jvmTest
           filters=()
-          IFS=',' read -ra wanted <<< "$TESTS"
+          if [ -n "$TESTS" ]; then
+            # Classes chosen by hand run in the first part only.
+            [ "$SHARD" = 1 ] || exit 0
+            IFS=',' read -ra wanted <<< "$TESTS"
+          else
+            # Every fourth test class, by name.
+            mapfile -t wanted < <(find suite/src/e2eTest/kotlin -name '*Test.kt' | sort \
+              | sed -e 's|suite/src/e2eTest/kotlin/||' -e 's|\.kt$||' -e 's|/|.|g' | awk -v s="$SHARD" 'NR % 4 == s % 4')
+          fi
           for test in "${wanted[@]}"; do [ -n "$test" ] && filters+=(--tests "$test"); done
+          echo "Test classes: ${wanted[*]}"
           failed() {
             python3 - "$results" <<'PY'
           import glob, sys, xml.etree.ElementTree as ET
@@ -123,7 +142,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: desktop-e2e
+          name: desktop-e2e-${{ matrix.shard }}
           path: |
             suite/build/test-results/jvmTest/
             ${{ runner.temp }}/e2e-backend.log
