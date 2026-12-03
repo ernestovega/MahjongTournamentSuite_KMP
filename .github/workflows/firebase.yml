@@ -193,12 +193,13 @@ jobs:
   # The UI tests do not run here until the apps are in production: they take close to an hour. Run them by hand with
   # Actions > Test · UI (emulators) > Run workflow. See docs/instrumented-ui-tests.md.
 
-  # Each night (Ernesto, 26-nov-2026: until production) the coverage of the tests is measured again and the table of
-  # tests per part of the code goes to the summary of the run, with the new docs/test-coverage.json as an artifact.
-  # It only reports: Build and test does not wait for it. See scripts/test-coverage.py and docs/test-scenarios-coverage.md.
+  # Each night (Ernesto, 26-nov-2026) and before each release to production (Ernesto, 2026-12-04) the coverage of the
+  # tests is measured again and the table of tests per part of the code goes to the summary of the run, with the new
+  # docs/test-coverage.json as an artifact. On main it is part of the gate: it runs every test again with coverage.
+  # See scripts/test-coverage.py and docs/test-scenarios-coverage.md.
   coverage:
     name: Test coverage
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main')
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -258,13 +259,55 @@ jobs:
             [ "$result" = success ] || exit 1
           done
 
-  # The gate before production, always on (Ernesto, 2026-11-27): a push to main, or a run by hand on main, runs every
-  # test, then deploys main to staging, and only then to production and Google Play. A failed test or staging stops it.
-  # See docs/ci-deploy.md.
+  # The gate before production, always on (Ernesto, 2026-11-27; every check since 2026-12-04): a push to main, or a run
+  # by hand on main, runs every test (the ones above, the coverage, the screenshots and the UI tests on Android, iOS,
+  # desktop and web, and the iOS build with its tests), then deploys main to staging, plays a small game day there,
+  # and only then deploys production and Google Play. Anything that fails stops it. After the deploy the production
+  # benchmark runs (benchmark.yml). See docs/ci-deploy.md.
+  screenshots:
+    name: Screenshots
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/screenshots.yml
+    with:
+      mode: verify
+
+  ui-android:
+    name: UI tests (Android)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/ui-tests.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  ui-ios:
+    name: UI tests (iOS)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/ios-e2e.yml
+    secrets: inherit
+
+  ui-desktop:
+    name: UI tests (desktop)
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/desktop-e2e.yml
+    secrets: inherit
+
+  web-e2e:
+    name: Web E2E
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/web-e2e.yml
+    secrets: inherit
+
+  ios:
+    name: iOS build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/ios.yml
+    secrets: inherit
+
   staging:
     name: Deploy to staging first
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: [functions, integration, kotlin, scripts, web]
+    needs: [functions, integration, kotlin, scripts, web, coverage, screenshots, ui-android, ui-ios, ui-desktop, web-e2e, ios]
     uses: ./.github/workflows/staging.yml
     with:
       action: deploy
@@ -273,9 +316,22 @@ jobs:
       contents: read
       id-token: write
 
+  gameday:
+    name: Game day in staging
+    needs: staging
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/scenario.yml
+    with:
+      scenario: small
+      deploy_staging: false
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
   deploy:
     name: Deploy to Firebase
-    needs: [functions, integration, kotlin, scripts, web, staging]
+    needs: [functions, integration, kotlin, scripts, web, coverage, screenshots, ui-android, ui-ios, ui-desktop, web-e2e, ios, staging, gameday]
     # Without a status function, the job runs only when every need above succeeded.
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
@@ -351,7 +407,7 @@ jobs:
   play:
     name: Publish to Google Play
     # Only after every test and staging passed, like the deploy.
-    needs: [functions, integration, kotlin, scripts, web, staging]
+    needs: [functions, integration, kotlin, scripts, web, coverage, screenshots, ui-android, ui-ios, ui-desktop, web-e2e, ios, staging, gameday]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60

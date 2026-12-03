@@ -17,6 +17,12 @@ on:
         type: choice
         options: [verify, record]
         default: verify
+  # Part of the gate before production (firebase.yml), always verify.
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: verify
 
 permissions:
   contents: read

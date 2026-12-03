@@ -4,12 +4,12 @@
 name: Check · Production benchmark
 
 on:
-  # Every morning until the tournament of February 2027 (Ernesto, 2026-11-24). After each deploy stays off: main
-  # deploys many times a day. To run it after each deploy too, uncomment workflow_run.
-  # workflow_run:
-  #   workflows: ["Deploy · Production"]
-  #   types: [completed]
-  #   branches: [main]
+  # Every morning until the tournament of February 2027 (Ernesto, 2026-11-24), and after each deploy of main to
+  # production (Ernesto, 2026-12-04: main changes only on a release now).
+  workflow_run:
+    workflows: ["Deploy · Production"]
+    types: [completed]
+    branches: [main]
   schedule:
     # 05:00 UTC, when nobody plays.
     - cron: "0 5 * * *"
@@ -40,7 +40,7 @@ jobs:
   benchmark:
     name: Benchmark
     # After a deploy, only when the deploy worked.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -76,9 +76,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The last runs with results, newest first, whatever their conclusion: comparing only with the runs that
-          # passed would keep the luckiest times as the baseline.
-          ids=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow benchmark.yml --branch main --limit 30 \
-            --json databaseId,conclusion --jq ".[] | select(.databaseId != ${{ github.run_id }}) | select(.conclusion == \"success\" or .conclusion == \"failure\") | .databaseId")
+          # passed would keep the luckiest times as the baseline. Only the runs that measured production: the nightly
+          # one and the one after a deploy (whatever their branch: the nightly runs on develop), not a run by hand.
+          ids=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow benchmark.yml --limit 40 \
+            --json databaseId,conclusion,event --jq ".[] | select(.databaseId != ${{ github.run_id }}) | select(.event == \"schedule\" or .event == \"workflow_run\") | select(.conclusion == \"success\" or .conclusion == \"failure\") | .databaseId")
           index=0
           for id in $ids; do
             if gh run download "$id" --repo "$GITHUB_REPOSITORY" --name benchmark-results --dir "previous/$((index + 1))" 2>/dev/null; then

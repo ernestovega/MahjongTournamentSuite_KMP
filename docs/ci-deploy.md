@@ -61,14 +61,23 @@ or an integration test is outside the folders of `npm run test:integration`. The
 
 ### The gate before production
 
-The gate is always on (Ernesto, 2026-11-27; there is no variable). Each push to `main`, and each run started by hand
-on `main`:
+The gate is always on (Ernesto, 2026-11-27; there is no variable), with every check since 2026-12-04 (Ernesto). Each
+push to `main`, and each run started by hand on `main`:
 
-1. runs the five checks of **Build and test** (without the version check: a push has no base branch);
+1. runs the five checks of **Build and test** (without the version check: a push has no base branch), and at the same
+   time the test coverage, the screenshots (`screenshots.yml`, verify), the UI tests on Android emulators
+   (`ui-tests.yml`), on the iOS simulator (`ios-e2e.yml`), on desktop (`desktop-e2e.yml`) and on the web
+   (`web-e2e.yml`), and **Build · iOS** (`ios.yml`, the iOS tests and the XCUITests). Each one is a job of the run;
 2. deploys `main` to staging (**Deploy to staging first**, the deploy job of `staging.yml`);
-3. deploys to production, and on a run by hand publishes to Google Play, only when all of that passed.
+3. plays a small game day on that staging (**Game day in staging**, `scenario.yml` with `small`, about an hour);
+4. deploys to production, and on a run by hand publishes to Google Play, only when all of that passed.
 
-A failed test or a failed staging deploy stops the run, and production keeps the version it had.
+Anything that fails stops the run, and production keeps the version it had. A run takes about three hours. After a
+deploy that passed, **Check · Production benchmark** runs against production by itself.
+
+**Publish · TestFlight**, **Publish · Desktop** (the release and the Microsoft Store) and a submit of **Publish · App
+Store listing** start with a job that checks that Deploy · Production passed on `main` on the same commit; without it
+they stop.
 
 The deploy uses `--force`, so a function removed from the code is also deleted in Firebase. Two deploys never run at the same time: a newer push waits for the running one.
 
