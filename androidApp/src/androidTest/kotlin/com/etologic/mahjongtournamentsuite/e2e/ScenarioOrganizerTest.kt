@@ -1352,14 +1352,32 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             // A hand of the player saved while the editor types replaces the unsaved changes ("Table updated"), as in a
             // real venue. The editor reads the message and does it again.
             var reached = false
-            for (attempt in 1..3) {
+            fun reachedOn(after: JSONObject?): Boolean = if (item.getString("kind") == "edit") {
+                // A correction is a done hand with the new score. A hand left not done would no longer count:
+                // the phones would see it deleted (docs/scenarios.md).
+                after != null && after.optBoolean("isDone") && after.optString("handScore") == newScoreOf(before) &&
+                    after.optString("playerWinnerId") == before.optString("playerWinnerId")
+            } else {
+                after == null || !after.optBoolean("isDone") ||
+                    after.optString("handScore") != before.optString("handScore") ||
+                    after.optString("playerWinnerId") != before.optString("playerWinnerId") ||
+                    // Done again by the phone with the same result: a new moment of Done.
+                    after.optLong("doneAtMs", 0L).let { it != 0L && it != before.optLong("doneAtMs", 0L) }
+            }
+            // Six tries: on a large game day the phones save the same table often, and a save can be refused (409).
+            for (attempt in 1..6) {
+                // A try before can have reached the server although the editor did not see it (a message came first).
+                if (attempt > 1 && reachedOn(handOf(tournamentId, round, table, handId))) {
+                    reached = true
+                    break
+                }
                 dismissTableUpdated()
                 // The message can come while the editor types: the change is lost, and the editor does it again.
                 val typed = runCatching { if (item.getString("kind") == "delete") deleteHand(handId, before) else editHand(handId, before) }
                 if (tableUpdatedShown()) continue
                 // The table can come again from the server while the editor types, without a message when the poll
                 // brings the same hand (game day 3-dic): the hand shows its old score, and the editor does it again.
-                if (typed.exceptionOrNull()?.message?.endsWith("before Save") == true && attempt < 3) {
+                if (typed.exceptionOrNull()?.message?.endsWith("before Save") == true && attempt < 6) {
                     log("table $round-$table: ${typed.exceptionOrNull()?.message}, attempt $attempt")
                     continue
                 }
@@ -1394,18 +1412,6 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 }
                 // The table on the server has the change. A deleted hand can be written again by the player's phone
                 // within seconds, with the same data (game day 3-dic): the server is read often to see the change.
-                fun reachedOn(after: JSONObject?): Boolean = if (item.getString("kind") == "edit") {
-                    // A correction is a done hand with the new score. A hand left not done would no longer count:
-                    // the phones would see it deleted (docs/scenarios.md).
-                    after != null && after.optBoolean("isDone") && after.optString("handScore") == newScoreOf(before) &&
-                        after.optString("playerWinnerId") == before.optString("playerWinnerId")
-                } else {
-                    after == null || !after.optBoolean("isDone") ||
-                        after.optString("handScore") != before.optString("handScore") ||
-                        after.optString("playerWinnerId") != before.optString("playerWinnerId") ||
-                        // Done again by the phone with the same result: a new moment of Done.
-                        after.optLong("doneAtMs", 0L).let { it != 0L && it != before.optLong("doneAtMs", 0L) }
-                }
                 var after: JSONObject? = null
                 val watchUntil = System.currentTimeMillis() + 8_000
                 while (System.currentTimeMillis() < watchUntil) {
