@@ -328,6 +328,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      # The game day stops its own run when the organizer fails, but only in a run of its own (scenario.yml).
+      actions: write
 
   deploy:
     name: Deploy to Firebase
