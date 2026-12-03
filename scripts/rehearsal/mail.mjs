@@ -173,6 +173,30 @@ export class Mailbox {
     return found;
   }
 
+  /**
+   * The emails since [sinceDate] in the folders that [wantFolder] keeps, as { folder, number, to }. Each email comes
+   * once per Mailbox: a later call gives only the new ones. One search a folder for every address at once, so a scenario
+   * of 240 players does not search the mailbox 240 times a round (large game day, 3-dic: 45 minutes were not enough).
+   */
+  async newEmailsSince(sinceDate, wantFolder = () => true) {
+    this.seen ??= new Set();
+    const found = [];
+    for (const folder of (await this.cachedFolders()).filter(wantFolder)) {
+      // A new SELECT each time: the server shows the emails that arrived after the last one.
+      this.selected = null;
+      await this.select(folder);
+      const answer = await this.command(`SEARCH SINCE ${imapDate(sinceDate)}`);
+      const numbers = (answer.match(/^\* SEARCH(.*)$/m)?.[1] ?? "").trim().split(/\s+/).filter(Boolean).map(Number)
+        .filter((number) => !this.seen.has(`${folder}#${number}`));
+      for (const number of numbers) {
+        const head = await this.command(`FETCH ${number} (BODY.PEEK[HEADER.FIELDS (TO)])`);
+        this.seen.add(`${folder}#${number}`);
+        found.push({ folder, number, to: (head.match(/^To: (.*)$/mi)?.[1] ?? "").trim().toLowerCase() });
+      }
+    }
+    return found;
+  }
+
   /** The subject, the date and the text of an email, with its quoted-printable soft breaks joined. */
   async read(ref) {
     const { folder, number } = typeof ref === "number" ? { folder: this.selected ?? "INBOX", number: ref } : ref;

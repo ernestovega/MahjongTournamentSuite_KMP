@@ -50,6 +50,45 @@ async function signInTheReturning({ api, plan, slots, password, results, pause =
   return waiting;
 }
 
+/** The folder of an address with +<tag>: the server files it in INBOX.<tag>. */
+const tagOf = (email) => String(email).split("@")[0].split("+")[1]?.toLowerCase();
+
+/**
+ * One round over the mailbox: the new emails of every folder that a waiting player can have, and for each player the
+ * newest email with a link. The folders of the other players (…-sNNN) are skipped.
+ */
+async function openTheNewEmails({ mailbox, pending, since, password, results, askedAt }) {
+  const tags = new Set([...pending.keys()].map(tagOf).filter(Boolean));
+  const wanted = (folder) => {
+    const last = folder.split(/[./]/).pop().toLowerCase();
+    return !/-s\d{3}$/.test(last) || tags.has(last);
+  };
+  const byAddress = new Map();
+  for (const email of await mailbox.newEmailsSince(since, wanted)) {
+    const address = [...pending.keys()].find((each) => email.to.includes(each.toLowerCase()));
+    if (address != null) byAddress.set(address, [...(byAddress.get(address) ?? []), email]);
+  }
+  for (const [address, emails] of byAddress) {
+    const slot = pending.get(address);
+    const messages = [];
+    for (const email of emails) messages.push(await mailbox.read(email));
+    messages.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+    for (const message of messages) {
+      if (slot.returning && Date.parse(message.date) < askedAt) continue;
+      const link = resetLink(message);
+      if (link == null) continue;
+      try {
+        await choosePassword(link, password);
+        results.push({ slot: slot.slot, outcome: "PASSWORD_SET", subject: message.subject, receivedAt: message.date });
+      } catch (error) {
+        results.push({ slot: slot.slot, outcome: "FAILED", error: String(error.message ?? error) });
+      }
+      pending.delete(address);
+      break;
+    }
+  }
+}
+
 export async function openInvitations({
   plan, slots, password, minutes = 30, since = new Date(Date.now() - 3 * 3600_000), api = null, pause = sleep, openMailbox = null,
 }) {
@@ -64,6 +103,12 @@ export async function openInvitations({
   const deadline = Date.now() + minutes * 60_000;
   try {
     while (pending.size > 0 && Date.now() < deadline) {
+      if (typeof mailbox.newEmailsSince === "function") {
+        await openTheNewEmails({ mailbox, pending, since, password, results, askedAt });
+        console.log(`Invitations: ${pending.size} players still wait for their email.`);
+        if (pending.size > 0) await pause(20_000);
+        continue;
+      }
       for (const [email, slot] of [...pending]) {
         const numbers = await mailbox.search(email, since);
         for (const number of numbers.reverse()) {
