@@ -1757,7 +1757,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     /** Play on the Timer of the tournament, as in TournamentJourneyTest. The Timer opens in its own window. */
     private fun startRoundOnTheTimer(tournamentId: String, round: Int) {
         c.clickButton("Timer")
-        c.waitForAnyText("Start timer", "Pause timer", timeoutMs = 60_000)
+        // A round stopped in Round control opens as "Time is up.", with no Start or Pause: only the round arrows.
+        c.waitForAnyText("Start timer", "Pause timer", "Increase round", timeoutMs = 60_000)
         val deadline = System.currentTimeMillis() + 180_000
         while (true) {
             c.settle()
