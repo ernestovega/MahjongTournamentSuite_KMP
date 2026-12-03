@@ -419,8 +419,8 @@ export function cornerCaseVerdicts(plan, botReports, check = null) {
       add(ok,
         `Round ${item.round}: the organizer changed the time with Set time (${item.steps.map((step) => `${step.change > 0 ? "+" : ""}${step.change} min`).join(", then ")}) and the phones saw the end move (${seen.map((change) => (change == null ? "not seen" : `${change > 0 ? "+" : ""}${Math.round(change / 1000)} s`)).join(", ")}).`);
     } else if (item.kind === "overlap") {
-      // The organizer tried to start the round while the round before played: the organizer app checks the refusal on
-      // its screen. Here no two rounds played at the same time: no hand of a round was saved after the first hand of
+      // The organizer looked at the round while the round before played: the organizer app checks that its Start is
+      // off. Here no two rounds played at the same time: no hand of a round was saved after the first hand of
       // the next round. (Not the start of the clock: a Stop in the first minutes moves the start back.)
       const hands = botReports.flatMap((report) => report.hands ?? []);
       const roundOf = (hand) => Number(hand.table.split("_")[0]);

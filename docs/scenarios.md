@@ -169,7 +169,8 @@ read it, so each one knows its part.
   Done (plan.cornerCases kinds pause, set-time, overlap, stop and reopen, corners only, round 2). The organizer opens
   Round control on round 2 while the bots play. At 1:30 of play time it pauses the clock for a minute and resumes it;
   the tables go on saving hands in the pause. At 2:30 Set time gives 2 minutes more, and at 4:00 it takes 1 back. At
-  5:00 it tries Start on round 3: the server refuses while round 2 plays, and the screen says to stop round 2 first.
+  5:00 it looks at round 3: its Start is off while round 2 plays, and the screen says to stop round 2 first (the server
+  refuses too, covered by the backend tests).
   At 6:00 (before the 16 hands of a table) it stops round 2 (before its end, and without extra time): the server closes the tables with hands. The scorer
   of table 5 still sends a hand after the Stop. Then the organizer opens table 6 again (a pending table) and goes back.
   Play of round 3 on the Timer asks to close the open table of round 2 first ("Close them and start"), and the

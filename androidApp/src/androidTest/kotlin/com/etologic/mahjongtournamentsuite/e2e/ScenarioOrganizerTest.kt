@@ -1189,10 +1189,12 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         openRoundControl(round)
         if (pause != null) {
             waitForPlayTime(tournamentId, round, pause.getDouble("atMinutes"))
+            dismissTableUpdated()
             c.clickButton("Pause timer")
             waitForClock(tournamentId, round, "pause") { !it.isNull("pausedAtMs") }
             log("round $round: the clock is paused")
             idle(pause.getInt("seconds") * 1_000L)
+            dismissTableUpdated()
             c.clickButton("Resume")
             waitForClock(tournamentId, round, "resume") { it.isNull("pausedAtMs") }
             log("round $round: the clock runs again after ${pause.getInt("seconds")} s")
@@ -1225,22 +1227,24 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         }
         if (overlap != null) {
             waitForPlayTime(tournamentId, round, overlap.getDouble("atMinutes"))
-            // The next round cannot start while this one plays: the server refuses, and the screen says why.
+            // The next round cannot start while this one plays: its Start is off and the screen says why (2026-11-29).
+            dismissTableUpdated()
             c.goToRound(round + 1)
-            c.waitForText("Start", timeoutMs = 30_000)
-            c.clickButton("Start")
-            c.waitForText("Round $round is still in play. Stop it before starting the next round.", timeoutMs = 30_000)
-            c.clickButton("OK")
+            c.waitForText("Round $round is in play.", substring = true, timeoutMs = 30_000)
+            val start = hasText("Start") and hasClickAction()
+            check(c.onAllNodes(start and isEnabled()).fetchSemanticsNodes().isEmpty()) { "Start of round ${round + 1} is on while round $round plays" }
             check(clockOf(tournamentId, round + 1) == null) { "Round ${round + 1} started while round $round played" }
-            log("round ${round + 1}: Start refused while round $round plays")
+            log("round ${round + 1}: Start off while round $round plays")
             c.goToRound(round)
             c.waitForText("Set time", timeoutMs = 30_000)
         }
         if (stop != null) {
             waitForPlayTime(tournamentId, round, stop.getDouble("atMinutes"))
+            dismissTableUpdated()
             c.clickButton("Stop the round")
             c.waitForText("Stop the round?")
-            c.clickButton("Stop")
+            dismissTableUpdated()
+            c.clickLastButton("Stop")
             val extraMs = plan.getInt("matchExtraMinutes") * 60_000L
             waitForClock(tournamentId, round, "stop") { playedMs(it) >= plan.getInt("matchDurationMinutes") * 60_000L + it.optLong("adjustMs") + extraMs - 1_000 }
             // The server closes the tables with hands at once.
@@ -1251,6 +1255,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         if (reopen != null) {
             // A table with a problem: the organizer opens it again. The Play of the next round offers to close it.
             val table = reopen.getInt("table")
+            dismissTableUpdated()
             c.onNodeWithTag("table_${table}_in_play").performScrollTo().tap()
             val until = System.currentTimeMillis() + 60_000
             while (tableData(tournamentId, round, table)?.optJSONObject("table")?.optBoolean("isCompleted") != false) {
