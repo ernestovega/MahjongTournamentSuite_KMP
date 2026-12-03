@@ -982,25 +982,52 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         log("slot ${slot.slot} assigned by hand")
     }
 
-    /** The empty slots have an Assign button each. The search of the list brings the slot to the screen. */
+    /**
+     * The empty slots have an Assign button each. The list is lazy: it scrolls to the row of the slot (its ID), and the
+     * Assign button on the line of that ID is the one of the slot. With many free slots (large, game day 3-dic) the
+     * first Assign button composed can be another slot's: a dialog of another slot is cancelled and the row looked for again.
+     */
     private fun openAssignDialogOf(slot: Int) {
         val title = "ASSIGN EMA PLAYER TO PLAYER $slot"
-        // The list is lazy and the free slots are at its end: it scrolls until an Assign button is composed.
-        c.scrollListTo("Assign")
-        val buttons = c.onAllNodes(hasText("Assign") and hasClickAction())
-        c.waitUntil(20_000) { buttons.fetchSemanticsNodes().isNotEmpty() }
-        // A lazy list composes a row a little before it shows it: the list scrolls until the button is on screen, or
-        // the tap lands outside the screen. The free slots are the last ones, so the first Assign button left is the
-        // slot of the plan.
+        fun anyAssignDialog() = c.onAllNodes(hasText("ASSIGN EMA PLAYER TO PLAYER", substring = true)).fetchSemanticsNodes().isNotEmpty()
         val button = hasText("Assign") and hasClickAction()
-        repeat(3) {
-            if (c.isOnScreen(title)) return@repeat
-            c.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
-                runCatching { c.onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(button) }
+        c.scrollListTo("Assign")
+        repeat(4) { attempt ->
+            if (c.isOnScreen(title)) return
+            if (anyAssignDialog()) {
+                log("assign: another slot's dialog opened, attempt $attempt")
+                c.clickLastButton("Cancel")
+                runCatching { c.waitUntil(10_000) { !anyAssignDialog() } }
+            }
+            // The row of the slot: its ID, exactly, then the Assign button nearest to it on the screen.
+            val rowId = hasText("$slot")
+            if (attempt > 0) {
+                c.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
+                    runCatching { c.onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(rowId) }
+                }
             }
             c.waitForIdle()
-            buttons[0].tap()
-            runCatching { c.waitForText(title, timeoutMs = 10_000) }
+            val ids = c.onAllNodes(rowId, useUnmergedTree = true).fetchSemanticsNodes()
+            val buttons = c.onAllNodes(button).fetchSemanticsNodes()
+            val target = ids.flatMap { node -> buttons.map { it to kotlin.math.abs(it.boundsInRoot.center.y - node.boundsInRoot.center.y) } }
+                .minByOrNull { it.second }?.first
+            // The first time, the first Assign button: the free slots are the last rows, in the order of the plan.
+            if (attempt == 0) {
+                c.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
+                    runCatching { c.onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(button) }
+                }
+                c.waitForIdle()
+                runCatching { c.onAllNodes(button).onFirst().tap() }
+            } else if (target != null) {
+                runCatching {
+                    c.onAllNodes(button).fetchSemanticsNodes().indexOfFirst { it.id == target.id }.takeIf { it >= 0 }?.let { index ->
+                        c.onAllNodes(button)[index].performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                    }
+                }
+            } else {
+                c.onAllNodes(button).onFirst().tap()
+            }
+            runCatching { c.waitUntil(10_000) { anyAssignDialog() } }
         }
         c.waitForText(title)
     }
