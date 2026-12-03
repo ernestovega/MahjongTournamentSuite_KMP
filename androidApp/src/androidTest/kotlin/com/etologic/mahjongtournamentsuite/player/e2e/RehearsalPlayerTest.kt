@@ -39,6 +39,7 @@ class RehearsalPlayerTest : PlayerE2eTest() {
     private val handSeconds = (args.getString("rehearsalHandSeconds") ?: "60-90").split("-").map { it.trim().toInt() }
 
     private var tournamentId = ""
+    private var openName = ""
     private var playerId = -1
     private var handsWritten = 0
     private var failures = 0
@@ -173,18 +174,25 @@ class RehearsalPlayerTest : PlayerE2eTest() {
         while (playerId < 0) {
             check(System.currentTimeMillis() < deadline) { "$email is not in $tournamentName" }
             val list = json("/public/tournaments")?.optJSONArray("tournaments")
-            tournamentId = list?.let { (0 until it.length()).map { index -> it.getJSONObject(index) } }
-                ?.firstOrNull { it.getString("name") == tournamentName }?.getString("id").orEmpty()
+            // A calibration names its tournament with the time it starts ("Calibración bots 2026-12-03 17:06"): the
+            // name given is then the start of the name, and the tournament is the one the account plays (3-dic).
+            val candidates = list?.let { (0 until it.length()).map { index -> it.getJSONObject(index) } }.orEmpty()
+                .filter { it.getString("name") == tournamentName || it.getString("name").startsWith("$tournamentName ") }
             val me = E2eApi.call("GET", "/me", token = session.getString("idToken")).takeIf { it.status == 200 }?.json()?.optJSONArray("tournaments")
-            playerId = me?.let { (0 until it.length()).map { index -> it.getJSONObject(index) } }
-                ?.firstOrNull { it.getString("tournamentId") == tournamentId }?.getInt("playerId") ?: -1
+            val mine = me?.let { (0 until it.length()).map { index -> it.getJSONObject(index) } }.orEmpty()
+            val found = candidates.firstNotNullOfOrNull { tournament ->
+                mine.firstOrNull { it.getString("tournamentId") == tournament.getString("id") }?.let { tournament to it.getInt("playerId") }
+            }
+            tournamentId = found?.first?.getString("id").orEmpty()
+            openName = found?.first?.getString("name") ?: tournamentName
+            playerId = found?.second ?: -1
             if (playerId < 0) Thread.sleep(15_000)
         }
-        log("slot $playerId of $tournamentName")
+        log("slot $playerId of $openName")
 
         app.launch()
         c.waitForText("My tournaments", timeoutMs = 120_000)
-        c.openTournament(tournamentName)
+        c.openTournament(openName)
         var nextHandAt = 0L
         var missing = 0
         while (System.currentTimeMillis() < deadline) {
