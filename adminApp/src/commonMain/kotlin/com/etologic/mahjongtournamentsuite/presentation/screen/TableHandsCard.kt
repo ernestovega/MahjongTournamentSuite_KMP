@@ -147,7 +147,8 @@ internal fun TableHandsCard(
                 label = stringResource(Res.string.completed),
                 description = stringResource(Res.string.when_on_mark_the_table_complete),
                 checked = editor.isCompleted,
-                enabled = handsEnabled,
+                // A table with manual scores is completed too, although its hands do not count (game day 3-dic).
+                enabled = enabled,
                 onCheckedChange = { editor.updateCompletedState(it) },
             )
         },

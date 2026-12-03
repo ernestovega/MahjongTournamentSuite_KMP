@@ -9,6 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -87,6 +90,18 @@ class TableHandsCardUiTest {
         editor.hands[1].isDone = true
         waitForIdle()
         assertEquals(2, editor.hands.count { it.isDone })
+    }
+
+    /** A table played on paper: with manual scores on, the hands do not count, but the table can still be completed. */
+    @Test
+    fun aTableWithManualScoresCanBeCompleted() = runComposeUiTest {
+        val editor = TableManagerEditorState.from(table, listOf(hand(1)))
+        editor.enableManualTotals()
+        show(editor)
+
+        onNode(hasText("Completed") and isToggleable()).assertIsEnabled().performClick()
+        waitForIdle()
+        assertTrue(editor.isCompleted)
     }
 
     /** A hand saved on another device brings new data for the table: the hand the user opened stays open (2-dic). */
