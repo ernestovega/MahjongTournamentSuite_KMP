@@ -1522,7 +1522,31 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         backToTheTournament()
     }
 
+    private var adminToken: String? = null
+    private var adminTokenAt = 0L
+
+    /** The organizer's own session for the API, renewed every 30 minutes (a token lasts an hour). */
+    private fun adminToken(): String? {
+        if (adminToken == null || System.currentTimeMillis() - adminTokenAt > 30 * 60_000L) {
+            val body = JSONObject().put("email", email).put("password", password).toString()
+            val reply = runCatching { E2eApi.call("POST", "/auth/signIn", body = body) }.getOrNull()
+            adminToken = reply?.takeIf { it.status == 200 }?.json()?.optString("idToken")?.takeIf { it.isNotBlank() }
+            adminTokenAt = System.currentTimeMillis()
+        }
+        return adminToken
+    }
+
+    /**
+     * The table as the organizer sees it. The public route hides the hands and the manual totals of the hidden rounds
+     * (every new tournament hides its last one) and is cached, so the organizer reads the admin route (game day 3-dic).
+     */
     private fun tableData(tournamentId: String, round: Int, table: Int): JSONObject? {
+        val token = adminToken()
+        if (token != null) {
+            val reply = runCatching { E2eApi.call("GET", "/tournaments/$tournamentId/tables/$round/$table", token = token) }.getOrNull()
+            if (reply?.status == 200) return reply.json()
+            if (reply?.status == 401) adminToken = null
+        }
         val reply = runCatching { E2eApi.call("GET", "/public/tournaments/$tournamentId/tables/$round/$table") }.getOrNull()
         return if (reply?.status == 200) reply.json() else null
     }
