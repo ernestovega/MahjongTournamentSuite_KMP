@@ -1759,6 +1759,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         c.clickButton("Timer")
         // A round stopped in Round control opens as "Time is up.", with no Start or Pause: only the round arrows.
         c.waitForAnyText("Start timer", "Pause timer", "Increase round", timeoutMs = 60_000)
+        // The Timer loads its round after it opens: the organizer lets it settle before choosing the round.
+        idle(3_000)
         val deadline = System.currentTimeMillis() + 180_000
         while (true) {
             c.settle()
@@ -1772,6 +1774,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                         timerAction("Pause timer")
                         c.waitForText("Start timer", timeoutMs = 10_000)
                     }
+                    // Past the round (the Timer moved on while it loaded, game day 3-dic): back one round.
+                    (round + 1..round + 3).any { c.isOnScreen("Round $it") } -> timerAction("Decrease round")
                     c.isOnScreen("Increase round") -> timerAction("Increase round")
                 }
             }
