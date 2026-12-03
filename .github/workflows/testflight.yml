@@ -23,10 +23,32 @@ env:
   TEAM_ID: PG2F9TPVFV
 
 jobs:
+  # Publishing waits for the gate (Ernesto, 2026-12-04): Deploy · Production must have passed on main on this commit,
+  # with every test, the staging deploy, the game day and the production deploy.
+  gate:
+    name: Deploy · Production passed
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Check the runs of Deploy · Production on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/firebase.yml/runs?head_sha=$GITHUB_SHA&branch=main&status=success&per_page=20" \
+            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+          if [ "$passed" = 0 ]; then
+            echo "::error::Deploy · Production has not passed on main on $GITHUB_SHA yet. Publish after it passes."
+            exit 1
+          fi
+
   testflight:
     name: Archive and upload to TestFlight
     # Production comes only from main (Ernesto, 2026-11-26). Run by hand on develop, it does nothing.
     if: github.ref == 'refs/heads/main'
+    needs: gate
     runs-on: macos-26
     timeout-minutes: 120
     steps:

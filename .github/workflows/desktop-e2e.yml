@@ -19,9 +19,18 @@ on:
         description: Optional test class or class.method, comma separated (for example com.etologic.mahjongtournamentsuite.e2e.SignInTest)
         type: string
         required: false
+  # Part of the gate before production (firebase.yml).
+  workflow_call:
+    inputs:
+      form:
+        type: string
+        default: default
+      tests:
+        type: string
+        required: false
 
 concurrency:
-  group: desktop-e2e-${{ github.ref }}
+  group: desktop-e2e-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

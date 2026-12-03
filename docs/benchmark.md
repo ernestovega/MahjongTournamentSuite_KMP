@@ -12,12 +12,12 @@ deploy stays off, because main deploys many times a day: to turn it on, uncommen
 
 The workflow **Check · Production benchmark** (`.github/workflows/benchmark.yml`) runs:
 
-- after each successful run of **Deploy · Production** on `main` (off for now, see above);
+- after each successful run of **Deploy · Production** on `main` (since 2026-12-04: main changes only on a release);
 - every day at 05:00 UTC;
 - by hand: Actions › Benchmark › Run workflow. You can choose the web app, the tournament, and the number of calls
   and visits.
 
-A time has a problem when it is over its budget, or clearly slower than the median of the last 5 runs (passed or
+A time has a problem when it is over its budget, or clearly slower than the median of the last 5 runs of production (the nightly one and the one after a deploy, on any branch; passed or
 failed, so the baseline is not only the luckiest runs). The times of production vary a lot from one run to the next
 (shared GitHub runners, Cloud Functions that start cold right after a deploy), so a problem seen once is only a
 warning. The run fails when the previous run had a problem on the same line too, or when a call or a screen fails.

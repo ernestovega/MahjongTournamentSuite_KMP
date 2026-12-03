@@ -35,6 +35,27 @@ on:
         description: "Best hands counted."
         type: boolean
         default: true
+  # Part of the gate before production (firebase.yml): a small tournament on the staging that the gate just deployed.
+  workflow_call:
+    inputs:
+      scenario:
+        type: string
+        default: small
+      deploy_staging:
+        type: boolean
+        default: false
+      phone_emulators:
+        type: boolean
+        default: false
+      teams:
+        type: boolean
+        default: true
+      chicken:
+        type: boolean
+        default: true
+      best:
+        type: boolean
+        default: true
 
 concurrency:
   group: scenario
@@ -541,7 +562,9 @@ jobs:
   fail-fast:
     name: Stop when the organizer fails
     needs: [organizer-setup, organizer-play]
-    if: ${{ failure() && (needs.organizer-setup.result == 'failure' || needs.organizer-play.result == 'failure') }}
+    # Only in a run of its own: inside the gate before production (firebase.yml) the run is the release, and the
+    # failed game day already stops it.
+    if: ${{ failure() && github.workflow == 'Test · Game day · Auto' && (needs.organizer-setup.result == 'failure' || needs.organizer-play.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
