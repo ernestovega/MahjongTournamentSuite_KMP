@@ -1351,16 +1351,9 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                     closeOpenMenu()
                     c.clickButton("Save")
                 }
-                idle(3_000)
-                dismissTableUpdated()
-                val othersAfter = doneHandsOfTheRound(tournamentId, round, except = table)
-                othersBefore.forEach { (where, hand) ->
-                    val now = othersAfter[where]
-                    if (now != hand) log("table $round-$table: the save of the editor changed hand $where: $hand -> ${now ?: "not done"}")
-                }
-                // The table on the server has the change. A deleted hand can already be written again by the player.
-                val after = handOf(tournamentId, round, table, handId)
-                reached = if (item.getString("kind") == "edit") {
+                // The table on the server has the change. A deleted hand can be written again by the player's phone
+                // within seconds, with the same data (game day 3-dic): the server is read often to see the change.
+                fun reachedOn(after: JSONObject?): Boolean = if (item.getString("kind") == "edit") {
                     // A correction is a done hand with the new score. A hand left not done would no longer count:
                     // the phones would see it deleted (docs/scenarios.md).
                     after != null && after.optBoolean("isDone") && after.optString("handScore") == newScoreOf(before) &&
@@ -1368,7 +1361,23 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 } else {
                     after == null || !after.optBoolean("isDone") ||
                         after.optString("handScore") != before.optString("handScore") ||
-                        after.optString("playerWinnerId") != before.optString("playerWinnerId")
+                        after.optString("playerWinnerId") != before.optString("playerWinnerId") ||
+                        // Done again by the phone with the same result: a new moment of Done.
+                        after.optLong("doneAtMs", 0L).let { it != 0L && it != before.optLong("doneAtMs", 0L) }
+                }
+                var after: JSONObject? = null
+                val watchUntil = System.currentTimeMillis() + 8_000
+                while (System.currentTimeMillis() < watchUntil) {
+                    after = handOf(tournamentId, round, table, handId)
+                    reached = reachedOn(after)
+                    if (reached) break
+                    idle(500)
+                }
+                dismissTableUpdated()
+                val othersAfter = doneHandsOfTheRound(tournamentId, round, except = table)
+                othersBefore.forEach { (where, hand) ->
+                    val now = othersAfter[where]
+                    if (now != hand) log("table $round-$table: the save of the editor changed hand $where: $hand -> ${now ?: "not done"}")
                 }
                 if (!reached && after != null) {
                     log("table $round-$table: after the ${item.getString("kind")} the server has hand $handId done ${after.optBoolean("isDone")}, score ${after.optString("handScore")}")
