@@ -433,11 +433,10 @@ fun CreateTournamentDialog(
         progress = null
         calcStartMark = TimeSource.Monotonic.markNow()
 
-        // The draw reports its progress from the worker threads: the state of the dialog changes on the UI thread only.
-        // The scope of the composition runs there on every platform and in the UI tests, which replace Dispatchers.Main.
-        val progressSink: (CreateTournamentPresenter.Progress) -> Unit = { p ->
-            coroutineScope.launch { progress = p }
-        }
+        // The draw reports its progress from the worker threads. A state write is safe from any thread: the composition
+        // reads it on its own thread at the next frame. A launch in the scope of the composition is not, because the
+        // Android UI tests run that scope right away on the worker, which then touched the views (game day 3-dic).
+        val progressSink: (CreateTournamentPresenter.Progress) -> Unit = { p -> progress = p }
 
         createJob = coroutineScope.launch {
             try {
