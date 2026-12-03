@@ -55,7 +55,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.HandLabel
 import com.etologic.mahjongtournamentsuite.presentation.components.ComparePlacesCard
 import com.etologic.mahjongtournamentsuite.presentation.components.CompareSkillsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.CompareTournamentsCard
@@ -76,7 +75,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandin
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvideCompactLayout
-import com.etologic.mahjongtournamentsuite.presentation.components.RankTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -246,11 +244,9 @@ class UiComponentsScreenshotTest {
         Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.md)) {
             SeatWind.entries.forEach { WindIcon(it) }
             ChickenIcon()
-            HandLabel(7)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.md)) {
             (1..4).forEach { PositionTrophy(it) }
-            (1..3).forEach { RankTrophy(it) }
             LastPlaceIcon()
         }
         Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.sm)) {

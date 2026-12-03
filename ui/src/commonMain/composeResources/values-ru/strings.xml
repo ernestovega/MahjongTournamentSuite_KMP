@@ -279,7 +279,6 @@
     <string name="error_tournament_not_found">Турнир не найден. Возможно, он был удалён.</string>
     <string name="action_back">Назад</string>
     <string name="dropdown_search">Поиск</string>
-    <string name="logo_of">Логотип %1$s</string>
     <string name="app_version_label">v%1$s</string>
     <string name="theme_title">Тема</string>
     <string name="theme_system">Авто</string>

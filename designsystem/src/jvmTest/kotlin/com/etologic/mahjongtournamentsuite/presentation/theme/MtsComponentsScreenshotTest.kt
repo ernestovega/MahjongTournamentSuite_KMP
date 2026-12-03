@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTag
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollableTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTab
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
@@ -45,11 +44,6 @@ class MtsComponentsScreenshotTest {
             MtsTab(selected = false, onClick = {}, title = "Info")
             MtsTab(selected = true, onClick = {}, title = "Tables")
             MtsTab(selected = false, onClick = {}, title = "Teams")
-        }
-        MtsScrollableTabRow(selectedTabIndex = 2) {
-            listOf("Info", "Ranking", "Tables", "Players", "Teams", "Statistics").forEachIndexed { index, title ->
-                MtsTab(selected = index == 2, onClick = {}, title = title)
-            }
         }
     }
 

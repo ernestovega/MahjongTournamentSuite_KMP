@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
@@ -241,6 +244,15 @@ fun ErrorsScreen(navController: NavHostController) {
         showBackgroundLogo = loading && !loadedOnce,
         autoFocusFirst = false,
         onBack = { navController.popBackStack() },
+        actions = {
+            AppTopBarButton(
+                text = stringResource(Res.string.errors_reload),
+                icon = Icons.Default.Refresh,
+                onClick = { reloadCount++ },
+                focusRequester = reloadFocusRequester,
+                enabled = !loading,
+            )
+        },
     ) {
         // The figures and the filters hide when the list scrolls down and show when it scrolls up.
         HideOnScrollArea {
@@ -255,13 +267,11 @@ fun ErrorsScreen(navController: NavHostController) {
                 HideOnScrollTabs(spaceBelow = 16.dp) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         ErrorKpis(shown, now)
-                        // The search, Reload and the FILTERS button; the filters open over the whole screen.
+                        // The search and the FILTERS button; the filters open over the whole screen. Reload is in the top bar, as in Activity:
+                        // beside them it squeezed the search on a phone.
                         Row(Modifier.appFocusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             AdminSearchField(value = query, onValueChange = { query = it }, modifier = Modifier.weight(1f))
                             FiltersButton(activeCount = filters.activeCount(), onClick = { filtersOpen = true })
-                            FocusedButton(onClick = { reloadCount++ }, enabled = !loading, focusRequester = reloadFocusRequester) {
-                                ButtonText(stringResource(Res.string.errors_reload))
-                            }
                         }
                     }
                 }
