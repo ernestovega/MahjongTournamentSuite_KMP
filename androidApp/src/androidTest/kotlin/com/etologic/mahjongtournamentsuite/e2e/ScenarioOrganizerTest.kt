@@ -1330,6 +1330,12 @@ class ScenarioOrganizerTest : AdminE2eTest() {
                 // The message can come while the editor types: the change is lost, and the editor does it again.
                 val typed = runCatching { if (item.getString("kind") == "delete") deleteHand(handId, before) else editHand(handId, before) }
                 if (tableUpdatedShown()) continue
+                // The table can come again from the server while the editor types, without a message when the poll
+                // brings the same hand (game day 3-dic): the hand shows its old score, and the editor does it again.
+                if (typed.exceptionOrNull()?.message?.endsWith("before Save") == true && attempt < 3) {
+                    log("table $round-$table: ${typed.exceptionOrNull()?.message}, attempt $attempt")
+                    continue
+                }
                 typed.getOrThrow()
                 // Save shows only when the table has a change. A change that did not take (a poll drew the table again)
                 // leaves no Save: the editor looks at the hand and does it again.
