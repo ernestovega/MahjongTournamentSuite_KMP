@@ -1115,11 +1115,19 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             return
         }
         openRoundControl(plan.getInt("rounds"))
-        c.scrollListTo("Reveal results")
-        c.clickButton("Reveal results")
-        c.waitForText("Reveal the results?", timeoutMs = 30_000)
-        // The confirm button of the dialog has the same text as the button under it: the dialog is the last one.
-        c.clickLastButton("Reveal results")
+        // By the click action, as in HiddenResultsTest: a touch on the amber notice can be lost (game day 3-dic).
+        val reveal = hasText("Reveal results", ignoreCase = true) and hasClickAction()
+        for (attempt in 1..3) {
+            runCatching { dismissTableUpdated() }
+            runCatching { c.scrollListTo("Reveal results") }
+            runCatching { c.onAllNodes(reveal).onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
+            if (runCatching { c.waitForText("Reveal the results?", timeoutMs = 15_000) }.isSuccess) break
+            log("results: Reveal results opened no dialog, attempt $attempt")
+        }
+        c.waitForText("Reveal the results?", timeoutMs = 15_000)
+        // The confirm button of the dialog has the same text as the button under it: the one in the dialog.
+        c.onAllNodes(reveal and hasAnyAncestor(isDialog())).onFirst()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         val until = System.currentTimeMillis() + 120_000
         while (!visibility().optBoolean("resultsRevealed")) {
             check(System.currentTimeMillis() < until) { "The results were not revealed" }
