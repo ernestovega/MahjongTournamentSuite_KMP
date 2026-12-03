@@ -1255,11 +1255,20 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         if (reopen != null) {
             // A table with a problem: the organizer opens it again. The Play of the next round offers to close it.
             val table = reopen.getInt("table")
-            dismissTableUpdated()
-            c.onNodeWithTag("table_${table}_in_play").performScrollTo().tap()
-            val until = System.currentTimeMillis() + 60_000
+            // The Stop closes the tables, and their message can cover the screen (game day 2-dic): the organizer closes
+            // it and presses In play by its click action, again until the server has the table open.
+            val until = System.currentTimeMillis() + 90_000
+            var pressedAt = 0L
             while (tableData(tournamentId, round, table)?.optJSONObject("table")?.optBoolean("isCompleted") != false) {
                 check(System.currentTimeMillis() < until) { "Table $table of round $round did not open again" }
+                if (System.currentTimeMillis() - pressedAt > 15_000) {
+                    runCatching { dismissTableUpdated() }
+                    runCatching {
+                        c.onNodeWithTag("table_${table}_in_play").apply { runCatching { performScrollTo() } }
+                            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                    }
+                    pressedAt = System.currentTimeMillis()
+                }
                 idle(2_000)
             }
             log("round $round: table $table is open again")
