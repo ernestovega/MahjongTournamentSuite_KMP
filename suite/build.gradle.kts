@@ -107,6 +107,13 @@ tasks.named<Test>("jvmTest") {
         systemProperty("user.home", home.absolutePath)
         systemProperty("java.util.prefs.userRoot", File(home, "prefs").absolutePath)
         maxHeapSize = "3g"
+        // E2E_COVERAGE_AGENT=<path to jacocoagent.jar>: records which lines of the app the tests ran, in
+        // build/e2e-coverage/<shard>.exec (scripts/e2e-ui-coverage.sh turns it into the list of screens and buttons that
+        // no test touches).
+        providers.environmentVariable("E2E_COVERAGE_AGENT").orNull?.let { agent ->
+            val exec = layout.buildDirectory.file("e2e-coverage/${providers.environmentVariable("SHARD").orElse("local").get()}.exec").get().asFile
+            jvmArgs("-javaagent:$agent=destfile=${exec.absolutePath},append=true,includes=com.etologic.*")
+        }
         testLogging {
             events("passed", "failed", "skipped")
             exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL

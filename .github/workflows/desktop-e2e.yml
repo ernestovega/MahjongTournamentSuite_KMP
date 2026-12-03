@@ -19,6 +19,10 @@ on:
         description: Optional test class or class.method, comma separated (for example com.etologic.mahjongtournamentsuite.e2e.SignInTest)
         type: string
         required: false
+      coverage:
+        description: Also list the screens and buttons of the app that no test touches (scripts/e2e-ui-coverage.py)
+        type: boolean
+        default: false
   # Part of the gate before production (firebase.yml).
   workflow_call:
     inputs:
@@ -28,6 +32,9 @@ on:
       tests:
         type: string
         required: false
+      coverage:
+        type: boolean
+        default: false
 
 concurrency:
   group: desktop-e2e-${{ github.workflow }}-${{ github.ref }}
@@ -91,6 +98,16 @@ jobs:
           cat "$RUNNER_TEMP/e2e-backend.log"
           exit 1
 
+      # The JaCoCo agent records the lines of the app that the tests run (suite/build.gradle.kts).
+      - name: Get the coverage agent
+        if: inputs.coverage
+        run: |
+          mkdir -p "$RUNNER_TEMP/jacoco"
+          for jar in org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime org.jacoco.cli/0.8.13/org.jacoco.cli-0.8.13-nodeps; do
+            curl -sSfL --retry 4 -o "$RUNNER_TEMP/jacoco/$(basename "$jar").jar" "https://repo1.maven.org/maven2/org/jacoco/$jar.jar"
+          done
+          echo "E2E_COVERAGE_AGENT=$RUNNER_TEMP/jacoco/org.jacoco.agent-0.8.13-runtime.jar" >> "$GITHUB_ENV"
+
       # A test that fails runs again up to two times, alone, as on iOS. Other failures stay failures.
       - name: Run the tests
         env:
@@ -152,3 +169,39 @@ jobs:
             suite/build/test-results/jvmTest/
             ${{ runner.temp }}/e2e-backend.log
           if-no-files-found: ignore
+
+      # The records and the compiled app, for the report job below.
+      - uses: actions/upload-artifact@v7
+        if: always() && inputs.coverage
+        with:
+          name: desktop-e2e-coverage-${{ matrix.shard }}
+          path: |
+            suite/build/e2e-coverage/
+            */build/classes/kotlin/jvm/main/
+          if-no-files-found: ignore
+
+  coverage:
+    name: Screens and buttons that no test touches
+    needs: e2e
+    if: always() && inputs.coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-e2e-coverage-*
+          merge-multiple: true
+      - name: Report
+        run: |
+          curl -sSfL --retry 4 -o "$RUNNER_TEMP/jacococli.jar" https://repo1.maven.org/maven2/org/jacoco/org.jacoco.cli/0.8.13/org.jacoco.cli-0.8.13-nodeps.jar
+          python3 scripts/e2e-ui-coverage.py --cli "$RUNNER_TEMP/jacococli.jar" --out build/e2e-ui-coverage.md
+          cat build/e2e-ui-coverage.md
+          cat build/e2e-ui-coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-e2e-coverage-report
+          path: build/e2e-ui-coverage*
