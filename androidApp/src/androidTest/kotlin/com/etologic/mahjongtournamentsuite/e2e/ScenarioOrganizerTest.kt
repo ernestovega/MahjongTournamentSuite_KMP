@@ -1086,7 +1086,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         for (round in 1..rounds) {
             startRoundOnTheTimer(tournamentId, round)
             log("round $round: Play")
-            if (round > 1) closeOpenTablesOfEndedRounds()
+            if (round > 1) closeOpenTablesOfEndedRounds(tournamentId, round - 1)
             substituteALatePlayer(tournamentId, round)
             correctTheHands(tournamentId, round)
             typeTheManualTotals(tournamentId, round)
@@ -1097,7 +1097,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             log("round $round: ${openTables(tournamentId, round)} tables open at the end")
         }
         // The last round has no next round: its clock with the extra time is over, so its open tables show in the review.
-        closeOpenTablesOfEndedRounds()
+        closeOpenTablesOfEndedRounds(tournamentId, rounds)
         revealTheResults(tournamentId)
         log("play done")
     }
@@ -1883,22 +1883,45 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         bringTheAppToTheFront()
     }
 
-    /** Round control warns of open tables in ended rounds. The review closes them all, as the organizer at the end. */
-    private fun closeOpenTablesOfEndedRounds() {
+    /**
+     * Round control warns of open tables in ended rounds. Review goes to the first round with open tables, where the box
+     * "Select open tables (N)" checks them all and "Close selected (N)" closes them (Ernesto, 2026-11-29), until the
+     * server has no open table in the ended rounds.
+     */
+    private fun closeOpenTablesOfEndedRounds(tournamentId: String, lastEndedRound: Int) {
+        fun open() = (1..lastEndedRound).sumOf { openTables(tournamentId, it).coerceAtMost(1_000) }
+        if (open() == 0) return
         c.openRoundControl()
         idle(5_000)
-        if (c.isOnScreen("Review")) {
-            c.clickButton("Review")
-            c.waitForText("Open tables in ended rounds")
-            // The checkbox of the header selects every row.
-            val boxes = c.onAllNodes(androidx.compose.ui.test.isToggleable())
-            boxes[0].tap()
-            c.clickButton("Close selected")
-            c.waitForNoText("Open tables in ended rounds", timeoutMs = 120_000)
-            log("the organizer closed the open tables of the ended rounds")
+        val deadline = System.currentTimeMillis() + 300_000
+        while (open() > 0 && System.currentTimeMillis() < deadline) {
+            runCatching { dismissTableUpdated() }
+            val review = hasText("Review") and hasClickAction() and isEnabled()
+            if (c.onAllNodes(review).fetchSemanticsNodes().isNotEmpty()) {
+                runCatching { c.onAllNodes(review).onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }
+                idle(3_000)
+            }
+            clickTagged("tables_complete_selected", onlyEnabled = true) || clickTagged("tables_select_open", onlyEnabled = true)
+            idle(5_000)
         }
+        check(open() == 0) { "${open()} tables still open in rounds 1..$lastEndedRound after the review" }
+        log("the organizer closed the open tables of the ended rounds")
         // After the Timer window closes the focus can stay on the launcher, which takes a back key of the shell.
         backToTheTournament()
+    }
+
+    /** Scrolls every list to the node with [tag] and presses it by its click action. */
+    private fun clickTagged(tag: String, onlyEnabled: Boolean): Boolean {
+        val tagged = hasTestTag(tag)
+        c.onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().indices.forEach { index ->
+            runCatching { c.onAllNodes(hasScrollToNodeAction())[index].performScrollToNode(tagged) }
+        }
+        c.waitForIdle()
+        var matcher = hasClickAction() and (tagged or hasAnyAncestor(tagged))
+        if (onlyEnabled) matcher = matcher and isEnabled()
+        val nodes = c.onAllNodes(matcher, useUnmergedTree = true)
+        if (nodes.fetchSemanticsNodes().isEmpty()) return false
+        return runCatching { nodes.onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) }.isSuccess
     }
 
     private companion object {
