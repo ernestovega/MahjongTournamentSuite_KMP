@@ -24,6 +24,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -342,7 +343,10 @@ fun ComposeTestRule.selectTable(number: Int) {
     }
     var presses = 0
     waitUntil(WAIT_MS) {
-        if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty()) return@waitUntil true
+        // Round control lists its tables as "Table N" too (game day 3-dic): the chip of the table must be the selected one.
+        if (onAllNodes(header).fetchSemanticsNodes().isNotEmpty() && onAllNodes(chip and isSelected()).fetchSemanticsNodes().isNotEmpty()) {
+            return@waitUntil true
+        }
         // The chips are at the top of the card of the table, which scrolls with the screen. A scroll past the top would
         // pull to refresh and load the tournament again, so the scroll goes to the chip itself.
         runCatching { onNode(chip).performScrollTo() }

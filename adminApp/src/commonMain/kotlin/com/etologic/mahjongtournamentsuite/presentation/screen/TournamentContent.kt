@@ -47,6 +47,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
@@ -458,6 +460,8 @@ private fun TableChip(
         Surface(
             modifier = modifier
                 .alpha(if (loaded) 1f else 0.38f)
+                // The open table is told to screen readers and tests, not only by its color.
+                .semantics { this.selected = selected }
                 .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, onClick = onClick)
                 .activateOnEnter(enabled = enabled, onClick = onClick),
             color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
