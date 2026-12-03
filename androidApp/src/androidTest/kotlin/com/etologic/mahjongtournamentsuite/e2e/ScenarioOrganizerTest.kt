@@ -1406,8 +1406,17 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         val scores = if (seats.any { it in tied }) List(4) { "0" } else planned
         backToTheTournament()
         openTable(round, table)
+        fun reached(): Boolean {
+            val after = tableData(tournamentId, round, table)?.optJSONObject("table")
+            return after?.optBoolean("useTotalsOnly") == true && after.optBoolean("isCompleted")
+        }
         var saved = false
         for (attempt in 1..3) {
+            // A save can take longer than the wait of the attempt before (game day 3-dic): then nothing is left to save.
+            if (reached()) {
+                saved = true
+                break
+            }
             dismissTableUpdated()
             val typed = runCatching {
                 setSwitch("Manual scores", true)
@@ -1423,8 +1432,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             idle(3_000)
             if (tableUpdatedShown()) continue
             typed.getOrThrow()
-            val after = tableData(tournamentId, round, table)?.optJSONObject("table")
-            saved = after?.optBoolean("useTotalsOnly") == true && after.optBoolean("isCompleted")
+            saved = runCatching { c.waitUntil(30_000) { reached() } }.isSuccess
             if (saved) break
             log("table $round-$table: the manual totals did not reach the server, attempt $attempt")
         }
