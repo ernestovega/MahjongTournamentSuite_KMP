@@ -92,7 +92,7 @@ export class Api {
     return this.once(method, path, options, false);
   }
 
-  async once(method, path, { token, body, label, headers } = {}, mayRetry = false) {
+  async once(method, path, { token, body, label, headers, timeoutMs = 30_000 } = {}, mayRetry = false) {
     const started = performance.now();
     let status = 0;
     let json = null;
@@ -109,7 +109,7 @@ export class Api {
           ...(headers ?? {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       status = response.status;
       const text = await response.text();

@@ -111,13 +111,19 @@ export function accountsToFreeUp(returning, freeCount, wanted, keep) {
   return oldest.slice(0, Math.max(0, Math.min(missing, returning.length - keep))).filter((player) => player.uid);
 }
 
-/** Deletes the accounts in Users, as the bot admin, at most 50 a request (the limit of the server). */
+/**
+ * Deletes the accounts in Users, as the bot admin, 10 a request (the server takes 50, but 50 deletions can take longer
+ * than the 30 s of a request: game day 3-dic). A request cut by the network is sent once more, as a deletion that did
+ * happen leaves nothing to delete the second time.
+ */
 async function deleteAccounts(api, token, accounts) {
   let deleted = 0;
-  for (let start = 0; start < accounts.length; start += 50) {
-    const uids = accounts.slice(start, start + 50).map((account) => account.uid);
-    const reply = await api.call("POST", "/admin/users/delete", { token, body: { uids }, label: "admin POST users delete" });
-    if (reply.status !== 200) throw new Error(`Deleting accounts of earlier game days: ${reply.status}`);
+  for (let start = 0; start < accounts.length; start += 10) {
+    const uids = accounts.slice(start, start + 10).map((account) => account.uid);
+    const send = () => api.call("POST", "/admin/users/delete", { token, body: { uids }, label: "admin POST users delete", timeoutMs: 120_000 });
+    let reply = await send();
+    if (reply.status === 0) reply = await send();
+    if (reply.status !== 200) throw new Error(`Deleting accounts of earlier game days: ${reply.status} ${reply.json?.message ?? ""}`);
     deleted += (reply.json.results ?? []).filter((result) => result.outcome === "DELETED").length;
   }
   return deleted;
