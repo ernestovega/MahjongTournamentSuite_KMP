@@ -273,7 +273,6 @@
     <string name="error_tournament_not_found">Het toernooi is niet gevonden. Misschien is het verwijderd.</string>
     <string name="action_back">Terug</string>
     <string name="dropdown_search">Zoeken</string>
-    <string name="logo_of">Logo van %1$s</string>
     <string name="app_version_label">v%1$s</string>
     <string name="theme_title">Thema</string>
     <string name="theme_system">Systeem</string>

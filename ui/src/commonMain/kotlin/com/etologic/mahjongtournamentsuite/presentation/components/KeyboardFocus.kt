@@ -60,7 +60,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -133,49 +132,6 @@ fun Modifier.focusLoop(
             true
         }
         Key.DirectionRight, Key.DirectionDown -> {
-            next.requestFocus()
-            true
-        }
-        else -> false
-    }
-}
-
-/** Moves focus horizontally only when the caret is at the matching text boundary. */
-fun Modifier.textFieldFocusLoop(
-    previous: FocusRequester,
-    next: FocusRequester,
-    value: () -> TextFieldValue,
-): Modifier = onPreviewKeyEvent { event ->
-    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-    when (event.key) {
-        Key.Tab -> {
-            if (event.isShiftPressed) previous.requestFocus() else next.requestFocus()
-            true
-        }
-        Key.DirectionLeft -> {
-            val selection = value().selection
-            if (selection.collapsed && selection.start == 0) {
-                previous.requestFocus()
-                true
-            } else {
-                false
-            }
-        }
-        Key.DirectionRight -> {
-            val currentValue = value()
-            val selection = currentValue.selection
-            if (selection.collapsed && selection.end == currentValue.text.length) {
-                next.requestFocus()
-                true
-            } else {
-                false
-            }
-        }
-        Key.DirectionUp -> {
-            previous.requestFocus()
-            true
-        }
-        Key.DirectionDown -> {
             next.requestFocus()
             true
         }

@@ -48,9 +48,9 @@
         <error line="49" column="1" source="standard:no-unused-imports" />
         <error line="50" column="1" source="standard:no-unused-imports" />
         <error line="51" column="1" source="standard:no-unused-imports" />
-        <error line="66" column="1" source="standard:no-unused-imports" />
-        <error line="90" column="9" source="standard:curly-spacing" />
-        <error line="405" column="67" source="standard:function-signature" />
+        <error line="65" column="1" source="standard:no-unused-imports" />
+        <error line="89" column="9" source="standard:curly-spacing" />
+        <error line="361" column="67" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/LevelMedal.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -84,17 +84,17 @@
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/StatisticsViews.kt">
         <error line="45" column="1" source="standard:no-unused-imports" />
         <error line="46" column="1" source="standard:no-unused-imports" />
-        <error line="49" column="1" source="standard:no-unused-imports" />
-        <error line="128" column="23" source="standard:argument-list-wrapping" />
-        <error line="281" column="46" source="standard:argument-list-wrapping" />
-        <error line="281" column="87" source="standard:argument-list-wrapping" />
-        <error line="281" column="129" source="standard:argument-list-wrapping" />
-        <error line="281" column="169" source="standard:argument-list-wrapping" />
-        <error line="308" column="28" source="standard:parameter-list-wrapping" />
-        <error line="308" column="28" source="standard:wrapping" />
-        <error line="308" column="28" source="standard:function-signature" />
-        <error line="308" column="52" source="standard:parameter-list-wrapping" />
-        <error line="308" column="52" source="standard:function-signature" />
+        <error line="48" column="1" source="standard:no-unused-imports" />
+        <error line="125" column="23" source="standard:argument-list-wrapping" />
+        <error line="278" column="46" source="standard:argument-list-wrapping" />
+        <error line="278" column="87" source="standard:argument-list-wrapping" />
+        <error line="278" column="129" source="standard:argument-list-wrapping" />
+        <error line="278" column="169" source="standard:argument-list-wrapping" />
+        <error line="305" column="28" source="standard:parameter-list-wrapping" />
+        <error line="305" column="28" source="standard:wrapping" />
+        <error line="305" column="28" source="standard:function-signature" />
+        <error line="305" column="52" source="standard:parameter-list-wrapping" />
+        <error line="305" column="52" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/SubstitutionText.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -233,21 +233,16 @@
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/StatisticsViewsUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="41" column="1" source="standard:no-unused-imports" />
-        <error line="111" column="34" source="standard:argument-list-wrapping" />
-        <error line="111" column="57" source="standard:argument-list-wrapping" />
-        <error line="111" column="74" source="standard:argument-list-wrapping" />
-        <error line="111" column="90" source="standard:argument-list-wrapping" />
-        <error line="194" column="23" source="standard:argument-list-wrapping" />
-        <error line="194" column="45" source="standard:argument-list-wrapping" />
-        <error line="194" column="62" source="standard:argument-list-wrapping" />
-        <error line="194" column="78" source="standard:argument-list-wrapping" />
-        <error line="195" column="44" source="standard:argument-list-wrapping" />
-        <error line="277" column="31" source="standard:argument-list-wrapping" />
-        <error line="330" column="34" source="standard:argument-list-wrapping" />
-        <error line="330" column="57" source="standard:argument-list-wrapping" />
-        <error line="330" column="74" source="standard:argument-list-wrapping" />
-        <error line="330" column="90" source="standard:argument-list-wrapping" />
+        <error line="40" column="1" source="standard:no-unused-imports" />
+        <error line="110" column="34" source="standard:argument-list-wrapping" />
+        <error line="110" column="57" source="standard:argument-list-wrapping" />
+        <error line="110" column="74" source="standard:argument-list-wrapping" />
+        <error line="110" column="90" source="standard:argument-list-wrapping" />
+        <error line="261" column="31" source="standard:argument-list-wrapping" />
+        <error line="314" column="34" source="standard:argument-list-wrapping" />
+        <error line="314" column="57" source="standard:argument-list-wrapping" />
+        <error line="314" column="74" source="standard:argument-list-wrapping" />
+        <error line="314" column="90" source="standard:argument-list-wrapping" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/SupportAndTopBarUiTest.kt">
         <error line="51" column="78" source="standard:statement-wrapping" />
@@ -267,10 +262,10 @@
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/TableSeatsUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="12" column="1" source="standard:no-unused-imports" />
-        <error line="129" column="100" source="standard:function-signature" />
+        <error line="127" column="100" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/TableSeatsViewUiTest.kt">
-        <error line="112" column="90" source="standard:function-signature" />
+        <error line="108" column="90" source="standard:function-signature" />
     </file>
     <file name="src/jvmTest/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/TooltipLayoutUiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />

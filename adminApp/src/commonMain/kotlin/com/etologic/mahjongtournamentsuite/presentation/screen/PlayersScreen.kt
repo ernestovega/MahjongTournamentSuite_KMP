@@ -272,10 +272,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
         when (val result = tablesRequest.await()) {
-            is AppResult.Success -> {
-                tables = result.value
-                store.upsertTables(tournamentId, roundId = null, tables = result.value)
-            }
+            is AppResult.Success -> tables = result.value
             is AppResult.Failure -> if (error == null) error = result.error.toUiText()
         }
         // A tournament that had registrations keeps them after the draw: the payments and the extra options.

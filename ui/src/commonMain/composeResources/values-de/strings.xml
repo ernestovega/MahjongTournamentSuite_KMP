@@ -273,7 +273,6 @@
     <string name="error_tournament_not_found">Das Turnier wurde nicht gefunden. Vielleicht wurde es gelöscht.</string>
     <string name="action_back">Zurück</string>
     <string name="dropdown_search">Suchen</string>
-    <string name="logo_of">Logo von %1$s</string>
     <string name="app_version_label">v%1$s</string>
     <string name="theme_title">Design</string>
     <string name="theme_system">System</string>

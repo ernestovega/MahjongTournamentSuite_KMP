@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,6 +80,7 @@ internal const val PlayersSelectionBarTag = "players-selection-bar"
  * What the selected players can get: the invitations and the reminders, and Mark as paid when the tournament had
  * registrations.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlayersBulkActions(
     /** The selected players that are not paid yet: Mark as paid works for them. */
@@ -90,7 +93,13 @@ internal fun PlayersBulkActions(
     modifier: Modifier = Modifier,
 ) {
     // At the end of the line of the count, as in Users (Ernesto, 2026-12-02); they work once a player is selected.
-    Row(modifier.testTag(PlayersSelectionBarTag), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // They wrap onto a second line when a phone has no room for all of them; in one Row the last button got squeezed.
+    FlowRow(
+        modifier.testTag(PlayersSelectionBarTag),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         onMarkPaid?.let {
             TextButton(onClick = it, enabled = !busy && unpaidCount > 0) { ButtonText(stringResource(Res.string.players_mark_paid)) }
         }

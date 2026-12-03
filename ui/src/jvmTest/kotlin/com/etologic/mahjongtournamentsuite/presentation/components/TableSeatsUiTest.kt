@@ -50,8 +50,6 @@ class TableSeatsUiTest {
         assertEquals(listOf(SeatWind.NORTH, SeatWind.EAST, SeatWind.SOUTH, SeatWind.WEST), (0..3).map { windOfChair(it, 2) })
         assertEquals(listOf(SeatWind.SOUTH, SeatWind.WEST, SeatWind.NORTH, SeatWind.EAST), (0..3).map { windOfChair(it, 4) })
         assertEquals(listOf(SeatWind.EAST, SeatWind.SOUTH, SeatWind.WEST, SeatWind.NORTH), (0..3).map { windOfChair(it, 5) })
-        assertEquals(SeatWind.SOUTH, roundWindOf(5))
-        assertEquals(SeatWind.NORTH, roundWindOf(16))
     }
 
     @Test

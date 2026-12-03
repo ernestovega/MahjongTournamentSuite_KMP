@@ -43,7 +43,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.RolesCatalog
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
-import com.etologic.mahjongtournamentsuite.presentation.components.AppSuccessDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
@@ -82,7 +81,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_o
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_reset
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_role
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_save_as_role
-import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_saved
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.perm_accounts_changeEmaId
@@ -801,10 +799,4 @@ internal fun AccountPermissionsFlow(
         onSave = ::save,
         onSaveAsNewRole = { level, permissions -> newRole = level to permissions },
     )
-}
-
-/** Shows that the permissions of an account were saved. */
-@Composable
-internal fun PermissionsSavedNotice(user: ManagedUser, onDismiss: () -> Unit) {
-    AppSuccessDialog(UiText.of(Res.string.account_permissions_saved, user.alias.ifBlank { user.email }), onDismiss)
 }

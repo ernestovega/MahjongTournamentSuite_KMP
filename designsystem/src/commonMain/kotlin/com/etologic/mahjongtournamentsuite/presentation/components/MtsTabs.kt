@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
@@ -32,7 +31,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isUnspecified
@@ -85,27 +83,6 @@ private class TabLabelSizes {
 }
 
 private val LocalTabLabelSizes = staticCompositionLocalOf<TabLabelSizes?> { null }
-
-/** [MtsTabRow] that scrolls sideways when its tabs do not fit. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MtsScrollableTabRow(
-    selectedTabIndex: Int,
-    modifier: Modifier = Modifier,
-    edgePadding: Dp = 0.dp,
-    tabs: @Composable () -> Unit,
-) {
-    val content = mtsTabContentColor()
-    PrimaryScrollableTabRow(
-        selectedTabIndex = selectedTabIndex,
-        modifier = modifier,
-        edgePadding = edgePadding,
-        containerColor = mtsTabRowColor(),
-        contentColor = content,
-        indicator = { TabRowDefaults.PrimaryIndicator(Modifier.tabIndicatorOffset(selectedTabIndex), color = content) },
-        tabs = tabs,
-    )
-}
 
 /**
  * A low tab with the icon over the label. The height is fixed, so all tab rows have the same height.

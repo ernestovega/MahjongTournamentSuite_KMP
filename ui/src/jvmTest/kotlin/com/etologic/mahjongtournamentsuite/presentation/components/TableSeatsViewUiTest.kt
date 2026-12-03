@@ -94,9 +94,7 @@ class TableSeatsViewUiTest {
                 Column {
                     ChickenHandMark()
                     SelfDrawIcon()
-                    HandLabel(6)
-                    RankTrophy(1)
-                    RankTrophy(5)
+                    PositionTrophy(1)
                     PositionTrophy(4)
                     LastPlaceIcon()
                     WindIcon(SeatWind.NORTH)
@@ -104,9 +102,7 @@ class TableSeatsViewUiTest {
             }
         }
         onAllNodesWithContentDescription("Position 1").assertCountEquals(1)
-        onAllNodesWithContentDescription("Position 5").assertCountEquals(1)
         onAllNodesWithContentDescription("Position 4").assertCountEquals(1)
-        onNodeWithText("2").assertIsDisplayed()
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.onAllNodesWithText(text: String) =

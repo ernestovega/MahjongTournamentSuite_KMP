@@ -235,12 +235,13 @@ class RolesScreenFlowsUiTest {
 
     @Test
     fun everyPermissionHasAName() = runComposeUiTest {
+        val labels = mutableListOf<String>()
         frame {
             Column {
-                Permission.entries.forEach { Text(it.label()) }
-                PermissionsSavedNotice(RolesServer.user) {}
+                Permission.entries.forEach { permission -> permission.label().also { labels += it }.let { Text(it) } }
             }
         }
-        assertTrue(onAllNodesWithText("The permissions of ed@example.test are saved.").fetchSemanticsNodes().isNotEmpty())
+        waitForIdle()
+        assertTrue(labels.isNotEmpty() && labels.none { it.isBlank() })
     }
 }
