@@ -39,7 +39,8 @@ class PlayerResultsTest : PlayerE2eTest() {
     @Test
     fun theTournamentChoiceOpensTheStatisticsOfAllTournaments() = e2e {
         openMyResults()
-        c.clickButton(LIVE)
+        // The choice of the tournament, not the title: both show its name.
+        c.onAllNodes(hasText(LIVE, substring = true) and hasClickAction()).onFirst().performClick()
         c.clickLastButton("All")
         c.waitForNoText("Rank after each round")
         c.waitForText("Stats")

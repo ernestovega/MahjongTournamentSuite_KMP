@@ -2,6 +2,8 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -61,7 +63,9 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
         c.clickLastButton("Confirm")
         c.waitForText("You are registered", substring = true)
         c.clickLastButton("Close")
-        c.clickButton("My registration")
+        // A wide screen has My registration; a phone shows the missing team with its own button.
+        val setUp = c.onAllNodes(hasText("Set up my team") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+        c.clickButton(if (setUp) "Set up my team" else "My registration")
         c.waitForText("A team has 4 people.", substring = true)
         c.field("Team name").performTextInputText("Zz Captains")
         c.clickButton("Create the team")
