@@ -1,0 +1,160 @@
+// Web E2E: a walk through every screen and every menu option of the Player web, as a guest and signed in. Each test
+// opens a screen or a dialog and checks what it shows; the flows with data (a hand, a registration) have their own tests.
+import assert from "node:assert/strict";
+import { after, afterEach, before, describe, it } from "node:test";
+
+import { startSite } from "../server.mjs";
+import { API, ROOT, button, freshTree, launch, openApp, saveOpenPages, screenText, seeText, signIn, tap, tapButton } from "../support.mjs";
+
+const LIVE = "test-live-ongoing";
+const NAME = "Test - Live ongoing tournament";
+
+describe("Player web: every screen", () => {
+  let site;
+  let browser;
+
+  before(async () => {
+    site = await startSite({ root: ROOT, api: API });
+    browser = await launch();
+  });
+  afterEach(async (t) => saveOpenPages(t.name));
+  after(async () => {
+    await browser?.close();
+    await site?.close();
+  });
+
+  /** The tournament on a wide screen, where the top bar has Rules and More. */
+  const openTournament = async (account) => {
+    const page = await openApp(browser, site.url, `/t/${LIVE}`, { phone: false });
+    if (account) {
+      await signIn(page, account);
+      await tapButton(page, "Later");
+      await freshTree(page, button(page, "Tables"));
+    }
+    await button(page, "Tables").waitFor();
+    return page;
+  };
+
+  it("every tab of a tournament shows its content", { timeout: 120_000 }, async () => {
+    const page = await openTournament();
+    await seeText(page, "Table 1");
+    await tapButton(page, "Ranking");
+    for (const tab of ["Chicken", "Highest", "Payout", "Best table"]) await button(page, tab).waitFor();
+    await button(page, "Share").waitFor();
+    await tapButton(page, "Players");
+    await seeText(page, "CARMEN ALVAREZ");
+    await tapButton(page, "Teams");
+    await seeText(page, "Aces");
+    await tapButton(page, "Stats");
+    await seeText(page, "Won by self-draw");
+    await seeText(page, "Records");
+    await tapButton(page, "Info");
+    await seeText(page, "Eskalerria");
+    await seeText(page, "Registration and breakfast");
+    await page.context().close();
+  });
+
+  it("a table shows its players and hands, and a player opens its tables", { timeout: 120_000 }, async () => {
+    const page = await openTournament();
+    await tap(page.getByRole("button", { name: /^Position 1, Position 2/ }).first());
+    await seeText(page, "IRENE LOPEZ 140");
+    await button(page, "Details").waitFor();
+    await seeText(page, "Self-draw");
+    await tapButton(page, "Position 1");
+    await page.waitForTimeout(2000);
+    await freshTree(page, button(page, "Results"));
+    await seeText(page, "EMA 10000141");
+    await seeText(page, "Round 2 - Table 6");
+    await page.context().close();
+  });
+
+  it("More opens the draw, the apps and the credits", { timeout: 120_000 }, async () => {
+    const page = await openTournament();
+    await tapButton(page, "More");
+    for (const item of ["Support", "Privacy"]) await button(page, item).waitFor();
+    await tapButton(page, "How does the draw work?");
+    await seeText(page, "How the draw works");
+    await tapButton(page, "Close");
+
+    await freshTree(page, button(page, "More"));
+    await tapButton(page, "More");
+    await tapButton(page, "Get the app");
+    await seeText(page, "MTS apps");
+    for (const app of ["Android Google Play", "iPhone and iPad App Store", "Windows Windows 10 and 11"]) await button(page, app).waitFor();
+    await tapButton(page, "Close");
+
+    await freshTree(page, button(page, "More"));
+    await tapButton(page, "More");
+    await tapButton(page, "Credits");
+    await seeText(page, "By Martin Persson.");
+    await page.context().close();
+  });
+
+  it("Rules opens the combinations", { timeout: 120_000 }, async () => {
+    const page = await openTournament();
+    await tapButton(page, "Rules");
+    await button(page, "Green Book").waitFor();
+    await tapButton(page, "Combinations");
+    await page.waitForTimeout(2000);
+    await freshTree(page, button(page, "Fold all"));
+    await seeText(page, "Pure double chow");
+    await button(page, "1 point (13)").waitFor();
+
+    await page.context().close();
+  });
+
+  it("Rules opens the penalties", { timeout: 120_000 }, async () => {
+    const page = await openTournament();
+    await tapButton(page, "Rules");
+    await tapButton(page, "Penalties overview");
+    await page.waitForTimeout(2000);
+    await freshTree(page);
+    await seeText(page, "Warning and progressive penalty");
+    await page.context().close();
+  });
+
+  it("the support form and the page of the apps open by their address", { timeout: 120_000 }, async () => {
+    const page = await openApp(browser, site.url, "/support", { phone: false });
+    await seeText(page, "Write to us and we will answer you by email.");
+    await button(page, "Send").waitFor();
+    assert.equal(await page.getByRole("textbox").count() >= 3, true, "the form has its fields");
+
+    await page.goto(`${site.url}/download`);
+    await seeText(page, "Get the app");
+    for (const app of ["Android Google Play", "Mac Apple Silicon", "Mac Intel"]) await button(page, app).waitFor();
+    await page.context().close();
+  });
+
+  it("a signed-in player sees its tournaments, its stats, its profile and its results", { timeout: 180_000 }, async () => {
+    const page = await openApp(browser, site.url, "/", { phone: false });
+    await signIn(page, "seated@e2e.test");
+    await tapButton(page, "Later");
+    await freshTree(page, button(page, "In play"));
+    await seeText(page, NAME);
+    await seeText(page, "PLAYING");
+    await button(page, "Go to my table").waitFor();
+
+    await tapButton(page, "Stats");
+    await seeText(page, "Win rate");
+    await seeText(page, "Shared tables");
+
+    await freshTree(page, button(page, "In play"));
+    await tapButton(page, "No photo");
+    await seeText(page, "Profile");
+    // The end of the dialog is out of view: those buttons are only in the tree.
+    for (const it of ["Light", "Dark", "System", "Edit photo", "Save", "Delete my account", "Logout"]) {
+      assert.ok(await page.getByRole("button", { name: it, exact: true }).count(), `${it} is in the profile`);
+    }
+    await tapButton(page, "Close");
+
+    await page.goto(`${site.url}/t/${LIVE}`);
+    await button(page, "More").waitFor();
+    await tapButton(page, "More");
+    await tapButton(page, "My results");
+    await page.waitForTimeout(2000);
+    await freshTree(page, button(page, "My results"));
+    await seeText(page, "Rank after each round");
+    assert.match(await screenText(page), /ELENA MARTIN/);
+    await page.context().close();
+  });
+});
