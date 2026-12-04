@@ -116,6 +116,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     // kotlin.test.Test of the shared tests is org.junit.Test on Android.
     androidTestImplementation(libs.kotlin.test.junit)
+    androidTestImplementation(libs.kotlinx.datetime)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     "stagingImplementation"(libs.androidx.compose.ui.test.manifest)
     // The one Android app of the suite holds both applications. See SuiteRoot.
