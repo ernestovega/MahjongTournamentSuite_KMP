@@ -2,6 +2,7 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -117,6 +118,34 @@ class PlayerRegistrationTest : PlayerE2eTest() {
      */
     @Test
     fun anAccountWithoutAnEmaNumberRegistersWithItPending() = e2e {
+        registerWithoutEmaNumber()
+    }
+
+    /**
+     * The federation gave the number later: "I have my EMA number" finds it in the EMA registry and the registration
+     * moves to it, with the name of the registry. Cancel of the picked number goes back to the search.
+     */
+    @Test
+    fun theEmaNumberThatCameLaterIsWrittenInTheRegistration() = e2e {
+        registerWithoutEmaNumber()
+        c.onNodeWithTag("registration-ema-number").performScrollTo()
+        c.onNodeWithTag("registration-ema-number").performClick()
+        c.waitForText("My EMA number")
+        c.onNodeWithTag("registration-ema-number-save").assertIsNotEnabled()
+        c.onNodeWithTag("registration-ema-number-field").performTextInputText("10000119")
+        c.onNode(hasText(CARMEN, substring = true, ignoreCase = true) and hasClickAction() and !hasSetTextAction()).performClick()
+        // Cancel of the picked number goes back to the search, with what it had.
+        c.onNodeWithTag("registration-ema-number-change").performClick()
+        c.onNodeWithTag("registration-ema-number-field").performTextReplacementText("10000119")
+        c.onNode(hasText(CARMEN, substring = true, ignoreCase = true) and hasClickAction() and !hasSetTextAction()).performClick()
+        c.onNodeWithTag("registration-ema-number-save").performClick()
+        c.waitForText("Your EMA number is saved, and the organization knows.")
+        c.clickLastButton("Close")
+        c.waitForNoText("EMA pending")
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasText(CARMEN, substring = true, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun registerWithoutEmaNumber() {
         openRegistrations(E2eAccounts.STRANGER)
         c.waitForText("Your account has no EMA number.", substring = true)
         c.clickButton("I have no EMA number")
@@ -139,5 +168,6 @@ class PlayerRegistrationTest : PlayerE2eTest() {
 
     private companion object {
         const val NAME = "Test - Player registration UI"
+        const val CARMEN = "Carmen ALVAREZ"
     }
 }
