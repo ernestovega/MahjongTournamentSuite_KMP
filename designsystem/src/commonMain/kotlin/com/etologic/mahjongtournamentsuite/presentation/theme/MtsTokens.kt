@@ -152,6 +152,11 @@ data class MtsColors(
     val onHeader: Color,
     val onHeaderMuted: Color,
     /**
+     * The fill of the selected item of a list, such as my row in a table, with white text on it: the button green in
+     * the light theme, the darker green of the top bar in the dark one (Ernesto, 2026-12-04).
+     */
+    val selection: Color,
+    /**
      * The name of the suite over the logo of the sign-in screen: the darkest grey of the palette.
      * In the dark theme it is white, like the logo, because the grey would not show on the dark background.
      */
@@ -220,6 +225,7 @@ internal val LightMtsColors = MtsColors(
     header = MahjongGreenDark,
     onHeader = Color.White,
     onHeaderMuted = Color.White.copy(alpha = 0.85f),
+    selection = MahjongGreen,
     brandTitle = AppDarkGraySurface,
     levels = LevelColorsByLevel,
 )
@@ -230,6 +236,7 @@ internal val DarkMtsColors = LightMtsColors.copy(
     gain = MahjongGreenLight,
     changed = MahjongGreenDarker,
     header = MahjongGreenDarker,
+    selection = MahjongGreenDarker,
     info = Color(0xFF4D9BFF),
     brandTitle = Color.White,
 )

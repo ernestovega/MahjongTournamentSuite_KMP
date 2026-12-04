@@ -617,8 +617,8 @@ internal fun TableSummaryCard(
                         .clip(MaterialTheme.shapes.medium)
                         .background(
                             when {
-                                // My row: the button green with white text, no pale green (Ernesto, 2026-12-04).
-                                highlighted -> colors.primary
+                                // My row: the green of a selected item with white text, no pale green (Ernesto, 2026-12-04).
+                                highlighted -> MtsTheme.colors.selection
                                 // The other members of my team: the grey of the containers.
                                 teammate -> colors.surfaceVariant
                                 else -> Color.Transparent

@@ -75,6 +75,7 @@ fun MtsCatalog(modifier: Modifier = Modifier) {
                 Swatch("medalBronze", colors.medalBronze, colors.onMedal)
                 Swatch("firstPlace", colors.firstPlaceHighlight, colors.onMedal)
                 Swatch("header", colors.header, colors.onHeader)
+                Swatch("selection", colors.selection, colors.onHeader)
                 colors.levels.forEachIndexed { index, c ->
                     Swatch("level ${index + 1}", c.fill, c.content, border = c.rim)
                 }
