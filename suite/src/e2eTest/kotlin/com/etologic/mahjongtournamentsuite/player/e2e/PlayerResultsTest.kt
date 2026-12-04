@@ -2,10 +2,12 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.Test
 
 /**
@@ -40,7 +42,7 @@ class PlayerResultsTest : PlayerE2eTest() {
     fun theTournamentChoiceOpensTheStatisticsOfAllTournaments() = e2e {
         openMyResults()
         // The choice of the tournament, not the title: both show its name.
-        c.onAllNodes(hasText(LIVE, substring = true) and hasClickAction()).onFirst().performClick()
+        c.onAllNodes(hasText(LIVE, substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         c.clickLastButton("All")
         c.waitForNoText("Rank after each round")
         c.waitForText("Stats")
