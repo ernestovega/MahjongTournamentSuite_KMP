@@ -63,6 +63,20 @@ object E2eApi {
         check(reply.status == 200) { "Setting the slot emails failed: ${reply.status} ${reply.body}" }
     }
 
+    /** Empties the log of the App errors screen. */
+    fun clearErrors() {
+        val reply = call("DELETE", "${E2E_BACKEND_URL.removeSuffix("/api")}/__e2e/errors")
+        check(reply.status == 200) { "Emptying the error log failed: ${reply.status} ${reply.body}" }
+    }
+
+    /** Sends an error report as an app does. */
+    fun reportError(app: String, platform: String, kind: String, errorType: String, message: String) {
+        val body = """{"app":"$app","platform":"$platform","kind":"$kind","env":"prod","appVersion":"1.0.0","errorType":"$errorType",""" +
+            """"area":"E2eArea","message":"$message","stackTrace":"$errorType: $message\n\tat e2e.Frame.one(Frame.kt:1)"}"""
+        val reply = call("POST", "/telemetry/errors", body = body)
+        check(reply.status == 204) { "The report was refused: ${reply.status} ${reply.body}" }
+    }
+
     fun clearEmails() {
         call("DELETE", "${E2E_BACKEND_URL.removeSuffix("/api")}/__e2e/mail")
     }

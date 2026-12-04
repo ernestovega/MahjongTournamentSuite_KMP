@@ -250,6 +250,16 @@ async function main(): Promise<void> {
       res.status(500).json({ error: String(error) });
     }
   });
+  // Tests of the App errors screen call this to start and end with an empty log.
+  app.delete("/__e2e/errors", async (_req, res) => {
+    try {
+      await db.recursiveDelete(db.collection("errorGroups"));
+      res.status(200).json({ ok: true });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
   // Tests call this to get back the original data of some tournaments, for example after they changed a table.
   app.post("/__e2e/reset", async (req, res) => {
     try {
