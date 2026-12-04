@@ -53,7 +53,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.Placeholder
@@ -612,19 +611,16 @@ internal fun TableSummaryCard(
             seats.forEachIndexed { position, seat ->
                 val highlighted = seat.slotId != null && seat.slotId == highlightSlot
                 val teammate = !highlighted && view.isTeammate(seat.slotId)
+                val ink = if (highlighted) colors.onPrimary else colors.onSurface
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(MaterialTheme.shapes.medium)
                         .background(
                             when {
-                                highlighted -> colors.primaryContainer.copy(alpha = 0.45f)
-                                // A darker tone of the same green marks the other members of my team.
-                                // The light theme uses the primary green, because the other color has the tone of the card there.
-                                teammate -> if (colors.background.luminance() < 0.5f) {
-                                    colors.onPrimaryContainer.copy(alpha = 0.2f)
-                                } else {
-                                    colors.primary.copy(alpha = 0.3f)
-                                }
+                                // My row: the button green with white text, no pale green (Ernesto, 2026-12-04).
+                                highlighted -> colors.primary
+                                // The other members of my team: the grey of the containers.
+                                teammate -> colors.surfaceVariant
                                 else -> Color.Transparent
                             },
                         )
@@ -644,7 +640,7 @@ internal fun TableSummaryCard(
                         style = MaterialTheme.typography.bodyLarge,
                         // The names of the players are always bold.
                         fontWeight = FontWeight.Bold,
-                        color = colors.onSurface,
+                        color = ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -653,14 +649,14 @@ internal fun TableSummaryCard(
                         Surface(
                             shape = MtsTheme.shapes.pill,
                             color = Color.Transparent,
-                            border = BorderStroke(1.5.dp, colors.onSurface),
+                            border = BorderStroke(1.5.dp, ink),
                         ) {
                             Text(
                                 formatPoints(seat.points),
                                 Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = 2.dp),
                                 style = MaterialTheme.typography.titleMedium.inTextFont(),
                                 fontWeight = FontWeight.Bold,
-                                color = colors.onSurface,
+                                color = ink,
                                 maxLines = 1,
                             )
                         }
@@ -670,7 +666,7 @@ internal fun TableSummaryCard(
                         Modifier.width(56.dp),
                         style = MaterialTheme.typography.titleLarge.inTextFont(),
                         fontWeight = FontWeight.Bold,
-                        color = colors.onSurface,
+                        color = ink,
                         textAlign = TextAlign.End,
                         maxLines = 1,
                     )

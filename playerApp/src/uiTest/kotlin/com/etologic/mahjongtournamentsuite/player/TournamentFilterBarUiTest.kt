@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -29,8 +30,7 @@ import kotlin.test.assertTrue
 class TournamentFilterBarUiTest {
     private var filter by mutableStateOf(TournamentFilter())
 
-    /** A text button on a wide screen, an icon on a phone. */
-    private val clearButton = hasText("Clear filters") or hasContentDescription("Clear filters")
+    private val clearButton = hasText("Clear filters")
 
     private val tournaments = listOf(
         Tournament(id = "a", name = "Madrid Open", isTeams = false, numPlayers = 16, numRounds = 4, hostCountry = "ESP", eventStartDate = "2026-05-01"),
@@ -39,7 +39,7 @@ class TournamentFilterBarUiTest {
 
     private fun ComposeUiTest.show(signedIn: Boolean) = setContent {
         MtsTheme(useDarkTheme = false) {
-            // The width of a phone: the three dropdowns still share one row.
+            // The width of a phone.
             Box(Modifier.width(360.dp)) {
                 TournamentFilterBar(filter = filter, onChange = { filter = it }, tournaments = tournaments, signedIn = signedIn)
             }
@@ -50,16 +50,15 @@ class TournamentFilterBarUiTest {
     private fun ComposeUiTest.pick(field: String, option: String) {
         onNodeWithText(field).performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(option) and !hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasText(option) and !hasSetTextAction()).performClick()
+        onAllNodes(hasText(option) and !hasSetTextAction()).onLast().performClick()
         waitForIdle()
     }
 
     @Test
-    fun aGuestHasNoMyTournamentsChipAndNoKindChips() = runComposeUiTest {
+    fun aGuestHasNoMyTournamentsChip() = runComposeUiTest {
         show(signedIn = false)
         onNodeWithText("My tournaments").assertDoesNotExist()
-        onNodeWithText("Individual").assertDoesNotExist()
-        onNodeWithText("Teams").assertDoesNotExist()
+        onNodeWithText("Filters").assertExists()
     }
 
     @Test
@@ -72,21 +71,25 @@ class TournamentFilterBarUiTest {
     }
 
     @Test
-    fun theStatusCountryAndYearAreDropdownsInOneRowAndClearResetsEverything() = runComposeUiTest {
+    fun theStatusCountryAndYearAreChosenInTheDialogAndShowAsChipsThatRemoveThem() = runComposeUiTest {
         show(signedIn = false)
         onNode(clearButton).assertDoesNotExist()
-        val status = onNodeWithText("Status").fetchSemanticsNode().boundsInRoot
-        val country = onNodeWithText("Country").fetchSemanticsNode().boundsInRoot
-        val year = onNodeWithText("Year").fetchSemanticsNode().boundsInRoot
-        assertTrue(status.right <= country.left && country.right <= year.left, "status, country, year")
-        assertEquals(status.top, country.top, "the same row")
-        assertEquals(country.top, year.top, "the same row")
+        onNodeWithText("Filters").performClick()
+        waitForText("Filter the tournaments")
         pick("Status", "Finished")
         pick("Country", "ITA")
         pick("Year", "2025")
+        // Nothing changes until Apply.
+        assertEquals(TournamentFilter(), filter)
+        onNodeWithText("Apply").performClick()
+        waitForIdle()
         assertEquals(TournamentStatus.FINISHED, filter.status)
         assertEquals("ITA", filter.country)
         assertEquals(2025, filter.year)
+        onNodeWithText("Filters 3").assertExists()
+        onNode(hasContentDescription("Remove the filter 2025")).performClick()
+        waitForIdle()
+        assertEquals(null, filter.year)
         onNode(clearButton).performClick()
         waitForIdle()
         assertEquals(TournamentFilter(), filter)
@@ -94,7 +97,7 @@ class TournamentFilterBarUiTest {
     }
 
     @Test
-    fun theSearchFieldSetsTheQueryAndItsButtonEmptiesIt() = runComposeUiTest {
+    fun theSearchFieldSetsTheQueryAndClearEmptiesIt() = runComposeUiTest {
         show(signedIn = false)
         onNode(hasSetTextAction()).performTextInput("madrid")
         waitForIdle()
@@ -105,15 +108,15 @@ class TournamentFilterBarUiTest {
     }
 
     @Test
-    fun myTournamentsAndClearAreOnTheRowOfTheSearchField() = runComposeUiTest {
+    fun theFiltersButtonIsOnTheRowOfTheSearchField() = runComposeUiTest {
         show(signedIn = true)
-        filter = TournamentFilter(query = "madrid")
-        waitForIdle()
         val search = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+        val filters = onNodeWithText("Filters").fetchSemanticsNode().boundsInRoot
         val mine = onNodeWithText("My tournaments").fetchSemanticsNode().boundsInRoot
-        val clear = onNode(clearButton).fetchSemanticsNode().boundsInRoot
-        assertTrue(search.right <= mine.left && mine.right <= clear.left, "search, my tournaments, clear")
-        assertTrue(mine.top < search.bottom && mine.bottom > search.top, "my tournaments on the search row")
-        assertTrue(clear.top < search.bottom && clear.bottom > search.top, "clear on the search row")
+        assertTrue(search.right <= filters.left, "search, filters")
+        assertTrue(filters.top < search.bottom && filters.bottom > search.top, "filters on the search row")
+        assertTrue(mine.top >= search.bottom, "my tournaments under the search")
     }
+
+    private fun ComposeUiTest.waitForText(text: String) = waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 }

@@ -205,6 +205,11 @@
     <string name="filter_year">Año</string>
     <string name="filter_all_years">Todos</string>
     <string name="filter_clear">Quitar filtros</string>
+    <string name="filter_button">Filtros</string>
+    <string name="filter_button_count">Filtros %1$d</string>
+    <string name="filter_dialog_title">Filtrar los torneos</string>
+    <string name="filter_apply">Aplicar</string>
+    <string name="filter_chip_remove">Quitar el filtro %1$s</string>
     <string name="filter_status">Estado</string>
     <string name="filter_all_statuses">Todos</string>
     <string name="sign_in_needed_title">Inicia sesión para ver lo tuyo</string>

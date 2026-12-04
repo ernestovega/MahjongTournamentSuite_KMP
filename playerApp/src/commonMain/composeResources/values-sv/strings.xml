@@ -205,6 +205,11 @@
     <string name="filter_year">År</string>
     <string name="filter_all_years">Alla</string>
     <string name="filter_clear">Rensa filter</string>
+    <string name="filter_button">Filter</string>
+    <string name="filter_button_count">Filter %1$d</string>
+    <string name="filter_dialog_title">Filtrera turneringarna</string>
+    <string name="filter_apply">Använd</string>
+    <string name="filter_chip_remove">Ta bort filtret %1$s</string>
     <string name="filter_status">Status</string>
     <string name="filter_all_statuses">Alla</string>
     <string name="sign_in_needed_title">Logga in för att se dina</string>

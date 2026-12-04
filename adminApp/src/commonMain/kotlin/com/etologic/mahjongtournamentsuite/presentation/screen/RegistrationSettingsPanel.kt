@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
@@ -59,7 +58,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.reg_add
 import mahjongtournamentsuite.adminapp.generated.resources.reg_close_action
 import mahjongtournamentsuite.adminapp.generated.resources.reg_closes_label
 import mahjongtournamentsuite.adminapp.generated.resources.reg_closes_on_optional
@@ -353,14 +351,5 @@ private fun InlineEditor(onCancel: () -> Unit, onSave: () -> Unit, saveEnabled: 
                 ButtonText(stringResource(Res.string.reg_save), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
             }
         }
-    }
-}
-
-/** Add a person, alone: the list is empty, so there is no search beside it. */
-@Composable
-internal fun AddPersonButton(busy: Boolean, onAdd: () -> Unit, modifier: Modifier = Modifier) {
-    FocusedButton(onClick = onAdd, enabled = !busy, modifier = modifier) {
-        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-        ButtonText(stringResource(Res.string.reg_add), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
     }
 }
