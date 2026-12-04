@@ -4,17 +4,25 @@ package com.etologic.mahjongtournamentsuite.e2e
 object E2eRegistrationTournament {
     private val token by lazy { E2eApi.signIn(E2eAccounts.ADMIN) }
 
-    /** Makes the tournament [name] with [maxPlayers] places, after removing any earlier one, and returns its id. */
-    fun create(name: String, maxPlayers: Int = 4): String {
+    /**
+     * Makes the tournament [name] with [maxPlayers] places, after removing any earlier one, and returns its id. [extras]
+     * are the extra options of its form, as the JSON of the API, with a fee of 30 €.
+     */
+    fun create(name: String, maxPlayers: Int = 4, isTeams: Boolean = false, extras: List<String> = emptyList()): String {
         E2eApi.deleteTournamentsNamed(name)
         val body = """{"name":"$name","shortName":"E2E REG","organizerIds":["seed-org-test-club"],"eventStartDate":"2027-02-20",""" +
             """"eventEndDate":"2027-02-21","hostCountry":"ES","hostCity":"Madrid","venueName":"Club","venueAddress":"Calle 1",""" +
-            """"contactEmail":"org@example.test","isTeams":false,"numRounds":2,"roundSchedules":[{"roundId":1,"date":"2027-02-20",""" +
+            """"contactEmail":"org@example.test","isTeams":$isTeams,"numRounds":2,"roundSchedules":[{"roundId":1,"date":"2027-02-20",""" +
             """"startTime":"11:00"},{"roundId":2,"date":"2027-02-20","startTime":"12:00"}],"timeZone":"Europe/Madrid",""" +
             """"registration":{"maxPlayers":$maxPlayers,"closesOn":null,"slug":"e2e-reg-${currentTimeMillis() % 1_000_000}"}}"""
         val reply = E2eApi.call("POST", "/tournaments", token, body)
         check(reply.status in 200..299) { "The tournament was not created: ${reply.status} ${reply.body}" }
-        return reply.json().getString("id")
+        val id = reply.json().getString("id")
+        if (extras.isNotEmpty()) {
+            val options = E2eApi.call("PUT", "/tournaments/$id/registration-options", token, """{"feeCents":3000,"currency":"EUR","extras":[${extras.joinToString(",")}]}""")
+            check(options.status in 200..299) { "The options were not saved: ${options.status} ${options.body}" }
+        }
+        return id
     }
 
     /** Registers the EMA player [emaId], with no email to the person. */

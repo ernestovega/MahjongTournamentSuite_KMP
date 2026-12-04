@@ -1,0 +1,99 @@
+@file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+
+package com.etologic.mahjongtournamentsuite.player.e2e
+
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import com.etologic.mahjongtournamentsuite.e2e.E2eRegistrationTournament
+import kotlin.test.AfterTest
+import kotlin.test.Test
+
+/**
+ * What a player answers when registering besides the details: the extra options of the organizer (lunch, menu, days,
+ * a text), and in a team tournament the team, which the captain creates, names and fills. The test makes its own
+ * tournament through the API. done@e2e.test (EMA 10000141) registers.
+ */
+class PlayerRegistrationOptionsTest : PlayerE2eTest() {
+    private var tournamentId = ""
+
+    @AfterTest
+    fun removeTheTournament() = onlyWithBackend { E2eApi.deleteTournamentsNamed(NAME) }
+
+    private fun openRegistrations(isTeams: Boolean = false, extras: List<String> = emptyList(), registered: List<String> = emptyList()) {
+        tournamentId = E2eRegistrationTournament.create(NAME, maxPlayers = 8, isTeams = isTeams, extras = extras)
+        registered.forEach { E2eRegistrationTournament.add(tournamentId, it) }
+        start(E2eAccounts.DONE, ready = "My tournaments")
+        c.clickButton("All")
+        c.openTournament(NAME)
+        c.waitForText("Do you want to play?")
+    }
+
+    private fun tag(tag: String) = c.onNodeWithTag(tag).performScrollTo()
+
+    @Test
+    fun theExtraOptionsAreAnsweredWhenRegistering() = e2e {
+        openRegistrations(extras = listOf(LUNCH, MENU, DAYS, ARRIVAL))
+        c.clickButton("Register")
+        c.waitForText("Lunch")
+        c.waitForText("Required")
+        tag("extra-lunch-yes").performClick()
+        tag("extra-menu-fish").performClick()
+        tag("extra-days-sat").performClick()
+        tag("extra-days-sun").performClick()
+        tag("extra-arrival-text").performTextInput("Friday night")
+        // The text field keeps the focus: the button is pressed through its tag.
+        tag("registration-submit").performClick()
+        c.waitForText("You are registered", substring = true)
+        c.clickLastButton("Close")
+        val answers = E2eRegistrationTournament.registration(tournamentId, DONE_EMA).getJSONObject("extras")
+        check(answers.getJSONObject("lunch").getJSONArray("optionIds").getString(0) == "yes") { "Lunch: $answers" }
+        check(answers.getJSONObject("menu").getJSONArray("optionIds").getString(0) == "fish") { "Menu: $answers" }
+        check(answers.getJSONObject("days").getJSONArray("optionIds").length() == 2) { "Days: $answers" }
+        check(answers.getJSONObject("arrival").getString("text") == "Friday night") { "Arrival: $answers" }
+    }
+
+    @Test
+    fun theCaptainCreatesTheTeamAndAddsAndRemovesAMember() = e2e {
+        openRegistrations(isTeams = true, registered = listOf(MEMBER))
+        c.clickButton("Register")
+        c.clickLastButton("Confirm")
+        c.waitForText("You are registered", substring = true)
+        c.clickLastButton("Close")
+        c.clickButton("My registration")
+        c.waitForText("A team has 4 people.", substring = true)
+        c.field("Team name").performTextInputText("Zz Captains")
+        c.clickButton("Create the team")
+        c.waitForText("(captain)", substring = true)
+        c.field("Add a member").performTextInputText(MEMBER)
+        c.clickLastButton("Add a member")
+        c.waitForText("Carmen ALVAREZ", substring = true)
+        c.waitUntil(timeoutMillis = 30_000) { team()?.getJSONArray("members")?.length() == 2 }
+        c.clickButton("Remove")
+        c.waitUntil(timeoutMillis = 30_000) { team()?.getJSONArray("members")?.length() == 1 }
+        c.field("Team name").performTextReplacementText("Zz Renamed")
+        c.clickButton("Rename the team")
+        c.waitUntil(timeoutMillis = 30_000) { team()?.getString("name") == "Zz Renamed" }
+        c.clickButton("Leave the team")
+        c.waitUntil(timeoutMillis = 30_000) { team() == null }
+    }
+
+    private fun team(): org.json.JSONObject? {
+        val teams = E2eApi.call("GET", "/public/tournaments/$tournamentId/registrations").json().getJSONArray("teams")
+        return (0 until teams.length()).map { teams.getJSONObject(it) }.firstOrNull { team ->
+            val members = team.getJSONArray("members")
+            (0 until members.length()).any { members.getString(it) == DONE_EMA }
+        }
+    }
+
+    private companion object {
+        const val NAME = "Test - Player registration options UI"
+        const val DONE_EMA = "10000141"
+        const val MEMBER = "10000119"
+        const val LUNCH = """{"id":"lunch","title":"Lunch","type":"YES_NO","required":true,"options":[{"id":"yes","label":"","priceCents":1500},{"id":"no","label":"","priceCents":0}]}"""
+        const val MENU = """{"id":"menu","title":"Menu","type":"ONE","options":[{"id":"meat","label":"Meat","priceCents":0},{"id":"fish","label":"Fish","priceCents":0}]}"""
+        const val DAYS = """{"id":"days","title":"Days","type":"MANY","options":[{"id":"sat","label":"Saturday","priceCents":0},{"id":"sun","label":"Sunday","priceCents":0}]}"""
+        const val ARRIVAL = """{"id":"arrival","title":"Arrival","type":"TEXT","options":[]}"""
+    }
+}
