@@ -103,7 +103,7 @@ class RegistrationsFlowTest : AdminE2eTest() {
         c.clickLastButton("Make the draw")
         c.waitUntil(timeoutMillis = 120_000) {
             val players = E2eApi.call("GET", "/public/tournaments/$tournamentId/players").json().optJSONArray("players")
-            players != null && (0 until players.length()).count { players.getJSONObject(it).optString("assignedEmaId").isNotEmpty() } == 16
+            players != null && (0 until players.length()).count { players.getJSONObject(it).let { slot -> !slot.isNull("assignedEmaId") && slot.optString("assignedEmaId").isNotEmpty() } } == 16
         }
         // The tournament works as usual: it opens on its rounds.
         c.waitForTournamentScreen(timeoutMs = 60_000)

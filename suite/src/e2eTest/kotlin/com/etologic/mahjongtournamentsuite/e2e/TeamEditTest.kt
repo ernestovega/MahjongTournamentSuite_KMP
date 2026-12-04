@@ -90,7 +90,10 @@ class TeamEditTest : AdminE2eTest() {
         clearSlot()
         c.waitForText("1 - Not assigned")
         c.clickButton("Save team")
-        c.waitUntil(timeoutMillis = 30_000) { slot(1).optString("assignedEmaId").isEmpty() }
+        c.waitUntil(timeoutMillis = 30_000) {
+            // Android's org.json gives "null" for a null value: isNull says it on every platform.
+            slot(1).let { it.isNull("assignedEmaId") || it.optString("assignedEmaId").isEmpty() }
+        }
     }
 
     @Test

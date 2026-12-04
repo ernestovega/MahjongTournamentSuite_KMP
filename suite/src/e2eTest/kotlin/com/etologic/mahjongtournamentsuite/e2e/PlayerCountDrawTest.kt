@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 /**
@@ -18,6 +19,10 @@ import kotlin.test.Test
  * the new draw itself. The team tournament of the seed that has not started gets its data back at the end.
  */
 class PlayerCountDrawTest : AdminE2eTest() {
+    /** A draw of an earlier test can still be saving when its reset runs: each test starts from the seed. */
+    @BeforeTest
+    fun freshData() = onlyWithBackend { E2eApi.reset(UPCOMING_ID) }
+
     @AfterTest
     fun restoreData() = onlyWithBackend { E2eApi.reset(UPCOMING_ID) }
 
