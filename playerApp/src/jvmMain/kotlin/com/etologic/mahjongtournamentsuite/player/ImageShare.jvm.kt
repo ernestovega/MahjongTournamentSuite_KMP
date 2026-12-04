@@ -15,7 +15,7 @@ internal actual fun ImageBitmap.encodePng(): ByteArray =
     Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes ?: error("The image cannot be encoded.")
 
 /** The save dialog of a shared image: the chosen file, or null when it was cancelled. Tests replace it. */
-internal var chooseImageFile: (title: String, fileName: String) -> File? = ::systemImageSaveDialog
+var chooseImageFile: (title: String, fileName: String) -> File? = ::systemImageSaveDialog
 
 @NativeDesktopWindow
 private fun systemImageSaveDialog(title: String, fileName: String): File? {
