@@ -832,6 +832,8 @@ private fun TournamentTableRow(
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // Two lines, so a range of two dates is not cut on a narrow window.
+            maxLines = 2,
         )
         Row(
             modifier = Modifier.weight(FeaturesGroupWeight).widthIn(min = featuresGroupMinWidth(cellMinWidth)),
@@ -993,7 +995,8 @@ private fun Tournament.playersLabel(): String {
     return settings.confirmed.toString() + (settings.maxPlayers?.let { " / $it" } ?: "") + (if (settings.waiting > 0) " (+${settings.waiting})" else "")
 }
 
-private fun tournamentDateRange(tournament: Tournament): String = formatLocalizedDateRange(tournament.eventStartDate, tournament.eventEndDate) ?: "—"
+// Each date keeps its words together, so a range that takes two lines breaks between the two dates.
+private fun tournamentDateRange(tournament: Tournament): String = formatLocalizedDateRange(tournament.eventStartDate, tournament.eventEndDate)?.split(" - ")?.joinToString(" - ") { it.replace(' ', '\u00A0') } ?: "—"
 
 @Composable
 private fun RowScope.TournamentCountryCell(

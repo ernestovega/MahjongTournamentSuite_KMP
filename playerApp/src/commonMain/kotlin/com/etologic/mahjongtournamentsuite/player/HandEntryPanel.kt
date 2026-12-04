@@ -612,7 +612,8 @@ fun HandEntryPanel(
                             ) { ButtonText(stringResource(Res.string.entry_confirm_save)) }
                             // Edit goes back to the score of a win. A draw has nothing to edit. Cancel ends the entry.
                             if (!isDraw) {
-                                TextButton(enabled = !saving, onClick = {
+                                // Edit is a secondary step back, outlined like Back (Ernesto, 2026-12-01).
+                                OutlinedButton(enabled = !saving, onClick = {
                                     preview = null
                                     message = null
                                 }) { ButtonText(stringResource(Res.string.entry_edit)) }
@@ -689,7 +690,7 @@ fun HandEntryPanel(
                                     }
                                 },
                             ) { ButtonText(stringResource(Res.string.entry_confirm_save)) }
-                            TextButton(enabled = !saving, onClick = {
+                            OutlinedButton(enabled = !saving, onClick = {
                                 penaltyReview = false
                                 message = null
                             }) { ButtonText(stringResource(Res.string.entry_edit)) }
