@@ -121,7 +121,8 @@ describe("Player web: every screen", () => {
 
     await page.goto(`${site.url}/download`);
     await seeText(page, "Get the app");
-    for (const app of ["Android Google Play", "Mac Apple Silicon", "Mac Intel"]) await button(page, app).waitFor();
+    // The app of the device of the browser comes first and bigger (WebKit says Mac): only the names are the same.
+    for (const app of ["Android", "iPhone and iPad", "Windows", "Linux"]) await seeText(page, app);
     await page.context().close();
   });
 
