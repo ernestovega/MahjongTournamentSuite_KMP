@@ -24,6 +24,22 @@ describe("account requests of malformed documents", () => {
     );
   });
 
+  it("drops the open requests of an account that no longer exists", async () => {
+    setMailTransportForTests(async () => {});
+    try {
+      const target = await auth.createUser({});
+      const requester = await auth.createUser({});
+      const request = await createAccountRequest({ kind: "DISABLE", targetUid: target.uid, reason: "gone", requestedByUid: requester.uid });
+      assert.ok((await listPendingAccountRequests()).some((item) => item.id === request.id));
+      await auth.deleteUser(target.uid);
+      assert.ok(!(await listPendingAccountRequests()).some((item) => item.id === request.id));
+      assert.equal((await db.doc(`accountRequests/${request.id}`).get()).exists, false);
+      await auth.deleteUser(requester.uid);
+    } finally {
+      setMailTransportForTests(null);
+    }
+  });
+
   it("saves a request about and by accounts without an email, and keeps one open request of each kind", async () => {
     setMailTransportForTests(async () => {});
     try {

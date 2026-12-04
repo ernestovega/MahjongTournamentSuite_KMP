@@ -100,8 +100,27 @@ export async function createAccountRequest(params: {
 
 export async function listPendingAccountRequests(): Promise<AccountRequest[]> {
   const snapshot = await db.collection(COLLECTION).where("status", "==", "PENDING").get();
-  return snapshot.docs.map((document) => toRequest(document.id, document.data()))
+  const requests = snapshot.docs.map((document) => toRequest(document.id, document.data()));
+  // An account deleted in another way leaves its requests behind: nothing is left to approve, so they go away.
+  const gone = await missingAccounts([...new Set(requests.map((request) => request.targetUid).filter((uid) => uid !== ""))]);
+  if (gone.size > 0) {
+    const writer = db.bulkWriter();
+    requests.filter((request) => gone.has(request.targetUid)).forEach((request) => void writer.delete(db.doc(`${COLLECTION}/${request.id}`)));
+    await writer.close();
+  }
+  return requests.filter((request) => !gone.has(request.targetUid))
     .sort((left, right) => right.createdAtMs - left.createdAtMs);
+}
+
+/** The uids of [uids] that have no account any more. */
+async function missingAccounts(uids: string[]): Promise<Set<string>> {
+  const missing = new Set<string>();
+  // getUsers takes at most 100 identifiers at a time.
+  for (let start = 0; start < uids.length; start += 100) {
+    const result = await auth.getUsers(uids.slice(start, start + 100).map((uid) => ({ uid })));
+    result.notFound.forEach((identifier) => missing.add((identifier as { uid: string }).uid));
+  }
+  return missing;
 }
 
 /** Marks a pending request approved or rejected. The caller runs the disable or the delete of an approved one. */
