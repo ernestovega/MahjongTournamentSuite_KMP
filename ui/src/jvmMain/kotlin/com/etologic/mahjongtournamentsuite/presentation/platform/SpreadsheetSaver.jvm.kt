@@ -12,7 +12,7 @@ import mahjongtournamentsuite.ui.generated.resources.spreadsheet_chooser_filter
 import org.jetbrains.compose.resources.stringResource
 
 /** The save dialog of a spreadsheet: the chosen file, or null when it was cancelled. Tests replace it. */
-internal var chooseSpreadsheetFile: (filterName: String, fileName: String) -> File? = ::systemSpreadsheetSaveDialog
+var chooseSpreadsheetFile: (filterName: String, fileName: String) -> File? = ::systemSpreadsheetSaveDialog
 
 @NativeDesktopWindow
 private fun systemSpreadsheetSaveDialog(filterName: String, fileName: String): File? {
