@@ -133,7 +133,7 @@ jobs:
 
       - name: Open the app in the simulator
         run: |
-          DEVICE=$(xcrun simctl list devices available | grep -E "^\s+iPhone [0-9]+ Pro \(" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          DEVICE=$(scripts/ios-simulator.sh '^iPhone [0-9]+ Pro$')
           echo "Simulator $DEVICE"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
@@ -166,8 +166,8 @@ jobs:
       # dark themes, a link of the site, and the app must still be running at the end.
       - name: Open the app on an iPad
         run: |
-          DEVICE=$(xcrun simctl list devices available | grep -E "^\s+iPad Pro 13-inch" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
-          [ -n "$DEVICE" ] || DEVICE=$(xcrun simctl list devices available | grep -E "^\s+iPad" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          DEVICE=$(scripts/ios-simulator.sh '^iPad Pro 13-inch')
+          [ -n "$DEVICE" ] || DEVICE=$(scripts/ios-simulator.sh '^iPad')
           echo "Simulator $DEVICE"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
@@ -195,9 +195,9 @@ jobs:
       # app with Firebase, a link of the site and the way back from the background. Both devices must pass.
       - name: Interface tests on an iPhone and an iPad
         run: |
-          IPHONE=$(xcrun simctl list devices available | grep -E "^\s+iPhone [0-9]+ Pro \(" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
-          IPAD=$(xcrun simctl list devices available | grep -E "^\s+iPad Pro 13-inch" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
-          [ -n "$IPAD" ] || IPAD=$(xcrun simctl list devices available | grep -E "^\s+iPad" | tail -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          IPHONE=$(scripts/ios-simulator.sh '^iPhone [0-9]+ Pro$')
+          IPAD=$(scripts/ios-simulator.sh '^iPad Pro 13-inch')
+          [ -n "$IPAD" ] || IPAD=$(scripts/ios-simulator.sh '^iPad')
           echo "iPhone $IPHONE, iPad $IPAD"
           # The runner has 3 cores: the iPhone and the iPad take turns, each booted and settled first, and a fresh
           # install asks the analytics question again. The first start of a debug build of Compose on a cold
