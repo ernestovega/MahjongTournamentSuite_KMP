@@ -1,5 +1,7 @@
 package com.etologic.mahjongtournamentsuite.data.backend.dto
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -27,6 +29,10 @@ data class RegistrationExtraDto(
     val id: String = "",
     val title: String = "",
     val description: String = "",
+    // The JSON of the app leaves out the values equal to their default: without this a text question went without its
+    // type, and the server refused it.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault
     val type: String = "TEXT",
     val options: List<RegistrationExtraOptionDto> = emptyList(),
     val defaultOptionIds: List<String> = emptyList(),

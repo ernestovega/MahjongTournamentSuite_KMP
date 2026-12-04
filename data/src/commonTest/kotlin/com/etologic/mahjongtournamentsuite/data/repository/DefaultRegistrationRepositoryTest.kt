@@ -740,6 +740,17 @@ class DefaultRegistrationRepositoryTest {
     }
 
     @Test
+    fun aTextQuestionGoesWithItsType() = runTest {
+        repository { ok("""{"settings":{"status":"OPEN","extras":[]},"notified":0}""") }.updateOptions(
+            "t-1",
+            RegistrationOptions(feeCents = null, currency = "EUR", extras = listOf(RegistrationExtra(title = "Club", type = RegistrationExtraType.TEXT)), notify = false),
+        )
+
+        val field = requests.single().json["extras"]!!.jsonArray.single().jsonObject
+        assertEquals("TEXT", field["type"]?.jsonPrimitive?.content)
+    }
+
+    @Test
     fun theOrganizerSendsTheAnswersOfAPersonOnlyWhenTheyChange() = runTest {
         val repository = repository { ok("""{"emaId":"1","name":"A","country":"ES","status":"CONFIRMED","position":1,"extras":{"lunch":{"optionIds":["yes"]}}}""") }
         val saved = assertIs<AppResult.Success<*>>(
