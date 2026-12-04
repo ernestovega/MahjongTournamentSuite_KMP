@@ -4,8 +4,11 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
-/** The save dialog of the system: the chosen file, or null when it was cancelled. Tests replace it. */
-internal var chooseSaveFile: (title: String, fileName: String) -> File? = ::systemSaveDialog
+/**
+ * The save dialog of the system: the chosen file, or null when it was cancelled. Tests replace it; the end-to-end tests
+ * of the desktop (suite) save into a folder of their own.
+ */
+var chooseSaveFile: (title: String, fileName: String) -> File? = ::systemSaveDialog
 
 @NativeDesktopWindow
 private fun systemSaveDialog(title: String, fileName: String): File? {
