@@ -2,10 +2,12 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -30,8 +32,13 @@ class PlayerDetailTest : AdminE2eTest() {
         if (c.isTournamentScreen()) c.clickMoreMenuButton("Players")
         c.waitForText("Tournament players")
         c.scrollListTo(player)
-        // The row, by its exact text: before the start the row also has "Select RAUL RUIZ", which Android matches too.
-        c.onAllNodes(hasText(player) and hasClickAction()).onFirst().performClick()
+        if (tournament == UPCOMING) {
+            // Before the start the row also has "Select RAUL RUIZ", and a tap at its middle can land on what the row
+            // holds (Android): the row, by its exact text and its own click action.
+            c.onAllNodes(hasText(player) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        } else {
+            c.onAllNodes(hasText(player) and hasClickAction()).onFirst().performClick()
+        }
         c.waitForText("Tables by round")
     }
 
