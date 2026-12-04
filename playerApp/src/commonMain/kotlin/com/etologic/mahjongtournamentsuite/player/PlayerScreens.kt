@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContactSupport
+import androidx.compose.material.icons.automirrored.filled.ContactSupport
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.TableChart
@@ -330,7 +330,7 @@ fun rememberInfoDialogsState() = remember { InfoDialogsState() }
 fun ContactTopBarButton(navController: NavHostController) {
     AppTopBarButton(
         text = stringResource(Res.string.menu_contact),
-        icon = Icons.Default.ContactSupport,
+        icon = Icons.AutoMirrored.Filled.ContactSupport,
         onClick = { navController.navigate(SupportRoute()) },
     )
 }

@@ -291,7 +291,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                     }
                                 }
                                 if (signedIn == null && tablesTabId != 1) {
-                                    Unit
+                                    // The session is still being read: the tab shows nothing yet.
                                 } else if (signedIn == false && tablesTabId != 1) {
                                     // A guest has no own tables or team. The tab says how to get them.
                                     SignInPrompt(

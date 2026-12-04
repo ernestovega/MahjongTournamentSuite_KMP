@@ -249,7 +249,7 @@ fun AppScaffold(
                                         navigationIcon = {
                                             Box(modifier = Modifier.padding(start = sidePadding)) {
                                                 when {
-                                                    hasBack -> AppBackButton(onClick = onBack!!, showLabel = false)
+                                                    hasBack -> AppBackButton(onClick = onBack, showLabel = false)
                                                     // The root buttons of the player stay visible while they fit. More buttons share one menu.
                                                     rootLeadingActions != null && navigationIcon == null && leadingActions == null -> {
                                                         val rightIcons = if (hasMenuButtons || titleAction != null) 1 else 0
@@ -266,7 +266,7 @@ fun AppScaffold(
                                             if (hasMenuButtons || titleActionInMenu) {
                                                 TopBarOverflowMenu(isLoading) {
                                                     if (hasBack) leftButtons?.invoke()
-                                                    if (titleActionInMenu) titleAction?.invoke()
+                                                    if (titleActionInMenu) titleAction()
                                                     actions?.invoke()
                                                 }
                                             }

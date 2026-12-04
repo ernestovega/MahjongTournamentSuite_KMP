@@ -818,7 +818,7 @@ fun EditTournamentDialog(
                 // first hand, with a new draw (docs/player-count-change.md).
                 if (onPlayerCount != null && canChangePlayerCount && !liveTournament.inRegistration) {
                     FocusedOutlinedButton(
-                        onClick = { onPlayerCount?.invoke(liveTournament) },
+                        onClick = { onPlayerCount(liveTournament) },
                         modifier = Modifier.testTag("changePlayerCount"),
                     ) { ButtonText(stringResource(Res.string.pc_title)) }
                 }
