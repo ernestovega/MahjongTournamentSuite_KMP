@@ -168,6 +168,19 @@ private fun hasClickLabel(label: String): SemanticsMatcher =
 private fun hasLabel(text: String, substring: Boolean = false): SemanticsMatcher =
     hasText(text, substring = substring) or hasContentDescription(text, substring = substring) or hasClickLabel(text)
 
+
+/**
+ * Scrolls the node into view when its scrolling parent hides it. A node that already shows but sticks out of its
+ * scrolling parent (the cross at the corner of the details of a player) makes performScrollTo scroll forever, so a node
+ * whose middle is inside the parent is left as it is.
+ */
+fun SemanticsNodeInteraction.scrollToIfHidden() {
+    val node = runCatching { fetchSemanticsNode() }.getOrNull() ?: return
+    val parent = generateSequence(node.parent) { it.parent }.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) } ?: return
+    if (parent.boundsInRoot.contains(node.boundsInRoot.center)) return
+    runCatching { performScrollTo() }
+}
+
 fun ComposeTestRule.clickButton(text: String) {
     if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true) && !text.equals(TABLE_REMINDER_LATER, ignoreCase = true)) closeTableReminder()
     // On a phone the keyboard can cover the button.
@@ -185,7 +198,7 @@ fun ComposeTestRule.clickButton(text: String) {
     val topWindow = nodes.lastOrNull()?.let(::windowOf)
     val button = if (nodes.isNotEmpty()) merged[nodes.indexOfFirst { windowOf(it) == topWindow }] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
-    runCatching { button.performScrollTo() }
+    button.scrollToIfHidden()
     // There a touch can still reach the screen under the dialog, so the button of the dialog gets its click action.
     if (nodes.map(::windowOf).distinct().size > 1) button.performSemanticsAction(SemanticsActions.OnClick) else button.tap()
 }

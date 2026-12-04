@@ -261,6 +261,19 @@ fun ComposeUiTest.signIn(email: String, password: String = E2eAccounts.PASSWORD)
 /** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
 private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
 
+
+/**
+ * Scrolls the node into view when its scrolling parent hides it. A node that already shows but sticks out of its
+ * scrolling parent (the cross at the corner of the details of a player) makes performScrollTo scroll forever, so a node
+ * whose middle is inside the parent is left as it is.
+ */
+fun SemanticsNodeInteraction.scrollToIfHidden() {
+    val node = runCatching { fetchSemanticsNode() }.getOrNull() ?: return
+    val parent = generateSequence(node.parent) { it.parent }.firstOrNull { it.config.contains(SemanticsActions.ScrollBy) } ?: return
+    if (parent.boundsInRoot.contains(node.boundsInRoot.center)) return
+    runCatching { performScrollTo() }
+}
+
 fun ComposeUiTest.clickButton(text: String) {
     val label = hasLabel(text)
     // The screens turn their buttons off while they load. A tap on a button that is off does nothing.
@@ -275,7 +288,7 @@ fun ComposeUiTest.clickButton(text: String) {
     val topWindow = nodes.lastOrNull()?.let(::windowOf)
     val button = if (nodes.isNotEmpty()) merged[nodes.indexOfFirst { windowOf(it) == topWindow }] else onAllNodes(label, useUnmergedTree = true)[0]
     // A button outside a scroll container is already visible.
-    runCatching { button.performScrollTo() }
+    button.scrollToIfHidden()
     // A full-screen dialog has its button where the screen under it has the same one (the Back of a form). On Android a
     // touch there can still reach the screen under it, so the button of the dialog gets its click action instead.
     if (nodes.map(::windowOf).distinct().size > 1) button.performSemanticsAction(SemanticsActions.OnClick) else button.tap()
