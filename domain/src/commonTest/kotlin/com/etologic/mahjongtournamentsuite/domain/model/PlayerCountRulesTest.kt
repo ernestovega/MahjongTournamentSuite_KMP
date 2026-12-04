@@ -41,10 +41,6 @@ class PlayerCountRulesTest {
 
     @Test
     fun theNumberMovesByWholeTablesBetweenSixteenAndTheMaximum() {
-        assertFalse(PlayerCountRules.canDecrease(16))
-        assertTrue(PlayerCountRules.canDecrease(20))
-        assertTrue(PlayerCountRules.canIncrease(16))
-        assertFalse(PlayerCountRules.canIncrease(PlayerCountRules.MAX_PLAYERS))
         assertTrue(PlayerCountRules.isValidTarget(20, 16))
         assertTrue(PlayerCountRules.isValidTarget(20, 28))
         assertFalse(PlayerCountRules.isValidTarget(20, 20))

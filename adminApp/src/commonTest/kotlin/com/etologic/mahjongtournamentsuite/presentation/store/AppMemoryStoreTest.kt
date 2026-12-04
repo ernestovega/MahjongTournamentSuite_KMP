@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.store
 
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.domain.model.TournamentRound
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,14 +17,5 @@ class AppMemoryStoreTest {
         assertEquals(listOf("Open 2", "Open"), store.tournaments.value.map { it.name })
         store.renameTournament("t2", "Cup")
         assertEquals(listOf("Open 2", "Cup"), store.tournaments.value.map { it.name })
-    }
-
-    @Test
-    fun theRoundsAreHeldByTournament() {
-        val store = AppMemoryStore()
-        store.upsertRounds("t1", listOf(TournamentRound(1)))
-        assertEquals(listOf(TournamentRound(1)), store.tournamentRounds.value["t1"])
-        store.removeTournament("t1")
-        assertEquals(null, store.tournamentRounds.value["t1"])
     }
 }

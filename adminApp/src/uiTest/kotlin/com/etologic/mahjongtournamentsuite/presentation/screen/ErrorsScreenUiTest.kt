@@ -9,6 +9,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -292,7 +294,7 @@ class ErrorsScreenUiTest {
         val admin = show()
         assertEquals(1, admin.errorGroupRequests.size)
 
-        onNodeWithText("Reload").performClick()
+        onNode(hasText("Reload") or hasContentDescription("Reload")).performClick()
         waitUntil(timeoutMillis = 5_000) { admin.errorGroupRequests.size == 2 }
 
         assertEquals(2, admin.errorGroupRequests.size)

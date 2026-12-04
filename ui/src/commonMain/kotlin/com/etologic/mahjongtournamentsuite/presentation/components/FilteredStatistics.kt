@@ -127,7 +127,7 @@ private fun PersonContent(
     val shared = sharedKept?.tournaments?.isNotEmpty() == true
     val together = filters.together && shared
     val allKept = remember(data, filters) { data.only(filters::keeps) }
-    val kept = if (together) sharedKept ?: allKept else allKept
+    val kept = if (together) sharedKept else allKept
     if (kept.tournaments.isEmpty()) {
         if (data.tournaments.isEmpty()) {
             AppEmptyState(StatisticsIcon, stringResource(Res.string.stats_empty_title), stringResource(Res.string.stats_empty_message))

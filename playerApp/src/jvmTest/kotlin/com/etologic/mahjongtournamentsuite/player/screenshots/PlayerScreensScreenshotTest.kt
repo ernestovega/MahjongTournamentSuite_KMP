@@ -59,10 +59,13 @@ import com.etologic.mahjongtournamentsuite.player.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.player.StatisticsScreen
 import com.etologic.mahjongtournamentsuite.player.TableScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentCard
+import com.etologic.mahjongtournamentsuite.player.TournamentFilter
+import com.etologic.mahjongtournamentsuite.player.TournamentFiltersDialog
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentStanding
+import com.etologic.mahjongtournamentsuite.player.TournamentStatus
 import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
 import com.etologic.mahjongtournamentsuite.player.WebApps
 import com.etologic.mahjongtournamentsuite.player.publishedVersions
@@ -624,6 +627,21 @@ class PlayerScreensScreenshotTest {
         ready = { waitForText(playerText("apps_notice_never")) },
     ) {
         AppsNoticeDialog(device = AppPlatform.ANDROID, onClose = {})
+    }
+
+    /** The filters of the tournament list: the status, the country and the year. */
+    @Test
+    fun tournamentFilters() = playerScreenshots(
+        "dialogs/tournament-filters",
+        variants = dialogVariants,
+        ready = { waitForText(playerText("filter_dialog_title")) },
+    ) {
+        TournamentFiltersDialog(
+            filter = TournamentFilter(status = TournamentStatus.FINISHED, country = "ES"),
+            tournaments = ScreenshotData.tournaments,
+            onApply = {},
+            onDismiss = {},
+        )
     }
 
     @Test

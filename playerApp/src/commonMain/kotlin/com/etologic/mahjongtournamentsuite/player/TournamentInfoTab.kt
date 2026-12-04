@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
@@ -80,14 +79,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.round_n
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
-
-/** One day of the agenda. A null [date] holds the items that have no date yet. */
-data class AgendaDay(val date: String?, val items: List<TournamentAgendaItem>)
-
-/** Groups the agenda by day. The days are in date order and the items are in time order. Items without a date come last. */
-fun agendaByDay(items: List<TournamentAgendaItem>): List<AgendaDay> = items.groupBy { it.date }
-    .map { (date, dayItems) -> AgendaDay(date, dayItems.sortedBy { it.startTime ?: "99:99" }) }
-    .sortedWith(compareBy<AgendaDay> { it.date == null }.thenBy { it.date.orEmpty() })
 
 /** The venue, the contact and the schedule of the tournament. The tab scrolls when its content is taller than the screen. */
 @Composable

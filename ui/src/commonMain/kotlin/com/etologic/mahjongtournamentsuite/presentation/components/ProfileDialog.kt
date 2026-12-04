@@ -181,7 +181,7 @@ fun ProfileDialog(
                     is AppResult.Failure -> failure = result.error.toUiText()
                 }
             }
-            if (failure == null && saveFood && onSaveFood != null) {
+            if (failure == null && saveFood) {
                 when (val result = onSaveFood(newFood, foodConsent, tournaments)) {
                     is AppResult.Success -> saved = result.value
                     is AppResult.Failure -> failure = result.error.toUiText()

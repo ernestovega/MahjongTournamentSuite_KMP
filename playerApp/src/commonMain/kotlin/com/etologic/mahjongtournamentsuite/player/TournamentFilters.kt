@@ -1,51 +1,74 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.FilterAltOff
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
+import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.filter_all_countries
 import mahjongtournamentsuite.playerapp.generated.resources.filter_all_statuses
 import mahjongtournamentsuite.playerapp.generated.resources.filter_all_years
+import mahjongtournamentsuite.playerapp.generated.resources.filter_apply
+import mahjongtournamentsuite.playerapp.generated.resources.filter_button
+import mahjongtournamentsuite.playerapp.generated.resources.filter_button_count
+import mahjongtournamentsuite.playerapp.generated.resources.filter_chip_remove
 import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
 import mahjongtournamentsuite.playerapp.generated.resources.filter_country
+import mahjongtournamentsuite.playerapp.generated.resources.filter_dialog_title
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.filter_status
 import mahjongtournamentsuite.playerapp.generated.resources.filter_year
 import mahjongtournamentsuite.playerapp.generated.resources.scope_my_tournaments
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsInputChip as InputChip
 
 /**
  * The filters of the tournament list. They combine: a tournament shows when it passes all of them.
@@ -117,7 +140,12 @@ internal fun List<Tournament>.sortedForList(mine: Set<String>, statusOf: (Tourna
     )
 }
 
-/** The search field with the "My tournaments" chip and the clear button, and the status, country and year dropdowns, above the tournament list. */
+/**
+ * Above the tournament list: the search field and the FILTERS button, and under them the "My tournaments" chip and the
+ * chosen filters, each one a chip that removes it. The status, the country and the year are chosen in a dialog, as in
+ * Stats (Ernesto, 2026-12-04): the three dropdowns took a quarter of a phone.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TournamentFilterBar(
     filter: TournamentFilter,
@@ -126,88 +154,145 @@ internal fun TournamentFilterBar(
     signedIn: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        // On a phone the clear button is an icon, so the search field keeps room to type.
-        val narrow = maxWidth < 560.dp
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // The search field shares its row with the "My tournaments" chip and the button that clears the filters. With
-            // the large text of the accessibility settings on a phone, the chip and the button go below the field, which
-            // otherwise gets too narrow to read.
-            val stacked = narrow && LocalDensity.current.fontScale >= 1.3f
-            val chips: @Composable () -> Unit = {
+    var editing by remember { mutableStateOf(false) }
+    val chosen = listOfNotNull(filter.status, filter.country, filter.year).size
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = filter.query,
+                onValueChange = { onChange(filter.copy(query = it)) },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                // The title says what the field is. The hint, which is longer, shows while the person types.
+                label = { Text(stringResource(Res.string.filter_search_label)) },
+                placeholder = { Text(stringResource(Res.string.filter_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            )
+            OutlinedButton(onClick = { editing = true }) {
+                Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp))
+                ButtonText(
+                    if (chosen == 0) stringResource(Res.string.filter_button) else stringResource(Res.string.filter_button_count, chosen),
+                    Modifier.padding(start = 8.dp),
+                    maxLines = 1,
+                )
+            }
+        }
+        if (signedIn || filter.isActive) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (signedIn) {
                     Chip(stringResource(Res.string.scope_my_tournaments), filter.mineOnly) { onChange(filter.copy(mineOnly = !filter.mineOnly)) }
                 }
-                if (filter.isActive) {
-                    if (narrow) {
-                        IconButton(onClick = { onChange(TournamentFilter()) }) {
-                            Icon(Icons.Default.FilterAltOff, contentDescription = stringResource(Res.string.filter_clear))
-                        }
-                    } else {
-                        TextButton(onClick = { onChange(TournamentFilter()) }) { ButtonText(stringResource(Res.string.filter_clear)) }
-                    }
+                filter.status?.let { status ->
+                    RemovableChip(stringResource(status.label)) { onChange(filter.copy(status = null)) }
                 }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = filter.query,
-                    onValueChange = { onChange(filter.copy(query = it)) },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    // The title says what the field is. The hint, which is longer, shows while the person types.
-                    label = { Text(stringResource(Res.string.filter_search_label)) },
-                    placeholder = { Text(stringResource(Res.string.filter_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                )
-                if (!stacked) chips()
-            }
-            if (stacked && (signedIn || filter.isActive)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { chips() }
-            }
-            // The three dropdowns share one row, also on a phone, with their titles above (Ernesto, 2026-12-02).
-            FieldTitlesAbove {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val allStatuses = stringResource(Res.string.filter_all_statuses)
-                    // Each status has the color of its chip on the tournament cards, in the menu and in the field.
-                    val statusOptions = listOf(TournamentStatus.IN_PROGRESS, TournamentStatus.UPCOMING, TournamentStatus.FINISHED)
-                        .map { SelectOption(it.name, stringResource(it.label), color = statusColor(it)) }
-                    val selectedStatusColor = filter.status?.let { statusColor(it) } ?: Color.Unspecified
-                    SelectField(
-                        label = stringResource(Res.string.filter_status),
-                        options = listOf(SelectOption("", allStatuses)) + statusOptions,
-                        selected = filter.status?.name.orEmpty(),
-                        onSelect = { name -> onChange(filter.copy(status = TournamentStatus.entries.firstOrNull { it.name == name })) },
-                        modifier = Modifier.weight(1f),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = selectedStatusColor),
-                    )
-                    val allCountries = stringResource(Res.string.filter_all_countries)
-                    val countries = tournaments.map { it.hostCountry.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
-                    val countryName = rememberCountryNames()
-                    // Each country shows its flag. The search of the menu also finds a country by its name.
-                    val countryOptions = listOf(SelectOption("", allCountries)) + countries.map { code ->
-                        SelectOption(code, code, searchText = countryName(code, code), leadingIcon = { PlayerFlag(code) })
-                    }
-                    SelectField(
-                        label = stringResource(Res.string.filter_country),
-                        options = countryOptions,
-                        selected = filter.country.orEmpty(),
-                        onSelect = { onChange(filter.copy(country = it.ifBlank { null })) },
-                        modifier = Modifier.weight(1f),
-                    )
-                    val allYears = stringResource(Res.string.filter_all_years)
-                    val years = tournaments.mapNotNull { it.year() }.distinct().sortedDescending()
-                    SelectField(
-                        label = stringResource(Res.string.filter_year),
-                        options = listOf(0 to allYears) + years.map { it to it.toString() },
-                        selected = filter.year ?: 0,
-                        onSelect = { onChange(filter.copy(year = it.takeIf { year -> year > 0 })) },
-                        modifier = Modifier.weight(1f),
-                        compact = false,
-                    )
+                filter.country?.let { code ->
+                    RemovableChip(code, leadingIcon = { PlayerFlag(code) }) { onChange(filter.copy(country = null)) }
+                }
+                filter.year?.let { year ->
+                    RemovableChip(year.toString()) { onChange(filter.copy(year = null)) }
+                }
+                if (filter.isActive) {
+                    TextButton(onClick = { onChange(TournamentFilter()) }) { ButtonText(stringResource(Res.string.filter_clear)) }
                 }
             }
         }
+    }
+    if (editing) {
+        TournamentFiltersDialog(
+            filter = filter,
+            tournaments = tournaments,
+            onApply = {
+                editing = false
+                onChange(it)
+            },
+            onDismiss = { editing = false },
+        )
+    }
+}
+
+/** A chosen filter. A press removes it. */
+@Composable
+private fun RemovableChip(label: String, leadingIcon: (@Composable () -> Unit)? = null, onRemove: () -> Unit) {
+    val description = stringResource(Res.string.filter_chip_remove, label)
+    InputChip(
+        selected = true,
+        onClick = onRemove,
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        modifier = Modifier.semantics { contentDescription = description },
+        leadingIcon = leadingIcon,
+        trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, Modifier.size(InputChipDefaults.IconSize)) },
+    )
+}
+
+/** The status, the country and the year of the tournaments. Nothing changes until Apply. */
+@Composable
+internal fun TournamentFiltersDialog(
+    filter: TournamentFilter,
+    tournaments: List<Tournament>,
+    onApply: (TournamentFilter) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var draft by remember { mutableStateOf(filter) }
+    TrackedDialog("TournamentFilters") {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { MtsDialogTitle(stringResource(Res.string.filter_dialog_title)) },
+            text = {
+                FieldTitlesAbove {
+                    Column(Modifier.fillMaxWidth().dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                        val allStatuses = stringResource(Res.string.filter_all_statuses)
+                        // Each status has the color of its chip on the tournament cards, in the menu and in the field.
+                        val statusOptions = listOf(TournamentStatus.IN_PROGRESS, TournamentStatus.UPCOMING, TournamentStatus.FINISHED)
+                            .map { SelectOption(it.name, stringResource(it.label), color = statusColor(it)) }
+                        val selectedStatusColor = draft.status?.let { statusColor(it) } ?: Color.Unspecified
+                        SelectField(
+                            label = stringResource(Res.string.filter_status),
+                            options = listOf(SelectOption("", allStatuses)) + statusOptions,
+                            selected = draft.status?.name.orEmpty(),
+                            onSelect = { name -> draft = draft.copy(status = TournamentStatus.entries.firstOrNull { it.name == name }) },
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(color = selectedStatusColor),
+                        )
+                        val allCountries = stringResource(Res.string.filter_all_countries)
+                        val countries = tournaments.map { it.hostCountry.uppercase() }.filter { it.isNotBlank() }.distinct().sorted()
+                        val countryName = rememberCountryNames()
+                        // Each country shows its flag. The search of the menu also finds a country by its name.
+                        val countryOptions = listOf(SelectOption("", allCountries)) + countries.map { code ->
+                            SelectOption(code, code, searchText = countryName(code, code), leadingIcon = { PlayerFlag(code) })
+                        }
+                        SelectField(
+                            label = stringResource(Res.string.filter_country),
+                            options = countryOptions,
+                            selected = draft.country.orEmpty(),
+                            onSelect = { draft = draft.copy(country = it.ifBlank { null }) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        val allYears = stringResource(Res.string.filter_all_years)
+                        val years = tournaments.mapNotNull { it.year() }.distinct().sortedDescending()
+                        SelectField(
+                            label = stringResource(Res.string.filter_year),
+                            options = listOf(0 to allYears) + years.map { it to it.toString() },
+                            selected = draft.year ?: 0,
+                            onSelect = { draft = draft.copy(year = it.takeIf { year -> year > 0 }) },
+                            modifier = Modifier.fillMaxWidth(),
+                            compact = false,
+                        )
+                        MtsDialogScrollButtons {
+                            Button(onClick = { onApply(draft) }) { ButtonText(stringResource(Res.string.filter_apply)) }
+                            TextButton(onClick = { draft = draft.copy(status = null, country = null, year = null) }) {
+                                ButtonText(stringResource(Res.string.filter_clear))
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = ButtonsInContent,
+        )
     }
 }
 

@@ -45,13 +45,11 @@ import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.MIN_HANDS_FOR_LEADERBOARD
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.TableStatistics
-import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentStatistics
 import com.etologic.mahjongtournamentsuite.domain.usecase.PlayerProfile
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.PlaceholderNames
-import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.chart_no_data
@@ -61,7 +59,6 @@ import mahjongtournamentsuite.ui.generated.resources.column_player
 import mahjongtournamentsuite.ui.generated.resources.column_points
 import mahjongtournamentsuite.ui.generated.resources.column_score
 import mahjongtournamentsuite.ui.generated.resources.column_wins
-import mahjongtournamentsuite.ui.generated.resources.logo_of
 import mahjongtournamentsuite.ui.generated.resources.photo_of
 import mahjongtournamentsuite.ui.generated.resources.player_photo_none
 import mahjongtournamentsuite.ui.generated.resources.rival_ema
@@ -371,41 +368,6 @@ fun PlayerCountryAndEma(country: String, emaId: String, style: androidx.compose.
     }
 }
 
-/** Logo, name and dates of one tournament. */
-@Composable
-fun TournamentStatisticsHeader(
-    tournament: Tournament,
-    modifier: Modifier = Modifier,
-    fillWidth: Boolean = true,
-    /** A button at the end of the row, for example to change the tournament. */
-    action: (@Composable () -> Unit)? = null,
-) {
-    HeaderCard(modifier, fillWidth, action) {
-        val shape = MaterialTheme.shapes.small
-        if (tournament.associationLogoUrl.isNullOrBlank()) {
-            Box(
-                modifier = Modifier
-                    .size(HeaderImageSize)
-                    .clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            )
-        } else {
-            AsyncImage(
-                model = tournament.associationLogoUrl,
-                contentDescription = stringResource(Res.string.logo_of, tournament.name),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(HeaderImageSize).clip(shape),
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(tournament.name, style = MaterialTheme.typography.titleLarge)
-            formatLocalizedDateRange(tournament.eventStartDate, tournament.eventEndDate)?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
 /**
  * The row of a header. With [fillWidth] false it is as wide as its content.
  * The [action] sits at the end of the row. It moves to a new line when the row is too narrow.
@@ -421,16 +383,4 @@ private fun HeaderCard(modifier: Modifier, fillWidth: Boolean, action: (@Composa
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) { content() }
         action?.invoke()
     }
-}
-
-/** The player dropdown of one tournament. The names come sorted by name. */
-@Composable
-fun PlayerDropdownField(
-    names: Map<Int, String>,
-    selectedId: Int?,
-    onChoose: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val options = remember(names) { names.entries.sortedBy { it.value }.map { it.key to it.value } }
-    SelectField(stringResource(Res.string.column_player), options, selectedId, onChoose, modifier)
 }

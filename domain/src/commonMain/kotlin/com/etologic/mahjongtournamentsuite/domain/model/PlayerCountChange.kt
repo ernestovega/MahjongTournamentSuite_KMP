@@ -60,10 +60,6 @@ object PlayerCountRules {
     /** True when the change happens during the tournament: some round already has data. */
     fun isDuringTournament(firstRoundToDraw: Int): Boolean = firstRoundToDraw > 1
 
-    fun canDecrease(target: Int): Boolean = target - STEP >= TournamentPlayerCountValidator.MIN_PLAYERS
-
-    fun canIncrease(target: Int): Boolean = target + STEP <= MAX_PLAYERS
-
     /** A valid new number: a multiple of 4, at least 16, and not the current one. */
     fun isValidTarget(current: Int, target: Int): Boolean =
         target != current && target <= MAX_PLAYERS && TournamentPlayerCountValidator.isValid(target)

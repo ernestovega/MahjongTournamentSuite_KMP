@@ -37,13 +37,14 @@ async function organizersOfTournaments(tournamentIds: ReadonlySet<string>): Prom
 
 async function seatedEmaIds(tournamentIds: ReadonlySet<string>): Promise<Set<string>> {
   const emaIds = new Set<string>();
-  for (const tournamentId of tournamentIds) {
-    const slots = await db.collection(`tournaments/${tournamentId}/players`).select("assignedEmaId").get();
-    slots.docs.forEach((slot) => {
-      const emaId = String(slot.get("assignedEmaId") ?? "").trim();
-      if (emaId !== "") emaIds.add(emaId);
-    });
-  }
+  // The tournaments are read at the same time: one after another, a club with many tournaments waited for each one.
+  const snapshots = await Promise.all(
+    [...tournamentIds].map((tournamentId) => db.collection(`tournaments/${tournamentId}/players`).select("assignedEmaId").get()),
+  );
+  snapshots.forEach((slots) => slots.docs.forEach((slot) => {
+    const emaId = String(slot.get("assignedEmaId") ?? "").trim();
+    if (emaId !== "") emaIds.add(emaId);
+  }));
   return emaIds;
 }
 

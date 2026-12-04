@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +96,7 @@ import kotlinx.coroutines.withContext
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.ok
+import mahjongtournamentsuite.adminapp.generated.resources.reg_add
 import mahjongtournamentsuite.adminapp.generated.resources.reg_add_title
 import mahjongtournamentsuite.adminapp.generated.resources.reg_confirm_remove_message
 import mahjongtournamentsuite.adminapp.generated.resources.reg_confirm_remove_next
@@ -122,6 +124,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.regx_notified
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
 
 /** The setting of the registrations that is open for a change on the screen, if any. */
 internal enum class RegistrationSettingField { PLACES, CLOSES_ON, FEE, LINK }
@@ -270,6 +273,18 @@ fun RegistrationsScreen(
         contentLoading = loading && current == null,
         onBack = { navController.popBackStack() },
         snackbarHost = { SnackbarHost(snackbar) },
+        // Add a person is the main action of the screen, so it is a floating button, like New tournament. After the draw
+        // nobody is added.
+        floatingActionButton = if (current?.drawPending == true) {
+            {
+                ExtendedFloatingActionButton(onClick = { if (!saving && drawTries == null) adding = true }) {
+                    Icon(Icons.Default.PersonAdd, contentDescription = null)
+                    ButtonText(stringResource(Res.string.reg_add), Modifier.padding(start = 12.dp))
+                }
+            }
+        } else {
+            null
+        },
         actions = {
             AppTopBarButton(
                 text = stringResource(Res.string.reg_export),
@@ -312,7 +327,11 @@ fun RegistrationsScreen(
                 LazyColumnWithScrollbar(
                     state = rememberLazyListState(),
                     modifier = Modifier.weight(1f).fillMaxWidth().screenFullBleed().testTag("registrations-list"),
-                    contentPadding = screenListPadding(top = MtsTheme.layout.screenGutter, bottom = MtsTheme.layout.screenGutter),
+                    // Room under the last person for the floating Add a person.
+                    contentPadding = screenListPadding(
+                        top = MtsTheme.layout.screenGutter,
+                        bottom = MtsTheme.layout.screenGutter + if (current.drawPending) FabClearance else 0.dp,
+                    ),
                     scrollbar = MtsScrollbar.Overlay,
                 ) {
                     item(key = "settings") {
@@ -358,9 +377,6 @@ fun RegistrationsScreen(
                         )
                     }
                     if (current.registrations.isEmpty() && current.drawPending) {
-                        item(key = "add") {
-                            AddPersonButton(busy = busy, onAdd = { adding = true }, modifier = Modifier.padding(top = MtsTheme.spacing.lg))
-                        }
                         item(key = "empty") {
                             AppEmptyState(
                                 icon = Icons.Default.HowToReg,
@@ -386,10 +402,7 @@ fun RegistrationsScreen(
                                 },
                                 paid = current.registrations.count { it.status == RegistrationStatus.CONFIRMED && it.paid },
                                 confirmed = current.registrations.count { it.status == RegistrationStatus.CONFIRMED },
-                                busy = busy,
-                                onAdd = { adding = true },
                                 moneyLine = moneyLine(current),
-                                canAdd = current.drawPending,
                             )
                         }
                         if (shown.isEmpty()) {

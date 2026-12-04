@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -160,9 +159,6 @@ fun chairOf(initialIndex: Int, handNumber: Int): Int = initialIndex xor ((handNu
 /** The wind of a chair during a hand. The winds turn after every hand. */
 fun windOfChair(chair: Int, handNumber: Int): SeatWind = SeatWind.entries[(chair - (handNumber - 1).coerceIn(0, 15) % 4 + 4) % 4]
 
-/** The wind of the round of a hand: hands 1 to 4 are East, 5 to 8 South, and so on. */
-fun roundWindOf(handNumber: Int): SeatWind = SeatWind.entries[(handNumber - 1).coerceIn(0, 15) / 4]
-
 @Composable
 fun WindIcon(wind: SeatWind, size: Dp = 24.dp, tint: Color = MaterialTheme.colorScheme.onSurface) {
     val painter = painterResource(
@@ -204,15 +200,6 @@ fun SelfDrawIcon(size: Dp = 22.dp, modifier: Modifier = Modifier, tint: Color = 
     )
 }
 
-/** The number of a hand as the wind of its round and the place in the round, such as E1, E2, S1 or N4. */
-@Composable
-fun HandLabel(handId: Int, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        WindIcon(roundWindOf(handId), size = 18.dp)
-        Text("${(handId - 1) % 4 + 1}", fontWeight = FontWeight.Bold)
-    }
-}
-
 /** A gold, silver or bronze trophy for the first three positions. Other positions show nothing. */
 @Composable
 fun PositionTrophy(position: Int, size: Dp = 28.dp) {
@@ -228,24 +215,6 @@ fun PositionTrophy(position: Int, size: Dp = 28.dp) {
         modifier = Modifier.size(size),
         tint = Color.Unspecified,
     )
-}
-
-/**
- * A trophy for any rank. The first three ranks have a gold, silver or bronze trophy. The other ranks have a neutral
- * trophy that has the color of the text, so it is white on a dark background.
- */
-@Composable
-fun RankTrophy(rank: Int, size: Dp = 28.dp) {
-    if (rank in 1..3) {
-        PositionTrophy(rank, size)
-    } else {
-        Icon(
-            imageVector = Icons.Default.EmojiEvents,
-            contentDescription = stringResource(Res.string.position_n, rank),
-            modifier = Modifier.size(size),
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
-    }
 }
 
 /** The color of the result of a position at a table. It matches the trophy. The fourth place is red. */

@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
@@ -69,7 +68,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.reg_add
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_food
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_player
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_team
@@ -95,7 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 /**
- * The search with Add a person beside it, and one chip per list with the number of people that match the search. On a
+ * The search, and one chip per list with the number of people that match the search. On a
  * phone the chips go in one line that scrolls sideways, and the paid count under them.
  */
 @Composable
@@ -109,12 +107,8 @@ internal fun RegistrationFilters(
     onProblemsOnly: (Boolean) -> Unit,
     paid: Int,
     confirmed: Int,
-    busy: Boolean,
-    onAdd: () -> Unit,
     /** "840 € expected · 300 € paid", when the tournament has a fee or prices. */
     moneyLine: String? = null,
-    /** After the draw nobody is added. */
-    canAdd: Boolean = true,
 ) {
     val compact = LocalCompactLayout.current
     Column(Modifier.padding(top = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.xs), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
@@ -124,15 +118,6 @@ internal fun RegistrationFilters(
                 onValueChange = onQueryChange,
                 modifier = Modifier.weight(1f).testTag("registrations-search"),
             )
-            if (canAdd) {
-                if (compact) {
-                    FocusedIconButton(onClick = onAdd, enabled = !busy) {
-                        Icon(Icons.Default.PersonAdd, contentDescription = stringResource(Res.string.reg_add))
-                    }
-                } else {
-                    AddPersonButton(busy = busy, onAdd = onAdd)
-                }
-            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),

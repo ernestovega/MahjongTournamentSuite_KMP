@@ -213,19 +213,4 @@ class SmallComponentsUiTest {
         }
         assertEquals(listOf("activity", "errors", "design"), opened)
     }
-
-    @Test
-    fun theBestHandMarkNamesItsPlace() = runComposeUiTest {
-        setContent {
-            MtsTheme(useDarkTheme = false) {
-                Column {
-                    BestHandMark(1)
-                    BestHandMark(2)
-                    BestHandMark(3)
-                    BestHandIcon()
-                }
-            }
-        }
-        assertEquals(4, onAllNodes(hasContentDescription("Highest hand")).fetchSemanticsNodes().size)
-    }
 }

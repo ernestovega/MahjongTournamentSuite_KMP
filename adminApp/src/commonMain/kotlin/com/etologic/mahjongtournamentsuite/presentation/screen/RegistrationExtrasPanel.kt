@@ -456,7 +456,8 @@ internal fun RegistrationExtraDialog(
                             }
                         }
                         when (type) {
-                            RegistrationExtraType.YES_NO -> Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                            // The fields line up at the bottom when one title takes two lines.
+                            RegistrationExtraType.YES_NO -> Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                                 PriceField(stringResource(Res.string.regx_price_yes), yesPrice, { yesPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-yes")
                                 PriceField(stringResource(Res.string.regx_price_no), noPrice, { noPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-no")
                             }

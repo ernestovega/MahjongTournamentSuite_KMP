@@ -273,7 +273,6 @@
     <string name="error_tournament_not_found">Turneringen hittades inte. Den kan ha tagits bort.</string>
     <string name="action_back">Tillbaka</string>
     <string name="dropdown_search">Sök</string>
-    <string name="logo_of">Logotyp för %1$s</string>
     <string name="app_version_label">v%1$s</string>
     <string name="theme_title">Tema</string>
     <string name="theme_system">System</string>
