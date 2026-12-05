@@ -54,7 +54,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -102,6 +101,8 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountWai
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -572,8 +573,7 @@ private fun StepIndicator(current: Int, withTeams: Boolean, during: Boolean) {
                     Spacer(Modifier.width(6.dp))
                     Text(
                         label,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                        style = MaterialTheme.typography.labelLarge.emphasizedIf(active),
                         color = if (active) colors.onSurface else colors.onSurfaceVariant,
                     )
                 }
@@ -728,8 +728,7 @@ private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
             if (target % PlayerCountRules.STEP == 0) {
                 Text(
                     stringResource(Res.string.pc_after, target, target / PlayerCountRules.STEP),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyLarge.emphasized(),
                     color = if (target != current) MtsTheme.colors.link else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("playerCountTarget"),
                 )
@@ -742,7 +741,7 @@ private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    Text(text, style = MaterialTheme.typography.titleMedium.emphasized())
 }
 
 @Composable
@@ -762,8 +761,7 @@ private fun MarkedStatus(current: Int, marked: Int) {
     }
     Text(
         text,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.bodyMedium.emphasized(),
         color = when {
             marked == 0 -> MaterialTheme.colorScheme.onSurfaceVariant
             fit.fits -> MtsTheme.colors.link
@@ -818,7 +816,7 @@ private fun ChoiceSearch(form: PlayerCountForm, onFormChange: (PlayerCountForm) 
 
 @Composable
 private fun ChoiceHeader(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    Text(text, style = MaterialTheme.typography.titleSmall.emphasized())
 }
 
 /** The outline of the − and + buttons, as an outlined icon button. */
@@ -896,8 +894,7 @@ internal fun ColumnScope.TeamsContent(
         SectionTitle(stringResource(Res.string.pc_teams_title))
         Text(
             if (open.isEmpty()) stringResource(Res.string.pc_teams_complete) else stringResource(Res.string.pc_teams_incomplete, open.size),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.bodyMedium.emphasized(),
             color = if (open.isEmpty()) MtsTheme.colors.link else MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("playerCountTeamsStatus"),
         )
@@ -938,8 +935,7 @@ internal fun ColumnScope.TeamsContent(
                 HorizontalDivider()
                 Text(
                     stringResource(Res.string.pc_team_count, nameOf(team), members.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall.emphasized(),
                     color = if (members.size < PlayerCountRules.STEP) MaterialTheme.colorScheme.error else MtsTheme.colors.link,
                 )
                 members.forEach { id ->
@@ -1078,7 +1074,7 @@ internal fun ColumnScope.ReviewContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized())
             Text(
                 stringResource(Res.string.pc_from_to, summary.from, summary.to),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1171,7 +1167,7 @@ private fun ColumnScope.DuringReviewContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.pc_confirm_title), style = MaterialTheme.typography.titleLarge.emphasized())
             Text(
                 stringResource(Res.string.pc_from_to, summary.from, summary.to),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1255,7 +1251,7 @@ private fun ColumnScope.DuringReviewContent(
 @Composable
 private fun PointsChoice(title: String, first: String, second: String, firstChosen: Boolean, tag: String, onChoose: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth().selectableGroup().testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(title, style = MaterialTheme.typography.bodyMedium.emphasized())
         listOf(true to first, false to second).forEach { (value, label) ->
             MtsRadioRow(
                 selected = firstChosen == value,
@@ -1305,7 +1301,7 @@ private class BulletItem(val text: String, val lines: List<String>, val tag: Str
 @Composable
 private fun BulletGroup(label: String, items: List<Any>, tag: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = if (tag == null) Modifier else Modifier.testTag(tag)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(label, style = MaterialTheme.typography.bodyMedium.emphasized())
         items.forEach { item ->
             Row {
                 Text("•", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(16.dp))
@@ -1364,7 +1360,7 @@ internal fun ColumnScope.DoneContent(
         contentPadding = screenListPadding(),
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(Res.string.pc_done_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.pc_done_title), style = MaterialTheme.typography.titleLarge.emphasized())
             Text(
                 stringResource(Res.string.pc_from_to, previous, now),
                 style = MaterialTheme.typography.bodyMedium,
@@ -1401,8 +1397,7 @@ internal fun ColumnScope.LockedContent(blocker: PlayerCountBlocker, onClose: () 
     ) {
         Text(
             stringResource(Res.string.pc_locked_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.titleLarge.emphasized(),
             textAlign = TextAlign.Center,
         )
         Text(

@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account
@@ -228,8 +228,7 @@ private val PanelPadding = 16.dp
 private fun PanelTitle(text: StringResource) {
     Text(
         text = stringResource(text),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = PanelPadding, end = PanelPadding, top = 12.dp, bottom = 4.dp),
     )
@@ -275,7 +274,7 @@ internal fun TeamNumberBadge(teamId: Int, modifier: Modifier = Modifier) {
         modifier = modifier.width(26.dp),
     ) {
         Box(Modifier.padding(vertical = 2.dp), contentAlignment = Alignment.Center) {
-            Text(teamId.toString(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(teamId.toString(), style = MaterialTheme.typography.labelMedium.emphasized(), maxLines = 1)
         }
     }
 }

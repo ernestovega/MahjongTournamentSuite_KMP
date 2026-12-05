@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.EmaPlayerDeleteFailure
 import com.etologic.mahjongtournamentsuite.domain.model.EmaPlayerDeleteOutcome
@@ -40,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitl
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.delete_players_count
@@ -135,6 +135,7 @@ internal fun EmaPlayerDeletesConfirmDialog(
     LaunchedEffect(Unit) { cancelFocus.requestFocus() }
     TrackedDialog("DeletePlayersConfirm") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!busy) onDismiss() },
             title = { MtsDialogTitle(stringResource(Res.string.ema_players_delete_confirm_title)) },
@@ -152,8 +153,7 @@ internal fun EmaPlayerDeletesConfirmDialog(
                     if (deletable > 0) {
                         Text(
                             stringResource(Res.string.ema_players_delete_cannot_undo),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.bodyMedium.emphasized(),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -195,6 +195,7 @@ internal fun EmaPlayerDeletesResultDialog(results: List<EmaPlayerDeleteResult>, 
     val failed = results.filter { it.outcome == EmaPlayerDeleteOutcome.FAILED }
     TrackedDialog("DeletePlayersDone") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title)) },

@@ -20,8 +20,8 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,6 +67,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollT
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -84,6 +85,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.toDisplayTour
 import com.etologic.mahjongtournamentsuite.presentation.components.toIsoTournamentDateOrNull
 import com.etologic.mahjongtournamentsuite.presentation.presenter.ActivityPresenter
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOrNull
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -711,7 +713,7 @@ private fun ColumnScope.ActivityTable(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 actionLabel(entry.action),
-                                fontWeight = FontWeight.SemiBold,
+                                style = LocalTextStyle.current.emphasized(),
                                 color = if (entry.action == "table.conflict") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -742,7 +744,7 @@ private fun ColumnScope.ActivityTable(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             actionLabel(entry.action),
-                            fontWeight = FontWeight.SemiBold,
+                            style = LocalTextStyle.current.emphasized(),
                             color = if (entry.action == "table.conflict") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -785,8 +787,7 @@ private fun ColumnScope.ActivityEntryContent(
             Text(dateTime(entry.at), style = MaterialTheme.typography.bodyMedium)
             Text(
                 listOf(personLabel(entry), originLabel(originOf(entry))).joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyMedium.emphasized(),
             )
             entry.uid?.let { CopyableText(it, kind = CopiedValue.USER_ID, fontFamily = FontFamily.Monospace) }
             val where = whereLabel(entry)
@@ -821,10 +822,10 @@ private fun KeyValueRow(key: String, value: String) {
 
 @Composable
 private fun ChangeRow(change: ActivityFieldChange) {
-    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)) {
+    MtsCard(style = MtsCardStyle.Tile) {
         Column(Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.sm)) {
             val field = change.handId?.let { "${stringResource(Res.string.activity_hand, it)} · ${change.field}" } ?: change.field
-            Text(field, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+            Text(field, style = MaterialTheme.typography.bodySmall.emphasized())
             Text("${change.from ?: "–"} → ${change.to ?: "–"}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         }
     }
@@ -851,8 +852,7 @@ private fun PlayersLine(entry: ActivityEntry) {
     if (entry.players.isEmpty()) return
     Text(
         entry.players.joinToString(" · "),
-        style = MaterialTheme.typography.bodySmall,
-        fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.bodySmall.emphasized(),
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )

@@ -2,7 +2,9 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.LocalTextStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusIfAttached
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import kotlinx.coroutines.async
 import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
@@ -18,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
@@ -1165,8 +1166,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                     ) {
                                                                         Text(
                                                                             stringResource(Res.string.tables),
-                                                                            style = MaterialTheme.typography.labelMedium,
-                                                                            fontWeight = FontWeight.Bold,
+                                                                            style = MaterialTheme.typography.labelMedium.emphasized(),
                                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                             textAlign = TextAlign.End,
                                                                             maxLines = 1,
@@ -1206,7 +1206,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                     modifier = Modifier.width(PlayersIdColumnWidth),
                                                                     textAlign = TextAlign.Center,
                                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                    fontWeight = FontWeight.Bold,
+                                                                    style = LocalTextStyle.current.emphasized(),
                                                                 )
                                                             }
                                                             // In the groups by table, the wind of the seat of the player.
@@ -1253,8 +1253,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                     if (state == SlotAccountState.NO_EMAIL) {
                                                                         Text(
                                                                             stringResource(Res.string.no_email_warning),
-                                                                            style = MaterialTheme.typography.bodySmall,
-                                                                            fontWeight = FontWeight.SemiBold,
+                                                                            style = MaterialTheme.typography.bodySmall.emphasized(),
                                                                             color = MaterialTheme.colorScheme.error,
                                                                             maxLines = 1,
                                                                         )
@@ -1438,7 +1437,7 @@ private val PlayersStripStartCompact = 96.dp
 @Composable
 private fun headerWidth(title: String): Dp {
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+    val style = MaterialTheme.typography.labelLarge.emphasized()
     val density = LocalDensity.current
     return remember(title, style, density) {
         with(density) { measurer.measure(title, style, maxLines = 1).size.width.toDp() }

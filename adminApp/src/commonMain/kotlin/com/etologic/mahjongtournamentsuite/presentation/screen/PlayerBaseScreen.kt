@@ -45,7 +45,6 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -78,7 +77,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,6 +109,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWit
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
@@ -140,6 +141,8 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePres
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -1071,7 +1074,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                     val details: @Composable (Modifier) -> Unit = { modifier ->
                         val player = selected
                         if (player == null) {
-                            Surface(modifier, shape = MaterialTheme.shapes.large, color = panelColor(), shadowElevation = 2.dp) {
+                            MtsCard(modifier) {
                                 AppEmptyState(
                                     icon = Icons.Default.PersonSearch,
                                     title = stringResource(Res.string.no_player_selected),
@@ -1130,12 +1133,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             // The filters: photo and status at the top, then the countries, which scroll on their own.
-                            Surface(
-                                modifier = Modifier.width(FiltersPanelWidth).fillMaxHeight(),
-                                shape = MaterialTheme.shapes.large,
-                                color = panelColor(),
-                                shadowElevation = 2.dp,
-                            ) {
+                            MtsCard(modifier = Modifier.width(FiltersPanelWidth).fillMaxHeight()) {
                                 Column {
                                     Column(
                                         modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
@@ -1228,7 +1226,7 @@ private fun CountryFilterRow(code: String?, name: String, count: Int, selected: 
         Text(
             name,
             modifier = Modifier.weight(1f),
-            fontWeight = if (selected) FontWeight.SemiBold else null,
+            style = LocalTextStyle.current.emphasizedIf(selected),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1282,7 +1280,7 @@ private fun CountryGroupHeader(code: String, name: String, count: Int) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CountryFlag(code = code, tooltip = false)
-        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(name, style = MaterialTheme.typography.titleSmall.emphasized())
         Text("· $count", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -1329,7 +1327,7 @@ private fun PlayerGroupRow(
             PlayerPhoto(player, PlayerPhotoSize)
             if (compact) {
                 Column(Modifier.weight(1f)) {
-                    Text(player.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = player.rowTextStyle(), fontWeight = FontWeight.SemiBold)
+                    Text(player.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = player.rowTextStyle().emphasized())
                     Text(
                         "EMA ${player.emaId}",
                         style = MaterialTheme.typography.bodySmall.merge(player.rowTextStyle()),
@@ -1341,8 +1339,7 @@ private fun PlayerGroupRow(
                 Text(
                     player.displayName,
                     modifier = Modifier.weight(1f),
-                    style = player.rowTextStyle(),
-                    fontWeight = FontWeight.Medium,
+                    style = player.rowTextStyle().emphasized(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1424,7 +1421,7 @@ private fun EmaPlayerProfile(
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier, shape = MaterialTheme.shapes.large, color = panelColor(), shadowElevation = 2.dp) {
+    MtsCard(modifier) {
         val scrollState = rememberScrollState()
         Column(
             modifier = Modifier.fillMaxSize().verticalScrollWithIndicators(scrollState, MtsScrollbar.Overlay),
@@ -1484,8 +1481,7 @@ private fun EmaPlayerProfile(
             ) {
                 Text(
                     player.displayName,
-                    style = MaterialTheme.typography.titleLarge.merge(player.rowTextStyle()),
-                    fontWeight = FontWeight.Bold,
+                    style = (MaterialTheme.typography.titleLarge.merge(player.rowTextStyle())).emphasized(),
                     textAlign = TextAlign.Center,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1493,14 +1489,14 @@ private fun EmaPlayerProfile(
                     Text(countryName, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(12.dp))
-                ProfileFact(stringResource(Res.string.ema_number)) { Text(player.emaId, fontWeight = FontWeight.Medium) }
+                ProfileFact(stringResource(Res.string.ema_number)) { Text(player.emaId, style = LocalTextStyle.current.emphasized()) }
                 ProfileFact(stringResource(Res.string.status)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(
                             Modifier.size(8.dp).clip(CircleShape)
                                 .background(if (player.disabled) MaterialTheme.colorScheme.onSurfaceVariant else MtsTheme.colors.gain),
                         )
-                        Text(stringResource(if (player.disabled) Res.string.player_disabled else Res.string.player_active), fontWeight = FontWeight.Medium)
+                        Text(stringResource(if (player.disabled) Res.string.player_disabled else Res.string.player_active), style = LocalTextStyle.current.emphasized())
                     }
                 }
                 if (canEdit) {
@@ -1543,7 +1539,7 @@ private fun ProfileFact(label: String, value: @Composable () -> Unit) {
 
 /** The color of the cards of the app, for the panels and the rows of the groups. */
 @Composable
-private fun panelColor(): Color = CardDefaults.cardColors().containerColor
+private fun panelColor(): Color = MtsCardDefaults.containerColor(MtsCardStyle.Raised)
 
 private val ProfileBandHeight = 112.dp
 private val ProfilePhotoSize = 120.dp

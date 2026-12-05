@@ -275,6 +275,7 @@ fun ProfileDialog(
 
     TrackedDialog("Profile") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!saving) onDismiss() },
             // The title is centered, like in the other dialogs. The version of the running app sits faint in the top left corner.

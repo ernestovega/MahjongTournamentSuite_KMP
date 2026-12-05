@@ -32,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.rememberThemeController
 import mahjongtournamentsuite.ui.generated.resources.Res
 import androidx.compose.animation.AnimatedVisibility
@@ -43,7 +44,6 @@ import androidx.compose.material.icons.filled.SentimentVerySatisfied
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import org.jetbrains.compose.resources.StringResource
 import mahjongtournamentsuite.ui.generated.resources.consent_accept
@@ -170,7 +170,7 @@ fun ConsentDialog(onAnswer: (Boolean) -> Unit, onDismiss: () -> Unit) {
 @Composable
 private fun ConsentDetail(title: StringResource, text: StringResource) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(title), style = MaterialTheme.typography.titleSmall.emphasized())
         Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

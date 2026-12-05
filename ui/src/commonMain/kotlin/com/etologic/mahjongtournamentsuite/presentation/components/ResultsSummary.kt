@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -122,8 +123,7 @@ fun ResultsSummaryCard(
             ) {
                 Text(
                     tournament,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium.emphasized(),
                     color = colors.onPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -133,8 +133,7 @@ fun ResultsSummaryCard(
                     Text(
                         player,
                         Modifier.weight(1f, fill = false),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall.emphasized(),
                         color = colors.onPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -175,7 +174,7 @@ private fun ResultsTable(rows: List<ResultsSummaryRow>) {
         stringResource(Res.string.summary_col_place),
     )
     // The plain font: the font of the titles is too wide for the columns of a phone.
-    val base = MaterialTheme.typography.labelMedium.inTextFont().copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    val base = MaterialTheme.typography.labelMedium.inTextFont().copy(textAlign = TextAlign.Center).emphasized()
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -238,8 +237,8 @@ private fun ResultRow(row: ResultsSummaryRow, weights: List<Float>, striped: Boo
         }
         Cell(weights[3], row.points?.let(::formatPoints), style, TextAlign.Center)
         Cell(weights[4], row.score?.let(::signedText), style, TextAlign.Center, color = row.score?.let { scoreColor(it) })
-        Cell(weights[5], row.totalPoints?.let(::formatPoints), style.copy(fontWeight = FontWeight.SemiBold), TextAlign.Center)
-        Cell(weights[6], row.totalScore?.let(::signedText), style.copy(fontWeight = FontWeight.SemiBold), TextAlign.Center, color = row.totalScore?.let { scoreColor(it) })
+        Cell(weights[5], row.totalPoints?.let(::formatPoints), style.emphasized(), TextAlign.Center)
+        Cell(weights[6], row.totalScore?.let(::signedText), style.emphasized(), TextAlign.Center, color = row.totalScore?.let { scoreColor(it) })
         // The place after the last round is the one that matters most.
         Cell(weights[7], row.place?.let { "$it" }, style.copy(fontWeight = if (last) FontWeight.ExtraBold else FontWeight.SemiBold), TextAlign.Center)
     }
@@ -287,11 +286,11 @@ internal fun PlaceChart(
     val colors = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant, fontFeatureSettings = "tnum")
-    val valueStyle = MaterialTheme.typography.labelMedium.copy(color = colors.onSurface, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+    val valueStyle = MaterialTheme.typography.labelMedium.copy(color = colors.onSurface, fontFeatureSettings = "tnum").emphasized()
     val lastStyle = valueStyle.copy(color = colors.primary, fontWeight = FontWeight.ExtraBold)
     val title = stringResource(Res.string.summary_place_chart)
     Column(modifier.testTag(RESULTS_PLACE_CHART_TAG), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-        Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = colors.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.labelMedium.emphasized(), color = colors.onSurfaceVariant)
         Canvas(Modifier.fillMaxWidth().height(PlaceChartHeight + if (roundLabels) 16.dp else 0.dp)) {
             val axis = 28.dp.toPx()
             val vertical = 14.dp.toPx()

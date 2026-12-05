@@ -35,7 +35,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStatOptions
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -266,7 +266,7 @@ private fun HandsHeader(seatNames: List<String>, wide: Boolean, modifier: Modifi
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (wide) {
-            Text("#", Modifier.width(HandNumberWidth), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text("#", Modifier.width(HandNumberWidth), style = MaterialTheme.typography.titleSmall.emphasized(), textAlign = TextAlign.Center)
             Spacer(Modifier.weight(HandSummaryWeight))
         }
         Spacer(Modifier.width(SigmaColumnWidth))
@@ -275,8 +275,7 @@ private fun HandsHeader(seatNames: List<String>, wide: Boolean, modifier: Modifi
                 SeatWindIcon(seat, Modifier.size(18.dp))
                 Text(
                     text = name,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelSmall.emphasized(),
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -287,8 +286,7 @@ private fun HandsHeader(seatNames: List<String>, wide: Boolean, modifier: Modifi
             Text(
                 text = stringResource(Res.string.done),
                 modifier = Modifier.width(HandDoneWidth),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMedium.emphasized(),
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.width(HandArrowWidth))
@@ -302,7 +300,7 @@ private fun HandsTotalsRow(totals: SeatTextValues, wide: Boolean, seatNames: Lis
     if (!wide) {
         Text(
             text = stringResource(Res.string.total_scores),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleMedium.emphasized(),
             modifier = Modifier.padding(top = 8.dp),
         )
         SeatValuesRow(values = totals, names = seatNames)
@@ -313,14 +311,14 @@ private fun HandsTotalsRow(totals: SeatTextValues, wide: Boolean, seatNames: Lis
         Text(
             text = stringResource(Res.string.total_scores),
             modifier = Modifier.weight(HandSummaryWeight),
-            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleLarge.emphasized(),
         )
         Spacer(Modifier.width(SigmaColumnWidth))
         listOf(totals.east, totals.south, totals.west, totals.north).forEach { value ->
             Text(
                 text = value.ifBlank { "-" },
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium.inTextFont().copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
             )

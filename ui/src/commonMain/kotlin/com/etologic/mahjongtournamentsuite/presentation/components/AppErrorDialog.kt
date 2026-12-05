@@ -66,6 +66,7 @@ private fun AppMessageDialog(
 
     TrackedDialog(trackingName) {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(title) },

@@ -1,0 +1,214 @@
+package com.etologic.mahjongtournamentsuite.presentation.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+
+/**
+ * The kinds of card of the suite. Every card of both apps is an [MtsCard] of one of these, so a change to the look of the
+ * cards (a theme, a decoration) is made here once (Ernesto, 2026-12-05).
+ */
+enum class MtsCardStyle {
+    /** A card on the screen background, with its shadow: a section, a tournament, a player of a list. White in light mode. */
+    Raised,
+
+    /** The same card without the shadow, for a card inside a dialog, a sheet or another card. */
+    Flat,
+
+    /** A lighter box inside a card or a dialog, to group a few lines: the settings of a panel, a summary. No shadow. */
+    Inset,
+
+    /** A box with a thin border and no shadow, on the color of the dialog or the card around it: a list inside a dialog. */
+    Outlined,
+
+    /** The rows of a reference list on the screen background (combinations, penalties): the color of the page, no shadow. */
+    Plain,
+
+    /**
+     * A small grey box inside a card, for one figure or one record: a figure with its label, a change of the activity, an
+     * error report. It is see-through, so it looks the same on a white card and on a grey page.
+     */
+    Tile,
+}
+
+/** The values of the cards, in one place. */
+object MtsCardDefaults {
+    /** The shape of every card: the medium corners. A focus ring or a clip around a card uses it too. */
+    val shape: Shape
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.shapes.medium
+
+    /** The shadow of a [MtsCardStyle.Raised] card. */
+    val RaisedElevation: Dp = 2.dp
+
+    /** The border of the own card (the player, the team, the seat of the user): 2 dp of the primary green. */
+    @Composable
+    @ReadOnlyComposable
+    fun ownBorder(): BorderStroke = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+
+    /** A thin border of [color], for a card that carries the color of its state (a registration, a sign-in notice). */
+    fun accentBorder(color: Color): BorderStroke = BorderStroke(1.dp, color)
+
+    /** The border of a [MtsCardStyle.Outlined] card. */
+    @Composable
+    @ReadOnlyComposable
+    fun outlinedBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+
+    @Composable
+    @ReadOnlyComposable
+    fun containerColor(style: MtsCardStyle): Color = when (style) {
+        MtsCardStyle.Raised, MtsCardStyle.Flat -> MaterialTheme.colorScheme.surfaceContainerHigh
+        MtsCardStyle.Inset -> MaterialTheme.colorScheme.surfaceContainerLow
+        MtsCardStyle.Outlined -> MaterialTheme.colorScheme.surfaceContainerLowest
+        MtsCardStyle.Plain -> MaterialTheme.colorScheme.surface
+        MtsCardStyle.Tile -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    }
+
+    fun elevation(style: MtsCardStyle): Dp = if (style == MtsCardStyle.Raised) RaisedElevation else 0.dp
+}
+
+/**
+ * The card of the suite. Use it instead of the Material `Card`, `OutlinedCard`, `ElevatedCard` or a `Surface` with a
+ * shape: `CardConventionTest` fails otherwise.
+ *
+ * - [style]: what kind of card it is ([MtsCardStyle]).
+ * - [border]: only [MtsCardDefaults.ownBorder] or [MtsCardDefaults.accentBorder] (an [MtsCardStyle.Outlined] card has its
+ *   own border).
+ * - [containerColor]: only for a card that shows a state with a color of the theme (the medals of the ranking, the own
+ *   registration, a hand that has just changed). Leave it out otherwise.
+ * - [onClick]: the whole card opens something. While [enabled] is false it keeps its look and takes no clicks.
+ */
+@Composable
+fun MtsCard(
+    modifier: Modifier = Modifier,
+    style: MtsCardStyle = MtsCardStyle.Raised,
+    border: BorderStroke? = null,
+    containerColor: Color = MtsCardDefaults.containerColor(style),
+    contentColor: Color = contentColorFor(containerColor),
+    onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = MtsCardDefaults.shape
+    val colors = CardDefaults.cardColors(
+        containerColor = containerColor,
+        contentColor = contentColor,
+        // A card that is busy only stops taking clicks. It keeps its look.
+        disabledContainerColor = containerColor,
+        disabledContentColor = contentColor,
+    )
+    val elevation = CardDefaults.cardElevation(defaultElevation = MtsCardDefaults.elevation(style))
+    val stroke = border ?: if (style == MtsCardStyle.Outlined) MtsCardDefaults.outlinedBorder() else null
+    if (onClick != null) {
+        Card(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            shape = shape,
+            colors = colors,
+            elevation = elevation,
+            border = stroke,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    } else {
+        Card(modifier = modifier, shape = shape, colors = colors, elevation = elevation, border = stroke, content = content)
+    }
+}
+
+/** The meaning of an [MtsNotice], which gives its colors. */
+enum class MtsNoticeTone {
+    /** Neutral information: blue. */
+    Info,
+
+    /** A hint or an explanation, on the grey of the containers. */
+    Neutral,
+
+    /** Something to watch: amber. */
+    Warning,
+
+    /** Something wrong or blocked: red. */
+    Error,
+}
+
+/** The fill and the text color of each [MtsNoticeTone]. */
+@Composable
+@ReadOnlyComposable
+fun mtsNoticeColors(tone: MtsNoticeTone): Pair<Color, Color> = when (tone) {
+    MtsNoticeTone.Info -> MtsTheme.colors.info to MtsTheme.colors.onInfo
+    MtsNoticeTone.Neutral -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+    MtsNoticeTone.Warning -> MtsTheme.colors.warningContainer to MtsTheme.colors.onWarningContainer
+    MtsNoticeTone.Error -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+}
+
+/**
+ * A notice in a colored box: an icon, a text and, optionally, a button at the end ([action]). Every notice, banner or
+ * warning box of both apps is one, so they all have the same padding, icon and text.
+ */
+@Composable
+fun MtsNotice(
+    text: String,
+    tone: MtsNoticeTone,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    action: @Composable (RowScope.() -> Unit)? = null,
+) {
+    MtsNotice(tone = tone, modifier = modifier, icon = icon, action = action) {
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** An [MtsNotice] with its own [content] instead of a plain text, for a text with styles or more than one line. */
+@Composable
+fun MtsNotice(
+    tone: MtsNoticeTone,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    action: @Composable (RowScope.() -> Unit)? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val (container, onContainer) = mtsNoticeColors(tone)
+    Surface(
+        color = container,
+        contentColor = onContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            Modifier.padding(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+        ) {
+            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(MtsNoticeIconSize))
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = content)
+            action?.invoke(this)
+        }
+    }
+}
+
+private val MtsNoticeIconSize = 20.dp

@@ -24,7 +24,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -33,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.MIN_HANDS_FOR_LEADERBOAR
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentStatistics
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.leader_best_hand_value
@@ -278,8 +278,7 @@ private fun CornerBlock(corner: LeaderCorner, names: Map<Int, String>, photos: M
         if (name != null) {
             Text(
                 name,
-                style = MaterialTheme.typography.bodyMedium.inTextFont(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(),
                 // A name in the color of the links shows that the player opens.
                 color = MtsTheme.colors.link,
                 textAlign = TextAlign.Center,
@@ -300,7 +299,7 @@ private fun CenteredValue(value: String, calculation: String) {
     val gapSize = MtsTheme.spacing.xs
     Layout(
         content = {
-            Text(value, style = MaterialTheme.typography.titleLarge.inTextFont(), fontWeight = FontWeight.Bold)
+            Text(value, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
             if (calculation.isNotEmpty()) {
                 Text(calculation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false, maxLines = 1)
             }

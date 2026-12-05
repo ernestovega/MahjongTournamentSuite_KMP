@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,12 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_REGISTRATION_CURRENCY
 import com.etologic.mahjongtournamentsuite.domain.model.Player
@@ -51,11 +48,17 @@ import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_has
@@ -159,15 +162,13 @@ internal fun PlayerDetailContent(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     playerLabel(slot.id).uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelMedium.emphasized(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     player?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned),
                     // The name in the text font, as in the list: the display font of the titles reads badly in a name.
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 22.sp, lineHeight = 28.sp),
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -195,8 +196,7 @@ internal fun PlayerDetailContent(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 slot.email?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.player_detail_no_email),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.bodyMedium.emphasized(),
                                 color = if (slot.hasEmail) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -313,7 +313,7 @@ internal fun PlayerDetailContent(
             DetailCard(title = stringResource(Res.string.team)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     TeamNumberBadge(slot.team)
-                    Text(teamName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(teamName, style = MaterialTheme.typography.bodyLarge.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (data.teammates.isNotEmpty()) {
                     Text(
@@ -365,28 +365,19 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
     ) {
         Text(
             "R${roundTable.roundId}",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLarge.emphasized(),
             color = textColor,
             modifier = Modifier.width(32.dp),
             textAlign = TextAlign.Center,
         )
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = when {
-                now -> Color.White
-                pending -> Color.Transparent
-                else -> colors.surfaceContainerHighest
-            },
-            contentColor = if (now) Color.Black else colors.onSurface,
-            border = if (pending) BorderStroke(1.dp, colors.outlineVariant) else null,
+        RoundTableChip(
+            caption = stringResource(Res.string.table).uppercase(),
+            table = roundTable.tableId.toString(),
+            now = now,
+            pending = pending,
+            onSelection = true,
             modifier = Modifier.size(56.dp, 40.dp),
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(stringResource(Res.string.table).uppercase(), style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1)
-                Text(roundTable.tableId.toString(), style = MaterialTheme.typography.bodyLarge, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            }
-        }
+        )
         FlowRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -408,8 +399,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
                     else -> Res.string.round_control_not_started
                 },
             ),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (now) FontWeight.Bold else FontWeight.Normal,
+            style = MaterialTheme.typography.labelMedium.emphasizedIf(now),
             color = textColor,
             maxLines = 1,
         )
@@ -446,15 +436,10 @@ private fun DetailCard(
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Inset, border = MtsCardDefaults.outlinedBorder()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(title, style = MaterialTheme.typography.titleSmall.emphasized(), modifier = Modifier.weight(1f))
                 trailing?.invoke()
             }
             content()
@@ -476,7 +461,7 @@ private fun DetailLine(name: String, value: @Composable () -> Unit) {
 
 @Composable
 private fun DetailValue(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
+    Text(text, style = MaterialTheme.typography.bodyMedium.emphasized(), textAlign = TextAlign.End)
 }
 
 /** The state of the account in a small pill with its icon. */
@@ -506,7 +491,7 @@ private fun Pill(icon: (@Composable () -> Unit)?, text: String, color: Color = M
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.invoke()
-            Text(text, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
+            Text(text, style = MaterialTheme.typography.labelMedium.emphasized(), color = color, maxLines = 1)
         }
     }
 }

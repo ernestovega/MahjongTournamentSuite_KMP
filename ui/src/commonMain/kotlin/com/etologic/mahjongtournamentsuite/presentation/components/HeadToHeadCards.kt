@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,6 +30,8 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.HeadToHeadSide
 import com.etologic.mahjongtournamentsuite.domain.usecase.PlayerProfile
 import com.etologic.mahjongtournamentsuite.domain.usecase.SharedTable
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -218,8 +219,7 @@ private fun CompareValue(value: String, compare: Int, modifier: Modifier) {
     Text(
         value,
         modifier,
-        style = MaterialTheme.typography.titleLarge.inTextFont(),
-        fontWeight = if (compare > 0) FontWeight.Bold else FontWeight.Normal,
+        style = MaterialTheme.typography.titleLarge.inTextFont().emphasizedIf(compare > 0),
         color = when {
             compare > 0 -> MtsTheme.colors.gain
             compare < 0 -> MaterialTheme.colorScheme.error
@@ -255,7 +255,7 @@ private fun TablePlace(position: Int, points: Double, modifier: Modifier) {
                 Modifier.size(24.dp),
                 tint = MtsTheme.colors.position(position, MaterialTheme.colorScheme.error),
             )
-            Text(position.toString(), style = MaterialTheme.typography.titleLarge.inTextFont(), fontWeight = FontWeight.Bold)
+            Text(position.toString(), style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
         }
         Text(
             pluralStringResource(Res.plurals.points_short, if (points == 1.0) 1 else 2, formatPoints(points)),

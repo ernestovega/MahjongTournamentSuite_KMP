@@ -194,6 +194,9 @@ Apply these rules to every new or changed dialog:
 - Let the dialog wrap its content and keep the platform edge padding.
 - Do not set `usePlatformDefaultWidth = false` for a routine form, picker, or confirmation dialog.
 - Do not combine a fractional `fillMaxWidth()` with a fixed `widthIn()` on a dialog.
+- The text of every `AlertDialog` (ui) scrolls by itself, so large letters or a small phone never cut it. A dialog whose
+  text has its own scroll passes `textScrolls = true` (or `confirmButton = ButtonsInContent`); every `ScreenColumn`
+  scrolls or holds the list that scrolls. `DefensiveScrollConventionTest` (ui jvmTest) checks both.
 - Limit scrollable content height when needed. Do not force the dialog width to fit a list or text field.
 - Use a custom dialog width only when the content needs a large canvas, preview, or data table.
 - Document the reason beside each custom width and keep safe edge padding on small windows.
@@ -227,6 +230,17 @@ Apply these rules to every new or changed dialog:
   and tests get the text as written. `ButtonTextConventionTest` fails when a button content uses `Text`.
 - Menu items, chips that toggle a filter, checkboxes and switches have no threshold on purpose. They must stay fast to use.
 
+## One Card, One Notice, One Bold
+
+- Every card is an `MtsCard` with an `MtsCardStyle` (`Raised`, `Flat`, `Inset`, `Outlined`, `Plain`, `Tile`); every
+  notice or banner is an `MtsNotice`. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
+  corners of a card outside `designsystem`.
+- A text that stands out uses `style = <type scale>.emphasized()` (or `emphasizedIf`), never its own `fontWeight`.
+  Text sizes come from the type scale, never a literal `.sp`.
+- Before writing a composable that draws a box, a chip, a row or a styled text, search `designsystem` and `ui` for one
+  that is almost the same and reuse or extend it. Two copies with small differences are a bug.
+- `DesignSystemConventionTest` (ui jvmTest) guards this. See docs/design-system.md, "One card, one notice, one bold".
+
 ## One Lit Area Per Control
 
 - A control lights up in one place only, in its own shape. Material buttons, chips, cards and ripples already draw
@@ -235,7 +249,7 @@ Apply these rules to every new or changed dialog:
   `lightsUpContent = true` only when the control inside has `indication = null`; the container then fills its area.
 - For a custom focus mark use `Modifier.focusRing`, not a `background` that follows `collectIsHoveredAsState` or
   `collectIsFocusedAsState`.
-- A clickable card or surface uses `Card(onClick = ...)` / `Surface(onClick = ...)`, so the ripple follows its round
+- A clickable card uses `MtsCard(onClick = ...)` (a surface `Surface(onClick = ...)`), so the ripple follows its round
   corners. A folding card header is clickable edge to edge, with its margins inside the click area.
 - The hover and focus layers are stronger than the Material default (`MtsRippleConfiguration` in `MtsTheme`), so a
   hovered filled button shows the change.

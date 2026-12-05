@@ -65,6 +65,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
 
     TrackedDialog("DrawExplanation") {
         AlertDialog(
+            textScrolls = true,
             // Wider than the standard 560 dp, so the flowchart has room on a computer. A phone keeps 16 dp on each side.
             modifier = Modifier.appFocusGroup().padding(16.dp).widthIn(max = 680.dp).fillMaxWidth().testTag("drawExplanationDialog"),
             properties = DialogProperties(usePlatformDefaultWidth = false),

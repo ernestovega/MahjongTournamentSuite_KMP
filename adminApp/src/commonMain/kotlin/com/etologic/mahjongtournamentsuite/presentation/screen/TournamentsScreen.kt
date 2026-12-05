@@ -33,8 +33,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,10 +59,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -116,6 +116,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollA
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileTopBarButton
@@ -139,7 +140,9 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPre
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.sync.TournamentListPoll
 import com.etologic.mahjongtournamentsuite.presentation.sync.waitOrUntilHidden
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -979,9 +982,8 @@ private fun CompactTournamentCard(
     onEdit: () -> Unit,
 ) {
     val accent = tournament.primaryColor.toTournamentColorOrNull() ?: MaterialTheme.colorScheme.primary
-    Card(
+    MtsCard(
         modifier = modifier.entrance().fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         onClick = onClick,
         enabled = enabled,
     ) {
@@ -1010,28 +1012,12 @@ private fun CompactTournamentCard(
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    // Where the tournament is goes first, beside its short name (UX review, 5-dic-2026).
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TournamentStatusLabel(tournament)
-                        if (tournament.shortName.isNotBlank()) {
-                            // The short name is a code, so it shows as a tag in the color of the tournament.
-                            Text(
-                                text = tournament.shortName,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = accent,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .border(1.dp, accent, MaterialTheme.shapes.extraSmall)
-                                    .padding(horizontal = 8.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
+                    // Where the tournament is goes first. Its short name is not a tag beside it any more: two tags read as two
+                    // statuses (Ernesto, 5-dic-2026). It goes after the players instead.
+                    TournamentStatusLabel(tournament)
                     Text(
                         text = tournament.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyLarge.emphasized(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1051,7 +1037,18 @@ private fun CompactTournamentCard(
                     // Only the number of players. The team, best hand and chicken icons said nothing useful (Ernesto, 17-nov).
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.People, contentDescription = stringResource(Res.string.players), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(tournament.playersLabel(), style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            text = buildAnnotatedString {
+                                append(tournament.playersLabel())
+                                if (tournament.shortName.isNotBlank()) {
+                                    append("  ·  ")
+                                    withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight, color = accent)) { append(tournament.shortName) }
+                                }
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 if (showEdit) {
@@ -1136,8 +1133,7 @@ private fun RowScope.HeaderCell(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = if (width != null) Modifier.width(width) else Modifier.weight(weight).widthIn(min = minWidth),
         maxLines = maxLines,
@@ -1209,8 +1205,7 @@ private fun TournamentStatusLabel(tournament: Tournament, modifier: Modifier = M
     val color = status.color()
     Text(
         text = stringResource(status.label),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelMedium.emphasized(),
         color = color,
         textAlign = TextAlign.Center,
         maxLines = 2,

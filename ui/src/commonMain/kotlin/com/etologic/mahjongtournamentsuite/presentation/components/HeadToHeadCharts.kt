@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,6 +33,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.usecase.PlayerProfile
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.compare_best_info
@@ -181,8 +182,7 @@ private fun RankText(standing: Standing, other: Standing, color: Color) {
     Text(
         stringResource(Res.string.h2h_rank_of, standing.rank.toString(), standing.of),
         Modifier.width(64.dp),
-        style = MaterialTheme.typography.bodyMedium.inTextFont(),
-        fontWeight = if (standing.rank < other.rank) FontWeight.Bold else null,
+        style = MaterialTheme.typography.bodyMedium.inTextFont().emphasizedIf(standing.rank < other.rank),
         color = color,
         textAlign = TextAlign.End,
     )
@@ -206,7 +206,7 @@ private fun Legend(me: PlayerProfile?, rival: PlayerProfile?) {
 private fun LegendName(profile: PlayerProfile?, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         Box(Modifier.size(12.dp).background(color, CircleShape))
-        Text(profile?.name ?: EMPTY, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        Text(profile?.name ?: EMPTY, style = MaterialTheme.typography.bodyMedium.emphasized())
     }
 }
 
@@ -250,8 +250,8 @@ fun ComparePlacesCard(mine: PlayerStatistics, theirs: PlayerStatistics, me: Play
             (0 until 4).forEach { place ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                     Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(20.dp), tint = MtsTheme.colors.position(place + 1, MaterialTheme.colorScheme.error))
-                    Text(myShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont(), fontWeight = FontWeight.Bold, color = myColors.text)
-                    Text(theirShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont(), fontWeight = FontWeight.Bold, color = theirColors.text)
+                    Text(myShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = myColors.text)
+                    Text(theirShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = theirColors.text)
                 }
             }
         }
@@ -310,8 +310,7 @@ private fun TournamentPlace(entry: Pair<Tournament, Standing?>?, colors: HeadToH
                 standing == null -> stringResource(Res.string.compare_no_place)
                 else -> stringResource(Res.string.h2h_rank_of, standing.rank.toString(), standing.of)
             },
-            style = if (standing != null) MaterialTheme.typography.titleLarge.inTextFont() else MaterialTheme.typography.bodyMedium,
-            fontWeight = if (standing != null) FontWeight.Bold else null,
+            style = (if (standing != null) MaterialTheme.typography.titleLarge.inTextFont() else MaterialTheme.typography.bodyMedium).emphasizedIf(standing != null),
             color = colors.text,
             textAlign = TextAlign.Center,
         )

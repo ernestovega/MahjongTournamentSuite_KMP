@@ -35,13 +35,13 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsFixedColors
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.level
 import kotlin.math.abs
 import kotlin.math.cos
@@ -253,8 +253,7 @@ fun LevelRibbonBadge(level: PlayerLevel, modifier: Modifier = Modifier, medalSiz
         ) {
             Text(
                 level.label().uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge.emphasized(),
                 letterSpacing = 1.6.sp,
                 color = colors.content,
                 maxLines = 1,
@@ -300,8 +299,7 @@ fun LevelChangeTag(change: Double, modifier: Modifier = Modifier) {
         }
         Text(
             abs(rounded).toString(),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLarge.emphasized(),
             color = color,
         )
     }

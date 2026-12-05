@@ -88,6 +88,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import kotlinx.coroutines.delay
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -291,8 +292,8 @@ private fun rankingRowColor(): Color {
 @Composable
 private fun RankingRowsColumn(page: RankingPage, rows: List<RankingRow>, sizes: RankingRowSizes, modifier: Modifier) {
     val values = rankingValueColumns(page)
-    val textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = sizes.fontSize, lineHeight = sizes.fontSize * 1.2f, fontWeight = FontWeight.Bold).inTextFont()
-    val headerStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (sizes.compact) 11.sp else 13.sp)
+    val textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = sizes.fontSize, lineHeight = sizes.fontSize * 1.2f).emphasized().inTextFont()
+    val headerStyle = MaterialTheme.typography.labelMedium.copy(fontSize = if (sizes.compact) 11.sp else 13.sp).emphasized()
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     // Every part of the list has the same columns: they are measured on all its rows.
@@ -435,7 +436,7 @@ private fun RankingCardRow(
         values.forEachIndexed { index, column ->
             Text(
                 text = column.value(row),
-                style = if (column.strong) textStyle else textStyle.copy(fontWeight = FontWeight.SemiBold),
+                style = if (column.strong) textStyle else textStyle.emphasized(),
                 color = if (column.strong) MaterialTheme.colorScheme.onSurface else muted,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -770,7 +771,7 @@ private fun RankingPodiumValues(page: RankingPage, row: RankingRow, valueSize: T
                 )
                 Text(
                     text = if (compact) column.shortHeader else column.header,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = labelSize, lineHeight = labelSize * 1.2f, fontWeight = FontWeight.Bold, letterSpacing = 0.06.em),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = labelSize, lineHeight = labelSize * 1.2f, letterSpacing = 0.06.em).emphasized(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
@@ -849,7 +850,7 @@ internal fun RankingProjectionHeader(
 @Composable
 internal fun RankingTitleCarousel(titles: List<String>, current: Int, compact: Boolean, scale: Float, modifier: Modifier = Modifier) {
     val base = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium
-    val style = base.copy(fontWeight = FontWeight.Bold, fontSize = base.fontSize * scale, lineHeight = base.lineHeight * scale)
+    val style = base.copy(fontSize = base.fontSize * scale, lineHeight = base.lineHeight * scale).emphasized()
     val strong = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     // The titles beside go right next to the one on screen, a gap apart (Ernesto, 2026-11-30).

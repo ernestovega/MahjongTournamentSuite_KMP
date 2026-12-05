@@ -39,7 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,7 +58,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
@@ -88,6 +86,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -98,6 +98,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.delay
@@ -677,7 +678,7 @@ private fun ClockLinkCard(
     modifier: Modifier,
     onOpen: () -> Unit,
 ) {
-    Card(title = stringResource(Res.string.round_control_clock), info = null, modifier = modifier) {
+    RoundControlSection(title = stringResource(Res.string.round_control_clock), info = null, modifier = modifier) {
         ClockTimeRow(state, remaining, finished)
         if (!state.isStarted && startBlockedBy != null) {
             Text(
@@ -717,7 +718,7 @@ private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Bool
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
     ) {
-        Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont(), fontWeight = FontWeight.SemiBold, color = color)
+        Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont().emphasized(), color = color)
         Text(
             stringResource(status),
             style = MaterialTheme.typography.titleMedium,
@@ -740,7 +741,7 @@ private fun ClockCard(
     controller: RoundTimerController,
 ) {
     val canClock = state.canControl && !state.isOffline
-    Card(
+    RoundControlSection(
         title = stringResource(Res.string.round_control_clock),
         info = stringResource(Res.string.round_control_clock_help),
         modifier = modifier,
@@ -828,7 +829,7 @@ private fun PlayersCard(
     modifier: Modifier,
     onChange: (RoundControlChange) -> Unit,
 ) {
-    Card(title = stringResource(Res.string.round_control_players), info = null, modifier = modifier) {
+    RoundControlSection(title = stringResource(Res.string.round_control_players), info = null, modifier = modifier) {
         val handsGroup: @Composable (Modifier) -> Unit = { groupModifier ->
             LabeledModes(
                 label = stringResource(Res.string.round_control_hands),
@@ -877,7 +878,7 @@ private fun TablesCard(
     scrollTo: Int? = null,
     onScrolled: () -> Unit = {},
 ) {
-    Card(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth(), infoFirst = true) {
+    RoundControlSection(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth(), infoFirst = true) {
         when {
             tables == null -> AppLoadingCompact()
             tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables))
@@ -960,9 +961,9 @@ private fun TableRowsHeader() {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
         val style = MaterialTheme.typography.labelLarge
         Spacer(Modifier.width(TABLE_CHECK_WIDTH))
-        Text(stringResource(Res.string.table), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.round_control_table_status), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_STATUS_WIDTH), textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.round_control_table_hands), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_HANDS_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.table), style = style.emphasized(), modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_status), style = style.emphasized(), modifier = Modifier.width(TABLE_STATUS_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_hands), style = style.emphasized(), modifier = Modifier.width(TABLE_HANDS_WIDTH), textAlign = TextAlign.Center)
     }
 }
 
@@ -999,7 +1000,7 @@ private fun TableRow(
             ) {
                 Checkbox(checked = checked, onCheckedChange = null, enabled = selectable)
             }
-            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center, maxLines = 1)
+            Text(name, style = MaterialTheme.typography.titleSmall.emphasized(), modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center, maxLines = 1)
             StatusSegments(table, enabled, Modifier.width(TABLE_STATUS_WIDTH), onChange)
             HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
         }
@@ -1017,8 +1018,7 @@ private fun TableRow(
                 Checkbox(checked = checked, onCheckedChange = null, enabled = selectable, modifier = Modifier.align(Alignment.CenterStart).padding(12.dp))
                 Text(
                     name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall.emphasized(),
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 48.dp),
                     textAlign = TextAlign.Center,
                 )
@@ -1158,7 +1158,7 @@ private fun ModeRadios(
  * [infoFirst]. Its titles go in bold.
  */
 @Composable
-private fun Card(title: String, info: String?, modifier: Modifier, infoFirst: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+private fun RoundControlSection(title: String, info: String?, modifier: Modifier, infoFirst: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     SectionCard(
         modifier = modifier,
         title = title,
@@ -1175,27 +1175,16 @@ private fun Card(title: String, info: String?, modifier: Modifier, infoFirst: Bo
 /** The open tables of the rounds that are over, with the button that opens their review. About the whole tournament. */
 @Composable
 private fun FinishedRoundsNotice(openTables: List<TableKey>, enabled: Boolean, onReview: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().testTag("finished_rounds_open_tables"),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                pluralStringResource(Res.plurals.round_control_finished_notice, openTables.size, openTables.size),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
+    MtsNotice(
+        text = pluralStringResource(Res.plurals.round_control_finished_notice, openTables.size, openTables.size),
+        tone = MtsNoticeTone.Error,
+        modifier = Modifier.testTag("finished_rounds_open_tables"),
+        action = {
             FocusedButton(enabled = enabled, onClick = onReview) {
                 ButtonText(stringResource(Res.string.round_control_finished_review))
             }
-        }
-    }
+        },
+    )
 }
 
 /**
@@ -1205,27 +1194,16 @@ private fun FinishedRoundsNotice(openTables: List<TableKey>, enabled: Boolean, o
 @Composable
 private fun HiddenResultsNotice(fromRound: Int, revealed: Boolean, enabled: Boolean, onReveal: () -> Unit, onHideAgain: () -> Unit) {
     // Amber with a warning icon: the public does not see what the admins see (Ernesto, 2026-11-27).
-    Surface(
-        color = MtsTheme.colors.warningContainer,
-        contentColor = MtsTheme.colors.onWarningContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().testTag("hidden_results_notice"),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(Icons.Outlined.WarningAmber, contentDescription = null, Modifier.size(18.dp))
-            Text(
-                if (revealed) {
-                    stringResource(Res.string.results_revealed_notice)
-                } else {
-                    stringResource(Res.string.results_hidden_notice, fromRound)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
+    MtsNotice(
+        text = if (revealed) {
+            stringResource(Res.string.results_revealed_notice)
+        } else {
+            stringResource(Res.string.results_hidden_notice, fromRound)
+        },
+        tone = MtsNoticeTone.Warning,
+        modifier = Modifier.testTag("hidden_results_notice"),
+        icon = Icons.Outlined.WarningAmber,
+        action = {
             // On a phone the button text goes on two lines, so the text on the left keeps its room. A wide screen has room
             // for one line (Ernesto, 2026-11-27).
             val buttonModifier = if (LocalCompactLayout.current) Modifier.widthIn(max = HIDDEN_RESULTS_BUTTON_MAX_WIDTH) else Modifier
@@ -1238,8 +1216,8 @@ private fun HiddenResultsNotice(fromRound: Int, revealed: Boolean, enabled: Bool
                     ButtonText(stringResource(Res.string.reveal_results), textAlign = TextAlign.Center)
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 /** Narrow enough to break "Reveal results" and "Hide results again" into two lines. */
@@ -1247,14 +1225,7 @@ private val HIDDEN_RESULTS_BUTTON_MAX_WIDTH = 140.dp
 
 @Composable
 private fun Notice(text: String, warning: Boolean) {
-    Surface(
-        color = if (warning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (warning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(text, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
-    }
+    MtsNotice(text, tone = if (warning) MtsNoticeTone.Error else MtsNoticeTone.Neutral)
 }
 
 @Composable

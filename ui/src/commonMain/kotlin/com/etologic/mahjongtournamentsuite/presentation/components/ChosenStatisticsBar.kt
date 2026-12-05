@@ -26,11 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_cancel
@@ -67,8 +67,7 @@ fun ChosenStatisticsBar(
             Text(
                 title,
                 Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.titleMedium.inTextFont(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
                 color = mtsTabContentColor(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

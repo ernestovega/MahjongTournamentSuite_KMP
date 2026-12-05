@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,12 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 
 /** One line in a [PlayerLinesCard]: a name (a player or an account) and the lines under it. */
 internal class PlayerLine(val name: String, val details: List<String>)
@@ -43,11 +44,7 @@ internal fun PlayerLinesCard(
     maxHeight: Dp = 200.dp,
 ) {
     // The dialog is already surfaceContainerHigh: the lowest container and a thin border set the card apart in both themes.
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    MtsCard(style = MtsCardStyle.Outlined) {
         val listState = rememberLazyListState()
         LazyColumn(
             Modifier.fillMaxWidth().heightIn(max = maxHeight).scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
@@ -57,7 +54,7 @@ internal fun PlayerLinesCard(
         ) {
             items(lines) { line ->
                 Column {
-                    Text(line.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text(line.name, style = MaterialTheme.typography.bodyMedium.emphasized())
                     line.details.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = detailColor) }
                 }
             }

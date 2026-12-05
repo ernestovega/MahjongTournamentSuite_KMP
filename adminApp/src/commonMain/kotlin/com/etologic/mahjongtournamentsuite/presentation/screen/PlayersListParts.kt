@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,7 +35,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -54,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.edit_team_n
@@ -160,7 +161,7 @@ private fun SendLine(icon: ImageVector, text: String, count: Int, error: Boolean
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         Text(text, color = color, modifier = Modifier.weight(1f))
-        Text(count.toString(), color = color, fontWeight = FontWeight.Bold)
+        Text(count.toString(), color = color, style = LocalTextStyle.current.emphasized())
     }
 }
 
@@ -190,8 +191,7 @@ internal fun PlayersGroupHeader(
                 group.country?.let { CountryFlag(code = it, width = 22.dp, tooltip = false) }
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmall.emphasized(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -238,7 +238,7 @@ internal fun TablesRoundSelector(
                 MtsFilterChip(
                     selected = selected,
                     onClick = { onRoundChange(item) },
-                    label = { Text(item.toString(), fontWeight = FontWeight.Bold) },
+                    label = { Text(item.toString(), style = LocalTextStyle.current.emphasized()) },
                     leadingIcon = if (item == inPlayRound) {
                         {
                             Box(
@@ -288,7 +288,7 @@ internal fun CurrencyMark(currency: String, paid: Boolean, size: Dp, modifier: M
         Text(
             symbol,
             color = color,
-            fontWeight = FontWeight.Bold,
+            style = LocalTextStyle.current.emphasized(),
             fontSize = with(LocalDensity.current) { (size * if (symbol.length > 1) 0.42f else 0.8f).toSp() },
             lineHeight = with(LocalDensity.current) { size.toSp() },
             maxLines = 1,

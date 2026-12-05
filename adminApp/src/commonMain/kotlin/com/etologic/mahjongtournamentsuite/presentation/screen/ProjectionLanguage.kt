@@ -22,7 +22,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
@@ -32,6 +31,7 @@ import com.etologic.mahjongtournamentsuite.presentation.language.ProjectionLangu
 import com.etologic.mahjongtournamentsuite.presentation.language.ProvideResourceLanguage
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.TitleFontFamily
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -110,7 +110,7 @@ fun ProjectionLanguageSelector(projection: Projection, modifier: Modifier = Modi
     // A bold title above the field, like the other settings of the control screens, and no label in the field
     // (Ernesto, 2026-11-30).
     Column(modifier, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-        Text(stringResource(Res.string.projection_language), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(Res.string.projection_language), style = MaterialTheme.typography.bodyLarge.emphasized())
         LanguageSelector(
             selected = languages[projection] ?: AppLanguage.English,
             onSelect = { ProjectionLanguages.set(projection, it) },
