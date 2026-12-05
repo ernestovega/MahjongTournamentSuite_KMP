@@ -77,7 +77,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -142,6 +141,8 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerBasePres
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -1225,7 +1226,7 @@ private fun CountryFilterRow(code: String?, name: String, count: Int, selected: 
         Text(
             name,
             modifier = Modifier.weight(1f),
-            fontWeight = if (selected) FontWeight.SemiBold else null,
+            style = LocalTextStyle.current.emphasizedIf(selected),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -1279,7 +1280,7 @@ private fun CountryGroupHeader(code: String, name: String, count: Int) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CountryFlag(code = code, tooltip = false)
-        Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(name, style = MaterialTheme.typography.titleSmall.emphasized())
         Text("· $count", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -1326,7 +1327,7 @@ private fun PlayerGroupRow(
             PlayerPhoto(player, PlayerPhotoSize)
             if (compact) {
                 Column(Modifier.weight(1f)) {
-                    Text(player.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = player.rowTextStyle(), fontWeight = FontWeight.SemiBold)
+                    Text(player.displayName, maxLines = 2, overflow = TextOverflow.Ellipsis, style = player.rowTextStyle().emphasized())
                     Text(
                         "EMA ${player.emaId}",
                         style = MaterialTheme.typography.bodySmall.merge(player.rowTextStyle()),
@@ -1338,8 +1339,7 @@ private fun PlayerGroupRow(
                 Text(
                     player.displayName,
                     modifier = Modifier.weight(1f),
-                    style = player.rowTextStyle(),
-                    fontWeight = FontWeight.Medium,
+                    style = player.rowTextStyle().emphasized(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1481,8 +1481,7 @@ private fun EmaPlayerProfile(
             ) {
                 Text(
                     player.displayName,
-                    style = MaterialTheme.typography.titleLarge.merge(player.rowTextStyle()),
-                    fontWeight = FontWeight.Bold,
+                    style = (MaterialTheme.typography.titleLarge.merge(player.rowTextStyle())).emphasized(),
                     textAlign = TextAlign.Center,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1490,14 +1489,14 @@ private fun EmaPlayerProfile(
                     Text(countryName, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(12.dp))
-                ProfileFact(stringResource(Res.string.ema_number)) { Text(player.emaId, fontWeight = FontWeight.Medium) }
+                ProfileFact(stringResource(Res.string.ema_number)) { Text(player.emaId, style = LocalTextStyle.current.emphasized()) }
                 ProfileFact(stringResource(Res.string.status)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(
                             Modifier.size(8.dp).clip(CircleShape)
                                 .background(if (player.disabled) MaterialTheme.colorScheme.onSurfaceVariant else MtsTheme.colors.gain),
                         )
-                        Text(stringResource(if (player.disabled) Res.string.player_disabled else Res.string.player_active), fontWeight = FontWeight.Medium)
+                        Text(stringResource(if (player.disabled) Res.string.player_disabled else Res.string.player_active), style = LocalTextStyle.current.emphasized())
                     }
                 }
                 if (canEdit) {

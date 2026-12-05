@@ -60,7 +60,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -139,6 +138,7 @@ import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.sync.TournamentListPoll
 import com.etologic.mahjongtournamentsuite.presentation.sync.waitOrUntilHidden
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -1015,8 +1015,7 @@ private fun CompactTournamentCard(
                             // The short name is a code, so it shows as a tag in the color of the tournament.
                             Text(
                                 text = tournament.shortName,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.labelSmall.emphasized(),
                                 color = accent,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -1028,8 +1027,7 @@ private fun CompactTournamentCard(
                     }
                     Text(
                         text = tournament.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyLarge.emphasized(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1134,8 +1132,7 @@ private fun RowScope.HeaderCell(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = if (width != null) Modifier.width(width) else Modifier.weight(weight).widthIn(min = minWidth),
         maxLines = maxLines,
@@ -1207,8 +1204,7 @@ private fun TournamentStatusLabel(tournament: Tournament, modifier: Modifier = M
     val color = status.color()
     Text(
         text = stringResource(status.label),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelMedium.emphasized(),
         color = color,
         textAlign = TextAlign.Center,
         maxLines = 2,

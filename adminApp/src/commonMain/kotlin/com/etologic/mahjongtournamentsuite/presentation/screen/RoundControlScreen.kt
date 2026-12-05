@@ -58,7 +58,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
@@ -99,6 +98,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.delay
@@ -718,7 +718,7 @@ private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Bool
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
     ) {
-        Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont(), fontWeight = FontWeight.SemiBold, color = color)
+        Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont().emphasized(), color = color)
         Text(
             stringResource(status),
             style = MaterialTheme.typography.titleMedium,
@@ -961,9 +961,9 @@ private fun TableRowsHeader() {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = TABLE_COLUMNS_ARRANGEMENT) {
         val style = MaterialTheme.typography.labelLarge
         Spacer(Modifier.width(TABLE_CHECK_WIDTH))
-        Text(stringResource(Res.string.table), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.round_control_table_status), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_STATUS_WIDTH), textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.round_control_table_hands), style = style, fontWeight = FontWeight.Bold, modifier = Modifier.width(TABLE_HANDS_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.table), style = style.emphasized(), modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_status), style = style.emphasized(), modifier = Modifier.width(TABLE_STATUS_WIDTH), textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.round_control_table_hands), style = style.emphasized(), modifier = Modifier.width(TABLE_HANDS_WIDTH), textAlign = TextAlign.Center)
     }
 }
 
@@ -1000,7 +1000,7 @@ private fun TableRow(
             ) {
                 Checkbox(checked = checked, onCheckedChange = null, enabled = selectable)
             }
-            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center, maxLines = 1)
+            Text(name, style = MaterialTheme.typography.titleSmall.emphasized(), modifier = Modifier.width(TABLE_NAME_WIDTH), textAlign = TextAlign.Center, maxLines = 1)
             StatusSegments(table, enabled, Modifier.width(TABLE_STATUS_WIDTH), onChange)
             HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
         }
@@ -1018,8 +1018,7 @@ private fun TableRow(
                 Checkbox(checked = checked, onCheckedChange = null, enabled = selectable, modifier = Modifier.align(Alignment.CenterStart).padding(12.dp))
                 Text(
                     name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall.emphasized(),
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 48.dp),
                     textAlign = TextAlign.Center,
                 )

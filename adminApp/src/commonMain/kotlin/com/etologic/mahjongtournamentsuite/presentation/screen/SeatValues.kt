@@ -14,10 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import org.jetbrains.compose.resources.painterResource
 
 /** The width of the column with the Σ sign, left of the running totals of the hands. The headers leave it free. */
@@ -45,7 +45,7 @@ internal fun SeatValuesRow(
                     if (showWinds) SeatWindIcon(seat, Modifier.size(16.dp))
                     Text(
                         text = values.bySeat(seat).ifBlank { "-" },
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.bodyLarge.emphasized(),
                         color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                         maxLines = 1,
                     )
@@ -78,8 +78,7 @@ internal fun SigmaLabel(modifier: Modifier = Modifier) {
     Text(
         text = "Σ",
         modifier = modifier.width(SigmaColumnWidth),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelSmall.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )

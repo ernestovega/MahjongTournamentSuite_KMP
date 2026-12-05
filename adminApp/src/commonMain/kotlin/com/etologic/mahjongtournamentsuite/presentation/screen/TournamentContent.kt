@@ -48,7 +48,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -70,6 +69,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.screenLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
@@ -355,8 +355,7 @@ private fun RoundControlCard(
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(Res.string.round_control_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium.emphasized(),
                 )
                 if (!expanded && summary != null) {
                     Text(
@@ -473,8 +472,7 @@ private fun TableChip(
                 Text(
                     text = label,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else LocalContentColor.current,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge.emphasized(),
                     maxLines = 1,
                 )
                 StatusIconWithTooltip(status = status)

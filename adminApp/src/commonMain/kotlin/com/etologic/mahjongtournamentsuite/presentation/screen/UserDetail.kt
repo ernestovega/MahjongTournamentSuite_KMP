@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
@@ -28,6 +27,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions
 import mahjongtournamentsuite.adminapp.generated.resources.admin_organizations
@@ -77,7 +77,7 @@ internal fun ColumnScope.UserDetailContent(
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ProfilePhoto(photoUrl = user.photoUrl, name = name, size = 96.dp)
         if (user.alias.isNotBlank()) {
-            Text(user.alias, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            Text(user.alias, style = MaterialTheme.typography.titleMedium.emphasized(), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
         }
         Text(
             if (user.emailHidden) stringResource(Res.string.email_hidden) else user.email,
@@ -87,8 +87,7 @@ internal fun ColumnScope.UserDetailContent(
         )
         Text(
             stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.labelLarge.emphasized(),
             color = if (user.disabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         )
     }
@@ -164,7 +163,7 @@ internal fun ColumnScope.UserDetailContent(
 @Composable
 private fun DetailValue(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium.emphasized(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         content()
     }
 }

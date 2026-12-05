@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
@@ -56,7 +57,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -119,6 +119,7 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.rememberImagePi
 import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.Job
@@ -437,7 +438,7 @@ private fun OrganizationCard(organization: Organization, details: String, enable
                     OrganizationLogo(organization, size = 64.dp)
                     Text(
                         organization.name,
-                        fontWeight = FontWeight.SemiBold,
+                        style = LocalTextStyle.current.emphasized(),
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

@@ -27,7 +27,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -36,6 +35,8 @@ import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
@@ -143,9 +144,8 @@ private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Bool
             )
             Text(
                 roundTable?.tableId?.toString() ?: "—",
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.emphasizedIf(!pending),
                 lineHeight = 18.sp,
-                fontWeight = if (pending) FontWeight.Normal else FontWeight.Bold,
                 maxLines = 1,
             )
         }
@@ -169,8 +169,7 @@ internal fun TournamentPlayerHeader(
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = textAlign,
     )

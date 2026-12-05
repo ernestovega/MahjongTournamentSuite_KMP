@@ -55,7 +55,6 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -67,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.ReportScreenLoading
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsAdminApp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_back
 import mahjongtournamentsuite.ui.generated.resources.menu
@@ -346,7 +346,7 @@ private fun AdminAppLabel() {
     Box(modifier = Modifier.padding(vertical = 1.dp)) {
         Text(
             text = ADMIN_LABEL,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp, letterSpacing = 0.8.sp).emphasized(),
             color = MtsTheme.colors.onHeader,
             maxLines = 1,
         )

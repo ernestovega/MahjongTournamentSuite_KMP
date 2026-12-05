@@ -42,7 +42,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
@@ -50,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.actions
 import org.jetbrains.compose.resources.stringResource
@@ -73,7 +73,7 @@ fun DataTableHeaderRow(
 /** Table column titles are always bold and centered in their column, in every table. */
 @Composable
 fun dataTableHeaderStyle(base: TextStyle = MaterialTheme.typography.labelLarge): TextStyle =
-    base.copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    base.copy(textAlign = TextAlign.Center).emphasized()
 
 /** One column title of a table: bold and centered in its column. */
 @Composable

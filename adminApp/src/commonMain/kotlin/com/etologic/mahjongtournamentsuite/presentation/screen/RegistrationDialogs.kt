@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.material3.LocalTextStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
@@ -24,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -53,6 +53,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationE
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
@@ -138,7 +139,7 @@ internal fun RegistrationEditDialog(
                             val shown = person?.takeIf { it.emaId != registration.emaId }
                             Text(
                                 shown?.let { "${it.displayName.ifBlank { it.emaId }} · ${it.emaId}" } ?: "${registration.name} · ${if (registration.emaPending) emaLabel(registration) else registration.shownEmaId}",
-                                fontWeight = FontWeight.SemiBold,
+                                style = LocalTextStyle.current.emphasized(),
                             )
                             if (registration.emaPending && shown == null) EmaPendingCard(registration)
                             if (registration.hasEmaProblem && !afterDraw) {
@@ -289,12 +290,12 @@ internal fun RegistrationImportDialog(
                         if (read.replaced > 0) {
                             Text(
                                 pluralStringResource(Res.plurals.reg_import_replaces, read.replaced, read.replaced),
-                                fontWeight = FontWeight.SemiBold,
+                                style = LocalTextStyle.current.emphasized(),
                                 color = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.testTag("registrations-import-replaces"),
                             )
                         }
-                        Text(pluralStringResource(Res.plurals.reg_import_ready, read.rows.size, read.rows.size), fontWeight = FontWeight.SemiBold)
+                        Text(pluralStringResource(Res.plurals.reg_import_ready, read.rows.size, read.rows.size), style = LocalTextStyle.current.emphasized())
                         if (read.rows.any { it.problems.isNotEmpty() }) MtsDialogText(stringResource(Res.string.reg_import_with_problems))
                         Column {
                             read.rows.forEach { row ->

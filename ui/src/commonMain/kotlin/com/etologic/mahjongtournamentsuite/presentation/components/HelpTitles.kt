@@ -3,8 +3,8 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 
 /**
  * A help text with titles in bold:
@@ -32,4 +32,4 @@ fun boldHelpTitles(text: String): AnnotatedString = buildAnnotatedString {
 }
 
 private const val BULLET = "• "
-private val BOLD = SpanStyle(fontWeight = FontWeight.Bold)
+private val BOLD = SpanStyle(fontWeight = MtsEmphasizedWeight)

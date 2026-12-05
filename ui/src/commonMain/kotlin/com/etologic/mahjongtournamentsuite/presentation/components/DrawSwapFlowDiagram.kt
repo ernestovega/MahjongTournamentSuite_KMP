@@ -24,11 +24,11 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.draw_flow_done
 import mahjongtournamentsuite.ui.generated.resources.draw_flow_no
@@ -92,7 +92,7 @@ fun DrawSwapFlowDiagram(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val lineColor = colors.onSurfaceVariant
     val loopColor = colors.primary
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = colors.onSurface)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurface).emphasized()
     val noteStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant, textAlign = TextAlign.End)
     val textMeasurer = rememberTextMeasurer()
 

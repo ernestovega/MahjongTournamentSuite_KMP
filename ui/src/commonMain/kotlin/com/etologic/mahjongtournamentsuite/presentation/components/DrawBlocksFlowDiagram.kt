@@ -23,10 +23,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.draw_blocks_flow_block
 import mahjongtournamentsuite.ui.generated.resources.draw_blocks_flow_block_note
@@ -87,7 +87,7 @@ fun DrawBlocksFlowDiagram(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val lineColor = colors.onSurfaceVariant
     val loopColor = colors.primary
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = colors.onSurface)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurface).emphasized()
     val textMeasurer = rememberTextMeasurer()
 
     var geometry by remember { mutableStateOf<BlocksGeometry?>(null) }

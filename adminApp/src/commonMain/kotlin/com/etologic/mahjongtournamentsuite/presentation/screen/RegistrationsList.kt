@@ -41,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerTe
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_food
@@ -208,8 +208,7 @@ private fun HeaderText(text: String, modifier: Modifier, maxLines: Int = 2) {
     Text(
         text,
         modifier = modifier,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         maxLines = maxLines,
@@ -324,8 +323,7 @@ internal fun RegistrationRow(
             if (RegistrationExtras.hasAny(settings)) {
                 Text(
                     total?.let { money(it, settings.currency) } ?: "—",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium.emphasized(),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.width(TotalColumnWidth).testTag("registration-total-${registration.emaId}"),
                 )
@@ -340,7 +338,7 @@ internal fun RegistrationRow(
 private fun NameLine(name: String, country: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         CountryFlag(code = country, width = 20.dp)
-        Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, style = MaterialTheme.typography.bodyLarge.emphasized(), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -418,7 +416,7 @@ private fun ExtrasChips(settings: RegistrationSettings, registration: AdminRegis
             }
         }
         if (total != null) {
-            Text(total, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("registration-total-${registration.emaId}"))
+            Text(total, style = MaterialTheme.typography.labelLarge.emphasized(), modifier = Modifier.testTag("registration-total-${registration.emaId}"))
         }
     }
 }

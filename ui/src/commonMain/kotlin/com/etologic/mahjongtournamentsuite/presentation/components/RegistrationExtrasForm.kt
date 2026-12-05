@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
@@ -22,6 +21,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.formatMoney
 import com.etologic.mahjongtournamentsuite.domain.model.formatPriceChange
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.extras_change_until
@@ -64,7 +65,7 @@ fun extraAnswerText(field: RegistrationExtra, answer: RegistrationExtraAnswer?):
  */
 @Composable
 fun RegistrationFieldTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = modifier)
+    Text(text, style = MaterialTheme.typography.titleSmall.emphasized(), modifier = modifier)
 }
 
 /**
@@ -199,7 +200,7 @@ private fun SummaryAnswer(question: String, answer: String, price: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = MtsTheme.spacing.sm)) {
             Text(question, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(answer, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(answer, style = MaterialTheme.typography.bodyMedium.emphasized())
         }
         if (price.isNotEmpty()) Text(price, style = MaterialTheme.typography.bodyMedium)
     }
@@ -210,11 +211,10 @@ private fun SummaryLine(label: String, value: String, bold: Boolean = false, mod
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (bold) FontWeight.Bold else null,
+            style = MaterialTheme.typography.bodyMedium.emphasizedIf(bold),
             modifier = Modifier.weight(1f).padding(end = MtsTheme.spacing.sm),
         )
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = if (bold) FontWeight.Bold else null)
+        Text(value, style = MaterialTheme.typography.bodyMedium.emphasizedIf(bold))
     }
 }
 
