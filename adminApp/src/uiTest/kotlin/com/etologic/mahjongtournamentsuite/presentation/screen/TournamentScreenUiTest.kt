@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -306,6 +307,19 @@ class TournamentScreenUiTest {
 
             // The editors of a tournament also open and close its rounds. Resetting a table is for the admins.
             onNodeWithTag("round_control_fold").assertExists()
+        }
+    }
+
+    @Test
+    fun roundControlShowsTheTimeAndSendsTheClockToItsOwnScreen() = runComposeUiTest {
+        with(ScreenHarness(role = GlobalUserRole.SUPER_ADMIN)) {
+            loadScreen()
+            onNodeWithTag("round_control_fold").performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("round_control_open_clock").fetchSemanticsNodes().isNotEmpty() }
+
+            // The clock has one home (UX review, 5-dic-2026): no Start here, a button to Timer control instead.
+            onAllNodesWithText("Start").assertCountEquals(0)
+            onNodeWithTag("round_control_open_clock").assertTextEquals("Timer Control")
         }
     }
 
@@ -680,16 +694,18 @@ class TournamentScreenUiTest {
             loadScreen()
             fun button(label: String) = onAllNodes(hasText(label) or hasContentDescription(label)).fetchSemanticsNodes().size
 
-            // In the bar: the projection of the QR, next to the Timer and the Ranking.
+            // In the bar: the projection of the QR, next to the Timer and the Ranking, and Players, the screen most used
+            // on the day of the tournament (UX review, 5-dic-2026).
             assertTrue(button("QR") >= 1, "No QR button in the top bar.")
-            for (label in listOf("Players", "Tables IDs", "Stats", "EMA report")) {
+            assertTrue(button("Players") >= 1, "No Players button in the top bar.")
+            for (label in listOf("Tables IDs", "Stats", "EMA report")) {
                 assertEquals(0, button(label), "$label is in the top bar, not in More.")
             }
 
             onNode(hasText("More") or hasContentDescription("More")).performClick()
             waitForIdle()
 
-            for (label in listOf("Players", "Tables IDs", "Stats", "EMA report")) {
+            for (label in listOf("Tables IDs", "Stats", "EMA report")) {
                 assertTrue(button(label) >= 1, "$label is not in the More menu.")
             }
             // Teams opens from Players since 24-nov, not from here.
@@ -796,11 +812,10 @@ class TournamentScreenUiTest {
     private fun ComposeUiTest.waitForText(text: String, substring: Boolean = false) = waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
-    fun playersInMoreOpensThePlayersOfTheTournament() = runComposeUiTest {
+    fun playersInTheTopBarOpensThePlayersOfTheTournament() = runComposeUiTest {
         with(ScreenHarness()) {
             loadScreen()
-            openMore()
-            onNodeWithText("Players").performClick()
+            onNode(hasText("Players") or hasContentDescription("Players")).performClick()
             waitForText("Players of t1")
         }
     }

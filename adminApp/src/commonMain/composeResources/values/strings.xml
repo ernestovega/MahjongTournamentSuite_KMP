@@ -799,7 +799,7 @@
     <string name="activity_action_round_control">Round control changed</string>
     <string name="round_control_round_in_play">This is the round in play.</string>
     <string name="round_control_start_blocked">Round %1$d is in play.\nStop it before starting this one.</string>
-    <string name="round_control_clock_help">The same buttons as the Timer.\n\n• Start: press it when the starting gong sounds.\n• Stop: ends the round now.\n\nWith Follow the clock, the players add hands from Start until the end of the time.</string>
+    <string name="round_control_clock_help">• Start: press it when the starting gong sounds.\n• Stop: ends the round now.\n\nWith Follow the clock, the players add hands from Start until the end of the time.</string>
     <string name="round_control_players">What the players can do</string>
     <string name="round_control_table_hands">Hand entry</string>
     <string name="round_control_table_status">Status</string>
@@ -1417,4 +1417,14 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="logo_change">Change logo</string>
     <string name="organization_logo_hint">JPEG or PNG, up to 2 MB.</string>
     <string name="organization_color_info">The tournaments that this organization organizes show its logo and this color.</string>
+    <string name="list_status_upcoming">Upcoming</string>
+    <string name="list_status_in_progress">In progress</string>
+    <string name="list_status_finished">Finished</string>
+    <string name="no_tournaments_match_filters">No tournament matches the search or the filters.</string>
+    <string name="activity_none_match">No change matches the search or the filters.</string>
+    <string name="activity_none_message">Every change to tournaments, players and accounts will show here.</string>
+    <string name="errors_empty_title">No errors</string>
+    <string name="users_none_match">No account matches the search or the filters.</string>
+    <string name="organizations_none_match">No organization matches the search or the filters.</string>
+    <string name="round_control_clock_elsewhere">Start, pause and stop the round in %1$s.</string>
 </resources>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.RivalWeights
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -216,7 +218,7 @@ fun BigNumber(label: String, value: String, modifier: Modifier = Modifier, info:
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                WordFitText(
                     label,
                     Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.titleSmall,
@@ -235,6 +237,11 @@ fun BigNumber(label: String, value: String, modifier: Modifier = Modifier, info:
                 style = valueStyle,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
+                // A value like 12/16 stays on one line: with a big system text it gets smaller instead of splitting
+                // into "12/1" and "6" (UX review, 5-dic-2026).
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = valueStyle.fontSize, stepSize = 1.sp),
             )
         }
     }

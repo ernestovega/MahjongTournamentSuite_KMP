@@ -82,19 +82,15 @@
         <error line="473" column="60" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/StatisticsViews.kt">
-        <error line="45" column="1" source="standard:no-unused-imports" />
-        <error line="46" column="1" source="standard:no-unused-imports" />
-        <error line="48" column="1" source="standard:no-unused-imports" />
-        <error line="125" column="23" source="standard:argument-list-wrapping" />
-        <error line="278" column="46" source="standard:argument-list-wrapping" />
-        <error line="278" column="87" source="standard:argument-list-wrapping" />
-        <error line="278" column="129" source="standard:argument-list-wrapping" />
-        <error line="278" column="169" source="standard:argument-list-wrapping" />
-        <error line="305" column="28" source="standard:parameter-list-wrapping" />
-        <error line="305" column="28" source="standard:wrapping" />
-        <error line="305" column="28" source="standard:function-signature" />
-        <error line="305" column="52" source="standard:parameter-list-wrapping" />
-        <error line="305" column="52" source="standard:function-signature" />
+        <error line="276" column="46" source="standard:argument-list-wrapping" />
+        <error line="276" column="87" source="standard:argument-list-wrapping" />
+        <error line="276" column="129" source="standard:argument-list-wrapping" />
+        <error line="276" column="169" source="standard:argument-list-wrapping" />
+        <error line="303" column="28" source="standard:parameter-list-wrapping" />
+        <error line="303" column="28" source="standard:wrapping" />
+        <error line="303" column="28" source="standard:function-signature" />
+        <error line="303" column="52" source="standard:parameter-list-wrapping" />
+        <error line="303" column="52" source="standard:function-signature" />
     </file>
     <file name="src/commonMain/kotlin/com/etologic/mahjongtournamentsuite/presentation/components/SubstitutionText.kt">
         <error line="3" column="1" source="standard:import-ordering" />

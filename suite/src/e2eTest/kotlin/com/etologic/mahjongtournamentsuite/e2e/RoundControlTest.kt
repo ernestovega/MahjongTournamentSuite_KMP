@@ -16,9 +16,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * Round control, the plan B of the Timer: an admin runs the clock of a round from the fold under the round tabs of the
- * tournament, decides by hand what the players can do, and marks tables as completed or in play. On iOS, as on
- * Android, the fold keeps the clock; on the desktop and the web the clock is in Timer control.
+ * Round control, the plan B of the Timer: from the fold under the round tabs of the tournament an admin decides by hand
+ * what the players can do and marks tables as completed or in play. The clock of the round lives in Timer control on
+ * every device (UX review, 5-dic-2026): the clock card of the fold opens it.
  */
 class RoundControlTest : AdminE2eTest() {
     private fun openRoundControl(tournament: String = LIVE) {
@@ -28,21 +28,11 @@ class RoundControlTest : AdminE2eTest() {
         c.openRoundControl()
     }
 
-    /**
-     * Opens the clock of the rounds: in Round control on a phone and a tablet, in Timer Control on the desktop and the
-     * web, where Round control keeps only the tables.
-     */
+    /** Opens the clock of the rounds, Timer control, from the clock card of Round control. */
     private fun openRoundClock(tournament: String = LIVE) {
-        start(E2eAccounts.ADMIN, ready = PROFILE_BUTTON)
-        c.openTournament(tournament)
-        c.waitForTournamentScreen()
-        c.waitForAnyText("Timer", "Timer Control")
-        if (c.isOnScreen("Timer Control")) {
-            c.clickButton("Timer Control")
-            c.waitForText("Timer control")
-        } else {
-            c.openRoundControl()
-        }
+        openRoundControl(tournament)
+        click("round_control_open_clock")
+        c.waitForText("Timer control")
     }
 
     private fun controls(tournamentId: String): JSONArray = E2eApi.call("GET", "/public/tournaments/$tournamentId/round-clocks", null).json().getJSONArray("roundControls")

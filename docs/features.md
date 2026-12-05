@@ -204,10 +204,11 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 ### 5.5 During the tournament
 
 - **Round editor**: round › table, with players, seats, points and the 16 hands (winner, discard, value, «Done»), penalties and manual totals.
-- **Top bar**: Timer, Ranking, QR and Round control during the rounds; Players, Tables IDs, Score sheets, Stats, EMA report and Activity in a **More** menu.
+- **Top bar**: Timer, Ranking, QR and Players, the screens used during the rounds; Tables IDs, Score sheets, Stats, EMA report and Activity in a **More** menu, with Credits apart at its end.
 - **Several editors at once**: the server always wins. If someone else saved first, a dialog says so and lists what you had typed. Before saving, it warns about hands not marked as done.
 - **Tables**: all of them, with their status and filters.
 - **Round clock**
+  - It lives in one place, **Timer control**. Round control shows the time and a button to it. On Android and iOS the Timer keeps its own buttons too, as the ranking.
   - Start, pause, resume, set the time and «started N min ago».
   - Play opens hand entry to the players. When the time ends, the server closes the tables by itself.
   - It works without network: it retries with the time of the press. It turns red in the last 15 min.

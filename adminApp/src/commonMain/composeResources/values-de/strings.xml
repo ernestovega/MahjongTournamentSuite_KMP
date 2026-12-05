@@ -799,7 +799,7 @@
     <string name="activity_action_round_control">Rundensteuerung geändert</string>
     <string name="round_control_round_in_play">Das ist die laufende Runde.</string>
     <string name="round_control_start_blocked">Runde %1$d läuft.\nBeende sie, bevor du diese startest.</string>
-    <string name="round_control_clock_help">Dieselben Schaltflächen wie im Timer.\n\n• Start: Drücke ihn, wenn der Startgong ertönt.\n• Runde beenden: beendet die Runde sofort.\n\nMit Der Uhr folgen tragen die Spieler ab Start bis zum Ende der Zeit Hände ein.</string>
+    <string name="round_control_clock_help">• Start: Drücke ihn, wenn der Startgong ertönt.\n• Runde beenden: beendet die Runde sofort.\n\nMit Der Uhr folgen tragen die Spieler ab Start bis zum Ende der Zeit Hände ein.</string>
     <string name="round_control_players">Was die Spieler tun können</string>
     <string name="round_control_table_hands">Handeingabe</string>
     <string name="round_control_table_status">Status</string>
@@ -1417,4 +1417,14 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="logo_change">Logo ändern</string>
     <string name="organization_logo_hint">JPEG oder PNG, bis 2 MB.</string>
     <string name="organization_color_info">Die Turniere dieser Organisation zeigen ihr Logo und diese Farbe.</string>
+    <string name="list_status_upcoming">Demnächst</string>
+    <string name="list_status_in_progress">Läuft</string>
+    <string name="list_status_finished">Beendet</string>
+    <string name="no_tournaments_match_filters">Kein Turnier passt zur Suche oder zu den Filtern.</string>
+    <string name="activity_none_match">Keine Änderung passt zur Suche oder zu den Filtern.</string>
+    <string name="activity_none_message">Hier erscheint jede Änderung an Turnieren, Spielern und Konten.</string>
+    <string name="errors_empty_title">Keine Fehler</string>
+    <string name="users_none_match">Kein Konto passt zur Suche oder zu den Filtern.</string>
+    <string name="organizations_none_match">Keine Organisation passt zur Suche oder zu den Filtern.</string>
+    <string name="round_control_clock_elsewhere">Die Runde wird in %1$s gestartet, pausiert und gestoppt.</string>
 </resources>

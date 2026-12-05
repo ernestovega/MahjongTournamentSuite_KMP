@@ -7,11 +7,11 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
-import kotlin.test.Test
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.test.Test
 
 /**
  * The calendars and the clock of the form of a new tournament: the days of the tournament, and the date and the start
@@ -32,16 +32,14 @@ class TournamentPickersTest : AdminE2eTest() {
         return "${date.dayOfWeek.name.title()}, ${date.day} ${date.month.name.title()} ${date.year}"
     }
 
-    private fun ddMmYyyy(date: kotlinx.datetime.LocalDate) =
-        "${date.day.toString().padStart(2, '0')}/${date.month.ordinal.plus(1).toString().padStart(2, '0')}/${date.year}"
+    private fun ddMmYyyy(date: kotlinx.datetime.LocalDate) = "${date.day.toString().padStart(2, '0')}/${date.month.ordinal.plus(1).toString().padStart(2, '0')}/${date.year}"
 
     private fun clickDay(label: String) {
         c.scrollListTo(label, substring = true)
         c.onAllNodes(hasText(label, substring = true) and hasClickAction()).onFirst().performClick()
     }
 
-    private fun fieldHolds(title: String, text: String) =
-        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(hasSetTextAction() and hasText(title) and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    private fun fieldHolds(title: String, text: String) = c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(hasSetTextAction() and hasText(title) and hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun theCalendarOfTheTournamentFillsBothDays() = e2e {

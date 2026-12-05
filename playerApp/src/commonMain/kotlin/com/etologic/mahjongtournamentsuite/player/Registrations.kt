@@ -550,22 +550,25 @@ private fun OwnRegistrationCard(
     }
 }
 
-/** The team of the person is missing in a tournament with teams: big, in the colors of an error, with its button. */
+/**
+ * The team of the person is missing in a tournament with teams: big, with its button, in the amber of a warning. It is
+ * a task to do, not an error (UX review, 5-dic-2026).
+ */
 @Composable
 private fun TeamMissingCard(onSetUp: () -> Unit) {
     Card(
         Modifier.entrance().fillMaxWidth().testTag("registration-team-missing"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
+        colors = CardDefaults.cardColors(containerColor = MtsTheme.colors.warningContainer, contentColor = MtsTheme.colors.onWarningContainer),
     ) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(32.dp))
+            Icon(Icons.Default.Warning, contentDescription = null, tint = MtsTheme.colors.onWarningContainer, modifier = Modifier.size(32.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(Res.string.preg_team_missing_detail), style = MaterialTheme.typography.bodyLarge)
                 Button(
                     onClick = onSetUp,
-                    // The opposite colors of the card, so the button stands out on the red.
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onErrorContainer, contentColor = MaterialTheme.colorScheme.errorContainer),
+                    // The opposite colors of the card, so the button stands out on the amber.
+                    colors = ButtonDefaults.buttonColors(containerColor = MtsTheme.colors.onWarningContainer, contentColor = MtsTheme.colors.warningContainer),
                     modifier = Modifier.padding(top = 4.dp).testTag("registration-set-up-team"),
                 ) {
                     Icon(Icons.Default.Groups, contentDescription = null, Modifier.size(18.dp))

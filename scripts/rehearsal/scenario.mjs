@@ -287,7 +287,7 @@ export async function makePlan(args) {
       // results of round 1 and stay in the rankings struck through; rounds 2 on are drawn again without them, without
       // repeating the rivals of round 1. No emails: the organizer tells the room.
       ...(size.tableOut ? [{ kind: "player-leave", round: 1, table: 5, fromRound: 2 }] : []),
-      // Corners only: the clock of round 2, in Round control (docs/scenarios.md). The minutes are of play time (the
+      // Corners only: the clock of round 2, in Timer control, opened from Round control (docs/scenarios.md). The minutes are of play time (the
       // clock without its pause). The organizer pauses the clock for [seconds] and the tables go on saving hands, gives
       // the round 2 more minutes and then takes one back with Set time, tries to start round 3 while round 2 plays (the
       // server refuses: one round at a time), and stops round 2 before its end. The scorer of [table] tries a hand after

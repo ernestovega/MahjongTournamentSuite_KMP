@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -598,9 +599,11 @@ fun TournamentScreen(
                 controller = tablesController,
                 loadTables = { mode -> repositoryForControl.listTournamentTables(tournamentId, null, mode) },
                 onBack = {},
-                // On the desktop and the web the clock is in Timer control. On Android and iOS, where the Timer opens over the
-                // app, Round control keeps the clock too, as before.
-                parts = if (timerControlsInSeparateScreen) RoundControlParts.TABLES else RoundControlParts.ALL,
+                // The clock lives in one place, Timer control (UX review, 5-dic-2026). Here a card with the time opens it,
+                // on the round of the tab. On Android and iOS the projected Timer keeps its own buttons, as the ranking.
+                parts = RoundControlParts.TABLES,
+                onOpenClock = { navController.navigate(TimerControlRoute(tournamentId, selectedRoundId ?: 1)) },
+                openClockLabel = stringResource(Res.string.timer_control_button),
                 embedded = true,
                 round = selectedRoundId,
                 onSelectRound = { requestAction(RoundEditorAction.SelectRound(it)) },
@@ -657,14 +660,15 @@ fun TournamentScreen(
                         enabled = tournament != null,
                     )
                 }
-                // The screens that are not used during the rounds, in one menu so that the top bar stays light.
+                // Players, the screen most used on the day of the tournament, stays in the bar (UX review, 5-dic-2026).
+                AppTopBarButton(
+                    text = stringResource(Res.string.players),
+                    icon = Icons.Default.People,
+                    onClick = { requestAction(RoundEditorAction.Players) },
+                    enabled = !isLoading,
+                )
+                // The rest, in one menu so that the top bar stays light, the most used first and Credits apart at the end.
                 AppTopBarMoreMenu {
-                    AppTopBarButton(
-                        text = stringResource(Res.string.players),
-                        icon = Icons.Default.People,
-                        onClick = { requestAction(RoundEditorAction.Players) },
-                        enabled = !isLoading,
-                    )
                     AppTopBarButton(
                         text = stringResource(Res.string.table_qr_button),
                         icon = Icons.Default.Badge,
@@ -693,7 +697,9 @@ fun TournamentScreen(
                     if (canHere(Permission.TOURNAMENT_ACTIVITY)) {
                         AppTopBarLeadingActions(onActivity = { requestAction(RoundEditorAction.Activity) })
                     }
-                    // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01).
+                    // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01). Apart from the
+                    // tools of the tournament.
+                    HorizontalDivider()
                     CreditsTopBarButton(onClick = { creditsOpen = true })
                     if (dataStatus.isNotBlank()) AppTopBarMenuNote(dataStatus, copyValue = dataRevisionText)
                 }

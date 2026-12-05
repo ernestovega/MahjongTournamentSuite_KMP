@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ActivitySource
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -151,6 +154,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.activity_load_more
 import mahjongtournamentsuite.adminapp.generated.resources.activity_loaded_count
 import mahjongtournamentsuite.adminapp.generated.resources.activity_no_changes
 import mahjongtournamentsuite.adminapp.generated.resources.activity_none
+import mahjongtournamentsuite.adminapp.generated.resources.activity_none_match
+import mahjongtournamentsuite.adminapp.generated.resources.activity_none_message
 import mahjongtournamentsuite.adminapp.generated.resources.activity_only_person
 import mahjongtournamentsuite.adminapp.generated.resources.activity_origin_all
 import mahjongtournamentsuite.adminapp.generated.resources.activity_period_clear
@@ -167,6 +172,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.activity_unknown_pers
 import mahjongtournamentsuite.adminapp.generated.resources.activity_version
 import mahjongtournamentsuite.adminapp.generated.resources.app_activity
 import mahjongtournamentsuite.adminapp.generated.resources.errors_reload
+import mahjongtournamentsuite.adminapp.generated.resources.no_matches
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -425,6 +431,7 @@ fun ActivityScreen(
                         loadedCount = entries.size,
                         entries = entries,
                         showEmpty = !loading,
+                        filtered = searchText.isNotBlank() || filter.activeCount() > 0,
                         rowFocusRequesters = rowFocusRequesters,
                         hasMore = nextCursor != null,
                         loading = loading,
@@ -638,6 +645,7 @@ private fun ColumnScope.ActivityTable(
     loadedCount: Int,
     entries: List<ActivityEntry>,
     showEmpty: Boolean,
+    filtered: Boolean,
     rowFocusRequesters: Map<String, FocusRequester>,
     hasMore: Boolean,
     loading: Boolean,
@@ -667,8 +675,13 @@ private fun ColumnScope.ActivityTable(
         }
         if (entries.isEmpty()) {
             if (showEmpty) {
+                // The same empty state as the player app: an icon, a title and a sentence (UX review, 5-dic-2026).
                 item(key = "empty") {
-                    Text(stringResource(Res.string.activity_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (filtered) {
+                        AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.activity_none_match), compact = true)
+                    } else {
+                        AppEmptyState(Icons.Default.History, stringResource(Res.string.activity_none), stringResource(Res.string.activity_none_message), compact = true)
+                    }
                 }
             } else {
                 // A search or a filter reads the list again: the logo shows here and the filters stay on screen.

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.swipeDown
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
@@ -86,7 +87,18 @@ class PullToRefreshScreensUiTest {
     @Test
     fun aTournamentLoadsAgain() {
         val tournaments = CountingTournaments()
-        pull("player-tournament", tournaments, ready = { waitForText("Madrid Open 2026", substring = true) }) { nav ->
+        pull(
+            "player-tournament",
+            tournaments,
+            ready = {
+                waitForText("Madrid Open 2026", substring = true)
+                // My tables open on the round in play (UX review, 5-dic-2026): the person scrolls back to the top first.
+                waitForIdle()
+                repeat(4) { onRoot().performTouchInput { swipeDown(startY = 200f, endY = 880f) } }
+                mainClock.advanceTimeBy(3_000)
+                waitForIdle()
+            },
+        ) { nav ->
             TournamentScreen(nav, ScreenshotData.ONGOING)
         }
     }

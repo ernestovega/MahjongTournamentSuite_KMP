@@ -164,6 +164,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.last_name
 import mahjongtournamentsuite.adminapp.generated.resources.name
 import mahjongtournamentsuite.adminapp.generated.resources.new_player
 import mahjongtournamentsuite.adminapp.generated.resources.no_country
+import mahjongtournamentsuite.adminapp.generated.resources.no_ema_players_match
+import mahjongtournamentsuite.adminapp.generated.resources.no_matches
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_selected
 import mahjongtournamentsuite.adminapp.generated.resources.only_admins_can_edit_the_player
@@ -1029,6 +1031,13 @@ fun PlayerBaseScreen(navController: NavHostController) {
                             modifier = modifier.hideOnScroll(hideOnScroll),
                             scrollbar = MtsScrollbar.Overlay,
                         ) {
+                            // A search or a filter that matches nobody: the same empty state as the player app (UX
+                            // review, 5-dic-2026).
+                            if (groupedEntries.isEmpty() && players.isNotEmpty()) {
+                                item(key = "empty") {
+                                    AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.no_ema_players_match), compact = true)
+                                }
+                            }
                             groupedEntries.forEach { entry ->
                                 when (entry) {
                                     is PlayerBaseEntry.Header -> stickyHeader(key = "country:${entry.code}") {

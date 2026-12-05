@@ -261,7 +261,6 @@ fun ComposeUiTest.signIn(email: String, password: String = E2eAccounts.PASSWORD)
 /** The id of the root of the tree that holds the node: one tree for each window (the screen, each dialog). */
 private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.parent }.last().id
 
-
 /**
  * Scrolls the node into view when its scrolling parent hides it. A node that already shows but sticks out of its
  * scrolling parent (the cross at the corner of the details of a player) makes performScrollTo scroll forever, so a node

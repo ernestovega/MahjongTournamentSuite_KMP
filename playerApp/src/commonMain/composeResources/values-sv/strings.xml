@@ -373,4 +373,5 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="preg_ema_number_field">EMA-nummer</string>
     <string name="preg_ema_number_saved">Ditt EMA-nummer är sparat och organisationen vet om det.</string>
     <string name="preg_done_ema_pending">Ditt EMA-nummer är på väg: mejlet förklarar vad som händer sedan.</string>
+    <string name="sign_in_no_account">Inget konto? Organisationen för din turnering skapar det och skickar ett mejl där du väljer lösenord.</string>
 </resources>

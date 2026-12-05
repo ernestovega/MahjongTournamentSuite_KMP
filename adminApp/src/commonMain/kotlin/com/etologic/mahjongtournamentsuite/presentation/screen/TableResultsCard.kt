@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -138,12 +137,13 @@ internal fun TableResultsCard(
                 }
             }
             if (compactActions && editor.hasCompleteSeatPositions) {
-                Row(
+                // On a phone the switch and its description take the whole width: the button goes on its own line
+                // above it, at full width. In one row it was squeezed to an empty sliver (UX review, 5-dic-2026).
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
                 ) {
-                    editSeats(Modifier.weight(1f, fill = false).padding(end = MtsTheme.spacing.md))
+                    editSeats(Modifier.fillMaxWidth())
                     manualScores()
                 }
             } else {

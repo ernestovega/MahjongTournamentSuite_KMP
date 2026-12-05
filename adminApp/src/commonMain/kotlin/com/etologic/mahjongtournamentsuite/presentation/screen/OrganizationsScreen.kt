@@ -1,6 +1,9 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.Search
 import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
 import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
@@ -154,6 +157,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.organization_type
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_club
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_federation
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_empty
+import mahjongtournamentsuite.adminapp.generated.resources.organizations_none_match
 import mahjongtournamentsuite.adminapp.generated.resources.organizations_title
 import mahjongtournamentsuite.adminapp.generated.resources.remove
 import mahjongtournamentsuite.adminapp.generated.resources.save
@@ -352,9 +356,10 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                     val listPadding = screenListPadding(bottom = FabClearance)
                     Column(Modifier.weight(1f).fillMaxWidth().screenFullBleed().verticalScrollWithIndicators(scroll, MtsScrollbar.Overlay).padding(listPadding)) {
                         when {
-                            all != null && all.isNotEmpty() && list.isNullOrEmpty() -> Text(stringResource(Res.string.no_matches), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            // The same empty states as the player app (UX review, 5-dic-2026).
+                            all != null && all.isNotEmpty() && list.isNullOrEmpty() -> AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.organizations_none_match), compact = true)
                             list == null -> Unit // The logo with a progress covers it while it loads.
-                            list.isEmpty() -> Text(stringResource(Res.string.organizations_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            list.isEmpty() -> AppEmptyState(Icons.Default.Business, stringResource(Res.string.organizations_empty), "", compact = true)
                             else -> OrganizationsGrid(list) { organization ->
                                 OrganizationCard(
                                     organization = organization,

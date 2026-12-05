@@ -2,9 +2,9 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.test.assertIsNotEnabled
 import com.etologic.mahjongtournamentsuite.presentation.platform.chooseOpenSpreadsheet
 import com.etologic.mahjongtournamentsuite.presentation.platform.chooseSpreadsheetFile
-import androidx.compose.ui.test.assertIsNotEnabled
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest

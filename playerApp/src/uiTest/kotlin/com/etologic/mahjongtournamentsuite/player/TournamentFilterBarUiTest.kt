@@ -77,7 +77,8 @@ class TournamentFilterBarUiTest {
         onNodeWithText("Filters").performClick()
         waitForText("Filter the tournaments")
         pick("Status", "Finished")
-        pick("Country", "ITA")
+        // The country shows by its name, not its code (UX review, 5-dic-2026).
+        pick("Country", "Italy")
         pick("Year", "2025")
         // Nothing changes until Apply.
         assertEquals(TournamentFilter(), filter)
@@ -87,6 +88,7 @@ class TournamentFilterBarUiTest {
         assertEquals("ITA", filter.country)
         assertEquals(2025, filter.year)
         onNodeWithText("Filters 3").assertExists()
+        onNodeWithText("Italy").assertExists()
         onNode(hasContentDescription("Remove the filter 2025")).performClick()
         waitForIdle()
         assertEquals(null, filter.year)

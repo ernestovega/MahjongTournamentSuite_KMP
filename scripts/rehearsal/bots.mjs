@@ -94,7 +94,7 @@ class Tournament {
   }
 
   /**
-   * What the phones see of the organizer in Round control: a pause, a resume and a change of the time (Set time, Stop).
+   * What the phones see of the organizer on the clock of the round: a pause, a resume and a change of the time (Set time, Stop).
    * Each change is an event once per process, with the round and the change of the end in ms.
    */
   noteClockChanges(before, after) {

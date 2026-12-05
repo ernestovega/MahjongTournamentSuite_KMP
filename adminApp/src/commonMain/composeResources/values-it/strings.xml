@@ -799,7 +799,7 @@
     <string name="activity_action_round_control">Controllo del turno modificato</string>
     <string name="round_control_round_in_play">È il turno in gioco.</string>
     <string name="round_control_start_blocked">Il turno %1$d è in gioco.\nFermalo prima di avviare questo.</string>
-    <string name="round_control_clock_help">Gli stessi pulsanti del Timer.\n\n• Avvia: premilo al gong d'inizio.\n• Stop: termina subito il turno.\n\nCon Secondo l'orologio, i giocatori aggiungono mani da Avvia fino alla fine del tempo.</string>
+    <string name="round_control_clock_help">• Avvia: premilo al gong d'inizio.\n• Stop: termina subito il turno.\n\nCon Secondo l'orologio, i giocatori aggiungono mani da Avvia fino alla fine del tempo.</string>
     <string name="round_control_players">Cosa possono fare i giocatori</string>
     <string name="round_control_table_hands">Inserimento mani</string>
     <string name="round_control_table_status">Stato</string>
@@ -1417,4 +1417,14 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="logo_change">Cambia logo</string>
     <string name="organization_logo_hint">JPEG o PNG, fino a 2 MB.</string>
     <string name="organization_color_info">I tornei organizzati da questa organizzazione mostrano il suo logo e questo colore.</string>
+    <string name="list_status_upcoming">In arrivo</string>
+    <string name="list_status_in_progress">In corso</string>
+    <string name="list_status_finished">Concluso</string>
+    <string name="no_tournaments_match_filters">Nessun torneo corrisponde alla ricerca o ai filtri.</string>
+    <string name="activity_none_match">Nessuna modifica corrisponde alla ricerca o ai filtri.</string>
+    <string name="activity_none_message">Qui comparirà ogni modifica a tornei, giocatori e account.</string>
+    <string name="errors_empty_title">Nessun errore</string>
+    <string name="users_none_match">Nessun account corrisponde alla ricerca o ai filtri.</string>
+    <string name="organizations_none_match">Nessuna organizzazione corrisponde alla ricerca o ai filtri.</string>
+    <string name="round_control_clock_elsewhere">Il turno si avvia, si mette in pausa e si ferma in %1$s.</string>
 </resources>

@@ -64,6 +64,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.etologic.mahjongtournamentsuite.presentation.components.nameMaxLines
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
+import androidx.compose.ui.platform.LocalDensity
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
@@ -71,7 +74,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenHandMark
-import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
@@ -199,7 +201,8 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
                         windsKnown = table.seatsAssigned,
                         // The switch shows only while the table is in play: not before the gong, and not on a finished table
                         // (Ernesto, 2026-11-25).
-                        diffsAvailable = view.tournament.showTableDiffs && !complete &&
+                        diffsAvailable = view.tournament.showTableDiffs &&
+                            !complete &&
                             view.matchPhaseOf(roundId, now) != MatchPhase.NOT_STARTED,
                         // The time left of the round is at the top left, above the seats.
                         leading = if (complete) null else ({ RoundClockLine(view.tournament, roundId) }),
@@ -248,15 +251,30 @@ private fun HandHistory(
 ) {
     // A divider and extra space separate the list from the players and the buttons above.
     HorizontalDivider(Modifier.padding(top = MtsTheme.spacing.lg))
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    val title: @Composable () -> Unit = {
         Text(
             stringResource(Res.string.stat_hands),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        MtsSwitchRow(checked = details, onCheckedChange = onDetailsChange, modifier = Modifier.align(Alignment.CenterEnd)) {
+    }
+    val detailsSwitch: @Composable (Modifier) -> Unit = { modifier ->
+        MtsSwitchRow(checked = details, onCheckedChange = onDetailsChange, modifier = modifier) {
             Text(stringResource(Res.string.table_details), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+        // With a big system text the title and the switch do not fit in one line and overlapped: the switch goes under
+        // the title (UX review, 5-dic-2026).
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            title()
+            detailsSwitch(Modifier.align(Alignment.End))
+        }
+    } else {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            title()
+            detailsSwitch(Modifier.align(Alignment.CenterEnd))
         }
     }
     if (details) {
@@ -356,7 +374,7 @@ private fun PenaltyRow(view: PlayerTournamentView, seatSlots: List<Int?>, values
                         Modifier.weight(1f),
                         style = if (receives) MaterialTheme.typography.titleSmall.inTextFont() else MaterialTheme.typography.titleMedium.inTextFont(),
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
+                        maxLines = nameMaxLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
                     // In the column of the scores of the hands, so both line up.
@@ -394,7 +412,7 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                         style = MaterialTheme.typography.titleMedium.inTextFont(),
                         fontWeight = FontWeight.Bold,
                         color = MtsTheme.colors.gain,
-                        maxLines = 1,
+                        maxLines = nameMaxLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -422,7 +440,7 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                             style = MaterialTheme.typography.bodyMedium.inTextFont(),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.error,
-                            maxLines = 1,
+                            maxLines = nameMaxLines(),
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -564,22 +582,22 @@ private fun RoundClockLine(tournament: Tournament, roundId: Int) {
     val color = if (red) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
     // An hourglass before the time, in the same color. The announcer is a dot over it that takes no room.
     Box {
-    Box(
-        Modifier.size(1.dp).semantics {
-            liveRegion = LiveRegionMode.Polite
-            contentDescription = announcement
-        },
-    )
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-        Icon(Icons.Default.HourglassTop, contentDescription = null, Modifier.size(24.dp), tint = color)
-        Text(
-            text,
-            Modifier.testTag("round-clock").semantics { contentDescription = description },
-            style = MaterialTheme.typography.headlineSmall.inTextFont(),
-            fontWeight = FontWeight.Bold,
-            color = color,
+        Box(
+            Modifier.size(1.dp).semantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = announcement
+            },
         )
-    }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+            Icon(Icons.Default.HourglassTop, contentDescription = null, Modifier.size(24.dp), tint = color)
+            Text(
+                text,
+                Modifier.testTag("round-clock").semantics { contentDescription = description },
+                style = MaterialTheme.typography.headlineSmall.inTextFont(),
+                fontWeight = FontWeight.Bold,
+                color = color,
+            )
+        }
     }
 }
 

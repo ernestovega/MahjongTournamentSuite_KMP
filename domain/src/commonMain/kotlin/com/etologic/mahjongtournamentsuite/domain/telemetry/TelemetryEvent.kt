@@ -471,8 +471,11 @@ object TelemetryRoundTablesAction {
     /** "Select open tables" checked every open table of the round. */
     const val ALL_SELECTED = "all_selected"
 
+    /** The button of the clock card opened Timer control, where the clock lives. */
+    const val CLOCK_OPENED = "clock_opened"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
-    val all: List<String> = listOf(REVIEWED, ALL_SELECTED)
+    val all: List<String> = listOf(REVIEWED, ALL_SELECTED, CLOCK_OPENED)
 }
 
 object TelemetryRankingControlAction {

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Card
@@ -89,6 +92,7 @@ import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.UsersRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
@@ -108,6 +112,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DevMenuActions
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.EditTournamentDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
+import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
@@ -145,6 +151,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores_header
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands_header
@@ -171,20 +179,26 @@ import mahjongtournamentsuite.adminapp.generated.resources.name
 import mahjongtournamentsuite.adminapp.generated.resources.new_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.no_host_country
 import mahjongtournamentsuite.adminapp.generated.resources.no_logo_for
+import mahjongtournamentsuite.adminapp.generated.resources.no_matches
+import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_match_filters
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_yet
 import mahjongtournamentsuite.adminapp.generated.resources.open_profile
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.short_name
+import mahjongtournamentsuite.adminapp.generated.resources.status
 import mahjongtournamentsuite.adminapp.generated.resources.teams
 import mahjongtournamentsuite.adminapp.generated.resources.timer_control_button
 import mahjongtournamentsuite.adminapp.generated.resources.tournaments
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.time.Clock
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FilterGroup as TitledFilterGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as StatusFilterChip
 
 @Composable
-@OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 fun TournamentsScreen(
     navController: NavHostController,
 ) {
@@ -194,7 +208,16 @@ fun TournamentsScreen(
 
     val profile by store.profile.collectAsState()
     val adminStatus by store.adminStatus.collectAsState()
-    val tournaments by store.tournaments.collectAsState()
+    val allTournaments by store.tournaments.collectAsState()
+    // The search and the status filter of the list (UX review, 5-dic-2026): in play first, and each one says where it is.
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var statusFilter by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    val chosenStatuses = statusFilter.mapNotNull { name -> TournamentListStatus.entries.firstOrNull { it.name == name } }.toSet()
+    val today = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val tournaments = remember(allTournaments, searchQuery, chosenStatuses, today) {
+        allTournaments.forAdminList(searchQuery, chosenStatuses, today)
+    }
     var countries by remember { mutableStateOf<List<Country>>(emptyList()) }
 
     var isRefreshing by remember { mutableStateOf(true) }
@@ -319,7 +342,7 @@ fun TournamentsScreen(
     LaunchedEffect(isRefreshing, tournamentIds) {
         // The refresh can end one frame before the new list reaches this composition. That run still holds the old
         // list and its focus requesters, so it waits, and the next run, with the new list, places the focus.
-        val listIsCurrent = store.tournaments.value.map { it.id } == tournamentIds
+        val listIsCurrent = store.tournaments.value.forAdminList(searchQuery, chosenStatuses, today).map { it.id } == tournamentIds
         if (!tournamentFocusApplied && !isRefreshing && listIsCurrent) {
             withFrameNanos { }
             when (lastFocusedControl) {
@@ -380,6 +403,23 @@ fun TournamentsScreen(
         )
     }
 
+    if (filtersOpen) {
+        FiltersPage(name = "TournamentsFilters", shownCount = tournaments.size, onBack = { filtersOpen = false }) {
+            TitledFilterGroup(stringResource(Res.string.status)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TournamentListStatus.entries.forEach { status ->
+                        val selected = status in chosenStatuses
+                        StatusFilterChip(
+                            selected = selected,
+                            onClick = { statusFilter = if (selected) statusFilter - status.name else statusFilter + status.name },
+                            label = { Text(stringResource(status.label)) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     editDialogTournament?.let { tournament ->
         EditTournamentDialog(
             tournament = tournament,
@@ -396,7 +436,7 @@ fun TournamentsScreen(
         pullToRefresh = rememberPullToRefresh { refresh(force = true).join() },
         title = stringResource(Res.string.tournaments),
         isLoading = isRefreshing || isLoading,
-        contentLoading = isRefreshing && tournaments.isEmpty(),
+        contentLoading = isRefreshing && allTournaments.isEmpty(),
         showBackgroundLogo = false,
         navigationIcon = {
             ProfileInfo(profile, roleLabel, navController)
@@ -468,179 +508,207 @@ fun TournamentsScreen(
             // No margin around the list: it reaches the top bar and the edges of the window, so it goes out of sight there and
             // its shadows take the whole width. The margins of the design go inside the list.
             val sideMargin = if (compact) CompactScreenSidePadding else 24.dp
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (compact && tournaments.isNotEmpty()) {
-                    // A phone shows one card per tournament instead of the wide table.
-                    val listState = rememberPersistentLazyListState("tournaments")
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize().scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        // The first card keeps its space under the top bar, and it scrolls away with the list.
-                        // The floating button must not cover the last tournament.
-                        contentPadding = PaddingValues(start = sideMargin, top = 12.dp, end = sideMargin, bottom = FabClearance),
-                    ) {
-                        itemsIndexed(tournaments, key = { _, tournament -> tournament.id }) { index, tournament ->
-                            ListItemMotion {
-                                CompactTournamentCard(
-                                    modifier = Modifier
-                                        .then(tournamentFocusRequesters.getOrNull(index)?.let { Modifier.focusRequester(it) } ?: Modifier)
-                                        .onFocusChanged {
-                                            if (it.isFocused) lastFocusedTournamentId = tournament.id
-                                            if (it.isFocused) lastFocusedControl = "tournament"
-                                        },
-                                    tournament = tournament,
-                                    enabled = !isLoading,
-                                    showEdit = canEditTournament(tournament),
-                                    onClick = {
-                                        lastFocusedTournamentId = tournament.id
-                                        lastFocusedControl = "tournament"
-                                        openTournament(tournament)
-                                    },
-                                    onEdit = {
-                                        lastFocusedTournamentId = tournament.id
-                                        lastFocusedControl = "tournament"
-                                        editDialogTournament = tournament
-                                    },
+            // The search and the FILTERS button hide when the list scrolls down and show when it scrolls up.
+            HideOnScrollArea {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Top,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (allTournaments.isNotEmpty()) {
+                        HideOnScrollTabs {
+                            Row(
+                                Modifier.fillMaxWidth().padding(start = sideMargin, top = 12.dp, end = sideMargin, bottom = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                AdminSearchField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    modifier = Modifier.weight(1f),
                                 )
+                                FiltersButton(activeCount = chosenStatuses.size, onClick = { filtersOpen = true })
                             }
                         }
                     }
-                } else {
-                    SectionCard(
-                        container = false,
-                        content = {
-                            when {
-                                !isRefreshing && tournaments.isEmpty() -> {
-                                    AppEmptyState(
-                                        icon = Icons.Default.EmojiEvents,
-                                        title = stringResource(Res.string.no_tournaments_yet),
-                                        message = stringResource(Res.string.create_the_first_tournament_to_see),
-                                        compact = true,
+                    if (compact && tournaments.isNotEmpty()) {
+                        // A phone shows one card per tournament instead of the wide table.
+                        val listState = rememberPersistentLazyListState("tournaments")
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize().scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            // The first card keeps its space under the top bar, and it scrolls away with the list.
+                            // The floating button must not cover the last tournament.
+                            contentPadding = PaddingValues(start = sideMargin, top = 12.dp, end = sideMargin, bottom = FabClearance),
+                        ) {
+                            itemsIndexed(tournaments, key = { _, tournament -> tournament.id }) { index, tournament ->
+                                ListItemMotion {
+                                    CompactTournamentCard(
+                                        modifier = Modifier
+                                            .then(tournamentFocusRequesters.getOrNull(index)?.let { Modifier.focusRequester(it) } ?: Modifier)
+                                            .onFocusChanged {
+                                                if (it.isFocused) lastFocusedTournamentId = tournament.id
+                                                if (it.isFocused) lastFocusedControl = "tournament"
+                                            },
+                                        tournament = tournament,
+                                        enabled = !isLoading,
+                                        showEdit = canEditTournament(tournament),
+                                        onClick = {
+                                            lastFocusedTournamentId = tournament.id
+                                            lastFocusedControl = "tournament"
+                                            openTournament(tournament)
+                                        },
+                                        onEdit = {
+                                            lastFocusedTournamentId = tournament.id
+                                            lastFocusedControl = "tournament"
+                                            editDialogTournament = tournament
+                                        },
                                     )
                                 }
+                            }
+                        }
+                    } else {
+                        SectionCard(
+                            container = false,
+                            content = {
+                                when {
+                                    !isRefreshing && tournaments.isEmpty() && allTournaments.isNotEmpty() -> {
+                                        AppEmptyState(
+                                            icon = Icons.Default.Search,
+                                            title = stringResource(Res.string.no_matches),
+                                            message = stringResource(Res.string.no_tournaments_match_filters),
+                                            compact = true,
+                                        )
+                                    }
 
-                                else -> {
-                                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                                        val scrollState = rememberScrollState()
-                                        val listState = rememberPersistentLazyListState("tournaments")
-                                        val cellMinWidth = 56.dp
-                                        val numColumns = 9
-                                        val actionCellMinWidth = 56.dp
-                                        val flexibleColumns = 5
-                                        val columnsMinWidth = (cellMinWidth * flexibleColumns) + featuresGroupMinWidth(cellMinWidth) +
-                                            CountryColumnWidth + ShortNameColumnWidth + actionCellMinWidth +
-                                            (PlayersColumnMinWidth - cellMinWidth)
-                                        val columnSpacing = 12.dp
-                                        val baseMinWidth = columnsMinWidth + (columnSpacing * (numColumns - 1)) + sideMargin * 2
-                                        val needsHorizontalScroll = baseMinWidth > maxWidth
+                                    !isRefreshing && tournaments.isEmpty() -> {
+                                        AppEmptyState(
+                                            icon = Icons.Default.EmojiEvents,
+                                            title = stringResource(Res.string.no_tournaments_yet),
+                                            message = stringResource(Res.string.create_the_first_tournament_to_see),
+                                            compact = true,
+                                        )
+                                    }
 
-                                        val headerBackground = MaterialTheme.colorScheme.background
-                                        val tableContent: @Composable (Modifier) -> Unit = { modifier ->
-                                            LazyColumn(
-                                                state = listState,
-                                                // The draggable scrollbar is the scrollbar of this list.
-                                                modifier = modifier.scrollIndicators(listState, scrollbar = MtsScrollbar.None),
-                                                // The floating button must not cover the last tournament.
-                                                contentPadding = PaddingValues(bottom = FabClearance),
-                                            ) {
-                                                stickyHeader {
-                                                    // The background takes the whole width, so the rows go out of sight under it.
-                                                    Column(modifier = Modifier.background(headerBackground).padding(horizontal = sideMargin)) {
-                                                        TournamentTableHeader(
-                                                            cellMinWidth = cellMinWidth,
-                                                            actionCellMinWidth = actionCellMinWidth,
-                                                        )
-                                                        DataTableDivider()
-                                                    }
-                                                }
-                                                itemsIndexed(tournaments, key = { _, tournament -> tournament.id }) { index, tournament ->
-                                                    Column(Modifier.padding(horizontal = sideMargin)) {
-                                                        TournamentTableRow(
-                                                            modifier = Modifier
-                                                                // The lazy item can compose before the requester list catches up with the tournaments list.
-                                                                .then(
-                                                                    tournamentFocusRequesters.getOrNull(index)
-                                                                        ?.let { Modifier.focusRequester(it) }
-                                                                        ?: Modifier,
-                                                                )
-                                                                .onFocusChanged {
-                                                                    if (it.isFocused) lastFocusedTournamentId = tournament.id
-                                                                    if (it.isFocused) lastFocusedControl = "tournament"
-                                                                },
-                                                            tournament = tournament,
-                                                            enabled = !isLoading,
-                                                            cellMinWidth = cellMinWidth,
-                                                            actionCellMinWidth = actionCellMinWidth,
-                                                            showEdit = canEditTournament(tournament),
-                                                            onClick = {
-                                                                lastFocusedTournamentId = tournament.id
-                                                                lastFocusedControl = "tournament"
-                                                                openTournament(tournament)
-                                                            },
-                                                            onEdit = {
-                                                                lastFocusedTournamentId = tournament.id
-                                                                lastFocusedControl = "tournament"
-                                                                editDialogTournament = tournament
-                                                            },
-                                                        )
-                                                        DataTableDivider()
-                                                    }
-                                                }
-                                            }
-                                        }
+                                    else -> {
+                                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                            val scrollState = rememberScrollState()
+                                            val listState = rememberPersistentLazyListState("tournaments")
+                                            val cellMinWidth = 56.dp
+                                            val numColumns = 9
+                                            val actionCellMinWidth = 56.dp
+                                            val flexibleColumns = 5
+                                            val columnsMinWidth = (cellMinWidth * flexibleColumns) + featuresGroupMinWidth(cellMinWidth) +
+                                                CountryColumnWidth + ShortNameColumnWidth + actionCellMinWidth +
+                                                (PlayersColumnMinWidth - cellMinWidth)
+                                            val columnSpacing = 12.dp
+                                            val baseMinWidth = columnsMinWidth + (columnSpacing * (numColumns - 1)) + sideMargin * 2
+                                            val needsHorizontalScroll = baseMinWidth > maxWidth
 
-                                        if (needsHorizontalScroll) {
-                                            Box(modifier = Modifier.fillMaxWidth()) {
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .horizontalScrollWithIndicators(scrollState)
-                                                        .pointerInput(scrollState) {
-                                                            detectHorizontalDragGestures { change, dragAmount ->
-                                                                change.consume()
-                                                                scrollState.dispatchRawDelta(-dragAmount)
-                                                            }
-                                                        },
+                                            val headerBackground = MaterialTheme.colorScheme.background
+                                            val tableContent: @Composable (Modifier) -> Unit = { modifier ->
+                                                LazyColumn(
+                                                    state = listState,
+                                                    // The draggable scrollbar is the scrollbar of this list.
+                                                    modifier = modifier.scrollIndicators(listState, scrollbar = MtsScrollbar.None),
+                                                    // The floating button must not cover the last tournament.
+                                                    contentPadding = PaddingValues(bottom = FabClearance),
                                                 ) {
-                                                    tableContent(Modifier.width(baseMinWidth))
+                                                    stickyHeader {
+                                                        // The background takes the whole width, so the rows go out of sight under it.
+                                                        Column(modifier = Modifier.background(headerBackground).padding(horizontal = sideMargin)) {
+                                                            TournamentTableHeader(
+                                                                cellMinWidth = cellMinWidth,
+                                                                actionCellMinWidth = actionCellMinWidth,
+                                                            )
+                                                            DataTableDivider()
+                                                        }
+                                                    }
+                                                    itemsIndexed(tournaments, key = { _, tournament -> tournament.id }) { index, tournament ->
+                                                        Column(Modifier.padding(horizontal = sideMargin)) {
+                                                            TournamentTableRow(
+                                                                modifier = Modifier
+                                                                    // The lazy item can compose before the requester list catches up with the tournaments list.
+                                                                    .then(
+                                                                        tournamentFocusRequesters.getOrNull(index)
+                                                                            ?.let { Modifier.focusRequester(it) }
+                                                                            ?: Modifier,
+                                                                    )
+                                                                    .onFocusChanged {
+                                                                        if (it.isFocused) lastFocusedTournamentId = tournament.id
+                                                                        if (it.isFocused) lastFocusedControl = "tournament"
+                                                                    },
+                                                                tournament = tournament,
+                                                                enabled = !isLoading,
+                                                                cellMinWidth = cellMinWidth,
+                                                                actionCellMinWidth = actionCellMinWidth,
+                                                                showEdit = canEditTournament(tournament),
+                                                                onClick = {
+                                                                    lastFocusedTournamentId = tournament.id
+                                                                    lastFocusedControl = "tournament"
+                                                                    openTournament(tournament)
+                                                                },
+                                                                onEdit = {
+                                                                    lastFocusedTournamentId = tournament.id
+                                                                    lastFocusedControl = "tournament"
+                                                                    editDialogTournament = tournament
+                                                                },
+                                                            )
+                                                            DataTableDivider()
+                                                        }
+                                                    }
                                                 }
-
-                                                // The same draggable scrollbar on every platform, also for a finger. It goes in the
-                                                // end padding of the list, near the edge of the window.
-                                                DraggableScrollbar(
-                                                    state = listState,
-                                                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = TableScrollbarEndGap),
-                                                )
                                             }
-                                        } else {
-                                            Box(modifier = Modifier.fillMaxWidth()) {
-                                                tableContent(Modifier.fillMaxWidth())
 
-                                                // The same draggable scrollbar on every platform, also for a finger. It goes in the
-                                                // end padding of the list, near the edge of the window.
-                                                DraggableScrollbar(
-                                                    state = listState,
-                                                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = TableScrollbarEndGap),
-                                                )
+                                            if (needsHorizontalScroll) {
+                                                Box(modifier = Modifier.fillMaxWidth()) {
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .horizontalScrollWithIndicators(scrollState)
+                                                            .pointerInput(scrollState) {
+                                                                detectHorizontalDragGestures { change, dragAmount ->
+                                                                    change.consume()
+                                                                    scrollState.dispatchRawDelta(-dragAmount)
+                                                                }
+                                                            },
+                                                    ) {
+                                                        tableContent(Modifier.width(baseMinWidth))
+                                                    }
+
+                                                    // The same draggable scrollbar on every platform, also for a finger. It goes in the
+                                                    // end padding of the list, near the edge of the window.
+                                                    DraggableScrollbar(
+                                                        state = listState,
+                                                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = TableScrollbarEndGap),
+                                                    )
+                                                }
+                                            } else {
+                                                Box(modifier = Modifier.fillMaxWidth()) {
+                                                    tableContent(Modifier.fillMaxWidth())
+
+                                                    // The same draggable scrollbar on every platform, also for a finger. It goes in the
+                                                    // end padding of the list, near the edge of the window.
+                                                    DraggableScrollbar(
+                                                        state = listState,
+                                                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = TableScrollbarEndGap),
+                                                    )
+                                                }
                                             }
                                         }
                                     }
                                 }
-                            }
-                        },
-                    )
-                }
+                            },
+                        )
+                    }
 
-                errorMessage?.let { message ->
-                    AppErrorDialog(
-                        message = message,
-                        onDismiss = { errorMessage = null },
-                    )
+                    errorMessage?.let { message ->
+                        AppErrorDialog(
+                            message = message,
+                            onDismiss = { errorMessage = null },
+                        )
+                    }
                 }
             }
 
@@ -759,6 +827,7 @@ private fun TournamentTableHeader(
         HeaderCell(text = stringResource(Res.string.city), minWidth = cellMinWidth, weight = 0.7f)
         HeaderCell(text = stringResource(Res.string.short_name), minWidth = cellMinWidth, weight = 0f, width = ShortNameColumnWidth)
         HeaderCell(text = stringResource(Res.string.name), minWidth = cellMinWidth, weight = NameWeight)
+        HeaderCell(text = stringResource(Res.string.status), minWidth = StatusColumnMinWidth, weight = StatusWeight)
         HeaderCell(text = stringResource(Res.string.players), minWidth = PlayersColumnMinWidth, weight = .5f)
         HeaderCell(text = stringResource(Res.string.from_to), minWidth = cellMinWidth, weight = 1.8f)
         Row(
@@ -819,6 +888,9 @@ private fun TournamentTableRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         BodyCell(text = tournament.name, minWidth = cellMinWidth, weight = NameWeight, maxLines = 2)
+        Box(Modifier.weight(StatusWeight).widthIn(min = StatusColumnMinWidth), contentAlignment = Alignment.Center) {
+            TournamentStatusLabel(tournament)
+        }
         BodyCell(
             text = tournament.playersLabel(),
             minWidth = PlayersColumnMinWidth,
@@ -938,19 +1010,23 @@ private fun CompactTournamentCard(
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (tournament.shortName.isNotBlank()) {
-                        // The short name is a code, so it shows as a tag in the color of the tournament.
-                        Text(
-                            text = tournament.shortName,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = accent,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .border(1.dp, accent, MaterialTheme.shapes.extraSmall)
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
+                    // Where the tournament is goes first, beside its short name (UX review, 5-dic-2026).
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TournamentStatusLabel(tournament)
+                        if (tournament.shortName.isNotBlank()) {
+                            // The short name is a code, so it shows as a tag in the color of the tournament.
+                            Text(
+                                text = tournament.shortName,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .border(1.dp, accent, MaterialTheme.shapes.extraSmall)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
                     }
                     Text(
                         text = tournament.name,
@@ -1117,6 +1193,33 @@ private fun RowScope.FeatureStateCell(
 
 /** Minimum width of the Best hand values, Chicken hands, Best table scores and Best hand scores columns. It fits their titles. */
 private val FeatureColumnMinWidth = 96.dp
+
+/** The status column: "In progress", "Registrations open"… on up to two lines. */
+private val StatusColumnMinWidth = 104.dp
+private const val StatusWeight = 1.0f
+
+/**
+ * Where the tournament is, in the color of its status, as in the player app: in play, taking registrations, ahead or
+ * over. Nothing for a tournament without dates.
+ */
+@Composable
+private fun TournamentStatusLabel(tournament: Tournament, modifier: Modifier = Modifier) {
+    val today = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val status = tournament.listStatus(today) ?: return
+    val color = status.color()
+    Text(
+        text = stringResource(status.label),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = color,
+        textAlign = TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .border(1.dp, color, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
 
 /** The name takes the width that the removed Open button left free. */
 private const val NameWeight = 3.0f

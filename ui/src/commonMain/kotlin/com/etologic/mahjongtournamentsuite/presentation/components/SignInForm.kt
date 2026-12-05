@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -91,6 +92,8 @@ fun SignInForm(
     onBack: (() -> Unit)? = null,
     /** Opens the page of the apps. Only the web sets it: the link shows under the form. */
     onGetTheApp: (() -> Unit)? = null,
+    /** A line under the form on how to get an account. The player app sets it; the staff of the admin app get theirs. */
+    noAccountHint: String? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val passwordRequester = remember { FocusRequester() }
@@ -291,6 +294,15 @@ fun SignInForm(
                     }
                 }
 
+                noAccountHint?.let { hint ->
+                    Text(
+                        hint,
+                        modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = MtsTheme.spacing.lg),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 onGetTheApp?.let { open ->
                     FocusedTextButton(onClick = open, enabled = !isLoading) {
                         ButtonText(stringResource(Res.string.sign_in_get_the_app))

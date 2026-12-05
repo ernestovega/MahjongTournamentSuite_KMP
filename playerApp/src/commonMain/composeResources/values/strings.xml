@@ -373,4 +373,5 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="preg_ema_number_field">EMA number</string>
     <string name="preg_ema_number_saved">Your EMA number is saved, and the organization knows.</string>
     <string name="preg_done_ema_pending">Your EMA number is pending: the email tells you what comes next.</string>
+    <string name="sign_in_no_account">No account? The organization of your tournament creates it and sends you an email to choose your password.</string>
 </resources>

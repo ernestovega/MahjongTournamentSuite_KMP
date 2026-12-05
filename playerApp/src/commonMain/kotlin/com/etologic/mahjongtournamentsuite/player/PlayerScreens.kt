@@ -59,6 +59,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.menu_contact
 import mahjongtournamentsuite.playerapp.generated.resources.menu_more
 import mahjongtournamentsuite.playerapp.generated.resources.menu_privacy
 import mahjongtournamentsuite.playerapp.generated.resources.sign_in_enter_email
+import mahjongtournamentsuite.playerapp.generated.resources.sign_in_no_account
 import mahjongtournamentsuite.playerapp.generated.resources.sign_in_reset_sent
 import mahjongtournamentsuite.playerapp.generated.resources.tab_my_results
 import org.jetbrains.compose.resources.stringResource
@@ -246,6 +247,8 @@ fun SignInScreen(navController: NavHostController, openTournamentId: String?) {
         onNeedHelp = { navController.navigate(SupportRoute(email = email.trim())) },
         onGetTheApp = LocalWebApps.current?.let { apps -> apps::openDialog },
         onBack = { if (!navController.popBackStack()) navController.reopen(emptyList()) },
+        // How a player gets an account: the organizer invites the players of the tournament (UX review, 5-dic-2026).
+        noAccountHint = stringResource(Res.string.sign_in_no_account),
     )
 }
 

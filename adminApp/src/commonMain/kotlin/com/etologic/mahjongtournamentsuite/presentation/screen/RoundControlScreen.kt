@@ -117,6 +117,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confir
 import mahjongtournamentsuite.adminapp.generated.resources.reveal_results_confirm_title
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_auto
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_clock
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_clock_elsewhere
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_clock_help
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_closed
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_complete_selected
@@ -210,6 +211,13 @@ internal fun RoundControlContent(
     onSelectRound: ((Int) -> Unit)? = null,
     /** A table opened or closed here, so the screen around reads its tables again. */
     onTablesChanged: () -> Unit = {},
+    /**
+     * Without the clock ([RoundControlParts.TABLES]): opens Timer control, the screen with the clock. A card
+     * with the time and this button stands in place of the clock, so the clock has one home (UX review, 5-dic-2026).
+     */
+    onOpenClock: (() -> Unit)? = null,
+    /** The text of the button of [onOpenClock], such as "Timer Control". */
+    openClockLabel: String = "",
 ) {
     val scope = rememberCoroutineScope()
     val showClock = parts != RoundControlParts.TABLES
@@ -506,7 +514,15 @@ internal fun RoundControlContent(
                         } else {
                             null
                         }
-                        val cards = listOfNotNull(clock.takeIf { showClock }, rules ?: sideCard)
+                        val clockLink: (@Composable (Modifier) -> Unit)? = onOpenClock?.takeIf { !showClock }?.let { open ->
+                            { modifier ->
+                                ClockLinkCard(state, now, remaining, finished, startBlockedBy, openClockLabel, modifier) {
+                                    telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.CLOCK_OPENED))
+                                    open()
+                                }
+                            }
+                        }
+                        val cards = listOfNotNull(clock.takeIf { showClock } ?: clockLink, rules ?: sideCard)
                         if (cards.size == 2 && maxWidth >= TWO_COLUMNS_MIN_WIDTH) {
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
                                 cards.forEach { card -> card(Modifier.weight(1f).fillMaxHeight()) }
@@ -645,6 +661,71 @@ internal fun RoundStrip(
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+/**
+ * The time of the round and a button to the screen with the clock, in place of the clock: Start, Pause and Stop live
+ * in one place, Timer control (UX review, 5-dic-2026).
+ */
+@Composable
+private fun ClockLinkCard(
+    state: RoundTimerState,
+    now: Long,
+    remaining: Long,
+    finished: Boolean,
+    /** The round in play that keeps this one from starting, or null. */
+    startBlockedBy: Int?,
+    buttonLabel: String,
+    modifier: Modifier,
+    onOpen: () -> Unit,
+) {
+    Card(title = stringResource(Res.string.round_control_clock), info = null, modifier = modifier) {
+        ClockTimeRow(state, remaining, finished)
+        if (!state.isStarted && startBlockedBy != null) {
+            Text(
+                stringResource(Res.string.round_control_start_blocked, startBlockedBy),
+                Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        state.latePlannedStart(now)?.let {
+            Text(
+                stringResource(Res.string.timer_late_start, it),
+                Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+        }
+        HelpText(stringResource(Res.string.round_control_clock_elsewhere, buttonLabel), Modifier.fillMaxWidth())
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            FocusedButton(onClick = onOpen, buttonModifier = Modifier.testTag("round_control_open_clock")) { ButtonText(buttonLabel) }
+        }
+    }
+}
+
+/** The time left and the state of the round, centered, in red once the time is over, like the Timer. */
+@Composable
+private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Boolean) {
+    val status = when {
+        !state.isStarted -> Res.string.round_control_not_started
+        finished -> Res.string.round_control_over
+        !state.isRunning -> Res.string.round_control_paused
+        else -> Res.string.round_control_running
+    }
+    val color = if (finished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+    ) {
+        Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont(), fontWeight = FontWeight.SemiBold, color = color)
+        Text(
+            stringResource(status),
+            style = MaterialTheme.typography.titleMedium,
+            color = if (finished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun ClockCard(
     state: RoundTimerState,
@@ -664,26 +745,8 @@ private fun ClockCard(
         info = stringResource(Res.string.round_control_clock_help),
         modifier = modifier,
     ) {
-        val status = when {
-            !state.isStarted -> Res.string.round_control_not_started
-            finished -> Res.string.round_control_over
-            !state.isRunning -> Res.string.round_control_paused
-            else -> Res.string.round_control_running
-        }
         // Like the Timer: an ended round shows its time and its state in red.
-        val color = if (finished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-        Row(
-            Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-        ) {
-            Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont(), fontWeight = FontWeight.SemiBold, color = color)
-            Text(
-                stringResource(status),
-                style = MaterialTheme.typography.titleMedium,
-                color = if (finished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        ClockTimeRow(state, remaining, finished)
         if (state.isOffline) {
             Text(stringResource(Res.string.timer_offline), Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         }

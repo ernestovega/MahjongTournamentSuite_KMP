@@ -381,4 +381,5 @@
     <string name="preg_ema_number_field">Номер EMA</string>
     <string name="preg_ema_number_saved">Ваш номер EMA сохранён, организаторы уже знают.</string>
     <string name="preg_done_ema_pending">Ваш номер EMA ожидается: в письме объяснено, что дальше.</string>
+    <string name="sign_in_no_account">Нет аккаунта? Его создаёт организация вашего турнира и присылает письмо, чтобы выбрать пароль.</string>
 </resources>

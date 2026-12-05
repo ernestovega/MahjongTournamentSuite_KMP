@@ -511,10 +511,13 @@ class SelectFieldUiTest {
     }
 
     @Test
-    fun theCompactFieldShowsTheMagnifierWithoutAValueAndTheValueWithOne() = runComposeUiTest {
+    fun theCompactFieldShowsTheMagnifierAndItsLabelWithoutAValueAndTheValueWithOne() = runComposeUiTest {
         var value by mutableStateOf<String?>(null)
         setContent { SelectField("Search", letters, value, { value = it }, Modifier.testTag(FIELD), compact = true) }
+        // The label is also the hint of the empty field, next to the magnifier (UX review, 5-dic-2026); a screen reader
+        // hears it once, from the magnifier.
         assertEquals(1, onAllNodes(androidx.compose.ui.test.hasContentDescription("Search")).fetchSemanticsNodes().size)
+        assertTrue(onAllNodes(androidx.compose.ui.test.hasText("Search"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
         openField("Beta")
         item("Beta").performClick()
         waitForIdle()

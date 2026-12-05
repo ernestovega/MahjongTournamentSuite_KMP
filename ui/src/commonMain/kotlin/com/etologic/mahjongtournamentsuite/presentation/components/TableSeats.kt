@@ -466,8 +466,8 @@ private fun SeatCard(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    // A name always takes one row.
-                    maxLines = 1,
+                    // A name takes one row, two with a big system text.
+                    maxLines = nameMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -503,7 +503,7 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
+                        maxLines = nameMaxLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -658,7 +658,7 @@ private fun FourthPlace(item: PlacedSeat, onPlayerClick: (Int) -> Unit) {
                     seat.name,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = nameMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                 )
                 SeatExtras(seat)

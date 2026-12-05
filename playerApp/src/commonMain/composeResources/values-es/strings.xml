@@ -373,4 +373,5 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="preg_ema_number_field">Número EMA</string>
     <string name="preg_ema_number_saved">Tu número EMA está guardado y la organización ya lo sabe.</string>
     <string name="preg_done_ema_pending">Tu número EMA está pendiente: el correo te explica los siguientes pasos.</string>
+    <string name="sign_in_no_account">¿No tienes cuenta? Te la crea la organización de tu torneo y te llega un email para elegir la contraseña.</string>
 </resources>

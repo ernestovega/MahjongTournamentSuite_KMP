@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
@@ -65,6 +68,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.email
 import mahjongtournamentsuite.adminapp.generated.resources.email_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.filter_ema_photo
 import mahjongtournamentsuite.adminapp.generated.resources.filter_own_photo
+import mahjongtournamentsuite.adminapp.generated.resources.no_matches
 import mahjongtournamentsuite.adminapp.generated.resources.photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
 import mahjongtournamentsuite.adminapp.generated.resources.role
@@ -72,6 +76,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.status
 import mahjongtournamentsuite.adminapp.generated.resources.tournament
 import mahjongtournamentsuite.adminapp.generated.resources.user_status_active
 import mahjongtournamentsuite.adminapp.generated.resources.user_status_disabled
+import mahjongtournamentsuite.adminapp.generated.resources.users_none_match
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
@@ -110,6 +115,14 @@ internal fun UsersTable(
         modifier = Modifier.fillMaxWidth().screenFullBleed().appFocusGroup(),
         contentPadding = screenListPadding(bottom = bottomPadding),
     ) {
+        // There is always an account, so an empty list means the search or the filters match none. The same empty
+        // state as the player app (UX review, 5-dic-2026).
+        if (users.isEmpty()) {
+            item(key = "empty") {
+                AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.users_none_match), compact = true)
+            }
+            return@LazyColumnWithScrollbar
+        }
         if (!compact) {
             item {
                 DataTableHeaderRow {

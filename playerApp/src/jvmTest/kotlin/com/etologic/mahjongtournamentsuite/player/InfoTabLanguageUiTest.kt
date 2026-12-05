@@ -20,7 +20,8 @@ class InfoTabLanguageUiTest {
     @AfterTest
     fun restoreLocale() = Locale.setDefault(original)
 
-    private val tournament = Tournament(id = "t", name = "T", isTeams = false, numPlayers = 4, numRounds = 1)
+    // A finished tournament: the progress card shows only once the first hand is played.
+    private val tournament = Tournament(id = "t", name = "T", isTeams = false, numPlayers = 4, numRounds = 1, isCompleted = true)
     private val slots = (1..4).map { TournamentPlayer(id = it, name = "", team = 0) }
     private val rankings = TournamentRankings(emptyList(), emptyList(), emptyList(), emptyList())
 
@@ -41,5 +42,15 @@ class InfoTabLanguageUiTest {
                 texts.forEach { onNodeWithText(it).assertExists() }
             }
         }
+    }
+
+    @Test
+    fun aTournamentWithNoHandPlayedHasNoProgressCard() = runComposeUiTest {
+        Locale.setDefault(Locale.ENGLISH)
+        val upcoming = tournament.copy(isCompleted = false, venue = tournament.venue.copy(contactEmail = "info@club.test"))
+        val view = buildPlayerTournamentView(upcoming, slots, emptyList(), emptyList(), rankings, myEmaId = null)
+        setContent { MtsTheme(useDarkTheme = false) { TournamentInfoTab(view) } }
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("info@club.test").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText("Progress").assertDoesNotExist()
     }
 }

@@ -373,4 +373,5 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="preg_ema_number_field">EMA-nummer</string>
     <string name="preg_ema_number_saved">Je EMA-nummer is opgeslagen en de organisatie weet het.</string>
     <string name="preg_done_ema_pending">Je EMA-nummer is onderweg: de e-mail legt uit wat er nu gebeurt.</string>
+    <string name="sign_in_no_account">Geen account? De organisatie van je toernooi maakt het aan en stuurt je een e-mail om je wachtwoord te kiezen.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -76,6 +77,14 @@ private class TabLabelSizes {
     var smallest by mutableStateOf(TextUnit.Unspecified)
         private set
 
+    /** True when a label does not fit even at the smallest size: the tabs with an icon then show only the icon. */
+    var tooLong by mutableStateOf(false)
+        private set
+
+    fun reportTooLong() {
+        tooLong = true
+    }
+
     fun report(size: TextUnit) {
         if (size.isUnspecified) return
         if (smallest.isUnspecified || size.value < smallest.value) smallest = size
@@ -83,6 +92,12 @@ private class TabLabelSizes {
 }
 
 private val LocalTabLabelSizes = staticCompositionLocalOf<TabLabelSizes?> { null }
+
+/**
+ * From this system text scale a row whose labels do not fit shows only the icons. With the normal text the labels stay,
+ * as before (the sub-tabs of the ranking of the player app keep their words).
+ */
+private const val ICON_ONLY_TEXT_SCALE = 1.3f
 
 /**
  * A low tab with the icon over the label. The height is fixed, so all tab rows have the same height.
@@ -127,6 +142,11 @@ fun MtsTab(
                     overflow = TextOverflow.Clip,
                     autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
                 )
+            } else if (icon != null && labelSizes.tooLong && LocalDensity.current.fontScale >= ICON_ONLY_TEXT_SCALE) {
+                // With a very big system text a label does not fit even at 9 sp and was cut in the middle of a word,
+                // over its neighbours. The row then shows only the icons; screen readers still read the label
+                // (UX review, 5-dic-2026).
+                Box(Modifier.then(semantics))
             } else {
                 // In a row, each label finds, while it is laid out and its room is known, the biggest size down to 9 sp
                 // at which it fits in one line, and tells the row. All the labels use the smallest of them. It only goes
@@ -143,6 +163,9 @@ fun MtsTab(
                                     size -= 0.5f
                                 }
                                 labelSizes.report(size.sp)
+                                if (size <= 9f && measurer.measure(label, style.copy(fontSize = size.sp), maxLines = 1, softWrap = false).size.width > constraints.maxWidth) {
+                                    labelSizes.reportTooLong()
+                                }
                             }
                             val placeable = measurable.measure(constraints)
                             layout(placeable.width, placeable.height) { placeable.place(0, 0) }

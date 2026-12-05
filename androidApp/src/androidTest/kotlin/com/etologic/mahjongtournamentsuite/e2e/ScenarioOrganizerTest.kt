@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -1207,9 +1208,23 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     }
 
     private fun openRoundControl(round: Int) {
-        // The tab of the round, then the fold of Round control under it (Ernesto, 2026-11-30).
+        // The tab of the round, then the fold of Round control under it (Ernesto, 2026-11-30). Its clock card shows the
+        // time and opens Timer control (UX review, 5-dic-2026).
         c.goToRound(round)
         c.openRoundControl()
+        c.waitUntil(60_000) { c.onAllNodesWithTag("round_control_open_clock").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /**
+     * The clock of the round, which lives in Timer control since 5-dic-2026: the button of the clock card in Round
+     * control opens it on the round.
+     */
+    private fun openTheClock(round: Int) {
+        openRoundControl(round)
+        dismissTableUpdated()
+        c.onNodeWithTag("round_control_open_clock").apply { runCatching { performScrollTo() } }
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        c.waitForText("Timer control", timeoutMs = 60_000)
         c.waitForText("Set time", timeoutMs = 60_000)
     }
 
@@ -1221,7 +1236,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         val stop = cornerCase("stop", round)
         val reopen = cornerCase("reopen", round)
         if (pause == null && setTime == null && overlap == null && stop == null) return false
-        openRoundControl(round)
+        if (pause != null || setTime != null) openTheClock(round)
         if (pause != null) {
             waitForPlayTime(tournamentId, round, pause.getDouble("atMinutes"))
             dismissTableUpdated()
@@ -1260,21 +1275,21 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             waitForClock(tournamentId, round, "take the new time") { it.optLong("adjustMs") != before }
             log("round $round: Set time to $minutes minutes (${if (step.getInt("change") > 0) "+" else ""}${step.getInt("change")})")
         }
+        if (pause != null || setTime != null) backToTheTournament()
         if (overlap != null) {
             waitForPlayTime(tournamentId, round, overlap.getDouble("atMinutes"))
-            // The next round cannot start while this one plays: its Start is off and the screen says why (2026-11-29).
+            // The next round cannot start while this one plays: its clock card in Round control says why (2026-11-29),
+            // and the server has no clock for it.
             dismissTableUpdated()
-            c.goToRound(round + 1)
+            openRoundControl(round + 1)
             c.waitForText("Round $round is in play.", substring = true, timeoutMs = 30_000)
-            val start = hasText("Start") and hasClickAction()
-            check(c.onAllNodes(start and isEnabled()).fetchSemanticsNodes().isEmpty()) { "Start of round ${round + 1} is on while round $round plays" }
             check(clockOf(tournamentId, round + 1) == null) { "Round ${round + 1} started while round $round played" }
             log("round ${round + 1}: Start off while round $round plays")
             c.goToRound(round)
-            c.waitForText("Set time", timeoutMs = 30_000)
         }
         if (stop != null) {
             waitForPlayTime(tournamentId, round, stop.getDouble("atMinutes"))
+            openTheClock(round)
             dismissTableUpdated()
             c.clickButton("Stop the round")
             c.waitForText("Stop the round?")
@@ -1282,6 +1297,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             c.clickLastButton("Stop")
             val extraMs = plan.getInt("matchExtraMinutes") * 60_000L
             waitForClock(tournamentId, round, "stop") { playedMs(it) >= plan.getInt("matchDurationMinutes") * 60_000L + it.optLong("adjustMs") + extraMs - 1_000 }
+            backToTheTournament()
             // The server closes the tables with hands at once.
             val until = System.currentTimeMillis() + 180_000
             while (System.currentTimeMillis() < until && openTables(tournamentId, round) > 0) idle(5_000)
@@ -1289,6 +1305,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         }
         if (reopen != null) {
             // A table with a problem: the organizer opens it again. The Play of the next round offers to close it.
+            openRoundControl(round)
             val table = reopen.getInt("table")
             // The Stop closes the tables, and their message can cover the screen (game day 2-dic): the organizer closes
             // it and presses In play by its click action, again until the server has the table open.

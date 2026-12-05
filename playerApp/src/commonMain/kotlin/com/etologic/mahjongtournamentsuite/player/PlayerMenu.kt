@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,11 +16,13 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarLabels
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.SignOutConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.SuiteAppSwitchButton
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
+import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsWindowWidth
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.CoroutineScope
@@ -100,11 +103,18 @@ class AccountActions(
                 }
                 if (canManage) SuiteAppSwitchButton(SuiteApp.ADMIN)
             }
-            false -> AppTopBarButton(
-                text = stringResource(Res.string.menu_sign_in),
-                icon = Icons.AutoMirrored.Filled.Login,
-                onClick = { navController.navigate(SignInRoute()) },
-            )
+            false -> {
+                // From a tablet up the guest reads «Sign in», not only an arrow; on a phone the bar has room for the icon
+                // only (UX review, 5-dic-2026).
+                val labeled = LocalTopBarLabels.current || !LocalMtsWindowWidth.current.isCompact
+                CompositionLocalProvider(LocalTopBarLabels provides labeled) {
+                    AppTopBarButton(
+                        text = stringResource(Res.string.menu_sign_in),
+                        icon = Icons.AutoMirrored.Filled.Login,
+                        onClick = { navController.navigate(SignInRoute()) },
+                    )
+                }
+            }
         }
     }
 

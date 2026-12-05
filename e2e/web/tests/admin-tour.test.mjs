@@ -34,7 +34,7 @@ describe("Admin web: every screen", () => {
   /** Each screen that the app restores by itself, with a text that only that screen shows. */
   const screens = [
     ["the list of tournaments", [LIST], "Test - Registered, not started", ["Users", "Player app", "Timer Control"]],
-    ["a tournament", [LIST, TOURNAMENT], "0 of 16 hands done.", ["Edit tournament", "Timer Control", "Ranking Control", "QR", "More", "Round 5"]],
+    ["a tournament", [LIST, TOURNAMENT], "0 of 16 hands done.", ["Edit tournament", "Timer Control", "Ranking Control", "QR", "Players", "More", "Round 5"]],
     ["the players of a tournament", [LIST, TOURNAMENT, `PlayersRoute {"tournamentId":"${LIVE}"}`], "Group by", ["Team", "Country"]],
     ["the teams of a tournament", [LIST, TOURNAMENT, `TeamsRoute {"tournamentId":"${LIVE}"}`], "Tournament teams", ["Filters"]],
     ["round control", [LIST, TOURNAMENT, `RoundControlRoute {"tournamentId":"${LIVE}","round":4}`], "The Timer is not projected", ["Open projection", "Pause timer", "Stop the round", "Set time", "Reset timer"]],
@@ -71,7 +71,7 @@ describe("Admin web: every screen", () => {
     it(`More > ${item} opens its dialog`, { timeout: 120_000 }, async () => {
       const page = await open([LIST, TOURNAMENT], "0 of 16 hands done.");
       await tapButton(page, "More");
-      for (const other of ["Players", "Stats", "Activity"]) await button(page, other).waitFor();
+      for (const other of ["Tables IDs", "Stats", "Activity"]) await button(page, other).waitFor();
       await tapButton(page, item);
       await seeText(page, text);
       await tapButton(page, close);

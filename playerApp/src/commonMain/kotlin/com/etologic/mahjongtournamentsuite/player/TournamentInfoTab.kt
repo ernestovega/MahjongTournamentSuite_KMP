@@ -92,7 +92,10 @@ fun TournamentInfoTab(view: PlayerTournamentView) {
         Modifier.fillMaxWidth().verticalScrollWithIndicators(rememberScrollState(), MtsScrollbar.Overlay).padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (!view.tournament.inRegistration) ProgressCard(view.progress)
+        // The progress shows once the first hand is played: before, «0/4 · 0/16 · 0» said nothing and pushed the
+        // registration down (UX review, 5-dic-2026).
+        val started = tournament.isCompleted || view.tables.any { it.isComplete || it.doneHands > 0 }
+        if (!tournament.inRegistration && started) ProgressCard(view.progress)
         // After the draw the person still sees what it pays and its options, and changes them while they are open.
         if (!tournament.inRegistration && tournament.registration != null) OwnRegistrationInfoCard(tournament)
         if (tournament.organizers.isNotEmpty()) OrganizersCard(tournament.organizers)

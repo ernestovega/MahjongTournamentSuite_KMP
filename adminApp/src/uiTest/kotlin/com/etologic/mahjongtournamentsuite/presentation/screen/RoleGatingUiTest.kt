@@ -140,7 +140,8 @@ class RoleGatingUiTest {
         awaitText("Cup")
 
         waitUntil(timeoutMillis = 5_000) { onAllNodes(isFocused()).fetchSemanticsNodes().isNotEmpty() }
-        onNode(isFocused()).assert(hasAnyDescendant(hasText("Open")) or hasText("Open"))
+        // With no dates the list goes by name (UX review, 5-dic-2026): Cup is first.
+        onNode(isFocused()).assert(hasAnyDescendant(hasText("Cup")) or hasText("Cup"))
     }
 
     @Test

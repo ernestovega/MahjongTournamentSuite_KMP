@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ErrorLogCursor
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorReportEntry
 import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -105,6 +108,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.errors_col_problem
 import mahjongtournamentsuite.adminapp.generated.resources.errors_col_where
 import mahjongtournamentsuite.adminapp.generated.resources.errors_copy_stack
 import mahjongtournamentsuite.adminapp.generated.resources.errors_days_ago
+import mahjongtournamentsuite.adminapp.generated.resources.errors_empty_title
 import mahjongtournamentsuite.adminapp.generated.resources.errors_filter_app
 import mahjongtournamentsuite.adminapp.generated.resources.errors_filter_platform
 import mahjongtournamentsuite.adminapp.generated.resources.errors_filter_sort
@@ -142,6 +146,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.errors_sort_frequent
 import mahjongtournamentsuite.adminapp.generated.resources.errors_sort_latest
 import mahjongtournamentsuite.adminapp.generated.resources.errors_stack_trace
 import mahjongtournamentsuite.adminapp.generated.resources.errors_summary
+import mahjongtournamentsuite.adminapp.generated.resources.no_matches
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -283,7 +288,7 @@ fun ErrorsScreen(navController: NavHostController) {
                     ErrorGroupsTable(
                         groups = shown,
                         now = now,
-                        emptyText = stringResource(if (groups.isEmpty()) Res.string.errors_none_logged else Res.string.errors_none_match),
+                        noneLogged = groups.isEmpty(),
                         showEmpty = !loading,
                         rowFocusRequesters = rowFocusRequesters,
                         onOpen = {
@@ -435,14 +440,19 @@ private fun ChipRow(content: @Composable () -> Unit) {
 private fun ErrorGroupsTable(
     groups: List<ErrorGroup>,
     now: Long,
-    emptyText: String,
+    noneLogged: Boolean,
     showEmpty: Boolean,
     rowFocusRequesters: Map<String, FocusRequester>,
     onOpen: (ErrorGroup) -> Unit,
 ) {
     if (groups.isEmpty()) {
         if (showEmpty) {
-            Text(emptyText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The same empty state as the player app: an icon, a title and a sentence (UX review, 5-dic-2026).
+            if (noneLogged) {
+                AppEmptyState(Icons.Default.CheckCircle, stringResource(Res.string.errors_empty_title), stringResource(Res.string.errors_none_logged), compact = true)
+            } else {
+                AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.errors_none_match), compact = true)
+            }
         } else {
             // A change of the period reads the list again: the logo shows here and the filters stay on screen.
             AppLoadingCompact(Modifier.fillMaxWidth())

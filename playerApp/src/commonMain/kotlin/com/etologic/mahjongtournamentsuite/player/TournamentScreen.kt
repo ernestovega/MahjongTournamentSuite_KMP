@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.nameMaxLines
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -308,6 +308,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                         },
                                         open,
                                         stickyRounds = false,
+                                        startAtCurrentRound = true,
                                     )
                                 } else if (tablesTabId == 2) {
                                     TableList(
@@ -411,6 +412,7 @@ internal fun TableList(
     onOpen: (PlayerTable) -> Unit,
     stickyRounds: Boolean = true,
     filterName: String? = null,
+    startAtCurrentRound: Boolean = false,
 ) {
     if (tables.isEmpty()) {
         Box(Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp)) { EmptyState(Icons.Default.People, stringResource(Res.string.tables_empty_title), emptyText) }
@@ -448,6 +450,20 @@ internal fun TableList(
                 state.scrollToItem(0)
             }
         }
+        if (startAtCurrentRound) {
+            // My tables open on the round in play, or the next one, at the top: in round 3 the table that matters was
+            // under the two finished ones. It moves there once for each round, so a player who scrolls away stays
+            // where they are (UX review, 5-dic-2026).
+            val currentRound = currentRoundOf(rounds)
+            var shownRound by rememberPersistentInt("tables-current-round", -1)
+            LaunchedEffect(currentRound) {
+                if (currentRound != null && currentRound != shownRound) {
+                    shownRound = currentRound
+                    val index = itemIndexOfRound(rounds, currentRound)
+                    if (index > 0) state.scrollToItem(index)
+                }
+            }
+        }
         Box(Modifier.weight(1f)) {
             // The list uses all the width. Its padding is inside, so it ends at the tabs and at the bottom of the screen.
             LazyColumn(
@@ -474,6 +490,19 @@ internal fun TableList(
             TableScrollbar(state, shown, Modifier.align(Alignment.CenterEnd))
         }
     }
+}
+
+/** The round in play, or the next one: the first with a table that is not complete. Null when all are complete. */
+internal fun currentRoundOf(rounds: Map<Int, List<PlayerTable>>): Int? = rounds.entries.firstOrNull { (_, tables) -> tables.any { !it.isComplete } }?.key
+
+/** The position in the table list of the title of [roundId]: each round is its title and then its tables. */
+internal fun itemIndexOfRound(rounds: Map<Int, List<PlayerTable>>, roundId: Int): Int {
+    var index = 0
+    for ((id, tables) in rounds) {
+        if (id == roundId) return index
+        index += 1 + tables.size
+    }
+    return -1
 }
 
 /** The scrollbar of a table list. While the person drags it, a bubble says which round and table show. */
@@ -641,7 +670,7 @@ internal fun TableSummaryCard(
                         // The names of the players are always bold.
                         fontWeight = FontWeight.Bold,
                         color = ink,
-                        maxLines = 1,
+                        maxLines = nameMaxLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (complete && seat.points.isNotBlank()) {
@@ -663,7 +692,8 @@ internal fun TableSummaryCard(
                     }
                     Text(
                         seat.score.ifBlank { "-" },
-                        Modifier.width(56.dp),
+                        // At least 56 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
+                        Modifier.widthIn(min = 56.dp),
                         style = MaterialTheme.typography.titleLarge.inTextFont(),
                         fontWeight = FontWeight.Bold,
                         color = ink,

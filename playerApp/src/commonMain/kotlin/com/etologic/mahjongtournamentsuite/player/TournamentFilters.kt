@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -38,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
@@ -155,13 +157,14 @@ internal fun TournamentFilterBar(
     modifier: Modifier = Modifier,
 ) {
     var editing by remember { mutableStateOf(false) }
+    val countryName = rememberCountryNames()
     val chosen = listOfNotNull(filter.status, filter.country, filter.year).size
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val searchField: @Composable (Modifier) -> Unit = { modifier ->
             OutlinedTextField(
                 value = filter.query,
                 onValueChange = { onChange(filter.copy(query = it)) },
-                modifier = Modifier.weight(1f),
+                modifier = modifier,
                 singleLine = true,
                 // The title says what the field is. The hint, which is longer, shows while the person types.
                 label = { Text(stringResource(Res.string.filter_search_label)) },
@@ -169,6 +172,8 @@ internal fun TournamentFilterBar(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             )
+        }
+        val filtersButton: @Composable () -> Unit = {
             OutlinedButton(onClick = { editing = true }) {
                 Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp))
                 ButtonText(
@@ -176,6 +181,17 @@ internal fun TournamentFilterBar(
                     Modifier.padding(start = 8.dp),
                     maxLines = 1,
                 )
+            }
+        }
+        if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+            // With a big system text the field beside the button was too narrow: "Search" broke in two lines. The
+            // button goes under the field (UX review, 5-dic-2026).
+            searchField(Modifier.fillMaxWidth())
+            filtersButton()
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                searchField(Modifier.weight(1f))
+                filtersButton()
             }
         }
         if (signedIn || filter.isActive) {
@@ -191,7 +207,7 @@ internal fun TournamentFilterBar(
                     RemovableChip(stringResource(status.label)) { onChange(filter.copy(status = null)) }
                 }
                 filter.country?.let { code ->
-                    RemovableChip(code, leadingIcon = { PlayerFlag(code) }) { onChange(filter.copy(country = null)) }
+                    RemovableChip(countryName(code, code), leadingIcon = { PlayerFlag(code) }) { onChange(filter.copy(country = null)) }
                 }
                 filter.year?.let { year ->
                     RemovableChip(year.toString()) { onChange(filter.copy(year = null)) }
@@ -263,7 +279,8 @@ internal fun TournamentFiltersDialog(
                         val countryName = rememberCountryNames()
                         // Each country shows its flag. The search of the menu also finds a country by its name.
                         val countryOptions = listOf(SelectOption("", allCountries)) + countries.map { code ->
-                            SelectOption(code, code, searchText = countryName(code, code), leadingIcon = { PlayerFlag(code) })
+                            // The name of the country, not its code: «España», not «ES» (UX review, 5-dic-2026).
+                            SelectOption(code, countryName(code, code), searchText = "$code ${countryName(code, code)}", leadingIcon = { PlayerFlag(code) })
                         }
                         SelectField(
                             label = stringResource(Res.string.filter_country),

@@ -4,6 +4,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -57,6 +58,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +69,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -401,7 +404,18 @@ private fun ExposedDropdownMenuBoxScope.SelectFieldBox(
             interactionSource = interactionSource,
             isError = isError,
             label = if (compact || label == null) null else ({ SelectLabel(label, required) }),
-            placeholder = if (compact) ({ Icon(Icons.Default.Search, contentDescription = label.orEmpty(), modifier = Modifier.size(20.dp)) }) else null,
+            // The magnifier and the label as a hint, so the field says what it is for (UX review, 5-dic-2026).
+            placeholder = if (compact) {
+                {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                        Icon(Icons.Default.Search, contentDescription = label.orEmpty(), modifier = Modifier.size(20.dp))
+                        // The magnifier already says it to a screen reader.
+                        Text(label.orEmpty(), Modifier.clearAndSetSemantics {}, style = textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            } else {
+                null
+            },
             leadingIcon = icon,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             supportingText = supportingText?.let { message -> { Text(message) } },
