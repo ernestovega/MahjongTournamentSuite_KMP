@@ -374,4 +374,10 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="preg_ema_number_saved">Il tuo numero EMA è salvato e l'organizzazione lo sa.</string>
     <string name="preg_done_ema_pending">Il tuo numero EMA è in attesa: l'email ti spiega i prossimi passi.</string>
     <string name="sign_in_no_account">Non hai un account? Lo crea l'organizzazione del tuo torneo e ti arriva un'email per scegliere la password.</string>
+    <string name="hand_paid_by">Ha pagato</string>
+    <string name="hand_self_pick_all_pay">Dal muro · pagano tutti</string>
+    <string name="entry_chicken_hint">16 punti o meno</string>
+    <string name="entry_hand_saved">Mano %1$d salvata</string>
+    <string name="entry_penalty_saved">Penalità salvata</string>
+    <string name="table_mistake_hint">Hai sbagliato? Avvisa un arbitro</string>
 </resources>

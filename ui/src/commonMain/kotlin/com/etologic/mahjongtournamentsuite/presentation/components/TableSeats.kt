@@ -58,6 +58,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,6 +122,24 @@ fun SeatWind.label(): String = stringResource(
         SeatWind.NORTH -> Res.string.wind_north
     },
 )
+
+/**
+ * A wind with its name beside the glyph: "東 East". The glyph alone said nothing to a player who does not read it (UX
+ * review for older players, 5-dic-2026).
+ */
+@Composable
+fun WindWithName(
+    wind: SeatWind,
+    modifier: Modifier = Modifier,
+    size: Dp = 20.dp,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        WindIcon(wind, size = size, tint = MaterialTheme.colorScheme.onSurface)
+        Text(wind.label(), style = style, color = color, maxLines = 1, softWrap = false)
+    }
+}
 
 /** What one player of a table shows. Scores and points are the text of the table. */
 data class SeatDisplay(
@@ -460,15 +479,12 @@ private fun SeatCard(
             PlayerFlagAndNumber(seat.country, seat.slotId)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 SeatLevelMedal(seat)
-                Text(
+                // Two rows at most, a word never cut (Ernesto, 5-dic-2026).
+                NameText(
                     seat.name,
                     Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    // A name takes one row, two with a big system text.
-                    maxLines = nameMaxLines(),
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             SeatScore(seat.score, item.score)
@@ -498,14 +514,7 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
                 ) {
                     PlayerFlagAndNumber(seat.country, seat.slotId)
                     SeatLevelMedal(seat)
-                    Text(
-                        seat.name,
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = nameMaxLines(),
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -590,14 +599,11 @@ private fun PodiumPlace(
         ) {
             PositionTrophy(place, size = if (first) 44.dp else 32.dp)
             PlayerFlagAndNumber(seat.country, seat.slotId)
-            Text(
+            // A long name takes two rows on the narrow places of a phone, and never breaks inside a word.
+            NameText(
                 seat.name,
                 style = (if (first) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium).inTextFont(),
-                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                // A long name takes two rows on the narrow places of a phone.
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
             SeatScore(seat.score, item.score, big = first)
             SeatExtras(seat)
@@ -620,8 +626,10 @@ private fun PodiumPlace(
             verticalArrangement = Arrangement.Center,
         ) {
             if (seat.points.isNotBlank()) {
-                Text(
+                // One line: the number and its unit together, smaller when the step is narrow.
+                FitNumber(
                     tablePointsText(seat.points),
+                    Modifier.padding(horizontal = MtsTheme.spacing.xs),
                     // The points are as big as the place is high (Ernesto, 2026-11-25).
                     style = when (place) {
                         1 -> MaterialTheme.typography.headlineMedium
@@ -654,13 +662,7 @@ private fun FourthPlace(item: PlacedSeat, onPlayerClick: (Int) -> Unit) {
             LastPlaceIcon(size = 28.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                 PlayerFlagAndNumber(seat.country, seat.slotId)
-                Text(
-                    seat.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = nameMaxLines(),
-                    overflow = TextOverflow.Ellipsis,
-                )
+                NameText(seat.name, style = MaterialTheme.typography.bodyMedium)
                 SeatExtras(seat)
             }
             Column(horizontalAlignment = Alignment.End) {
@@ -705,7 +707,8 @@ private fun SeatScore(text: String, score: AnimatedScore, big: Boolean = false) 
     val accent = if (score.delta >= 0) MtsTheme.colors.gain else MaterialTheme.colorScheme.error
     val weight = score.accentWeight
     Box {
-        Text(
+        // A score always shows whole: it gets smaller on a narrow place instead of being cut (Ernesto, 5-dic-2026).
+        FitNumber(
             if (score.value.isRunning) "${score.value.value.roundToInt()}" else text.ifBlank { "0" },
             style = (if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium).inTextFont(),
             fontWeight = FontWeight.Bold,

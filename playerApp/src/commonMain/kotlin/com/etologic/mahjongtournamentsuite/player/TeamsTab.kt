@@ -43,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotio
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
@@ -210,17 +211,15 @@ private fun TeamListCard(row: TeamListRow, onClick: () -> Unit) {
         ) {
             Icon(Icons.Default.Groups, contentDescription = null, tint = colors.onSurfaceVariant)
             Column(Modifier.weight(1f)) {
-                Text(
+                NameText(
                     row.name ?: stringResource(Res.string.team_n, row.teamId),
                     fontWeight = if (row.mine) FontWeight.Bold else null,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     row.members.joinToString(", "),
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

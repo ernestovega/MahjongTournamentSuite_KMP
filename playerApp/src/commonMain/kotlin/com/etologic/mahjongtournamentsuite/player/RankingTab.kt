@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,7 +55,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotio
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
@@ -412,7 +413,7 @@ private fun RankingRows(
                                 verticalArrangement = Arrangement.Center,
                             ) {
                                 Icon(Icons.Default.MyLocation, contentDescription = null, Modifier.size(20.dp), tint = MtsTheme.colors.link)
-                                Text(stringResource(Res.string.scope_me), style = MaterialTheme.typography.labelSmall, color = MtsTheme.colors.link, maxLines = 1)
+                                Text(stringResource(Res.string.scope_me), style = MaterialTheme.typography.labelMedium, color = MtsTheme.colors.link, maxLines = 1)
                             }
                         }
                         // The dropdown does not filter the list. Choosing a line scrolls the list to it.
@@ -525,13 +526,11 @@ private fun RankingLine(row: RankingRow, compact: Boolean = false, trailing: Boo
             PlayerFlag(row.country)
         }
         Column(Modifier.weight(1f)) {
-            Text(
+            // The names of the players are always bold, in up to two lines with no word cut, so they can be told apart
+            // also with a big system text (Ernesto, 5-dic-2026).
+            NameText(
                 row.title,
-                // The names of the players are always bold.
-                fontWeight = FontWeight.Bold,
-                textDecoration = if (row.excluded) TextDecoration.LineThrough else null,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                style = LocalTextStyle.current.copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
             )
             row.subtitle?.let {
                 Text(it, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)

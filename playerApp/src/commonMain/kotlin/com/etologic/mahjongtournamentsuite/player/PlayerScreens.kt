@@ -265,10 +265,13 @@ fun InfoTopBarButtons(
     infoDialogs: InfoDialogsState,
     /** Opens the results of the signed-in player in this tournament. Null when the player does not play it. */
     onMyResults: (() -> Unit)? = null,
+    /** Parts of the screen that live in the menu on a phone, such as the Teams and the Statistics of a tournament. */
+    sections: @Composable () -> Unit = {},
 ) {
     // Out of the menus, so it lives on while a menu closes.
     val openPrivacyPolicy = rememberOpenPrivacyPolicy()
     val options: @Composable () -> Unit = {
+        sections()
         onMyResults?.let { MyResultsTopBarButton(it) }
         // The same explanation of the draw as in the admin app, with its flowchart: public for every player.
         DrawExplanationTopBarButton(onClick = infoDialogs::openDrawExplanation)

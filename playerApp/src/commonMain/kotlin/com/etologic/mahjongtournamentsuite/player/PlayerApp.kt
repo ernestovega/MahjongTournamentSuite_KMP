@@ -45,6 +45,8 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackPreferenceChanges
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.ProvideTextSize
+import com.etologic.mahjongtournamentsuite.presentation.theme.rememberTextSizeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.rememberThemeController
 import kotlinx.serialization.Serializable
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -151,6 +153,7 @@ fun PlayerApp(
 ) {
     AppKoin(isolatedKoin, modules) {
         val themeController = rememberThemeController()
+        val textSizeController = rememberTextSizeController()
         CompositionLocalProvider(
             LocalTelemetry provides (getKoin().getOrNull<Telemetry>() ?: NoTelemetry),
             LocalThemeController provides themeController,
@@ -169,9 +172,12 @@ fun PlayerApp(
                 // The user cannot enter before accepting the anonymous analytics.
                 ConsentGate {
                     TrackPreferenceChanges()
-                    MtsTheme(useDarkTheme = themeController.isDarkTheme) {
-                        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                            PlayerNavigation(openTournamentId, sessionStorage, openSignIn, openSupport, openRegistration, openApps)
+                    // The text size of the app goes on top of the one of the system (UX review for older players, 5-dic-2026).
+                    ProvideTextSize(textSizeController) {
+                        MtsTheme(useDarkTheme = themeController.isDarkTheme) {
+                            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                                PlayerNavigation(openTournamentId, sessionStorage, openSignIn, openSupport, openRegistration, openApps)
+                            }
                         }
                     }
                 }

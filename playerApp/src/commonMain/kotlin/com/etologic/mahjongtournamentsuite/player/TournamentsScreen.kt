@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -50,7 +49,6 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -100,6 +98,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.flow.map
@@ -114,6 +113,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.age_seconds
 import mahjongtournamentsuite.playerapp.generated.resources.contact_send_email
 import mahjongtournamentsuite.playerapp.generated.resources.data_stale
 import mahjongtournamentsuite.playerapp.generated.resources.info_contact
+import mahjongtournamentsuite.playerapp.generated.resources.info_directions
 import mahjongtournamentsuite.playerapp.generated.resources.info_open_directions
 import mahjongtournamentsuite.playerapp.generated.resources.info_schedule
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
@@ -494,7 +494,7 @@ private fun MyTournamentMark.label(status: TournamentStatus?): StringResource = 
 private val StampAlignment = BiasAlignment(horizontalBias = 0.85f, verticalBias = 0.1f)
 
 /**
- * The mark of an own tournament, drawn as an ink stamp: tilted, a double frame, capital letters and a bit of
+ * The mark of an own tournament, drawn as an ink stamp: a double frame, capital letters and a bit of
  * transparency so the card shows through like ink on paper. Every tournament where the account plays, played or is
  * registered has it.
  */
@@ -504,10 +504,8 @@ private fun InkStamp(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .testTag("tournament-mark")
-            .graphicsLayer {
-                rotationZ = -12f
-                alpha = 0.7f
-            }
+            // Straight, fully opaque and in the text font: a tilted, see-through stamp read badly (UX review for older
+            // players, 5-dic-2026).
             .border(3.dp, ink, MaterialTheme.shapes.small)
             .padding(3.dp)
             .border(1.dp, ink, MaterialTheme.shapes.extraSmall)
@@ -516,7 +514,7 @@ private fun InkStamp(text: String, modifier: Modifier = Modifier) {
         Text(
             text.uppercase(),
             color = ink,
-            style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 2.sp),
+            style = MaterialTheme.typography.titleMedium.inTextFont().copy(letterSpacing = 1.sp),
             fontWeight = FontWeight.Black,
             maxLines = 1,
         )
@@ -643,24 +641,6 @@ internal fun TournamentCard(
                             if (tournament.hostCountry.isNotBlank()) {
                                 CountryFlag(code = tournament.hostCountry, contentDescription = tournament.hostCountry)
                             }
-                            // Directions is the usual map icon, right after the place (Ernesto, 21-nov): an outlined
-                            // round button with only the outlined icon, in the color of the text (white in the dark
-                            // theme, dark in the light one, where white would not show), as the other link buttons.
-                            if (mapLink != null) {
-                                OutlinedButton(
-                                    onClick = { openDirections(mapLink) },
-                                    modifier = Modifier.size(36.dp),
-                                    shape = CircleShape,
-                                    contentPadding = PaddingValues(0.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Directions,
-                                        contentDescription = stringResource(Res.string.info_open_directions),
-                                        Modifier.size(20.dp),
-                                    )
-                                }
-                            }
                         }
                         // The stamp of an own tournament is at the end of this line, under the dates (Ernesto, 21-nov).
                         // It may draw past the line: a stamp overlaps a little, like ink on paper.
@@ -681,6 +661,11 @@ internal fun TournamentCard(
                     ) {
                         if (email.isNotBlank()) {
                             LinkButton(Icons.Default.Email, stringResource(Res.string.info_contact), stringResource(Res.string.contact_send_email)) { openEmail("mailto:$email") }
+                        }
+                        // Directions says its name, with the other links: a round button with only a map icon said
+                        // nothing to a new player (UX review for older players, 5-dic-2026).
+                        if (mapLink != null) {
+                            LinkButton(Icons.Outlined.Directions, stringResource(Res.string.info_directions), stringResource(Res.string.info_open_directions)) { openDirections(mapLink) }
                         }
                         if (hasSchedule(tournament)) {
                             LinkButton(Icons.Default.Schedule, stringResource(if (expanded) Res.string.schedule_hide else Res.string.info_schedule)) { expanded = !expanded }

@@ -89,7 +89,7 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.3 Inside a tournament
 
-Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Statistics · Info**. The chosen tab is remembered.
+Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Statistics · Info**. The chosen tab is remembered. On a phone the tab row keeps at most four tabs with their names; **Teams** and **Statistics** move to the ⋮ menu of the top bar, and open as their own page with a back arrow.
 
 - **Tables**: filters Me / Team / All, tables by round with live results.
 - **Ranking**: players (with photo), teams, chicken hands and best hand. A round button next to the search shows the ranking of **now** or as it was **after a past round**, and **Share** opens a preview of the ranking on screen and shares it as a PNG image.
@@ -109,7 +109,8 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 ### 4.5 The table
 
 - **Seats**: the players of the table choose East, South and West from 10 minutes before the round until the first hand; the one left is North.
-- **Enter hands**: winner, who discarded (or self-draw), value, and **penalties**. Each player shows with their flag and «#N», their number in the tournament.
+- **Enter hands**: winner, who discarded (or self-draw), value, and **penalties**. Each player is a big button with the full name (two lines when long), «#N», their wind and their flag. **Add win** goes across the width, with **Add draw** and **Add penalty** under it. The value has its title above the field. After a save a large notice says «✓ Hand N saved» (or «Penalty saved») with a short vibration, and the list of hands reminds the players of the table to tell a referee about a mistake.
+- **Hand list**: «Paid» before the player who paid, «Self-draw · all pay» on a self-drawn hand.
 - **Live**: animation of a new, corrected or deleted hand; totals that count up with «+N». It looks the same on the phone that saves and on the others.
 - **Differences** between players (can be hidden per tournament).
 - **Time left** in the round, using the server's time (a wrong phone clock does not matter).
@@ -131,7 +132,7 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
   - **Places**: ring, average place and a chart of the last 10/20/50/all tables, colored by tournament.
   - **Totals**, with a ring of hands won, lost and drawn.
   - **Records**: best table, best hand, streaks, tables without dealing in, chicken hands, highest penalty.
-  - **Best rivals**: the 3 toughest rivals, with a tooltip that explains the criteria.
+  - **Best rivals**: the 3 toughest rivals, with a line under the title that explains the criteria (the help of every statistics card is in plain view, not in a tooltip).
   - **By round**: place, score, skills and hands of each round.
   - **By tournament**: one card per tournament, with search and a date range.
   - With one tournament chosen, the **Standing** card shows a small chart of the place after each round.
@@ -148,7 +149,8 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 ### 4.9 Account and preferences
 
 - Signing in is optional; password recovery with a confirmation of the email.
-- **Profile**: photo, alias, theme (light, dark or system), language, sign out, delete the account and withdraw the analytics consent.
+- **Profile**: photo, alias, theme (light, dark or system), **text size** (Normal, Large or Extra large, on top of the size of the device), language, sign out, delete the account and withdraw the analytics consent.
+- **Large text**: numbers always show whole (they get smaller instead of being cut), and names show whole on up to two lines, also with the biggest text size of the device.
 - **8 languages**: English, Spanish, French, Italian, German, Swedish, Dutch and Russian. The app follows the device language until you choose one. A one-time notice says the translations are made by AI, with a button to write in.
 - **Automatic refresh**: every 15 s in a tournament in progress, every 5 s for its players while their round is in play, and every 2 s at your own table.
 

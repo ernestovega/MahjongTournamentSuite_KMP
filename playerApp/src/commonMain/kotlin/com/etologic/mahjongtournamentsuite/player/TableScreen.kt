@@ -61,17 +61,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.etologic.mahjongtournamentsuite.presentation.components.nameMaxLines
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import androidx.compose.ui.platform.LocalDensity
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
-import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenHandMark
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
@@ -95,10 +94,11 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_message
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_title
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points_abbr
-import mahjongtournamentsuite.playerapp.generated.resources.hand_discard
 import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
-import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick
+import mahjongtournamentsuite.playerapp.generated.resources.table_mistake_hint
+import mahjongtournamentsuite.playerapp.generated.resources.hand_paid_by
+import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick_all_pay
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_over
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_paused
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_remaining
@@ -282,6 +282,16 @@ private fun HandHistory(
     } else if (table.hands.none { it.isDone || it.penaltyRows().isNotEmpty() }) {
         EmptyState(Icons.Default.Edit, stringResource(Res.string.details_no_hands_title), stringResource(Res.string.details_no_hands_message))
     } else {
+        // A saved hand is only changed by a referee. A player of the table reads who to call, in plain words.
+        if (view.mySlotId != null && view.mySlotId in table.table.playerIds) {
+            Text(
+                stringResource(Res.string.table_mistake_hint),
+                Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
         HandList(view, table, change)
     }
 }
@@ -369,13 +379,10 @@ private fun PenaltyRow(view: PlayerTournamentView, seatSlots: List<Int?>, values
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                 ) {
                     MtsTintedChip(Icons.Default.Warning, stringResource(Res.string.hand_penalty), accent, small = receives)
-                    Text(
+                    NameText(
                         view.nameOf(seatSlots.getOrNull(seat)),
                         Modifier.weight(1f),
                         style = if (receives) MaterialTheme.typography.titleSmall.inTextFont() else MaterialTheme.typography.titleMedium.inTextFont(),
-                        fontWeight = FontWeight.Bold,
-                        maxLines = nameMaxLines(),
-                        overflow = TextOverflow.Ellipsis,
                     )
                     // In the column of the scores of the hands, so both line up.
                     Box(Modifier.widthIn(min = ScoreColumnWidth), contentAlignment = Alignment.Center) {
@@ -406,14 +413,11 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
                     // The number of the player goes before the name, small (Ernesto, 2026-11-25).
                     SmallPlayerNumber(winnerSlot, MtsTheme.colors.gain)
-                    Text(
+                    NameText(
                         view.nameOf(winnerSlot),
                         Modifier.weight(1f, fill = false),
                         style = MaterialTheme.typography.titleMedium.inTextFont(),
-                        fontWeight = FontWeight.Bold,
                         color = MtsTheme.colors.gain,
-                        maxLines = nameMaxLines(),
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -426,22 +430,20 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Icon(
-                            kind.icon(),
-                            contentDescription = stringResource(Res.string.hand_discard),
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.error,
+                        // The word "Paid" says what the red name is, where an arrow said nothing to a new player (UX review
+                        // for older players, 5-dic-2026).
+                        Text(
+                            stringResource(Res.string.hand_paid_by),
+                            style = MaterialTheme.typography.bodyMedium.inTextFont(),
+                            color = MaterialTheme.colorScheme.error,
                         )
                         SmallPlayerNumber(loserSlot, MaterialTheme.colorScheme.error)
                         // A little smaller than the winner above (Ernesto, 2026-11-25).
-                        Text(
+                        NameText(
                             view.nameOf(loserSlot),
                             Modifier.weight(1f, fill = false),
                             style = MaterialTheme.typography.bodyMedium.inTextFont(),
-                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.error,
-                            maxLines = nameMaxLines(),
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -493,7 +495,7 @@ private fun ScoreValue(text: String, color: Color, small: Boolean = false, withP
         Modifier.padding(vertical = if (small) 2.dp else MtsTheme.spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
+        FitNumber(
             text,
             style = (if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).inTextFont().tight(),
             fontWeight = FontWeight.Bold,
@@ -502,7 +504,8 @@ private fun ScoreValue(text: String, color: Color, small: Boolean = false, withP
         if (withPoints) {
             Text(
                 stringResource(Res.string.entry_points_abbr),
-                style = MaterialTheme.typography.labelSmall.inTextFont().tight(),
+                // 12 sp at least, readable without glasses (UX review for older players, 5-dic-2026).
+                style = MaterialTheme.typography.labelMedium.inTextFont().tight(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -527,12 +530,12 @@ private fun WinTypePill(selfDraw: Boolean) {
         // A self-draw shows the explosion, the same as in the dialogs of a hand (Ernesto, 2026-11-25).
         if (selfDraw) SelfDrawIcon(18.dp) else Icon(HandKind.DRAW.icon(), contentDescription = null, Modifier.size(18.dp), tint = accent)
         Text(
-            stringResource(if (selfDraw) Res.string.hand_self_pick else Res.string.hand_draw),
+            // A self-draw says who pays: all the others (UX review for older players, 5-dic-2026).
+            stringResource(if (selfDraw) Res.string.hand_self_pick_all_pay else Res.string.hand_draw),
             // The text font, as the player who discarded: the decorative font looked too heavy here (Ernesto, 2026-11-25).
             style = MaterialTheme.typography.bodyMedium.inTextFont(),
             fontWeight = FontWeight.Bold,
             color = accent,
-            maxLines = 1,
         )
     }
 }

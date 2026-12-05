@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -611,12 +612,10 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CountryFlag(code = row.country, width = 20.dp)
-                    Text(
+                    NameText(
                         if (isMe) stringResource(Res.string.preg_me, row.name) else row.name,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 val ema = if (row.emaPending) stringResource(Res.string.preg_ema_pending) else stringResource(Res.string.preg_ema, row.emaId)
@@ -625,7 +624,7 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
                     details.joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (isMe) content else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

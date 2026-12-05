@@ -18,7 +18,7 @@ class IosPlatformStorageTest {
 
     @AfterTest
     fun cleanUp() {
-        listOf("themePreference", "languagePreference", "aiTranslationNoticeSeen", "AppleLanguages")
+        listOf("themePreference", "textSizePreference", "languagePreference", "aiTranslationNoticeSeen", "AppleLanguages")
             .forEach(defaults::removeObjectForKey)
     }
 
@@ -28,6 +28,8 @@ class IosPlatformStorageTest {
         assertEquals("DARK", ThemePreferenceStorage.load())
         ThemePreferenceStorage.save("LIGHT")
         assertEquals("LIGHT", ThemePreferenceStorage.load())
+        ThemePreferenceStorage.saveTextSize("Large")
+        assertEquals("Large", ThemePreferenceStorage.loadTextSize())
     }
 
     @Test

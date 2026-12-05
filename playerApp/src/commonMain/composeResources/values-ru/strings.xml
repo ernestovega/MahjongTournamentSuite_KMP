@@ -382,4 +382,10 @@
     <string name="preg_ema_number_saved">Ваш номер EMA сохранён, организаторы уже знают.</string>
     <string name="preg_done_ema_pending">Ваш номер EMA ожидается: в письме объяснено, что дальше.</string>
     <string name="sign_in_no_account">Нет аккаунта? Его создаёт организация вашего турнира и присылает письмо, чтобы выбрать пароль.</string>
+    <string name="hand_paid_by">Платил</string>
+    <string name="hand_self_pick_all_pay">Со стены · платят все</string>
+    <string name="entry_chicken_hint">16 очков или меньше</string>
+    <string name="entry_hand_saved">Раздача %1$d сохранена</string>
+    <string name="entry_penalty_saved">Штраф сохранён</string>
+    <string name="table_mistake_hint">Ошиблись? Позовите судью</string>
 </resources>

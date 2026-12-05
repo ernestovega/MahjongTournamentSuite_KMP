@@ -99,6 +99,9 @@ private val LocalTabLabelSizes = staticCompositionLocalOf<TabLabelSizes?> { null
  */
 private const val ICON_ONLY_TEXT_SCALE = 1.3f
 
+/** How much a tab grows for each step of the system text size over the normal one. */
+private val TabExtraHeight = 20.dp
+
 /**
  * A low tab with the icon over the label. The height is fixed, so all tab rows have the same height.
  * A tab without an [icon] shows only the label. With many tabs on a phone, a long label gets smaller before it is cut,
@@ -117,7 +120,10 @@ fun MtsTab(
     Tab(
         selected = selected,
         onClick = onClick,
-        modifier = modifier.height(if (icon != null) 52.dp else 40.dp).keyboardFocusRing(source, MaterialTheme.shapes.small),
+        // With a big system text the row grows with the words, so they are not cut at the bottom (UX review for older
+        // players, 5-dic-2026).
+        modifier = modifier.height((if (icon != null) 52.dp else 40.dp) + TabExtraHeight * (LocalDensity.current.fontScale - 1f).coerceAtLeast(0f))
+            .keyboardFocusRing(source, MaterialTheme.shapes.small),
         interactionSource = source,
         selectedContentColor = content,
         unselectedContentColor = content.copy(alpha = 0.7f),
@@ -129,6 +135,9 @@ fun MtsTab(
             val labelSizes = LocalTabLabelSizes.current
             val label = buttonCaps(title)
             val measurer = rememberTextMeasurer()
+            // With a big system text a label may get a little smaller than with the normal one, so the four tabs of a
+            // phone keep their words (UX review for older players, 5-dic-2026).
+            val minLabel = if (LocalDensity.current.fontScale >= ICON_ONLY_TEXT_SCALE) 8f else 9f
             // The labels of the tabs are in capitals, like the buttons (Ernesto, 2026-11-25). Screen readers and the
             // tests still get the label as it is written.
             val semantics = Modifier.clearAndSetSemantics { text = AnnotatedString(title) }
@@ -159,11 +168,11 @@ fun MtsTab(
                         .layout { measurable, constraints ->
                             if (constraints.hasBoundedWidth && constraints.maxWidth > 0) {
                                 var size = style.fontSize.value
-                                while (size > 9f && measurer.measure(label, style.copy(fontSize = size.sp), maxLines = 1, softWrap = false).size.width > constraints.maxWidth) {
+                                while (size > minLabel && measurer.measure(label, style.copy(fontSize = size.sp), maxLines = 1, softWrap = false).size.width > constraints.maxWidth) {
                                     size -= 0.5f
                                 }
                                 labelSizes.report(size.sp)
-                                if (size <= 9f && measurer.measure(label, style.copy(fontSize = size.sp), maxLines = 1, softWrap = false).size.width > constraints.maxWidth) {
+                                if (size <= minLabel && measurer.measure(label, style.copy(fontSize = size.sp), maxLines = 1, softWrap = false).size.width > constraints.maxWidth) {
                                     labelSizes.reportTooLong()
                                 }
                             }

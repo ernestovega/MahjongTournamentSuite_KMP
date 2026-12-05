@@ -2,9 +2,13 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -15,8 +19,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -152,9 +158,19 @@ fun rememberSystemClipboardWriter(): ClipboardWriter {
     return remember(clipboard) { ClipboardWriter { clipboard.setText(AnnotatedString(it)) } }
 }
 
-/** The dark pill at the bottom center of the window, like a toast of Android, on every platform. */
+/** The "Copied" notice: the common [BottomNotice]. */
 @Composable
 private fun CopiedNotice(value: String) {
+    BottomNotice(stringResource(Res.string.copied_to_clipboard, value), Modifier.testTag(CopiedNoticeTag))
+}
+
+/**
+ * A short message in a dark pill at the bottom center of the window, like a toast of Android, on every platform: "Copied",
+ * "Hand 7 saved". Screen readers read it as it appears. With [icon] it starts with it, and [large] gives it a bigger text
+ * for a message the player must not miss (UX review for older players, 5-dic-2026). The caller hides it after a while.
+ */
+@Composable
+fun BottomNotice(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, large: Boolean = false) {
     val bottom = with(LocalDensity.current) { CopiedNoticeBottomMargin.roundToPx() }
     val position = remember(bottom) { BottomCenterOfWindow(bottom) }
     Popup(popupPositionProvider = position, properties = PopupProperties(focusable = false)) {
@@ -163,20 +179,26 @@ private fun CopiedNotice(value: String) {
             color = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
             shadowElevation = 6.dp,
-            modifier = Modifier
+            modifier = modifier
                 .padding(horizontal = MtsTheme.spacing.lg)
                 .widthIn(max = 480.dp)
-                .testTag(CopiedNoticeTag)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
-            Text(
-                text = stringResource(Res.string.copied_to_clipboard, value),
-                modifier = Modifier.padding(horizontal = MtsTheme.spacing.xl, vertical = MtsTheme.spacing.md),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                Modifier.padding(horizontal = MtsTheme.spacing.xl, vertical = if (large) MtsTheme.spacing.lg else MtsTheme.spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            ) {
+                icon?.let { Icon(it, contentDescription = null, Modifier.size(if (large) 28.dp else 20.dp), tint = MaterialTheme.colorScheme.inversePrimary) }
+                Text(
+                    text = text,
+                    style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (large) FontWeight.Bold else null,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

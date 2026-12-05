@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
@@ -138,12 +139,16 @@ class HandEntryDialogsScreenshotTest {
 
     private fun ComposeUiTest.tap(key: String) {
         waitForText(playerText(key))
-        onAllNodesWithText(playerText(key)).onFirst().performClick()
+        val node = onAllNodesWithText(playerText(key)).onFirst()
+        // Inside a dialog that scrolls, the control first comes into view; outside one there is nothing to scroll.
+        runCatching { node.performScrollTo() }
+        node.performClick()
     }
 
     private fun ComposeUiTest.choose(index: Int) {
         waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(PLAYER_CHOICE_TAG).fetchSemanticsNodes().size > index }
-        onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].performClick()
+        // With a big text the last players are below the fold of the dialog: a tap there would close it.
+        onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].performScrollTo().performClick()
     }
 
     /** The third choice wins 24 from the third choice of the losers: winner, loser and score. */

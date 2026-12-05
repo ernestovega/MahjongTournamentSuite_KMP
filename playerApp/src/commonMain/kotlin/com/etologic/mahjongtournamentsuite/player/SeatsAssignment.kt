@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -27,7 +28,9 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.WindWithName
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -72,7 +75,8 @@ internal fun SeatsAssignment(
 
     val label = if (table.seatsAssigned) Res.string.seats_change else Res.string.seats_assign
     if (table.seatsAssigned) {
-        TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { ButtonText(stringResource(label)) }
+        // An outlined button, not a bare text: it reads as a button (UX review for older players, 5-dic-2026).
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { ButtonText(stringResource(label)) }
     } else {
         Button(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { ButtonText(stringResource(label)) }
     }
@@ -116,7 +120,14 @@ internal fun SeatsAssignment(
                     if (!complete) {
                         left.forEach { slot ->
                             key(slot) {
-                                OutlinedButton(onClick = { picks.add(slot) }, modifier = Modifier.fillMaxWidth().testTag(SEAT_OPTION_TAG)) { ButtonText(view.nameOf(slot)) }
+                                // The common choice of a player of the table, as in the dialogs of a hand.
+                                PlayerChoiceButton(
+                                    slot = slot,
+                                    name = view.nameOf(slot),
+                                    country = view.players[slot]?.country,
+                                    selected = false,
+                                    modifier = Modifier.testTag(SEAT_OPTION_TAG),
+                                ) { picks.add(slot) }
                             }
                         }
                     }
@@ -127,9 +138,10 @@ internal fun SeatsAssignment(
                     if (picks.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                             picks.forEachIndexed { index, slot ->
+                                // The wind with its name, then the player (UX review for older players, 5-dic-2026).
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                    WindIcon(SeatWind.entries[index], size = 20.dp)
-                                    Text(view.nameOf(slot))
+                                    WindWithName(SeatWind.entries[index])
+                                    NameText(view.nameOf(slot), fontWeight = null)
                                 }
                             }
                         }

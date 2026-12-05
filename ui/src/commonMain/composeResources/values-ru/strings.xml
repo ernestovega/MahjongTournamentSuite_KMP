@@ -849,4 +849,8 @@
     <string name="registration_error_photo_too_big">Фото слишком большое. Выберите поменьше.</string>
     <string name="copy_to_clipboard">Копировать</string>
     <string name="copied_to_clipboard">Скопировано: %1$s</string>
+    <string name="text_size_title">Размер текста</string>
+    <string name="text_size_normal">Обычный</string>
+    <string name="text_size_large">Крупный</string>
+    <string name="text_size_extra_large">Очень крупный</string>
 </resources>

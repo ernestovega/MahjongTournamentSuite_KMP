@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Leaderboard
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
@@ -39,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -211,15 +216,10 @@ internal fun PlayerListCard(row: PlayerListRow, onClick: () -> Unit) {
         ) {
             PlayerFlag(row.country)
             Column(Modifier.weight(1f)) {
-                Text(
-                    row.name,
-                    // The names of the players are always bold.
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // The names of the players are always bold, on two lines when they are long.
+                NameText(row.name)
                 row.team?.let {
-                    Text(it, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             row.position?.let {
@@ -471,6 +471,17 @@ internal object MainTab {
         TEAMS -> Res.string.ranking_teams
         STATISTICS -> Res.string.tab_stats
         else -> Res.string.tab_info
+    }
+
+    /** The icon of a tab, over its word in the row and beside it in the three-dots menu. */
+    fun icon(id: Int): ImageVector = when (id) {
+        TABLES -> Icons.Default.TableRestaurant
+        RANKING -> Icons.Default.Leaderboard
+        PLAYERS -> Icons.Default.Person
+        TEAMS -> Icons.Default.Groups
+        STATISTICS -> StatisticsIcon
+        // Outlined, so the round "i" reads lighter than a full circle (Ernesto, 2026-11-26).
+        else -> Icons.Outlined.Info
     }
 
     /** A fixed name for the analytics. It does not change with the language. */

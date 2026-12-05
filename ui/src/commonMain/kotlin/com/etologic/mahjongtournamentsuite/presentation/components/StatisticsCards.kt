@@ -126,7 +126,7 @@ fun StatCard(
     /** When [onToggle] is set, the title is a button that folds the card. */
     expanded: Boolean = true,
     onToggle: (() -> Unit)? = null,
-    /** A help text. An info icon on the right of the title shows it in a tooltip. */
+    /** A help text. It shows under the title, always visible: a tooltip was hard to find for older players (5-dic-2026). */
     info: String? = null,
     /** An optional line around the card, for cards in a list that must not merge. */
     border: BorderStroke? = null,
@@ -154,7 +154,7 @@ fun StatCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        CardTitle(title, info = info, bottomGap = if (summary != null) MtsTheme.spacing.xs else 12.dp)
+                        CardTitle(title, bottomGap = if (summary != null) MtsTheme.spacing.xs else 12.dp)
                         summary?.invoke()
                     }
                     Icon(
@@ -166,17 +166,33 @@ fun StatCard(
                     Column(
                         Modifier.padding(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) { NoEntrance { content() } }
+                    ) {
+                        if (info != null) CardHelp(info)
+                        NoEntrance { content() }
+                    }
                 }
             }
         } else {
             Column(Modifier.padding(MtsTheme.spacing.lg), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // A card that does not fold shows its title at the top of the card.
-                if (title != null) CardTitle(title, Modifier.padding(top = 4.dp), info)
+                if (title != null) CardTitle(title, Modifier.padding(top = 4.dp))
+                if (info != null) CardHelp(info)
                 NoEntrance { content() }
             }
         }
     }
+}
+
+/** The help of a [StatCard], in plain view under its title. */
+@Composable
+private fun CardHelp(text: String) {
+    Text(
+        text,
+        Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** The title of a card: big, centered, with room below. The optional [info] icon sits on the right of the title. */

@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.HorizontalDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.outlined.Info
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
@@ -29,7 +32,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,12 +50,13 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,10 +66,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -76,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.HandProposal
 import com.etologic.mahjongtournamentsuite.domain.model.PenaltyEntry
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.BottomNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
@@ -85,14 +87,17 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
-import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlagAndNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
-import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.chairOf
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.WindWithName
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
@@ -127,8 +132,11 @@ import mahjongtournamentsuite.playerapp.generated.resources.entry_add_draw
 import mahjongtournamentsuite.playerapp.generated.resources.entry_add_penalty
 import mahjongtournamentsuite.playerapp.generated.resources.entry_add_win
 import mahjongtournamentsuite.playerapp.generated.resources.entry_back
+import mahjongtournamentsuite.playerapp.generated.resources.entry_hand_saved
+import mahjongtournamentsuite.playerapp.generated.resources.entry_penalty_saved
 import mahjongtournamentsuite.playerapp.generated.resources.entry_check_hand
 import mahjongtournamentsuite.playerapp.generated.resources.entry_check_penalty
+import mahjongtournamentsuite.playerapp.generated.resources.entry_chicken_hint
 import mahjongtournamentsuite.playerapp.generated.resources.entry_chicken_limit
 import mahjongtournamentsuite.playerapp.generated.resources.entry_closed_by_organizer
 import mahjongtournamentsuite.playerapp.generated.resources.entry_confirm_save
@@ -199,6 +207,27 @@ fun HandEntryPanel(
     val scope = rememberCoroutineScope()
     val mine = view.mySlotId
     val seats = table.seatIds()
+    // After a save, a large notice says it went well, also for the last hand, when the buttons go away.
+    // It waits for the table to show the new data, so it never says "saved" before the screen has it.
+    val savedKey = table.doneHands * 100 + table.penaltyCount
+    var pendingNotice by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    var savedNotice by remember { mutableStateOf<String?>(null) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(savedKey, pendingNotice) {
+        val (before, text) = pendingNotice ?: return@LaunchedEffect
+        if (savedKey != before) {
+            pendingNotice = null
+            savedNotice = text
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+    savedNotice?.let { text ->
+        BottomNotice(text, Modifier.testTag(SAVED_NOTICE_TAG), icon = Icons.Default.CheckCircle, large = true)
+        LaunchedEffect(text) {
+            delay(SAVED_NOTICE_MILLIS)
+            savedNotice = null
+        }
+    }
     // Only a player of the table can write for it. A table takes hands only while it is ongoing.
     if (mine == null || mine !in table.table.playerIds) return
     if (table.isComplete) {
@@ -305,6 +334,8 @@ fun HandEntryPanel(
 
     // The winds turn after every hand, so the wind follows the hand in play.
     val handInPlay = minOf(table.doneHands + 1, 16)
+    val handSavedText = stringResource(Res.string.entry_hand_saved, handInPlay)
+    val penaltySavedText = stringResource(Res.string.entry_penalty_saved)
 
     if (table.table.useTotalsOnly) {
         Text(stringResource(Res.string.entry_totals_only), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -358,27 +389,29 @@ fun HandEntryPanel(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    // The draw is on the left and the penalty on the right. The win is the main action, so it is the widest, and the
-    // penalty, with the longest text, is a bit wider than the draw.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
-            onClick = { modeName = EntryMode.DRAW.name },
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-        ) { ButtonText(stringResource(Res.string.entry_add_draw), textAlign = TextAlign.Center) }
+    // The win is the main action: alone on the first row, across the whole width and tall. The draw and the penalty
+    // share the row under it. Every button is at least 56 dp high and its text never gets small (UX review for older
+    // players, 5-dic-2026; before, three narrow buttons in one row with their text at 9 to 11 sp).
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         Button(
             onClick = { modeName = EntryMode.WIN.name },
-            modifier = Modifier.weight(1.4f),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-        ) { ButtonText(stringResource(Res.string.entry_add_win), textAlign = TextAlign.Center) }
-        OutlinedButton(
-            onClick = {
-                if (penaltyDrafts.isEmpty()) penaltyDrafts.add(PenaltyDraft())
-                modeName = EntryMode.PENALTY.name
-            },
-            modifier = Modifier.weight(1.25f),
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-        ) { ButtonText(stringResource(Res.string.entry_add_penalty), textAlign = TextAlign.Center) }
+            modifier = Modifier.fillMaxWidth().heightIn(min = ChoiceMinHeight),
+        ) { ButtonText(stringResource(Res.string.entry_add_win), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium.inTextFont()) }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            OutlinedButton(
+                onClick = { modeName = EntryMode.DRAW.name },
+                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = ChoiceMinHeight),
+                contentPadding = PaddingValues(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.sm),
+            ) { ButtonText(stringResource(Res.string.entry_add_draw), textAlign = TextAlign.Center) }
+            OutlinedButton(
+                onClick = {
+                    if (penaltyDrafts.isEmpty()) penaltyDrafts.add(PenaltyDraft())
+                    modeName = EntryMode.PENALTY.name
+                },
+                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = ChoiceMinHeight),
+                contentPadding = PaddingValues(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.sm),
+            ) { ButtonText(stringResource(Res.string.entry_add_penalty), textAlign = TextAlign.Center) }
+        }
     }
     // The new totals arrive after a short time. The dialog shows progress until the table has the new data.
     LaunchedEffect(progressKey, awaitingKey) {
@@ -430,7 +463,7 @@ fun HandEntryPanel(
 
     val entryTitle: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            Text(stringResource(if (isDraw) Res.string.entry_add_draw else Res.string.entry_add_win))
+            Text(stringResource(if (isDraw) Res.string.entry_add_draw else Res.string.entry_add_win), Modifier.weight(1f, fill = false), textAlign = TextAlign.Center)
             HandNumberLabel(handInPlay)
         }
     }
@@ -466,7 +499,7 @@ fun HandEntryPanel(
                         when (winStep) {
                             WinStep.WINNER -> {
                                 StepQuestion(stringResource(Res.string.entry_winner))
-                                PlayerChoices(byWind(seats, handInPlay), winner, view, columns = 1, seats = seats, handNumber = handInPlay) { slot ->
+                                PlayerChoices(byWind(seats, handInPlay), winner, view, seats = seats, handNumber = handInPlay) { slot ->
                                     winner = slot
                                     if (loser == slot) loser = null
                                     winStep = WinStep.LOSER
@@ -485,7 +518,6 @@ fun HandEntryPanel(
                                     byWind(seats, handInPlay).filter { it != winner },
                                     if (selfDraw) null else loser,
                                     view,
-                                    columns = 1,
                                     seats = seats,
                                     handNumber = handInPlay,
                                 ) {
@@ -499,33 +531,41 @@ fun HandEntryPanel(
                                 // On a phone or a tablet app the numpad below types the score, so the system keyboard never
                                 // opens: the field cannot take the focus.
                                 val numpad = LocalNumpadEntry.current
-                                OutlinedTextField(
-                                    value = score,
-                                    onValueChange = { updateScore(it.filter(Char::isDigit)) },
-                                    label = { Text(stringResource(Res.string.entry_hand_score)) },
-                                    singleLine = true,
-                                    readOnly = numpad,
-                                    isError = chickenTooHigh,
-                                    supportingText = if (chickenTooHigh) {
-                                        { Text(stringResource(Res.string.entry_chicken_limit)) }
-                                    } else {
-                                        null
-                                    },
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    // A short field in the middle: a score has a few digits (Ernesto, 2026-11-25).
-                                    textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
-                                    modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally).then(if (numpad) Modifier.focusProperties { canFocus = false } else Modifier),
-                                )
+                                // The title above the field, never inside its border, and the score big (UX review for older
+                                // players, 5-dic-2026).
+                                FieldTitlesAbove {
+                                    MtsOutlinedTextField(
+                                        value = score,
+                                        onValueChange = { updateScore(it.filter(Char::isDigit)) },
+                                        title = stringResource(Res.string.entry_hand_score),
+                                        singleLine = true,
+                                        readOnly = numpad,
+                                        isError = chickenTooHigh,
+                                        supportingText = if (chickenTooHigh) {
+                                            { Text(stringResource(Res.string.entry_chicken_limit)) }
+                                        } else {
+                                            null
+                                        },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        // A short field in the middle: a score has a few digits (Ernesto, 2026-11-25).
+                                        textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center, fontWeight = FontWeight.Bold),
+                                        modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
+                                        fieldModifier = if (numpad) Modifier.focusProperties { canFocus = false } else Modifier,
+                                    )
+                                }
                                 // A self-drawn hand is never a chicken hand.
                                 // The box at the end of the line, where the thumb reaches it on a phone (Ernesto, 2026-11-25).
                                 // In the middle, under the score (Ernesto, 2026-11-25).
                                 if (!selfDraw) {
+                                    // The limit is said under it, and the whole row is a big target (UX review for older players,
+                                    // 5-dic-2026).
                                     CheckRow(
                                         stringResource(Res.string.chicken_hand),
                                         chicken,
-                                        icon = { ChickenIcon(20.dp) },
+                                        hint = stringResource(Res.string.entry_chicken_hint),
+                                        icon = { ChickenIcon(24.dp) },
                                         boxLast = true,
-                                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                                        modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = ChoiceMinHeight),
                                         fillWidth = false,
                                         // More than 16 points is never a chicken hand (Ernesto, 2026-12-01).
                                         enabled = chickenAllowed,
@@ -577,7 +617,7 @@ fun HandEntryPanel(
                 properties = DialogProperties(usePlatformDefaultWidth = false),
                 title = {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                        Text(stringResource(Res.string.entry_check_hand))
+                        Text(stringResource(Res.string.entry_check_hand), Modifier.weight(1f, fill = false), textAlign = TextAlign.Center)
                         HandNumberLabel(review.handId)
                     }
                 },
@@ -595,6 +635,7 @@ fun HandEntryPanel(
                                         message = null
                                         when (val result = presenter.record(tournamentId, roundId, tableId, proposal(), review.tableVersion)) {
                                             is AppResult.Success -> {
+                                                pendingNotice = progressKey to handSavedText
                                                 awaitingKey = progressKey
                                                 onSaved()
                                             }
@@ -676,6 +717,7 @@ fun HandEntryPanel(
                                         message = null
                                         when (val result = presenter.addPenalties(tournamentId, roundId, tableId, penaltyEntries, table.table.version)) {
                                             is AppResult.Success -> {
+                                                pendingNotice = progressKey to penaltySavedText
                                                 awaitingKey = progressKey
                                                 onSaved()
                                             }
@@ -782,11 +824,18 @@ const val SCORE_NUMPAD_TAG = "score-numpad"
 @Composable
 private fun HandNumberLabel(handId: Int) {
     // In the text font, like every number of the table and its dialogs (Ernesto, 2026-11-25).
-    Text("#$handId", color = MaterialTheme.colorScheme.onSurfaceVariant, style = LocalTextStyle.current.inTextFont())
+    // The number never breaks: "#1 / 2" read as two numbers. The title beside it wraps instead.
+    Text("#$handId", color = MaterialTheme.colorScheme.onSurfaceVariant, style = LocalTextStyle.current.inTextFont(), softWrap = false, maxLines = 1)
 }
 
 /** The tag of each player to choose in the dialogs of a hand, for the tests. */
 const val PLAYER_CHOICE_TAG = "player-choice"
+
+/** The test tag of the notice that a hand or a penalty was saved. */
+const val SAVED_NOTICE_TAG = "saved-notice"
+
+/** How long the "saved" notice stays: long enough to read it calmly. */
+private const val SAVED_NOTICE_MILLIS = 3_000L
 
 /** The question of a step of a win. */
 @Composable
@@ -806,22 +855,7 @@ private fun WinSoFar(view: PlayerTournamentView, winner: Int?, loser: Int? = nul
  */
 @Composable
 private fun SelfDrawButton(label: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SelfDrawIcon(22.dp)
-            Text(label, fontWeight = FontWeight.Bold, color = MtsTheme.colors.selfPick, maxLines = 1)
-        }
-    }
+    ChoiceButton(label, color = MtsTheme.colors.selfPick, icon = { SelfDrawIcon(28.dp) }, onClick = onClick)
 }
 
 /** The wind of [slot] in hand [handNumber]. [seats] are the slots in the order east, south, west, north of hand 1. */
@@ -833,13 +867,12 @@ private fun currentWindOf(seats: List<Int?>, slot: Int, handNumber: Int): SeatWi
 /** The players of the table in the order of their winds in hand [handNumber]: East first. */
 private fun byWind(seats: List<Int?>, handNumber: Int): List<Int> = seats.filterNotNull().sortedBy { currentWindOf(seats, it, handNumber)?.ordinal ?: 0 }
 
-/** The players to choose from, [columns] per row. Each choice shows the first name. */
+/** The players to choose from, one per row: the common [PlayerChoiceButton] with the whole name. */
 @Composable
 private fun PlayerChoices(
     slots: List<Int>,
     selected: Int?,
     view: PlayerTournamentView,
-    columns: Int = 2,
     /** The seats of the table in the order east, south, west, north of hand 1. With them, each choice shows its wind. */
     seats: List<Int?>? = null,
     /** The hand in play, for the wind of each player now. */
@@ -847,45 +880,15 @@ private fun PlayerChoices(
     onSelect: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        slots.chunked(columns).forEach { group ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                group.forEach { slot ->
-                    val isSelected = slot == selected
-                    Surface(
-                        onClick = { onSelect(slot) },
-                        modifier = Modifier.weight(1f).testTag(PLAYER_CHOICE_TAG),
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(
-                            if (isSelected) 2.dp else 1.dp,
-                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                        ),
-                    ) {
-                        Row(
-                            Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            // The wind of the player in this hand, then the flag with the number of the player and the
-                            // name, as on the table.
-                            // The wind glyph has its own room on the right, so the flag sits in the middle.
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (seats != null) {
-                                    currentWindOf(seats, slot, handNumber)?.let { WindIcon(it, size = 20.dp) }
-                                }
-                                PlayerFlagAndNumber(view.players[slot]?.country, slot)
-                            }
-                            Text(
-                                view.firstNameOf(slot),
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-                // A short last row keeps the width of the other choices.
-                repeat(columns - group.size) { Box(Modifier.weight(1f)) }
-            }
+        slots.forEach { slot ->
+            PlayerChoiceButton(
+                slot = slot,
+                name = view.nameOf(slot),
+                country = view.players[slot]?.country,
+                selected = slot == selected,
+                modifier = Modifier.testTag(PLAYER_CHOICE_TAG),
+                wind = seats?.let { currentWindOf(it, slot, handNumber) },
+            ) { onSelect(slot) }
         }
     }
 }
@@ -907,28 +910,30 @@ private fun PenaltyForm(
         SectionLabel(stringResource(Res.string.entry_penalized_player))
         val slots = seats.filterNotNull()
         // One player per row, so the flag and the number leave the whole name visible.
-        PlayerChoices(slots, draft.seat?.let { seats.getOrNull(it) }, view, columns = 1) { slot ->
+        PlayerChoices(slots, draft.seat?.let { seats.getOrNull(it) }, view) { slot ->
             onChange(draft.copy(seat = seats.indexOf(slot)))
         }
-        OutlinedTextField(
-            value = draft.amount,
-            onValueChange = { onChange(draft.copy(amount = it.filter(Char::isDigit).take(3))) },
-            label = { Text(stringResource(Res.string.entry_points)) },
-            // The minus goes with the number, in the middle of the field.
-            visualTransformation = MinusPrefix,
-            singleLine = true,
-            isError = notSplittable,
-            // Only the error goes under the field, no explanation (Ernesto, 2026-11-25).
-            supportingText = if (notSplittable) {
-                { Text(stringResource(Res.string.entry_shared_multiple)) }
-            } else {
-                null
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            // A short field in the middle, and the box on the right with its short label (Ernesto, 2026-11-25).
-            textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.Center),
-            modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
-        )
+        FieldTitlesAbove {
+            MtsOutlinedTextField(
+                value = draft.amount,
+                onValueChange = { onChange(draft.copy(amount = it.filter(Char::isDigit).take(3))) },
+                title = stringResource(Res.string.entry_points),
+                // The minus goes with the number, in the middle of the field.
+                visualTransformation = MinusPrefix,
+                singleLine = true,
+                isError = notSplittable,
+                // Only the error goes under the field, no explanation (Ernesto, 2026-11-25).
+                supportingText = if (notSplittable) {
+                    { Text(stringResource(Res.string.entry_shared_multiple)) }
+                } else {
+                    null
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                // A short field in the middle, and the box on the right with its short label (Ernesto, 2026-11-25).
+                textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center, fontWeight = FontWeight.Bold),
+                modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
+            )
+        }
         // The short line goes in the middle, under the field (Ernesto, 2026-11-25).
         CheckRow(
             stringResource(Res.string.entry_share_short),
@@ -992,6 +997,24 @@ private fun WinnerPayerBoxes(view: PlayerTournamentView, winner: Int?, loser: In
     val hasSecond = selfDraw || loser != null
     // The boxes keep room for the circle in their inner side.
     val circleRoom = if (score != null) CircleRoom else 0.dp
+    // With a big text and no circle between them, the boxes go one under the other, so each name has the whole width.
+    if (score == null && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MtsTheme.colors.gain, word = stringResource(Res.string.entry_review_wins)) {
+                SmallFlagAndNumber(view.players[winnerSlot]?.country, winnerSlot)
+                ReviewSideName(view.nameOf(winnerSlot))
+            }
+            if (selfDraw) {
+                ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MaterialTheme.colorScheme.error, word = stringResource(Res.string.entry_self_draw), icon = { SelfDrawIcon(28.dp) }) {}
+            } else if (loser != null) {
+                ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MaterialTheme.colorScheme.error, word = stringResource(Res.string.entry_review_pays)) {
+                    SmallFlagAndNumber(view.players[loser]?.country, loser)
+                    ReviewSideName(view.nameOf(loser))
+                }
+            }
+        }
+        return
+    }
     Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         Row(Modifier.fillMaxWidth().fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             ReviewSideBox(
@@ -1001,7 +1024,7 @@ private fun WinnerPayerBoxes(view: PlayerTournamentView, winner: Int?, loser: In
                 endRoom = if (hasSecond) circleRoom else 0.dp,
             ) {
                 SmallFlagAndNumber(view.players[winnerSlot]?.country, winnerSlot)
-                ReviewSideName(view.firstNameOf(winnerSlot), small = score != null)
+                ReviewSideName(view.nameOf(winnerSlot), small = score != null)
             }
             if (selfDraw) {
                 ReviewSideBox(
@@ -1020,7 +1043,7 @@ private fun WinnerPayerBoxes(view: PlayerTournamentView, winner: Int?, loser: In
                     startRoom = circleRoom,
                 ) {
                     SmallFlagAndNumber(view.players[loser]?.country, loser)
-                    ReviewSideName(view.firstNameOf(loser), small = score != null)
+                    ReviewSideName(view.nameOf(loser), small = score != null)
                 }
             }
         }
@@ -1067,38 +1090,24 @@ private fun ReviewSideBox(
     }
 }
 
-/**
- * The name of a player in a box of [WinnerPayerBoxes], in up to two lines. A word never breaks: when the longest word
- * does not fit, the name takes a smaller size (Ernesto, 2026-11-25).
- */
+/** The name of a player in a box of [WinnerPayerBoxes]: the common [NameText], two lines and no word cut. */
 @Composable
 private fun ReviewSideName(name: String, small: Boolean = false) {
-    val label = MaterialTheme.typography.labelSmall
-    val sizes = listOfNotNull(
-        MaterialTheme.typography.titleMedium.takeIf { !small },
-        MaterialTheme.typography.titleSmall,
-        MaterialTheme.typography.labelLarge,
-        MaterialTheme.typography.labelMedium,
-        label,
-        label.copy(fontSize = 10.sp, lineHeight = 12.sp),
-        label.copy(fontSize = 9.sp, lineHeight = 11.sp),
-    ).map { it.inTextFont().copy(fontWeight = FontWeight.Bold) }
-    // The real layout decides: while a line breaks inside a word, the name takes the next smaller size.
-    var index by remember(name, small) { mutableStateOf(0) }
-    Text(
+    NameText(
         name,
-        style = sizes[index],
+        style = (if (small) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium).inTextFont(),
         textAlign = TextAlign.Center,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        onTextLayout = { layout -> if (index < sizes.lastIndex && (layout.hasVisualOverflow || layout.breaksAWord(name))) index++ },
     )
 }
 
-/** True when a line of the text ends in the middle of a word. */
-private fun TextLayoutResult.breaksAWord(text: String): Boolean = (0 until lineCount - 1).any { line ->
-    val end = getLineEnd(line)
-    end in 1 until text.length && !text[end - 1].isWhitespace() && !text[end].isWhitespace()
+/** The score of the hand in the check, on its own line: the number big and the word "Points", and the chicken. */
+@Composable
+private fun HandScoreLine(score: Int, chicken: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+        FitNumber("$score", style = MaterialTheme.typography.displaySmall.inTextFont(), fontWeight = FontWeight.Bold)
+        Text(stringResource(Res.string.entry_points), style = MaterialTheme.typography.titleMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (chicken) ChickenIcon(28.dp)
+    }
 }
 
 /** The flag and the number of a player, small and not bold: they help but are not the message (Ernesto, 2026-11-25). */
@@ -1106,7 +1115,7 @@ private fun TextLayoutResult.breaksAWord(text: String): Boolean = (0 until lineC
 private fun SmallFlagAndNumber(country: String?, slot: Int) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
         PlayerFlag(country, width = 16.dp)
-        Text(playerNumber(slot), style = MaterialTheme.typography.labelMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(playerNumber(slot), style = MaterialTheme.typography.labelMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false, maxLines = 1)
     }
 }
 
@@ -1143,7 +1152,10 @@ private fun ReviewHand(
         }
     } else {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            WinnerPayerBoxes(view, winner, loser, selfDraw, score, chicken)
+            // The score on its own line under the boxes, big: a circle between them covered the names and was cut with a
+            // big system text ("24" read "2") (UX review for older players, 5-dic-2026).
+            WinnerPayerBoxes(view, winner, loser, selfDraw, score = null)
+            HandScoreLine(score, chicken)
         }
     }
     ReviewScoreTable(
@@ -1191,6 +1203,7 @@ private fun ReviewScoreTable(
     val totalWidth = columnWidth(totalHeader, totals)
     val pointsWidth = columnWidth(pointsHeader, points.orEmpty())
     val columnGap = MtsTheme.spacing.md
+    val largeText = density.fontScale >= LARGE_TEXT_SCALE
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
             Spacer(Modifier.weight(1f))
@@ -1201,35 +1214,50 @@ private fun ReviewScoreTable(
         order.forEach { index ->
             val slot = seats[index] ?: return@forEach
             val change = changes.getOrNull(index) ?: 0
-            // The numbers sit on the line of the name, not in the middle of the two lines (Ernesto, 2026-11-25).
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
-                // Small and above the name, the wind, the flag and the number: they help to find the player but are not
-                // the message. The name has the whole width of the column (Ernesto, 2026-11-25).
-                Column(Modifier.weight(1f)) {
-                    // The wind glyph has its own room on the right, so no gap after it: the flag sits in the middle.
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        currentWindOf(seats, slot, handNumber)?.let { WindIcon(it, size = 14.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                        SmallFlagAndNumber(view.players[slot]?.country, slot)
-                    }
-                    Text(view.firstNameOf(slot), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Text(
+            val numbers: @Composable () -> Unit = {
+                FitNumber(
                     signedText(change),
                     Modifier.width(changeWidth),
                     textAlign = TextAlign.End,
                     fontWeight = FontWeight.Bold,
                     color = signedColor(change),
-                    maxLines = 1,
                 )
-                Text(totals.getOrNull(index).orEmpty(), Modifier.width(totalWidth), textAlign = TextAlign.End, maxLines = 1)
+                FitNumber(totals.getOrNull(index).orEmpty(), Modifier.width(totalWidth), textAlign = TextAlign.End)
                 if (points != null) {
-                    Text(
+                    FitNumber(
                         points.getOrNull(index).orEmpty(),
                         Modifier.width(pointsWidth),
                         textAlign = TextAlign.End,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
                     )
+                }
+            }
+            // Small and above the name, the wind, the flag and the number: they help to find the player but are not
+            // the message (Ernesto, 2026-11-25).
+            val windAndNumber: @Composable () -> Unit = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    currentWindOf(seats, slot, handNumber)?.let { WindWithName(it, size = 16.dp, style = MaterialTheme.typography.labelMedium) }
+                    SmallFlagAndNumber(view.players[slot]?.country, slot)
+                }
+            }
+            if (largeText) {
+                // With a big text the name takes the whole width, and the numbers go under it, in their columns.
+                Column(Modifier.fillMaxWidth()) {
+                    windAndNumber()
+                    NameText(view.nameOf(slot))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(columnGap)) {
+                        Spacer(Modifier.weight(1f))
+                        numbers()
+                    }
+                }
+            } else {
+                // The numbers sit on the line of the name, not in the middle of the two lines (Ernesto, 2026-11-25).
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
+                    Column(Modifier.weight(1f)) {
+                        windAndNumber()
+                        NameText(view.nameOf(slot))
+                    }
+                    numbers()
                 }
             }
         }
@@ -1258,31 +1286,20 @@ private fun ReviewPenalty(penalties: List<PenaltyEntry>, view: PlayerTournamentV
     val changes = penaltyChanges(penalties)
     val t = table.table
     val scores = listOf(t.playerEastScore, t.playerSouthScore, t.playerWestScore, t.playerNorthScore).map { it.trim().toIntOrNull() ?: 0 }
-    Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        Row(Modifier.fillMaxWidth().fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            ReviewSideBox(
-                Modifier.weight(1f).fillMaxHeight(),
-                color = MaterialTheme.colorScheme.error,
-                word = stringResource(Res.string.entry_penalized_short),
-                endRoom = if (penalty.shared) CircleRoom else 0.dp,
-            ) {
-                SmallFlagAndNumber(view.players[slot]?.country, slot)
-                ReviewSideName(view.firstNameOf(slot), small = penalty.shared)
-                if (!penalty.shared) {
-                    Text(
-                        "-${penalty.amount} ${stringResource(Res.string.entry_points_abbr)}",
-                        style = MaterialTheme.typography.headlineSmall.inTextFont(),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-            if (penalty.shared) {
-                // The table below shows what each of the others gets, so the box only says that it is shared (Ernesto, 2026-11-25).
-                ReviewSideBox(Modifier.weight(1f).fillMaxHeight(), color = MtsTheme.colors.gain, word = stringResource(Res.string.entry_share_short), startRoom = CircleRoom) {}
-            }
+    // One box as wide as the dialog: the whole name, and the points under it, whole. A shared penalty says so under the
+    // points; the table below shows what each of the others gets (UX review for older players, 5-dic-2026).
+    ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MaterialTheme.colorScheme.error, word = stringResource(Res.string.entry_penalized_short)) {
+        SmallFlagAndNumber(view.players[slot]?.country, slot)
+        ReviewSideName(view.nameOf(slot))
+        FitNumber(
+            "-${penalty.amount} ${stringResource(Res.string.entry_points_abbr)}",
+            style = MaterialTheme.typography.headlineSmall.inTextFont(),
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (penalty.shared) {
+            Text(stringResource(Res.string.entry_share_short), style = MaterialTheme.typography.labelLarge, color = MtsTheme.colors.gain, textAlign = TextAlign.Center)
         }
-        if (penalty.shared) ScoreCircle("-${penalty.amount}", Modifier.align(Alignment.Center))
     }
     ReviewScoreTable(
         view = view,
@@ -1332,10 +1349,17 @@ private fun ScoreCircle(score: String, modifier: Modifier) {
         // A little overlap of the two lines: "pts" sits close under the number (Ernesto, 2026-11-25).
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((-3).dp, Alignment.CenterVertically)) {
             // The lines are trimmed to their letters, so "pts" sits right under the number (Ernesto, 2026-11-25).
-            Text(score, style = MaterialTheme.typography.headlineSmall.inTextFont().tight(), fontWeight = FontWeight.Bold)
+            // The number shrinks to fit the circle whole, also with a big text (UX review for older players, 5-dic-2026).
+            FitNumber(
+                score,
+                Modifier.padding(horizontal = MtsTheme.spacing.xs),
+                style = MaterialTheme.typography.headlineSmall.inTextFont().tight(),
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
             Text(
                 stringResource(Res.string.entry_points_abbr),
-                style = MaterialTheme.typography.labelSmall.inTextFont().tight(),
+                style = MaterialTheme.typography.labelMedium.inTextFont().tight(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -1393,12 +1417,15 @@ private fun TableChangedDialog(
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                     )
+                    val largeText = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
                     ChangedCard(stringResource(Res.string.changed_table_now)) {
                         rows.forEach { (wind, id, result) ->
+                            // With a big text the name goes on its own line, over the wind and the numbers, so it shows whole.
+                            if (largeText) NameText(view.nameOf(id.toIntOrNull()), fontWeight = null)
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                                 Text(wind, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 24.dp))
-                                Text(view.nameOf(id.toIntOrNull()), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                Text(result.first.ifBlank { "—" }, fontWeight = FontWeight.SemiBold)
+                                if (largeText) Spacer(Modifier.weight(1f)) else NameText(view.nameOf(id.toIntOrNull()), Modifier.weight(1f), fontWeight = null)
+                                Text(result.first.ifBlank { "—" }, fontWeight = FontWeight.SemiBold, softWrap = false)
                                 Text(
                                     result.second.ifBlank { "—" } + " " + stringResource(Res.string.entry_points_abbr),
                                     style = MaterialTheme.typography.bodySmall,

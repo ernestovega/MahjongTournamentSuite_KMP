@@ -18,5 +18,14 @@ internal actual object ThemePreferenceStorage {
     )
 
     private const val FILE_NAME = "mahjong_tournament_suite_preferences"
+    actual fun loadTextSize(): String? = runCatching {
+        preferences().getString(TEXT_SIZE_KEY, null)
+    }.getOrNull()
+
+    actual fun saveTextSize(value: String) {
+        runCatching { preferences().edit().putString(TEXT_SIZE_KEY, value).apply() }
+    }
+
     private const val KEY = "themePreference"
+    private const val TEXT_SIZE_KEY = "textSizePreference"
 }

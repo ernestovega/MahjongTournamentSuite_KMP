@@ -14,5 +14,14 @@ internal actual object ThemePreferenceStorage {
         runCatching { preferences.put(KEY, value) }
     }
 
+    actual fun loadTextSize(): String? = runCatching {
+        preferences.get(TEXT_SIZE_KEY, null)
+    }.getOrNull()
+
+    actual fun saveTextSize(value: String) {
+        runCatching { preferences.put(TEXT_SIZE_KEY, value) }
+    }
+
     private const val KEY = "themePreference"
+    private const val TEXT_SIZE_KEY = "textSizePreference"
 }

@@ -1,6 +1,10 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -11,6 +15,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
@@ -557,6 +562,40 @@ class HandEntryPanelUiTest {
         assertEquals(listOf(expected), repository.previews.take(1))
         // The save carries the version of the table that the review read, so a change in between is found.
         assertEquals(listOf(expected to 7L), repository.recorded)
+    }
+
+    @Test
+    fun aSavedHandShowsABigNoticeOnceTheTableHasIt() = runComposeUiTest {
+        val repository = RecordingHandRepository()
+        var doneHands by mutableStateOf(0)
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                KoinApplication(application = { modules(module { single { PlayerTablePresenter(repository) } }) }) {
+                    val view = view(MatchEndMode.FINISH_HAND, doneHands, lastLoser = "4")
+                    HandEntryPanel(
+                        tournamentId = "t",
+                        roundId = 1,
+                        tableId = 1,
+                        view = view,
+                        table = view.tables.single(),
+                        now = LocalDateTime.parse("2026-10-10T11:00"),
+                        onSaved = {},
+                    )
+                }
+            }
+        }
+
+        enterWin("Player 2", "Player 4", "24")
+        onNodeWithText("Review").performClick()
+        awaitText("Check hand")
+        onNodeWithText("Confirm").performClick()
+        waitUntil(timeoutMillis = 5_000) { repository.recorded.isNotEmpty() }
+        // Saved on the server, but the table does not show it yet: no notice.
+        onAllNodesWithTag(SAVED_NOTICE_TAG).assertCountEquals(0)
+
+        doneHands = 1
+        awaitText("Hand 1 saved")
+        onNodeWithTag(SAVED_NOTICE_TAG, useUnmergedTree = true).assertExists()
     }
 
     @Test

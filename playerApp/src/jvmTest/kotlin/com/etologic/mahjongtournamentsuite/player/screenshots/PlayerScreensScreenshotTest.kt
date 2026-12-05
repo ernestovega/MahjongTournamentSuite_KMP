@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -97,6 +98,11 @@ class PlayerScreensScreenshotTest {
     private fun ComposeUiTest.openTab(tab: Int) {
         waitForText("Madrid Open 2026", substring = true)
         val title = playerText(MainTab.title(tab).key)
+        // On a phone Teams and Statistics are in the menu of the top bar, so the tab row keeps four tabs with their text.
+        if (tab in PHONE_MENU_TABS && onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()) {
+            onAllNodesWithContentDescription(uiText("menu")).onFirst().performClick()
+            waitForIdle()
+        }
         waitForText(title)
         onAllNodesWithText(title).onFirst().performClick()
         waitForIdle()

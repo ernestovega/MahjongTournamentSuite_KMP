@@ -150,6 +150,10 @@ private fun isDarkTheme(preference: ThemePreference): Boolean = when (preference
 internal expect object ThemePreferenceStorage {
     fun load(): String?
     fun save(value: String)
+
+    /** The text size of the app, a [TextSizePreference] name. It sits beside the theme, in the same place. */
+    fun loadTextSize(): String?
+    fun saveTextSize(value: String)
 }
 
 @Composable

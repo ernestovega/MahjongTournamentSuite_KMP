@@ -19,7 +19,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,6 +40,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -130,17 +130,22 @@ fun SignInForm(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp),
             ) {
+                // With a big system text the form comes first: the name of the suite keeps its usual size (it is a brand,
+                // not text to read) and the logo gets smaller, so the button to sign in stays in view (UX review for older
+                // players, 5-dic-2026: at 200 % the name broke into "TOURNAME / NT" and the button fell off the screen).
+                val fontScale = LocalDensity.current.fontScale
+                val largeText = fontScale >= LARGE_TEXT_SCALE
                 // The name of the suite is a brand: the same text and the same font (Gang of Three) in every language.
                 Text(
                     text = APP_NAME,
                     style = MaterialTheme.typography.displaySmall.copy(
                         fontFamily = TitleFontFamily("en"),
                         lineHeight = 40.sp,
-                    ),
+                    ).let { if (largeText) it.copy(fontSize = it.fontSize / fontScale * 0.75f, lineHeight = it.lineHeight / fontScale * 0.75f) else it },
                     color = MtsTheme.colors.brandTitle,
                     textAlign = TextAlign.Center,
                 )
-                AppLogo(size = 144.dp)
+                AppLogo(size = if (largeText) 72.dp else 144.dp)
 
                 Card(modifier = Modifier.fillMaxWidth(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
                     Column(
@@ -153,102 +158,106 @@ fun SignInForm(
                         ),
                         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
                     ) {
-                        OutlinedTextField(
-                            value = email,
-                            onValueChange = onEmailChange,
-                            label = { Text(stringResource(Res.string.field_email)) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .contentType(ContentType.EmailAddress)
-                                .focusRequester(emailRequester)
-                                .onPreviewKeyEvent { e ->
-                                    if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                    when (e.key) {
-                                        Key.Tab -> {
-                                            if (e.isShiftPressed) {
-                                                focusManager.moveFocus(FocusDirection.Previous)
-                                            } else {
+                        // The titles above the fields, never inside their border, where they shrink and hide while the
+                        // player types (UX review for older players, 5-dic-2026).
+                        FieldTitlesAbove {
+                            MtsOutlinedTextField(
+                                value = email,
+                                onValueChange = onEmailChange,
+                                title = stringResource(Res.string.field_email),
+                                modifier = Modifier.fillMaxWidth(),
+                                fieldModifier = Modifier
+                                    .contentType(ContentType.EmailAddress)
+                                    .focusRequester(emailRequester)
+                                    .onPreviewKeyEvent { e ->
+                                        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                        when (e.key) {
+                                            Key.Tab -> {
+                                                if (e.isShiftPressed) {
+                                                    focusManager.moveFocus(FocusDirection.Previous)
+                                                } else {
+                                                    passwordRequester.requestFocus()
+                                                }
+                                                true
+                                            }
+                                            Key.Enter, Key.NumPadEnter -> {
                                                 passwordRequester.requestFocus()
+                                                true
                                             }
-                                            true
+                                            else -> false
                                         }
-                                        Key.Enter, Key.NumPadEnter -> {
-                                            passwordRequester.requestFocus()
-                                            true
-                                        }
-                                        else -> false
-                                    }
-                                },
-                            singleLine = true,
-                            enabled = !isLoading,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Email,
-                                imeAction = ImeAction.Next,
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onNext = { passwordRequester.requestFocus() },
-                            ),
-                        )
+                                    },
+                                singleLine = true,
+                                enabled = !isLoading,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Email,
+                                    imeAction = ImeAction.Next,
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onNext = { passwordRequester.requestFocus() },
+                                ),
+                            )
 
-                        OutlinedTextField(
-                            value = password,
-                            onValueChange = onPasswordChange,
-                            label = { Text(stringResource(Res.string.field_password)) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .contentType(ContentType.Password)
-                                .focusRequester(passwordRequester)
-                                .onPreviewKeyEvent { e ->
-                                    if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                    when (e.key) {
-                                        Key.Tab -> {
-                                            if (e.isShiftPressed) {
-                                                emailRequester.requestFocus()
-                                            } else {
-                                                loginButtonRequester.requestFocus()
+                            MtsOutlinedTextField(
+                                value = password,
+                                onValueChange = onPasswordChange,
+                                title = stringResource(Res.string.field_password),
+                                modifier = Modifier.fillMaxWidth(),
+                                fieldModifier = Modifier
+                                    .contentType(ContentType.Password)
+                                    .focusRequester(passwordRequester)
+                                    .onPreviewKeyEvent { e ->
+                                        if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                        when (e.key) {
+                                            Key.Tab -> {
+                                                if (e.isShiftPressed) {
+                                                    emailRequester.requestFocus()
+                                                } else {
+                                                    loginButtonRequester.requestFocus()
+                                                }
+                                                true
                                             }
-                                            true
+                                            Key.Enter, Key.NumPadEnter -> {
+                                                onSubmit()
+                                                true
+                                            }
+                                            else -> false
                                         }
-                                        Key.Enter, Key.NumPadEnter -> {
-                                            onSubmit()
-                                            true
-                                        }
-                                        else -> false
-                                    }
-                                },
-                            singleLine = true,
-                            visualTransformation = if (isPasswordVisible) {
-                                VisualTransformation.None
-                            } else {
-                                PasswordVisualTransformation()
-                            },
-                            trailingIcon = {
-                                val (icon, contentDescription) = if (isPasswordVisible) {
-                                    Res.drawable.ic_visibility_off to stringResource(Res.string.password_hide)
+                                    },
+                                singleLine = true,
+                                visualTransformation = if (isPasswordVisible) {
+                                    VisualTransformation.None
                                 } else {
-                                    Res.drawable.ic_visibility to stringResource(Res.string.password_show)
-                                }
-
-                                FocusedIconButton(
-                                    buttonModifier = Modifier.focusProperties { canFocus = false },
-                                    enabled = !isLoading,
-                                    onClick = { isPasswordVisible = !isPasswordVisible },
-                                ) {
-                                    Icon(
-                                        painter = painterResource(icon),
-                                        contentDescription = contentDescription,
-                                    )
-                                }
-                            },
-                            enabled = !isLoading,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(
-                                onDone = {
-                                    focusManager.clearFocus()
-                                    onSubmit()
+                                    PasswordVisualTransformation()
                                 },
-                            ),
-                        )
+                                trailingIcon = {
+                                    val (icon, contentDescription) = if (isPasswordVisible) {
+                                        Res.drawable.ic_visibility_off to stringResource(Res.string.password_hide)
+                                    } else {
+                                        Res.drawable.ic_visibility to stringResource(Res.string.password_show)
+                                    }
+
+                                    FocusedIconButton(
+                                        buttonModifier = Modifier.focusProperties { canFocus = false },
+                                        enabled = !isLoading,
+                                        onClick = { isPasswordVisible = !isPasswordVisible },
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(icon),
+                                            contentDescription = contentDescription,
+                                        )
+                                    }
+                                },
+                                enabled = !isLoading,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                keyboardActions = KeyboardActions(
+                                    onDone = {
+                                        focusManager.clearFocus()
+                                        onSubmit()
+                                    },
+                                ),
+                            )
+                        }
 
                         errorMessage?.let { message ->
                             AppErrorDialog(message = message, onDismiss = onErrorDismiss)

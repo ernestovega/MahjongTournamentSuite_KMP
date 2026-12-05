@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import com.etologic.mahjongtournamentsuite.presentation.theme.TextSizeSelector
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
@@ -309,6 +310,8 @@ fun ProfileDialog(
                     // The preferences come first, under the title: the theme and the language. A line with room above and
                     // below keeps them apart from the profile.
                     ThemeSelector(Modifier.padding(bottom = MtsTheme.spacing.md))
+                    // Only in the player app, which offers the size of its text (UX review for older players, 5-dic-2026).
+                    TextSizeSelector(Modifier.padding(bottom = MtsTheme.spacing.md))
                     LanguageSelector(Modifier.fillMaxWidth())
                     HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
                     // The photo sits beside the EMA number and the alias, centered on them. On a phone it is small. On a bigger

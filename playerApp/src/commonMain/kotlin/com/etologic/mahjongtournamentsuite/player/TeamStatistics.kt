@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
@@ -33,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStatisticsPanel
@@ -154,7 +154,7 @@ private fun MembersCard(data: TournamentStatisticsData, members: List<Int>, onOp
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     PlayerFlag(data.profiles[slot]?.country?.takeIf { it.isNotBlank() } ?: data.slots.firstOrNull { it.id == slot }?.country)
-                    Text(data.names[slot] ?: "-", maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
+                    NameText(data.names[slot] ?: "-", fontWeight = FontWeight.Medium)
                 }
                 val numbers = listOf(
                     stringResource(Res.string.team_member_points) to (player?.let { formatPoints(it.totalPoints) } ?: "-"),
@@ -163,10 +163,9 @@ private fun MembersCard(data: TournamentStatisticsData, members: List<Int>, onOp
                 )
                 Text(
                     numbers.joinToString("  ·  ") { (label, value) -> "$label $value" },
+                    // The numbers always show whole: the line wraps instead of cutting them.
                     style = MaterialTheme.typography.bodySmall,
                     color = muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

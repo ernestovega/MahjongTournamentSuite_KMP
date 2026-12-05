@@ -1,6 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.nameMaxLines
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,15 +24,10 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HourglassEmpty
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.TableRestaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -60,7 +55,6 @@ import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -87,7 +81,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PositionTroph
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatLevelMedal
-import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsWindowWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
@@ -157,6 +152,13 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     val mainTabs = MainTab.visible(isTeams = view?.tournament?.isTeams == true, inRegistration = inRegistration)
     // A tournament that takes registrations opens on Players, the list of the registrations.
     val shownTab = tab.takeIf { it in mainTabs } ?: mainTabs.first()
+    // On a phone the row keeps four tabs with their words: Teams and Statistics go to the three-dots menu and open as a
+    // page of their own, with the back arrow (UX review for older players, 5-dic-2026; six tabs did not fit with a big
+    // system text).
+    val compact = LocalMtsWindowWidth.current.isCompact
+    val moreTabs = if (compact && mainTabs.size > MAX_PHONE_TABS) mainTabs.filter { it == MainTab.TEAMS || it == MainTab.STATISTICS } else emptyList()
+    val rowTabs = mainTabs - moreTabs.toSet()
+    val inMoreTab = shownTab in moreTabs
     val teamOpen = shownTab == MainTab.TEAMS && selectedTeam != null
     // The back leaves the tournament from its first tab only, Tables (Players while it takes registrations). From any
     // other tab it opens that one. An open team closes first.
@@ -193,19 +195,38 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
         // An open team names the screen.
         title = when {
             teamOpen -> view?.teamNameOf(selectedTeam) ?: stringResource(Res.string.ranking_teams)
+            // A page of the three-dots menu names itself.
+            inMoreTab -> stringResource(MainTab.title(shownTab))
             else -> view?.tournament?.name ?: stringResource(Res.string.scope_tournament)
         },
-        subtitle = if (teamOpen) view?.tournament?.name else null,
+        subtitle = if (teamOpen || inMoreTab) view?.tournament?.name else null,
         // The short name of the tournament when the long one does not fit.
-        shortTitle = if (teamOpen) null else view?.tournament?.shortName,
+        shortTitle = if (teamOpen || inMoreTab) null else view?.tournament?.shortName,
         shortSubtitle = view?.tournament?.shortName,
         isLoading = (view == null && message == null) || ((shownTab == MainTab.STATISTICS || teamOpen) && statisticsLoading),
         contentLoading = view == null && message == null,
         autoFocusFirst = false,
-        onBack = { if (teamOpen) selectedTeam = null else navController.popBackStack() },
+        onBack = {
+            when {
+                teamOpen -> selectedTeam = null
+                inMoreTab -> tab = landingTab
+                else -> navController.popBackStack()
+            }
+        },
         // The same buttons as the list of tournaments. On a phone they go into the menu.
         // A signed-in player of the tournament also has a way to the own results.
-        actions = { InfoTopBarButtons(navController, infoDialogs, onMyResults = view?.mySlotId?.let { slot -> { openMyResults(slot) } }) },
+        actions = {
+            InfoTopBarButtons(
+                navController,
+                infoDialogs,
+                onMyResults = view?.mySlotId?.let { slot -> { openMyResults(slot) } },
+                sections = {
+                    moreTabs.forEach { id ->
+                        AppTopBarButton(text = stringResource(MainTab.title(id)), icon = MainTab.icon(id), onClick = { tab = id })
+                    }
+                },
+            )
+        },
         // On Tables and Ranking a floating button opens the own results.
         floatingActionButton = myResultsSlot?.let { slot ->
             { MyResultsButton { openMyResults(slot) } }
@@ -222,36 +243,27 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                     MessageDialog(message)
                     return@ScreenColumn
                 }
-                HideOnScrollTabs(shownTab) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        val selectedIndex = mainTabs.indexOf(shownTab)
-                        MtsTabRow(
-                            selectedTabIndex = selectedIndex,
-                            modifier = Modifier.widthIn(max = TournamentColumnWidth),
-                        ) {
-                            mainTabs.forEach { id ->
-                                CompactTab(
-                                    selected = shownTab == id,
-                                    onClick = {
-                                        // The Teams tab goes back to its list when it is already open.
-                                        if (id == shownTab && id == MainTab.TEAMS) selectedTeam = null
-                                        tab = id
-                                    },
-                                    title = stringResource(MainTab.title(id)),
-                                    trackingName = MainTab.trackingName(id),
-                                    icon = {
-                                        val icon = when (id) {
-                                            MainTab.TABLES -> Icons.Default.TableRestaurant
-                                            MainTab.RANKING -> Icons.Default.Leaderboard
-                                            MainTab.PLAYERS -> Icons.Default.Person
-                                            MainTab.TEAMS -> Icons.Default.Groups
-                                            MainTab.STATISTICS -> StatisticsIcon
-                                            // Outlined, so the round "i" reads lighter than a full circle (Ernesto, 2026-11-26).
-                                            else -> Icons.Outlined.Info
-                                        }
-                                        Icon(icon, contentDescription = null, Modifier.size(20.dp))
-                                    },
-                                )
+                if (!inMoreTab) {
+                    HideOnScrollTabs(shownTab) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            val selectedIndex = rowTabs.indexOf(shownTab)
+                            MtsTabRow(
+                                selectedTabIndex = selectedIndex,
+                                modifier = Modifier.widthIn(max = TournamentColumnWidth),
+                            ) {
+                                rowTabs.forEach { id ->
+                                    CompactTab(
+                                        selected = shownTab == id,
+                                        onClick = {
+                                            // The Teams tab goes back to its list when it is already open.
+                                            if (id == shownTab && id == MainTab.TEAMS) selectedTeam = null
+                                            tab = id
+                                        },
+                                        title = stringResource(MainTab.title(id)),
+                                        trackingName = MainTab.trackingName(id),
+                                        icon = { Icon(MainTab.icon(id), contentDescription = null, Modifier.size(20.dp)) },
+                                    )
+                                }
                             }
                         }
                     }
@@ -346,6 +358,9 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
         }
     }
 }
+
+/** The most tabs of the row of a tournament on a phone: four, so their words fit with a big system text. */
+private const val MAX_PHONE_TABS = 4
 
 internal fun datesOf(tournament: Tournament): String? = formatLocalizedDateRange(tournament.eventStartDate, tournament.eventEndDate)
 
@@ -663,16 +678,8 @@ internal fun TableSummaryCard(
                     }
                     PlayerFlag(seat.country)
                     SeatLevelMedal(seat, size = 24.dp)
-                    Text(
-                        seat.name,
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodyLarge,
-                        // The names of the players are always bold.
-                        fontWeight = FontWeight.Bold,
-                        color = ink,
-                        maxLines = nameMaxLines(),
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    // The names of the players are always bold, in up to two rows, a word never cut.
+                    NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = ink)
                     if (complete && seat.points.isNotBlank()) {
                         // The table points have the same outlined style as in the ranking.
                         Surface(

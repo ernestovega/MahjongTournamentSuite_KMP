@@ -844,4 +844,8 @@ Vince la prima che riesce</string>
     <string name="registration_error_photo_too_big">La foto è troppo grande. Scegline una più piccola.</string>
     <string name="copy_to_clipboard">Copia</string>
     <string name="copied_to_clipboard">Copiato: %1$s</string>
+    <string name="text_size_title">Dimensione del testo</string>
+    <string name="text_size_normal">Normale</string>
+    <string name="text_size_large">Grande</string>
+    <string name="text_size_extra_large">Molto grande</string>
 </resources>
