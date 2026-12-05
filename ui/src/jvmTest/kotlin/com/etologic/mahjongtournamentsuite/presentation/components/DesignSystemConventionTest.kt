@@ -79,10 +79,16 @@ class DesignSystemConventionTest {
             when (source[i]) {
                 '"' -> {
                     i++
-                    while (i < source.length && source[i] != '"') { if (source[i] == '\\') i++; i++ }
+                    while (i < source.length && source[i] != '"') {
+                        if (source[i] == '\\') i++
+                        i++
+                    }
                 }
                 '(' -> depth++
-                ')' -> { depth--; if (depth == 0) return source.substring(open + 1, i) }
+                ')' -> {
+                    depth--
+                    if (depth == 0) return source.substring(open + 1, i)
+                }
             }
             i++
         }

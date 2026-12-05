@@ -41,16 +41,28 @@ class DefensiveScrollConventionTest {
         var i = start
         while (i < source.length) {
             when {
-                source.startsWith("\"\"\"", i) -> { i = source.indexOf("\"\"\"", i + 3) + 3; continue }
+                source.startsWith("\"\"\"", i) -> {
+                    i = source.indexOf("\"\"\"", i + 3) + 3
+                    continue
+                }
                 source[i] == '"' -> {
                     var j = i + 1
-                    while (j < source.length && source[j] != '"') { if (source[j] == '\\') j++; j++ }
+                    while (j < source.length && source[j] != '"') {
+                        if (source[j] == '\\') j++
+                        j++
+                    }
                     i = j + 1
                     continue
                 }
-                source.startsWith("//", i) -> { i = source.indexOf('\n', i).let { if (it < 0) source.length else it }; continue }
+                source.startsWith("//", i) -> {
+                    i = source.indexOf('\n', i).let { if (it < 0) source.length else it }
+                    continue
+                }
                 source[i] == open -> depth++
-                source[i] == close -> { depth--; if (depth == 0) return i }
+                source[i] == close -> {
+                    depth--
+                    if (depth == 0) return i
+                }
             }
             i++
         }
