@@ -40,6 +40,13 @@ object MtsButtons {
     @Composable
     fun outlinedColors(): ButtonColors = ButtonDefaults.outlinedButtonColors(contentColor = MtsTheme.colors.link)
 
+    /**
+     * A filled button: the button green in the light theme, the darker green of the top bar in the dark one, like the
+     * selected items (Ernesto, 2026-12-05).
+     */
+    @Composable
+    fun filledColors(): ButtonColors = ButtonDefaults.buttonColors(containerColor = MtsTheme.colors.selection, contentColor = MtsTheme.colors.onHeader)
+
     /** A destructive action that is the main button of its place, like "Delete" in a delete confirmation. */
     @Composable
     fun destructiveColors(): ButtonColors = ButtonDefaults.buttonColors(

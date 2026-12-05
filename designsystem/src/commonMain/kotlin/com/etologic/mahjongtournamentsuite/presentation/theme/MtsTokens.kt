@@ -152,8 +152,8 @@ data class MtsColors(
     val onHeader: Color,
     val onHeaderMuted: Color,
     /**
-     * The fill of the selected item of a list, such as my row in a table, with white text on it: the button green in
-     * the light theme, the darker green of the top bar in the dark one (Ernesto, 2026-12-04).
+     * The fill of the selected item of a list, such as my row in a table, and of the filled buttons, with white text on
+     * it: the button green in the light theme, the darker green of the top bar in the dark one (Ernesto, 2026-12-04/05).
      */
     val selection: Color,
     /**

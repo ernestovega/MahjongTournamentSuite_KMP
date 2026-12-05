@@ -267,10 +267,10 @@ class TimerScreenUiTest {
         mainClock.advanceTimeBy(500)
         waitForIdle()
 
-        // The main button is filled with the green of the admin app.
+        // The main button is filled with the green of the admin app: in the dark theme, the green of the top bar.
         val stop = onNode(hasText("Stop") and hasClickAction()).captureToImage().toPixelMap()
         val fill = stop[stop.width / 5, stop.height / 2]
-        assertEquals(Color(0xFF00B16A), fill.copy(alpha = 1f), "fill of Stop")
+        assertEquals(Color(0xFF00752E), fill.copy(alpha = 1f), "fill of Stop")
         // Cancel is a text button, like in the other dialogs: no fill, only the green text.
         val cancel = onNode(hasText("Cancel") and hasClickAction()).captureToImage().toPixelMap()
         val cancelBackground = cancel[2, cancel.height / 2]

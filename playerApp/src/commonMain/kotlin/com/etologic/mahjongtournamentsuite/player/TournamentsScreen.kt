@@ -82,6 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollT
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
@@ -694,7 +695,7 @@ internal fun TournamentCard(
                                 contentColor = if (status == TournamentStatus.IN_PROGRESS) MaterialTheme.colorScheme.onTertiary else onUpcomingBlue(),
                             )
                         } else {
-                            ButtonDefaults.buttonColors()
+                            MtsButtons.filledColors()
                         },
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                     ) {
