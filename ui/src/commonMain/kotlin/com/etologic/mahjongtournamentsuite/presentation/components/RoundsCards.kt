@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -33,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRound
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -94,7 +95,7 @@ private fun RoundsCardFrame(
 ) {
     val section = @Composable { view: RoundView ->
         Column(Modifier.fillMaxWidth().testTag(roundViewTag(view)), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MtsTheme.colors.link)
+            Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall.emphasized(), color = MtsTheme.colors.link)
             content(view)
         }
     }
@@ -167,7 +168,7 @@ private fun SkillCharts(
             val shown = total.getOrNull(selected)
             Row(Modifier.fillMaxWidth()) {
                 Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont(), fontWeight = FontWeight.Bold)
+                Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont().emphasized())
             }
             RoundLineChart(
                 names = names,
@@ -363,9 +364,8 @@ private fun PlayerHandsView(
                 )
                 Text(
                     names[index],
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.emphasizedIf(index == selected),
                     color = if (index == selected) MtsTheme.colors.link else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = if (index == selected) FontWeight.Bold else null,
                 )
             }
         }
@@ -384,8 +384,7 @@ private fun PlayerHandsView(
     }
     Text(
         stringResource(Res.string.rounds_hands_of_round, round.roundId, s.handsPlayed),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
     )
     val memberParts = members.map { (name, memberRounds) -> name to memberRounds.getOrNull(selected)?.round?.let { parts(it) } }
     // The legend has the totals. For a team, a touch on a line, or the mouse over it, shows how many each player had.

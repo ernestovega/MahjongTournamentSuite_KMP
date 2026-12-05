@@ -43,7 +43,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.draw_flow_attempt
 import mahjongtournamentsuite.ui.generated.resources.draw_flow_candidates
@@ -130,7 +132,7 @@ fun DrawFlowDiagram(modifier: Modifier = Modifier) {
     val loopColor = colors.primary
     val failColor = colors.error
     val labelBackground = colors.surfaceContainerHigh
-    val labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = colors.onSurface)
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurface).emphasized()
     val textMeasurer = rememberTextMeasurer()
     val regionColor = colors.onSurfaceVariant
     val noteStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant, textAlign = TextAlign.End)
@@ -263,7 +265,7 @@ internal fun FlowNodeBox(node: FlowNode, compact: Boolean) {
     val textStyle = MaterialTheme.typography.bodySmall.copy(
         fontSize = if (compact) (if (node.kind == NodeKind.Decision) 10.sp else 11.sp) else MaterialTheme.typography.bodySmall.fontSize,
         lineHeight = if (compact) (if (node.kind == NodeKind.Decision) 13.sp else 14.sp) else MaterialTheme.typography.bodySmall.lineHeight,
-        fontWeight = if (node.kind == NodeKind.Decision) FontWeight.SemiBold else FontWeight.Normal,
+        fontWeight = if (node.kind == NodeKind.Decision) MtsEmphasizedWeight else FontWeight.Normal,
     )
     when (node.kind) {
         NodeKind.Initial -> {

@@ -32,13 +32,13 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import kotlin.math.max
 import kotlin.math.min
 
@@ -105,7 +105,7 @@ private fun DrawScope.roundNames(names: List<String>, slot: Float, selected: Int
     names.forEachIndexed { index, name ->
         val layout = measurer.measure(
             name,
-            TextStyle(fontSize = 11.sp, color = if (index == selected) selectedColor else color, fontWeight = if (index == selected) FontWeight.Bold else null),
+            TextStyle(fontSize = 11.sp, color = if (index == selected) selectedColor else color, fontWeight = if (index == selected) MtsEmphasizedWeight else null),
         )
         drawText(layout, topLeft = Offset(slot * index + (slot - layout.size.width) / 2f, size.height - layout.size.height))
     }
@@ -125,7 +125,7 @@ private fun DrawScope.tooltip(text: String, index: Int, slot: Float, anchorY: Fl
     // Several lines are the title and one bullet point for each line. One line splits at " · ".
     val parts = if ('\n' in text) text.split('\n') else text.split(" · ")
     val annotated = buildAnnotatedString {
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(parts.first()) }
+        withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight)) { append(parts.first()) }
         parts.drop(1).forEach { append("\n• $it") }
     }
     val padH = 8.dp.toPx()
@@ -201,7 +201,7 @@ fun RoundBarChart(
             if (index == selected) selectedTop = up
             val label = labels.getOrNull(index) ?: if (parts.none { it.value != 0.0 }) "—" else null
             if (label != null && !(index == selected && tip != null)) {
-                val layout = measurer.measure(label, TextStyle(fontSize = 11.sp, color = colors.onSurface, fontWeight = FontWeight.Bold))
+                val layout = measurer.measure(label, TextStyle(fontSize = 11.sp, color = colors.onSurface, fontWeight = MtsEmphasizedWeight))
                 drawText(layout, topLeft = Offset(slot * index + (slot - layout.size.width) / 2f, (up - layout.size.height - 2.dp.toPx()).coerceAtLeast(0f)))
             }
         }
@@ -289,7 +289,7 @@ fun RoundLineChart(
             val bold = index == selected
             val layout = measurer.measure(
                 format(v),
-                TextStyle(fontSize = 11.sp, color = if (bold) colors.onSurface else colors.onSurfaceVariant, fontWeight = if (bold) FontWeight.Bold else null),
+                TextStyle(fontSize = 11.sp, color = if (bold) colors.onSurface else colors.onSurfaceVariant, fontWeight = if (bold) MtsEmphasizedWeight else null),
             )
             val x = (slot * index + (slot - layout.size.width) / 2f).coerceIn(0f, size.width - layout.size.width)
             val py = y(v)

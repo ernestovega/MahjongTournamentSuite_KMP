@@ -16,8 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,11 +34,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -69,6 +67,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollT
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
@@ -87,6 +87,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.screenListPad
 import com.etologic.mahjongtournamentsuite.presentation.presenter.ErrorsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.code
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOrNull
@@ -350,11 +352,11 @@ private fun ErrorKpis(shown: List<ErrorGroup>, now: Long) {
 
 @Composable
 private fun KpiTile(label: String, value: String, valueColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurface) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)) {
+    MtsCard(style = MtsCardStyle.Tile) {
         val compact = LocalCompactLayout.current
         Column(Modifier.fillMaxWidth().padding(screenLayout.cardPadding), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = (if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium).inTextFont(), fontWeight = FontWeight.Bold, color = valueColor)
+            Text(value, style = ((if (compact) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium).inTextFont()).emphasized(), color = valueColor)
         }
     }
 }
@@ -490,7 +492,7 @@ private fun ErrorGroupsTable(
                         // A phone shows the problem first and puts when, where and how many times on one small line.
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(group.errorType, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                Text(group.errorType, style = LocalTextStyle.current.emphasized(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                 Text(
                                     kindLabel(group.lastKind),
                                     style = MaterialTheme.typography.labelSmall,
@@ -510,7 +512,7 @@ private fun ErrorGroupsTable(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Text("×${group.count}", fontWeight = FontWeight.Bold)
+                        Text("×${group.count}", style = LocalTextStyle.current.emphasized())
                         return@DataTableRow
                     }
                     Column(Modifier.width(LastSeenColumnWidth)) {
@@ -523,7 +525,7 @@ private fun ErrorGroupsTable(
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(group.errorType, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Text(group.errorType, style = LocalTextStyle.current.emphasized(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                             Text(
                                 kindLabel(group.lastKind),
                                 style = MaterialTheme.typography.labelSmall,
@@ -546,7 +548,7 @@ private fun ErrorGroupsTable(
                             maxLines = 1,
                         )
                     }
-                    Text(group.count.toString(), modifier = Modifier.width(CountColumnWidth), fontWeight = FontWeight.Bold)
+                    Text(group.count.toString(), modifier = Modifier.width(CountColumnWidth), style = LocalTextStyle.current.emphasized())
                 }
                 DataTableDivider()
             }
@@ -617,9 +619,7 @@ private fun ErrorGroupDialog(
                             SelectionContainer {
                                 Text(
                                     loaded.stackTrace.ifBlank { stringResource(Res.string.errors_no_stack) },
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
+                                    style = MtsTheme.typography.code,
                                 )
                             }
                             Text(stringResource(Res.string.errors_recent_reports), style = MaterialTheme.typography.titleSmall)
@@ -678,8 +678,7 @@ private fun ErrorGroupFacts(group: ErrorGroup, now: Long) {
         )
         Text(
             "${stringResource(Res.string.errors_kpi_occurrences)}: ${group.count}",
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.bodySmall.emphasized(),
         )
         if (group.platforms.isNotEmpty()) {
             Text(
@@ -700,7 +699,7 @@ private fun ErrorGroupFacts(group: ErrorGroup, now: Long) {
 
 @Composable
 private fun ErrorReportRow(report: ErrorReportEntry) {
-    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)) {
+    MtsCard(style = MtsCardStyle.Tile) {
         Column(Modifier.fillMaxWidth().padding(MtsTheme.spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 listOf(
@@ -712,8 +711,7 @@ private fun ErrorReportRow(report: ErrorReportEntry) {
                     report.env,
                     report.role.orEmpty(),
                 ).filter { it.isNotBlank() }.joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodySmall.emphasized(),
             )
             if (report.reportId.isNotBlank()) {
                 CopyableText(stringResource(Res.string.errors_report_id, report.reportId), kind = CopiedValue.REPORT_ID, value = report.reportId, fontFamily = FontFamily.Monospace)

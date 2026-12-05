@@ -40,7 +40,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
@@ -53,8 +52,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.STEADY_LEVEL_HANDS
 import com.etologic.mahjongtournamentsuite.domain.model.SkillScale
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsFixedColors
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import kotlin.math.PI
 import kotlin.math.abs
@@ -179,8 +181,8 @@ internal fun LegendRow(
     val style = if (detail) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         Box(Modifier.size(if (detail) 10.dp else 12.dp).background(color, CircleShape))
-        Text(label, Modifier.weight(1f).padding(end = 12.dp), style = style, fontWeight = if (bold) FontWeight.Bold else null)
-        Text(value, style = style, fontWeight = if (detail) null else FontWeight.Bold)
+        Text(label, Modifier.weight(1f).padding(end = 12.dp), style = style.emphasizedIf(bold))
+        Text(value, style = style.emphasizedIf(!detail))
     }
 }
 
@@ -235,7 +237,7 @@ internal fun SectorChart(
                             color = textColorOn(slice.color.compositeOver(surface)),
                             fontSize = 11.sp,
                             lineHeight = 12.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = MtsEmphasizedWeight,
                             textAlign = TextAlign.Center,
                         ),
                     )
@@ -264,7 +266,7 @@ internal fun SectorChart(
         }
         if (centerValue != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(centerValue, style = MaterialTheme.typography.titleLarge.inTextFont(), fontWeight = FontWeight.Bold)
+                Text(centerValue, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
                 if (centerLabel != null) {
                     Text(centerLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -373,8 +375,7 @@ private fun LevelLegend(current: PlayerLevel?, modifier: Modifier = Modifier) {
                 Text(
                     level.label(),
                     Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (selected) FontWeight.Bold else null,
+                    style = MaterialTheme.typography.bodyMedium.emphasizedIf(selected),
                 )
                 Text(
                     level.rangeText(),
@@ -540,10 +541,9 @@ internal fun RadarChartOf(series: List<RadarSeries>, modifier: Modifier = Modifi
                                 skill.label,
                                 // The name gives room to the info icon, so a name in two lines keeps its icon.
                                 Modifier.weight(1f, fill = false),
-                                style = MaterialTheme.typography.labelMedium,
+                                style = MaterialTheme.typography.labelMedium.emphasizedIf(highlighted),
                                 textAlign = TextAlign.Center,
                                 color = labelColor,
-                                fontWeight = if (highlighted) FontWeight.Bold else null,
                             )
                             if (skill.subLabel == null) info()
                         }
@@ -554,14 +554,13 @@ internal fun RadarChartOf(series: List<RadarSeries>, modifier: Modifier = Modifi
                             }
                         }
                         if (series.size == 1) {
-                            Text(skill.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = labelColor)
+                            Text(skill.text, style = MaterialTheme.typography.bodyLarge.emphasized(), color = labelColor)
                         } else {
                             Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                                 series.forEach { one ->
                                     Text(
                                         one.skills.getOrNull(index)?.text.orEmpty(),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.bodyLarge.emphasized(),
                                         color = one.text,
                                     )
                                 }
@@ -670,8 +669,7 @@ internal fun PlaceSectors(statistics: PlayerStatistics, size: Dp, modifier: Modi
                     Text(placeNames[index], Modifier.width(30.dp), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         "$value (${if (tables == 0) 0 else (value * 100.0 / tables).roundToInt()}%)",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.bodyMedium.emphasized(),
                     )
                 }
             }

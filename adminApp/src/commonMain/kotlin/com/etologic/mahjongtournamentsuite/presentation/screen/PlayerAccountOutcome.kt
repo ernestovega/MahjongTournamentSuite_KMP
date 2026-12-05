@@ -123,6 +123,7 @@ internal fun SendSummaryDialog(
     val failed = results.filter { it.outcome == PlayerAccountOutcome.FAILED }
     TrackedDialog("AccountActionsDone") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.password_resets_partial_title)) },

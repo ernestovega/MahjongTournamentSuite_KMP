@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTextTab
 import com.etologic.mahjongtournamentsuite.presentation.components.StaggeredColumns
@@ -37,6 +36,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.mtsTabContent
 import com.etologic.mahjongtournamentsuite.presentation.components.mtsTabRowColor
 import com.etologic.mahjongtournamentsuite.presentation.components.screenLayout
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import org.jetbrains.compose.resources.stringResource
@@ -115,8 +115,7 @@ internal fun ControlRoundTabs(
                                     buttonCaps(title),
                                     modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
                                     color = content,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.titleSmall.emphasized(),
                                     maxLines = 1,
                                 )
                                 trailing(round)

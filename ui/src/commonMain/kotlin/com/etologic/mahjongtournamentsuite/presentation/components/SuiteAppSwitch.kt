@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -90,7 +89,7 @@ fun SuiteAppChooserDialog(onChoose: (app: SuiteApp) -> Unit) {
 /** A square card with the icon of the app and its name. */
 @Composable
 private fun ChooserCard(app: SuiteApp, title: String, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedCard(onClick = onClick, modifier = modifier.aspectRatio(1f)) {
+    MtsCard(style = MtsCardStyle.Outlined, onClick = onClick, modifier = modifier.aspectRatio(1f)) {
         Column(
             modifier = Modifier.fillMaxSize().padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),

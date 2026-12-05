@@ -158,6 +158,7 @@ internal fun PasswordResetsResultDialog(results: List<PasswordResetResult>, user
     val failed = results.filter { it.outcome == PasswordResetOutcome.FAILED }
     TrackedDialog("PasswordResetsDone") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.password_resets_partial_title)) },

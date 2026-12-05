@@ -96,6 +96,7 @@ internal fun UserDeletesResultDialog(results: List<UserDeleteResult>, users: Lis
     val failed = results.filter { it.outcome == UserDeleteOutcome.FAILED }
     TrackedDialog("DeleteAccountsDone") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title)) },

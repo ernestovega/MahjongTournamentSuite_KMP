@@ -25,6 +25,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTag
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
@@ -129,6 +134,23 @@ fun MtsCatalog(modifier: Modifier = Modifier) {
                 listOf(250L, 0L, -125L).forEach { value ->
                     Text(signedText(value), style = MtsTheme.typography.score, color = signedColor(value))
                 }
+            }
+
+            CatalogTitle("Cards")
+            Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.md)) {
+                MtsCardStyle.entries.forEach { style ->
+                    MtsCard(Modifier.weight(1f), style = style) {
+                        Text(style.name, Modifier.padding(MtsSpacing.md), style = type.labelLarge.emphasized())
+                    }
+                }
+            }
+            MtsCard(border = MtsCardDefaults.ownBorder()) {
+                Text("Raised, own", Modifier.padding(MtsSpacing.md), style = type.labelLarge.emphasized())
+            }
+
+            CatalogTitle("Notices")
+            MtsNoticeTone.entries.forEach { tone ->
+                MtsNotice("${tone.name}: a notice with its text", tone = tone)
             }
         }
     }

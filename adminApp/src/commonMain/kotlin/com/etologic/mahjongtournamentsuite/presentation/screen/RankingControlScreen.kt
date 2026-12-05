@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +29,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -53,7 +53,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -77,6 +76,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CopyOnClick
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -87,6 +91,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.dataRevisionIn
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -455,22 +460,13 @@ private fun PlaybackButtons(
 /** Why nothing moves: the projection is out of sight, in a box of its own (Ernesto, 2026-11-30). */
 @Composable
 private fun ProjectionHiddenWarning() {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().testTag("ranking_control_projection_hidden"),
-    ) {
-        // One short line (Ernesto, 2026-11-30).
-        Row(
-            Modifier.padding(MtsTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-        ) {
-            Icon(Icons.Default.VisibilityOff, contentDescription = null)
-            Text(stringResource(Res.string.ranking_control_projection_hidden), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
+    // One short line (Ernesto, 2026-11-30).
+    MtsNotice(
+        text = stringResource(Res.string.ranking_control_projection_hidden),
+        tone = MtsNoticeTone.Error,
+        modifier = Modifier.testTag("ranking_control_projection_hidden"),
+        icon = Icons.Default.VisibilityOff,
+    )
 }
 
 /**
@@ -609,8 +605,7 @@ private fun ListsCard(
                     ListKindIcon(page.key)
                     Text(
                         page.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleSmall.emphasized(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
@@ -627,11 +622,10 @@ private fun ListsCard(
 /** A list of the Lists card, in a card of its own; the one on screen has the edge in the color of the app. */
 @Composable
 private fun ListSubCard(onScreen: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(if (onScreen) 2.dp else 1.dp, if (onScreen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+    MtsCard(
         modifier = modifier.fillMaxWidth(),
+        style = MtsCardStyle.Inset,
+        border = if (onScreen) MtsCardDefaults.ownBorder() else MtsCardDefaults.outlinedBorder(),
     ) {
         Column(Modifier.padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), content = content)
     }
@@ -662,7 +656,7 @@ private fun OnScreenBadge(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(stringResource(Res.string.on_screen_badge).uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(stringResource(Res.string.on_screen_badge).uppercase(), style = MaterialTheme.typography.labelMedium.emphasized(), maxLines = 1)
         }
     }
 }
@@ -783,7 +777,7 @@ private fun PodiumPlaceButton(
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                     // In capitals, like the buttons beside it.
-                    Text(label.uppercase(), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(label.uppercase(), style = MaterialTheme.typography.labelLarge.emphasized(), maxLines = 1)
                 }
             }
         }
@@ -908,7 +902,7 @@ internal fun ProjectionLogoSwitches(
                 size = LOGO_THUMBNAIL_SIZE,
                 modifier = Modifier.testTag("${testTagPrefix}_organizer_logo_thumbnail"),
             )
-            Text(stringResource(Res.string.organizer_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.organizer_logo_on_screen), style = LocalTextStyle.current.emphasized(), modifier = Modifier.weight(1f))
         }
     }
     // One switch for each co-organizer with a logo (Ernesto, 2026-11-30).
@@ -920,14 +914,14 @@ internal fun ProjectionLogoSwitches(
         ) {
             OrganizationLogo(organizer, size = LOGO_THUMBNAIL_SIZE)
             Column(Modifier.weight(1f)) {
-                Text(organizer.name, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(organizer.name, style = LocalTextStyle.current.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(Res.string.co_organizer_logo_on_screen), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
     MtsSwitchRow(checked = showEmaLogo, onCheckedChange = onShowEmaLogo) {
         EmaLogo(size = LOGO_THUMBNAIL_SIZE)
-        Text(stringResource(Res.string.ema_logo_on_screen), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(Res.string.ema_logo_on_screen), style = LocalTextStyle.current.emphasized(), modifier = Modifier.weight(1f))
     }
 }
 
@@ -952,7 +946,7 @@ private fun SliderSetting(
     val valueLabel = valueText(value)
     // The chosen value over the thumb, and the minimum and the maximum at the ends (Ernesto, 2026-11-27).
     Column(Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.bodyLarge.emphasized())
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = MtsTheme.spacing.xl + MtsTheme.spacing.xs)) {
             Text(valueText(range.first), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Slider(
@@ -979,8 +973,7 @@ private fun SliderSetting(
 private fun ValueIndicator(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onPrimary,
         maxLines = 1,
         modifier = Modifier
@@ -1041,7 +1034,7 @@ private fun ExplainedSwitch(
 ) {
     MtsSwitchRow(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
-            Text(text, fontWeight = FontWeight.Bold)
+            Text(text, style = LocalTextStyle.current.emphasized())
             Text(explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

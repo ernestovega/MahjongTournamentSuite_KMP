@@ -27,15 +27,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.chipCaption
+import com.etologic.mahjongtournamentsuite.presentation.theme.chipNumber
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
@@ -114,40 +116,51 @@ internal fun PlayerRoundsStrip(
 private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Boolean) {
     val colors = MaterialTheme.colorScheme
     val pending = roundTable == null || (!now && roundTable.state == RoundTableState.PENDING)
+    val description = roundTable?.let { stringResource(Res.string.table_notice_where, round, it.tableId) } ?: stringResource(Res.string.round_n, round)
+    RoundTableChip(
+        caption = "R$round",
+        table = roundTable?.tableId?.toString() ?: "—",
+        now = now,
+        pending = pending,
+        modifier = Modifier.size(RoundCellWidth, RoundCellHeight).clearAndSetSemantics { contentDescription = description },
+    )
+}
+
+/**
+ * The chip of the table of a round: a small caption over the number of the table. The one chip of the strips of the
+ * Players list and of the history of the player panel. The round in play is green; on a row that is already green
+ * ([onSelection]) it is white instead. A round still to be drawn has only a thin border.
+ */
+@Composable
+internal fun RoundTableChip(caption: String, table: String, now: Boolean, pending: Boolean, modifier: Modifier = Modifier, onSelection: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
     val container = when {
+        now && onSelection -> Color.White
         now -> MtsTheme.colors.selection
         pending -> Color.Transparent
         else -> colors.surfaceContainerHighest
     }
     val content = when {
+        now && onSelection -> Color.Black
         now -> colors.onPrimary
         pending -> colors.onSurfaceVariant
         else -> colors.onSurface
     }
-    val description = roundTable?.let { stringResource(Res.string.table_notice_where, round, it.tableId) } ?: stringResource(Res.string.round_n, round)
     Surface(
         shape = MaterialTheme.shapes.small,
         color = container,
         contentColor = content,
         border = if (pending) BorderStroke(1.dp, colors.outlineVariant) else null,
-        modifier = Modifier.size(RoundCellWidth, RoundCellHeight).clearAndSetSemantics { contentDescription = description },
+        modifier = modifier,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(
-                "R$round",
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
+                caption,
+                style = MtsTheme.typography.chipCaption,
                 color = if (now) content else colors.onSurfaceVariant,
                 maxLines = 1,
             )
-            Text(
-                roundTable?.tableId?.toString() ?: "—",
-                style = MaterialTheme.typography.bodyLarge,
-                lineHeight = 18.sp,
-                fontWeight = if (pending) FontWeight.Normal else FontWeight.Bold,
-                maxLines = 1,
-            )
+            Text(table, style = MtsTheme.typography.chipNumber.emphasizedIf(!pending), maxLines = 1)
         }
     }
 }
@@ -169,8 +182,7 @@ internal fun TournamentPlayerHeader(
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = textAlign,
     )

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.LocalTextStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.DisposableEffect
@@ -24,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -268,7 +270,7 @@ private fun PreviewCard(tournament: Tournament, link: String, tableId: Int) {
                 Text(
                     TABLE_WORD,
                     color = Color.Black,
-                    fontWeight = FontWeight.Bold,
+                    style = LocalTextStyle.current.emphasized(),
                     fontSize = (unit.value * 1.4f).sp,
                     lineHeight = (unit.value * 1.5f).sp,
                     maxLines = 1,
@@ -297,7 +299,7 @@ private fun PreviewCard(tournament: Tournament, link: String, tableId: Int) {
                 Text(
                     tournamentName,
                     color = Color.Gray,
-                    fontWeight = FontWeight.Bold,
+                    style = LocalTextStyle.current.emphasized(),
                     fontSize = (unit.value * 0.95f).sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -321,7 +323,7 @@ private fun PreviewCard(tournament: Tournament, link: String, tableId: Int) {
                         Text(
                             link.mainSite(),
                             color = Color.Black,
-                            fontWeight = FontWeight.Bold,
+                            style = LocalTextStyle.current.emphasized(),
                             fontSize = (unit.value * 0.55f).sp,
                             lineHeight = (unit.value * 0.65f).sp,
                             maxLines = 1,
@@ -421,13 +423,12 @@ private fun TableQrProjectionContent(
                     ) {
                         ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 120.dp)
                         Spacer(Modifier.height(MtsTheme.spacing.lg))
-                        Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(tournamentName, style = titleStyle.emphasized(), color = colors.text, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                             Text(
                                 stringResource(Res.string.table_qr_hint),
                                 // In the text font, bold so it reads from the back of the room.
-                                style = MaterialTheme.typography.displayMedium.inTextFont(),
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.displayMedium.inTextFont().emphasized(),
                                 color = colors.text,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth().testTag("table_qr_projection_hint"),
@@ -440,7 +441,7 @@ private fun TableQrProjectionContent(
             } else {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg, Alignment.CenterVertically)) {
                     ProjectionLogo(organizerName.ifBlank { tournamentName }, logoUrl, organizerColor, 96.dp)
-                    Text(tournamentName, style = titleStyle, fontWeight = FontWeight.Bold, color = colors.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(tournamentName, style = titleStyle.emphasized(), color = colors.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Box(Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center) {
                         QrCode(link, Modifier.size(minOf(roomWidth, roomHeight * 0.7f)).testTag("table_qr_projection_code"), colors)
                     }
@@ -471,7 +472,7 @@ private fun ProjectionLogo(organizerName: String, logoUrl: String?, organizerCol
 private fun ProjectionHint(link: String, align: TextAlign, colors: ProjectionColors) {
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
         Spacer(Modifier.height(MtsTheme.spacing.sm))
-        Text(stringResource(Res.string.table_qr_hint), style = MaterialTheme.typography.headlineSmall.inTextFont(), fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.table_qr_hint), style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(), color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(MtsTheme.spacing.md))
         ProjectionSite(link, align, colors, wide = false)
     }
@@ -483,8 +484,8 @@ private fun ProjectionSite(link: String, align: TextAlign, colors: ProjectionCol
     // In the text font, which reads the address better than the font of the titles.
     val style = (if (wide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge).inTextFont()
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-        Text(stringResource(Res.string.table_qr_open_app), style = style, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
-        Text(link.mainSite(), style = style, fontWeight = FontWeight.Bold, color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(Res.string.table_qr_open_app), style = style.emphasized(), color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
+        Text(link.mainSite(), style = style.emphasized(), color = colors.text, textAlign = align, modifier = Modifier.fillMaxWidth())
     }
 }
 

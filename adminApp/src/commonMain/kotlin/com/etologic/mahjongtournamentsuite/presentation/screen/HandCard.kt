@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +53,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStat
 import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.focusRing
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -147,8 +148,7 @@ internal fun HandCard(
             Text(
                 text = if (wide) "$number" else "#$number",
                 modifier = (if (wide) Modifier.width(HandNumberWidth) else Modifier.padding(end = 8.dp)).then(toggle),
-                style = MaterialTheme.typography.titleSmall.inTextFont(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleSmall.inTextFont().emphasized(),
                 textAlign = if (wide) TextAlign.Center else TextAlign.Start,
                 color = colors.onSurfaceVariant,
             )
@@ -223,8 +223,7 @@ private fun HandSummary(hand: HandDraftState, seatPlayerIds: List<String>, seatN
             else -> {
                 Text(
                     text = nameOf(winner) + if (loser.isNotEmpty()) " ← ${nameOf(loser)}" else "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium.emphasized(),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -239,8 +238,7 @@ private fun HandSummary(hand: HandDraftState, seatPlayerIds: List<String>, seatN
         if (penalties > 0) {
             Text(
                 text = "P$penalties",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelMedium.emphasized(),
                 color = colors.tertiary,
             )
         }
@@ -256,7 +254,7 @@ private fun SeatValueColumn(value: String, total: String, muted: Boolean, modifi
         } else {
             Text(
                 text = value,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.bodyLarge.emphasized(),
                 color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                 maxLines = 1,
             )
@@ -540,8 +538,7 @@ private fun PenaltyEditorRow(
         } else {
             Text(
                 text = "P$penaltyNumber",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelLarge.emphasized(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
@@ -607,8 +604,7 @@ private fun SeatButton(
         }
         Text(
             text = label,
-            style = if (compactLabel) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            style = (if (compactLabel) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium).emphasizedIf(selected),
             color = tint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -81,7 +81,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -108,6 +107,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresent
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingSnapshot
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -962,8 +962,7 @@ private fun AlertName(name: String, unit: Dp, fontUnits: Float, centered: Boolea
         },
         fontSize = unit.fontSize(fontUnits),
         lineHeight = unit.fontSize(fontUnits * 1.1f),
-        fontWeight = FontWeight.Bold,
-        style = LocalTextStyle.current.copy(shadow = unit.textShadow()),
+        style = (LocalTextStyle.current.copy(shadow = unit.textShadow())).emphasized(),
         textAlign = if (centered) TextAlign.Center else TextAlign.Start,
         maxLines = if (centered) 3 else 2,
         overflow = TextOverflow.Ellipsis,

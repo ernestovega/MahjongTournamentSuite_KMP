@@ -255,7 +255,7 @@ data class MtsTypography(
         fun from(material: Typography): MtsTypography = MtsTypography(
             score = material.bodyMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum", textAlign = TextAlign.End),
             scoreLarge = material.headlineMedium.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
-            emphasis = material.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            emphasis = material.bodyMedium.emphasized(),
         )
     }
 }

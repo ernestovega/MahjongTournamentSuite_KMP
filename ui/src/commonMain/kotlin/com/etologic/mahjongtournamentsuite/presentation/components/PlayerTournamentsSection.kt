@@ -42,7 +42,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,6 +53,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.TableResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
@@ -257,7 +257,7 @@ private fun TournamentSummary(tournament: Tournament, standing: Standing?) {
                     )
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)) { append(place.rank.toString()) }
+                            withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight, color = MaterialTheme.colorScheme.onSurface)) { append(place.rank.toString()) }
                             append(" " + stringResource(Res.string.rank_of, place.of))
                         },
                         style = MaterialTheme.typography.bodyMedium.inTextFont(),
@@ -277,7 +277,7 @@ private fun SummaryValue(label: String, value: String) {
     Text(
         buildAnnotatedString {
             append("$label ")
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)) { append(value) }
+            withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight, color = MaterialTheme.colorScheme.onSurface)) { append(value) }
         },
         style = MaterialTheme.typography.bodyMedium.inTextFont(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,

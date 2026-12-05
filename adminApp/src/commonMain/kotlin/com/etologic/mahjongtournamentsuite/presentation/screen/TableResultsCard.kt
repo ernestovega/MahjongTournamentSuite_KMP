@@ -30,7 +30,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -94,14 +94,14 @@ internal fun TableResultsCard(
     val marks = seatMarksByPlayerId(editor.playerEastId, editor.playerSouthId, editor.playerWestId, editor.playerNorthId)
     val checks = scoreChecks(editor, seatIds, playerNamesById)
     // Names, total scores and table points share this style. The Gang of Three font is only for titles and selectors.
-    val bigNumberStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+    val bigNumberStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center).emphasized()
 
     // On a phone the summary (chicken hands, best hands) goes under the table, not above it.
     val compactCard = LocalCompactLayout.current
     SectionCard(
         title = title ?: stringResource(Res.string.players_results),
         header = header,
-        titleStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+        titleStyle = MaterialTheme.typography.headlineSmall.emphasized(),
         subtitle = if (!editor.hasCompleteSeatPositions) stringResource(Res.string.seat_positions_first) else null,
         verticalSpacing = MtsTheme.spacing.md,
         centerTitle = true,
@@ -415,8 +415,7 @@ private fun ScoreCheckMark(check: ScoreCheck) {
         is ScoreCheck.Penalty -> HintTooltip(check.hint.asString()) {
             Text(
                 signedText(check.amount),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyMedium.emphasized(),
                 color = MtsTheme.colors.scoreWarning,
                 maxLines = 1,
             )

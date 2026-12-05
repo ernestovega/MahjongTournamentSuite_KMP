@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.TableRestaurant
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +37,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackg
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -269,7 +270,7 @@ private fun ScoreSheetPreview(tournament: Tournament, perTable: Boolean, emaLogo
                     Modifier.offset(pt * (sheet.boxesLeft + 21f), pt * boxTop).size(pt * 34f, pt * 20f),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("1", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = textSize(14f), lineHeight = textSize(15f))
+                    Text("1", color = Color.Black, style = LocalTextStyle.current.emphasized(), fontSize = textSize(14f), lineHeight = textSize(15f))
                 }
             }
         }

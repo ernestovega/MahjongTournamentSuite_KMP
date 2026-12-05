@@ -33,8 +33,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,7 +62,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -119,6 +116,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollA
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileTopBarButton
@@ -142,7 +140,9 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPre
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.sync.TournamentListPoll
 import com.etologic.mahjongtournamentsuite.presentation.sync.waitOrUntilHidden
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -982,9 +982,8 @@ private fun CompactTournamentCard(
     onEdit: () -> Unit,
 ) {
     val accent = tournament.primaryColor.toTournamentColorOrNull() ?: MaterialTheme.colorScheme.primary
-    Card(
+    MtsCard(
         modifier = modifier.entrance().fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         onClick = onClick,
         enabled = enabled,
     ) {
@@ -1018,8 +1017,7 @@ private fun CompactTournamentCard(
                     TournamentStatusLabel(tournament)
                     Text(
                         text = tournament.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyLarge.emphasized(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1044,7 +1042,7 @@ private fun CompactTournamentCard(
                                 append(tournament.playersLabel())
                                 if (tournament.shortName.isNotBlank()) {
                                     append("  ·  ")
-                                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = accent)) { append(tournament.shortName) }
+                                    withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight, color = accent)) { append(tournament.shortName) }
                                 }
                             },
                             style = MaterialTheme.typography.labelLarge,
@@ -1135,8 +1133,7 @@ private fun RowScope.HeaderCell(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelLarge.emphasized(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = if (width != null) Modifier.width(width) else Modifier.weight(weight).widthIn(min = minWidth),
         maxLines = maxLines,
@@ -1208,8 +1205,7 @@ private fun TournamentStatusLabel(tournament: Tournament, modifier: Modifier = M
     val color = status.color()
     Text(
         text = stringResource(status.label),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.labelMedium.emphasized(),
         color = color,
         textAlign = TextAlign.Center,
         maxLines = 2,

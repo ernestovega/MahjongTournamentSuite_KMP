@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -39,6 +38,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberCopyTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import kotlinx.coroutines.delay
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.copied_to_clipboard
@@ -137,10 +137,10 @@ fun CopyableText(
     style: TextStyle = MaterialTheme.typography.bodySmall,
     color: Color = Color.Unspecified,
     fontFamily: FontFamily? = null,
-    fontWeight: FontWeight? = null,
+    emphasized: Boolean = false,
 ) {
     CopyOnClick(value = value, kind = kind, modifier = modifier) {
-        Text(text, modifier = textModifier, style = style, color = color, fontFamily = fontFamily, fontWeight = fontWeight)
+        Text(text, modifier = textModifier, style = style.emphasizedIf(emphasized), color = color, fontFamily = fontFamily)
     }
 }
 
