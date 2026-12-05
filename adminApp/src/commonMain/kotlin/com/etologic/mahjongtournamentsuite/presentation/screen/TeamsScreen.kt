@@ -508,31 +508,26 @@ fun TeamsScreen(
                                                 }
                                             }
                                         }
-                                        if (compact) {
-                                            FocusedIconButton(
-                                                onClick = { editingTeamId = team.id },
-                                                focusRequester = editFocusRequesters[index],
-                                            ) { Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit)) }
-                                        } else {
-                                            FocusedButton(
-                                                onClick = { editingTeamId = team.id },
-                                                focusRequester = editFocusRequesters[index],
-                                                buttonModifier = Modifier.onPreviewKeyEvent { event ->
-                                                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                                    when (event.key) {
-                                                        Key.DirectionUp -> {
-                                                            editFocusRequesters.getOrNull(index - 1)?.requestFocus()
-                                                            true
-                                                        }
-                                                        Key.DirectionDown -> {
-                                                            editFocusRequesters.getOrNull(index + 1)?.requestFocus()
-                                                            true
-                                                        }
-                                                        else -> false
+                                        // The pencil on every window size, as on the teams of Players (Ernesto, 2026-12-05).
+                                        // Up and down move between the pencils of the rows.
+                                        FocusedIconButton(
+                                            onClick = { editingTeamId = team.id },
+                                            focusRequester = editFocusRequesters[index],
+                                            buttonModifier = Modifier.onPreviewKeyEvent { event ->
+                                                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                                when (event.key) {
+                                                    Key.DirectionUp -> {
+                                                        editFocusRequesters.getOrNull(index - 1)?.requestFocus()
+                                                        true
                                                     }
-                                                },
-                                            ) { ButtonText(stringResource(Res.string.edit)) }
-                                        }
+                                                    Key.DirectionDown -> {
+                                                        editFocusRequesters.getOrNull(index + 1)?.requestFocus()
+                                                        true
+                                                    }
+                                                    else -> false
+                                                }
+                                            },
+                                        ) { Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit)) }
                                     }
                                     DataTableDivider()
                                 }

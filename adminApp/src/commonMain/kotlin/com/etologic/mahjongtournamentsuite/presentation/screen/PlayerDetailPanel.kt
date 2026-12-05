@@ -357,7 +357,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (now) colors.primary else Color.Transparent, MaterialTheme.shapes.small)
+            .background(if (now) MtsTheme.colors.selection else Color.Transparent, MaterialTheme.shapes.small)
             .padding(vertical = 8.dp, horizontal = 4.dp)
             .testTag(PlayerRoundHistoryTag),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

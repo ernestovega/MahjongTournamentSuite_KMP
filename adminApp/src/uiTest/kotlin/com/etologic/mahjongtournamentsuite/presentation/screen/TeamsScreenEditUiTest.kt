@@ -8,6 +8,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -190,7 +191,7 @@ class TeamsScreenEditUiTest {
             teams = listOf(TournamentTeam(id = 1, name = "Aces", playerIds = listOf(1, 2, 3, 4)), TournamentTeam(id = 2, name = "Bees", playerIds = listOf(5, 6, 7, 8)))
         }
         show(server)
-        val edit = onAllNodes(hasClickAction() and hasText("Edit"))
+        val edit = onAllNodes(hasClickAction() and hasContentDescription("Edit"))
         edit[0].requestFocus()
         edit[0].performKeyInput { pressKey(Key.DirectionDown) }
         waitForIdle()

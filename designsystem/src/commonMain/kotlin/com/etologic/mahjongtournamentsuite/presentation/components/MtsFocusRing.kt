@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsInputModality
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 
 /*
  * The pink keyboard focus ring, and the chips, tabs and segmented buttons that draw it. Material's own focus layer is
@@ -88,10 +89,11 @@ fun MtsFilterChip(
     trailingIcon: @Composable (() -> Unit)? = null,
     shape: Shape = FilterChipDefaults.shape,
     // Unselected: filled like a card, lighter than the page, so it never looks transparent. Selected: the green of a
-    // filled button, so the choice stands out (Ernesto, 27-nov-2026).
+    // filled button, so the choice stands out (Ernesto, 27-nov-2026); the darker green of the top bar in the dark theme
+    // (Ernesto, 2026-12-05).
     colors: SelectableChipColors = FilterChipDefaults.filterChipColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedContainerColor = MtsTheme.colors.selection,
         selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
         selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
         selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
@@ -129,7 +131,7 @@ fun MtsInputChip(
     trailingIcon: @Composable (() -> Unit)? = null,
     shape: Shape = InputChipDefaults.shape,
     colors: SelectableChipColors = InputChipDefaults.inputChipColors(
-        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedContainerColor = MtsTheme.colors.selection,
         selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
         selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
         selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
@@ -182,7 +184,7 @@ fun SingleChoiceSegmentedButtonRowScope.MtsSegmentedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: SegmentedButtonColors = SegmentedButtonDefaults.colors(
-        activeContainerColor = MaterialTheme.colorScheme.primary,
+        activeContainerColor = MtsTheme.colors.selection,
         activeContentColor = MaterialTheme.colorScheme.onPrimary,
     ),
     border: BorderStroke = SegmentedButtonDefaults.borderStroke(colors.activeBorderColor),

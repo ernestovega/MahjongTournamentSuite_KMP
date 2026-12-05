@@ -31,7 +31,7 @@ class TeamEditTest : AdminE2eTest() {
         }
         c.clickButton("Teams")
         c.waitForText("Tournament teams")
-        // A phone shows a pencil, a wide screen a button: both are the first "Edit".
+        // Every window size shows a pencil: the first "Edit".
         c.onAllNodes((hasContentDescription("Edit") or hasText("Edit")) and hasClickAction()).onFirst().performClick()
         c.waitForText("Edit team 1")
     }

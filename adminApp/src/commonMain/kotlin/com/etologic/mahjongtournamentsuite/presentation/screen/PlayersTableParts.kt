@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
@@ -114,7 +115,7 @@ private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Bool
     val colors = MaterialTheme.colorScheme
     val pending = roundTable == null || (!now && roundTable.state == RoundTableState.PENDING)
     val container = when {
-        now -> colors.primary
+        now -> MtsTheme.colors.selection
         pending -> Color.Transparent
         else -> colors.surfaceContainerHighest
     }
