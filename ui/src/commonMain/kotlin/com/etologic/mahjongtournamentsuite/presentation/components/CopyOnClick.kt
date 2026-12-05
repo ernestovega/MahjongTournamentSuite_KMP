@@ -44,6 +44,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberCopyTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import kotlinx.coroutines.delay
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -192,8 +193,7 @@ fun BottomNotice(text: String, modifier: Modifier = Modifier, icon: ImageVector?
                 icon?.let { Icon(it, contentDescription = null, Modifier.size(if (large) 28.dp else 20.dp), tint = MaterialTheme.colorScheme.inversePrimary) }
                 Text(
                     text = text,
-                    style = if (large) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (large) FontWeight.Bold else null,
+                    style = if (large) MaterialTheme.typography.titleMedium.emphasized() else MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

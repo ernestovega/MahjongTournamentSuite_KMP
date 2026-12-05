@@ -8,22 +8,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.WindWithName
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 
 /** The least height of a choice: a big target for a finger (UX review for older players, 5-dic-2026). */
@@ -50,8 +51,7 @@ internal fun PlayerChoiceButton(
     val number: @Composable (Color) -> Unit = { ink ->
         Text(
             playerNumber(slot),
-            style = MaterialTheme.typography.titleMedium.inTextFont(),
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
             color = if (selected) ink else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -97,7 +97,7 @@ internal fun ChoiceButton(
 ) {
     ChoiceSurface(selected, modifier, onClick) {
         icon()
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.inTextFont(), fontWeight = FontWeight.Bold, color = color)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(), color = color)
     }
 }
 
@@ -110,12 +110,12 @@ private fun ChoiceSurface(
     content: @Composable androidx.compose.foundation.layout.RowScope.(ink: Color) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
+    MtsCard(
         modifier = modifier.fillMaxWidth().heightIn(min = ChoiceMinHeight),
-        shape = MaterialTheme.shapes.medium,
-        color = if (selected) colors.primaryContainer else colors.surface,
+        style = MtsCardStyle.Outlined,
         border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outlineVariant),
+        containerColor = if (selected) colors.primaryContainer else colors.surface,
+        onClick = onClick,
     ) {
         val ink = if (selected) colors.onPrimaryContainer else colors.onSurface
         Row(

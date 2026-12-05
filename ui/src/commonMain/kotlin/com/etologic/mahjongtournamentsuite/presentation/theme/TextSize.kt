@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -24,7 +25,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -128,8 +128,8 @@ fun TextSizeSelector(modifier: Modifier = Modifier) {
                         Text(
                             "A",
                             modifier = Modifier.clearAndSetSemantics { contentDescription = label },
+                            style = LocalTextStyle.current.emphasized(),
                             fontSize = (LETTER_SIZES[index] / fontScale).sp,
-                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                         )
                     },

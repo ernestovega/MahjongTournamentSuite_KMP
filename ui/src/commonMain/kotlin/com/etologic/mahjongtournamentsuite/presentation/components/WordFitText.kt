@@ -48,6 +48,7 @@ fun WordFitText(
             if (constraints.hasBoundedWidth && constraints.maxWidth > 0 && style.fontSize.isSp) {
                 var size = style.fontSize.value
                 fun longest(at: Float) = words.maxOfOrNull { measurer.measure(it, measured.copy(fontSize = at.sp), maxLines = 1, softWrap = false).size.width } ?: 0
+
                 // With a limit of lines, the whole text must also fit in them, so a name ends in "…" only at the least size.
                 fun tooManyLines(at: Float) = maxLines != Int.MAX_VALUE &&
                     measurer.measure(text, measured.copy(fontSize = at.sp), constraints = Constraints(maxWidth = constraints.maxWidth), maxLines = maxLines).hasVisualOverflow
