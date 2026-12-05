@@ -20,11 +20,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -180,8 +180,7 @@ private fun StandingLine(icon: Painter, rank: Int, title: StringResource, detail
             // The number is at the left, so the icons stay aligned whatever the number of digits.
             Text(
                 "$rank",
-                style = MaterialTheme.typography.titleSmall.inTextFont(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleSmall.inTextFont().emphasized(),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Icon(icon, contentDescription = name, Modifier.size(20.dp), tint = standingColor(rank))

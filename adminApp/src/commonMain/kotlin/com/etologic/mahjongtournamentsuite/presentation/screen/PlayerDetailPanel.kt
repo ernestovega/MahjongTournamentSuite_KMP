@@ -59,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_has
@@ -168,7 +169,7 @@ internal fun PlayerDetailContent(
                 Text(
                     player?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned),
                     // The name in the text font, as in the list: the display font of the titles reads badly in a name.
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 22.sp, lineHeight = 28.sp).emphasized(),
+                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -370,22 +371,14 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             modifier = Modifier.width(32.dp),
             textAlign = TextAlign.Center,
         )
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = when {
-                now -> Color.White
-                pending -> Color.Transparent
-                else -> colors.surfaceContainerHighest
-            },
-            contentColor = if (now) Color.Black else colors.onSurface,
-            border = if (pending) BorderStroke(1.dp, colors.outlineVariant) else null,
+        RoundTableChip(
+            caption = stringResource(Res.string.table).uppercase(),
+            table = roundTable.tableId.toString(),
+            now = now,
+            pending = pending,
+            onSelection = true,
             modifier = Modifier.size(56.dp, 40.dp),
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(stringResource(Res.string.table).uppercase(), style = MaterialTheme.typography.labelSmall, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1)
-                Text(roundTable.tableId.toString(), style = MaterialTheme.typography.bodyLarge.emphasized(), lineHeight = 18.sp, maxLines = 1)
-            }
-        }
+        )
         FlowRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

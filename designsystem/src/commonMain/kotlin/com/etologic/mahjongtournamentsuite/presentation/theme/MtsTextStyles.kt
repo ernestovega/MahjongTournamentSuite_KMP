@@ -1,7 +1,12 @@
 package com.etologic.mahjongtournamentsuite.presentation.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 /**
  * The one weight of a text that stands out in the suite: bold. A name, a total, a small title or a label that must be
@@ -16,3 +21,24 @@ fun TextStyle.emphasized(): TextStyle = copy(fontWeight = MtsEmphasizedWeight)
 
 /** This style emphasized only when [emphasized] is true, for a line that stands out only in one state (the own row, the winner). */
 fun TextStyle.emphasizedIf(emphasized: Boolean): TextStyle = if (emphasized) emphasized() else this
+
+/** Code, ids and stack traces: the small body text in a font of equal widths. */
+val MtsTypography.code: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+
+/**
+ * The smallest text of the suite: the word above the number of a chip (the round of a table strip, "TABLE"). Only in
+ * chips of a fixed size; any other small text is `labelSmall`.
+ */
+val MtsTypography.chipCaption: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp)
+
+/** The number of a chip of a fixed size (a table of a round): the large body text, with tight lines. */
+val MtsTypography.chipNumber: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.typography.bodyLarge.copy(lineHeight = 18.sp)

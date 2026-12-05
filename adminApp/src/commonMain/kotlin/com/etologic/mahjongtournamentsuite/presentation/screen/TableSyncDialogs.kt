@@ -95,6 +95,7 @@ internal fun TableUpdatesDialog(
 
     TrackedDialog("TableUpdated") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(if (notices.size == 1) Res.string.table_updated else Res.string.tables_updated)) },

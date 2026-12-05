@@ -135,6 +135,7 @@ internal fun EmaPlayerDeletesConfirmDialog(
     LaunchedEffect(Unit) { cancelFocus.requestFocus() }
     TrackedDialog("DeletePlayersConfirm") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!busy) onDismiss() },
             title = { MtsDialogTitle(stringResource(Res.string.ema_players_delete_confirm_title)) },
@@ -194,6 +195,7 @@ internal fun EmaPlayerDeletesResultDialog(results: List<EmaPlayerDeleteResult>, 
     val failed = results.filter { it.outcome == EmaPlayerDeleteOutcome.FAILED }
     TrackedDialog("DeletePlayersDone") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = { MtsDialogTitle(stringResource(if (failed.isEmpty()) Res.string.dialog_done_title else Res.string.ema_players_delete_partial_title)) },

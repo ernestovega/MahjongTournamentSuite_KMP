@@ -126,6 +126,7 @@ fun CreditsTopBarButton(onClick: () -> Unit) {
 private fun CreditsDialog(credits: List<Credit>, onDismiss: () -> Unit) {
     TrackedDialog("Credits") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
             title = {

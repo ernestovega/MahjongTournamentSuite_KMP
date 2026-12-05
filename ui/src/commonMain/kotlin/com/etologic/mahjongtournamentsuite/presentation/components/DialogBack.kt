@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,6 +25,12 @@ expect fun DialogBackHandler(dismissOnBack: Boolean = true, onDismiss: () -> Uni
 /**
  * The `AlertDialog` of Material 3, with the back of [DialogBackHandler]. The screens use this one, so the browser
  * back closes the dialog on the web too.
+ *
+ * Its text always scrolls (Ernesto, 2026-12-05): with large letters, a small phone or both, a dialog never cuts its
+ * text or squeezes its buttons, it scrolls. The text goes in [dialogVerticalScroll] on its own, so a dialog needs
+ * nothing for it. A dialog whose text scrolls by itself (a lazy list, its own `verticalScroll`, buttons in the content)
+ * says so with [textScrolls] = true or `confirmButton = ButtonsInContent`, because a scroll inside another one in the
+ * same direction cannot be measured. `DialogScrollButtonsConventionTest` checks both.
  */
 @Composable
 fun AlertDialog(
@@ -41,13 +48,19 @@ fun AlertDialog(
     textContentColor: Color = AlertDialogDefaults.textContentColor,
     tonalElevation: Dp = AlertDialogDefaults.TonalElevation,
     properties: DialogProperties = DialogProperties(),
+    textScrolls: Boolean = false,
 ) {
     DialogBackHandler(properties.dismissOnBackPress, onDismissRequest)
-    // With the buttons inside the content, the space that Material keeps under the text for them goes to the content.
-    val content = if (confirmButton === ButtonsInContent && dismissButton == null && text != null) {
-        { Box(Modifier.intoButtonSpace()) { text() } }
-    } else {
-        text
+    val content: (@Composable () -> Unit)? = when {
+        text == null -> null
+        // With the buttons inside the content, the space that Material keeps under the text for them goes to the content.
+        confirmButton === ButtonsInContent && dismissButton == null -> {
+            { Box(Modifier.intoButtonSpace()) { text() } }
+        }
+        textScrolls || confirmButton === ButtonsInContent -> text
+        else -> {
+            { Column(Modifier.dialogVerticalScroll()) { text() } }
+        }
     }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismissRequest,

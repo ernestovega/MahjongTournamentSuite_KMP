@@ -73,6 +73,7 @@ fun FoodScopeDialog(
     val ready = !question.askProfile || toProfile != null
     TrackedDialog("FoodScope") {
         AlertDialog(
+            textScrolls = true,
             modifier = Modifier.appFocusGroup().testTag(FOOD_SCOPE_TAG),
             onDismissRequest = onDismiss,
             title = {

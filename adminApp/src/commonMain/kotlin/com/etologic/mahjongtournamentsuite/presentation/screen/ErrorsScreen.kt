@@ -88,6 +88,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.screenListPad
 import com.etologic.mahjongtournamentsuite.presentation.presenter.ErrorsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.code
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -619,9 +620,7 @@ private fun ErrorGroupDialog(
                             SelectionContainer {
                                 Text(
                                     loaded.stackTrace.ifBlank { stringResource(Res.string.errors_no_stack) },
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
+                                    style = MtsTheme.typography.code,
                                 )
                             }
                             Text(stringResource(Res.string.errors_recent_reports), style = MaterialTheme.typography.titleSmall)

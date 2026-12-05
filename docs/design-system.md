@@ -70,11 +70,47 @@ In `designsystem/.../presentation/components`:
 | `Modifier.scrollIndicators`, `verticalScrollWithIndicators`, `horizontalScrollWithIndicators` | The fading edges and the scrollbar of every list (shown while scrolling) (see below). |
 | `MtsCheckboxRow`, `MtsSwitchRow`, `MtsRadioRow` | A checkbox, switch or radio button with its text, where the whole line is the control (see the rules). |
 | `ButtonText` | The text of a button, drawn in capitals. Screen readers and tests get the text as written. |
+| `MtsCard`, `MtsCardStyle`, `MtsCardDefaults` | The one card of the suite (see "One card, one notice, one bold"). |
+| `MtsNotice`, `MtsNoticeTone` | A notice in a colored box: icon, text and an optional button (info, neutral, warning, error). |
 
 `MtsCatalog` (same folder as the tokens) shows them all. Open its previews in the IDE, or in the admin app: an administrator opens
 **DEV > Design system** in the top bar of the tournament list (`DesignSystemRoute`).
 
 ## Rules
+
+### One card, one notice, one bold
+
+Ernesto, 2026-12-05. Until then each screen drew its own card: 36 Material cards and some 25 `Surface` boxes, each with
+its own color, shadow, corners or border, and 285 texts with a weight or a size of their own in 99 combinations
+(SemiBold here, Bold there, Medium elsewhere, 9, 10 or 12 sp...). A change of the look had to be made in some 50 places.
+Now:
+
+- **Cards**: `MtsCard(style = ...)`. The style says what the card is, and the design system decides its color, shadow,
+  corners and border:
+  - `Raised` (default): a card on the screen background (white in light mode, 2 dp shadow): a section, a tournament, a
+    player of a list, a side panel. `SectionCard` (ui) is a `Raised` card with a title.
+  - `Flat`: the same without the shadow, inside a dialog or another card.
+  - `Inset`: a lighter box inside a card, to group a few lines.
+  - `Outlined`: a box with a thin border on the color around it: a list inside a dialog.
+  - `Plain`: the rows of a reference list on the page color (combinations, penalties).
+  - `Tile`: a small see-through grey box inside a card, for one figure or one record.
+  - `border` only takes `MtsCardDefaults.ownBorder()` (the own player, team or seat) or `accentBorder(color)` (a state).
+    `containerColor` only takes a color of the theme that shows a state (medals, the own registration). `onClick` makes
+    the whole card the button; a busy card keeps its look.
+- **Notices**: `MtsNotice(text, tone, icon, action)`: every banner or warning box. `InfoNotice` (ui) is the neutral one
+  with the ⓘ.
+- **Bold**: there is one weight for a text that stands out, `MtsEmphasizedWeight` (bold). Write
+  `style = MaterialTheme.typography.titleSmall.emphasized()` or `.emphasizedIf(condition)`, never `fontWeight =`.
+  Inside an annotated text or a canvas, `SpanStyle(fontWeight = MtsEmphasizedWeight)`.
+- **Sizes**: every text size comes from the type scale (`MaterialTheme.typography`, `MtsTheme.typography`: `score`,
+  `scoreLarge`, `emphasis`, `code`, `chipCaption`, `chipNumber`), never a literal `12.sp`. A new size is a new role here,
+  with a name that says where it goes.
+- `DesignSystemConventionTest` (ui, jvmTest) fails on a Material `Card`, a `Surface` with the corners of a card, a
+  `fontWeight` or a literal `.sp` outside the design system. Its short `allowed` list holds the screens projected in
+  the room or drawn into a shared image, the charts and the toasts, each with its reason. Its `pending` list holds files
+  that other work is changing at the moment; it only shrinks.
+- Before writing a new composable that draws a box, a chip or a styled text, look in `designsystem` and in `ui`: if one
+  is almost the same, use it or give it a parameter. Two copies with small differences are a bug.
 
 - No `Color(0x...)` outside the theme package. A color with a meaning gets a token in `MtsColors`.
 - No `RoundedCornerShape(...)` outside the theme package. Use `MaterialTheme.shapes` or `MtsTheme.shapes`.
@@ -126,6 +162,11 @@ Ernesto's rule of 2026-11-19 (it replaces the scrollbars that showed only while 
   when the content scrolls) in the confirm slot, and the dismiss slot stays empty, because Material puts it on the same
   line. A calendar goes in `MtsDatePickerDialog`. `DialogScrollButtonsConventionTest` (ui) fails on a dialog that breaks
   this.
+- **Every dialog and screen scrolls** (Ernesto, 2026-12-05): with large letters, a small phone or both, nothing is cut
+  and no button is squeezed. The `AlertDialog` of `ui` puts its text in `dialogVerticalScroll` by itself; a dialog
+  whose text has its own scroll says `textScrolls = true` (or `confirmButton = ButtonsInContent`), because two scrolls
+  in the same direction cannot be measured. Every `ScreenColumn` is `scrollable = true` or holds the list that scrolls.
+  `DefensiveScrollConventionTest` (ui) checks both.
 - **Dialogs too**: the scrolling content of an AlertDialog reaches both sides of the dialog and keeps the 24 dp margins
   inside the scroll (`Modifier.dialogVerticalScroll()`, `inDialog = true` on `ScrollableColumnWithScrollbar` /
   `LazyColumnWithScrollbar`, or `dialogFullBleed()` with `dialogListPadding()` on a lazy list). The scrollbar goes over

@@ -678,7 +678,7 @@ private fun ClockLinkCard(
     modifier: Modifier,
     onOpen: () -> Unit,
 ) {
-    Card(title = stringResource(Res.string.round_control_clock), info = null, modifier = modifier) {
+    RoundControlSection(title = stringResource(Res.string.round_control_clock), info = null, modifier = modifier) {
         ClockTimeRow(state, remaining, finished)
         if (!state.isStarted && startBlockedBy != null) {
             Text(
@@ -741,7 +741,7 @@ private fun ClockCard(
     controller: RoundTimerController,
 ) {
     val canClock = state.canControl && !state.isOffline
-    Card(
+    RoundControlSection(
         title = stringResource(Res.string.round_control_clock),
         info = stringResource(Res.string.round_control_clock_help),
         modifier = modifier,
@@ -829,7 +829,7 @@ private fun PlayersCard(
     modifier: Modifier,
     onChange: (RoundControlChange) -> Unit,
 ) {
-    Card(title = stringResource(Res.string.round_control_players), info = null, modifier = modifier) {
+    RoundControlSection(title = stringResource(Res.string.round_control_players), info = null, modifier = modifier) {
         val handsGroup: @Composable (Modifier) -> Unit = { groupModifier ->
             LabeledModes(
                 label = stringResource(Res.string.round_control_hands),
@@ -878,7 +878,7 @@ private fun TablesCard(
     scrollTo: Int? = null,
     onScrolled: () -> Unit = {},
 ) {
-    Card(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth(), infoFirst = true) {
+    RoundControlSection(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth(), infoFirst = true) {
         when {
             tables == null -> AppLoadingCompact()
             tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables))
@@ -1158,7 +1158,7 @@ private fun ModeRadios(
  * [infoFirst]. Its titles go in bold.
  */
 @Composable
-private fun Card(title: String, info: String?, modifier: Modifier, infoFirst: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+private fun RoundControlSection(title: String, info: String?, modifier: Modifier, infoFirst: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     SectionCard(
         modifier = modifier,
         title = title,
