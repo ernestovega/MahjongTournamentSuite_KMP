@@ -111,6 +111,8 @@ Now:
   list of files "to do later". A text that must shrink to stay whole uses `FitNumber`, `NameText` or `fittedAutoSize`.
 - Before writing a new composable that draws a box, a chip or a styled text, look in `designsystem` and in `ui`: if one
   is almost the same, use it or give it a parameter. Two copies with small differences are a bug.
+- Every regular audit runs `scripts/find-duplicates.py` and the convention tests, and checks this page against the
+  code (docs/audit.md, "Repeated code and the design system").
 
 - No `Color(0x...)` outside the theme package. A color with a meaning gets a token in `MtsColors`.
 - No `RoundedCornerShape(...)` outside the theme package. Use `MaterialTheme.shapes` or `MtsTheme.shapes`.

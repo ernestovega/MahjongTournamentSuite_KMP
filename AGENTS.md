@@ -240,6 +240,8 @@ Apply these rules to every new or changed dialog:
 - Before writing a composable that draws a box, a chip, a row or a styled text, search `designsystem` and `ui` for one
   that is almost the same and reuse or extend it. Two copies with small differences are a bug.
 - `DesignSystemConventionTest` (ui jvmTest) guards this. See docs/design-system.md, "One card, one notice, one bold".
+- `python3 scripts/find-duplicates.py` lists blocks repeated across files and composables with the same name in more
+  than one file. Run it before adding UI, and every regular audit goes through its report (docs/audit.md).
 
 ## One Lit Area Per Control
 
