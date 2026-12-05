@@ -31,12 +31,9 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,12 +55,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import androidx.compose.ui.platform.LocalDensity
@@ -84,6 +83,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsVie
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduceMotion
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
@@ -254,8 +254,7 @@ private fun HandHistory(
     val title: @Composable () -> Unit = {
         Text(
             stringResource(Res.string.stat_hands),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall.emphasized(),
             textAlign = TextAlign.Center,
         )
     }
@@ -332,11 +331,10 @@ private fun HandCard(view: PlayerTournamentView, table: PlayerTable, hand: Table
     val glow = rememberHandGlow(hand.handId, change)
     val base = MaterialTheme.colorScheme.surfaceContainerHigh
     val accent = handGlowColor(hand.handId, change)
-    Card(
+    MtsCard(
         Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = lerp(base, accent.copy(alpha = 0.35f).compositeOver(base), glow)),
+        containerColor = lerp(base, accent.copy(alpha = 0.35f).compositeOver(base), glow),
         border = if (glow > 0f) BorderStroke(2.dp, accent.copy(alpha = glow)) else null,
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         // The hand number is in a narrow column at the start, centered on the whole card. The dividers stay in
         // the content column, so they do not cross the column of the number.
@@ -475,8 +473,7 @@ private val ScoreColumnWidth = 80.dp
 private fun HandNumber(handId: Int) {
     Text(
         "#$handId",
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.bodyLarge.emphasized(),
     )
 }
 
@@ -497,8 +494,7 @@ private fun ScoreValue(text: String, color: Color, small: Boolean = false, withP
     ) {
         FitNumber(
             text,
-            style = (if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).inTextFont().tight(),
-            fontWeight = FontWeight.Bold,
+            style = ((if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).inTextFont().tight()).emphasized(),
             color = color,
         )
         if (withPoints) {
@@ -533,8 +529,7 @@ private fun WinTypePill(selfDraw: Boolean) {
             // A self-draw says who pays: all the others (UX review for older players, 5-dic-2026).
             stringResource(if (selfDraw) Res.string.hand_self_pick_all_pay else Res.string.hand_draw),
             // The text font, as the player who discarded: the decorative font looked too heavy here (Ernesto, 2026-11-25).
-            style = MaterialTheme.typography.bodyMedium.inTextFont(),
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(),
             color = accent,
         )
     }
@@ -596,8 +591,7 @@ private fun RoundClockLine(tournament: Tournament, roundId: Int) {
             Text(
                 text,
                 Modifier.testTag("round-clock").semantics { contentDescription = description },
-                style = MaterialTheme.typography.headlineSmall.inTextFont(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
                 color = color,
             )
         }
@@ -632,19 +626,19 @@ private fun RoundStartLine(tournament: Tournament, roundId: Int) {
     }
     // An informative card in blue, like the yellow notice of the hand buttons but calmer (Ernesto, 2026-11-26).
     val accent = MtsTheme.colors.info
-    Surface(
+    MtsCard(
         Modifier.fillMaxWidth().testTag("round-start"),
-        shape = MaterialTheme.shapes.medium,
-        color = accent.copy(alpha = 0.16f).compositeOver(MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, accent),
+        style = MtsCardStyle.Flat,
+        containerColor = accent.copy(alpha = 0.16f).compositeOver(MaterialTheme.colorScheme.surface),
+        border = MtsCardDefaults.accentBorder(accent),
     ) {
         Row(
-            Modifier.padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.md),
+            Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
         ) {
             Icon(Icons.Default.Schedule, contentDescription = null, Modifier.size(24.dp), tint = accent)
-            Text(text, style = MaterialTheme.typography.titleMedium.inTextFont(), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(text, style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(), textAlign = TextAlign.Center)
         }
     }
 }

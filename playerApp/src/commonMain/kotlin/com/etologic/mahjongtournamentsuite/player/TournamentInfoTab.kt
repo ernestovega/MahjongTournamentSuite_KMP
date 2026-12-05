@@ -21,8 +21,6 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Timeline
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +33,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
@@ -46,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.StatGrid
@@ -53,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedTime
@@ -198,7 +197,7 @@ private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
             ) {
                 OrganizationLogo(organizer, size = 48.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(organizer.name, style = MaterialTheme.typography.titleMedium.inTextFont(), fontWeight = FontWeight.SemiBold)
+                    Text(organizer.name, style = MaterialTheme.typography.titleMedium.inTextFont().emphasized())
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (organizer.country.isNotBlank()) CountryFlag(code = organizer.country, width = 16.dp)
                         val type = stringResource(
@@ -226,11 +225,7 @@ private fun ContactCard(email: String) {
 
 @Composable
 private fun InfoCard(title: String, icon: ImageVector, content: @Composable () -> Unit) {
-    Card(
-        Modifier.entrance().fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
+    MtsCard(Modifier.entrance().fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // The icon is on the left of the title. The pair is centered.
             Row(
@@ -241,8 +236,7 @@ private fun InfoCard(title: String, icon: ImageVector, content: @Composable () -
                 Icon(icon, contentDescription = null, Modifier.size(28.dp), tint = MtsTheme.colors.link)
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge.emphasized(),
                     textAlign = TextAlign.Center,
                 )
             }
@@ -312,8 +306,7 @@ fun TournamentSchedule(tournament: Tournament, modifier: Modifier = Modifier) {
                         .clip(MaterialTheme.shapes.small)
                         .background(colors.secondaryContainer)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium.emphasized(),
                     textAlign = TextAlign.Center,
                 )
                 entries.forEachIndexed { index, entry ->
@@ -332,8 +325,7 @@ fun TournamentSchedule(tournament: Tournament, modifier: Modifier = Modifier) {
                         )
                         Text(
                             start ?: "-",
-                            style = textStyle,
-                            fontWeight = FontWeight.SemiBold,
+                            style = textStyle.emphasized(),
                             maxLines = 1,
                         )
                     }

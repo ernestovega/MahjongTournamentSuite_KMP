@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,6 +43,7 @@ import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.TableStatistics
 import com.etologic.mahjongtournamentsuite.domain.usecase.PlayerProfile
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.PlaceholderNames
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
@@ -167,7 +167,7 @@ fun StatRow(label: String, value: String, modifier: Modifier = Modifier, onClick
         ) {
             Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
-            Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+            Text(value, style = MaterialTheme.typography.bodyLarge.emphasized())
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -211,7 +211,7 @@ fun LineChart(series: List<Pair<String, List<Int>>>, modifier: Modifier = Modifi
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Canvas(Modifier.width(12.dp).height(12.dp)) { drawCircle(colors[index % colors.size]) }
                     Spacer(Modifier.width(6.dp))
-                    Text(name, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    Text(name, style = MaterialTheme.typography.bodySmall.emphasized())
                 }
             }
         }
@@ -288,7 +288,7 @@ private fun TableHeaderRow() {
 @Composable
 private fun TableValuesRow(name: String, cells: List<String>) {
     Row(Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-        Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(2.2f))
+        Text(name, style = MaterialTheme.typography.bodyLarge.emphasized(), modifier = Modifier.weight(2.2f))
         cells.forEach {
             Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
         }
@@ -308,7 +308,7 @@ fun PlayerStatisticsHeader(profile: PlayerProfile, modifier: Modifier = Modifier
     val photo: @Composable () -> Unit = { PlayerPhoto(profile.photoUrl, profile.name) }
     val texts: @Composable (Alignment.Horizontal) -> Unit = { alignment ->
         Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(profile.name, style = MaterialTheme.typography.titleLarge.inTextFont(), fontWeight = FontWeight.Bold)
+            Text(profile.name, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
             Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg), verticalAlignment = Alignment.CenterVertically) {
                 if (profile.country.isNotBlank() || profile.emaId.isNotBlank()) { // No country: the globe of a guest.
                     CountryFlag(profile.country, width = 24.dp)

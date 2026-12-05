@@ -13,13 +13,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 
 /**
  * A label that wraps between words but never inside one. With a big system text, a long word such as "Ongoing" was
@@ -34,13 +34,13 @@ fun WordFitText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     minFontSize: TextUnit = 10.sp,
-    fontWeight: FontWeight? = null,
+    emphasized: Boolean = false,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     val measurer = rememberTextMeasurer()
     val fontScale = LocalDensity.current.fontScale
     val words = remember(text) { text.split(' ', '\n').filter { it.isNotEmpty() } }
-    val measured = if (fontWeight != null) style.copy(fontWeight = fontWeight) else style
+    val measured = style.emphasizedIf(emphasized)
     var fontSize by remember(text, style, fontScale) { mutableStateOf(style.fontSize) }
     Text(
         text,
@@ -59,10 +59,9 @@ fun WordFitText(
             val placeable = measurable.measure(constraints)
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
         },
-        style = style.copy(fontSize = fontSize),
+        style = measured.copy(fontSize = fontSize),
         color = color,
         textAlign = textAlign,
-        fontWeight = fontWeight,
         maxLines = maxLines,
         // With too many words for its lines, the last one ends in "…"; a word alone is never cut.
         overflow = TextOverflow.Ellipsis,
@@ -90,11 +89,11 @@ fun NameText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
     color: Color = Color.Unspecified,
-    fontWeight: FontWeight? = FontWeight.Bold,
+    emphasized: Boolean = true,
     textAlign: TextAlign? = null,
     maxLines: Int = NAME_MAX_LINES,
     minFontSize: TextUnit = 10.sp,
-) = WordFitText(name, modifier, style, color, textAlign, minFontSize, fontWeight, maxLines)
+) = WordFitText(name, modifier, style, color, textAlign, minFontSize, emphasized, maxLines)
 
 /**
  * A number (a score, points, a total) that always shows whole: one line, never cut and never "…". When it does not fit in
@@ -107,24 +106,33 @@ fun FitNumber(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
     color: Color = Color.Unspecified,
-    fontWeight: FontWeight? = null,
+    emphasized: Boolean = false,
     textAlign: TextAlign? = null,
     minFontSize: TextUnit = 8.sp,
 ) {
-    val resolved = LocalTextStyle.current.merge(style)
+    val resolved = LocalTextStyle.current.merge(style).emphasizedIf(emphasized)
     val max = resolved.fontSize.takeIf { it.isSp } ?: 14.sp
     Text(
         text,
         modifier,
         color = color,
-        fontWeight = fontWeight,
         textAlign = textAlign,
         style = resolved,
         maxLines = 1,
         softWrap = false,
-        autoSize = TextAutoSize.StepBased(minFontSize = if (minFontSize.value < max.value) minFontSize else max, maxFontSize = max, stepSize = 0.5.sp),
+        autoSize = fittedAutoSize(max, min = minFontSize, step = 0.5.sp),
     )
 }
+
+/**
+ * The auto size of a text that must stay on its lines whole (a number, a value of a statistic): it gets smaller step by
+ * step from [max] down to [min], never bigger than it was.
+ */
+fun fittedAutoSize(max: TextUnit, min: TextUnit = 12.sp, step: TextUnit = 1.sp): TextAutoSize = TextAutoSize.StepBased(
+    minFontSize = if (min.value < max.value) min else max,
+    maxFontSize = max,
+    stepSize = step,
+)
 
 /** From this system text scale on, the screens make room for the big letters. */
 const val LARGE_TEXT_SCALE = 1.3f

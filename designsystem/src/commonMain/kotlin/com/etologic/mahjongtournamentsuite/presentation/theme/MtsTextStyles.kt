@@ -6,6 +6,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 
 /**
@@ -42,3 +43,27 @@ val MtsTypography.chipNumber: TextStyle
     @Composable
     @ReadOnlyComposable
     get() = MaterialTheme.typography.bodyLarge.copy(lineHeight = 18.sp)
+
+/** The word of a rubber stamp over a card (the state of a tournament): the heaviest weight, spaced capitals. */
+val MtsTypography.stamp: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.typography.titleMedium.inTextFont().copy(letterSpacing = 1.sp, fontWeight = FontWeight.Black)
+
+/**
+ * The headline of a big card (the status and the name of a tournament): 20 sp on a trimmed 24 dp line, so a status
+ * text is as tall as a tag beside it.
+ */
+val MtsTypography.cardHeadline: TextStyle
+    @Composable
+    @ReadOnlyComposable
+    get() = MaterialTheme.typography.titleMedium.copy(
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+    )
+
+/** The name of the suite, a brand: the title font in every language (Gang of Three), the display size on tight lines. */
+val MtsTypography.brandTitle: TextStyle
+    @Composable
+    get() = MaterialTheme.typography.displaySmall.copy(fontFamily = TitleFontFamily("en"), lineHeight = 40.sp)

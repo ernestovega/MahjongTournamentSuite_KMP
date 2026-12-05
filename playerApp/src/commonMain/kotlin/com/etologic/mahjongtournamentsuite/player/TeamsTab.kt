@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,8 +17,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -31,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,6 +37,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -197,12 +195,10 @@ private fun TeamList(view: PlayerTournamentView, onSelect: (Int) -> Unit) {
 @Composable
 private fun TeamListCard(row: TeamListRow, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Card(
+    MtsCard(
         onClick = onClick,
         modifier = Modifier.entrance().fillMaxWidth(),
-        border = if (row.mine) BorderStroke(2.dp, colors.primary) else null,
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = if (row.mine) MtsCardDefaults.ownBorder() else null,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
@@ -213,7 +209,7 @@ private fun TeamListCard(row: TeamListRow, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 NameText(
                     row.name ?: stringResource(Res.string.team_n, row.teamId),
-                    fontWeight = if (row.mine) FontWeight.Bold else null,
+                    emphasized = row.mine,
                 )
                 Text(
                     row.members.joinToString(", "),

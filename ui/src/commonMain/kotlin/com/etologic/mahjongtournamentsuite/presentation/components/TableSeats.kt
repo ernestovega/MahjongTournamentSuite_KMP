@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,8 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -59,7 +56,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -69,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import com.etologic.mahjongtournamentsuite.domain.model.SeatDiffs
 import com.etologic.mahjongtournamentsuite.domain.model.calculateTableDiffs
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import kotlinx.coroutines.launch
@@ -527,16 +524,11 @@ const val SEATS_LIST_TAG = "seatsList"
 /** The card of a player: white, with a green border for the viewer. A tap opens the player. */
 @Composable
 private fun SeatCardFrame(seat: SeatDisplay, modifier: Modifier, onPlayerClick: (Int) -> Unit, content: @Composable () -> Unit) {
-    Card(
+    MtsCard(
         modifier = modifier.then(
             if (seat.slotId != null) Modifier.clickable { onPlayerClick(seat.slotId) } else Modifier,
         ),
-        border = BorderStroke(
-            if (seat.isMine) 2.dp else 1.dp,
-            if (seat.isMine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-        ),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = if (seat.isMine) MtsCardDefaults.ownBorder() else MtsCardDefaults.outlinedBorder(),
     ) { content() }
 }
 
@@ -549,11 +541,7 @@ private fun SeatCardFrame(seat: SeatDisplay, modifier: Modifier, onPlayerClick: 
 @Composable
 private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
     val ranked = rankedSeatIndices(placed)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
+    MtsCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
                 // Second on the left, first in the middle and third on the right, as on a podium.
@@ -635,8 +623,7 @@ private fun PodiumPlace(
                         1 -> MaterialTheme.typography.headlineMedium
                         2 -> MaterialTheme.typography.titleLarge
                         else -> MaterialTheme.typography.titleMedium
-                    }.inTextFont(),
-                    fontWeight = FontWeight.Bold,
+                    }.inTextFont().emphasized(),
                     color = Color.White,
                     textAlign = TextAlign.Center,
                 )
@@ -670,8 +657,7 @@ private fun FourthPlace(item: PlacedSeat, onPlayerClick: (Int) -> Unit) {
                 if (seat.points.isNotBlank()) {
                     Text(
                         tablePointsText(seat.points),
-                        style = MaterialTheme.typography.labelLarge.inTextFont(),
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.labelLarge.inTextFont().emphasized(),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -710,8 +696,7 @@ private fun SeatScore(text: String, score: AnimatedScore, big: Boolean = false) 
         // A score always shows whole: it gets smaller on a narrow place instead of being cut (Ernesto, 5-dic-2026).
         FitNumber(
             if (score.value.isRunning) "${score.value.value.roundToInt()}" else text.ifBlank { "0" },
-            style = (if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium).inTextFont(),
-            fontWeight = FontWeight.Bold,
+            style = ((if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium).inTextFont()).emphasized(),
             color = lerp(MaterialTheme.colorScheme.onSurface, accent, weight),
         )
         if (score.rise.value < 1f) RisingDelta(score, accent, Modifier.align(Alignment.CenterEnd))
@@ -732,8 +717,7 @@ private fun RisingDelta(score: AnimatedScore, color: Color, modifier: Modifier) 
             }
             // It appears fast, stays and fades out at the end, together with the color of the score.
             .graphicsLayer { alpha = minOf(score.rise.value * 6f, 1f) * score.accentWeight },
-        style = MaterialTheme.typography.headlineSmall.inTextFont(),
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
         color = color,
         maxLines = 1,
         softWrap = false,

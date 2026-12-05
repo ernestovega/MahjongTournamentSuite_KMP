@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,11 +10,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -51,6 +48,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
@@ -63,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.dialogVertica
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
@@ -266,14 +267,11 @@ internal fun RegisterDialog(
 /** The data of the signed-in person that the registration takes from its account. It changes in the profile. */
 @Composable
 private fun OwnDataCard(person: Player, email: String?) {
-    Card(
-        Modifier.fillMaxWidth().testTag("registration-own-data"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
+    MtsCard(Modifier.fillMaxWidth().testTag("registration-own-data"), style = MtsCardStyle.Flat) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (person.country.isNotBlank()) CountryFlag(code = person.country, width = 20.dp)
-                Text(person.displayName.ifBlank { person.emaId }, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(person.displayName.ifBlank { person.emaId }, style = LocalTextStyle.current.emphasized(), modifier = Modifier.weight(1f))
             }
             Text(stringResource(Res.string.preg_ema, person.emaId), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // The app font has no @ sign, so the email uses the system font.
@@ -289,18 +287,17 @@ private fun OwnDataCard(person: Player, email: String?) {
 @Composable
 private fun SignInNeededCard(person: Player, contactEmail: String) {
     val openEmail = rememberOpenLink(TelemetryLink.ORGANIZER_EMAIL)
-    Card(
+    MtsCard(
         Modifier.fillMaxWidth().testTag("registration-sign-in-needed"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = BorderStroke(1.dp, MtsTheme.colors.link),
+        style = MtsCardStyle.Flat,
+        border = MtsCardDefaults.accentBorder(MtsTheme.colors.link),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Default.AccountCircle, contentDescription = null, tint = MtsTheme.colors.link)
                 Text(
                     stringResource(Res.string.preg_has_account_title, person.displayName.ifBlank { person.emaId }),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall.emphasized(),
                     modifier = Modifier.weight(1f),
                 )
             }

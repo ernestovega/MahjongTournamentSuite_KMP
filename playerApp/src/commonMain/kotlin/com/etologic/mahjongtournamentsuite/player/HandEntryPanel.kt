@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.HorizontalDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
@@ -58,7 +59,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
@@ -83,6 +83,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
@@ -104,6 +107,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.components.windOfChair
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -548,7 +552,7 @@ fun HandEntryPanel(
                                         },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         // A short field in the middle: a score has a few digits (Ernesto, 2026-11-25).
-                                        textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center, fontWeight = FontWeight.Bold),
+                                        textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized(),
                                         modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
                                         fieldModifier = if (numpad) Modifier.focusProperties { canFocus = false } else Modifier,
                                     )
@@ -778,7 +782,7 @@ private fun ScoreNumpad(value: String, onChange: (String) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { key ->
                     val isDigit = key.first().isDigit()
-                    Surface(
+                    MtsCard(
                         onClick = {
                             onChange(
                                 when (key) {
@@ -792,19 +796,18 @@ private fun ScoreNumpad(value: String, onChange: (String) -> Unit) {
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp),
-                        shape = MaterialTheme.shapes.medium,
-                        color = if (isDigit) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        style = MtsCardStyle.Outlined,
+                        containerColor = if (isDigit) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHighest,
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             when (key) {
                                 NUMPAD_DELETE -> Icon(
                                     Icons.AutoMirrored.Filled.Backspace,
                                     contentDescription = stringResource(Res.string.entry_numpad_delete),
                                     Modifier.size(24.dp),
                                 )
-                                NUMPAD_CLEAR -> Text(stringResource(Res.string.entry_numpad_clear), style = MaterialTheme.typography.titleMedium.inTextFont(), fontWeight = FontWeight.Bold)
-                                else -> Text(key, style = MaterialTheme.typography.headlineSmall.inTextFont(), fontWeight = FontWeight.Bold)
+                                NUMPAD_CLEAR -> Text(stringResource(Res.string.entry_numpad_clear), style = MaterialTheme.typography.titleMedium.inTextFont().emphasized())
+                                else -> Text(key, style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized())
                             }
                         }
                     }
@@ -840,7 +843,7 @@ private const val SAVED_NOTICE_MILLIS = 3_000L
 /** The question of a step of a win. */
 @Composable
 private fun StepQuestion(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium.inTextFont(), fontWeight = FontWeight.Bold)
+    Text(text, style = MaterialTheme.typography.titleMedium.inTextFont().emphasized())
 }
 
 /** What the steps before chose, in the boxes of the review of the hand: who wins, and on the score step who pays. */
@@ -930,7 +933,7 @@ private fun PenaltyForm(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 // A short field in the middle, and the box on the right with its short label (Ernesto, 2026-11-25).
-                textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center, fontWeight = FontWeight.Bold),
+                textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized(),
                 modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
             )
         }
@@ -1066,14 +1069,14 @@ private fun ReviewSideBox(
     icon: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    Surface(modifier, shape = MaterialTheme.shapes.medium, color = color.copy(alpha = 0.12f), border = BorderStroke(1.dp, color.copy(alpha = 0.5f))) {
+    MtsCard(modifier, style = MtsCardStyle.Flat, containerColor = color.copy(alpha = 0.12f), border = MtsCardDefaults.accentBorder(color.copy(alpha = 0.5f))) {
         // The same room on both sides, so the text is centered in its box; the circle of the points simply goes on
         // top (Ernesto, 2026-11-25).
         val side = 8.dp + maxOf(startRoom, endRoom) * 0.75f
         // The word at the top of every box, so the words of the two boxes line up; below it, the icon and the
         // content in the middle of the room that is left (Ernesto, 2026-11-25).
         Column(
-            Modifier.fillMaxHeight().padding(start = side, top = 12.dp, end = side, bottom = 12.dp),
+            Modifier.fillMaxSize().padding(start = side, top = 12.dp, end = side, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
         ) {
@@ -1104,7 +1107,7 @@ private fun ReviewSideName(name: String, small: Boolean = false) {
 @Composable
 private fun HandScoreLine(score: Int, chicken: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-        FitNumber("$score", style = MaterialTheme.typography.displaySmall.inTextFont(), fontWeight = FontWeight.Bold)
+        FitNumber("$score", style = MaterialTheme.typography.displaySmall.inTextFont().emphasized())
         Text(stringResource(Res.string.entry_points), style = MaterialTheme.typography.titleMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (chicken) ChickenIcon(28.dp)
     }
@@ -1137,16 +1140,11 @@ private fun ReviewHand(
 ) {
     val showPoints = preview.handId >= 16 || lastHand
     if (isDraw) {
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Flat, containerColor = MaterialTheme.colorScheme.primaryContainer) {
             Text(
                 stringResource(Res.string.hand_draw),
-                Modifier.padding(16.dp),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                Modifier.fillMaxWidth().padding(16.dp),
+                style = MaterialTheme.typography.headlineSmall.emphasized(),
                 textAlign = TextAlign.Center,
             )
         }
@@ -1191,7 +1189,7 @@ private fun ReviewScoreTable(
         .sortedBy { index -> seats[index]?.let { currentWindOf(seats, it, handNumber)?.ordinal } ?: index }
         .sortedByDescending { index -> totals.getOrNull(index)?.toDoubleOrNull() ?: Double.NEGATIVE_INFINITY }
     val headerStyle = dataTableHeaderStyle(MaterialTheme.typography.labelMedium)
-    val valueStyle = LocalTextStyle.current.copy(fontWeight = FontWeight.Bold)
+    val valueStyle = LocalTextStyle.current.emphasized()
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     fun columnWidth(header: String, values: List<String>): Dp = with(density) {
@@ -1219,7 +1217,7 @@ private fun ReviewScoreTable(
                     signedText(change),
                     Modifier.width(changeWidth),
                     textAlign = TextAlign.End,
-                    fontWeight = FontWeight.Bold,
+                    emphasized = true,
                     color = signedColor(change),
                 )
                 FitNumber(totals.getOrNull(index).orEmpty(), Modifier.width(totalWidth), textAlign = TextAlign.End)
@@ -1228,7 +1226,7 @@ private fun ReviewScoreTable(
                         points.getOrNull(index).orEmpty(),
                         Modifier.width(pointsWidth),
                         textAlign = TextAlign.End,
-                        fontWeight = FontWeight.Bold,
+                        emphasized = true,
                     )
                 }
             }
@@ -1293,8 +1291,7 @@ private fun ReviewPenalty(penalties: List<PenaltyEntry>, view: PlayerTournamentV
         ReviewSideName(view.nameOf(slot))
         FitNumber(
             "-${penalty.amount} ${stringResource(Res.string.entry_points_abbr)}",
-            style = MaterialTheme.typography.headlineSmall.inTextFont(),
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
             color = MaterialTheme.colorScheme.error,
         )
         if (penalty.shared) {
@@ -1353,8 +1350,7 @@ private fun ScoreCircle(score: String, modifier: Modifier) {
             FitNumber(
                 score,
                 Modifier.padding(horizontal = MtsTheme.spacing.xs),
-                style = MaterialTheme.typography.headlineSmall.inTextFont().tight(),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.headlineSmall.inTextFont().tight().emphasized(),
                 textAlign = TextAlign.Center,
             )
             Text(
@@ -1421,11 +1417,11 @@ private fun TableChangedDialog(
                     ChangedCard(stringResource(Res.string.changed_table_now)) {
                         rows.forEach { (wind, id, result) ->
                             // With a big text the name goes on its own line, over the wind and the numbers, so it shows whole.
-                            if (largeText) NameText(view.nameOf(id.toIntOrNull()), fontWeight = null)
+                            if (largeText) NameText(view.nameOf(id.toIntOrNull()), emphasized = false)
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                Text(wind, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 24.dp))
-                                if (largeText) Spacer(Modifier.weight(1f)) else NameText(view.nameOf(id.toIntOrNull()), Modifier.weight(1f), fontWeight = null)
-                                Text(result.first.ifBlank { "—" }, fontWeight = FontWeight.SemiBold, softWrap = false)
+                                Text(wind, style = MaterialTheme.typography.titleSmall.emphasized(), modifier = Modifier.widthIn(min = 24.dp))
+                                if (largeText) Spacer(Modifier.weight(1f)) else NameText(view.nameOf(id.toIntOrNull()), Modifier.weight(1f), emphasized = false)
+                                Text(result.first.ifBlank { "—" }, style = LocalTextStyle.current.emphasized(), softWrap = false)
                                 Text(
                                     result.second.ifBlank { "—" } + " " + stringResource(Res.string.entry_points_abbr),
                                     style = MaterialTheme.typography.bodySmall,
@@ -1466,8 +1462,7 @@ private fun TableChangedDialog(
                                     }
                                     if (enteredHand.chicken) stringResource(Res.string.changed_entered_chicken, won) else won
                                 },
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.bodyLarge.emphasized(),
                             )
                             Text(
                                 stringResource(Res.string.changed_already),
@@ -1494,20 +1489,14 @@ private fun TableChangedDialog(
 /** A card of the dialog "The table changed": a bold title in the link color, centered, above its lines. */
 @Composable
 private fun ChangedCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Outlined) {
         Column(
             Modifier.padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.md),
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
         ) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleSmall.emphasized(),
                 color = MtsTheme.colors.link,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -1522,11 +1511,11 @@ private fun ChangedCard(title: String, content: @Composable ColumnScope.() -> Un
 private fun RoundNotStartedNote(text: String) {
     val warning = MtsTheme.colors.warning
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = warning.copy(alpha = 0.16f),
+        MtsCard(
+            style = MtsCardStyle.Flat,
+            containerColor = warning.copy(alpha = 0.16f),
             contentColor = MaterialTheme.colorScheme.onSurface,
-            border = BorderStroke(1.dp, warning.copy(alpha = 0.6f)),
+            border = MtsCardDefaults.accentBorder(warning.copy(alpha = 0.6f)),
         ) {
             Row(
                 Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

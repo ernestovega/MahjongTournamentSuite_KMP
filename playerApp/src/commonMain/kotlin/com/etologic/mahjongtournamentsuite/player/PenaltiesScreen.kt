@@ -11,8 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,13 +25,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.allStringResources
 import mahjongtournamentsuite.playerapp.generated.resources.penalties_progressive
@@ -105,11 +106,11 @@ private fun penaltyColor(light: Long, dark: Long): Color = if (MaterialTheme.col
 
 @Composable
 private fun PenaltySection(kind: PenaltyKind, title: String, icon: ImageVector, accent: Color, note: String? = null) {
-    Card(Modifier.entrance().fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+    MtsCard(Modifier.entrance().fillMaxWidth(), style = MtsCardStyle.Plain) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = accent)
+                Text(title, style = MaterialTheme.typography.titleMedium.emphasized(), color = accent)
             }
             if (note != null) {
                 Surface(color = accent.copy(alpha = 0.12f), shape = MaterialTheme.shapes.small) {
@@ -128,9 +129,9 @@ private fun PenaltySection(kind: PenaltyKind, title: String, icon: ImageVector, 
 internal fun penaltyText(text: String): AnnotatedString = buildAnnotatedString {
     val colon = text.indexOf(':')
     if (colon < 0) {
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text) }
+        withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight)) { append(text) }
     } else {
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text.substring(0, colon + 1)) }
+        withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight)) { append(text.substring(0, colon + 1)) }
         append(text.substring(colon + 1))
     }
 }

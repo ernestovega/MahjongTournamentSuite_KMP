@@ -1,7 +1,8 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,8 +29,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.TableRestaurant
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -202,12 +201,10 @@ private fun PlayerList(view: PlayerTournamentView, onSelect: (Int) -> Unit) {
 @Composable
 internal fun PlayerListCard(row: PlayerListRow, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Card(
+    MtsCard(
         onClick = onClick,
         modifier = Modifier.entrance().fillMaxWidth(),
-        border = if (row.mine) BorderStroke(2.dp, colors.primary) else null,
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = if (row.mine) MtsCardDefaults.ownBorder() else null,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),

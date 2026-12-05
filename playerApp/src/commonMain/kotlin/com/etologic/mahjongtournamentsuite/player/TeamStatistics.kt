@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -154,7 +153,7 @@ private fun MembersCard(data: TournamentStatisticsData, members: List<Int>, onOp
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     PlayerFlag(data.profiles[slot]?.country?.takeIf { it.isNotBlank() } ?: data.slots.firstOrNull { it.id == slot }?.country)
-                    NameText(data.names[slot] ?: "-", fontWeight = FontWeight.Medium)
+                    NameText(data.names[slot] ?: "-")
                 }
                 val numbers = listOf(
                     stringResource(Res.string.team_member_points) to (player?.let { formatPoints(it.totalPoints) } ?: "-"),

@@ -1,7 +1,9 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,8 +35,6 @@ import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -83,6 +82,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -381,7 +381,7 @@ private val CompactSummaryWidth = 600.dp
  */
 @Composable
 private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
-    Card(Modifier.entrance().fillMaxWidth().testTag("registration-summary"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+    MtsCard(Modifier.entrance().fillMaxWidth().testTag("registration-summary"), style = MtsCardStyle.Inset) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val compact = maxWidth < CompactSummaryWidth
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
@@ -392,8 +392,7 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
                         Text(
                             stringResource(if (open) Res.string.preg_open else Res.string.preg_closed),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleSmall.emphasized(),
                             color = color,
                         )
                     }
@@ -477,10 +476,10 @@ private fun OwnRegistrationCard(
 ) {
     // The color of the state: green with a place, amber on the waiting list.
     val accent = if (own?.status == RegistrationStatus.WAITING) MtsTheme.colors.warning else MtsTheme.colors.link
-    Card(
+    MtsCard(
         Modifier.entrance().fillMaxWidth().testTag("registration-own"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = if (own == null || own.status == RegistrationStatus.PENDING) null else BorderStroke(1.dp, accent),
+        style = MtsCardStyle.Flat,
+        border = if (own == null || own.status == RegistrationStatus.PENDING) null else MtsCardDefaults.accentBorder(accent),
     ) {
         // The icon goes in the line of the title, so the lines under it (the options, the total) take the whole width
         // of the card (Ernesto, 29-nov).
@@ -501,8 +500,7 @@ private fun OwnRegistrationCard(
                         RegistrationStatus.PENDING -> stringResource(Res.string.preg_mine_pending)
                         null -> stringResource(Res.string.preg_join_title)
                     },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium.emphasized(),
                     color = if (own == null || own.status == RegistrationStatus.PENDING) MaterialTheme.colorScheme.onSurface else accent,
                     modifier = Modifier.weight(1f).testTag("registration-own-title"),
                 )
@@ -557,14 +555,16 @@ private fun OwnRegistrationCard(
  */
 @Composable
 private fun TeamMissingCard(onSetUp: () -> Unit) {
-    Card(
+    MtsCard(
         Modifier.entrance().fillMaxWidth().testTag("registration-team-missing"),
-        colors = CardDefaults.cardColors(containerColor = MtsTheme.colors.warningContainer, contentColor = MtsTheme.colors.onWarningContainer),
+        style = MtsCardStyle.Flat,
+        containerColor = MtsTheme.colors.warningContainer,
+        contentColor = MtsTheme.colors.onWarningContainer,
     ) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(Icons.Default.Warning, contentDescription = null, tint = MtsTheme.colors.onWarningContainer, modifier = Modifier.size(32.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge.emphasized())
                 Text(stringResource(Res.string.preg_team_missing_detail), style = MaterialTheme.typography.bodyLarge)
                 Button(
                     onClick = onSetUp,
@@ -599,12 +599,11 @@ private val RegistrationPhotoSize = 36.dp
 @Composable
 private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams: Boolean, isMe: Boolean, onEdit: (() -> Unit)? = null) {
     val content = if (isMe) Color.White else MaterialTheme.colorScheme.onSurface
-    Card(
+    MtsCard(
         Modifier.entrance().fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = content,
-        ),
+        style = MtsCardStyle.Flat,
+        containerColor = if (isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = content,
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = MtsTheme.spacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(row.position.toString(), style = MaterialTheme.typography.titleMedium.inTextFont(), textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 24.dp))
@@ -614,8 +613,7 @@ private fun RegistrationLine(row: PublicRegistration, teamName: String?, isTeams
                     CountryFlag(code = row.country, width = 20.dp)
                     NameText(
                         if (isMe) stringResource(Res.string.preg_me, row.name) else row.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyLarge.emphasized(),
                     )
                 }
                 val ema = if (row.emaPending) stringResource(Res.string.preg_ema_pending) else stringResource(Res.string.preg_ema, row.emaId)

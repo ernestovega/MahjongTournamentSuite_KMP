@@ -17,8 +17,8 @@ import kotlin.test.assertEquals
  *   annotated text or a text drawn on a canvas, `fontWeight = MtsEmphasizedWeight`.
  * - A text size comes from the type scale (`MaterialTheme.typography`, `MtsTheme.typography`), never a literal `12.sp`.
  *
- * [allowed] holds the few files with a reason of their own, each with the reason. [pending] holds the files that are
- * being changed now by other work and move to the design system right after; it only shrinks.
+ * [allowed] holds the few files with a reason of their own, each with the reason. There is no list of files "to do
+ * later": a new exception needs a reason here.
  */
 class DesignSystemConventionTest {
     private val allowed = mapOf(
@@ -41,16 +41,8 @@ class DesignSystemConventionTest {
         // A pop-up toast at the bottom of the window, and the round bubble of the pull to refresh.
         "BackgroundExports.kt" to "toast",
         "PullToRefresh.kt" to "indicator",
-    )
-
-    /** Files that other work is changing now (5-dic-2026, the Player app for older players). They move next. */
-    private val pending = setOf(
-        "HandEntryPanel.kt", "TableScreen.kt", "TournamentScreen.kt", "TournamentsScreen.kt", "RankingTab.kt",
-        "PlayersTab.kt", "TeamsTab.kt", "TournamentInfoTab.kt", "HandDetails.kt", "WordFitText.kt", "TableSeats.kt",
-        "SignInForm.kt", "StatisticsCards.kt", "StatisticsViews.kt",
-        // Player files with the same patterns, done together with the ones above.
-        "Registrations.kt", "RegisterDialog.kt", "ManageRegistrationDialog.kt", "NoEmaRegisterDialog.kt",
-        "PenaltiesScreen.kt", "CombinationsScreen.kt", "TeamStatistics.kt",
+        // The minimum sizes and steps of the texts that shrink to stay whole (FitNumber, WordFitText, fittedAutoSize).
+        "WordFitText.kt" to "fitted text",
     )
 
     private val designSystem = File("../designsystem/src")
@@ -130,7 +122,7 @@ class DesignSystemConventionTest {
 
     @Test
     fun screensUseTheCardsNoticesAndTextStylesOfTheDesignSystem() {
-        val offenders = sourceFiles().filterNot { it.name in allowed || it.name in pending }.flatMap(::offenders)
+        val offenders = sourceFiles().filterNot { it.name in allowed }.flatMap(::offenders)
         assertEquals(
             emptyList(),
             offenders,
@@ -142,9 +134,9 @@ class DesignSystemConventionTest {
     fun theListsOfExceptionsStayShort() {
         val names = sourceFiles().map { it.name }.toSet()
         // A file that left the code, or that no longer breaks the rule, leaves the list.
-        val stale = (allowed.keys + pending).filter { name ->
+        val stale = allowed.keys.filter { name ->
             name !in names || sourceFiles().filter { it.name == name }.all { offenders(it).isEmpty() }
         }
-        assertEquals(emptyList(), stale, "Take these files out of the allowed or pending list of DesignSystemConventionTest.")
+        assertEquals(emptyList(), stale, "Take these files out of the allowed list of DesignSystemConventionTest.")
     }
 }

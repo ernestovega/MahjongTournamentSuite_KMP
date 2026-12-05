@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -37,15 +36,14 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.RivalWeights
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -227,7 +225,7 @@ internal fun CardTitle(
  */
 @Composable
 fun BigNumber(label: String, value: String, modifier: Modifier = Modifier, info: String? = null, suffix: String? = null) {
-    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)) {
+    MtsCard(modifier, style = MtsCardStyle.Plain, containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)) {
         Column(
             Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -250,14 +248,13 @@ fun BigNumber(label: String, value: String, modifier: Modifier = Modifier, info:
                     append(value)
                     if (suffix != null) withStyle(SpanStyle(fontSize = MaterialTheme.typography.titleMedium.fontSize)) { append(suffix) }
                 },
-                style = valueStyle,
-                fontWeight = FontWeight.Bold,
+                style = valueStyle.emphasized(),
                 textAlign = TextAlign.Center,
                 // A value like 12/16 stays on one line: with a big system text it gets smaller instead of splitting
                 // into "12/1" and "6" (UX review, 5-dic-2026).
                 maxLines = 1,
                 softWrap = false,
-                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = valueStyle.fontSize, stepSize = 1.sp),
+                autoSize = fittedAutoSize(valueStyle.fontSize),
             )
         }
     }
@@ -391,7 +388,7 @@ private fun RivalNumbers(labels: List<String>, values: List<String>) {
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(value, style = MaterialTheme.typography.bodyMedium.inTextFont(), fontWeight = FontWeight.Bold)
+                        Text(value, style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized())
                     }
                 }
             }
@@ -415,8 +412,7 @@ private fun RivalHeading(name: String, heat: Int, compare: (() -> Unit)?) {
             Text(
                 name,
                 Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.titleMedium.inTextFont(),
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
             )
             Row {
                 repeat(FLAMES) { index ->

@@ -1,7 +1,10 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import androidx.compose.material3.AlertDialogDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
 import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
@@ -35,8 +38,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +57,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +78,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.allStringResources
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_close
@@ -477,8 +479,7 @@ private fun PointsHeader(points: Int, modifier: Modifier = Modifier) {
         Text(
             pluralStringResource(Res.plurals.combinations_points, points, points),
             Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge.emphasized(),
             color = colors.onSurface,
         )
     }
@@ -495,9 +496,9 @@ private fun CombinationRow(
     modifier: Modifier = Modifier,
 ) {
     val turn by animateFloatAsState(if (expanded) 180f else 0f)
-    Card(
+    MtsCard(
         modifier = modifier.entrance().testTag(COMBINATION_ROW_TAG),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        style = MtsCardStyle.Plain,
     ) {
         BoxWithConstraints {
             // On a wide screen a folded row has room to spare: it shows the tiles in small next to the name.
@@ -507,8 +508,7 @@ private fun CombinationRow(
                     Text(
                         name,
                         Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium.emphasized(),
                     )
                     if (miniTiles) {
                         TileGroupsRow(
@@ -575,8 +575,9 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
         Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(
                 modifier = Modifier.padding(16.dp).widthIn(max = DialogMaxWidth).fillMaxWidth().testTag(COMBINATION_DIALOG_TAG),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                // The shape and the color of every dialog of the suite.
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
             ) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(
@@ -592,8 +593,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                         Text(
                             pluralStringResource(Res.plurals.combinations_points, combination.points, combination.points),
                             Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge.emphasized(),
                             color = MtsTheme.colors.link,
                             textAlign = TextAlign.Center,
                         )
@@ -610,8 +610,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             Text(
                                 paragraph,
                                 Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (index == 0) FontWeight.Bold else FontWeight.Normal,
+                                style = MaterialTheme.typography.bodyLarge.emphasizedIf(index == 0),
                                 textAlign = TextAlign.Center,
                             )
                         }
@@ -620,8 +619,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             Text(
                                 stringResource(Res.string.combinations_examples),
                                 Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium.emphasized(),
                                 textAlign = TextAlign.Center,
                             )
                             combination.examples.forEach { example -> CombinationExampleView(example) }

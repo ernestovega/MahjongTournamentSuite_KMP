@@ -29,9 +29,8 @@ import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,13 +53,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
@@ -81,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotio
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
@@ -98,7 +95,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.cardHeadline
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.stamp
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.flow.map
@@ -460,25 +459,13 @@ private val CardHeadlineLine = 24.dp
  */
 private val CardLogoSize = CardHeadlineLine * 2 + 20.dp + CardHeaderSpacing * 2
 
-/**
- * The text style of the status and the name of a tournament card: the same size for both, 20 sp on a 24 dp line.
- * The line is trimmed, so the status is as tall as the old bordered tag.
- */
-@Composable
-private fun cardHeadlineStyle() = MaterialTheme.typography.titleMedium.copy(
-    fontSize = 20.sp,
-    lineHeight = 24.sp,
-    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-)
-
 /** The status of a tournament: a text in the color of the status, with no border, as big as the name. */
 @Composable
 private fun StatusChip(status: TournamentStatus) {
     Text(
         stringResource(status.label),
-        style = cardHeadlineStyle(),
+        style = MtsTheme.typography.cardHeadline.emphasized(),
         color = statusColor(status),
-        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
     )
 }
@@ -514,8 +501,7 @@ private fun InkStamp(text: String, modifier: Modifier = Modifier) {
         Text(
             text.uppercase(),
             color = ink,
-            style = MaterialTheme.typography.titleMedium.inTextFont().copy(letterSpacing = 1.sp),
-            fontWeight = FontWeight.Black,
+            style = MtsTheme.typography.stamp,
             maxLines = 1,
         )
     }
@@ -571,12 +557,9 @@ internal fun TournamentCard(
     val email = tournament.venue.contactEmail
     val dates = datesOf(tournament)
     val hasCity = tournament.hostCity.isNotBlank() || tournament.hostCountry.isNotBlank()
-    Card(
+    MtsCard(
         onClick = onClick,
         modifier = Modifier.entrance().fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        // No border (Ernesto, 20-nov): the status and the Open button keep the color of the status.
     ) {
         Box {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
@@ -587,8 +570,7 @@ internal fun TournamentCard(
                         if (status != null) StatusChip(status)
                         Text(
                             tournament.name,
-                            style = cardHeadlineStyle(),
-                            fontWeight = FontWeight.SemiBold,
+                            style = MtsTheme.typography.cardHeadline.emphasized(),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -606,7 +588,7 @@ internal fun TournamentCard(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(if (registration.isOpen) Res.string.preg_open else Res.string.preg_closed),
-                                fontWeight = FontWeight.SemiBold,
+                                style = LocalTextStyle.current.emphasized(),
                             )
                             Text(
                                 // One short line, a bit bigger: "54/80 · Waiting list: 0" (Ernesto, 29-nov).

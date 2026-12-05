@@ -141,7 +141,7 @@ internal fun SeatsAssignment(
                                 // The wind with its name, then the player (UX review for older players, 5-dic-2026).
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                                     WindWithName(SeatWind.entries[index])
-                                    NameText(view.nameOf(slot), fontWeight = null)
+                                    NameText(view.nameOf(slot), emphasized = false)
                                 }
                             }
                         }

@@ -103,12 +103,12 @@ Now:
   `style = MaterialTheme.typography.titleSmall.emphasized()` or `.emphasizedIf(condition)`, never `fontWeight =`.
   Inside an annotated text or a canvas, `SpanStyle(fontWeight = MtsEmphasizedWeight)`.
 - **Sizes**: every text size comes from the type scale (`MaterialTheme.typography`, `MtsTheme.typography`: `score`,
-  `scoreLarge`, `emphasis`, `code`, `chipCaption`, `chipNumber`), never a literal `12.sp`. A new size is a new role here,
+  `scoreLarge`, `emphasis`, `code`, `chipCaption`, `chipNumber`, `stamp`, `cardHeadline`, `brandTitle`), never a literal `12.sp`. A new size is a new role here,
   with a name that says where it goes.
 - `DesignSystemConventionTest` (ui, jvmTest) fails on a Material `Card`, a `Surface` with the corners of a card, a
   `fontWeight` or a literal `.sp` outside the design system. Its short `allowed` list holds the screens projected in
-  the room or drawn into a shared image, the charts and the toasts, each with its reason. Its `pending` list holds files
-  that other work is changing at the moment; it only shrinks.
+  the room or drawn into a shared image, the charts, the toasts and the fitted texts, each with its reason. There is no
+  list of files "to do later". A text that must shrink to stay whole uses `FitNumber`, `NameText` or `fittedAutoSize`.
 - Before writing a new composable that draws a box, a chip or a styled text, look in `designsystem` and in `ui`: if one
   is almost the same, use it or give it a parameter. Two copies with small differences are a bug.
 

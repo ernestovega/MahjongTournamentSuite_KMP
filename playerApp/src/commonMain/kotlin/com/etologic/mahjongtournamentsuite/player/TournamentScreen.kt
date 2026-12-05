@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
@@ -28,8 +29,6 @@ import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,7 +52,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -93,6 +91,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
@@ -554,8 +553,7 @@ private fun RoundHeader(roundId: Int, start: String?) {
             stringResource(Res.string.round_n, roundId),
             maxLines = 1,
             softWrap = false,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge.emphasized(),
             color = colors.onSurface,
         )
         if (start != null) {
@@ -605,12 +603,9 @@ internal fun TableSummaryCard(
         ongoing -> colors.onTertiaryContainer
         else -> colors.onSurfaceVariant
     }
-    Card(
+    MtsCard(
         onClick = onClick,
         modifier = Modifier.entrance().fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Row(
             Modifier.fillMaxWidth().background(headerColor).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -620,8 +615,7 @@ internal fun TableSummaryCard(
             Text(
                 if (showRound) stringResource(Res.string.stats_round_table, table.roundId, table.tableId) else stringResource(Res.string.table_n, table.tableId),
                 Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium.emphasized(),
                 color = headerContent,
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
@@ -636,8 +630,7 @@ internal fun TableSummaryCard(
                         complete -> stringResource(Res.string.status_finished)
                         else -> stringResource(Res.string.table_hands_done, table.doneHands, table.hands.size)
                     },
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.labelLarge.emphasized(),
                     color = headerContent,
                 )
             }
@@ -690,8 +683,7 @@ internal fun TableSummaryCard(
                             Text(
                                 formatPoints(seat.points),
                                 Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = 2.dp),
-                                style = MaterialTheme.typography.titleMedium.inTextFont(),
-                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
                                 color = ink,
                                 maxLines = 1,
                             )
@@ -701,8 +693,7 @@ internal fun TableSummaryCard(
                         seat.score.ifBlank { "-" },
                         // At least 56 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
                         Modifier.widthIn(min = 56.dp),
-                        style = MaterialTheme.typography.titleLarge.inTextFont(),
-                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
                         color = ink,
                         textAlign = TextAlign.End,
                         maxLines = 1,

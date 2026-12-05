@@ -28,8 +28,6 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +50,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -65,6 +62,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -79,6 +81,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.positionColor
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import kotlinx.coroutines.flow.map
@@ -347,17 +350,12 @@ internal fun RankingTab(view: PlayerTournamentView, onPlayerClick: (Int) -> Unit
 @Composable
 private fun RankingFrozenNotice(round: Int) {
     // Blue, the color of neutral information (Ernesto, 2026-11-27).
-    Surface(
-        color = MtsTheme.colors.info,
-        contentColor = MtsTheme.colors.onInfo,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 16.dp).testTag("ranking_frozen_notice"),
-    ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(18.dp))
-            Text(stringResource(Res.string.ranking_frozen_notice, round), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
+    MtsNotice(
+        stringResource(Res.string.ranking_frozen_notice, round),
+        tone = MtsNoticeTone.Info,
+        modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp).testTag("ranking_frozen_notice"),
+        icon = Icons.Outlined.Info,
+    )
 }
 
 /** The tabs of the rankings, then the list. The button that scrolls to the own line and the search are the first item of the list. */
@@ -454,21 +452,18 @@ private fun RankingCard(row: RankingRow, onPlayerClick: (Int) -> Unit, narrow: B
         playerId != null -> ({ onPlayerClick(playerId) })
         else -> null
     }
-    Card(
+    MtsCard(
         // The ripple and the hover follow the round corners of the card.
-        Modifier.entrance().then(if (onClick != null) Modifier.fillMaxWidth().clip(CardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth()),
-        border = if (row.mine) BorderStroke(2.dp, colors.primary) else null,
-        colors = CardDefaults.cardColors(
-            // Gold, silver and bronze for the first three places, softened so the text stays readable.
-            containerColor = if (row.position in 1..3) {
-                // The first place uses a bright, light yellow so it is easy to tell from bronze.
-                val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position)
-                medal.copy(alpha = if (row.position == 1) 0.55f else 0.35f).compositeOver(colors.surfaceContainerHigh)
-            } else {
-                colors.surfaceContainerHigh
-            },
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        Modifier.entrance().then(if (onClick != null) Modifier.fillMaxWidth().clip(MtsCardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth()),
+        border = if (row.mine) MtsCardDefaults.ownBorder() else null,
+        // Gold, silver and bronze for the first three places, softened so the text stays readable.
+        containerColor = if (row.position in 1..3) {
+            // The first place uses a bright, light yellow so it is easy to tell from bronze.
+            val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position)
+            medal.copy(alpha = if (row.position == 1) 0.55f else 0.35f).compositeOver(MtsCardDefaults.containerColor(MtsCardStyle.Raised))
+        } else {
+            MtsCardDefaults.containerColor(MtsCardStyle.Raised)
+        },
     ) {
         Column {
             RankingLine(row, trailing = if (foldable) expanded else null, narrow = narrow)
@@ -515,7 +510,7 @@ private fun RankingLine(row: RankingRow, compact: Boolean = false, trailing: Boo
                         }
                     }
                 } else {
-                    Text("${row.position}", fontWeight = FontWeight.Bold)
+                    Text("${row.position}", style = LocalTextStyle.current.emphasized())
                 }
             }
         }
@@ -549,8 +544,7 @@ private fun RankingLine(row: RankingRow, compact: Boolean = false, trailing: Boo
                 if (row.chipChicken) ChickenIcon()
                 Text(
                     row.chip,
-                    style = MaterialTheme.typography.titleLarge.inTextFont(),
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
                     color = colors.onSurface,
                 )
             }

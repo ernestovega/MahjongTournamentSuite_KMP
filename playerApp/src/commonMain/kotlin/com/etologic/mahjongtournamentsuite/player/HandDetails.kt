@@ -39,7 +39,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -55,6 +54,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.details_col_hand
 import mahjongtournamentsuite.playerapp.generated.resources.details_col_loser
@@ -218,8 +219,7 @@ internal fun HandDetailsTable(table: PlayerTable, change: HandListChange? = null
                         Text(
                             playerNumber(id),
                             Modifier.padding(start = 2.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodySmall.emphasized(),
                         )
                     }
                 }
@@ -289,8 +289,7 @@ private fun androidx.compose.foundation.layout.RowScope.NumberCell(
     Text(
         value?.let(::signedText).orEmpty(),
         Modifier.weight(SEAT_WEIGHT),
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = if (bold) FontWeight.Bold else null,
+        style = MaterialTheme.typography.bodyMedium.emphasizedIf(bold),
         color = color,
         textAlign = TextAlign.Center,
         maxLines = 1,
@@ -307,11 +306,11 @@ private fun ResultLine(row: DetailRow.Result) {
     val bodyStyle = MaterialTheme.typography.bodyMedium
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(HAND_WEIGHT), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("#${hand.handId}", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+            Text("#${hand.handId}", style = MaterialTheme.typography.bodyLarge.emphasized())
         }
         Text(playerNumber(hand.playerWinnerId), Modifier.weight(ID_WEIGHT), style = bodyStyle, textAlign = TextAlign.Center)
         Text(playerNumber(hand.playerLooserId), Modifier.weight(ID_WEIGHT), style = bodyStyle, textAlign = TextAlign.Center)
-        Text(hand.handScore.ifBlank { "-" }, Modifier.weight(POINTS_WEIGHT), style = bodyStyle, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(hand.handScore.ifBlank { "-" }, Modifier.weight(POINTS_WEIGHT), style = bodyStyle.emphasized(), textAlign = TextAlign.Center)
         // The chicken has its own column, so it keeps its size and does not move the score.
         Box(Modifier.weight(CHICKEN_WEIGHT), contentAlignment = Alignment.Center) {
             if (hand.isChickenHand) ChickenIcon(CHICKEN_SIZE)

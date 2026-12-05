@@ -14,8 +14,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ContactSupport
 import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,9 +46,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.TitleFontFamily
+import com.etologic.mahjongtournamentsuite.presentation.theme.brandTitle
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -138,16 +135,13 @@ fun SignInForm(
                 // The name of the suite is a brand: the same text and the same font (Gang of Three) in every language.
                 Text(
                     text = APP_NAME,
-                    style = MaterialTheme.typography.displaySmall.copy(
-                        fontFamily = TitleFontFamily("en"),
-                        lineHeight = 40.sp,
-                    ).let { if (largeText) it.copy(fontSize = it.fontSize / fontScale * 0.75f, lineHeight = it.lineHeight / fontScale * 0.75f) else it },
+                    style = MtsTheme.typography.brandTitle.let { if (largeText) it.copy(fontSize = it.fontSize / fontScale * 0.75f, lineHeight = it.lineHeight / fontScale * 0.75f) else it },
                     color = MtsTheme.colors.brandTitle,
                     textAlign = TextAlign.Center,
                 )
                 AppLogo(size = if (largeText) 72.dp else 144.dp)
 
-                Card(modifier = Modifier.fillMaxWidth(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                MtsCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         // Less space at the bottom: the forgot password link closes the card, and its button already has some.
                         modifier = Modifier.padding(
