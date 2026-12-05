@@ -30,7 +30,8 @@ class AnalyticsCoverageTest {
     )
 
     /** The repository functions that only read. Every other function of a repository changes data. */
-    private val readPrefixes = Regex("^(get|list|load|lookup|whoAmI|current|saved|refresh|prefetch|resolve|tournamentsOf|clearSaved|preview)")
+    // foodRestrictionsPlaces reads where the food restrictions of the person are saved: the profile and the registrations.
+    private val readPrefixes = Regex("^(get|list|load|lookup|whoAmI|current|saved|refresh|prefetch|resolve|tournamentsOf|clearSaved|preview|foodRestrictionsPlaces)")
 
     private val presentationModules = listOf("ui", "adminApp", "playerApp")
 
