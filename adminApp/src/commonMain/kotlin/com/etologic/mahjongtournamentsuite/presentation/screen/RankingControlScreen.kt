@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +76,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CopyOnClick
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -455,22 +459,13 @@ private fun PlaybackButtons(
 /** Why nothing moves: the projection is out of sight, in a box of its own (Ernesto, 2026-11-30). */
 @Composable
 private fun ProjectionHiddenWarning() {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().testTag("ranking_control_projection_hidden"),
-    ) {
-        // One short line (Ernesto, 2026-11-30).
-        Row(
-            Modifier.padding(MtsTheme.spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-        ) {
-            Icon(Icons.Default.VisibilityOff, contentDescription = null)
-            Text(stringResource(Res.string.ranking_control_projection_hidden), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
+    // One short line (Ernesto, 2026-11-30).
+    MtsNotice(
+        text = stringResource(Res.string.ranking_control_projection_hidden),
+        tone = MtsNoticeTone.Error,
+        modifier = Modifier.testTag("ranking_control_projection_hidden"),
+        icon = Icons.Default.VisibilityOff,
+    )
 }
 
 /**
@@ -627,11 +622,10 @@ private fun ListsCard(
 /** A list of the Lists card, in a card of its own; the one on screen has the edge in the color of the app. */
 @Composable
 private fun ListSubCard(onScreen: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(if (onScreen) 2.dp else 1.dp, if (onScreen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+    MtsCard(
         modifier = modifier.fillMaxWidth(),
+        style = MtsCardStyle.Inset,
+        border = if (onScreen) MtsCardDefaults.ownBorder() else MtsCardDefaults.outlinedBorder(),
     ) {
         Column(Modifier.padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), content = content)
     }

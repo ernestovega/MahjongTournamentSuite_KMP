@@ -33,8 +33,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -116,6 +114,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollA
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileTopBarButton
@@ -979,9 +978,8 @@ private fun CompactTournamentCard(
     onEdit: () -> Unit,
 ) {
     val accent = tournament.primaryColor.toTournamentColorOrNull() ?: MaterialTheme.colorScheme.primary
-    Card(
+    MtsCard(
         modifier = modifier.entrance().fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         onClick = onClick,
         enabled = enabled,
     ) {

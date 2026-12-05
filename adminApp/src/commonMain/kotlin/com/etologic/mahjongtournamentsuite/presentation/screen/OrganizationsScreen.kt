@@ -2,8 +2,11 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
 import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
@@ -37,8 +40,6 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,7 +60,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
@@ -412,18 +412,15 @@ private fun OrganizationsGrid(organizations: List<Organization>, card: @Composab
 @Composable
 private fun OrganizationCard(organization: Organization, details: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
-    FocusHighlightContainer(modifier = modifier.entrance(), interactionSource = interactionSource, shape = CardDefaults.shape) {
+    FocusHighlightContainer(modifier = modifier.entrance(), interactionSource = interactionSource, shape = MtsCardDefaults.shape) {
         // The card is the button, so its hover and its ripple follow its round corners.
-        Card(
+        MtsCard(
             onClick = onClick,
             enabled = enabled,
             interactionSource = interactionSource,
             modifier = Modifier
                 .fillMaxSize()
                 .activateOnEnter(enabled, onClick),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-            // While the screen is busy the card only stops taking clicks. It keeps its look.
-            colors = CardDefaults.cardColors().let { it.copy(disabledContainerColor = it.containerColor, disabledContentColor = it.contentColor) },
         ) {
             Box(Modifier.fillMaxSize()) {
                 // A corner in the color of the club. The card clips it to its round corner.

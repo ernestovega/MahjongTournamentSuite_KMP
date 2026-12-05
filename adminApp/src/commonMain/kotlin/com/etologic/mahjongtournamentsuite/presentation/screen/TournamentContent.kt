@@ -25,8 +25,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -63,6 +61,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighligh
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -196,7 +195,7 @@ internal fun TournamentContent(
                     )
                 }
                 if (selectedEditor == null) {
-                    Card(modifier = Modifier.fillMaxWidth().appFocusGroup(), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                    MtsCard(modifier = Modifier.fillMaxWidth().appFocusGroup()) {
                         tableChips(Modifier.fillMaxWidth().padding(horizontal = if (compact) 4.dp else 12.dp, vertical = 8.dp))
                     }
                 } else {
@@ -342,11 +341,10 @@ private fun RoundControlCard(
     content: @Composable () -> Unit,
 ) {
     val compact = LocalCompactLayout.current
-    Card(
+    MtsCard(
         onClick = onToggle,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().appFocusGroup().testTag("round_control_fold"),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

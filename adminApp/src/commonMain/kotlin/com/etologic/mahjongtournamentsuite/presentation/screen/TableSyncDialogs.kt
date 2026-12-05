@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -218,12 +220,7 @@ internal fun HandsNotDoneDialog(
 @Composable
 private fun HandsNotDoneCard(hands: List<HandNotDone>) {
     val groups = hands.groupBy { it.roundId to it.tableId }
-    Surface(
-        Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Outlined) {
         Column(Modifier.padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             groups.forEach { (key, tableHands) ->
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
@@ -321,12 +318,7 @@ private fun ResetTableGroup(label: String, items: String) {
 /** The values that the user typed and lost, in a soft card so they read apart from the text. */
 @Composable
 private fun LostChangesCard(lines: List<String>) {
-    Surface(
-        Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+    MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Outlined) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }

@@ -45,7 +45,6 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -111,6 +110,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWit
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
@@ -1071,7 +1073,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                     val details: @Composable (Modifier) -> Unit = { modifier ->
                         val player = selected
                         if (player == null) {
-                            Surface(modifier, shape = MaterialTheme.shapes.large, color = panelColor(), shadowElevation = 2.dp) {
+                            MtsCard(modifier) {
                                 AppEmptyState(
                                     icon = Icons.Default.PersonSearch,
                                     title = stringResource(Res.string.no_player_selected),
@@ -1130,12 +1132,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             // The filters: photo and status at the top, then the countries, which scroll on their own.
-                            Surface(
-                                modifier = Modifier.width(FiltersPanelWidth).fillMaxHeight(),
-                                shape = MaterialTheme.shapes.large,
-                                color = panelColor(),
-                                shadowElevation = 2.dp,
-                            ) {
+                            MtsCard(modifier = Modifier.width(FiltersPanelWidth).fillMaxHeight()) {
                                 Column {
                                     Column(
                                         modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
@@ -1424,7 +1421,7 @@ private fun EmaPlayerProfile(
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier, shape = MaterialTheme.shapes.large, color = panelColor(), shadowElevation = 2.dp) {
+    MtsCard(modifier) {
         val scrollState = rememberScrollState()
         Column(
             modifier = Modifier.fillMaxSize().verticalScrollWithIndicators(scrollState, MtsScrollbar.Overlay),
@@ -1543,7 +1540,7 @@ private fun ProfileFact(label: String, value: @Composable () -> Unit) {
 
 /** The color of the cards of the app, for the panels and the rows of the groups. */
 @Composable
-private fun panelColor(): Color = CardDefaults.cardColors().containerColor
+private fun panelColor(): Color = MtsCardDefaults.containerColor(MtsCardStyle.Raised)
 
 private val ProfileBandHeight = 112.dp
 private val ProfilePhotoSize = 120.dp

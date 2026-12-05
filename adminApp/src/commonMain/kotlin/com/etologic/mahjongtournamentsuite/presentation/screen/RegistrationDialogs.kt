@@ -1,9 +1,9 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Card
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -239,10 +239,7 @@ private fun EmaSearch(registry: List<Player>, query: String, onQueryChange: (Str
 
 @Composable
 private fun EmaPendingCard(registration: AdminRegistration) {
-    Card(
-        Modifier.fillMaxWidth().testTag("registration-ema-request"),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
+    MtsCard(Modifier.fillMaxWidth().testTag("registration-ema-request"), style = MtsCardStyle.Flat) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
             Text(stringResource(Res.string.reg_ema_self_managed), style = MaterialTheme.typography.bodyMedium)
         }
