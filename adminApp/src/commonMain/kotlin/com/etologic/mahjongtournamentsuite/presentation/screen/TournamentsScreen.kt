@@ -59,12 +59,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -140,7 +137,6 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPre
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.sync.TournamentListPoll
 import com.etologic.mahjongtournamentsuite.presentation.sync.waitOrUntilHidden
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -1012,8 +1008,8 @@ private fun CompactTournamentCard(
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    // Where the tournament is goes first. Its short name is not a tag beside it any more: two tags read as two
-                    // statuses (Ernesto, 5-dic-2026). It goes after the players instead.
+                    // Where the tournament is goes first. No short name in the card: beside the status it read as a second status
+                    // (Ernesto, 5-dic-2026).
                     TournamentStatusLabel(tournament)
                     Text(
                         text = tournament.name,
@@ -1037,18 +1033,7 @@ private fun CompactTournamentCard(
                     // Only the number of players. The team, best hand and chicken icons said nothing useful (Ernesto, 17-nov).
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.People, contentDescription = stringResource(Res.string.players), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(
-                            text = buildAnnotatedString {
-                                append(tournament.playersLabel())
-                                if (tournament.shortName.isNotBlank()) {
-                                    append("  ·  ")
-                                    withStyle(SpanStyle(fontWeight = MtsEmphasizedWeight, color = accent)) { append(tournament.shortName) }
-                                }
-                            },
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Text(tournament.playersLabel(), style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 if (showEdit) {
