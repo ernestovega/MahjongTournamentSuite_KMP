@@ -111,6 +111,8 @@ Now:
   list of files "to do later". A text never shrinks below the size the user chose (Ernesto, 2026-12-06): a number uses `FitNumber` (one line, never cut), a name `NameText` (two lines, «…» at the end of the second). An icon, a wind or a flag beside a text takes its size with `Dp.withTextScale()`. The number, the wind and the flag of a player go as tags on the top edge of its card with `EdgeTagged`/`EdgeTag` (ui), so the name keeps the whole width.
 - Before writing a new composable that draws a box, a chip or a styled text, look in `designsystem` and in `ui`: if one
   is almost the same, use it or give it a parameter. Two copies with small differences are a bug.
+- Every regular audit runs `scripts/find-duplicates.py` and the convention tests, and checks this page against the
+  code (docs/audit.md, "Repeated code and the design system").
 
 - No `Color(0x...)` outside the theme package. A color with a meaning gets a token in `MtsColors`.
 - No `RoundedCornerShape(...)` outside the theme package. Use `MaterialTheme.shapes` or `MtsTheme.shapes`.
