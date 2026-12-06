@@ -48,7 +48,7 @@ fun ThemeSelector(modifier: Modifier = Modifier) {
                     icon = {},
                     label = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Icon(option.icon, contentDescription = null, Modifier.size(16.dp))
+                            Icon(option.icon, contentDescription = null, Modifier.size(16.dp.withTextScale()))
                             Text(option.label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     },

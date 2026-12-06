@@ -33,6 +33,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.column_points
@@ -252,7 +253,7 @@ private fun TablePlace(position: Int, points: Double, modifier: Modifier) {
             Icon(
                 Icons.Default.EmojiEvents,
                 contentDescription = null,
-                Modifier.size(24.dp),
+                Modifier.size(24.dp.withTextScale()),
                 tint = MtsTheme.colors.position(position, MaterialTheme.colorScheme.error),
             )
             Text(position.toString(), style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())

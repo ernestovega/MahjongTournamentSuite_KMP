@@ -40,11 +40,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -70,15 +70,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.dropdown_no_match
 import mahjongtournamentsuite.ui.generated.resources.dropdown_search
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
  * One choice of a [SelectField] or a [SelectMenu].
@@ -408,7 +409,7 @@ private fun ExposedDropdownMenuBoxScope.SelectFieldBox(
             placeholder = if (compact) {
                 {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                        Icon(Icons.Default.Search, contentDescription = label.orEmpty(), modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Search, contentDescription = label.orEmpty(), modifier = Modifier.size(20.dp.withTextScale()))
                         // The magnifier already says it to a screen reader.
                         Text(label.orEmpty(), Modifier.clearAndSetSemantics {}, style = textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }

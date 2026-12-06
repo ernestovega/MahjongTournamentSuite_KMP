@@ -36,6 +36,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.compare_best_info
 import mahjongtournamentsuite.ui.generated.resources.compare_best_place
@@ -249,7 +250,7 @@ fun ComparePlacesCard(mine: PlayerStatistics, theirs: PlayerStatistics, me: Play
         Row(Modifier.fillMaxWidth()) {
             (0 until 4).forEach { place ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
-                    Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(20.dp), tint = MtsTheme.colors.position(place + 1, MaterialTheme.colorScheme.error))
+                    Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(20.dp.withTextScale()), tint = MtsTheme.colors.position(place + 1, MaterialTheme.colorScheme.error))
                     Text(myShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = myColors.text)
                     Text(theirShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = theirColors.text)
                 }

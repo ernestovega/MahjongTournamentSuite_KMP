@@ -26,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
@@ -183,7 +184,7 @@ private fun StandingLine(icon: Painter, rank: Int, title: StringResource, detail
                 style = MaterialTheme.typography.titleSmall.inTextFont().emphasized(),
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Icon(icon, contentDescription = name, Modifier.size(20.dp), tint = standingColor(rank))
+            Icon(icon, contentDescription = name, Modifier.size(20.dp.withTextScale()), tint = standingColor(rank))
         }
     }
 }

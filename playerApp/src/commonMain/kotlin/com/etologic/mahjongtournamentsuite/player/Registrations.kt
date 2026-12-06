@@ -1,9 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,9 +66,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
@@ -84,6 +84,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLi
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
@@ -91,9 +92,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.delay
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_pending
-import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_saved
-import mahjongtournamentsuite.playerapp.generated.resources.preg_done_ema_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_account_without_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_close
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
@@ -101,11 +99,14 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_closed_detail
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closes_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closes_until
 import mahjongtournamentsuite.playerapp.generated.resources.preg_contact_organization
+import mahjongtournamentsuite.playerapp.generated.resources.preg_done_ema_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_done_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_done_place
 import mahjongtournamentsuite.playerapp.generated.resources.preg_done_waiting
 import mahjongtournamentsuite.playerapp.generated.resources.preg_edit
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_saved
+import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_pending
 import mahjongtournamentsuite.playerapp.generated.resources.preg_empty
 import mahjongtournamentsuite.playerapp.generated.resources.preg_fee_label
 import mahjongtournamentsuite.playerapp.generated.resources.preg_join_detail
@@ -492,7 +493,7 @@ private fun OwnRegistrationCard(
             }
             // The title, with Edit at its right when there is a registration to change (Ernesto, 24-nov).
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp.withTextScale()))
                 Text(
                     when (own?.status) {
                         RegistrationStatus.CONFIRMED -> stringResource(Res.string.preg_mine_place, own.position)
@@ -506,7 +507,7 @@ private fun OwnRegistrationCard(
                 )
                 if (own != null && own.status != RegistrationStatus.PENDING) {
                     Button(onClick = onManage, modifier = Modifier.testTag("registration-manage")) {
-                        Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp))
+                        Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                         ButtonText(stringResource(Res.string.preg_edit), Modifier.padding(start = MtsTheme.spacing.sm))
                     }
                 }
@@ -529,7 +530,7 @@ private fun OwnRegistrationCard(
                 ) {
                     if (onRegister != null) {
                         Button(onClick = onRegister, modifier = Modifier.testTag("registration-register")) {
-                            Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp))
+                            Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                             ButtonText(stringResource(Res.string.preg_register), Modifier.padding(start = 8.dp))
                         }
                         if (onNoEma != null) TextButton(onClick = onNoEma, modifier = Modifier.testTag("registration-no-ema")) { ButtonText(stringResource(Res.string.preg_no_ema)) }
@@ -562,7 +563,7 @@ private fun TeamMissingCard(onSetUp: () -> Unit) {
         contentColor = MtsTheme.colors.onWarningContainer,
     ) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MtsTheme.colors.onWarningContainer, modifier = Modifier.size(32.dp))
+            Icon(Icons.Default.Warning, contentDescription = null, tint = MtsTheme.colors.onWarningContainer, modifier = Modifier.size(32.dp.withTextScale()))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 Text(stringResource(Res.string.preg_team_missing_title), style = MaterialTheme.typography.titleLarge.emphasized())
                 Text(stringResource(Res.string.preg_team_missing_detail), style = MaterialTheme.typography.bodyLarge)
@@ -572,7 +573,7 @@ private fun TeamMissingCard(onSetUp: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = MtsTheme.colors.onWarningContainer, contentColor = MtsTheme.colors.warningContainer),
                     modifier = Modifier.padding(top = 4.dp).testTag("registration-set-up-team"),
                 ) {
-                    Icon(Icons.Default.Groups, contentDescription = null, Modifier.size(18.dp))
+                    Icon(Icons.Default.Groups, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                     ButtonText(stringResource(Res.string.preg_team_missing_action), Modifier.padding(start = 8.dp))
                 }
             }

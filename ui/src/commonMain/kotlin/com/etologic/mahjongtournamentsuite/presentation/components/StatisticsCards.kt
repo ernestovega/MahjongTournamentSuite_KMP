@@ -6,11 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,6 +45,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RivalWeights
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.card_fold
@@ -250,11 +251,10 @@ fun BigNumber(label: String, value: String, modifier: Modifier = Modifier, info:
                 },
                 style = valueStyle.emphasized(),
                 textAlign = TextAlign.Center,
-                // A value like 12/16 stays on one line: with a big system text it gets smaller instead of splitting
-                // into "12/1" and "6" (UX review, 5-dic-2026).
+                // A value like 12/16 stays on one line and whole, at the size of the text (Ernesto, 6-dic-2026).
                 maxLines = 1,
                 softWrap = false,
-                autoSize = fittedAutoSize(valueStyle.fontSize),
+                modifier = Modifier.wholeWidth(),
             )
         }
     }
@@ -273,7 +273,7 @@ internal fun InfoTip(text: String, modifier: Modifier = Modifier) {
         Icon(
             Icons.Outlined.Info,
             contentDescription = stringResource(Res.string.more_information),
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(18.dp.withTextScale()),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -419,7 +419,7 @@ private fun RivalHeading(name: String, heat: Int, compare: (() -> Unit)?) {
                     Icon(
                         Icons.Default.LocalFireDepartment,
                         contentDescription = null,
-                        Modifier.size(16.dp),
+                        Modifier.size(16.dp.withTextScale()),
                         tint = if (index < heat) flame else MaterialTheme.colorScheme.outlineVariant,
                     )
                 }

@@ -376,8 +376,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="sign_in_no_account">¿No tienes cuenta? Te la crea la organización de tu torneo y te llega un email para elegir la contraseña.</string>
     <string name="hand_paid_by">Pagó</string>
     <string name="hand_self_pick_all_pay">Del muro · pagan todos</string>
-    <string name="entry_chicken_hint">16 puntos o menos</string>
     <string name="entry_hand_saved">Mano %1$d guardada</string>
     <string name="entry_penalty_saved">Penalización guardada</string>
-    <string name="table_mistake_hint">¿Te has equivocado? Avisa a un árbitro</string>
+    <string name="table_mistake_hint">¿Te has equivocado? Avisa al staff</string>
 </resources>

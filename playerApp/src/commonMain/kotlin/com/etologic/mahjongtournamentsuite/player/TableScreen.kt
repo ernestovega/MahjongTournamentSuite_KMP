@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -59,22 +60,20 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
-import androidx.compose.ui.platform.LocalDensity
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenHandMark
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePlayerNumberDigits
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
@@ -85,6 +84,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduc
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedTime
@@ -95,9 +95,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_mes
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_title
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points_abbr
 import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
-import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
-import mahjongtournamentsuite.playerapp.generated.resources.table_mistake_hint
 import mahjongtournamentsuite.playerapp.generated.resources.hand_paid_by
+import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
 import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick_all_pay
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_over
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_paused
@@ -106,13 +105,15 @@ import mahjongtournamentsuite.playerapp.generated.resources.round_will_start_at
 import mahjongtournamentsuite.playerapp.generated.resources.round_will_start_on_at
 import mahjongtournamentsuite.playerapp.generated.resources.stat_hands
 import mahjongtournamentsuite.playerapp.generated.resources.stats_round_table
-import mahjongtournamentsuite.playerapp.generated.resources.table_results_hidden_message
-import mahjongtournamentsuite.playerapp.generated.resources.table_results_hidden_title
 import mahjongtournamentsuite.playerapp.generated.resources.table_details
 import mahjongtournamentsuite.playerapp.generated.resources.table_hand_progress
+import mahjongtournamentsuite.playerapp.generated.resources.table_mistake_hint
+import mahjongtournamentsuite.playerapp.generated.resources.table_results_hidden_message
+import mahjongtournamentsuite.playerapp.generated.resources.table_results_hidden_title
 import mahjongtournamentsuite.playerapp.generated.resources.table_sign_in_to_enter_hands
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 
 /**
  * The rules at hand during the game, and the contact with support as in the other screens. On a phone they go into the
@@ -231,7 +232,7 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
                 )
                 if (!signedIn && view.isOngoing(table, now) && !table.table.useTotalsOnly) {
                     OutlinedButton(onClick = { navController.navigate(SignInRoute()) }, Modifier.fillMaxWidth()) {
-                        Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null, Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                         ButtonText(stringResource(Res.string.table_sign_in_to_enter_hands), Modifier.padding(start = 8.dp))
                     }
                 }
@@ -281,7 +282,7 @@ private fun HandHistory(
     } else if (table.hands.none { it.isDone || it.penaltyRows().isNotEmpty() }) {
         EmptyState(Icons.Default.Edit, stringResource(Res.string.details_no_hands_title), stringResource(Res.string.details_no_hands_message))
     } else {
-        // A saved hand is only changed by a referee. A player of the table reads who to call, in plain words.
+        // A saved hand is only changed by the staff. A player of the table reads who to tell, in plain words: the staff, not a referee (Ernesto, 2026-12-06).
         if (view.mySlotId != null && view.mySlotId in table.table.playerIds) {
             Text(
                 stringResource(Res.string.table_mistake_hint),
@@ -524,7 +525,7 @@ private fun WinTypePill(selfDraw: Boolean) {
     val accent = if (selfDraw) MtsTheme.colors.selfPick else MtsTheme.colors.draw
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         // A self-draw shows the explosion, the same as in the dialogs of a hand (Ernesto, 2026-11-25).
-        if (selfDraw) SelfDrawIcon(18.dp) else Icon(HandKind.DRAW.icon(), contentDescription = null, Modifier.size(18.dp), tint = accent)
+        if (selfDraw) SelfDrawIcon(18.dp) else Icon(HandKind.DRAW.icon(), contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = accent)
         Text(
             // A self-draw says who pays: all the others (UX review for older players, 5-dic-2026).
             stringResource(if (selfDraw) Res.string.hand_self_pick_all_pay else Res.string.hand_draw),
@@ -587,7 +588,7 @@ private fun RoundClockLine(tournament: Tournament, roundId: Int) {
             },
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-            Icon(Icons.Default.HourglassTop, contentDescription = null, Modifier.size(24.dp), tint = color)
+            Icon(Icons.Default.HourglassTop, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = color)
             Text(
                 text,
                 Modifier.testTag("round-clock").semantics { contentDescription = description },
@@ -637,7 +638,7 @@ private fun RoundStartLine(tournament: Tournament, roundId: Int) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
         ) {
-            Icon(Icons.Default.Schedule, contentDescription = null, Modifier.size(24.dp), tint = accent)
+            Icon(Icons.Default.Schedule, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = accent)
             Text(text, style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(), textAlign = TextAlign.Center)
         }
     }

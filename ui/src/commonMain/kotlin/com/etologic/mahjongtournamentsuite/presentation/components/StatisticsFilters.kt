@@ -41,6 +41,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.domain.usecase.PersonStatisticsData
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.no_country
 import mahjongtournamentsuite.ui.generated.resources.stats_all_tournaments
@@ -232,7 +233,7 @@ fun StatisticsFilterBar(
             }
             chips.forEach { chip -> FilterChip(chip) { onChange(chip.remove(filters)) } }
             DebouncedOutlinedButton(onClick = { editing = true }) {
-                Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp))
+                Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                 Spacer(Modifier.width(MtsTheme.spacing.sm))
                 ButtonText(stringResource(Res.string.stats_filters), maxLines = 1)
             }
@@ -261,8 +262,8 @@ private class Chip(
 
 @Composable
 private fun filterChips(filters: StatisticsFilters, players: List<Player>, tournaments: List<Tournament>, slotName: String?): List<Chip> {
-    val trophy: @Composable () -> Unit = { Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(18.dp)) }
-    val calendar: @Composable () -> Unit = { Icon(Icons.Default.CalendarMonth, contentDescription = null, Modifier.size(18.dp)) }
+    val trophy: @Composable () -> Unit = { Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(18.dp.withTextScale())) }
+    val calendar: @Composable () -> Unit = { Icon(Icons.Default.CalendarMonth, contentDescription = null, Modifier.size(18.dp.withTextScale())) }
     return buildList {
         filters.emaId?.let { ema ->
             val player = players.firstOrNull { it.emaId == ema }
@@ -281,7 +282,7 @@ private fun filterChips(filters: StatisticsFilters, players: List<Player>, tourn
             add(Chip(name, trophy) { it.copy(tournamentId = null, slotId = null, roundId = null, tableId = null) })
         }
         if (filters.emaId == null && filters.roundId != null && filters.tableId != null) {
-            val table: @Composable () -> Unit = { Icon(Icons.Default.GridView, contentDescription = null, Modifier.size(18.dp)) }
+            val table: @Composable () -> Unit = { Icon(Icons.Default.GridView, contentDescription = null, Modifier.size(18.dp.withTextScale())) }
             add(Chip(stringResource(Res.string.stats_chip_table, filters.tableId, filters.roundId), table) { it.copy(roundId = null, tableId = null) })
         }
         filters.tournamentCountry?.let { code ->

@@ -64,6 +64,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
@@ -305,7 +306,7 @@ private fun SignInNeededCard(person: Player, contactEmail: String) {
             Text(stringResource(Res.string.preg_has_account_forgot), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (contactEmail.isNotBlank()) {
                 TextButton(onClick = { openEmail("mailto:$contactEmail") }, modifier = Modifier.testTag("registration-contact")) {
-                    Icon(Icons.Default.Email, contentDescription = null, Modifier.size(18.dp))
+                    Icon(Icons.Default.Email, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                     ButtonText(stringResource(Res.string.preg_contact_organization), Modifier.padding(start = 8.dp))
                 }
             }

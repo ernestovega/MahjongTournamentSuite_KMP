@@ -1,19 +1,16 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.HorizontalDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -25,11 +22,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Info
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -50,8 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -72,35 +69,35 @@ import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.HandPreview
-import com.etologic.mahjongtournamentsuite.domain.model.canBeChickenHand
 import com.etologic.mahjongtournamentsuite.domain.model.HandProposal
 import com.etologic.mahjongtournamentsuite.domain.model.PenaltyEntry
+import com.etologic.mahjongtournamentsuite.domain.model.canBeChickenHand
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.BottomNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.chairOf
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
-import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
-import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
-import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import com.etologic.mahjongtournamentsuite.presentation.components.WindWithName
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
@@ -109,6 +106,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -136,22 +134,21 @@ import mahjongtournamentsuite.playerapp.generated.resources.entry_add_draw
 import mahjongtournamentsuite.playerapp.generated.resources.entry_add_penalty
 import mahjongtournamentsuite.playerapp.generated.resources.entry_add_win
 import mahjongtournamentsuite.playerapp.generated.resources.entry_back
-import mahjongtournamentsuite.playerapp.generated.resources.entry_hand_saved
-import mahjongtournamentsuite.playerapp.generated.resources.entry_penalty_saved
 import mahjongtournamentsuite.playerapp.generated.resources.entry_check_hand
 import mahjongtournamentsuite.playerapp.generated.resources.entry_check_penalty
-import mahjongtournamentsuite.playerapp.generated.resources.entry_chicken_hint
 import mahjongtournamentsuite.playerapp.generated.resources.entry_chicken_limit
 import mahjongtournamentsuite.playerapp.generated.resources.entry_closed_by_organizer
 import mahjongtournamentsuite.playerapp.generated.resources.entry_confirm_save
 import mahjongtournamentsuite.playerapp.generated.resources.entry_edit
 import mahjongtournamentsuite.playerapp.generated.resources.entry_extra_time
+import mahjongtournamentsuite.playerapp.generated.resources.entry_hand_saved
 import mahjongtournamentsuite.playerapp.generated.resources.entry_hand_score
 import mahjongtournamentsuite.playerapp.generated.resources.entry_loser
 import mahjongtournamentsuite.playerapp.generated.resources.entry_numpad_clear
 import mahjongtournamentsuite.playerapp.generated.resources.entry_numpad_delete
 import mahjongtournamentsuite.playerapp.generated.resources.entry_penalized_player
 import mahjongtournamentsuite.playerapp.generated.resources.entry_penalized_short
+import mahjongtournamentsuite.playerapp.generated.resources.entry_penalty_saved
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points_abbr
 import mahjongtournamentsuite.playerapp.generated.resources.entry_review
@@ -175,6 +172,9 @@ import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** A penalty that the player is writing. The amount is a positive number. The app shows the minus sign. */
 private data class PenaltyDraft(val seat: Int? = null, val amount: String = "", val shared: Boolean = false) {
@@ -561,12 +561,11 @@ fun HandEntryPanel(
                                 // The box at the end of the line, where the thumb reaches it on a phone (Ernesto, 2026-11-25).
                                 // In the middle, under the score (Ernesto, 2026-11-25).
                                 if (!selfDraw) {
-                                    // The limit is said under it, and the whole row is a big target (UX review for older players,
-                                    // 5-dic-2026).
+                                    // The whole row is a big target (UX review for older players, 5-dic-2026). No text of the
+                                    // limit: the box turns off by itself (Ernesto, 2026-12-06).
                                     CheckRow(
                                         stringResource(Res.string.chicken_hand),
                                         chicken,
-                                        hint = stringResource(Res.string.entry_chicken_hint),
                                         icon = { ChickenIcon(24.dp) },
                                         boxLast = true,
                                         modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = ChoiceMinHeight),
@@ -958,7 +957,6 @@ private fun PenaltyForm(
 private fun CheckRow(
     label: String,
     checked: Boolean,
-    hint: String? = null,
     icon: (@Composable () -> Unit)? = null,
     boxLast: Boolean = false,
     modifier: Modifier = Modifier,
@@ -978,13 +976,13 @@ private fun CheckRow(
         indication = null,
     ) {
         // With the box at the end, the icon, the text and the box go together on the right (Ernesto, 2026-11-25).
-        Column(if (fillWidth) Modifier.weight(1f) else Modifier, horizontalAlignment = if (boxLast) Alignment.End else Alignment.Start) {
+        // Without the whole width the text still gives way, so a big text wraps it and never pushes the box out.
+        Column(Modifier.weight(1f, fill = fillWidth), horizontalAlignment = if (boxLast) Alignment.End else Alignment.Start) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 if (boxLast) icon?.invoke()
-                Text(label)
+                Text(label, Modifier.weight(1f, fill = false))
                 if (!boxLast) icon?.invoke()
             }
-            hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
     }
 }
@@ -1103,13 +1101,22 @@ private fun ReviewSideName(name: String, small: Boolean = false) {
     )
 }
 
-/** The score of the hand in the check, on its own line: the number big and the word "Points", and the chicken. */
+/**
+ * The score of the hand in the check, on its own card under the boxes: the number big and the word "Points", and the
+ * chicken (Ernesto, 2026-12-06: "give it the look of a card too").
+ */
 @Composable
 private fun HandScoreLine(score: Int, chicken: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-        FitNumber("$score", style = MaterialTheme.typography.displaySmall.inTextFont().emphasized())
-        Text(stringResource(Res.string.entry_points), style = MaterialTheme.typography.titleMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (chicken) ChickenIcon(28.dp)
+    MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Outlined) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
+        ) {
+            FitNumber("$score", style = MaterialTheme.typography.displaySmall.inTextFont().emphasized())
+            Text(stringResource(Res.string.entry_points), style = MaterialTheme.typography.titleMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (chicken) ChickenIcon(28.dp)
+        }
     }
 }
 
@@ -1234,7 +1241,7 @@ private fun ReviewScoreTable(
             // the message (Ernesto, 2026-11-25).
             val windAndNumber: @Composable () -> Unit = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    currentWindOf(seats, slot, handNumber)?.let { WindWithName(it, size = 16.dp, style = MaterialTheme.typography.labelMedium) }
+                    currentWindOf(seats, slot, handNumber)?.let { WindIcon(it, size = 16.dp) }
                     SmallFlagAndNumber(view.players[slot]?.country, slot)
                 }
             }
@@ -1522,7 +1529,7 @@ private fun RoundNotStartedNote(text: String) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(18.dp), tint = warning)
+                Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()), tint = warning)
                 Text(
                     text,
                     style = MaterialTheme.typography.bodyMedium,

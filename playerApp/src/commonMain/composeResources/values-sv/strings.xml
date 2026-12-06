@@ -376,8 +376,7 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="sign_in_no_account">Inget konto? Organisationen för din turnering skapar det och skickar ett mejl där du väljer lösenord.</string>
     <string name="hand_paid_by">Betalade</string>
     <string name="hand_self_pick_all_pay">Självdragen · alla betalar</string>
-    <string name="entry_chicken_hint">16 poäng eller färre</string>
     <string name="entry_hand_saved">Hand %1$d sparad</string>
     <string name="entry_penalty_saved">Straff sparat</string>
-    <string name="table_mistake_hint">Blev det fel? Säg till en domare</string>
+    <string name="table_mistake_hint">Blev det fel? Säg till personalen</string>
 </resources>

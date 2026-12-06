@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.scope_tournament
@@ -80,7 +81,7 @@ fun ChosenStatisticsBar(
             colors = ButtonDefaults.outlinedButtonColors(contentColor = mtsTabContentColor()),
             border = BorderStroke(1.dp, mtsTabContentColor()),
         ) {
-            Icon(Icons.Default.SwapHoriz, contentDescription = null, Modifier.size(18.dp))
+            Icon(Icons.Default.SwapHoriz, contentDescription = null, Modifier.size(18.dp.withTextScale()))
             Spacer(Modifier.width(8.dp))
             ButtonText(changeLabel, maxLines = 1, softWrap = false)
         }
@@ -108,7 +109,7 @@ fun ChosenTournamentBar(
             changeLabel = changeLabel,
             onChange = { changing = true },
             maxWidth = maxWidth,
-            leading = { Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(20.dp), tint = mtsTabContentColor()) },
+            leading = { Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(20.dp.withTextScale()), tint = mtsTabContentColor()) },
         )
         return
     }

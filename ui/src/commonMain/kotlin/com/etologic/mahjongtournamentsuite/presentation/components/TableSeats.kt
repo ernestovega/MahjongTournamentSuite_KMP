@@ -52,10 +52,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -67,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.calculateTableDiffs
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -120,24 +120,6 @@ fun SeatWind.label(): String = stringResource(
     },
 )
 
-/**
- * A wind with its name beside the glyph: "東 East". The glyph alone said nothing to a player who does not read it (UX
- * review for older players, 5-dic-2026).
- */
-@Composable
-fun WindWithName(
-    wind: SeatWind,
-    modifier: Modifier = Modifier,
-    size: Dp = 20.dp,
-    style: TextStyle = MaterialTheme.typography.bodyMedium,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        WindIcon(wind, size = size, tint = MaterialTheme.colorScheme.onSurface)
-        Text(wind.label(), style = style, color = color, maxLines = 1, softWrap = false)
-    }
-}
-
 /** What one player of a table shows. Scores and points are the text of the table. */
 data class SeatDisplay(
     val name: String,
@@ -185,7 +167,7 @@ fun WindIcon(wind: SeatWind, size: Dp = 24.dp, tint: Color = MaterialTheme.color
             SeatWind.NORTH -> Res.drawable.icon_wind_north
         },
     )
-    Icon(painter = painter, contentDescription = wind.label(), modifier = Modifier.size(size), tint = tint)
+    Icon(painter = painter, contentDescription = wind.label(), modifier = Modifier.size(size.withTextScale()), tint = tint)
 }
 
 /** The chicken hand icon. */
@@ -194,7 +176,7 @@ fun ChickenIcon(size: Dp = 22.dp, modifier: Modifier = Modifier) {
     Icon(
         painter = painterResource(Res.drawable.icon_chicken),
         contentDescription = stringResource(Res.string.chicken_hand),
-        modifier = modifier.size(size),
+        modifier = modifier.size(size.withTextScale()),
         tint = Color.Unspecified,
     )
 }
@@ -211,7 +193,7 @@ fun SelfDrawIcon(size: Dp = 22.dp, modifier: Modifier = Modifier, tint: Color = 
     Icon(
         painter = painterResource(Res.drawable.icon_self_draw),
         contentDescription = null,
-        modifier = modifier.size(size),
+        modifier = modifier.size(size.withTextScale()),
         tint = tint,
     )
 }
@@ -228,7 +210,7 @@ fun PositionTrophy(position: Int, size: Dp = 28.dp) {
     Icon(
         painter = painterResource(resource),
         contentDescription = stringResource(Res.string.position_n, position),
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(size.withTextScale()),
         tint = Color.Unspecified,
     )
 }
@@ -243,7 +225,7 @@ fun LastPlaceIcon(size: Dp = 28.dp) {
     Icon(
         painter = painterResource(Res.drawable.icon_sad_face),
         contentDescription = stringResource(Res.string.position_n, 4),
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(size.withTextScale()),
         tint = Color.Unspecified,
     )
 }
@@ -495,23 +477,34 @@ private fun SeatCard(
 }
 
 /**
- * The players of a table whose round has not started: one card per player, one under the other, with the flag, the
- * number and the name. No wind: the seats are not the ones of the game yet (Ernesto, 2026-11-26).
+ * The players of a table whose round has not started: one card per player, one under the other, with the name and,
+ * on its top edge, the number and the flag. No wind: the seats are not the ones of the game yet (Ernesto, 2026-11-26).
  */
 @Composable
 private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag(SEATS_LIST_TAG), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         placed.forEach { item ->
             val seat = item.seat
-            SeatCardFrame(seat, Modifier.fillMaxWidth(), onPlayerClick) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                ) {
-                    PlayerFlagAndNumber(seat.country, seat.slotId)
-                    SeatLevelMedal(seat)
-                    NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            // The number and the flag as tags on the top edge, so the name has the whole width (Ernesto, 2026-12-06).
+            EdgeTagged(
+                modifier = Modifier.fillMaxWidth(),
+                startTags = { seat.slotId?.let { NumberEdgeTag(it, highlighted = seat.isMine) } },
+                endTags = { WindAndFlagEdgeTag(wind = null, country = seat.country, highlighted = seat.isMine) },
+            ) { topInset ->
+                SeatCardFrame(seat, Modifier.fillMaxWidth(), onPlayerClick) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(
+                            start = MtsTheme.spacing.lg,
+                            end = MtsTheme.spacing.lg,
+                            top = MtsTheme.spacing.md + topInset,
+                            bottom = MtsTheme.spacing.md,
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    ) {
+                        SeatLevelMedal(seat)
+                        NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
@@ -614,10 +607,11 @@ private fun PodiumPlace(
             verticalArrangement = Arrangement.Center,
         ) {
             if (seat.points.isNotBlank()) {
-                // One line: the number and its unit together, smaller when the step is narrow.
-                FitNumber(
+                // The number and its unit on one line when they fit; on a narrow step with a big text the unit goes under
+                // the number, which is never cut nor made smaller (Ernesto, 2026-12-06).
+                Text(
                     tablePointsText(seat.points),
-                    Modifier.padding(horizontal = MtsTheme.spacing.xs),
+                    Modifier.padding(horizontal = MtsTheme.spacing.xxs),
                     // The points are as big as the place is high (Ernesto, 2026-11-25).
                     style = when (place) {
                         1 -> MaterialTheme.typography.headlineMedium

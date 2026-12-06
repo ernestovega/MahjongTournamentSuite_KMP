@@ -53,6 +53,7 @@ import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -479,7 +480,7 @@ private val TopBarSubtitleMinFontSize = 10.sp
 private const val TopBarFontSizeStep = 0.5f
 
 /**
- * One-line text. A long text gets smaller, down to [minFontSize]. When it still does not fit, its short text takes its place,
+ * One-line text. A long text gets smaller, down to [minFontSize], only at the normal text size of the system. When it still does not fit, its short text takes its place,
  * and the text ends with "…" only when even that one does not fit. The tooltip shows the full text when it is cut or shortened.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -492,7 +493,10 @@ private fun EllipsizedTitleText(
     marksCapTop: Boolean = false,
 ) {
     val maxFontSize = style.fontSize.takeIf { it.isSpecified } ?: MaterialTheme.typography.titleLarge.fontSize
-    val smallest = minOf(minFontSize.value, maxFontSize.value).sp
+    // A user who made the text bigger never gets it smaller here: then the short text and "…" do the work (Ernesto,
+    // 2026-12-06).
+    val enlarged = LocalDensity.current.fontScale > 1f
+    val smallest = if (enlarged) maxFontSize else minOf(minFontSize.value, maxFontSize.value).sp
     BoxWithConstraints {
         val measurer = rememberTextMeasurer()
         val maxWidthPx = constraints.maxWidth

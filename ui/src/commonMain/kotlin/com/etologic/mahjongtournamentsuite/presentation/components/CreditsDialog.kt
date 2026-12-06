@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
@@ -149,7 +150,7 @@ private fun CreditsDialog(credits: List<Credit>, onDismiss: () -> Unit) {
                 // No 48 dp touch target around the compact link buttons, so that their gaps look like the others.
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().dialogVerticalScroll(),
+                        modifier = Modifier.fillMaxWidth().dialogVerticalScroll().padding(bottom = MtsDialogPadding),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
@@ -160,7 +161,8 @@ private fun CreditsDialog(credits: List<Credit>, onDismiss: () -> Unit) {
                     }
                 }
             },
-            confirmButton = {},
+            // No buttons under the content: its scroll reaches the bottom edge of the dialog (Ernesto, 2026-12-06).
+            confirmButton = ButtonsInContent,
         )
     }
 }

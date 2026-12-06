@@ -1,8 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,8 +59,9 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
@@ -71,28 +69,30 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LastPlaceIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatLevelMedal
-import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
-import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsWindowWidth
+import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
-import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentOptionalInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsWindowWidth
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import kotlinx.coroutines.flow.map
@@ -119,6 +119,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.tables_team_empty
 import mahjongtournamentsuite.playerapp.generated.resources.tables_team_sign_in
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
 /** The width of the tab rows and of the tabs of a tournament, except the statistics, on a wide screen. */
 internal val TournamentColumnWidth = 720.dp
@@ -260,7 +261,7 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                         },
                                         title = stringResource(MainTab.title(id)),
                                         trackingName = MainTab.trackingName(id),
-                                        icon = { Icon(MainTab.icon(id), contentDescription = null, Modifier.size(20.dp)) },
+                                        icon = { Icon(MainTab.icon(id), contentDescription = null, Modifier.size(20.dp.withTextScale())) },
                                     )
                                 }
                             }
@@ -412,7 +413,7 @@ private fun SignInPrompt(message: String, onSignIn: () -> Unit) {
     ) {
         EmptyState(Icons.AutoMirrored.Filled.Login, stringResource(Res.string.sign_in_needed_title), message)
         Button(onClick = onSignIn) {
-            Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null, Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null, Modifier.size(18.dp.withTextScale()))
             ButtonText(stringResource(Res.string.menu_sign_in), Modifier.padding(start = 8.dp))
         }
     }
@@ -624,7 +625,7 @@ internal fun TableSummaryCard(
                     ongoing -> Icons.Default.PlayArrow
                     else -> Icons.Default.HourglassEmpty
                 }
-                Icon(statusIcon, contentDescription = null, Modifier.size(20.dp), tint = headerContent)
+                Icon(statusIcon, contentDescription = null, Modifier.size(20.dp.withTextScale()), tint = headerContent)
                 Text(
                     when {
                         complete -> stringResource(Res.string.status_finished)

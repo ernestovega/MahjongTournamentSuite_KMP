@@ -49,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.dialogVertica
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.filter_all_countries
 import mahjongtournamentsuite.playerapp.generated.resources.filter_all_statuses
@@ -175,7 +176,7 @@ internal fun TournamentFilterBar(
         }
         val filtersButton: @Composable () -> Unit = {
             OutlinedButton(onClick = { editing = true }) {
-                Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp))
+                Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                 ButtonText(
                     if (chosen == 0) stringResource(Res.string.filter_button) else stringResource(Res.string.filter_button_count, chosen),
                     Modifier.padding(start = 8.dp),

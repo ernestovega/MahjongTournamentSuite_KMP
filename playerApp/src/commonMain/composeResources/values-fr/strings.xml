@@ -376,8 +376,7 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="sign_in_no_account">Pas de compte ? L'organisation de votre tournoi le crée et vous envoie un email pour choisir votre mot de passe.</string>
     <string name="hand_paid_by">A payé</string>
     <string name="hand_self_pick_all_pay">Du mur · tous paient</string>
-    <string name="entry_chicken_hint">16 points ou moins</string>
     <string name="entry_hand_saved">Main %1$d enregistrée</string>
     <string name="entry_penalty_saved">Pénalité enregistrée</string>
-    <string name="table_mistake_hint">Une erreur ? Prévenez un arbitre</string>
+    <string name="table_mistake_hint">Une erreur ? Prévenez le staff</string>
 </resources>

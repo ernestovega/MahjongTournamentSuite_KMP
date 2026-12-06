@@ -109,7 +109,7 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 ### 4.5 The table
 
 - **Seats**: the players of the table choose East, South and West from 10 minutes before the round until the first hand; the one left is North.
-- **Enter hands**: winner, who discarded (or self-draw), value, and **penalties**. Each player is a big button with the full name (two lines when long), «#N», their wind and their flag. **Add win** goes across the width, with **Add draw** and **Add penalty** under it. The value has its title above the field. After a save a large notice says «✓ Hand N saved» (or «Penalty saved») with a short vibration, and the list of hands reminds the players of the table to tell a referee about a mistake.
+- **Enter hands**: winner, who discarded (or self-draw), value, and **penalties**. Each player is a big card with the full name across its whole width (two lines when long, «…» at the end of the second), and «#N», their wind and their flag as tags on the top edge of the card. **Add win** goes across the width, with **Add draw** and **Add penalty** under it. The value has its title above the field. After a save a large notice says «✓ Hand N saved» (or «Penalty saved») with a short vibration, and the list of hands reminds the players of the table to tell the staff about a mistake. The score of the hand in the check goes on its own card under the green and red boxes. The chicken hand box turns off by itself above 16 points, with no text about the limit.
 - **Hand list**: «Paid» before the player who paid, «Self-draw · all pay» on a self-drawn hand.
 - **Live**: animation of a new, corrected or deleted hand; totals that count up with «+N». It looks the same on the phone that saves and on the others.
 - **Differences** between players (can be hidden per tournament).
@@ -150,7 +150,7 @@ Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Sta
 
 - Signing in is optional; password recovery with a confirmation of the email.
 - **Profile**: photo, alias, theme (light, dark or system), **text size** (Normal, Large or Extra large, on top of the size of the device), language, sign out, delete the account and withdraw the analytics consent.
-- **Large text**: numbers always show whole (they get smaller instead of being cut), and names show whole on up to two lines, also with the biggest text size of the device.
+- **Large text**: a text never gets smaller than the size the user chose. Numbers always show whole (the component grows or its margins shrink), names take up to two lines and end with «…» only at the end of the second, and the icons beside a text (winds, flags, small icons) grow with the text. The wind is its icon alone, without its name beside it.
 - **8 languages**: English, Spanish, French, Italian, German, Swedish, Dutch and Russian. The app follows the device language until you choose one. A one-time notice says the translations are made by AI, with a button to write in.
 - **Automatic refresh**: every 15 s in a tournament in progress, every 5 s for its players while their round is in play, and every 2 s at your own table.
 

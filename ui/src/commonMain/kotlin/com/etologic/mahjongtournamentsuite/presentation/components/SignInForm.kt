@@ -126,6 +126,9 @@ fun SignInForm(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp),
+                // The margins scroll with the form, so a big text scrolls it to the edges of the screen, under its fading
+                // edges (Ernesto, 2026-12-06).
+                scrollable = true,
             ) {
                 // With a big system text the form comes first: the name of the suite keeps its usual size (it is a brand,
                 // not text to read) and the logo gets smaller, so the button to sign in stays in view (UX review for older

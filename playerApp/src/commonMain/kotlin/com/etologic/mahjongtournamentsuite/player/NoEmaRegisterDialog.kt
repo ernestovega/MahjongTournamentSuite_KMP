@@ -52,6 +52,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.dialogVertica
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -229,7 +230,7 @@ private fun NoEmaNotice(title: String, text: String, color: Color, modifier: Mod
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                Icon(Icons.Default.Badge, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Badge, contentDescription = null, tint = color, modifier = Modifier.size(20.dp.withTextScale()))
                 Text(title, style = MaterialTheme.typography.titleSmall.emphasized(), color = color)
             }
             Text(text, style = MaterialTheme.typography.bodyMedium)

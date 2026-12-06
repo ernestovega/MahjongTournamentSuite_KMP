@@ -1,28 +1,29 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
-import androidx.compose.runtime.remember
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
-import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.flag_placeholder
 import mahjongtournamentsuite.ui.generated.resources.icon_globe
@@ -72,7 +73,7 @@ private fun FlagBox(
 ) {
     val normalizedCode = normalizedFlagCountryCode(code)
     Box(
-        modifier = modifier.width(width).aspectRatio(4f / 3f),
+        modifier = modifier.width(width.withTextScale()).aspectRatio(4f / 3f),
         contentAlignment = Alignment.Center,
     ) {
         val resource = normalizedCode?.let(::flagResourceFor)
@@ -113,7 +114,7 @@ private fun FlagBox(
  */
 @Composable
 fun PlayerFlag(country: String?, modifier: Modifier = Modifier, width: Dp = 24.dp) {
-    Box(modifier.width(width), contentAlignment = Alignment.Center) {
+    Box(modifier.width(width.withTextScale()), contentAlignment = Alignment.Center) {
         if (country != null) CountryFlag(code = country, width = width - 4.dp)
     }
 }
@@ -130,7 +131,13 @@ fun PlayerFlagAndNumber(
     flagWidth: Dp = 22.dp,
     style: TextStyle = MaterialTheme.typography.labelLarge.inTextFont(),
 ) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    // On a narrow place with a big text the number goes under the flag instead of being cut (Ernesto, 2026-12-06).
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         PlayerFlag(country, width = flagWidth)
         if (number != null) {
             Text(

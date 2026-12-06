@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
-import com.etologic.mahjongtournamentsuite.presentation.theme.TextSizeSelector
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
@@ -15,8 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
@@ -51,6 +50,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalAnalytics
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsWindowWidth
+import com.etologic.mahjongtournamentsuite.presentation.theme.TextSizeSelector
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -63,11 +63,10 @@ import mahjongtournamentsuite.ui.generated.resources.action_logout
 import mahjongtournamentsuite.ui.generated.resources.action_save
 import mahjongtournamentsuite.ui.generated.resources.consent_title
 import mahjongtournamentsuite.ui.generated.resources.field_email
+import mahjongtournamentsuite.ui.generated.resources.photo_public_notice_hide
+import mahjongtournamentsuite.ui.generated.resources.photo_public_notice_text
 import mahjongtournamentsuite.ui.generated.resources.profile_alias
 import mahjongtournamentsuite.ui.generated.resources.profile_alias_info
-import mahjongtournamentsuite.ui.generated.resources.profile_food
-import mahjongtournamentsuite.ui.generated.resources.profile_food_consent
-import mahjongtournamentsuite.ui.generated.resources.profile_food_info
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_confirm
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_message
@@ -75,11 +74,12 @@ import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_titl
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number_info
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number_none
+import mahjongtournamentsuite.ui.generated.resources.profile_food
+import mahjongtournamentsuite.ui.generated.resources.profile_food_consent
+import mahjongtournamentsuite.ui.generated.resources.profile_food_info
 import mahjongtournamentsuite.ui.generated.resources.profile_public_photo
 import mahjongtournamentsuite.ui.generated.resources.profile_public_photo_info
 import mahjongtournamentsuite.ui.generated.resources.profile_title
-import mahjongtournamentsuite.ui.generated.resources.photo_public_notice_hide
-import mahjongtournamentsuite.ui.generated.resources.photo_public_notice_text
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -303,7 +303,7 @@ fun ProfileDialog(
             text = {
                 // It scrolls when the window is not tall enough, so no field is cut.
                 Column(
-                    modifier = Modifier.fillMaxWidth().dialogVerticalScroll(),
+                    modifier = Modifier.fillMaxWidth().dialogVerticalScroll().padding(bottom = MtsDialogPadding),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -469,7 +469,8 @@ fun ProfileDialog(
                 }
             },
             // Save sits under the fields it belongs to, inside the content.
-            confirmButton = {},
+            // No buttons under the content: its scroll reaches the bottom edge of the dialog (Ernesto, 2026-12-06).
+            confirmButton = ButtonsInContent,
         )
     }
 }

@@ -15,9 +15,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +37,7 @@ import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.platform.rememberImagePicker
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import kotlinx.coroutines.launch
@@ -45,8 +46,8 @@ import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.photo_crop_hint
 import mahjongtournamentsuite.ui.generated.resources.photo_crop_title
 import mahjongtournamentsuite.ui.generated.resources.photo_custom_info
-import mahjongtournamentsuite.ui.generated.resources.photo_ema_info
 import mahjongtournamentsuite.ui.generated.resources.photo_edit
+import mahjongtournamentsuite.ui.generated.resources.photo_ema_info
 import mahjongtournamentsuite.ui.generated.resources.photo_error_size
 import mahjongtournamentsuite.ui.generated.resources.photo_error_type
 import mahjongtournamentsuite.ui.generated.resources.photo_none
@@ -155,7 +156,7 @@ fun PhotoEditor(
                         if (saving) {
                             CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.photo_edit), Modifier.size(18.dp))
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.photo_edit), Modifier.size(18.dp.withTextScale()))
                         }
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {

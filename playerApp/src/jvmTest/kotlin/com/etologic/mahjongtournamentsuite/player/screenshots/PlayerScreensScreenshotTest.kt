@@ -94,9 +94,19 @@ import kotlin.test.Test
 /** Every screen and tab of the player app with the data of ScreenshotData, signed in as Lucía (player 1). */
 @OptIn(ExperimentalTestApi::class)
 class PlayerScreensScreenshotTest {
+    /**
+     * Waits for the Madrid Open, by its name or, with a big text where the top bar has no room for the name, by its short
+     * name: the title never gets smaller than the text the user chose (Ernesto, 2026-12-06).
+     */
+    private fun ComposeUiTest.waitForMadridOpen() {
+        waitUntil(timeoutMillis = 10_000) {
+            listOf("Madrid Open 2026", "MOM26").any { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        }
+    }
+
     /** Opens a main tab of the tournament ([MainTab]) by its title in the language of the screenshot, once the tournament is loaded. */
     private fun ComposeUiTest.openTab(tab: Int) {
-        waitForText("Madrid Open 2026", substring = true)
+        waitForMadridOpen()
         val title = playerText(MainTab.title(tab).key)
         // On a phone Teams and Statistics are in the menu of the top bar, so the tab row keeps four tabs with their text.
         if (tab in PHONE_MENU_TABS && onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()) {
@@ -200,7 +210,7 @@ class PlayerScreensScreenshotTest {
     fun signIn() = playerScreenshots("sign-in", modules = { playerModules(account = null) }) { nav -> SignInScreen(nav, null) }
 
     @Test
-    fun tournaments() = playerScreenshots("tournaments", ready = { waitForText("Madrid Open 2026", substring = true) }) { nav ->
+    fun tournaments() = playerScreenshots("tournaments", ready = { waitForMadridOpen() }) { nav ->
         TournamentsScreen(nav)
     }
 
@@ -213,7 +223,7 @@ class PlayerScreensScreenshotTest {
         modules = { playerModules(account = ScreenshotData.playerAccount.copy(roles = setOf(GlobalUserRole.PLAYER, GlobalUserRole.EDITOR))) },
         variants = listOf(ScreenSize.Phone, ScreenSize.Tablet, ScreenSize.Desktop).flatMap { size -> listOf(Variant(size, false), Variant(size, true)) },
         ready = {
-            waitForText("Madrid Open 2026", substring = true)
+            waitForMadridOpen()
             val label = uiText("app_switch_to_admin")
             // The button shows once the roles of the account load. On a phone it is in the menu, so it may not be there.
             runCatching {
@@ -244,7 +254,7 @@ class PlayerScreensScreenshotTest {
             openStatsTab()
             waitForText(uiText("stats_skills"), substring = true)
             // The card is the last "Madrid Open 2026" on screen: the panel above may name it too.
-            waitForText("Madrid Open 2026")
+            waitForMadridOpen()
             onAllNodesWithText("Madrid Open 2026").onLast().performScrollTo().performClick()
             waitForIdle()
             val round = uiText("round_short", 2)
@@ -267,7 +277,7 @@ class PlayerScreensScreenshotTest {
     ) { nav -> TournamentsScreen(nav) }
 
     private fun ComposeUiTest.openStatsTab() {
-        waitForText("Madrid Open 2026", substring = true)
+        waitForMadridOpen()
         val title = playerText("stats_title")
         waitForText(title)
         onAllNodesWithText(title).onFirst().performClick()
@@ -278,7 +288,7 @@ class PlayerScreensScreenshotTest {
     fun tournamentsGuest() = playerScreenshots(
         "tournaments-guest",
         modules = { playerModules(account = null) },
-        ready = { waitForText("Madrid Open 2026", substring = true) },
+        ready = { waitForMadridOpen() },
     ) { nav -> TournamentsScreen(nav) }
 
     /**
@@ -290,7 +300,7 @@ class PlayerScreensScreenshotTest {
         "tournaments-more-menu",
         variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) } + phoneInEveryLanguage,
         ready = {
-            waitForText("Madrid Open 2026", substring = true)
+            waitForMadridOpen()
             val more = playerText("menu_more")
             val privacy = playerText("menu_privacy")
             val menus = onAllNodes((hasText(more) or hasContentDescription(more) or hasContentDescription(uiText("menu"))) and hasClickAction())
@@ -651,7 +661,7 @@ class PlayerScreensScreenshotTest {
     }
 
     @Test
-    fun statisticsTournament() = playerScreenshots("statistics-tournament", ready = { waitForText("Madrid Open 2026", substring = true) }) { nav ->
+    fun statisticsTournament() = playerScreenshots("statistics-tournament", ready = { waitForMadridOpen() }) { nav ->
         StatisticsScreen(nav, StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = ONGOING))
     }
 

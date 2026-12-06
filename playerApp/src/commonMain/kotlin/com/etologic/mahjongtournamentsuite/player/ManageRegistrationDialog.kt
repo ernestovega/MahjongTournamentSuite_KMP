@@ -60,6 +60,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -350,7 +351,7 @@ internal fun OwnRegistrationInfoCard(tournament: Tournament) {
                 Icon(Icons.Default.HowToReg, contentDescription = null, tint = MtsTheme.colors.link)
                 Text(stringResource(Res.string.preg_own_title), style = MaterialTheme.typography.titleMedium.emphasized(), modifier = Modifier.weight(1f))
                 Button(onClick = { managing = true }, modifier = Modifier.testTag("registration-manage")) {
-                    Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp))
+                    Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                     ButtonText(stringResource(Res.string.preg_edit), Modifier.padding(start = MtsTheme.spacing.sm))
                 }
             }
@@ -378,7 +379,7 @@ internal fun OwnRegistrationInfoCard(tournament: Tournament) {
 @Composable
 internal fun OwnEmaPending(own: OwnRegistration, onEmaNumber: () -> Unit) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), modifier = Modifier.testTag("registration-ema-pending")) {
-        Icon(Icons.Default.Badge, contentDescription = null, tint = MtsTheme.colors.warning, modifier = Modifier.size(20.dp))
+        Icon(Icons.Default.Badge, contentDescription = null, tint = MtsTheme.colors.warning, modifier = Modifier.size(20.dp.withTextScale()))
         Text(
             stringResource(Res.string.preg_mine_ema_other),
             style = MaterialTheme.typography.bodyMedium,

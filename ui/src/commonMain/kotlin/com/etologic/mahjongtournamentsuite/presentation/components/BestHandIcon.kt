@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.stat_best_hand
 import mahjongtournamentsuite.ui.generated.resources.stat_best_hand_score
@@ -33,7 +34,7 @@ fun BestHandIcon(
     Icon(
         Icons.Default.PanTool,
         contentDescription = contentDescription,
-        modifier = modifier.size(size),
+        modifier = modifier.size(size.withTextScale()),
         tint = if (place != null && place in 1..3) MtsTheme.colors.position(place, content) else content,
     )
 }
@@ -53,7 +54,7 @@ fun BestTableScoreIcon(
     Icon(
         Icons.Default.TableRestaurant,
         contentDescription = contentDescription,
-        modifier = modifier.size(size),
+        modifier = modifier.size(size.withTextScale()),
         tint = if (place != null && place in 1..3) MtsTheme.colors.position(place, content) else content,
     )
 }
@@ -73,7 +74,7 @@ fun BestHandScoreIcon(
     Icon(
         PalmUpHand,
         contentDescription = contentDescription,
-        modifier = modifier.size(size),
+        modifier = modifier.size(size.withTextScale()),
         tint = if (place != null && place in 1..3) MtsTheme.colors.position(place, content) else content,
     )
 }

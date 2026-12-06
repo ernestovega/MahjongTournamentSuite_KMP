@@ -41,8 +41,6 @@ class DesignSystemConventionTest {
         // A pop-up toast at the bottom of the window, and the round bubble of the pull to refresh.
         "BackgroundExports.kt" to "toast",
         "PullToRefresh.kt" to "indicator",
-        // The minimum sizes and steps of the texts that shrink to stay whole (FitNumber, WordFitText, fittedAutoSize).
-        "WordFitText.kt" to "fitted text",
     )
 
     private val designSystem = File("../designsystem/src")

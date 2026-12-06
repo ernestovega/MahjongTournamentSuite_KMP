@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Share
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,7 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
@@ -57,6 +57,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberSelectMenuState
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_after_round
@@ -112,7 +113,7 @@ internal fun RankingShareButton(showLabel: Boolean, onClick: () -> Unit) {
     val title = stringResource(Res.string.summary_share)
     if (showLabel) {
         TextButton(onClick = onClick, modifier = Modifier.testTag(RANKING_SHARE_BUTTON_TAG)) {
-            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp))
+            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp.withTextScale()))
             Spacer(Modifier.width(MtsTheme.spacing.sm))
             ButtonText(title, maxLines = 1)
         }
@@ -189,7 +190,7 @@ internal fun RankingShareDialog(
                     }
                     MtsDialogScrollButtons {
                         FocusedButton(onClick = share) {
-                            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp))
+                            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                             Spacer(Modifier.width(MtsTheme.spacing.sm))
                             ButtonText(title)
                         }

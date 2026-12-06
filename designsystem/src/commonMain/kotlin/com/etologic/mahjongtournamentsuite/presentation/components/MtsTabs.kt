@@ -93,12 +93,6 @@ private class TabLabelSizes {
 
 private val LocalTabLabelSizes = staticCompositionLocalOf<TabLabelSizes?> { null }
 
-/**
- * From this system text scale a row whose labels do not fit shows only the icons. With the normal text the labels stay,
- * as before (the sub-tabs of the ranking of the player app keep their words).
- */
-private const val ICON_ONLY_TEXT_SCALE = 1.3f
-
 /** How much a tab grows for each step of the system text size over the normal one. */
 private val TabExtraHeight = 20.dp
 
@@ -135,9 +129,10 @@ fun MtsTab(
             val labelSizes = LocalTabLabelSizes.current
             val label = buttonCaps(title)
             val measurer = rememberTextMeasurer()
-            // With a big system text a label may get a little smaller than with the normal one, so the four tabs of a
-            // phone keep their words (UX review for older players, 5-dic-2026).
-            val minLabel = if (LocalDensity.current.fontScale >= ICON_ONLY_TEXT_SCALE) 8f else 9f
+            // A person who made the text bigger needs it big: then a label never gets smaller to fit (Ernesto,
+            // 6-dic-2026). With the normal size it may get a little smaller, down to 9 sp.
+            val enlarged = LocalDensity.current.fontScale > 1f
+            val minLabel = if (enlarged) style.fontSize.value else 9f
             // The labels of the tabs are in capitals, like the buttons (Ernesto, 2026-11-25). Screen readers and the
             // tests still get the label as it is written.
             val semantics = Modifier.clearAndSetSemantics { text = AnnotatedString(title) }
@@ -149,9 +144,9 @@ fun MtsTab(
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+                    autoSize = if (enlarged) null else TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
                 )
-            } else if (icon != null && labelSizes.tooLong && LocalDensity.current.fontScale >= ICON_ONLY_TEXT_SCALE) {
+            } else if (icon != null && labelSizes.tooLong && enlarged) {
                 // With a very big system text a label does not fit even at 9 sp and was cut in the middle of a word,
                 // over its neighbours. The row then shows only the icons; screen readers still read the label
                 // (UX review, 5-dic-2026).

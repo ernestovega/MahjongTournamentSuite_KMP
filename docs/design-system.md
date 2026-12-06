@@ -108,7 +108,7 @@ Now:
 - `DesignSystemConventionTest` (ui, jvmTest) fails on a Material `Card`, a `Surface` with the corners of a card, a
   `fontWeight` or a literal `.sp` outside the design system. Its short `allowed` list holds the screens projected in
   the room or drawn into a shared image, the charts, the toasts and the fitted texts, each with its reason. There is no
-  list of files "to do later". A text that must shrink to stay whole uses `FitNumber`, `NameText` or `fittedAutoSize`.
+  list of files "to do later". A text never shrinks below the size the user chose (Ernesto, 2026-12-06): a number uses `FitNumber` (one line, never cut), a name `NameText` (two lines, «…» at the end of the second). An icon, a wind or a flag beside a text takes its size with `Dp.withTextScale()`. The number, the wind and the flag of a player go as tags on the top edge of its card with `EdgeTagged`/`EdgeTag` (ui), so the name keeps the whole width.
 - Before writing a new composable that draws a box, a chip or a styled text, look in `designsystem` and in `ui`: if one
   is almost the same, use it or give it a parameter. Two copies with small differences are a bug.
 

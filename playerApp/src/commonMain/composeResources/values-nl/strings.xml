@@ -376,8 +376,7 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="sign_in_no_account">Geen account? De organisatie van je toernooi maakt het aan en stuurt je een e-mail om je wachtwoord te kiezen.</string>
     <string name="hand_paid_by">Betaalde</string>
     <string name="hand_self_pick_all_pay">Zelf getrokken · iedereen betaalt</string>
-    <string name="entry_chicken_hint">16 punten of minder</string>
     <string name="entry_hand_saved">Hand %1$d opgeslagen</string>
     <string name="entry_penalty_saved">Straf opgeslagen</string>
-    <string name="table_mistake_hint">Een fout gemaakt? Waarschuw een scheidsrechter</string>
+    <string name="table_mistake_hint">Een fout gemaakt? Waarschuw de staf</string>
 </resources>

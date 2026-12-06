@@ -58,13 +58,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.level_info
 import mahjongtournamentsuite.ui.generated.resources.level_needs_hands
@@ -107,6 +101,13 @@ import mahjongtournamentsuite.ui.generated.resources.skills_empty_title
 import mahjongtournamentsuite.ui.generated.resources.stats_places
 import mahjongtournamentsuite.ui.generated.resources.stats_skills
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 /** The hands won, lost and neutral (drawn, or won by a third player with a discard) in the inner ring. The way of each win or loss in the outer ring. */
@@ -531,7 +532,7 @@ internal fun RadarChartOf(series: List<RadarSeries>, modifier: Modifier = Modifi
                             Icon(
                                 Icons.Outlined.Info,
                                 contentDescription = stringResource(Res.string.more_information),
-                                modifier = Modifier.size(14.dp),
+                                modifier = Modifier.size(14.dp.withTextScale()),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }

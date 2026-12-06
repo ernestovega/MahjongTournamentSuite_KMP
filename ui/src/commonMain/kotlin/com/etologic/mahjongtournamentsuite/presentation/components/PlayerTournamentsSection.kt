@@ -56,9 +56,9 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
-import kotlin.coroutines.cancellation.CancellationException
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.column_points
 import mahjongtournamentsuite.ui.generated.resources.column_score
@@ -78,6 +78,7 @@ import mahjongtournamentsuite.ui.generated.resources.table_n
 import mahjongtournamentsuite.ui.generated.resources.years_all
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.coroutines.cancellation.CancellationException
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 /**
@@ -237,7 +238,7 @@ private fun TournamentSummary(tournament: Tournament, standing: Standing?) {
     ) {
         formatLocalizedDateRange(tournament.eventStartDate, tournament.eventEndDate)?.let { dates ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-                Icon(Icons.Default.Event, contentDescription = null, Modifier.size(18.dp), tint = muted)
+                Icon(Icons.Default.Event, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = muted)
                 Text(dates, style = MaterialTheme.typography.bodyMedium, color = muted)
             }
         }
@@ -252,7 +253,7 @@ private fun TournamentSummary(tournament: Tournament, standing: Standing?) {
                     Icon(
                         Icons.Default.Leaderboard,
                         contentDescription = stringResource(Res.string.stat_rank),
-                        Modifier.size(18.dp),
+                        Modifier.size(18.dp.withTextScale()),
                         tint = MtsTheme.colors.position(place.rank, muted),
                     )
                     Text(

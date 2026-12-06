@@ -98,6 +98,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.cardHeadline
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.stamp
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.flow.map
@@ -294,7 +295,7 @@ fun TournamentsScreen(navController: NavHostController) {
                                                 StartTab.STATS -> StatisticsIcon
                                             },
                                             contentDescription = null,
-                                            Modifier.size(20.dp),
+                                            Modifier.size(20.dp.withTextScale()),
                                         )
                                     },
                                 )
@@ -584,7 +585,7 @@ internal fun TournamentCard(
                 // A tournament before its draw shows its registrations. The button opens the tournament on its Players tab.
                 tournament.registration?.takeIf { tournament.inRegistration }?.let { registration ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp), tint = MtsTheme.colors.link)
+                        Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = MtsTheme.colors.link)
                         Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(if (registration.isOpen) Res.string.preg_open else Res.string.preg_closed),
@@ -609,7 +610,7 @@ internal fun TournamentCard(
                 // Only the city and the flag of the country. The exact address is behind Directions and in the Info tab.
                 if (hasCity || mapLink != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Place, contentDescription = null, Modifier.size(18.dp), tint = MtsTheme.colors.link)
+                        Icon(Icons.Default.Place, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = MtsTheme.colors.link)
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (tournament.hostCity.isNotBlank()) {
                                 Text(
@@ -687,7 +688,7 @@ private fun LinkButton(icon: ImageVector, label: String, description: String? = 
         modifier = if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, Modifier.size(18.dp.withTextScale()))
         Spacer(Modifier.width(6.dp))
         ButtonText(label, style = MaterialTheme.typography.labelLarge)
     }

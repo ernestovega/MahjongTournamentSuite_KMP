@@ -43,10 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsFixedColors
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.level
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.roundToInt
-import kotlin.math.sin
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.level_description
 import mahjongtournamentsuite.ui.generated.resources.level_end
@@ -55,6 +52,10 @@ import mahjongtournamentsuite.ui.generated.resources.level_skill_score_suffix
 import mahjongtournamentsuite.ui.generated.resources.skill_score_down
 import mahjongtournamentsuite.ui.generated.resources.skill_score_up
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** The colors of a level. [content] is the color of the icon and the text on the level color. */
 internal class LevelColors(val main: Color, val dark: Color, val content: Color)
@@ -293,7 +294,7 @@ fun LevelChangeTag(change: Double, modifier: Modifier = Modifier) {
             Icon(
                 if (change > 0) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
                 contentDescription = stringResource(if (change > 0) Res.string.skill_score_up else Res.string.skill_score_down),
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(20.dp.withTextScale()),
                 tint = color,
             )
         }

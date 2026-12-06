@@ -53,6 +53,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLi
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedTime
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -177,7 +178,7 @@ private fun VenueButton(icon: ImageVector, label: String, description: String, o
         modifier = Modifier.semantics { contentDescription = description },
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Icon(icon, contentDescription = null, Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, Modifier.size(18.dp.withTextScale()))
         Spacer(Modifier.width(6.dp))
         ButtonText(label, style = MaterialTheme.typography.labelLarge)
     }
@@ -233,7 +234,7 @@ private fun InfoCard(title: String, icon: ImageVector, content: @Composable () -
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
-                Icon(icon, contentDescription = null, Modifier.size(28.dp), tint = MtsTheme.colors.link)
+                Icon(icon, contentDescription = null, Modifier.size(28.dp.withTextScale()), tint = MtsTheme.colors.link)
                 Text(
                     title,
                     style = MaterialTheme.typography.titleLarge.emphasized(),
