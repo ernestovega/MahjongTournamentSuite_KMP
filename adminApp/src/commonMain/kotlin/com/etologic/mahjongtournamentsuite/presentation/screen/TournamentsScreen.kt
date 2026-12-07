@@ -1008,32 +1008,39 @@ private fun CompactTournamentCard(
                     )
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    // Where the tournament is goes first. No short name in the card: beside the status it read as a second status
-                    // (Ernesto, 5-dic-2026).
-                    TournamentStatusLabel(tournament)
+                    // Name, dates, place, then the players with the status beside them (Ernesto, 7-dic-2026). No short name in the
+                    // card: beside the status it read as a second status (Ernesto, 5-dic-2026).
                     Text(
                         text = tournament.name,
                         style = MaterialTheme.typography.bodyLarge.emphasized(),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Text(
+                        text = tournamentDateRange(tournament),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         CountryFlag(
                             code = emaCountryFlagCode(tournament.hostCountry).orEmpty(),
                             contentDescription = tournament.hostCountry.ifBlank { stringResource(Res.string.no_host_country) },
                         )
-                        Text(
-                            text = listOf(tournament.hostCity, tournamentDateRange(tournament)).filter { it.isNotBlank() }.joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        if (tournament.hostCity.isNotBlank()) {
+                            Text(
+                                text = tournament.hostCity,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     // Only the number of players. The team, best hand and chicken icons said nothing useful (Ernesto, 17-nov).
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.People, contentDescription = stringResource(Res.string.players), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(tournament.playersLabel(), style = MaterialTheme.typography.labelLarge)
+                        TournamentStatusLabel(tournament, Modifier.padding(start = 8.dp))
                     }
                 }
                 if (showEdit) {
