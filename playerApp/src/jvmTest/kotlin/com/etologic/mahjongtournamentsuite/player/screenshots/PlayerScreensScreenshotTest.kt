@@ -591,7 +591,9 @@ class PlayerScreensScreenshotTest {
             onAllNodesWithText(playerText("seats_change")).onFirst().performClick()
             repeat(2) {
                 waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(SEAT_OPTION_TAG).fetchSemanticsNodes().isNotEmpty() }
-                onAllNodesWithTag(SEAT_OPTION_TAG).onFirst().performClick()
+                // The last option, so no other card moves under the tap of the test and shows its press in the capture
+                // (Ernesto, 2026-12-06: "why are these two greys different?").
+                onAllNodesWithTag(SEAT_OPTION_TAG).onLast().performScrollTo().performClick()
             }
             waitForText(playerText("seats_restart"))
         },

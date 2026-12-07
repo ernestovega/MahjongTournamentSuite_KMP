@@ -105,6 +105,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.round_will_start_at
 import mahjongtournamentsuite.playerapp.generated.resources.round_will_start_on_at
 import mahjongtournamentsuite.playerapp.generated.resources.stat_hands
 import mahjongtournamentsuite.playerapp.generated.resources.stats_round_table
+import mahjongtournamentsuite.playerapp.generated.resources.stats_round_table_short
 import mahjongtournamentsuite.playerapp.generated.resources.table_details
 import mahjongtournamentsuite.playerapp.generated.resources.table_hand_progress
 import mahjongtournamentsuite.playerapp.generated.resources.table_mistake_hint
@@ -161,6 +162,9 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
             rootLeadingActions = { account.Buttons() },
             // The round and the table are the title. The tournament is the subtitle.
             title = stringResource(Res.string.stats_round_table, roundId, tableId),
+            // With a big text the table comes first and the round goes short, so the number of the table, which is what
+            // the player looks for, always shows (Ernesto, 2026-12-06).
+            shortTitle = stringResource(Res.string.stats_round_table_short, roundId, tableId),
             subtitle = view?.tournament?.name,
             shortSubtitle = view?.tournament?.shortName,
             isLoading = view == null && message == null,

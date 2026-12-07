@@ -1208,8 +1208,7 @@ private fun ReviewScoreTable(
     val totalWidth = columnWidth(totalHeader, totals)
     val pointsWidth = columnWidth(pointsHeader, points.orEmpty())
     val columnGap = MtsTheme.spacing.md
-    val largeText = density.fontScale >= LARGE_TEXT_SCALE
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
             Spacer(Modifier.weight(1f))
             HeaderText(changeHeader, Modifier.width(changeWidth))
@@ -1245,23 +1244,14 @@ private fun ReviewScoreTable(
                     SmallFlagAndNumber(view.players[slot]?.country, slot)
                 }
             }
-            if (largeText) {
-                // With a big text the name takes the whole width, and the numbers go under it, in their columns.
-                Column(Modifier.fillMaxWidth()) {
-                    windAndNumber()
-                    NameText(view.nameOf(slot))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(columnGap)) {
-                        Spacer(Modifier.weight(1f))
-                        numbers()
-                    }
-                }
-            } else {
-                // The numbers sit on the line of the name, not in the middle of the two lines (Ernesto, 2026-11-25).
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
-                    Column(Modifier.weight(1f)) {
-                        windAndNumber()
-                        NameText(view.nameOf(slot))
-                    }
+            // A line between players, so each row reads as one (Ernesto, 2026-12-06).
+            if (index != order.first()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            // The wind, the flag and the number above; under them the name, in two lines at most with "…" at the end,
+            // and the numbers on its line, centered on it: never on a third line (Ernesto, 2026-12-06).
+            Column(Modifier.fillMaxWidth()) {
+                windAndNumber()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
+                    NameText(view.nameOf(slot), Modifier.weight(1f))
                     numbers()
                 }
             }
@@ -1398,10 +1388,10 @@ private fun TableChangedDialog(
     val t = table.table
     val points = t.seatPoints
     val rows = listOf(
-        Triple(SeatWind.EAST.label(), t.playerEastId, t.playerEastScore to points[0]),
-        Triple(SeatWind.SOUTH.label(), t.playerSouthId, t.playerSouthScore to points[1]),
-        Triple(SeatWind.WEST.label(), t.playerWestId, t.playerWestScore to points[2]),
-        Triple(SeatWind.NORTH.label(), t.playerNorthId, t.playerNorthScore to points[3]),
+        Triple(SeatWind.EAST, t.playerEastId, t.playerEastScore to points[0]),
+        Triple(SeatWind.SOUTH, t.playerSouthId, t.playerSouthScore to points[1]),
+        Triple(SeatWind.WEST, t.playerWestId, t.playerWestScore to points[2]),
+        Triple(SeatWind.NORTH, t.playerNorthId, t.playerNorthScore to points[3]),
     )
     val lastHand = table.hands.filter { it.isDone }.maxByOrNull { it.handId }
     TrackedDialog("EntryTableChanged") {
@@ -1422,20 +1412,37 @@ private fun TableChangedDialog(
                     )
                     val largeText = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
                     ChangedCard(stringResource(Res.string.changed_table_now)) {
-                        rows.forEach { (wind, id, result) ->
-                            // With a big text the name goes on its own line, over the wind and the numbers, so it shows whole.
-                            if (largeText) NameText(view.nameOf(id.toIntOrNull()), emphasized = false)
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                Text(wind, style = MaterialTheme.typography.titleSmall.emphasized(), modifier = Modifier.widthIn(min = 24.dp))
-                                if (largeText) Spacer(Modifier.weight(1f)) else NameText(view.nameOf(id.toIntOrNull()), Modifier.weight(1f), emphasized = false)
+                        rows.forEachIndexed { index, (wind, id, result) ->
+                            // A line between players (Ernesto, 2026-12-06). The wind is its icon, at the size of the text;
+                            // the name takes two lines at most and the numbers stay on its line, centered on it.
+                            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            val numbers: @Composable () -> Unit = {
                                 Text(result.first.ifBlank { "—" }, style = LocalTextStyle.current.emphasized(), softWrap = false)
                                 Text(
                                     result.second.ifBlank { "—" } + " " + stringResource(Res.string.entry_points_abbr),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.End,
-                                    modifier = Modifier.widthIn(min = 56.dp),
+                                    softWrap = false,
                                 )
+                            }
+                            if (largeText) {
+                                // With a big text the card is narrow: the wind and the numbers on one line, the name under
+                                // them with the whole width.
+                                Column(Modifier.fillMaxWidth()) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                        WindIcon(wind, size = 20.dp)
+                                        Spacer(Modifier.weight(1f))
+                                        numbers()
+                                    }
+                                    NameText(view.nameOf(id.toIntOrNull()), emphasized = false)
+                                }
+                            } else {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                    WindIcon(wind, size = 20.dp)
+                                    NameText(view.nameOf(id.toIntOrNull()), Modifier.weight(1f), emphasized = false)
+                                    numbers()
+                                }
                             }
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

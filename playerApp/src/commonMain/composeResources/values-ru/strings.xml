@@ -31,6 +31,7 @@
     <string name="scope_my_tournaments">Мои турниры</string>
     <string name="scope_player">Игрок</string>
     <string name="stats_round_table">Раунд %1$d - Стол %2$d</string>
+    <string name="stats_round_table_short">Стол %2$d · Р%1$d</string>
     <string name="stats_title">Статистика</string>
     <string name="stats_empty_title">Статистики пока нет</string>
     <string name="stats_player_empty_message">У этого игрока пока нет статистики в этом турнире.</string>

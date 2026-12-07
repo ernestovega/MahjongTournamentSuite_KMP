@@ -63,6 +63,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButt
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LastPlaceIcon
@@ -73,8 +74,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
-import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
@@ -636,7 +637,7 @@ internal fun TableSummaryCard(
                 )
             }
         }
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             // Seat order (east to north) while the table is open. Winner to last when it is complete.
             val seats = table.seatsFor(view).let { all ->
                 if (complete) {
@@ -650,55 +651,61 @@ internal fun TableSummaryCard(
                 val highlighted = seat.slotId != null && seat.slotId == highlightSlot
                 val teammate = !highlighted && view.isTeammate(seat.slotId)
                 val ink = if (highlighted) colors.onPrimary else colors.onSurface
-                Row(
-                    Modifier.fillMaxWidth()
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(
-                            when {
-                                // My row: the green of a selected item with white text, no pale green (Ernesto, 2026-12-04).
-                                highlighted -> MtsTheme.colors.selection
-                                // The other members of my team: the grey of the containers.
-                                teammate -> colors.surfaceVariant
-                                else -> Color.Transparent
-                            },
-                        )
-                        .padding(horizontal = 8.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                ) {
-                    if (complete) {
-                        // Seats are sorted by result here. The fourth place has a sad face.
-                        if (position < 3) PositionTrophy(position + 1, size = 24.dp) else LastPlaceIcon(size = 24.dp)
-                    }
-                    PlayerFlag(seat.country)
-                    SeatLevelMedal(seat, size = 24.dp)
-                    // The names of the players are always bold, in up to two rows, a word never cut.
-                    NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = ink)
-                    if (complete && seat.points.isNotBlank()) {
-                        // The table points have the same outlined style as in the ranking.
-                        Surface(
-                            shape = MtsTheme.shapes.pill,
-                            color = Color.Transparent,
-                            border = BorderStroke(1.5.dp, ink),
-                        ) {
-                            Text(
-                                formatPoints(seat.points),
-                                Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = 2.dp),
-                                style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
-                                color = ink,
-                                maxLines = 1,
+                // The number and the flag of the player as a tag on the top edge of the row, so the name has the room
+                // (Ernesto, 2026-12-06).
+                EdgeTagged(
+                    modifier = Modifier.fillMaxWidth(),
+                    endTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
+                ) { topInset ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(
+                                when {
+                                    // My row: the green of a selected item with white text, no pale green (Ernesto, 2026-12-04).
+                                    highlighted -> MtsTheme.colors.selection
+                                    // The other members of my team: the grey of the containers.
+                                    teammate -> colors.surfaceVariant
+                                    else -> Color.Transparent
+                                },
                             )
+                            .padding(start = 8.dp, top = 8.dp + topInset, end = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                    ) {
+                        if (complete) {
+                            // Seats are sorted by result here. The fourth place has a sad face.
+                            if (position < 3) PositionTrophy(position + 1, size = 24.dp) else LastPlaceIcon(size = 24.dp)
                         }
+                        SeatLevelMedal(seat, size = 24.dp)
+                        // The names of the players are always bold, in up to two rows, a word never cut.
+                        NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = ink)
+                        if (complete && seat.points.isNotBlank()) {
+                            // The table points have the same outlined style as in the ranking.
+                            Surface(
+                                shape = MtsTheme.shapes.pill,
+                                color = Color.Transparent,
+                                border = BorderStroke(1.5.dp, ink),
+                            ) {
+                                Text(
+                                    formatPoints(seat.points),
+                                    Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = 2.dp),
+                                    style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
+                                    color = ink,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        Text(
+                            seat.score.ifBlank { "-" },
+                            // At least 56 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
+                            Modifier.widthIn(min = 56.dp),
+                            style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
+                            color = ink,
+                            textAlign = TextAlign.End,
+                            maxLines = 1,
+                        )
                     }
-                    Text(
-                        seat.score.ifBlank { "-" },
-                        // At least 56 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
-                        Modifier.widthIn(min = 56.dp),
-                        style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
-                        color = ink,
-                        textAlign = TextAlign.End,
-                        maxLines = 1,
-                    )
                 }
             }
         }

@@ -485,13 +485,13 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag(SEATS_LIST_TAG), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         placed.forEach { item ->
             val seat = item.seat
-            // The number and the flag as tags on the top edge, so the name has the whole width (Ernesto, 2026-12-06).
+            // The number and the flag as a tag on the top edge, so the name has the whole width; the own card is filled
+            // green, as a chosen player in the dialogs of a hand, not framed (Ernesto, 2026-12-06).
             EdgeTagged(
                 modifier = Modifier.fillMaxWidth(),
-                startTags = { seat.slotId?.let { NumberEdgeTag(it, highlighted = seat.isMine) } },
-                endTags = { WindAndFlagEdgeTag(wind = null, country = seat.country, highlighted = seat.isMine) },
+                endTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
             ) { topInset ->
-                SeatCardFrame(seat, Modifier.fillMaxWidth(), onPlayerClick) {
+                SeatCardFrame(seat, Modifier.fillMaxWidth(), onPlayerClick, filledWhenMine = true) {
                     Row(
                         Modifier.fillMaxWidth().padding(
                             start = MtsTheme.spacing.lg,
@@ -503,7 +503,12 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                     ) {
                         SeatLevelMedal(seat)
-                        NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        NameText(
+                            seat.name,
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (seat.isMine) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
             }
@@ -514,15 +519,27 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
 /** The test tag of the list of the players of a table whose round has not started. */
 const val SEATS_LIST_TAG = "seatsList"
 
-/** The card of a player: white, with a green border for the viewer. A tap opens the player. */
+/**
+ * The card of a player: white, with a green border for the viewer, or filled green with [filledWhenMine]. A tap opens
+ * the player.
+ */
 @Composable
-private fun SeatCardFrame(seat: SeatDisplay, modifier: Modifier, onPlayerClick: (Int) -> Unit, content: @Composable () -> Unit) {
-    MtsCard(
-        modifier = modifier.then(
-            if (seat.slotId != null) Modifier.clickable { onPlayerClick(seat.slotId) } else Modifier,
-        ),
-        border = if (seat.isMine) MtsCardDefaults.ownBorder() else MtsCardDefaults.outlinedBorder(),
-    ) { content() }
+private fun SeatCardFrame(
+    seat: SeatDisplay,
+    modifier: Modifier,
+    onPlayerClick: (Int) -> Unit,
+    filledWhenMine: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val filled = filledWhenMine && seat.isMine
+    val frameModifier = modifier.then(
+        if (seat.slotId != null) Modifier.clickable { onPlayerClick(seat.slotId) } else Modifier,
+    )
+    if (filled) {
+        MtsCard(frameModifier, containerColor = MaterialTheme.colorScheme.primaryContainer) { content() }
+    } else {
+        MtsCard(frameModifier, border = if (seat.isMine) MtsCardDefaults.ownBorder() else MtsCardDefaults.outlinedBorder()) { content() }
+    }
 }
 
 /**

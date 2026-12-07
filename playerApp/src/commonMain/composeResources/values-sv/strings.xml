@@ -31,6 +31,7 @@
     <string name="scope_my_tournaments">Mina turneringar</string>
     <string name="scope_player">Spelare</string>
     <string name="stats_round_table">Omgång %1$d - Bord %2$d</string>
+    <string name="stats_round_table_short">Bord %2$d · O%1$d</string>
     <string name="stats_title">Statistik</string>
     <string name="stats_empty_title">Ingen statistik än</string>
     <string name="stats_player_empty_message">Den här spelaren har ingen statistik i den här turneringen än.</string>

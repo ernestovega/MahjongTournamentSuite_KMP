@@ -735,6 +735,7 @@ The first one that works wins</string>
     <string name="summary_col_total_score">Total score</string>
     <string name="summary_col_place">Rank</string>
     <string name="summary_place_chart">Rank after each round</string>
+    <string name="summary_round_short">R%1$d</string>
     <string name="conflict_account_has_other_ema">This account belongs to another EMA player.</string>
     <string name="conflict_all_hands_done">All hands of this table are done.</string>
     <string name="conflict_assignments_missing">Assign every player of the tournament before making the ID cards.\nMissing: %1$s.</string>

@@ -31,6 +31,7 @@
     <string name="scope_my_tournaments">My tournaments</string>
     <string name="scope_player">Player</string>
     <string name="stats_round_table">Round %1$d - Table %2$d</string>
+    <string name="stats_round_table_short">Table %2$d · R%1$d</string>
     <string name="stats_title">Stats</string>
     <string name="stats_empty_title">No statistics yet</string>
     <string name="stats_player_empty_message">This player has no statistics in this tournament yet.</string>

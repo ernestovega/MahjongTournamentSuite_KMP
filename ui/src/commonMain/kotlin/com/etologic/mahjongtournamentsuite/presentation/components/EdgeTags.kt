@@ -93,21 +93,18 @@ fun EdgeTag(
     }
 }
 
-/** The number of a player in the tournament on an [EdgeTag], as "#011". */
+/** The number of a player in the tournament and its flag on one [EdgeTag], as "#011 🇪🇸". The flag goes only with a country. */
 @Composable
-fun NumberEdgeTag(number: Int, highlighted: Boolean = false) {
-    EdgeTag(highlighted = highlighted) { Text(playerNumber(number), maxLines = 1, softWrap = false) }
-}
-
-/**
- * The wind and the flag of a player on one [EdgeTag]. Nothing when the player has neither. Both grow with the font,
- * as the text around them.
- */
-@Composable
-fun WindAndFlagEdgeTag(wind: SeatWind?, country: String?, highlighted: Boolean = false) {
-    if (wind == null && country == null) return
-    EdgeTag(highlighted = highlighted) { ink ->
-        wind?.let { WindIcon(it, size = 16.dp, tint = ink) }
+fun NumberAndFlagEdgeTag(number: Int?, country: String?, highlighted: Boolean = false) {
+    if (number == null && country == null) return
+    EdgeTag(highlighted = highlighted) {
+        number?.let { Text(playerNumber(it), maxLines = 1, softWrap = false) }
         country?.let { CountryFlag(code = it, width = 18.dp) }
     }
+}
+
+/** The wind of a player now on an [EdgeTag], as big as the text around it. */
+@Composable
+fun WindEdgeTag(wind: SeatWind, highlighted: Boolean = false) {
+    EdgeTag(highlighted = highlighted) { ink -> WindIcon(wind, size = 16.dp, tint = ink) }
 }

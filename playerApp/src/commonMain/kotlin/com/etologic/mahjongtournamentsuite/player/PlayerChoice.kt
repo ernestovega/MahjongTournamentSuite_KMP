@@ -18,9 +18,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
-import com.etologic.mahjongtournamentsuite.presentation.components.NumberEdgeTag
+import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
-import com.etologic.mahjongtournamentsuite.presentation.components.WindAndFlagEdgeTag
+import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -33,7 +33,7 @@ val ChoiceMinHeight = 56.dp
  * button for all of them (Ernesto, 5-dic-2026: "unify every component you can"):
  * - the whole name with the whole width of the card, in up to two lines with an ellipsis at the end of the second, so
  *   two players of the same first name can be told apart,
- * - the number of the player, the wind of the player now and the flag as tags pinned on the top edge of the card
+ * - the wind of the player now (left), the number and the flag (right) as tags pinned on the top edge of the card
  *   ([EdgeTagged]), so they take no space from the name (Ernesto, 2026-12-06).
  * The whole card is one target of at least [ChoiceMinHeight].
  */
@@ -49,8 +49,10 @@ internal fun PlayerChoiceButton(
 ) {
     EdgeTagged(
         modifier = modifier.fillMaxWidth(),
-        startTags = { NumberEdgeTag(slot, highlighted = selected) },
-        endTags = { WindAndFlagEdgeTag(wind, country, highlighted = selected) },
+        // The wind on the left and the number with the flag on the right; the tags keep their own color when the card
+        // is chosen, only the card turns green (Ernesto, 2026-12-06).
+        startTags = wind?.let { { WindEdgeTag(it) } },
+        endTags = { NumberAndFlagEdgeTag(slot, country) },
     ) { topInset ->
         ChoiceSurface(selected, Modifier, onClick, topInset = topInset) { ink ->
             NameText(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.inTextFont(), color = ink)

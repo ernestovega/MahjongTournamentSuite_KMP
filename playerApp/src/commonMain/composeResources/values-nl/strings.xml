@@ -31,6 +31,7 @@
     <string name="scope_my_tournaments">Mijn toernooien</string>
     <string name="scope_player">Speler</string>
     <string name="stats_round_table">Ronde %1$d - Tafel %2$d</string>
+    <string name="stats_round_table_short">Tafel %2$d · R%1$d</string>
     <string name="stats_title">Statistieken</string>
     <string name="stats_empty_title">Nog geen statistieken</string>
     <string name="stats_player_empty_message">Deze speler heeft nog geen statistieken in dit toernooi.</string>

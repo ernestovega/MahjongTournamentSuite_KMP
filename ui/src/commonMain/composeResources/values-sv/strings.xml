@@ -734,6 +734,7 @@ Den första som fungerar vinner</string>
     <string name="summary_col_total_score">Resultat totalt</string>
     <string name="summary_col_place">Placering</string>
     <string name="summary_place_chart">Placering efter varje runda</string>
+    <string name="summary_round_short">O%1$d</string>
     <string name="conflict_account_has_other_ema">Det här kontot tillhör en annan EMA-spelare.</string>
     <string name="conflict_all_hands_done">Alla händer vid det här bordet är spelade.</string>
     <string name="conflict_assignments_missing">Tilldela alla spelare i turneringen innan du skapar namnbrickorna.\nSaknas: %1$s.</string>

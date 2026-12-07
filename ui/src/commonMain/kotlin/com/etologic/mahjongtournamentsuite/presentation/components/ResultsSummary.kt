@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.summary_col_place
@@ -51,6 +52,7 @@ import mahjongtournamentsuite.ui.generated.resources.summary_col_table
 import mahjongtournamentsuite.ui.generated.resources.summary_col_total_points
 import mahjongtournamentsuite.ui.generated.resources.summary_col_total_score
 import mahjongtournamentsuite.ui.generated.resources.summary_place_chart
+import mahjongtournamentsuite.ui.generated.resources.summary_round_short
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -289,12 +291,18 @@ internal fun PlaceChart(
     val valueStyle = MaterialTheme.typography.labelMedium.copy(color = colors.onSurface, fontFeatureSettings = "tnum").emphasized()
     val lastStyle = valueStyle.copy(color = colors.primary, fontWeight = FontWeight.ExtraBold)
     val title = stringResource(Res.string.summary_place_chart)
+    // The rounds read "R1", "R2"..., so they are not taken for places next to the 1 and the last place of the axis
+    // (Ernesto, 2026-12-07: "what is this lone 1?").
+    val roundNames = rows.indices.map { stringResource(Res.string.summary_round_short, it + 1) }
+    // The axis and the room for the rounds grow with the text, so their numbers are never cut.
+    val axisWidth = 28.dp.withTextScale()
+    val roundsRoom = 16.dp.withTextScale()
     Column(modifier.testTag(RESULTS_PLACE_CHART_TAG), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
         Text(title, style = MaterialTheme.typography.labelMedium.emphasized(), color = colors.onSurfaceVariant)
-        Canvas(Modifier.fillMaxWidth().height(PlaceChartHeight + if (roundLabels) 16.dp else 0.dp)) {
-            val axis = 28.dp.toPx()
+        Canvas(Modifier.fillMaxWidth().height(PlaceChartHeight + if (roundLabels) roundsRoom else 0.dp)) {
+            val axis = axisWidth.toPx()
             val vertical = 14.dp.toPx()
-            val bottomRoom = if (roundLabels) 16.dp.toPx() else 0f
+            val bottomRoom = if (roundLabels) roundsRoom.toPx() else 0f
             val side = 10.dp.toPx()
             val plotWidth = size.width - axis - side * 2
             val plotHeight = size.height - vertical * 2 - bottomRoom
@@ -318,7 +326,7 @@ internal fun PlaceChart(
                 rows.indices.forEach { index ->
                     if (index % step != 0 && index != rows.lastIndex) return@forEach
                     if (index != rows.lastIndex && rows.lastIndex - index < step) return@forEach
-                    val layout = measurer.measure("${index + 1}", labelStyle)
+                    val layout = measurer.measure(roundNames[index], labelStyle)
                     drawText(layout, topLeft = Offset(x(index) - layout.size.width / 2f, size.height - layout.size.height))
                 }
             }

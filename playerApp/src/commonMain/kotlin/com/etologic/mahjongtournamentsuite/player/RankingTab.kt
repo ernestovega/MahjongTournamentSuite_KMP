@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -52,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
@@ -59,6 +58,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScore
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
+import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTag
+import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
@@ -70,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
@@ -90,20 +92,20 @@ import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.field_search
 import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
 import mahjongtournamentsuite.playerapp.generated.resources.jump_to_me
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hands
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hand_scores
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_table_scores
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_hand_score_short
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_table_score_short
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hands
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_short
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_table_scores
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_chicken_hands
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_chicken_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_empty
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_empty_title
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_frozen_notice
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_hand_score_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_message
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_title
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_points_score
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_table_score_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_after_round
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_now
@@ -452,30 +454,53 @@ private fun RankingCard(row: RankingRow, onPlayerClick: (Int) -> Unit, narrow: B
         playerId != null -> ({ onPlayerClick(playerId) })
         else -> null
     }
-    MtsCard(
-        // The ripple and the hover follow the round corners of the card.
-        Modifier.entrance().then(if (onClick != null) Modifier.fillMaxWidth().clip(MtsCardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth()),
-        border = if (row.mine) MtsCardDefaults.ownBorder() else null,
-        // Gold, silver and bronze for the first three places, softened so the text stays readable.
-        containerColor = if (row.position in 1..3) {
-            // The first place uses a bright, light yellow so it is easy to tell from bronze.
-            val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position)
-            medal.copy(alpha = if (row.position == 1) 0.55f else 0.35f).compositeOver(MtsCardDefaults.containerColor(MtsCardStyle.Raised))
-        } else {
-            MtsCardDefaults.containerColor(MtsCardStyle.Raised)
-        },
-    ) {
-        Column {
-            RankingLine(row, trailing = if (foldable) expanded else null, narrow = narrow)
-            if (foldable && expanded) {
-                row.members.forEach { member ->
-                    val memberId = member.playerId
-                    Box(
-                        if (memberId != null) Modifier.fillMaxWidth().clickable { onPlayerClick(memberId) } else Modifier.fillMaxWidth(),
-                    ) { RankingLine(member, compact = true, narrow = narrow) }
+    // The place and the flag go as tags on the top edge of the card, so the name has the room (Ernesto, 2026-12-06).
+    EdgeTagged(
+        modifier = Modifier.entrance().fillMaxWidth(),
+        startTags = { RankingPlaceTag(row) },
+        endTags = row.country?.takeIf { row.playerId != null }?.let { country -> { NumberAndFlagEdgeTag(number = null, country = country) } },
+    ) { topInset ->
+        MtsCard(
+            // The ripple and the hover follow the round corners of the card.
+            if (onClick != null) Modifier.fillMaxWidth().clip(MtsCardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth(),
+            border = if (row.mine) MtsCardDefaults.ownBorder() else null,
+            // Gold, silver and bronze for the first three places, softened so the text stays readable.
+            containerColor = if (row.position in 1..3) {
+                // The first place uses a bright, light yellow so it is easy to tell from bronze.
+                val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position)
+                medal.copy(alpha = if (row.position == 1) 0.55f else 0.35f).compositeOver(MtsCardDefaults.containerColor(MtsCardStyle.Raised))
+            } else {
+                MtsCardDefaults.containerColor(MtsCardStyle.Raised)
+            },
+        ) {
+            Column {
+                RankingLine(row, trailing = if (foldable) expanded else null, narrow = narrow, topInset = topInset)
+                if (foldable && expanded) {
+                    row.members.forEach { member ->
+                        val memberId = member.playerId
+                        Box(
+                            if (memberId != null) Modifier.fillMaxWidth().clickable { onPlayerClick(memberId) } else Modifier.fillMaxWidth(),
+                        ) { RankingLine(member, compact = true, narrow = narrow) }
+                    }
                 }
             }
         }
+    }
+}
+
+/** The place of a ranking line on the edge of its card: the trophy (or the mark of the best hand or table) of the first three, else the number. */
+@Composable
+private fun RankingPlaceTag(row: RankingRow) {
+    EdgeTag {
+        if (row.position <= 3) {
+            when {
+                row.bestHand -> BestHandIcon(row.position, size = 18.dp)
+                row.bestTableScore -> BestTableScoreIcon(row.position, size = 18.dp)
+                row.bestHandScore -> BestHandScoreIcon(row.position, size = 18.dp)
+                else -> PositionTrophy(row.position, size = 18.dp)
+            }
+        }
+        Text("${row.position}", maxLines = 1, softWrap = false)
     }
 }
 
@@ -484,41 +509,22 @@ private val RankingPhotoSize = 36.dp
 
 /** The content of a ranking line. [trailing] is null for a line that cannot be folded, else it is the folded state. */
 @Composable
-private fun RankingLine(row: RankingRow, compact: Boolean = false, trailing: Boolean? = null, narrow: Boolean = false) {
+private fun RankingLine(row: RankingRow, compact: Boolean = false, trailing: Boolean? = null, narrow: Boolean = false, topInset: Dp = 0.dp) {
     val colors = MaterialTheme.colorScheme
     // A phone gets less space around the position and the points.
     val gap = if (narrow) 6.dp else 12.dp
     val edge = if (narrow) 8.dp else 12.dp
     Row(
-        Modifier.fillMaxWidth().padding(start = if (compact) 24.dp else edge, top = 12.dp, end = edge, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(start = if (compact) 24.dp else edge, top = 12.dp + topInset, end = edge, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        if (!compact) {
-            Box(Modifier.width(if (narrow) 30.dp else 36.dp), contentAlignment = Alignment.Center) {
-                if (row.position <= 3) {
-                    // A circle behind the trophy or the hand keeps it visible on the colored card.
-                    Box(
-                        Modifier.size(if (narrow) 30.dp else 34.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        when {
-                            row.bestHand -> BestHandIcon(row.position, size = 24.dp)
-                            row.bestTableScore -> BestTableScoreIcon(row.position, size = 24.dp)
-                            row.bestHandScore -> BestHandScoreIcon(row.position, size = 24.dp)
-                            else -> PositionTrophy(row.position, size = 24.dp)
-                        }
-                    }
-                } else {
-                    Text("${row.position}", style = LocalTextStyle.current.emphasized())
-                }
-            }
-        }
-        // The photo comes after the position, then the flag with a fixed width, so the names are aligned.
+        // The place of a card is on its edge ([RankingPlaceTag]).
+        // The photo, then the name. The flag of a card is on its edge; a player of a folded-out team keeps it here.
         // A team has no photo and no flag.
         if (row.playerId != null) {
             PlayerPhoto(row.photoUrl, row.title, size = RankingPhotoSize)
-            PlayerFlag(row.country)
+            if (compact) PlayerFlag(row.country)
         }
         Column(Modifier.weight(1f)) {
             // The names of the players are always bold, in up to two lines with no word cut, so they can be told apart

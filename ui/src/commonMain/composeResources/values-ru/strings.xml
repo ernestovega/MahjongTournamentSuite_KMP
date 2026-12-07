@@ -740,6 +740,7 @@
     <string name="summary_col_total_score">Итоговый счёт</string>
     <string name="summary_col_place">Позиция</string>
     <string name="summary_place_chart">Позиция после каждого раунда</string>
+    <string name="summary_round_short">Р%1$d</string>
     <string name="conflict_account_has_other_ema">Эта учётная запись принадлежит другому игроку EMA.</string>
     <string name="conflict_all_hands_done">Все руки за этим столом сыграны.</string>
     <string name="conflict_assignments_missing">Назначьте всех игроков турнира, прежде чем создавать бейджи.\nНе хватает: %1$s.</string>
