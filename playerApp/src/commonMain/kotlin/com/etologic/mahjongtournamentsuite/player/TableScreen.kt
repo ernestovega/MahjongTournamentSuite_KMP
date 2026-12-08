@@ -417,21 +417,21 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             if (kind != HandKind.DRAW) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-                    // The number of the player goes before the name, small (Ernesto, 2026-11-25).
-                    SmallPlayerNumber(winnerSlot, MtsTheme.colors.gain)
                     NameText(
                         view.nameOf(winnerSlot),
                         Modifier.weight(1f, fill = false),
                         style = MaterialTheme.typography.titleMedium.inTextFont(),
                         color = MtsTheme.colors.gain,
                     )
+                    // The number of the player goes after the name, small (Ernesto, 8-dic-2026; it was before it).
+                    SmallPlayerNumber(winnerSlot, MtsTheme.colors.gain)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // A discard shows only its icon before the player who discarded, with no pill (Ernesto, 2026-11-25).
                 if (kind != HandKind.DISCARD) WinTypePill(selfDraw = kind == HandKind.SELF_PICK)
                 if (kind == HandKind.DISCARD) {
-                    // The name goes to the next line when it does not fit after "Paid #14" (big letters), so it is never
+                    // The name and its number go to the next line when they do not fit after "Paid" (big letters), so it is never
                     // cut in the middle of a word.
                     FlowRow(
                         Modifier.weight(1f, fill = false),
@@ -453,14 +453,18 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                                 style = MaterialTheme.typography.bodyMedium.inTextFont(),
                                 color = MaterialTheme.colorScheme.error,
                             )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            // A little smaller than the winner above (Ernesto, 2026-11-25).
+                            NameText(
+                                view.nameOf(loserSlot),
+                                Modifier.weight(1f, fill = false),
+                                style = MaterialTheme.typography.bodyMedium.inTextFont(),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            // After the name, as the number of the winner (Ernesto, 8-dic-2026).
                             SmallPlayerNumber(loserSlot, MaterialTheme.colorScheme.error)
                         }
-                        // A little smaller than the winner above (Ernesto, 2026-11-25).
-                        NameText(
-                            view.nameOf(loserSlot),
-                            style = MaterialTheme.typography.bodyMedium.inTextFont(),
-                            color = MaterialTheme.colorScheme.error,
-                        )
                     }
                 }
             }
@@ -495,11 +499,11 @@ private fun HandNumber(handId: Int) {
     )
 }
 
-/** The number of a player as "#NN", small and in the color of the name after it. */
+/** The number of a player as "(NN)", without "#", small and in the color of the name before it (Ernesto, 8-dic-2026). */
 @Composable
 private fun SmallPlayerNumber(slot: Int?, color: Color) {
     if (slot == null) return
-    Text(playerNumber(slot), style = MaterialTheme.typography.labelMedium.inTextFont(), color = color.copy(alpha = 0.8f))
+    Text("(${playerNumber(slot).removePrefix("#")})", style = MaterialTheme.typography.labelMedium.inTextFont(), color = color.copy(alpha = 0.8f))
 }
 
 /** A score without outline. The score of a hand and the value of a penalty use it, so they line up. */
