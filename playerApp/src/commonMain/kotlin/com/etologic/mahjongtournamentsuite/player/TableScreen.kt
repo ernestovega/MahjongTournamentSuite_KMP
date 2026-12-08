@@ -15,12 +15,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
@@ -28,7 +29,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HorizontalRule
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
@@ -95,6 +96,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_mes
 import mahjongtournamentsuite.playerapp.generated.resources.details_no_hands_title
 import mahjongtournamentsuite.playerapp.generated.resources.entry_points_abbr
 import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
+import mahjongtournamentsuite.playerapp.generated.resources.hand_discard
 import mahjongtournamentsuite.playerapp.generated.resources.hand_paid_by
 import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
 import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick_all_pay
@@ -401,6 +403,7 @@ private fun PenaltyRow(view: PlayerTournamentView, seatSlots: List<Int?>, values
  * The result of a hand. The winner is on the first line. The way of winning, the player who discarded and the
  * chicken are on the second line. The score is at the end of the row.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
     val winnerSlot = hand.playerWinnerId.toIntOrNull()
@@ -428,23 +431,33 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                 // A discard shows only its icon before the player who discarded, with no pill (Ernesto, 2026-11-25).
                 if (kind != HandKind.DISCARD) WinTypePill(selfDraw = kind == HandKind.SELF_PICK)
                 if (kind == HandKind.DISCARD) {
-                    Row(
+                    // The name goes to the next line when it does not fit after "Paid #14" (big letters), so it is never
+                    // cut in the middle of a word.
+                    FlowRow(
                         Modifier.weight(1f, fill = false),
-                        verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // The word "Paid" says what the red name is, where an arrow said nothing to a new player (UX review
-                        // for older players, 5-dic-2026).
-                        Text(
-                            stringResource(Res.string.hand_paid_by),
-                            style = MaterialTheme.typography.bodyMedium.inTextFont(),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                        SmallPlayerNumber(loserSlot, MaterialTheme.colorScheme.error)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            // The word "Paid" says what the red name is, where an arrow said nothing to a new player (UX
+                            // review for older players, 5-dic-2026). The banknotes before it mark the discard at a
+                            // glance, as the explosion marks a self-draw (Ernesto, 8-dic-2026).
+                            Icon(
+                                HandKind.DISCARD.icon(),
+                                contentDescription = stringResource(Res.string.hand_discard),
+                                modifier = Modifier.size(18.dp.withTextScale()),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                            Text(
+                                stringResource(Res.string.hand_paid_by),
+                                style = MaterialTheme.typography.bodyMedium.inTextFont(),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            SmallPlayerNumber(loserSlot, MaterialTheme.colorScheme.error)
+                        }
                         // A little smaller than the winner above (Ernesto, 2026-11-25).
                         NameText(
                             view.nameOf(loserSlot),
-                            Modifier.weight(1f, fill = false),
                             style = MaterialTheme.typography.bodyMedium.inTextFont(),
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -540,9 +553,9 @@ private fun WinTypePill(selfDraw: Boolean) {
     }
 }
 
-/** The icon of a discard or a draw. A self-draw uses [SelfDrawIcon]. */
+/** The icon of a discard (the loser pays: banknotes) or a draw. A self-draw uses [SelfDrawIcon]. */
 private fun HandKind.icon(): ImageVector = when (this) {
-    HandKind.SELF_PICK, HandKind.DISCARD -> Icons.Default.SwapHoriz
+    HandKind.SELF_PICK, HandKind.DISCARD -> Icons.Default.Payments
     HandKind.DRAW -> Icons.Default.HorizontalRule
 }
 
