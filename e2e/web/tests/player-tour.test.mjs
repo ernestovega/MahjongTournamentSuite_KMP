@@ -139,7 +139,7 @@ describe("Player web: every screen", () => {
     await tapButton(page, "Later");
     await freshTree(page, button(page, "Mine"));
     await seeText(page, NAME);
-    await seeText(page, "PLAYING");
+    await seeText(page, "In progress"); // The ribbon "Playing" is drawn, not in the tree.
     await button(page, "Go to my table").waitFor();
 
     await tapButton(page, "Stats");

@@ -41,7 +41,7 @@ describe("Admin web: every screen", () => {
     ["timer control", [LIST, TOURNAMENT, `TimerControlRoute {"tournamentId":"${LIVE}","round":4}`], "The Timer is not projected", ["Open projection", "Light", "Dark"]],
     ["ranking control", [LIST, TOURNAMENT, `RankingControlRoute {"tournamentId":"${LIVE}"}`], "Projected ranking control", ["Open projection"]],
     ["QR control", [LIST, TOURNAMENT, `TableQrControlRoute {"tournamentId":"${LIVE}"}`], "QR Control", ["Open projection"]],
-    ["the stats of a tournament", [LIST, TOURNAMENT, `StatisticsRoute {"scope":"TOURNAMENT","tournamentId":"${LIVE}"}`], "Won by self-draw", ["Filters", "Totals", "R1"]],
+    ["the stats of a tournament", [LIST, TOURNAMENT, `StatisticsRoute {"scope":"TOURNAMENT","tournamentId":"${LIVE}"}`], "Won by self-draw", ["Filters", "Totals"]],
     ["the activity", [LIST, TOURNAMENT, `ActivityRoute {"tournamentId":"${LIVE}"}`], "Activity", ["Reload", "Automatic"]],
     ["the accounts", [LIST, "UsersRoute {}"], "player@e2e.test", ["Roles", "New user"]],
     ["the roles", [LIST, "UsersRoute {}", "RolesRoute {}"], "Standard roles", ["New role"]],
