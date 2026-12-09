@@ -655,7 +655,7 @@ internal fun TableSummaryCard(
                 // (Ernesto, 2026-12-06).
                 EdgeTagged(
                     modifier = Modifier.fillMaxWidth(),
-                    endTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
+                    startTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
                 ) { topInset ->
                     Row(
                         Modifier.fillMaxWidth()

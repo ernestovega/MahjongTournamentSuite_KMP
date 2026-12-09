@@ -162,7 +162,7 @@
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">Payée aux autres</string>
     <string name="changed_title">La table a changé</string>
-    <string name="changed_not_saved">Votre main n'est pas enregistrée. Vérifiez ci-dessous les données du serveur.</string>
+    <string name="changed_not_saved">Votre main n'est pas enregistrée. Une autre personne a enregistré avant vous : regardez ci-dessous ce qu'elle a enregistré.</string>
     <string name="changed_table_now">Table maintenant</string>
     <string name="changed_saved_hands">Mains enregistrées : %1$d sur %2$d</string>
     <string name="changed_last_hand_from">Dernière main %1$d : %2$s a gagné avec %3$d sur défausse de %4$s</string>

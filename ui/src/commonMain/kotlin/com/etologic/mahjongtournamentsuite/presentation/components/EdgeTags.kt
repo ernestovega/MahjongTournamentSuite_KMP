@@ -71,6 +71,7 @@ fun EdgeTagged(
 fun EdgeTag(
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
+    gap: Dp = MtsTheme.spacing.xs,
     content: @Composable RowScope.(ink: Color) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -85,7 +86,7 @@ fun EdgeTag(
             .border(1.dp, edge, CircleShape)
             .padding(horizontal = MtsTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
         CompositionLocalProvider(LocalContentColor provides ink) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge.inTextFont().emphasized()) { content(ink) }
@@ -93,11 +94,14 @@ fun EdgeTag(
     }
 }
 
-/** The number of a player in the tournament and its flag on one [EdgeTag], as "#011 🇪🇸". The flag goes only with a country. */
+/**
+ * The number of a player in the tournament and its flag on one [EdgeTag], as "#011 🇪🇸", with a bit more air between
+ * them (Ernesto, 2026-12-09). The flag goes only with a country.
+ */
 @Composable
 fun NumberAndFlagEdgeTag(number: Int?, country: String?, highlighted: Boolean = false) {
     if (number == null && country == null) return
-    EdgeTag(highlighted = highlighted) {
+    EdgeTag(highlighted = highlighted, gap = MtsTheme.spacing.sm) {
         number?.let { Text(playerNumber(it), maxLines = 1, softWrap = false) }
         country?.let { CountryFlag(code = it, width = 18.dp) }
     }

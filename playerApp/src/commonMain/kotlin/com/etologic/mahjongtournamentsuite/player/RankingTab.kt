@@ -500,7 +500,7 @@ private fun RankingPlaceTag(row: RankingRow) {
                 else -> PositionTrophy(row.position, size = 18.dp)
             }
         }
-        Text("${row.position}", maxLines = 1, softWrap = false)
+        Text("#${row.position}", maxLines = 1, softWrap = false)
     }
 }
 

@@ -162,7 +162,7 @@
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">Pagada a los demás</string>
     <string name="changed_title">La mesa ha cambiado</string>
-    <string name="changed_not_saved">Tu mano no se ha guardado. Comprueba abajo los datos del servidor.</string>
+    <string name="changed_not_saved">Tu mano no se ha guardado. Otra persona guardó antes: mira abajo lo que guardó.</string>
     <string name="changed_table_now">Mesa ahora</string>
     <string name="changed_saved_hands">Manos guardadas: %1$d de %2$d</string>
     <string name="changed_last_hand_from">Última mano %1$d: %2$s ganó con %3$d a %4$s</string>

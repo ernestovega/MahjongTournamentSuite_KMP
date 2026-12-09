@@ -346,7 +346,10 @@ private fun HandCard(view: PlayerTournamentView, table: PlayerTable, hand: Table
         // The hand number is in a narrow column at the start, centered on the whole card. The dividers stay in
         // the content column, so they do not cross the column of the number.
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.padding(start = 8.dp).widthIn(min = 32.dp), contentAlignment = Alignment.Center) {
+            // A bit more air after the number with the normal text; with a big text the card needs the width
+            // (Ernesto, 2026-12-09).
+            val numberEnd = if (LocalDensity.current.fontScale < LARGE_TEXT_SCALE) 8.dp else 0.dp
+            Box(Modifier.padding(start = 8.dp, end = numberEnd).widthIn(min = 32.dp), contentAlignment = Alignment.Center) {
                 HandNumber(hand.handId)
             }
             Column(Modifier.weight(1f)) {
@@ -490,11 +493,11 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
 /** The width of the column of the scores in the list of hands: a score of three digits in its pill. */
 private val ScoreColumnWidth = 80.dp
 
-/** The number of a hand, with the normal font and a "#" in front. */
+/** The number of a hand, with the normal font and no "#" (Ernesto, 2026-12-09). */
 @Composable
 private fun HandNumber(handId: Int) {
     Text(
-        "#$handId",
+        "$handId",
         style = MaterialTheme.typography.bodyLarge.emphasized(),
     )
 }

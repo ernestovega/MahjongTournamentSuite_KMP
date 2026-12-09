@@ -168,7 +168,7 @@
     <!-- The green box of a shared penalty in its check: the other three get a part. -->
     <string name="entry_share_short">Выплачивается остальным</string>
     <string name="changed_title">Стол изменился</string>
-    <string name="changed_not_saved">Ваша раздача не сохранена. Проверьте данные сервера ниже.</string>
+    <string name="changed_not_saved">Ваша раздача не сохранена. Другой человек сохранил раньше: посмотрите ниже, что он сохранил.</string>
     <string name="changed_table_now">Стол сейчас</string>
     <string name="changed_saved_hands">Сохранено раздач: %1$d из %2$d</string>
     <string name="changed_last_hand_from">Последняя раздача %1$d: %2$s выиграл %3$d от %4$s</string>

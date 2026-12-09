@@ -17,6 +17,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -489,7 +491,7 @@ private fun SeatsList(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
             // green, as a chosen player in the dialogs of a hand, not framed (Ernesto, 2026-12-06).
             EdgeTagged(
                 modifier = Modifier.fillMaxWidth(),
-                endTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
+                startTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
             ) { topInset ->
                 SeatCardFrame(seat, Modifier.fillMaxWidth(), onPlayerClick, filledWhenMine = true) {
                     Row(
@@ -551,21 +553,36 @@ private fun SeatCardFrame(
 @Composable
 private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) {
     val ranked = rankedSeatIndices(placed)
+    val bigText = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
     MtsCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-                // Second on the left, first in the middle and third on the right, as on a podium.
-                listOf(2, 1, 3).forEach { place ->
-                    val index = ranked[place - 1]
-                    PodiumPlace(placed[index], place, onPlayerClick, Modifier.weight(if (place == 1) 1.15f else 1f))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // On a phone with a big text the three columns of the podium are too narrow: one row per place, from the
+            // first to the last (Ernesto, 2026-12-09).
+            val asRows = bigText && maxWidth < PodiumRowsMaxWidth
+            Column(Modifier.fillMaxWidth().padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                if (asRows) {
+                    ranked.forEachIndexed { index, seatIndex ->
+                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        PlaceRow(placed[seatIndex], index + 1, onPlayerClick)
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+                        // Second on the left, first in the middle and third on the right, as on a podium.
+                        listOf(2, 1, 3).forEach { place ->
+                            val index = ranked[place - 1]
+                            PodiumPlace(placed[index], place, onPlayerClick, Modifier.weight(if (place == 1) 1.15f else 1f))
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    PlaceRow(placed[ranked[3]], 4, onPlayerClick)
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            val last = ranked[3]
-            FourthPlace(placed[last], onPlayerClick)
         }
     }
 }
+
+/** Narrower than this, with a big text, the podium is one row per place. */
+private val PodiumRowsMaxWidth = 600.dp
 
 /** A player on the podium and the step under them. */
 @Composable
@@ -643,10 +660,14 @@ private fun PodiumPlace(
     }
 }
 
-/** The fourth place, under the podium: one row with the sad face, the player, the score and the points. */
+/**
+ * One place as a row: the trophy (or the sad face of the last place), the player, the score and the points. The fourth
+ * place under the podium, and every place on a phone with a big text.
+ */
 @Composable
-private fun FourthPlace(item: PlacedSeat, onPlayerClick: (Int) -> Unit) {
+private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit) {
     val seat = item.seat
+    val last = place == 4
     Column(
         Modifier
             .fillMaxWidth()
@@ -657,20 +678,29 @@ private fun FourthPlace(item: PlacedSeat, onPlayerClick: (Int) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-            LastPlaceIcon(size = 28.dp)
+            if (last) LastPlaceIcon(size = 28.dp) else PositionTrophy(place, size = 28.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                 PlayerFlagAndNumber(seat.country, seat.slotId)
                 NameText(seat.name, style = MaterialTheme.typography.bodyMedium)
                 SeatExtras(seat)
             }
-            Column(horizontalAlignment = Alignment.End) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                 SeatScore(seat.score, item.score)
                 if (seat.points.isNotBlank()) {
-                    Text(
-                        tablePointsText(seat.points),
-                        style = MaterialTheme.typography.labelLarge.inTextFont().emphasized(),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    val pointsStyle = MaterialTheme.typography.labelLarge.inTextFont().emphasized()
+                    if (last) {
+                        Text(tablePointsText(seat.points), style = pointsStyle, color = MaterialTheme.colorScheme.error)
+                    } else {
+                        // The points on a pill of the color of the medal, as the step of the podium.
+                        Text(
+                            tablePointsText(seat.points),
+                            Modifier
+                                .background(positionColor(place), MaterialTheme.shapes.small)
+                                .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
+                            style = pointsStyle,
+                            color = Color.White,
+                        )
+                    }
                 }
             }
         }
