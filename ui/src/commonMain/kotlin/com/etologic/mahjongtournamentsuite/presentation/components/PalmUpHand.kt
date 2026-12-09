@@ -25,6 +25,30 @@ val PalmUpHand: ImageVector by lazy {
     builder.build()
 }
 
+/**
+ * [PalmUpHand] in the colors of the Twemoji (yellow hand, orange shades), for a place that shows it as it is: the
+ * discard of a hand, beside the self-draw that also keeps its own colors (Ernesto, 9-dic-2026). Draw it with no tint.
+ */
+val PalmUpHandColor: ImageVector by lazy {
+    val builder = ImageVector.Builder(
+        name = "PalmUpHandColor",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 36f,
+        viewportHeight = 36f,
+    )
+    builder.addGroup(translationY = -3f)
+    PALM_UP_HAND_PATHS.forEachIndexed { index, path ->
+        // The Twemoji alternates the hand and its shades.
+        builder.addPath(pathData = addPathNodes(path), fill = SolidColor(if (index % 2 == 0) PalmUpHandYellow else PalmUpHandShade))
+    }
+    builder.clearGroup()
+    builder.build()
+}
+
+private val PalmUpHandYellow = Color(0xFFFFDC5D)
+private val PalmUpHandShade = Color(0xFFEF9645)
+
 private val PALM_UP_HAND_PATHS = listOf(
     "M17.368 16.446a2 2 0 0 0-1.791 1.106c-1.162 2.324-3.655 4.978-5.411 6.294a2 2 0 1 0 2.401 3.2c2.107-1.581 5.068-4.667 6.589-7.706a1.999 1.999 0 0 0-1.788-2.894z",
     "M12.457 26.852c1.987-1.2 4.73-3.868 6.695-7.499a2.002 2.002 0 0 0-.403-2.339c-1.498 1.925-3.465 4.143-5.695 3.245.154-.401.258-.505 1.13-2.129.923-1.858 1.138-4.198.725-6.204-1.884 3.08-4.369 2.655-5.091 13.049.658 2.227 1.819 2.554 2.639 1.877z",
