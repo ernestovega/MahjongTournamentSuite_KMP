@@ -23,12 +23,14 @@ class PlayersTeamsTest {
     )
 
     @Test
-    fun theTeamsTabShowsOnlyInATournamentWithTeamsAfterPlayers() {
-        assertEquals(listOf(MainTab.INFO, MainTab.TABLES, MainTab.RANKING, MainTab.PLAYERS, MainTab.STATISTICS), MainTab.visible(isTeams = false))
-        assertEquals(MainTab.TEAMS, MainTab.visible(isTeams = true)[4])
-        // A tournament opens on Info, or on the tables while the player plays it.
-        assertEquals(MainTab.INFO, MainTab.start(playsNow = false))
-        assertEquals(MainTab.TABLES, MainTab.start(playsNow = true))
+    fun aPlayerOfTheTournamentGetsMeFirstAndAnyoneElseInfo() {
+        assertEquals(listOf(MainTab.ME, MainTab.RANKING, MainTab.TABLES, MainTab.INFO), MainTab.visible(plays = true))
+        assertEquals(listOf(MainTab.INFO, MainTab.RANKING, MainTab.TABLES), MainTab.visible(plays = false))
+        // A tournament opens on its first tab: Me for a player of the tournament, Info for anyone else.
+        assertEquals(MainTab.ME, MainTab.start(MainTab.visible(plays = true)))
+        assertEquals(MainTab.INFO, MainTab.start(MainTab.visible(plays = false)))
+        // Four tabs at most, so a phone shows them all with their words.
+        assertTrue(MainTab.visible(plays = true).size <= 4)
     }
 
     @Test

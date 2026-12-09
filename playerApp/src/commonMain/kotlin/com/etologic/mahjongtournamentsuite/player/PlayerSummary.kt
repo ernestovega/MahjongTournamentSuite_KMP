@@ -1,11 +1,8 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,14 +33,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMaxWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMinWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
-import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -88,64 +83,52 @@ internal fun PlayerTournamentView.summaryRows(slotId: Int): List<ResultsSummaryR
 }
 
 /**
- * The Results tab of a player: all the rounds in one table, as [ResultsSummaryCard] draws it, with a Share button in
- * its top right corner. The image has the card and its margin, without the button.
+ * All the rounds of a player in one table, as [ResultsSummaryCard] draws it, with a Share button in its top right
+ * corner. The image has the card and its margin, without the button. It uses all the width it gets.
  */
 @Composable
-internal fun ColumnScope.PlayerSummaryTab(
-    view: PlayerTournamentView,
-    slotId: Int,
-    emaId: String?,
-    top: (@Composable () -> Unit)?,
-) {
+internal fun PlayerSummaryCard(view: PlayerTournamentView, slotId: Int, emaId: String?, modifier: Modifier = Modifier) {
     val rows = remember(view, slotId) { view.summaryRows(slotId) }
     // What the card draws, kept so the Share button turns it into an image.
     val layer = rememberGraphicsLayer()
     var shareError by remember { mutableStateOf(false) }
     if (shareError) AppErrorDialog(UiText.of(Res.string.summary_share_error), onDismiss = { shareError = false })
-    Column(
-        Modifier.weight(1f).fillMaxWidth().verticalScrollWithIndicators()
-            .padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.md + LocalFabClearance.current),
-        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-    ) {
-        top?.let { Box(Modifier.padding(horizontal = MtsTheme.spacing.lg)) { it() } }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // On a narrow phone the card keeps its smallest width and scrolls sideways; the image still has all of it.
-            val cardWidth = (maxWidth - ImageMargin * 2).coerceIn(ResultsSummaryMinWidth, ResultsSummaryMaxWidth)
-            Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
-                val background = MaterialTheme.colorScheme.background
-                val labelled = cardWidth >= LabelledShareMinWidth
-                Box {
-                    Box(
-                        Modifier
-                            .testTag(RESULTS_SUMMARY_TAG)
-                            .drawWithContent {
-                                layer.record { this@drawWithContent.drawContent() }
-                                drawLayer(layer)
-                            }
-                            .background(background)
-                            .padding(ImageMargin),
-                    ) {
-                        ResultsSummaryCard(
-                            tournament = view.tournament.name,
-                            player = view.nameOf(slotId),
-                            country = view.players[slotId]?.country.orEmpty(),
-                            emaId = emaId,
-                            rows = rows,
-                            modifier = Modifier.width(cardWidth),
-                            headerEndSpace = if (labelled) 112.dp else 40.dp,
-                            playerCount = view.players.size,
-                        )
-                    }
-                    // Over the card, outside the drawing that becomes the image.
-                    ShareSummaryButton(
-                        layer = layer,
-                        fileName = summaryFileName(view.tournament.name, view.nameOf(slotId)),
-                        showLabel = labelled,
-                        onError = { shareError = true },
-                        modifier = Modifier.align(Alignment.TopEnd).padding(top = ImageMargin + MtsTheme.spacing.xs, end = ImageMargin + MtsTheme.spacing.xs),
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // On a narrow phone the card keeps its smallest width and scrolls sideways; the image still has all of it.
+        val cardWidth = (maxWidth - ImageMargin * 2).coerceIn(ResultsSummaryMinWidth, ResultsSummaryMaxWidth)
+        Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
+            val background = MaterialTheme.colorScheme.background
+            val labelled = cardWidth >= LabelledShareMinWidth
+            Box {
+                Box(
+                    Modifier
+                        .testTag(RESULTS_SUMMARY_TAG)
+                        .drawWithContent {
+                            layer.record { this@drawWithContent.drawContent() }
+                            drawLayer(layer)
+                        }
+                        .background(background)
+                        .padding(ImageMargin),
+                ) {
+                    ResultsSummaryCard(
+                        tournament = view.tournament.name,
+                        player = view.nameOf(slotId),
+                        country = view.players[slotId]?.country.orEmpty(),
+                        emaId = emaId,
+                        rows = rows,
+                        modifier = Modifier.width(cardWidth),
+                        headerEndSpace = if (labelled) 112.dp else 40.dp,
+                        playerCount = view.players.size,
                     )
                 }
+                // Over the card, outside the drawing that becomes the image.
+                ShareSummaryButton(
+                    layer = layer,
+                    fileName = summaryFileName(view.tournament.name, view.nameOf(slotId)),
+                    showLabel = labelled,
+                    onError = { shareError = true },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = ImageMargin + MtsTheme.spacing.xs, end = ImageMargin + MtsTheme.spacing.xs),
+                )
             }
         }
     }

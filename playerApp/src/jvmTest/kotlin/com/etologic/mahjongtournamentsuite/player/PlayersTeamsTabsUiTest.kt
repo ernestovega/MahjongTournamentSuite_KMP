@@ -74,30 +74,4 @@ class PlayersTeamsTabsUiTest {
         // The player opens on its own screen, so the list stays under it.
         rule.onNodeWithText("Ana Lopez").assertIsDisplayed()
     }
-
-    @Test
-    fun theTeamsShowByRankingWithTheirPlayersAndTheSearchLooksAtThePlayers() {
-        rule.setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { TeamsTab(view, null, 0, {}, {}, {}, {}, {}) } } }
-        rule.onNodeWithText("Dragons").assertIsDisplayed()
-        rule.onNodeWithText("Carla Gil, Dani Sol").assertIsDisplayed()
-        val winds = rule.onNodeWithText("Winds").fetchSemanticsNode().boundsInRoot.top
-        val dragons = rule.onNodeWithText("Dragons").fetchSemanticsNode().boundsInRoot.top
-        assert(winds < dragons) { "The first team of the ranking goes first" }
-
-        rule.onNodeWithTag(TEAM_SEARCH_TAG).performTextInput("bea")
-        rule.onNodeWithText("Dragons").assertIsDisplayed()
-        rule.onNodeWithText("Winds").assertDoesNotExist()
-    }
-
-    @Test
-    fun aTeamShowsItsPlayersAndATapOpensThePlayer() {
-        var opened: Int? = null
-        rule.setContent {
-            MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { TeamsTab(view, 1, 0, {}, {}, { opened = it }, {}, {}) } }
-        }
-        listOf("Players", "Tables", "Stats", "Ana Lopez", "Bea Ruiz").forEach { rule.onNodeWithText(it).assertIsDisplayed() }
-        rule.onNodeWithText("Carla Gil").assertDoesNotExist()
-        rule.onNodeWithText("Ana Lopez").performClick()
-        assertEquals(1, opened)
-    }
 }

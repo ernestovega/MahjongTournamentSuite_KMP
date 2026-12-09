@@ -45,6 +45,7 @@ private val savedKinds: List<RouteKind<*>> = listOf(
     kind<TournamentsRoute>(),
     kind<TournamentRoute>(),
     kind<TournamentPlayerRoute>(),
+    kind<TournamentTeamRoute>(),
     kind<TableRoute>(),
     kind<StatisticsRoute>(),
     kind<CombinationsRoute>(),

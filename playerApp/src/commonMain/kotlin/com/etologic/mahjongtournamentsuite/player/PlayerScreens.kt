@@ -1,19 +1,11 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
-import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ContactSupport
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -22,17 +14,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoading
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
@@ -47,7 +38,6 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.appSwitchLeaves
 import com.etologic.mahjongtournamentsuite.presentation.platform.currentAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.platform.loadBrowserCredentials
 import com.etologic.mahjongtournamentsuite.presentation.platform.saveBrowserCredentials
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.Dispatchers
@@ -61,10 +51,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.menu_privacy
 import mahjongtournamentsuite.playerapp.generated.resources.sign_in_enter_email
 import mahjongtournamentsuite.playerapp.generated.resources.sign_in_no_account
 import mahjongtournamentsuite.playerapp.generated.resources.sign_in_reset_sent
-import mahjongtournamentsuite.playerapp.generated.resources.tab_my_results
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
 
 @Composable
 fun SplashScreen(
@@ -263,8 +251,6 @@ fun SignInScreen(navController: NavHostController, openTournamentId: String?) {
 fun InfoTopBarButtons(
     navController: NavHostController,
     infoDialogs: InfoDialogsState,
-    /** Opens the results of the signed-in player in this tournament. Null when the player does not play it. */
-    onMyResults: (() -> Unit)? = null,
     /** Parts of the screen that live in the menu on a phone, such as the Teams and the Statistics of a tournament. */
     sections: @Composable () -> Unit = {},
 ) {
@@ -272,7 +258,6 @@ fun InfoTopBarButtons(
     val openPrivacyPolicy = rememberOpenPrivacyPolicy()
     val options: @Composable () -> Unit = {
         sections()
-        onMyResults?.let { MyResultsTopBarButton(it) }
         // The same explanation of the draw as in the admin app, with its flowchart: public for every player.
         DrawExplanationTopBarButton(onClick = infoDialogs::openDrawExplanation)
         ContactTopBarButton(navController)
@@ -341,34 +326,5 @@ fun ContactTopBarButton(navController: NavHostController) {
     )
 }
 
-/** The option of the menu of a tournament that opens the results of the signed-in player. */
-@Composable
-private fun MyResultsTopBarButton(onClick: () -> Unit) {
-    AppTopBarButton(text = stringResource(Res.string.tab_my_results), icon = Icons.Default.TableChart, onClick = onClick)
-}
-
-/**
- * The floating button of Tables and Ranking that opens the results of the signed-in player. While the button
- * "Go to my table" shows, it goes above it.
- */
-@Composable
-internal fun MyResultsButton(onClick: () -> Unit) {
-    ExtendedFloatingActionButton(
-        onClick = onClick,
-        modifier = Modifier
-            .padding(bottom = if (MyTableButtonState.shown) MyTableButtonClearance else 0.dp)
-            .testTag(MY_RESULTS_BUTTON_TAG),
-    ) {
-        Icon(Icons.Default.TableChart, contentDescription = null)
-        Spacer(Modifier.width(MtsTheme.spacing.sm))
-        ButtonText(stringResource(Res.string.tab_my_results))
-    }
-}
-
-/** The space of one floating button ("My results" or "Go to my table") over the bottom of a list. */
+/** The space of one floating button ("Go to my table") over the bottom of a list. */
 internal val FabClearance = 80.dp
-
-/** The height of the button "Go to my table" and a gap above it. */
-internal val MyTableButtonClearance = 72.dp
-
-internal const val MY_RESULTS_BUTTON_TAG = "myResultsButton"

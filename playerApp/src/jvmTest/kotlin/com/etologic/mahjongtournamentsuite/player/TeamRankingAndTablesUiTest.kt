@@ -2,18 +2,14 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerRanking
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
@@ -75,40 +71,23 @@ class TeamRankingAndTablesUiTest {
     )
 
     @Test
-    fun theTeamRankingFoldsOutItsPlayersAndATapOpensOne() = runComposeUiTest {
+    fun theArrowsGoToTheTeamRankingAndATapOnATeamOpensIt() = runComposeUiTest {
         val opened = mutableListOf<Int>()
-        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(view) { opened += it } } } }
-        onNode(hasClickAction() and hasText("Teams", ignoreCase = true)).performClick()
+        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(view, onTeamClick = { opened += it }) {} } } }
+        // The players first; the arrow names the ranking that it opens.
+        onNodeWithTag(RANKING_NEXT_TAG).assertContentDescriptionEquals("Teams")
+        onNodeWithTag(RANKING_NEXT_TAG).performClick()
         waitForIdle()
         onNodeWithText("Winds").assertExists()
         // A team without a name has its number.
         onNodeWithText("Team 3").assertExists()
-        onNodeWithText("Carla Gil").assertDoesNotExist()
         onNode(hasClickAction() and hasText("Winds", substring = true)).performClick()
         waitForIdle()
-        onNodeWithText("Carla Gil").performClick()
+        assertEquals(listOf(2), opened)
+        // The arrows go round: back from the teams is the players again.
+        onNodeWithTag(RANKING_PREVIOUS_TAG).performClick()
         waitForIdle()
-        assertEquals(listOf(3), opened)
-        onNode(hasContentDescription("Hide players")).assertExists()
-    }
-
-    @Test
-    fun aSearchWithoutTeamsSaysSo() = runComposeUiTest {
-        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { TeamsTab(view, null, 0, {}, {}, {}, {}, {}) } } }
-        onNodeWithTag(TEAM_SEARCH_TAG).performTextInput("nobody here")
-        waitForIdle()
-        onNodeWithText("No team matches the search.").assertExists()
-    }
-
-    @Test
-    fun theTablesOfATeamShowItsTablesOrThatThereAreNone() = runComposeUiTest {
-        var shown by mutableStateOf(view)
-        setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { TeamsTab(shown, 2, 1, {}, {}, {}, {}, {}) } } }
-        waitForIdle()
-        onNodeWithText("Carla Gil", substring = true).assertExists()
-        shown = view.copy(tables = emptyList())
-        waitForIdle()
-        onNodeWithText("No tables yet").assertExists()
+        onNodeWithText("Winds").assertDoesNotExist()
     }
 
     @Test

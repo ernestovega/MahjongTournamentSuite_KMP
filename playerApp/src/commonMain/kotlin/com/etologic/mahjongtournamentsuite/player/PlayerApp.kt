@@ -84,6 +84,10 @@ data class TournamentRoute(
 @Serializable
 data class TournamentPlayerRoute(val tournamentId: String, val slotId: Int, val tab: Int = PlayerTab.TABLES)
 
+/** The screen of one team of a tournament: its place, its players, its statistics and its tables, in one page. */
+@Serializable
+data class TournamentTeamRoute(val tournamentId: String, val teamId: Int)
+
 @Serializable
 data class TableRoute(val tournamentId: String, val roundId: Int, val tableId: Int)
 
@@ -259,6 +263,7 @@ private fun PlayerNavHost(
             TournamentScreen(navController, route.tournamentId, myTables = route.myTables, registrations = route.registrations)
         }
         screen<TournamentPlayerRoute> { entry -> TournamentPlayerScreen(navController, entry.toRoute<TournamentPlayerRoute>()) }
+        screen<TournamentTeamRoute> { entry -> TournamentTeamScreen(navController, entry.toRoute<TournamentTeamRoute>()) }
         screen<TableRoute> { entry ->
             val route = entry.toRoute<TableRoute>()
             TableScreen(navController, route.tournamentId, route.roundId, route.tableId)

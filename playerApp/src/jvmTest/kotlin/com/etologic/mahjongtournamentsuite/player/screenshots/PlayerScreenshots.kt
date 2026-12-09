@@ -34,7 +34,6 @@ import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationReposit
 import com.etologic.mahjongtournamentsuite.domain.repository.StatisticsRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.SupportRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
-import com.etologic.mahjongtournamentsuite.player.MainTab
 import com.etologic.mahjongtournamentsuite.player.playerModule
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAdaptiveTopBar
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppLogo
@@ -149,6 +148,3 @@ internal fun playerText(key: String, vararg args: Any): String = resourceText("p
 
 /** The text [key] of the shared ui module in the language of the screenshot, with its placeholders filled with [args]. */
 internal fun uiText(key: String, vararg args: Any): String = resourceText("ui", key, *args)
-
-/** The tabs of a tournament that a phone shows in the menu of the top bar. */
-internal val PHONE_MENU_TABS = setOf(MainTab.TEAMS, MainTab.STATISTICS)

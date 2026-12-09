@@ -382,4 +382,19 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="table_mistake_hint">Een fout gemaakt? Waarschuw de staf</string>
     <string name="tournaments_mine_empty_title">Je hebt nog geen toernooien</string>
     <string name="tournaments_mine_empty_message">Hier staan de toernooien waarvoor je je inschrijft of waarin je speelt.</string>
+    <string name="tab_registrations">Inschrijvingen</string>
+    <string name="me_table_now">Jouw tafel nu</string>
+    <string name="me_table_next">Jouw volgende tafel</string>
+    <string name="me_team">Jouw team</string>
+    <string name="me_see_ranking">Bekijk ranking</string>
+    <string name="me_tables_and_stats">Jouw tafels en statistieken</string>
+    <string name="me_not_drawn">Hier zie je jouw tafel zodra de tafels van de ronde zijn geloot.</string>
+    <string name="ranking_kind_label">Ranking</string>
+    <string name="ranking_search">Speler zoeken</string>
+    <string name="ranking_before_start">Het ranking begint met de eerste hand. Intussen zijn dit de spelers.</string>
+    <string name="info_tournament_stats">Toernooistatistieken</string>
+    <string name="team_see">Bekijk team</string>
+    <string name="player_tables_title">Tafels</string>
+    <string name="player_all_tournaments_button">Statistieken van al zijn toernooien</string>
+    <string name="player_this_tournament_button">Terug naar dit toernooi</string>
 </resources>

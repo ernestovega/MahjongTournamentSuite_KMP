@@ -15,7 +15,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -48,8 +47,9 @@ import com.etologic.mahjongtournamentsuite.player.MainTab
 import com.etologic.mahjongtournamentsuite.player.MyTableButton
 import com.etologic.mahjongtournamentsuite.player.MyTableReminderDialog
 import com.etologic.mahjongtournamentsuite.player.MyTournamentMark
+import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TAG
 import com.etologic.mahjongtournamentsuite.player.PenaltiesScreen
-import com.etologic.mahjongtournamentsuite.player.PlayerTab
+import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
 import com.etologic.mahjongtournamentsuite.player.RANKING_ROUND_BUTTON_TAG
 import com.etologic.mahjongtournamentsuite.player.RankingShareDialog
 import com.etologic.mahjongtournamentsuite.player.RoundMoment
@@ -67,6 +67,8 @@ import com.etologic.mahjongtournamentsuite.player.TournamentPlayerScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentStanding
 import com.etologic.mahjongtournamentsuite.player.TournamentStatus
+import com.etologic.mahjongtournamentsuite.player.TournamentTeamRoute
+import com.etologic.mahjongtournamentsuite.player.TournamentTeamScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
 import com.etologic.mahjongtournamentsuite.player.WebApps
 import com.etologic.mahjongtournamentsuite.player.publishedVersions
@@ -108,14 +110,23 @@ class PlayerScreensScreenshotTest {
     private fun ComposeUiTest.openTab(tab: Int) {
         waitForMadridOpen()
         val title = playerText(MainTab.title(tab).key)
-        // On a phone Teams and Statistics are in the menu of the top bar, so the tab row keeps four tabs with their text.
-        if (tab in PHONE_MENU_TABS && onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()) {
-            onAllNodesWithContentDescription(uiText("menu")).onFirst().performClick()
-            waitForIdle()
-        }
         waitForText(title)
         onAllNodesWithText(title).onFirst().performClick()
         waitForIdle()
+    }
+
+    /** Opens the ranking, then goes with the arrows to the ranking with the title [key]. */
+    private fun ComposeUiTest.openRankingKind(key: String) {
+        openTab(MainTab.RANKING)
+        val title = playerText(key)
+        repeat(6) {
+            if (onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()) return
+            // A button ignores a second press within 500 ms of real time.
+            Thread.sleep(600)
+            onNodeWithTag(RANKING_NEXT_TAG).performClick()
+            waitForIdle()
+        }
+        waitForText(title)
     }
 
     @Test
@@ -324,11 +335,7 @@ class PlayerScreensScreenshotTest {
     fun tournamentRankingChicken() = playerScreenshots(
         "tournament-ranking-chicken",
         ready = {
-            openTab(MainTab.RANKING)
-            val tab = playerText("ranking_chicken_short")
-            waitForText(tab)
-            onAllNodesWithText(tab).onFirst().performClick()
-            waitForIdle()
+            openRankingKind("ranking_chicken_hands")
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
@@ -337,11 +344,7 @@ class PlayerScreensScreenshotTest {
     fun tournamentRankingTableScores() = playerScreenshots(
         "tournament-ranking-table-scores",
         ready = {
-            openTab(MainTab.RANKING)
-            val tab = playerText("ranking_table_score_short")
-            waitForText(tab)
-            onAllNodesWithText(tab).onFirst().performClick()
-            waitForIdle()
+            openRankingKind("ranking_best_table_scores")
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
@@ -350,11 +353,7 @@ class PlayerScreensScreenshotTest {
     fun tournamentRankingHandScores() = playerScreenshots(
         "tournament-ranking-hand-scores",
         ready = {
-            openTab(MainTab.RANKING)
-            val tab = playerText("ranking_hand_score_short")
-            waitForText(tab)
-            onAllNodesWithText(tab).onFirst().performClick()
-            waitForIdle()
+            openRankingKind("ranking_best_hand_scores")
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
@@ -400,54 +399,49 @@ class PlayerScreensScreenshotTest {
         )
     }
 
+    /** The Me tab of the signed-in player of [ONGOING]: the own table, the place, the rounds and the way to the rest. */
     @Test
-    fun tournamentPlayers() = playerScreenshots("tournament-players", ready = { openTab(MainTab.PLAYERS) }) { nav -> TournamentScreen(nav, ONGOING) }
+    fun tournamentMe() = playerScreenshots("tournament-me", ready = {
+        openTab(MainTab.ME)
+        waitForText(uiText("stats_standing"))
+    }) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** The page of a player, with no tabs: the place, the rounds, the statistics and the tables. */
     @Test
-    fun tournamentPlayerTables() = playerScreenshots("tournament-player-tables", ready = { waitForText("EMA 04010001", substring = true) }) { nav ->
-        TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1))
-    }
+    fun tournamentPlayer() = playerScreenshots("tournament-player", ready = {
+        waitForText("EMA 04010001", substring = true)
+        waitForText(uiText("stats_totals"))
+    }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
 
+    /** The end of the page of a player: its tables, then the button to the statistics of all its tournaments. */
     @Test
-    fun tournamentPlayerStatistics() = playerScreenshots(
-        "tournament-player-statistics",
-        ready = { waitForText("EMA 04010001", substring = true) },
-    ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1, tab = PlayerTab.STATISTICS)) }
-
-    @Test
-    fun tournamentPlayerSummary() = playerScreenshots(
-        "tournament-player-summary",
-        // The own player: the tab is My results.
-        ready = {
-            waitForText("EMA 04010001", substring = true)
-            waitForText(playerText("tab_my_results"))
-        },
-    ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1, tab = PlayerTab.SUMMARY)) }
-
-    /** The results of another player: the tab is Results, not My results (23-nov). */
-    @Test
-    fun tournamentPlayerResultsOfAnotherPlayer() = playerScreenshots(
-        "tournament-player-results-other",
-        ready = { waitForText(playerText("tab_results")) },
-    ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 2, tab = PlayerTab.SUMMARY)) }
+    fun tournamentPlayerEnd() = playerScreenshots("tournament-player-end", ready = {
+        waitForText(uiText("stats_totals"))
+        onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).performScrollTo()
+        waitForIdle()
+    }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 2)) }
 
     @Test
     fun tournamentPlayerAllTournaments() = playerScreenshots(
         "tournament-player-all-tournaments",
         ready = {
             waitForText(uiText("stats_totals"))
-            onAllNodesWithText("Madrid Open 2026").onFirst().performClick()
-            waitForIdle()
-            onAllNodesWithText(playerText("player_tournaments_all")).onFirst().performClick()
+            onNodeWithTag(PLAYER_ALL_TOURNAMENTS_TAG).performScrollTo().performClick()
             waitForText(uiText("stat_tournaments"))
         },
-    ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1, tab = PlayerTab.STATISTICS)) }
+    ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
 
+    /** The page of a team, opened from the ranking of the teams. */
     @Test
-    fun tournamentTeams() = playerScreenshots("tournament-teams", ready = { openTab(MainTab.TEAMS) }) { nav -> TournamentScreen(nav, ONGOING) }
+    fun tournamentTeam() = playerScreenshots("tournament-team", ready = { waitForText(playerText("team_members")) }) { nav ->
+        TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1))
+    }
 
+    /** The statistics of the tournament, opened from the end of Info. */
     @Test
-    fun tournamentStatistics() = playerScreenshots("tournament-statistics", ready = { openTab(MainTab.STATISTICS) }) { nav -> TournamentScreen(nav, ONGOING) }
+    fun tournamentStatistics() = playerScreenshots("tournament-statistics", ready = { waitForText(uiText("stats_totals")) }) { nav ->
+        StatisticsScreen(nav, StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = ONGOING))
+    }
 
     @Test
     fun tournamentInfo() = playerScreenshots("tournament-info", ready = { openTab(MainTab.INFO) }) { nav -> TournamentScreen(nav, ONGOING) }
@@ -531,17 +525,6 @@ class PlayerScreensScreenshotTest {
         "tournaments-registration-guest",
         modules = { playerModules(account = null, tournaments = RegistrationTournamentRepository()) },
         ready = { waitForText("Berlin Spring 2099", substring = true) },
-    ) { nav -> TournamentsScreen(nav) }
-
-    /**
-     * The In play tab of an account that plays now in [ONGOING] (it ends in 2099 here, so it is in play): the tournaments
-     * in play, its own first, with the ribbon of its mark.
-     */
-    @Test
-    fun tournamentsLiveTab() = playerScreenshots(
-        "tournaments-live-tab",
-        modules = { playerModules(tournaments = MineTournamentRepository()) },
-        ready = { openStartTab("tournaments_tab_live") },
     ) { nav -> TournamentsScreen(nav) }
 
     /** The All tab of the same account: the ribbons of every own tournament (plays, played, has a place). */

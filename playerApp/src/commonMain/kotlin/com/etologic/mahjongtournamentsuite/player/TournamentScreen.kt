@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.People
@@ -36,7 +35,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -59,8 +57,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
-import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
@@ -81,15 +77,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatLevelMedal
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
-import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentOptionalInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
-import com.etologic.mahjongtournamentsuite.presentation.theme.LocalMtsWindowWidth
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -98,29 +93,16 @@ import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import kotlinx.coroutines.flow.map
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.menu_sign_in
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
 import mahjongtournamentsuite.playerapp.generated.resources.round_n
 import mahjongtournamentsuite.playerapp.generated.resources.scope_tournament
-import mahjongtournamentsuite.playerapp.generated.resources.sign_in_needed_title
 import mahjongtournamentsuite.playerapp.generated.resources.stats_round_table
 import mahjongtournamentsuite.playerapp.generated.resources.status_finished
-import mahjongtournamentsuite.playerapp.generated.resources.tab_tables_all
-import mahjongtournamentsuite.playerapp.generated.resources.tab_tables_me
-import mahjongtournamentsuite.playerapp.generated.resources.tab_tables_team
 import mahjongtournamentsuite.playerapp.generated.resources.table_hands_done
 import mahjongtournamentsuite.playerapp.generated.resources.table_n
 import mahjongtournamentsuite.playerapp.generated.resources.tables_all_empty
 import mahjongtournamentsuite.playerapp.generated.resources.tables_empty_title
-import mahjongtournamentsuite.playerapp.generated.resources.tables_me_sign_in
-import mahjongtournamentsuite.playerapp.generated.resources.tables_mine_empty
 import mahjongtournamentsuite.playerapp.generated.resources.tables_no_match
-import mahjongtournamentsuite.playerapp.generated.resources.tables_not_linked
-import mahjongtournamentsuite.playerapp.generated.resources.tables_team_empty
-import mahjongtournamentsuite.playerapp.generated.resources.tables_team_sign_in
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 
 /** The width of the tab rows and of the tabs of a tournament, except the statistics, on a wide screen. */
 internal val TournamentColumnWidth = 720.dp
@@ -128,51 +110,29 @@ internal val TournamentColumnWidth = 720.dp
 @Composable
 fun TournamentScreen(navController: NavHostController, tournamentId: String, myTables: Boolean = false, registrations: Boolean = false) {
     val (view, message) = rememberTournamentView(tournamentId)
-    val session = koinInject<PlayerSessionPresenter>()
-    // Null until the session is known, so a guest never sees the empty texts of an account for a moment.
-    val signedIn by produceState<Boolean?>(null) { value = session.hasSession() }
     // The chosen tab. A negative value means that the player did not choose one: the tournament shows its start tab.
     var tab by rememberPersistentInt("tournamentTab", -1)
 
-    // A player opens on its own screen, over the tournament. Back comes to the same tab, with the same scroll.
-    fun openPlayer(slot: Int, statistics: Boolean = false) {
-        navController.navigate(TournamentPlayerRoute(tournamentId, slot, if (statistics) PlayerTab.STATISTICS else PlayerTab.TABLES))
+    // A player or a team opens on its own screen, over the tournament. Back comes to the same tab, with the same scroll.
+    fun openPlayer(slot: Int) {
+        navController.navigate(TournamentPlayerRoute(tournamentId, slot))
     }
-
-    // The own results: the Results tab of the screen of the signed-in player.
-    fun openMyResults(slot: Int) {
-        navController.navigate(TournamentPlayerRoute(tournamentId, slot, PlayerTab.SUMMARY))
+    fun openTeam(teamId: Int) {
+        navController.navigate(TournamentTeamRoute(tournamentId, teamId))
     }
-    // The team open in the Teams tab, and the tab of that team: 0 is Players and 1 is Tables.
-    var selectedTeam by rememberPersistentOptionalInt("selectedTeam")
-    var teamTab by rememberPersistentInt("teamTab", 0)
-    // The tabs in their order. Teams shows only in a tournament with teams.
+    // One row of four tabs at most (navigation review, 9-dic-2026): Me (a player of the tournament), Ranking, Tables and
+    // Info. Before the draw, Info and the registrations.
     val inRegistration = view?.tournament?.inRegistration == true
-    val mainTabs = MainTab.visible(isTeams = view?.tournament?.isTeams == true, inRegistration = inRegistration)
-    // A tournament opens on Info, or on the tables of the player while the player plays it (Ernesto, 2026-12-06).
-    val playsNow = view?.mySlotId != null && view.tournament.let { statusOf(it) == TournamentStatus.IN_PROGRESS }
-    val startTab = MainTab.start(playsNow).takeIf { it in mainTabs } ?: mainTabs.first()
+    val mainTabs = MainTab.visible(plays = view?.mySlotId != null, inRegistration = inRegistration)
+    val startTab = MainTab.start(mainTabs)
     val shownTab = tab.takeIf { it in mainTabs } ?: startTab
-    // On a phone the row keeps four tabs with their words: Teams and Statistics go to the three-dots menu and open as a
-    // page of their own, with the back arrow (UX review for older players, 5-dic-2026; six tabs did not fit with a big
-    // system text).
-    val compact = LocalMtsWindowWidth.current.isCompact
-    val moreTabs = if (compact && mainTabs.size > MAX_PHONE_TABS) mainTabs.filter { it == MainTab.TEAMS || it == MainTab.STATISTICS } else emptyList()
-    val rowTabs = mainTabs - moreTabs.toSet()
-    val inMoreTab = shownTab in moreTabs
-    val teamOpen = shownTab == MainTab.TEAMS && selectedTeam != null
-    // The back leaves the tournament from its start tab only. From any other tab it opens that one. An open team closes
-    // first.
-    val landingTab = startTab
-    PlatformBackHandler(enabled = shownTab != landingTab) { tab = landingTab }
-    PlatformBackHandler(enabled = teamOpen) { selectedTeam = null }
-    var chosenTablesTab by rememberPersistentInt("tablesTab", -1)
-    // The QR of the tournament opens My tables one time. Later the player moves freely.
+    // The back leaves the tournament from its start tab only. From any other tab it opens that one.
+    PlatformBackHandler(enabled = shownTab != startTab) { tab = startTab }
+    // The QR of the tournament opens the own table one time: it is the first card of Me. Later the player moves freely.
     var myTablesOpened by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(myTables) {
         if (myTables && !myTablesOpened) {
-            tab = MainTab.TABLES
-            chosenTablesTab = 0
+            tab = MainTab.ME
             myTablesOpened = true
         }
     }
@@ -184,182 +144,75 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
             registrationsOpened = true
         }
     }
-    // The values are ids: 0 is My tables, 1 is All tables and 2 is Team tables (only in a tournament with teams).
-    val tablesTabs = if (view?.tournament?.isTeams == true) listOf(0, 2, 1) else listOf(0, 1)
-    val tablesTabId = chosenTablesTab.takeIf { it in tablesTabs } ?: if (view?.mySlotId == null) 1 else 0
-    val tablesTab = tablesTabs.indexOf(tablesTabId)
-    // The statistics tab tells this screen when it loads, so the progress bar stays until the content shows.
-    var statisticsLoading by remember { mutableStateOf(false) }
-    // The tab rows hide when the content scrolls down and show when it scrolls up.
+    // The tab row hides when the content scrolls down and shows when it scrolls up.
     val hideOnScroll = rememberHideOnScrollState()
 
     val account = rememberAccountActions(navController)
     account.Dialogs()
     val infoDialogs = rememberInfoDialogsState()
     infoDialogs.Dialog()
-    // The slot of the signed-in player when the floating button of the own results shows: on Tables and Ranking.
-    val myResultsSlot = view?.mySlotId?.takeIf { shownTab == MainTab.TABLES || shownTab == MainTab.RANKING }
     AppScaffold(
         rootLeadingActions = { account.Buttons() },
-        // An open team names the screen.
-        title = when {
-            teamOpen -> view?.teamNameOf(selectedTeam) ?: stringResource(Res.string.ranking_teams)
-            // A page of the three-dots menu names itself.
-            inMoreTab -> stringResource(MainTab.title(shownTab))
-            else -> view?.tournament?.name ?: stringResource(Res.string.scope_tournament)
-        },
-        subtitle = if (teamOpen || inMoreTab) view?.tournament?.name else null,
+        title = view?.tournament?.name ?: stringResource(Res.string.scope_tournament),
         // The short name of the tournament when the long one does not fit.
-        shortTitle = if (teamOpen || inMoreTab) null else view?.tournament?.shortName,
-        shortSubtitle = view?.tournament?.shortName,
-        isLoading = (view == null && message == null) || ((shownTab == MainTab.STATISTICS || teamOpen) && statisticsLoading),
+        shortTitle = view?.tournament?.shortName,
+        isLoading = view == null && message == null,
         contentLoading = view == null && message == null,
         autoFocusFirst = false,
-        onBack = {
-            when {
-                teamOpen -> selectedTeam = null
-                inMoreTab -> tab = landingTab
-                else -> navController.popBackStack()
-            }
-        },
+        onBack = { navController.popBackStack() },
         // The same buttons as the list of tournaments. On a phone they go into the menu.
-        // A signed-in player of the tournament also has a way to the own results.
-        actions = {
-            InfoTopBarButtons(
-                navController,
-                infoDialogs,
-                onMyResults = view?.mySlotId?.let { slot -> { openMyResults(slot) } },
-                sections = {
-                    moreTabs.forEach { id ->
-                        AppTopBarButton(text = stringResource(MainTab.title(id)), icon = MainTab.icon(id), onClick = { tab = id })
-                    }
-                },
-            )
-        },
-        // On Tables and Ranking a floating button opens the own results.
-        floatingActionButton = myResultsSlot?.let { slot ->
-            { MyResultsButton { openMyResults(slot) } }
-        },
+        actions = { InfoTopBarButtons(navController, infoDialogs) },
     ) {
         // The tab row touches the top bar, so the screen has no padding. The content under the tabs has its own.
-        // The provider is outside the column, so all the tab rows use the same state.
-        // The lists end above the floating buttons, so their last row never stays under them.
-        val fabClearance = if (myResultsSlot == null) LocalFabClearance.current else FabClearance + if (MyTableButtonState.shown) MyTableButtonClearance else 0.dp
-        CompositionLocalProvider(LocalHideOnScroll provides hideOnScroll, LocalFabClearance provides fabClearance) {
-            // The screen uses the full width. The tab rows and the other tabs keep a narrow column. The statistics use all the width.
+        // The provider is outside the column, so all the rows that hide use the same state.
+        CompositionLocalProvider(LocalHideOnScroll provides hideOnScroll) {
             ScreenColumn(maxWidth = Dp.Infinity, contentPadding = PaddingValues(0.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 if (view == null) {
                     MessageDialog(message)
                     return@ScreenColumn
                 }
-                if (!inMoreTab) {
-                    HideOnScrollTabs(shownTab) {
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            val selectedIndex = rowTabs.indexOf(shownTab)
-                            MtsTabRow(
-                                selectedTabIndex = selectedIndex,
-                                modifier = Modifier.widthIn(max = TournamentColumnWidth),
-                            ) {
-                                rowTabs.forEach { id ->
-                                    CompactTab(
-                                        selected = shownTab == id,
-                                        onClick = {
-                                            // The Teams tab goes back to its list when it is already open.
-                                            if (id == shownTab && id == MainTab.TEAMS) selectedTeam = null
-                                            tab = id
-                                        },
-                                        title = stringResource(MainTab.title(id)),
-                                        trackingName = MainTab.trackingName(id),
-                                        icon = { Icon(MainTab.icon(id), contentDescription = null, Modifier.size(20.dp.withTextScale())) },
-                                    )
-                                }
+                HideOnScrollTabs(shownTab) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        MtsTabRow(
+                            selectedTabIndex = mainTabs.indexOf(shownTab),
+                            modifier = Modifier.widthIn(max = TournamentColumnWidth),
+                        ) {
+                            mainTabs.forEach { id ->
+                                CompactTab(
+                                    selected = shownTab == id,
+                                    onClick = { tab = id },
+                                    title = stringResource(MainTab.title(id)),
+                                    trackingName = MainTab.trackingName(id),
+                                    icon = { Icon(MainTab.icon(id), contentDescription = null, Modifier.size(20.dp.withTextScale())) },
+                                )
                             }
                         }
                     }
                 }
                 // The rows and cards of a tab enter when the tab opens.
-                EntranceScope(key = listOf(shownTab, tablesTabId, selectedTeam, teamTab)) {
+                EntranceScope(key = shownTab) {
                     Column(
                         Modifier.weight(1f).align(Alignment.CenterHorizontally).hideOnScroll(hideOnScroll)
-                            .then(if (shownTab == MainTab.STATISTICS) Modifier.fillMaxWidth() else Modifier.widthIn(max = TournamentColumnWidth).fillMaxWidth()),
+                            .widthIn(max = TournamentColumnWidth).fillMaxWidth(),
                     ) {
                         MessageDialog(message)
                         val open: (PlayerTable) -> Unit = { navController.navigate(TableRoute(tournamentId, it.roundId, it.tableId)) }
                         when (shownTab) {
-                            MainTab.TABLES -> {
-                                HideOnScrollTabs(tablesTab) {
-                                    MtsTabRow(
-                                        selectedTabIndex = tablesTab,
-                                    ) {
-                                        tablesTabs.forEachIndexed { index, id ->
-                                            val title = when (id) {
-                                                0 -> stringResource(Res.string.tab_tables_me)
-                                                2 -> stringResource(Res.string.tab_tables_team)
-                                                else -> stringResource(Res.string.tab_tables_all)
-                                            }
-                                            CompactTab(
-                                                selected = tablesTab == index,
-                                                onClick = { chosenTablesTab = id },
-                                                title = title,
-                                                trackingName = when (id) {
-                                                    0 -> "TablesMe"
-                                                    2 -> "TablesTeam"
-                                                    else -> "TablesAll"
-                                                },
-                                            )
-                                        }
-                                    }
-                                }
-                                if (signedIn == null && tablesTabId != 1) {
-                                    // The session is still being read: the tab shows nothing yet.
-                                } else if (signedIn == false && tablesTabId != 1) {
-                                    // A guest has no own tables or team. The tab says how to get them.
-                                    SignInPrompt(
-                                        message = stringResource(if (tablesTabId == 0) Res.string.tables_me_sign_in else Res.string.tables_team_sign_in),
-                                        onSignIn = { navController.navigate(SignInRoute()) },
-                                    )
-                                } else if (tablesTabId == 0) {
-                                    TableList(
-                                        view,
-                                        view.myTables,
-                                        if (view.mySlotId == null) {
-                                            stringResource(Res.string.tables_not_linked)
-                                        } else {
-                                            stringResource(Res.string.tables_mine_empty)
-                                        },
-                                        open,
-                                        stickyRounds = false,
-                                        startAtCurrentRound = true,
-                                    )
-                                } else if (tablesTabId == 2) {
-                                    TableList(
-                                        view,
-                                        view.teamTables,
-                                        stringResource(Res.string.tables_team_empty),
-                                        open,
-                                        filterName = "team",
-                                    )
-                                } else {
-                                    TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all")
-                                }
-                            }
-                            MainTab.RANKING -> RankingTab(view) { openPlayer(it) }
-                            MainTab.PLAYERS -> if (inRegistration) RegistrationsTab(view.tournament, onSignIn = { navController.navigate(SignInRoute()) }) else PlayersTab(view) { openPlayer(it) }
-                            MainTab.TEAMS -> TeamsTab(
+                            MainTab.ME -> MeTab(
                                 view = view,
-                                selectedTeam = selectedTeam,
-                                teamTab = teamTab,
-                                onTeamTabChange = { teamTab = it },
-                                onSelect = {
-                                    selectedTeam = it
-                                    teamTab = 0
-                                },
-                                onOpenPlayer = { openPlayer(it) },
                                 onOpenTable = open,
-                                onStatisticsLoading = { statisticsLoading = it },
+                                onOpenRanking = { tab = MainTab.RANKING },
+                                onOpenTeam = ::openTeam,
+                                onOpenPlayer = ::openPlayer,
                             )
-                            MainTab.STATISTICS -> TournamentStatisticsTab(tournamentId) { statisticsLoading = it }
-                            else -> TournamentInfoTab(view)
+                            // All the tables, the round in play at the top. The own seat is green in its table.
+                            MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
+                            MainTab.RANKING -> RankingTab(view, onPlayerClick = ::openPlayer, onTeamClick = ::openTeam)
+                            MainTab.PLAYERS -> RegistrationsTab(view.tournament, onSignIn = { navController.navigate(SignInRoute()) })
+                            else -> TournamentInfoTab(
+                                view,
+                                onOpenStatistics = { navController.navigate(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)) },
+                            )
                         }
                     }
                 }
@@ -367,9 +220,6 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
         }
     }
 }
-
-/** The most tabs of the row of a tournament on a phone: four, so their words fit with a big system text. */
-private const val MAX_PHONE_TABS = 4
 
 internal fun datesOf(tournament: Tournament): String? = formatLocalizedDateRange(tournament.eventStartDate, tournament.eventEndDate)
 
@@ -410,22 +260,6 @@ internal fun PlayerTable.seatsFor(view: PlayerTournamentView, withLevelChange: B
         seat(t.playerWestId, scores[2], points[2], penalty { it.playerWestPenalty }),
         seat(t.playerNorthId, scores[3], points[3], penalty { it.playerNorthPenalty }),
     )
-}
-
-/** The empty state of a tab that needs an account, with the button that opens the sign-in. */
-@Composable
-private fun SignInPrompt(message: String, onSignIn: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        EmptyState(Icons.AutoMirrored.Filled.Login, stringResource(Res.string.sign_in_needed_title), message)
-        Button(onClick = onSignIn) {
-            Icon(Icons.AutoMirrored.Filled.Login, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-            ButtonText(stringResource(Res.string.menu_sign_in), Modifier.padding(start = 8.dp))
-        }
-    }
 }
 
 @Composable

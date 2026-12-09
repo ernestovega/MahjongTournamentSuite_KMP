@@ -41,7 +41,8 @@ describe("Player web", () => {
     }
 
     await seeText(page, "Test - Live ongoing tournament");
-    for (const tab of ["Tables", "Ranking", "Players", "Teams", "Info"]) await button(page, tab).waitFor();
+    // Someone who does not play it sees Info, Ranking and Tables (2026-12-09): players and teams live in the ranking.
+    for (const tab of ["Info", "Ranking", "Tables"]) await button(page, tab).waitFor();
     await page.context().close();
   });
 

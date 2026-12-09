@@ -218,20 +218,21 @@ fun TournamentsScreen(navController: NavHostController) {
         }.toMap()
     }
 
-    val anyLive = items.orEmpty().any { statusOf(it) == TournamentStatus.IN_PROGRESS }
     val ownLive = items.orEmpty().any { it.id in mine && statusOf(it) == TournamentStatus.IN_PROGRESS }
     // My tournaments is a tab of its own, not a filter chip (Ernesto, 2026-12-06). Without an account there is none.
-    val tabs = listOfNotNull(StartTab.LIVE.takeIf { anyLive }, StartTab.MINE.takeIf { signedIn }, StartTab.ALL, StartTab.STATS)
+    // In play is no longer a tab (navigation review, 9-dic-2026): the own tournament in play goes first in My
+    // tournaments, and "In progress" is a filter of All.
+    val tabs = listOfNotNull(StartTab.MINE.takeIf { signedIn }, StartTab.ALL, StartTab.STATS)
     val tab = StartTab.entries.getOrNull(tabId)?.takeIf { it in tabs } ?: StartTab.ALL
-    // The back leaves the app from the first tab only, In play or Tournaments. From any other one it opens that tab.
+    // The back leaves the app from the first tab only, My tournaments or All. From any other one it opens that tab.
     val homeTab = tabs.first()
     PlatformBackHandler(enabled = tab != homeTab) { tabId = homeTab.ordinal }
-    // The app opens on the In play tab when the account plays a tournament now, once each time the app starts, so
-    // coming back from a tournament keeps the tab that the person chose.
+    // The app opens on My tournaments when the account plays a tournament now, once each time the app starts, so
+    // coming back from a tournament keeps the tab that the person chose. The tournament in play is the first card.
     LaunchedEffect(ownLive) {
         if (ownLive && !StartTab.liveOpened) {
             StartTab.liveOpened = true
-            tabId = StartTab.LIVE.ordinal
+            tabId = StartTab.MINE.ordinal
         }
     }
 
@@ -305,17 +306,13 @@ fun TournamentsScreen(navController: NavHostController) {
                             }
                             // The padding is inside the list, so the list ends at the tabs and at the bottom of the screen.
                             else -> {
-                                val liveOnly = tab == StartTab.LIVE
                                 val shown = when (tab) {
-                                    // The In play tab: all the tournaments in play, the own ones first.
-                                    StartTab.LIVE -> list.filter { statusOf(it) == TournamentStatus.IN_PROGRESS }
                                     StartTab.MINE -> list.filter { it.id in mine && filter.accepts(it, statusOf(it)) }
                                     else -> list.filter { filter.accepts(it, statusOf(it)) }
                                 }.sortedForList(mine, ::statusOf)
                                 // Each tab keeps its own scroll.
                                 val listState = rememberPersistentLazyListState(
                                     when (tab) {
-                                        StartTab.LIVE -> "tournaments-live"
                                         StartTab.MINE -> "tournaments-mine"
                                         else -> "tournaments"
                                     },
@@ -329,15 +326,12 @@ fun TournamentsScreen(navController: NavHostController) {
                                         verticalArrangement = Arrangement.spacedBy(12.dp),
                                         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
                                     ) {
-                                        // The In play tab has no filters: it holds a few tournaments only.
-                                        if (!liveOnly) {
-                                            item(key = "filters") {
-                                                TournamentFilterBar(
-                                                    filter = filter,
-                                                    onChange = { filterText = it.encode() },
-                                                    tournaments = list,
-                                                )
-                                            }
+                                        item(key = "filters") {
+                                            TournamentFilterBar(
+                                                filter = filter,
+                                                onChange = { filterText = it.encode() },
+                                                tournaments = list,
+                                            )
                                         }
                                         if (shown.isEmpty()) {
                                             item(key = "no-match") {
@@ -388,7 +382,7 @@ object PlayerProcessStateForTests {
     }
 }
 
-/** The tabs of the start screen. [LIVE] shows only while a tournament is in play. */
+/** The tabs of the start screen. [LIVE] is no longer shown (9-dic-2026); it stays so saved tabs keep their number. */
 internal enum class StartTab(val title: StringResource, val trackingName: String) {
     LIVE(Res.string.tournaments_tab_live, "In play"),
     ALL(Res.string.tournaments_tab_all, "Tournaments"),
@@ -399,7 +393,7 @@ internal enum class StartTab(val title: StringResource, val trackingName: String
     ;
 
     companion object {
-        /** True once the app opened the In play tab by itself, so it does it once each time the app starts. */
+        /** True once the app opened My tournaments by itself, so it does it once each time the app starts. */
         var liveOpened = false
     }
 }

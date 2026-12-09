@@ -83,6 +83,8 @@ internal fun TeamStatisticsTab(
     teamCount: Int,
     onOpenPlayer: (Int) -> Unit,
     onLoadingChange: (Boolean) -> Unit,
+    /** After the statistics, for example the tables of the team. */
+    bottom: (@Composable () -> Unit)? = null,
 ) {
     val presenter = koinInject<PlayerStatisticsPresenter>()
     var data by remember(tournamentId) { mutableStateOf<TournamentStatisticsData?>(null) }
@@ -135,6 +137,7 @@ internal fun TeamStatisticsTab(
         } else {
             PlayerStatisticsPanel(combined, tournaments = listOf(loaded.tournament), rivalNames = loaded.rivalNames)
         }
+        bottom?.invoke()
     }
 }
 

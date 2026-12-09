@@ -24,7 +24,6 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -49,7 +48,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.player.MainTab
-import com.etologic.mahjongtournamentsuite.player.PlayerTab
 import com.etologic.mahjongtournamentsuite.player.TableScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerScreen
@@ -155,11 +153,7 @@ class StoreScreenshotsTest {
                 nl = "Je tafels, ronde per ronde", ru = "Ваши столы по раундам",
             ),
             ready = {
-                openTab(MainTab.TABLES)
-                val me = playerText("tab_tables_me")
-                waitForText(me)
-                onAllNodesWithText(me).onFirst().performClick()
-                waitForIdle()
+                openTab(MainTab.ME)
                 waitForText("LUCÍA MARTÍN", substring = true)
             },
         ) { nav -> TournamentScreen(nav, ONGOING) },
@@ -197,9 +191,8 @@ class StoreScreenshotsTest {
             ),
             ready = {
                 waitForText("EMA 04010001", substring = true)
-                waitForText(playerText("tab_my_results"))
             },
-        ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1, tab = PlayerTab.SUMMARY)) },
+        ) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) },
         Shot(
             6,
             "statistics",
@@ -326,11 +319,6 @@ class StoreScreenshotsTest {
     private fun ComposeUiTest.openTab(tab: Int) {
         waitForText("Madrid Open 2026", substring = true)
         val title = playerText(MainTab.title(tab).key)
-        // On a phone Teams and Statistics are in the menu of the top bar, so the tab row keeps four tabs with their text.
-        if (tab in PHONE_MENU_TABS && onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()) {
-            onAllNodesWithContentDescription(uiText("menu")).onFirst().performClick()
-            waitForIdle()
-        }
         waitForText(title)
         onAllNodesWithText(title).onFirst().performClick()
         waitForIdle()

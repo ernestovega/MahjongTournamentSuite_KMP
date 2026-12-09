@@ -382,4 +382,19 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="table_mistake_hint">¿Te has equivocado? Avisa al staff</string>
     <string name="tournaments_mine_empty_title">Aún no tienes torneos</string>
     <string name="tournaments_mine_empty_message">Aquí salen los torneos en los que te inscribes o juegas.</string>
+    <string name="tab_registrations">Inscripciones</string>
+    <string name="me_table_now">Tu mesa ahora</string>
+    <string name="me_table_next">Tu próxima mesa</string>
+    <string name="me_team">Tu equipo</string>
+    <string name="me_see_ranking">Ver ranking</string>
+    <string name="me_tables_and_stats">Tus mesas y estadísticas</string>
+    <string name="me_not_drawn">Aquí verás tu mesa cuando se sorteen las mesas de la ronda.</string>
+    <string name="ranking_kind_label">Ranking</string>
+    <string name="ranking_search">Buscar jugador</string>
+    <string name="ranking_before_start">El ranking empieza con la primera mano. Mientras, estos son los jugadores.</string>
+    <string name="info_tournament_stats">Estadísticas del torneo</string>
+    <string name="team_see">Ver equipo</string>
+    <string name="player_tables_title">Mesas</string>
+    <string name="player_all_tournaments_button">Estadísticas de todos sus torneos</string>
+    <string name="player_this_tournament_button">Volver a este torneo</string>
 </resources>

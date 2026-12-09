@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -47,6 +48,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.StatGrid
+import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
@@ -70,6 +72,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.info_organizer_club
 import mahjongtournamentsuite.playerapp.generated.resources.info_organizer_federation
 import mahjongtournamentsuite.playerapp.generated.resources.info_organizers
 import mahjongtournamentsuite.playerapp.generated.resources.info_schedule
+import mahjongtournamentsuite.playerapp.generated.resources.info_tournament_stats
 import mahjongtournamentsuite.playerapp.generated.resources.info_venue
 import mahjongtournamentsuite.playerapp.generated.resources.progress_ongoing_label
 import mahjongtournamentsuite.playerapp.generated.resources.progress_rounds_label
@@ -81,8 +84,15 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutl
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** The venue, the contact and the schedule of the tournament. The tab scrolls when its content is taller than the screen. */
+/** The test tag of the button of Info that opens the statistics of the tournament. */
+const val INFO_STATISTICS_BUTTON_TAG = "info-statistics"
+
 @Composable
-fun TournamentInfoTab(view: PlayerTournamentView) {
+fun TournamentInfoTab(
+    view: PlayerTournamentView,
+    /** Opens the statistics of the tournament. They are at the end of Info since the navigation review (9-dic-2026). */
+    onOpenStatistics: () -> Unit = {},
+) {
     val tournament = view.tournament
     val venue = tournament.venue
     val hasPlace = tournament.hostCity.isNotBlank() || tournament.hostCountry.isNotBlank()
@@ -112,6 +122,13 @@ fun TournamentInfoTab(view: PlayerTournamentView) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 12.dp),
             )
+        }
+        // The statistics of the tournament, once the draw made its tables.
+        if (!tournament.inRegistration && view.tables.isNotEmpty()) {
+            OutlinedButton(onClick = onOpenStatistics, modifier = Modifier.fillMaxWidth().testTag(INFO_STATISTICS_BUTTON_TAG)) {
+                Icon(StatisticsIcon, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+                ButtonText(stringResource(Res.string.info_tournament_stats), Modifier.padding(start = 8.dp))
+            }
         }
     }
 }

@@ -66,9 +66,8 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.1 Tournament list
 
-- **Tabs In play · My tournaments · All · Statistics.**
-  - *In play* shows only while tournaments are in progress, and opens by itself once if you are playing one now. Your own ones go first.
-  - *My tournaments* (signed in only): the tournaments where you are registered, waiting, playing or played.
+- **Tabs My tournaments · All · Statistics** (2026-12-09: no «In play» tab; the floating «Go to my table» button takes you to your table).
+  - *My tournaments* (signed in only): the tournaments where you are registered, waiting, playing or played. It opens by itself once if you are playing one now.
   - *All*: first the tournaments in progress where you play; then the rest by date, from the newest or upcoming to the oldest.
 - **Search and combinable filters** (My tournaments and All): status, country, year. The search folds into a magnifier button when it does not fit beside FILTERS.
 - **The card**: status, name, dates with the flag of the country and, before the draw, the registrations with «Register». A tap opens the tournament; the venue, the schedule and the contact are in its Info tab.
@@ -77,7 +76,7 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.2 Registrations (before the draw)
 
-- Only the Info and Players tabs show.
+- Only the tabs **Info · Registrations** show.
 - **Places and a numbered waiting list**, visible to everyone: name, flag, EMA number, status and team. A place that
   frees up goes to the first of the waiting list at once, with an email to that person and to the organization.
 - **Register**
@@ -90,22 +89,22 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.3 Inside a tournament
 
-Tabs: **Info · Tables · Ranking · Players · Teams** (team tournaments only) **· Statistics**. A tournament opens on **Info**, or on **Tables** (Me) while you play it; «Register» on a card opens the registrations. Back leaves the tournament from that first tab. The chosen tab is remembered. On a phone the tab row keeps at most four tabs with their names; **Teams** and **Statistics** move to the ⋮ menu of the top bar, and open as their own page with a back arrow.
+Tabs (2026-12-09, at most four, always with their names): **Me · Ranking · Tables · Info** for a player of the tournament, **Info · Ranking · Tables** for everyone else. The first tab is where it opens; «Register» on a card opens the registrations. Back leaves the tournament from that first tab. The chosen tab is remembered.
 
-- **Tables**: filters Me / Team / All, tables by round with live results.
-- **Ranking**: players (with photo), teams, chicken hands and best hand. A round button next to the search shows the ranking of **now** or as it was **after a past round**, and **Share** opens a preview of the ranking on screen and shares it as a PNG image.
+- **Me**: your table of the round in play (or the next one), your place with «See the ranking», your team, and «Your tables and statistics».
+- **Tables**: every table by round with live results, opening on the round in play. No sub-tabs: your own tables are in Me.
+- **Ranking**: one list at a time, chosen with the arrows ‹ › around its name (a swipe also changes it), with dots under the name for where you are: players (with photo), teams, chicken hands, best hands, best hand scores and best table scores. Before the first hand it says that the ranking comes later and lists the players. A tap on a player or a team opens its page. A round button next to the search shows the ranking of **now** or as it was **after a past round**, and **Share** opens a preview of the ranking on screen and shares it as a PNG image.
 - **Hidden results**: when the tournament hides its results until the prize giving, the ranking stays frozen after the last visible round with a notice (or says it is hidden, when every round is hidden). The tables of the hidden rounds show who plays but not the results, except to the players of each table, who keep seeing and entering their own hands.
-- **Players**: search; opens the player page.
-- **Teams**: team ranking and a detail with members, tables and team statistics.
-- **Statistics** of the tournament, per round or for the whole tournament.
-- **Info**: progress, round times, venue, agenda, contact and organizers with their logo.
+- **Info**: progress, round times, venue, agenda, contact and organizers with their logo, and at the end **Tournament statistics**, per round or for the whole tournament.
+- **Team page**: one page with its place, members, team statistics and tables.
 
 ### 4.4 Player page
 
+One page, no tabs (2026-12-09), in this order:
 - Header with photo, name, flag and EMA number.
-- **Tables** of the player in the tournament.
-- **Results** («My results» when it is you): a table with Round, Table, Seat (wind), Table points, Score, running totals and Place after each round, with a small chart of the place after each round under it. A **Share** button turns it into a PNG image (share sheet on Android, share or download on the web).
-- **Statistics** of the player.
+- **Results**: a table with Round, Table, Seat (wind), Table points, Score, running totals and Place after each round, with a small chart of the place after each round under it. A **Share** button turns it into a PNG image (share sheet on Android, share or download on the web).
+- **Statistics** of the player in the tournament.
+- **Tables** of the player in the tournament, and a button with the statistics of all the tournaments of that player.
 
 ### 4.5 The table
 
@@ -122,7 +121,7 @@ Tabs: **Info · Tables · Ranking · Players · Teams** (team tournaments only) 
 
 - **«Table N · Round R» reminder** when you open the app, from 10 minutes before the round: «Go to my table» or «Later». It says how long until the start or since the gong, or «Waiting for the starting gong».
 - **Floating «Go to my table» button** on every screen while your round is in play.
-- **Tournament QR code**: one QR code, in the venue or on the tables, that opens «My tables» and your table in play, or the next one.
+- **Tournament QR code**: one QR code, in the venue or on the tables, that opens Me and your table in play, or the next one.
 - **Score sheets**: a PDF of A4 sheets to fill in at the tables, blank or one for each table of each round with its round and table written in. The chicken hand column follows the tournament, the last column is a «Sum 0» box, the logo of the main organizer always and the EMA logo optionally. See docs/score-sheets.md.
 
 ### 4.7 Statistics (all public)

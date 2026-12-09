@@ -20,8 +20,9 @@ import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
-/** The tabs of the tables of a tournament, for a guest, an account without a player and a player. */
+/** The tabs of a tournament, for a guest, an account without a player and a player. */
 @OptIn(ExperimentalTestApi::class)
 class TournamentTablesTabsUiTest {
     private val original = Locale.getDefault()
@@ -41,8 +42,7 @@ class TournamentTablesTabsUiTest {
         waitForText("Madrid Open 2026", substring = true)
     }
 
-    private fun ComposeUiTest.waitForText(text: String, substring: Boolean = false) =
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
+    private fun ComposeUiTest.waitForText(text: String, substring: Boolean = false) = waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
 
     private fun ComposeUiTest.tap(text: String) {
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(text) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
@@ -50,45 +50,41 @@ class TournamentTablesTabsUiTest {
         waitForIdle()
     }
 
+    private fun ComposeUiTest.selected(text: String) = waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText(text) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun ComposeUiTest.hasNoTab(text: String) = assertTrue(onAllNodes(hasText(text) and hasClickAction()).fetchSemanticsNodes().isEmpty(), "no $text tab")
+
+    /** Someone who does not play the tournament sees Info, Ranking and Tables, and opens on Info (2026-12-09). */
     @Test
-    fun aGuestIsAskedToSignInForTheOwnAndTheTeamTables() = runComposeUiTest {
+    fun aGuestSeesInfoRankingAndTables() = runComposeUiTest {
         show(account = null)
+        selected("Info")
+        tap("Ranking")
         tap("Tables")
-        tap("Me")
-        waitForText("Sign in to see your tables in this tournament.", substring = true)
-        tap("My team")
-        waitForText("Sign in to see the tables of your team.", substring = true)
+        hasNoTab("Me")
     }
 
     @Test
-    fun anAccountWithoutAPlayerHasNoOwnTables() = runComposeUiTest {
+    fun anAccountWithoutAPlayerHasNoMeTab() = runComposeUiTest {
         show(account = ScreenshotData.playerAccount.copy(emaId = null))
-        tap("Tables")
-        tap("Me")
-        waitForText("Your account is not linked to a player of this tournament.", substring = true)
+        selected("Info")
+        hasNoTab("Me")
     }
 
+    /** The QR of the tournament opens Me, with the own table first, and the player moves freely from there. */
     @Test
-    fun theQrOfTheTournamentOpensTheOwnTablesAndThePlayerMovesToTheOthers() = runComposeUiTest {
+    fun theQrOfTheTournamentOpensMeAndThePlayerMovesToTheOthers() = runComposeUiTest {
         show(account = ScreenshotData.playerAccount, myTables = true)
-        waitForText("Me")
-        tap("My team")
-        tap("All")
+        selected("Me")
+        tap("Tables")
+        selected("Tables")
     }
 
-    /** A tournament opens on Info (2026-12-09)... */
+    /** A player of the tournament has Me as the first tab, one tap from the own table. */
     @Test
-    fun aTournamentOpensOnInfo() = runComposeUiTest {
-        show(account = null)
-        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Info") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
-    }
-
-    /** ...but on the own tables while the signed-in player plays it, one tap from the own table. */
-    @Test
-    fun aTournamentThatThePlayerPlaysNowOpensOnTheOwnTables() = runComposeUiTest {
+    fun aTournamentThatThePlayerPlaysOpensOnMe() = runComposeUiTest {
         // The tournament is in play: it ends in 2099 here.
         show(account = ScreenshotData.playerAccount, tournaments = MineTournamentRepository())
-        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Tables") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
-        waitForText("Me")
+        selected("Me")
     }
 }

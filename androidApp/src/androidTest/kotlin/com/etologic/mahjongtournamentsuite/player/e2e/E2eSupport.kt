@@ -280,8 +280,8 @@ fun shell(command: String): String {
 }
 
 /**
- * Opens a tournament of the list with a tap on its card, and then its [tab] when one is given ("Tables", "Players").
- * A tournament opens on Info, or on Tables while the signed-in player plays it (2026-12-09).
+ * Opens a tournament of the list with a tap on its card, and then its [tab] when one is given ("Tables", "Ranking").
+ * A tournament opens on Me while the signed-in player plays it, or on Info (2026-12-09).
  */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeTestRule.openTournament(name: String, tab: String? = null) {

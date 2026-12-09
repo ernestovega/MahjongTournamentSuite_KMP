@@ -37,32 +37,37 @@ describe("Player web: every screen", () => {
 
   it("every tab of a tournament shows its content", { timeout: 120_000 }, async () => {
     const page = await openTournament();
+    await tapButton(page, "Tables");
     await seeText(page, "Table 1");
     await tapButton(page, "Ranking");
-    for (const tab of ["Chicken", "Highest", "Payout", "Best table"]) await button(page, tab).waitFor();
     await button(page, "Share").waitFor();
-    await tapButton(page, "Players");
-    await seeText(page, "CARMEN ALVAREZ");
+    // The arrows of the ranking are named after the ranking they open: players, then teams, then the hands.
     await tapButton(page, "Teams");
     await seeText(page, "Aces");
-    await tapButton(page, "Stats");
-    await seeText(page, "Won by self-draw");
-    await seeText(page, "Records");
+    await button(page, "Chicken hands").waitFor();
     await tapButton(page, "Info");
     await seeText(page, "Eskalerria");
     await seeText(page, "Registration and breakfast");
+    // The statistics of the tournament open from the end of Info.
+    await tapButton(page, "Tournament statistics");
+    await page.waitForTimeout(2000);
+    await freshTree(page);
+    await seeText(page, "Won by self-draw");
+    await seeText(page, "Records");
     await page.context().close();
   });
 
   it("a table shows its players and hands, and a player opens its tables", { timeout: 120_000 }, async () => {
     const page = await openTournament();
+    await tapButton(page, "Tables");
     await tap(page.getByRole("button", { name: /^Position 1, Position 2/ }).first());
     await seeText(page, "IRENE LOPEZ 140");
     await button(page, "Details").waitFor();
     await seeText(page, "Self-draw");
     await tapButton(page, "Position 1");
     await page.waitForTimeout(2000);
-    await freshTree(page, button(page, "Results"));
+    // The page of a player is one page: summary, statistics and tables (2026-12-09).
+    await freshTree(page);
     await seeText(page, "EMA 10000141");
     await seeText(page, "Round 2 - Table 6");
     await page.context().close();
@@ -130,7 +135,7 @@ describe("Player web: every screen", () => {
     const page = await openApp(browser, site.url, "/", { phone: false });
     await signIn(page, "seated@e2e.test");
     await tapButton(page, "Later");
-    await freshTree(page, button(page, "In play"));
+    await freshTree(page, button(page, "My tournaments"));
     await seeText(page, NAME);
     await seeText(page, "PLAYING");
     await button(page, "Go to my table").waitFor();
@@ -139,7 +144,7 @@ describe("Player web: every screen", () => {
     await seeText(page, "Win rate");
     await seeText(page, "Shared tables");
 
-    await freshTree(page, button(page, "In play"));
+    await freshTree(page, button(page, "My tournaments"));
     await tapButton(page, "No photo");
     await seeText(page, "Profile");
     // The end of the dialog is out of view: those buttons are only in the tree.
@@ -151,12 +156,13 @@ describe("Player web: every screen", () => {
     }
     await tapButton(page, "Close");
 
+    // A player of the tournament opens it on Me, which leads to the own tables and statistics.
     await page.goto(`${site.url}/t/${LIVE}`);
-    await button(page, "More").waitFor();
-    await tapButton(page, "More");
-    await tapButton(page, "My results");
+    await button(page, "Me").waitFor();
+    await tapButton(page, "Me");
+    await tapButton(page, "Your tables and statistics");
     await page.waitForTimeout(2000);
-    await freshTree(page, button(page, "My results"));
+    await freshTree(page);
     await seeText(page, "Rank after each round");
     assert.match(await screenText(page), /ELENA MARTIN/);
     await page.context().close();
