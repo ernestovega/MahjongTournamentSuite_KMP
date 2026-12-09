@@ -268,7 +268,25 @@ fun ComposeUiTest.clickButton(text: String) {
     button.scrollToIfHidden()
     // A full-screen dialog has its button where the screen under it has the same one (the Back of a form). On Android a
     // touch there can still reach the screen under it, so the button of the dialog gets its click action instead.
-    if (nodes.map(::windowOf).distinct().size > 1) button.performSemanticsAction(SemanticsActions.OnClick) else button.tap()
+    // The floating "Go to my table" of the round in play can sit over a button near the bottom: a touch there would open
+    // the table, so a button under it gets its click action too.
+    if (nodes.map(::windowOf).distinct().size > 1 || button.isUnderTheTableButton()) {
+        button.performSemanticsAction(SemanticsActions.OnClick)
+    } else {
+        button.tap()
+    }
+}
+
+/** Whether the floating "Go to my table" covers the middle of the node. */
+private fun SemanticsNodeInteraction.isUnderTheTableButton(): Boolean {
+    val node = runCatching { fetchSemanticsNode() }.getOrNull() ?: return false
+    val root = generateSequence(node) { it.parent }.last()
+    fun SemanticsNode.all(): Sequence<SemanticsNode> = sequenceOf(this) + children.asSequence().flatMap { it.all() }
+    val fab = root.all().firstOrNull { other ->
+        other.id != node.id && other.config.contains(SemanticsActions.OnClick) &&
+            other.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.equals(TABLE_REMINDER_GO, ignoreCase = true) }
+    } ?: return false
+    return fab.boundsInRoot.contains(node.boundsInRoot.center)
 }
 
 /**

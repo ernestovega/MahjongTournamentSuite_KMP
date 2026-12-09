@@ -2,10 +2,12 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.Test
 
 /**
@@ -79,7 +81,8 @@ class PlayerResultsTest : PlayerE2eTest() {
         // The tables of the player are at the end of the own page.
         c.openOwnPage()
         c.scrollListTo("Table 6", substring = true)
-        c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performClick()
+        // The floating "Go to my table" can sit over the card: its click action, not a touch.
+        c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("Hands")
         c.waitForText("Self-draw")
         c.clickButton("Details")
