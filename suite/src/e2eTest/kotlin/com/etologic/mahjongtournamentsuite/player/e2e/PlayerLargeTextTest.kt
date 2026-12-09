@@ -2,11 +2,12 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import com.etologic.mahjongtournamentsuite.presentation.components.PODIUM_ROWS_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.THEME_OPTIONS_LIST_TAG
 import kotlin.test.AfterTest
@@ -67,7 +68,8 @@ class PlayerLargeTextTest : PlayerE2eTest() {
         // The finished tables are on the own page of the player, from Me.
         c.openOwnPage()
         c.scrollListTo("Table 6", substring = true)
-        c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performClick()
+        // With big letters the card can sit under the floating "Go to my table": its click action, not a touch.
+        c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("Hands")
         c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(PODIUM_ROWS_TAG)).fetchSemanticsNodes().isNotEmpty() }
     }
