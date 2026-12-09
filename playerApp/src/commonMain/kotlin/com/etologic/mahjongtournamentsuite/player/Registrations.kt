@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -71,6 +70,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaul
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
@@ -400,7 +400,7 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                     SummaryDetail(stringResource(if (open) Res.string.preg_open_detail else Res.string.preg_closed_detail))
                 }
                 if (settings != null) {
-                    HorizontalDivider()
+                    MtsDivider()
                     SummaryRow(stringResource(Res.string.preg_places_label), compact) {
                         val max = settings.maxPlayers
                         Text(
@@ -416,14 +416,14 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                         )
                     }
                     settings.closesOn?.let { closesOn ->
-                        HorizontalDivider()
+                        MtsDivider()
                         SummaryRow(stringResource(Res.string.preg_closes_label), compact) {
                             Text(stringResource(Res.string.preg_closes_until, formatLocalizedDate(closesOn)), style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                     // The fee is only information: the person pays it to the organization (Ernesto, 29-nov).
                     settings.feeCents?.let { fee ->
-                        HorizontalDivider()
+                        MtsDivider()
                         SummaryRow(stringResource(Res.string.preg_fee_label), compact) {
                             Text(money(fee, settings.currency), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("registration-fee"))
                         }

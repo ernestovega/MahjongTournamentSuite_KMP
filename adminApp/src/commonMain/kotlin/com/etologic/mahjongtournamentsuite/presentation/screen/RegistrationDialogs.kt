@@ -4,6 +4,7 @@ import androidx.compose.material3.LocalTextStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -186,7 +186,7 @@ internal fun RegistrationEditDialog(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
                         )
                         if (settings.extras.isNotEmpty()) {
-                            HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+                            MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
                             RegistrationExtrasForm(
                                 fields = settings.extras,
                                 answers = extras,
@@ -312,7 +312,7 @@ internal fun RegistrationImportDialog(
                                         Text(stringResource(Res.string.reg_shared_email), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                                     }
                                 }
-                                HorizontalDivider()
+                                MtsDivider()
                             }
                         }
                     }

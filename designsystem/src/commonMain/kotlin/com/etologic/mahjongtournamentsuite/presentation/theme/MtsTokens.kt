@@ -161,6 +161,23 @@ data class MtsColors(
      * In the dark theme it is white, like the logo, because the grey would not show on the dark background.
      */
     val brandTitle: Color,
+    /**
+     * The body of the mahjong tile under a raised card: ivory in the light theme. In the dark theme it is
+     * [Color.Unspecified]: the body takes the color of the card, so it does not shine (Ernesto, 2026-12-06).
+     */
+    val tileBody: Color,
+    /** The green back of the mahjong tile under a raised card. */
+    val tileBack: Color,
+    /**
+     * The corner ribbon of a tournament where the user is registered. In the dark theme a darker blue than [info], so the
+     * white text reads on it (Ernesto, 2026-12-08).
+     */
+    val ribbonRegistered: Color,
+    /**
+     * The corner ribbon of a tournament that the user played. [Color.Unspecified] in the light theme: the ribbon takes the
+     * secondary color. In the dark theme the green of the top bar, for the same contrast as [ribbonRegistered].
+     */
+    val ribbonPlayed: Color,
     /** The player levels, from the lowest to the highest. `ui` maps a `PlayerLevel` to them with `level()`. */
     val levels: List<MtsLevelColors>,
 ) {
@@ -184,6 +201,10 @@ object MtsFixedColors {
 
     /** The black center of the master level medal, a black hole: a black with a touch of blue. */
     val blackHole: Color = Color(0xFF0B0B12)
+
+    /** The yellow and the shade of the palm-up hand emoji (Twemoji) of a win by discard, in its own colors (2026-12-09). */
+    val palmUpHandYellow: Color = Color(0xFFFFDC5D)
+    val palmUpHandShade: Color = Color(0xFFEF9645)
 }
 
 // The palette of the domain colors, unified by Ernesto on 2026-11-13: the greens are the primary green of the theme,
@@ -227,6 +248,10 @@ internal val LightMtsColors = MtsColors(
     onHeaderMuted = Color.White.copy(alpha = 0.85f),
     selection = MahjongGreen,
     brandTitle = AppDarkGraySurface,
+    tileBody = Color(0xFFF1EBDA),
+    tileBack = MahjongGreenDark,
+    ribbonRegistered = Color(0xFF1565C0),
+    ribbonPlayed = Color.Unspecified,
     levels = LevelColorsByLevel,
 )
 
@@ -239,6 +264,10 @@ internal val DarkMtsColors = LightMtsColors.copy(
     selection = MahjongGreenDarker,
     info = Color(0xFF4D9BFF),
     brandTitle = Color.White,
+    tileBody = Color.Unspecified,
+    tileBack = MahjongGreenDarker,
+    ribbonRegistered = Color(0xFF1558B0),
+    ribbonPlayed = MahjongGreenDarker,
 )
 
 /** Text roles on top of the Material type scale. */

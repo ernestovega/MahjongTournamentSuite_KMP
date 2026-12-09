@@ -5,6 +5,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
 import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
@@ -38,7 +39,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -615,7 +615,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             )
                         }
                         if (combination.examples.isNotEmpty()) {
-                            HorizontalDivider()
+                            MtsDivider()
                             Text(
                                 stringResource(Res.string.combinations_examples),
                                 Modifier.fillMaxWidth(),

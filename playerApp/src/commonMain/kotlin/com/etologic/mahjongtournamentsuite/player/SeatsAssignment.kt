@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
@@ -131,7 +131,7 @@ internal fun SeatsAssignment(
                         }
                     }
                     // The seats already set grow below the names, above the buttons of the dialog.
-                    if (picks.isNotEmpty() && !complete) HorizontalDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.xs))
+                    if (picks.isNotEmpty() && !complete) MtsDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.xs))
                     // A block in the middle, its lines on the left, with only the icon of the wind: the icon says it
                     // (Ernesto, 2026-11-25).
                     if (picks.isNotEmpty()) {

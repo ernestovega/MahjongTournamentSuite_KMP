@@ -8,12 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -37,11 +36,11 @@ class TournamentFilterBarUiTest {
         Tournament(id = "b", name = "Copa Equipos", isTeams = true, numPlayers = 16, numRounds = 4, hostCountry = "ITA", eventStartDate = "2025-03-01"),
     )
 
-    private fun ComposeUiTest.show(signedIn: Boolean) = setContent {
+    /** The bar at the width of a phone, or at a narrower [width] where the search does not fit beside FILTERS. */
+    private fun ComposeUiTest.show(width: Int = 360) = setContent {
         MtsTheme(useDarkTheme = false) {
-            // The width of a phone.
-            Box(Modifier.width(360.dp)) {
-                TournamentFilterBar(filter = filter, onChange = { filter = it }, tournaments = tournaments, signedIn = signedIn)
+            Box(Modifier.width(width.dp)) {
+                TournamentFilterBar(filter = filter, onChange = { filter = it }, tournaments = tournaments)
             }
         }
     }
@@ -54,25 +53,40 @@ class TournamentFilterBarUiTest {
         waitForIdle()
     }
 
+    /** The own tournaments have their own tab (2026-12-09): the bar has no chip for them. */
     @Test
-    fun aGuestHasNoMyTournamentsChip() = runComposeUiTest {
-        show(signedIn = false)
+    fun theBarHasNoMyTournamentsChip() = runComposeUiTest {
+        show()
         onNodeWithText("My tournaments").assertDoesNotExist()
         onNodeWithText("Filters").assertExists()
     }
 
+    /**
+     * Where the search does not fit beside FILTERS it folds into a magnifier button. A press opens it and FILTERS shows
+     * only its icon; the X empties and folds it again.
+     */
     @Test
-    fun aSignedInPlayerFiltersTheOwnTournaments() = runComposeUiTest {
-        show(signedIn = true)
-        onNodeWithText("My tournaments").assertIsNotSelected().performClick()
+    fun aNarrowBarFoldsTheSearchIntoAButton() = runComposeUiTest {
+        show(width = 240)
+        onNode(hasSetTextAction()).assertDoesNotExist()
+        onNodeWithText("Filters").assertExists()
+        onNodeWithTag("$TOURNAMENT_SEARCH_TAG-open").performClick()
         waitForIdle()
-        onNodeWithText("My tournaments").assertIsSelected()
-        assertTrue(filter.mineOnly)
+        onNode(hasSetTextAction()).performTextInput("copa")
+        waitForIdle()
+        assertEquals("copa", filter.query)
+        onNodeWithText("Filters").assertDoesNotExist()
+        onNode(hasContentDescription("Filters")).assertExists()
+        onNode(hasContentDescription("Clear filters")).performClick()
+        waitForIdle()
+        assertEquals("", filter.query)
+        onNode(hasSetTextAction()).assertDoesNotExist()
+        onNodeWithText("Filters").assertExists()
     }
 
     @Test
     fun theStatusCountryAndYearAreChosenInTheDialogAndShowAsChipsThatRemoveThem() = runComposeUiTest {
-        show(signedIn = false)
+        show()
         onNode(clearButton).assertDoesNotExist()
         onNodeWithText("Filters").performClick()
         waitForText("Filter the tournaments")
@@ -100,24 +114,23 @@ class TournamentFilterBarUiTest {
 
     @Test
     fun theSearchFieldSetsTheQueryAndClearEmptiesIt() = runComposeUiTest {
-        show(signedIn = false)
+        show()
         onNode(hasSetTextAction()).performTextInput("madrid")
         waitForIdle()
         assertEquals("madrid", filter.query)
-        onNode(clearButton).performClick()
+        // The X of the field empties it.
+        onNode(hasContentDescription("Clear filters")).performClick()
         waitForIdle()
         assertEquals("", filter.query)
     }
 
     @Test
     fun theFiltersButtonIsOnTheRowOfTheSearchField() = runComposeUiTest {
-        show(signedIn = true)
+        show()
         val search = onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
         val filters = onNodeWithText("Filters").fetchSemanticsNode().boundsInRoot
-        val mine = onNodeWithText("My tournaments").fetchSemanticsNode().boundsInRoot
         assertTrue(search.right <= filters.left, "search, filters")
         assertTrue(filters.top < search.bottom && filters.bottom > search.top, "filters on the search row")
-        assertTrue(mine.top >= search.bottom, "my tournaments under the search")
     }
 
     private fun ComposeUiTest.waitForText(text: String) = waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }

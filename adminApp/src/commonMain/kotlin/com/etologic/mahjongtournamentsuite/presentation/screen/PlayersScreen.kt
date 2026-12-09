@@ -912,7 +912,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             onClear = { searchFocusRequester.requestFocusIfAttached() },
-                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp).focusRequester(searchFocusRequester),
+                            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                            fieldModifier = Modifier.focusRequester(searchFocusRequester),
                         )
                         PlayersFilterPanel(
                             grouping = grouping,
@@ -978,7 +979,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                 value = searchQuery,
                                                 onValueChange = { searchQuery = it },
                                                 onClear = { searchFocusRequester.requestFocusIfAttached() },
-                                                modifier = Modifier.weight(1f).focusRequester(searchFocusRequester),
+                                                modifier = Modifier.weight(1f),
+                                                fieldModifier = Modifier.focusRequester(searchFocusRequester),
                                             )
                                             // Without the panel, the groups and the filters open over the whole screen.
                                             OutlinedButton(onClick = { filtersOpen = true }) {

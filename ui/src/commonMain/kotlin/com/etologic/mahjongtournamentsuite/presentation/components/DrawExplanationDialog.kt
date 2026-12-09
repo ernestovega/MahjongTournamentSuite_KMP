@@ -14,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -89,12 +88,12 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         )
                         MethodTitle(stringResource(Res.string.draw_help_first_title))
                         DrawFlowDiagram(Modifier.fillMaxWidth().padding(vertical = 8.dp))
-                        HorizontalDivider()
+                        MtsDivider()
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_help_how))
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))
                         HelpSection(stringResource(Res.string.draw_help_random_title), stringResource(Res.string.draw_help_random))
                         // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov).
-                        HorizontalDivider(Modifier.padding(top = 12.dp), thickness = 2.dp)
+                        MtsDivider(Modifier.padding(top = 12.dp))
                         MethodTitle(stringResource(Res.string.draw_backup_title), Modifier.testTag("drawBackupTitle"))
                         Text(
                             stringResource(Res.string.draw_backup_intro),
@@ -102,11 +101,11 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                         )
                         DrawSwapFlowDiagram(Modifier.fillMaxWidth().padding(vertical = 8.dp))
-                        HorizontalDivider()
+                        MtsDivider()
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_backup_how))
                         HelpSection(stringResource(Res.string.draw_backup_time_title), stringResource(Res.string.draw_backup_time))
                         // The third case, more rounds than fit without repeats: the blocks (Ernesto, 22-nov and 23-nov).
-                        HorizontalDivider(Modifier.padding(top = 12.dp), thickness = 2.dp)
+                        MtsDivider(Modifier.padding(top = 12.dp))
                         MethodTitle(stringResource(Res.string.draw_blocks_title), Modifier.testTag("drawBlocksTitle"))
                         Text(
                             stringResource(Res.string.draw_blocks_intro),
@@ -114,7 +113,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                         )
                         DrawBlocksFlowDiagram(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("drawBlocksDiagram"))
-                        HorizontalDivider()
+                        MtsDivider()
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_blocks_how))
                         Spacer(Modifier.testTag("drawExplanationEnd"))
                     }

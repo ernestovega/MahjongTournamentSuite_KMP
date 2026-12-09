@@ -192,7 +192,7 @@ class RehearsalPlayerTest : PlayerE2eTest() {
 
         app.launch()
         c.waitForText("My tournaments", timeoutMs = 120_000)
-        c.openTournament(openName)
+        c.openTournament(openName, tab = "Tables")
         var nextHandAt = 0L
         var missing = 0
         while (System.currentTimeMillis() < deadline) {

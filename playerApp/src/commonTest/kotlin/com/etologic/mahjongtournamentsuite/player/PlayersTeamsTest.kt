@@ -24,8 +24,11 @@ class PlayersTeamsTest {
 
     @Test
     fun theTeamsTabShowsOnlyInATournamentWithTeamsAfterPlayers() {
-        assertEquals(listOf(MainTab.TABLES, MainTab.RANKING, MainTab.PLAYERS, MainTab.STATISTICS, MainTab.INFO), MainTab.visible(isTeams = false))
-        assertEquals(MainTab.TEAMS, MainTab.visible(isTeams = true)[3])
+        assertEquals(listOf(MainTab.INFO, MainTab.TABLES, MainTab.RANKING, MainTab.PLAYERS, MainTab.STATISTICS), MainTab.visible(isTeams = false))
+        assertEquals(MainTab.TEAMS, MainTab.visible(isTeams = true)[4])
+        // A tournament opens on Info, or on the tables while the player plays it.
+        assertEquals(MainTab.INFO, MainTab.start(playsNow = false))
+        assertEquals(MainTab.TABLES, MainTab.start(playsNow = true))
     }
 
     @Test

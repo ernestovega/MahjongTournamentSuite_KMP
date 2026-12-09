@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -562,7 +561,7 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
             Column(Modifier.fillMaxWidth().padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
                 if (asRows) {
                     ranked.forEachIndexed { index, seatIndex ->
-                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         PlaceRow(placed[seatIndex], index + 1, onPlayerClick)
                     }
                 } else {
@@ -573,7 +572,7 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
                             PodiumPlace(placed[index], place, onPlayerClick, Modifier.weight(if (place == 1) 1.15f else 1f))
                         }
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     PlaceRow(placed[ranked[3]], 4, onPlayerClick)
                 }
             }

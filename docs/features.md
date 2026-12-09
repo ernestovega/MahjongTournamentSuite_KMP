@@ -66,17 +66,18 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.1 Tournament list
 
-- **Tabs In play · All · Statistics.**
-  - *In play* shows only while tournaments are in progress, and opens by itself once if you are playing one now. The «My tournaments» chip is on by default.
+- **Tabs In play · My tournaments · All · Statistics.**
+  - *In play* shows only while tournaments are in progress, and opens by itself once if you are playing one now. Your own ones go first.
+  - *My tournaments* (signed in only): the tournaments where you are registered, waiting, playing or played.
   - *All*: first the tournaments in progress where you play; then the rest by date, from the newest or upcoming to the oldest.
-- **Combinable filters**: status, country, year, «My tournaments».
-- **Ink stamp** on your tournaments: *Playing*, *Played*, *Registered* or *Waiting list*.
+- **Search and combinable filters** (My tournaments and All): status, country, year. The search folds into a magnifier button when it does not fit beside FILTERS.
+- **The card**: status, name, dates with the flag of the country and, before the draw, the registrations with «Register». A tap opens the tournament; the venue, the schedule and the contact are in its Info tab.
+- **Corner ribbon** on your tournaments: *Playing* (pink), *Played*, *Registered* (blue) or *Waiting list* (amber).
 - **Places** in played tournaments: podium, team, best hand and chicken hand, with medal colors and a tooltip.
-- A map button beside the city opens the way to the venue.
 
 ### 4.2 Registrations (before the draw)
 
-- Only the Players and Info tabs show.
+- Only the Info and Players tabs show.
 - **Places and a numbered waiting list**, visible to everyone: name, flag, EMA number, status and team. A place that
   frees up goes to the first of the waiting list at once, with an email to that person and to the organization.
 - **Register**
@@ -89,7 +90,7 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.3 Inside a tournament
 
-Tabs: **Tables · Ranking · Players · Teams** (team tournaments only) **· Statistics · Info**. The chosen tab is remembered. On a phone the tab row keeps at most four tabs with their names; **Teams** and **Statistics** move to the ⋮ menu of the top bar, and open as their own page with a back arrow.
+Tabs: **Info · Tables · Ranking · Players · Teams** (team tournaments only) **· Statistics**. A tournament opens on **Info**, or on **Tables** (Me) while you play it; «Register» on a card opens the registrations. Back leaves the tournament from that first tab. The chosen tab is remembered. On a phone the tab row keeps at most four tabs with their names; **Teams** and **Statistics** move to the ⋮ menu of the top bar, and open as their own page with a back arrow.
 
 - **Tables**: filters Me / Team / All, tables by round with live results.
 - **Ranking**: players (with photo), teams, chicken hands and best hand. A round button next to the search shows the ranking of **now** or as it was **after a past round**, and **Share** opens a preview of the ranking on screen and shares it as a PNG image.

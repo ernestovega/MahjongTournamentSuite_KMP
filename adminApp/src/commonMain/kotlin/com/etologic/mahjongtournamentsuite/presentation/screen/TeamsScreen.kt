@@ -400,7 +400,8 @@ fun TeamsScreen(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
                                 onClear = { searchFocusRequester.requestFocus() },
-                                modifier = Modifier.weight(1f).focusRequester(searchFocusRequester),
+                                modifier = Modifier.weight(1f),
+                                fieldModifier = Modifier.focusRequester(searchFocusRequester),
                             )
                             if (tournamentCountryCodes.isNotEmpty()) {
                                 FiltersButton(activeCount = selectedCountryCodes.size, onClick = { filtersOpen = true })
@@ -765,7 +766,8 @@ private fun PlayerPickerDialog(
                         value = query,
                         onValueChange = { query = it },
                         onClear = { searchFocusRequester.requestFocus() },
-                        modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+                        modifier = Modifier.fillMaxWidth(),
+                        fieldModifier = Modifier.focusRequester(searchFocusRequester),
                     )
                     if (filteredPlayers.isEmpty()) {
                         Text(

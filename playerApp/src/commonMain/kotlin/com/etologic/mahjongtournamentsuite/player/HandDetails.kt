@@ -1,7 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -21,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,8 +46,11 @@ import com.etologic.mahjongtournamentsuite.domain.model.toWholeNumberOrNull
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalScreenScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -224,7 +224,7 @@ internal fun HandDetailsTable(table: PlayerTable, change: HandListChange? = null
                     }
                 }
             }
-            HorizontalDivider()
+            MtsDivider()
         }
         // A gone hand stays as it was, with the totals it had, until it has folded away.
         val gone = change?.removed.orEmpty().filter { it.handId !in groups }.mapNotNull { old ->

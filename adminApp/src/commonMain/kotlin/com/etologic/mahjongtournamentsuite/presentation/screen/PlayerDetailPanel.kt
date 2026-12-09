@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -52,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.label
@@ -302,7 +302,7 @@ internal fun PlayerDetailContent(
             DetailCard(title = stringResource(Res.string.player_detail_tables)) {
                 Column(Modifier.fillMaxWidth()) {
                     data.roundTables.forEachIndexed { index, roundTable ->
-                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         RoundHistoryLine(roundTable, now = roundTable.roundId == data.currentRound, rivals = data.rivals)
                     }
                 }
@@ -451,7 +451,7 @@ private fun DetailCard(
 @Composable
 private fun DetailLine(name: String, value: @Composable () -> Unit) {
     Column {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        MtsDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(DetailNameWeight).padding(end = 12.dp))
             Box(Modifier.weight(DetailValueWeight, fill = false), contentAlignment = Alignment.CenterEnd) { value() }

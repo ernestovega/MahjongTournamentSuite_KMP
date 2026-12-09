@@ -1,34 +1,23 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.HowToReg
-import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.outlined.Directions
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -44,15 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -63,7 +52,6 @@ import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
@@ -73,11 +61,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCornerRibbon
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
@@ -88,16 +77,16 @@ import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIco
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
+import com.etologic.mahjongtournamentsuite.presentation.components.mtsCornerRibbonReach
+import com.etologic.mahjongtournamentsuite.presentation.components.mtsCornerRibbonSize
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.cardHeadline
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
-import com.etologic.mahjongtournamentsuite.presentation.theme.stamp
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -106,20 +95,13 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.action_open
 import mahjongtournamentsuite.playerapp.generated.resources.age_hours
 import mahjongtournamentsuite.playerapp.generated.resources.age_minutes
 import mahjongtournamentsuite.playerapp.generated.resources.age_seconds
-import mahjongtournamentsuite.playerapp.generated.resources.contact_send_email
 import mahjongtournamentsuite.playerapp.generated.resources.data_stale
-import mahjongtournamentsuite.playerapp.generated.resources.info_contact
-import mahjongtournamentsuite.playerapp.generated.resources.info_directions
-import mahjongtournamentsuite.playerapp.generated.resources.info_open_directions
-import mahjongtournamentsuite.playerapp.generated.resources.info_schedule
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
 import mahjongtournamentsuite.playerapp.generated.resources.preg_open
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
-import mahjongtournamentsuite.playerapp.generated.resources.schedule_hide
 import mahjongtournamentsuite.playerapp.generated.resources.scope_my_tournaments
 import mahjongtournamentsuite.playerapp.generated.resources.stats_title
 import mahjongtournamentsuite.playerapp.generated.resources.status_finished
@@ -132,6 +114,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.tournament_mark_regi
 import mahjongtournamentsuite.playerapp.generated.resources.tournament_mark_waiting
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_empty_message
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_empty_title
+import mahjongtournamentsuite.playerapp.generated.resources.tournaments_mine_empty_message
+import mahjongtournamentsuite.playerapp.generated.resources.tournaments_mine_empty_title
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_no_match
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_tab_all
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_tab_live
@@ -143,7 +127,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 
 @Composable
 fun TournamentsScreen(navController: NavHostController) {
@@ -158,11 +141,9 @@ fun TournamentsScreen(navController: NavHostController) {
     // The chosen tab. The In play tab shows only while a tournament is in play. A new key, so an old saved index of
     // the two tabs before it does not open the wrong one.
     var tabId by rememberPersistentInt("tournaments-tab-v2", StartTab.ALL.ordinal)
-    // The own tournaments in play are filtered by default in the In play tab. Null until the person changes it.
-    var liveMineOnly by remember { mutableStateOf<Boolean?>(null) }
     // The statistics tab tells this screen when it loads, so the progress bar under the top bar stays until the content shows.
     var statisticsLoading by remember { mutableStateOf(false) }
-    // Every public tournament shows. With an account, its own tournaments are marked and can be filtered.
+    // Every public tournament shows. With an account, its own tournaments are marked and have their own tab.
     var signedIn by remember { mutableStateOf(false) }
     var mine by remember { mutableStateOf<Set<String>>(emptySet()) }
     // How the account takes part in each own tournament: it plays or played, or it is registered before the draw.
@@ -239,7 +220,8 @@ fun TournamentsScreen(navController: NavHostController) {
 
     val anyLive = items.orEmpty().any { statusOf(it) == TournamentStatus.IN_PROGRESS }
     val ownLive = items.orEmpty().any { it.id in mine && statusOf(it) == TournamentStatus.IN_PROGRESS }
-    val tabs = listOfNotNull(StartTab.LIVE.takeIf { anyLive }, StartTab.ALL, StartTab.STATS)
+    // My tournaments is a tab of its own, not a filter chip (Ernesto, 2026-12-06). Without an account there is none.
+    val tabs = listOfNotNull(StartTab.LIVE.takeIf { anyLive }, StartTab.MINE.takeIf { signedIn }, StartTab.ALL, StartTab.STATS)
     val tab = StartTab.entries.getOrNull(tabId)?.takeIf { it in tabs } ?: StartTab.ALL
     // The back leaves the app from the first tab only, In play or Tournaments. From any other one it opens that tab.
     val homeTab = tabs.first()
@@ -293,6 +275,7 @@ fun TournamentsScreen(navController: NavHostController) {
                                                 StartTab.LIVE -> Icons.Default.PlayCircle
                                                 StartTab.ALL -> Icons.Default.EmojiEvents
                                                 StartTab.STATS -> StatisticsIcon
+                                                StartTab.MINE -> Icons.Default.Person
                                             },
                                             contentDescription = null,
                                             Modifier.size(20.dp.withTextScale()),
@@ -323,15 +306,20 @@ fun TournamentsScreen(navController: NavHostController) {
                             // The padding is inside the list, so the list ends at the tabs and at the bottom of the screen.
                             else -> {
                                 val liveOnly = tab == StartTab.LIVE
-                                val mineOnlyLive = liveMineOnly ?: ownLive
-                                val shown = if (liveOnly) {
-                                    // The In play tab: the tournaments in play, only the own ones while its chip is on.
-                                    list.filter { statusOf(it) == TournamentStatus.IN_PROGRESS && (!mineOnlyLive || it.id in mine) }.sortedForList(mine, ::statusOf)
-                                } else {
-                                    list.filter { filter.accepts(it, statusOf(it), mine) }.sortedForList(mine, ::statusOf)
-                                }
+                                val shown = when (tab) {
+                                    // The In play tab: all the tournaments in play, the own ones first.
+                                    StartTab.LIVE -> list.filter { statusOf(it) == TournamentStatus.IN_PROGRESS }
+                                    StartTab.MINE -> list.filter { it.id in mine && filter.accepts(it, statusOf(it)) }
+                                    else -> list.filter { filter.accepts(it, statusOf(it)) }
+                                }.sortedForList(mine, ::statusOf)
                                 // Each tab keeps its own scroll.
-                                val listState = rememberPersistentLazyListState(if (liveOnly) "tournaments-live" else "tournaments")
+                                val listState = rememberPersistentLazyListState(
+                                    when (tab) {
+                                        StartTab.LIVE -> "tournaments-live"
+                                        StartTab.MINE -> "tournaments-mine"
+                                        else -> "tournaments"
+                                    },
+                                )
                                 ShowTabsAtTop(listState)
                                 Box(Modifier.weight(1f)) {
                                     LazyColumn(
@@ -341,29 +329,33 @@ fun TournamentsScreen(navController: NavHostController) {
                                         verticalArrangement = Arrangement.spacedBy(12.dp),
                                         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
                                     ) {
-                                        item(key = "filters") {
-                                            if (liveOnly) {
-                                                // Only the chip of the own tournaments. Without an account there is nothing to filter.
-                                                if (signedIn) {
-                                                    Chip(stringResource(Res.string.scope_my_tournaments), mineOnlyLive) { liveMineOnly = !mineOnlyLive }
-                                                }
-                                            } else {
+                                        // The In play tab has no filters: it holds a few tournaments only.
+                                        if (!liveOnly) {
+                                            item(key = "filters") {
                                                 TournamentFilterBar(
                                                     filter = filter,
                                                     onChange = { filterText = it.encode() },
                                                     tournaments = list,
-                                                    signedIn = signedIn,
                                                 )
                                             }
                                         }
                                         if (shown.isEmpty()) {
                                             item(key = "no-match") {
-                                                EmptyState(Icons.Default.EmojiEvents, stringResource(Res.string.tournaments_no_match), "")
+                                                if (tab == StartTab.MINE && !filter.isActive) {
+                                                    EmptyState(Icons.Default.Person, stringResource(Res.string.tournaments_mine_empty_title), stringResource(Res.string.tournaments_mine_empty_message))
+                                                } else {
+                                                    EmptyState(Icons.Default.EmojiEvents, stringResource(Res.string.tournaments_no_match), "")
+                                                }
                                             }
                                         }
                                         items(shown, key = { it.id }) { tournament ->
                                             ListItemMotion {
-                                                TournamentCard(tournament, standings[tournament.id], mark = marks[tournament.id]) {
+                                                TournamentCard(
+                                                    tournament,
+                                                    standings[tournament.id],
+                                                    mark = marks[tournament.id],
+                                                    onRegister = { navController.navigate(TournamentRoute(tournament.id, registrations = true)) },
+                                                ) {
                                                     navController.navigate(TournamentRoute(tournament.id))
                                                 }
                                             }
@@ -401,6 +393,9 @@ internal enum class StartTab(val title: StringResource, val trackingName: String
     LIVE(Res.string.tournaments_tab_live, "In play"),
     ALL(Res.string.tournaments_tab_all, "Tournaments"),
     STATS(Res.string.stats_title, "Statistics"),
+
+    /** The tournaments of the account: registered, waiting or played. Last in the code, so saved tabs keep their number. */
+    MINE(Res.string.scope_my_tournaments, "Mine"),
     ;
 
     companion object {
@@ -433,10 +428,6 @@ internal fun statusOf(tournament: Tournament): TournamentStatus? {
 @Composable
 private fun upcomingBlue(): Color = MtsTheme.colors.info
 
-/** The color of the text on the blue. */
-@Composable
-private fun onUpcomingBlue(): Color = MtsTheme.colors.onInfo
-
 /** The color of a tournament status, in the chips of the cards and in the status filter. */
 @Composable
 internal fun statusColor(status: TournamentStatus): Color = when (status) {
@@ -444,6 +435,9 @@ internal fun statusColor(status: TournamentStatus): Color = when (status) {
     TournamentStatus.UPCOMING -> upcomingBlue()
     TournamentStatus.FINISHED -> MaterialTheme.colorScheme.secondary
 }
+
+/** The padding inside a tournament card. */
+private val CardPadding = 16.dp
 
 /** The space between the three lines of the header of a tournament card. */
 private val CardHeaderSpacing = 4.dp
@@ -467,7 +461,8 @@ private fun StatusChip(status: TournamentStatus) {
         stringResource(status.label),
         style = MtsTheme.typography.cardHeadline.emphasized(),
         color = statusColor(status),
-        maxLines = 1,
+        // With a very big text a status that does not fit goes on to a second line rather than being cut.
+        maxLines = 2,
     )
 }
 
@@ -476,36 +471,6 @@ private fun MyTournamentMark.label(status: TournamentStatus?): StringResource = 
     MyTournamentMark.PLAYS -> if (status == TournamentStatus.FINISHED) Res.string.tournament_mark_played else Res.string.tournament_mark_plays
     MyTournamentMark.REGISTERED -> Res.string.tournament_mark_registered
     MyTournamentMark.WAITING -> Res.string.tournament_mark_waiting
-}
-
-/** Where the stamp of an own tournament sits on a card without the line of the place: in the right half. */
-private val StampAlignment = BiasAlignment(horizontalBias = 0.85f, verticalBias = 0.1f)
-
-/**
- * The mark of an own tournament, drawn as an ink stamp: a double frame, capital letters and a bit of
- * transparency so the card shows through like ink on paper. Every tournament where the account plays, played or is
- * registered has it.
- */
-@Composable
-private fun InkStamp(text: String, modifier: Modifier = Modifier) {
-    val ink = MaterialTheme.colorScheme.primary
-    Box(
-        modifier
-            .testTag("tournament-mark")
-            // Straight, fully opaque and in the text font: a tilted, see-through stamp read badly (UX review for older
-            // players, 5-dic-2026).
-            .border(3.dp, ink, MaterialTheme.shapes.small)
-            .padding(3.dp)
-            .border(1.dp, ink, MaterialTheme.shapes.extraSmall)
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-    ) {
-        Text(
-            text.uppercase(),
-            color = ink,
-            style = MtsTheme.typography.stamp,
-            maxLines = 1,
-        )
-    }
 }
 
 /** The logo of the tournament. A neutral box with a trophy shows while the tournament has no logo. */
@@ -533,56 +498,63 @@ private fun TournamentLogo(tournament: Tournament) {
 }
 
 /**
- * A tournament of the list. The text is information only. The links are buttons under a divider, so they are not
- * confused with the card.
+ * A tournament of the list: the status, the name, the dates with the flag of the country and, before the draw, the
+ * registrations. The whole card opens the tournament; the address, the schedule and the contact are in its Info tab
+ * (Ernesto, 2026-12-06). An own tournament has a ribbon across the top right corner ([MtsCornerRibbon]).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TournamentCard(
     tournament: Tournament,
     standing: TournamentStanding?,
     mark: MyTournamentMark? = null,
+    onRegister: () -> Unit = {},
     onClick: () -> Unit,
 ) {
-    var expanded by remember(tournament.id) { mutableStateOf(false) }
     val status = statusOf(tournament)
-    // A tournament in progress and an upcoming tournament have an accent color. A finished tournament has none.
-    val accent = when (status) {
-        TournamentStatus.IN_PROGRESS -> MaterialTheme.colorScheme.tertiary
-        TournamentStatus.UPCOMING -> upcomingBlue()
-        else -> null
-    }
-    val openDirections = rememberOpenLink(TelemetryLink.VENUE_DIRECTIONS)
-    val openEmail = rememberOpenLink(TelemetryLink.ORGANIZER_EMAIL)
-    val mapLink = venueMapLink(tournament)
-    val email = tournament.venue.contactEmail
     val dates = datesOf(tournament)
-    val hasCity = tournament.hostCity.isNotBlank() || tournament.hostCountry.isNotBlank()
-    MtsCard(
-        onClick = onClick,
-        modifier = Modifier.entrance().fillMaxWidth(),
-    ) {
-        Box {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val markText = mark?.let { stringResource(it.label(status)) }
+    Box(Modifier.entrance().fillMaxWidth()) {
+        MtsCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(CardPadding), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                val ribbonSide = if (markText != null) mtsCornerRibbonSize(markText) else 0.dp
+                // With big letters the text goes under the ribbon, at the full width, and overlaps it a little (Ernesto,
+                // 2026-12-07). Else it goes beside the ribbon: the status keeps clear of its band, the name a bit less and
+                // the dates not at all.
+                val under = markText != null && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+                val beside = if (under) 0.dp else ribbonSide
+                val underTop = ribbonSide * 0.3f
+                // Under the ribbon the status ends where the band starts at the height of its line, so it stays whole.
+                val statusEnd = if (under && markText != null) maxOf(0.dp, mtsCornerRibbonReach(markText, CardPadding + underTop) - CardPadding) else beside * 0.62f
+                Row(Modifier.padding(top = if (under) underTop else 0.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TournamentLogo(tournament)
                     // Three lines: the status, the name and the dates (Ernesto, 17-nov). The status and the name have the same size.
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CardHeaderSpacing)) {
-                        if (status != null) StatusChip(status)
+                        if (status != null) {
+                            Box(Modifier.padding(end = statusEnd)) { StatusChip(status) }
+                        }
                         Text(
                             tournament.name,
+                            Modifier.padding(end = beside * 0.3f),
                             style = MtsTheme.typography.cardHeadline.emphasized(),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (dates != null) {
-                            Text(dates, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        if (dates != null || tournament.hostCountry.isNotBlank()) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (dates != null) {
+                                    Text(dates, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                                }
+                                if (tournament.hostCountry.isNotBlank()) {
+                                    CountryFlag(code = tournament.hostCountry, contentDescription = tournament.hostCountry)
+                                }
+                            }
                         }
                     }
-                    // The places of the player are at the top right, one line for each.
-                    if (standing != null) StandingBadges(standing)
+                    // The places of the player are at the top right, one line for each. With a ribbon they go under it.
+                    if (standing != null && markText == null) StandingBadges(standing)
                 }
-                // A tournament before its draw shows its registrations. The button opens the tournament on its Players tab.
+                if (standing != null && markText != null) StandingBadges(standing, Modifier.align(Alignment.End))
+                // A tournament before its draw shows its registrations. The button opens its registrations (the Players tab).
                 tournament.registration?.takeIf { tournament.inRegistration }?.let { registration ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = MtsTheme.colors.link)
@@ -598,100 +570,40 @@ internal fun TournamentCard(
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
-                        // Already registered: no button. The stamp of the card says it (Ernesto, 21-nov).
+                        // Already registered: no button. The ribbon of the card says it (Ernesto, 21-nov).
                         if (registration.isOpen && mark != MyTournamentMark.REGISTERED && mark != MyTournamentMark.WAITING) {
                             // Narrow, so a long text goes to two lines instead of eating the line of the places (Ernesto, 29-nov).
-                            Button(onClick = onClick, modifier = Modifier.widthIn(max = RegisterButtonMaxWidth).testTag("tournament-register")) {
+                            Button(onClick = onRegister, modifier = Modifier.widthIn(max = RegisterButtonMaxWidth).testTag("tournament-register")) {
                                 ButtonText(stringResource(Res.string.preg_register), textAlign = TextAlign.Center)
                             }
                         }
                     }
                 }
-                // Only the city and the flag of the country. The exact address is behind Directions and in the Info tab.
-                if (hasCity || mapLink != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Place, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = MtsTheme.colors.link)
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (tournament.hostCity.isNotBlank()) {
-                                Text(
-                                    tournament.hostCity,
-                                    Modifier.weight(1f, fill = false),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            if (tournament.hostCountry.isNotBlank()) {
-                                CountryFlag(code = tournament.hostCountry, contentDescription = tournament.hostCountry)
-                            }
-                        }
-                        // The stamp of an own tournament is at the end of this line, under the dates (Ernesto, 21-nov).
-                        // It may draw past the line: a stamp overlaps a little, like ink on paper.
-                        if (mark != null) {
-                            // The height of the line, so the stamp does not make the line taller.
-                            Box(Modifier.height(24.dp), contentAlignment = Alignment.CenterEnd) {
-                                InkStamp(stringResource(mark.label(status)), Modifier.wrapContentSize(unbounded = true))
-                            }
-                        }
-                    }
-                }
-                // The link buttons are at the left. The Open button is at the bottom right, in line with them.
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    FlowRow(
-                        Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (email.isNotBlank()) {
-                            LinkButton(Icons.Default.Email, stringResource(Res.string.info_contact), stringResource(Res.string.contact_send_email)) { openEmail("mailto:$email") }
-                        }
-                        // Directions says its name, with the other links: a round button with only a map icon said
-                        // nothing to a new player (UX review for older players, 5-dic-2026).
-                        if (mapLink != null) {
-                            LinkButton(Icons.Outlined.Directions, stringResource(Res.string.info_directions), stringResource(Res.string.info_open_directions)) { openDirections(mapLink) }
-                        }
-                        if (hasSchedule(tournament)) {
-                            LinkButton(Icons.Default.Schedule, stringResource(if (expanded) Res.string.schedule_hide else Res.string.info_schedule)) { expanded = !expanded }
-                        }
-                    }
-                    Button(
-                        onClick = onClick,
-                        // The button has the accent color of the card.
-                        colors = if (accent != null) {
-                            ButtonDefaults.buttonColors(
-                                containerColor = accent,
-                                contentColor = if (status == TournamentStatus.IN_PROGRESS) MaterialTheme.colorScheme.onTertiary else onUpcomingBlue(),
-                            )
-                        } else {
-                            MtsButtons.filledColors()
-                        },
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                    ) {
-                        ButtonText(stringResource(Res.string.action_open), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
-                if (expanded) TournamentSchedule(tournament)
             }
-            // A card without the line of the place has its stamp over the right half.
-            if (mark != null && !hasCity && mapLink == null) {
-                InkStamp(stringResource(mark.label(status)), Modifier.align(StampAlignment))
+        }
+        if (mark != null && markText != null) {
+            // Over the card, in a box of its size, so the ribbon never makes the card taller.
+            Box(Modifier.matchParentSize()) {
+                MtsCornerRibbon(markText, markColor(mark, status), Modifier.align(Alignment.TopEnd).testTag("tournament-mark"))
             }
         }
     }
 }
 
-/** A link of a tournament card. It is an outlined button, so it does not look like the text of the card. */
+/**
+ * The color of the ribbon of an own tournament: playing now in the pink accent, like "In progress" (Ernesto,
+ * 2026-12-07), played in the secondary color, registered in blue and on the waiting list in amber. The dark theme has a
+ * darker blue and green, so the white word reads on them.
+ */
 @Composable
-private fun LinkButton(icon: ImageVector, label: String, description: String? = null, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = if (description != null) Modifier.semantics { contentDescription = description } else Modifier,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-    ) {
-        Icon(icon, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-        Spacer(Modifier.width(6.dp))
-        ButtonText(label, style = MaterialTheme.typography.labelLarge)
+private fun markColor(mark: MyTournamentMark, status: TournamentStatus?): Color = when (mark) {
+    MyTournamentMark.PLAYS -> if (status == TournamentStatus.FINISHED) {
+        MtsTheme.colors.ribbonPlayed.takeOrElse { MaterialTheme.colorScheme.secondary }
+    } else {
+        MaterialTheme.colorScheme.tertiary
     }
+    MyTournamentMark.REGISTERED -> MtsTheme.colors.ribbonRegistered
+    MyTournamentMark.WAITING -> MtsTheme.colors.warning
 }
 
 /**

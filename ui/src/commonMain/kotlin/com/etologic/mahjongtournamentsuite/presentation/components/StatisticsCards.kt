@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -347,7 +346,7 @@ internal fun RivalsCard(
             stringResource(Res.string.rival_third_party_deal_ins),
         )
         rivals.forEachIndexed { index, rival ->
-            if (index > 0) HorizontalDivider()
+            if (index > 0) MtsDivider()
             // A rival with an EMA number has statistics to compare with. A key with a hash has none.
             val compare = onCompareRival?.takeIf { '#' !in rival.opponent }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -452,7 +451,7 @@ internal fun OverviewCard(statistics: PlayerStatistics, modifier: Modifier) {
             BigNumber(stringResource(Res.string.stat_hands), if (hasHands) statistics.handsPlayed.toString() else EMPTY)
         }
         if (hasHands) {
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            MtsDivider(Modifier.padding(vertical = 8.dp))
             HandOutcomes(statistics, 300.dp)
         }
     }

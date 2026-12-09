@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
@@ -155,7 +154,7 @@ private fun CreditsDialog(credits: List<Credit>, onDismiss: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         credits.forEachIndexed { index, credit ->
-                            if (index > 0) HorizontalDivider()
+                            if (index > 0) MtsDivider()
                             CreditSection(credit)
                         }
                     }

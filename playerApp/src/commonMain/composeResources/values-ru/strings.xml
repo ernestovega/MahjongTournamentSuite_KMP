@@ -388,4 +388,6 @@
     <string name="entry_hand_saved">Раздача %1$d сохранена</string>
     <string name="entry_penalty_saved">Штраф сохранён</string>
     <string name="table_mistake_hint">Ошиблись? Сообщите организаторам</string>
+    <string name="tournaments_mine_empty_title">У вас пока нет турниров</string>
+    <string name="tournaments_mine_empty_message">Здесь появятся турниры, на которые вы записались или в которых играете.</string>
 </resources>

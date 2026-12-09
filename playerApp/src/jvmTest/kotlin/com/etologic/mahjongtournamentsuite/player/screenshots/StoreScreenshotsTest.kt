@@ -233,7 +233,7 @@ class StoreScreenshotsTest {
             },
             // The status card and the own place push the list under the fold: wait for the places line, which is on screen.
             ready = { waitForText("14", substring = true) },
-        ) { nav -> TournamentScreen(nav, UPCOMING) },
+        ) { nav -> TournamentScreen(nav, UPCOMING, registrations = true) },
         Shot(
             8,
             "tournament-info",

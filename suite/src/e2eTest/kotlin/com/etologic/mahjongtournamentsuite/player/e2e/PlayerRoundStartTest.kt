@@ -39,7 +39,7 @@ class PlayerRoundStartTest : PlayerE2eTest() {
 
     private fun openExtraTimeTable() {
         start(E2eAccounts.EXTRA_TIME, ready = "My tournaments")
-        c.openTournament(extraTimeTournament)
+        c.openTournament(extraTimeTournament, tab = "Tables")
         c.waitForText("Me")
         c.settle()
         c.clickButton("Me")
@@ -66,7 +66,7 @@ class PlayerRoundStartTest : PlayerE2eTest() {
     @Test
     fun aPlayerSetsTheSeatsOfATableWithoutSeats() = e2e {
         start(E2eAccounts.WAITING, ready = "My tournaments")
-        c.openTournament("Test - Live ongoing tournament")
+        c.openTournament("Test - Live ongoing tournament", tab = "Tables")
         c.waitForText("Me")
         c.scrollListTo("0/16 hands")
         c.clickButton("0/16 hands")

@@ -466,7 +466,7 @@ class PlayerScreensScreenshotTest {
         },
         // The own registration with its options is tall: the people of the list start below it.
         ready = { waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-own-extras").fetchSemanticsNodes().isNotEmpty() } },
-    ) { nav -> TournamentScreen(nav, UPCOMING) }
+    ) { nav -> TournamentScreen(nav, UPCOMING, registrations = true) }
 
     /** The own registration being changed: the extra options with their prices, the food restrictions and the total. */
     @Test
@@ -485,7 +485,7 @@ class PlayerScreensScreenshotTest {
             onNodeWithTag("registration-manage").performClick()
             waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("extra-dinner").fetchSemanticsNodes().isNotEmpty() }
         },
-    ) { nav -> TournamentScreen(nav, UPCOMING) }
+    ) { nav -> TournamentScreen(nav, UPCOMING, registrations = true) }
 
     /** After the draw, the Info tab keeps the own registration: what the person pays and its options, with Edit. */
     @Test
@@ -523,7 +523,7 @@ class PlayerScreensScreenshotTest {
             )
         },
         ready = { waitForText(playerText("preg_team_missing_title")) },
-    ) { nav -> TournamentScreen(nav, UPCOMING) }
+    ) { nav -> TournamentScreen(nav, UPCOMING, registrations = true) }
 
     /** The card of a tournament that takes registrations, with its button to register, for a guest. */
     @Test
@@ -534,8 +534,8 @@ class PlayerScreensScreenshotTest {
     ) { nav -> TournamentsScreen(nav) }
 
     /**
-     * The In play tab of an account that plays now in [ONGOING] (it ends in 2099 here, so it is in play): only its own
-     * tournament in play, with the chip of the own tournaments on.
+     * The In play tab of an account that plays now in [ONGOING] (it ends in 2099 here, so it is in play): the tournaments
+     * in play, its own first, with the ribbon of its mark.
      */
     @Test
     fun tournamentsLiveTab() = playerScreenshots(
@@ -544,7 +544,7 @@ class PlayerScreensScreenshotTest {
         ready = { openStartTab("tournaments_tab_live") },
     ) { nav -> TournamentsScreen(nav) }
 
-    /** The All tab of the same account: no borders, and the marks of every own tournament (plays, played, has a place). */
+    /** The All tab of the same account: the ribbons of every own tournament (plays, played, has a place). */
     @Test
     fun tournamentsMine() = playerScreenshots(
         "tournaments-mine",
@@ -552,10 +552,18 @@ class PlayerScreensScreenshotTest {
         ready = { openStartTab("tournaments_tab_all") },
     ) { nav -> TournamentsScreen(nav) }
 
+    /** The My tournaments tab of the same account: only its own tournaments, with the search and FILTERS (2026-12-09). */
+    @Test
+    fun tournamentsMineTab() = playerScreenshots(
+        "tournaments-mine-tab",
+        modules = { playerModules(tournaments = MineTournamentRepository()) },
+        ready = { openStartTab("scope_my_tournaments") },
+    ) { nav -> TournamentsScreen(nav) }
+
     private fun ComposeUiTest.openStartTab(key: String) {
         val title = playerText(key)
         waitForText(title)
-        waitForText(playerText("tournament_mark_plays").uppercase())
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("tournament-mark").fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText(title).onFirst().performClick()
         waitForIdle()
     }

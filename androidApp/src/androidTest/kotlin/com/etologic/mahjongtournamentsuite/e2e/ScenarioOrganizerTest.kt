@@ -527,7 +527,8 @@ class ScenarioOrganizerTest : AdminE2eTest() {
             c.settle()
             throw AssertionError(message, found.exceptionOrNull())
         }
-        val open = hasText("Open") and hasClickAction() and hasAnyAncestor(hasText(name))
+        // The Register button of the card opens the registrations of the tournament.
+        val open = hasTestTag("tournament-register") and hasAnyAncestor(hasText(name))
         c.waitUntil(60_000) { c.onAllNodes(open).fetchSemanticsNodes().isNotEmpty() }
         runCatching { c.onNode(open).performScrollTo() }
         c.onNode(open).tap()

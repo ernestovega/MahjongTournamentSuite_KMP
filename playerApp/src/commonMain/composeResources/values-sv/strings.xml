@@ -380,4 +380,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="entry_hand_saved">Hand %1$d sparad</string>
     <string name="entry_penalty_saved">Straff sparat</string>
     <string name="table_mistake_hint">Blev det fel? Säg till personalen</string>
+    <string name="tournaments_mine_empty_title">Du har inga turneringar än</string>
+    <string name="tournaments_mine_empty_message">Här visas turneringarna du anmäler dig till eller spelar i.</string>
 </resources>

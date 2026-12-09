@@ -380,4 +380,6 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="entry_hand_saved">Hand %1$d gespeichert</string>
     <string name="entry_penalty_saved">Strafe gespeichert</string>
     <string name="table_mistake_hint">Ein Fehler? Sag dem Staff Bescheid</string>
+    <string name="tournaments_mine_empty_title">Du hast noch keine Turniere</string>
+    <string name="tournaments_mine_empty_message">Hier erscheinen die Turniere, für die du dich anmeldest oder in denen du spielst.</string>
 </resources>

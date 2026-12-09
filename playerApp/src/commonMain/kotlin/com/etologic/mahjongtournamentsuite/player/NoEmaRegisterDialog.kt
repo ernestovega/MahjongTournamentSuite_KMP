@@ -10,7 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaul
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
@@ -151,7 +151,7 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                     )
                     FederationNotice(settings?.closesOn)
                     if (fields.isNotEmpty()) {
-                        HorizontalDivider()
+                        MtsDivider()
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
                     }
                     FoodFields(food, { food = it }, consent, { consent = it }, toProfile = accountEmail != null)

@@ -14,7 +14,7 @@ import kotlin.test.Test
 class PlayerTournamentTest : PlayerE2eTest() {
     private fun open(email: String = E2eAccounts.PLAYER) {
         start(email, ready = "My tournaments")
-        c.openTournament("Test - Live ongoing tournament")
+        c.openTournament("Test - Live ongoing tournament", tab = "Tables")
         c.waitForText("Me")
     }
 
@@ -131,7 +131,7 @@ class PlayerTournamentTest : PlayerE2eTest() {
         c.clickButton("Back")
         // The list keeps its scroll position, so the filters above the cards can be out of view. The cards show, with the
         // stamp of the own tournament in capitals.
-        c.waitForAnyText("PLAYING", "PLAYED")
+        c.waitForAnyText("Playing", "Played")
         // "Ranking" is also the name of the place line on the cards, so the test looks for the Tables tab.
         c.assertNoText("Tables")
     }

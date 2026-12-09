@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -117,7 +116,7 @@ fun DevMenuButton(actions: DevMenuActions) {
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             entries.forEach { entry ->
-                if (entry.dividerAbove) HorizontalDivider()
+                if (entry.dividerAbove) MtsDivider()
                 DropdownMenuItem(
                     text = { Text(entry.text) },
                     leadingIcon = { Icon(entry.icon, contentDescription = null) },

@@ -142,7 +142,7 @@ The pull request from `develop` to `main` does not run the UI tests until the ap
 | `RankingAndTimerTest` | 13 | Ranking board paging and rows. The Timer opens from a tournament, waits for the gong, and Play and Pause change the clock of the round on the server. |
 | `ScenarioOrganizerTest` | 1 | A long organizer scenario in phases. It runs only with its own arguments. |
 | `PlayerSignInTest` | 8 | Player app sign in and errors. |
-| `PlayerHomeTest` | 12 | Tournament card, the Playing or Played stamp, schedule, roles, theme, sign out. |
+| `PlayerHomeTest` | 12 | Tournament card, the Playing or Played ribbon, My tournaments tab, schedule and map in Info, roles, theme, sign out. |
 | `PlayerTournamentTest` | 14 | Tabs, my tables, all tables, ranking, info. |
 | `PlayerStatisticsTest` | 10 | Tournament and personal statistics, and the message for an account with no EMA number. |
 | `PlayerHandEntryTest` | 10 | Add draw, add win (discard and self-draw), penalty dialog, review, cancel. |

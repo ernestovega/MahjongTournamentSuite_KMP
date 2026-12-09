@@ -140,7 +140,7 @@ The web E2E tests (`e2e/web`) are in the notes.
 
 | Feature (`docs/features.md`) | U | S | B | E | G | Gap |
 | --- | :-: | :-: | :-: | :-: | :-: | --- |
-| 4.1 Tournament list, tabs In play · All · Statistics, filters, stamps, places | ✅ | ✅ | ✅ | ✅ | | E2E predates the tabs and the all-public rule (`playerDoesNotSeeOtherTournaments`) |
+| 4.1 Tournament list, tabs In play · My tournaments · All · Statistics, search, filters, ribbons, places | ✅ | ✅ | ✅ | ✅ | | E2E predates the tabs and the all-public rule (`playerDoesNotSeeOtherTournaments`) |
 | 4.2 Registrations: register with account, without account (email link), waiting list | ✅ | ✅ | ✅ | | ✅ | No E2E; register, EMA search and «I have no EMA number» dialogs have no screenshot |
 | 4.2 My registration: food, team, cancellation; team captain | ✅ | ✅ | ✅ | | | No E2E, no screenshot of the dialogs |
 | 4.3 Tournament tabs: Tables, Ranking (by round, Share PNG), Players, Teams, Statistics, Info | ✅ | ✅ | ✅ | ✅ | | Share PNG only screenshot of the preview |

@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -387,7 +387,7 @@ fun RolesScreen(navController: NavHostController) {
                     roles == null -> Unit
                     roles.custom.isEmpty() -> Text(stringResource(Res.string.roles_custom_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else -> roles.custom.forEachIndexed { index, role ->
-                        if (index > 0) HorizontalDivider()
+                        if (index > 0) MtsDivider()
                         RoleRow(
                             name = role.name,
                             details = role.base.label() + " · " +
@@ -629,7 +629,7 @@ internal fun AccountPermissionsDialog(
                             val choices = catalog.customFor(level).filter { role ->
                                 access.isSuperAdmin || role.id == user.customRoleIds[level] || access.permissions.containsAll(role.permissions)
                             }
-                            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                            MtsDivider(Modifier.padding(vertical = 4.dp))
                             SelectField(
                                 label = stringResource(Res.string.account_permissions_role, level.label()),
                                 options = listOf(SelectOption<String?>(null, stringResource(Res.string.role_standard_option, level.label()))) +

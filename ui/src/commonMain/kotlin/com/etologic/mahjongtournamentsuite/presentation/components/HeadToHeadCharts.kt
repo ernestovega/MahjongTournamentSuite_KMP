@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -148,7 +147,7 @@ fun HeadToHeadPlacesCard(
         )
         Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             both.forEachIndexed { index, tournament ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
@@ -284,7 +283,7 @@ fun CompareTournamentsCard(
         )
         Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             rows.forEachIndexed { index, (label, pair) ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Text(
                     label,
                     Modifier.fillMaxWidth(),

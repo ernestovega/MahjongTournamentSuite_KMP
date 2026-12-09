@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -183,13 +182,13 @@ fun RegistrationExtrasSummary(
         // Each question with a divider over it, as the rows of the summary of the registrations (Ernesto, 29-nov): the
         // question small, the answer under it and its price at the right.
         visible.forEachIndexed { index, field ->
-            if (index > 0 || feeCents != null) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            if (index > 0 || feeCents != null) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
             val answer = answers[field.id]!!
             val price = field.options.filter { it.id in answer.optionIds }.sumOf { it.priceCents }
             SummaryAnswer(field.title, extraAnswerText(field, answer), priceChange(price, currency))
         }
         if (total != null) {
-            HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+            MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
             SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-total"))
         }
     }
@@ -222,6 +221,6 @@ private fun SummaryLine(label: String, value: String, bold: Boolean = false, mod
 @Composable
 fun RegistrationExtrasTotal(feeCents: Long?, currency: String, fields: List<RegistrationExtra>, answers: Map<String, RegistrationExtraAnswer>) {
     val total = RegistrationExtras.totalCents(feeCents, fields, answers) ?: return
-    HorizontalDivider()
+    MtsDivider()
     SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-form-total"))
 }

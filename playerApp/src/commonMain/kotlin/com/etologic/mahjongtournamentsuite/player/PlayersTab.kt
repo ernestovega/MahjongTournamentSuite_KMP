@@ -13,21 +13,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.TableRestaurant
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,8 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnSc
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerCountryAndEma
@@ -103,7 +98,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.tables_player_empty_
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
 /** The test tag of the search field of the player list. */
 const val PLAYER_SEARCH_TAG = "player-search"
@@ -163,25 +157,13 @@ private fun PlayerList(view: PlayerTournamentView, onSelect: (Int) -> Unit) {
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalFabClearance.current),
     ) {
         item(key = "search") {
-            OutlinedTextField(
+            MtsSearchBox(
                 value = query.orEmpty(),
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().testTag(PLAYER_SEARCH_TAG),
-                singleLine = true,
-                // The title is short. The hint, which is longer, shows while the person types.
-                label = { Text(stringResource(Res.string.filter_search_label)) },
-                placeholder = { Text(stringResource(Res.string.players_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = if (query.isNullOrEmpty()) {
-                    null
-                } else {
-                    {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = stringResource(Res.string.filter_clear))
-                        }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                hint = stringResource(Res.string.players_search_hint),
+                searchDescription = stringResource(Res.string.filter_search_label),
+                clearDescription = stringResource(Res.string.filter_clear),
+                tag = PLAYER_SEARCH_TAG,
             )
         }
         if (shown.isEmpty()) {
@@ -451,16 +433,23 @@ internal object MainTab {
     const val TEAMS = 5
 
     /**
-     * The tabs in their order. Teams shows only in a tournament with teams, after Players. Before the draw, while the
-     * tournament takes registrations, only Players (the registrations) and Info have content.
+     * The tabs in their order. Info comes first: a tournament opens on it (Ernesto, 2026-12-06). Teams shows only in a
+     * tournament with teams, after Players. Before the draw, while the tournament takes registrations, only Info and
+     * Players (the registrations) have content.
      */
     fun visible(isTeams: Boolean, inRegistration: Boolean = false): List<Int> = if (inRegistration) {
-        listOf(PLAYERS, INFO)
+        listOf(INFO, PLAYERS)
     } else if (isTeams) {
-        listOf(TABLES, RANKING, PLAYERS, TEAMS, STATISTICS, INFO)
+        listOf(INFO, TABLES, RANKING, PLAYERS, TEAMS, STATISTICS)
     } else {
-        listOf(TABLES, RANKING, PLAYERS, STATISTICS, INFO)
+        listOf(INFO, TABLES, RANKING, PLAYERS, STATISTICS)
     }
+
+    /**
+     * The tab that a tournament opens on, and that the back returns to before it leaves: Info, or the tables of the
+     * player while the player plays the tournament ([playsNow]), so the own table is one tap away.
+     */
+    fun start(playsNow: Boolean): Int = if (playsNow) TABLES else INFO
 
     fun title(id: Int): StringResource = when (id) {
         TABLES -> Res.string.tab_tables

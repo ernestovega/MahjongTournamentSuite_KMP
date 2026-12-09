@@ -76,6 +76,8 @@ data class TournamentRoute(
     val tournamentId: String,
     /** True opens the tables of the player (My tables), as the QR of the tournament does. */
     val myTables: Boolean = false,
+    /** True opens the registrations (the Players tab before the draw), as the Register button of a card does. */
+    val registrations: Boolean = false,
 )
 
 /** The screen of one player of a tournament. [tab] is a [PlayerTab]: the tables or the statistics of the player. */
@@ -254,7 +256,7 @@ private fun PlayerNavHost(
         screen<TournamentsRoute> { TournamentsScreen(navController) }
         screen<TournamentRoute> { entry ->
             val route = entry.toRoute<TournamentRoute>()
-            TournamentScreen(navController, route.tournamentId, myTables = route.myTables)
+            TournamentScreen(navController, route.tournamentId, myTables = route.myTables, registrations = route.registrations)
         }
         screen<TournamentPlayerRoute> { entry -> TournamentPlayerScreen(navController, entry.toRoute<TournamentPlayerRoute>()) }
         screen<TableRoute> { entry ->

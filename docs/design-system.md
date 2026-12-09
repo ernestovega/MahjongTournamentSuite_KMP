@@ -72,6 +72,12 @@ In `designsystem/.../presentation/components`:
 | `ButtonText` | The text of a button, drawn in capitals. Screen readers and tests get the text as written. |
 | `MtsCard`, `MtsCardStyle`, `MtsCardDefaults` | The one card of the suite (see "One card, one notice, one bold"). |
 | `MtsNotice`, `MtsNoticeTone` | A notice in a colored box: icon, text and an optional button (info, neutral, warning, error). |
+| `MtsDivider` | The one divider: a fine line that fades toward its ends, with a small green diamond and two dots in the middle. |
+| `MtsCornerRibbon`, `mtsCornerRibbonSize` | A ribbon across the top right corner of a card (the mark of an own tournament): folds, soft shadow, two fine white lines. |
+| `Modifier.tileEdge` | The edge of a mahjong tile under a `Raised` card: ivory body (the card color in dark mode) and the green back, no shadow. |
+
+In `ui`: `MtsSearchBox` is the one search field of both apps (Player lists, `AdminSearchField`): open while it fits beside
+its buttons (FILTERS), folded into a magnifier button at the right when it does not.
 
 `MtsCatalog` (same folder as the tokens) shows them all. Open its previews in the IDE, or in the admin app: an administrator opens
 **DEV > Design system** in the top bar of the tournament list (`DesignSystemRoute`).
@@ -87,8 +93,9 @@ Now:
 
 - **Cards**: `MtsCard(style = ...)`. The style says what the card is, and the design system decides its color, shadow,
   corners and border:
-  - `Raised` (default): a card on the screen background (white in light mode, 2 dp shadow): a section, a tournament, a
-    player of a list, a side panel. `SectionCard` (ui) is a `Raised` card with a title.
+  - `Raised` (default): a card on the screen background (white in light mode): a section, a tournament, a player of a
+    list, a side panel. It has no shadow: it stands on the edge of a mahjong tile (`tileEdge`, Ernesto 2026-12-06),
+    which takes 18 dp under the card. `SectionCard` (ui) is a `Raised` card with a title.
   - `Flat`: the same without the shadow, inside a dialog or another card.
   - `Inset`: a lighter box inside a card, to group a few lines.
   - `Outlined`: a box with a thin border on the color around it: a list inside a dialog.
@@ -103,12 +110,16 @@ Now:
   `style = MaterialTheme.typography.titleSmall.emphasized()` or `.emphasizedIf(condition)`, never `fontWeight =`.
   Inside an annotated text or a canvas, `SpanStyle(fontWeight = MtsEmphasizedWeight)`.
 - **Sizes**: every text size comes from the type scale (`MaterialTheme.typography`, `MtsTheme.typography`: `score`,
-  `scoreLarge`, `emphasis`, `code`, `chipCaption`, `chipNumber`, `stamp`, `cardHeadline`, `brandTitle`), never a literal `12.sp`. A new size is a new role here,
+  `scoreLarge`, `emphasis`, `code`, `chipCaption`, `chipNumber`, `ribbon`, `cardHeadline`, `brandTitle`), never a literal `12.sp`. A new size is a new role here,
   with a name that says where it goes.
 - `DesignSystemConventionTest` (ui, jvmTest) fails on a Material `Card`, a `Surface` with the corners of a card, a
   `fontWeight` or a literal `.sp` outside the design system. Its short `allowed` list holds the screens projected in
   the room or drawn into a shared image, the charts, the toasts and the fitted texts, each with its reason. There is no
   list of files "to do later". A text never shrinks below the size the user chose (Ernesto, 2026-12-06): a number uses `FitNumber` (one line, never cut), a name `NameText` (two lines, «…» at the end of the second). An icon, a wind or a flag beside a text takes its size with `Dp.withTextScale()`. The number, the wind and the flag of a player go as tags on the top edge of its card with `EdgeTagged`/`EdgeTag` (ui), so the name keeps the whole width.
+- **Dividers**: `MtsDivider`, never the Material `HorizontalDivider` (`DesignSystemConventionTest`, no exceptions).
+- **Search**: `MtsSearchBox` (or `AdminSearchField` in the admin app), never an `OutlinedTextField` with a magnifier.
+  Its X empties it; it folds into a button only when it does not fit, and then the buttons beside it show only their
+  icon. "Mine" lists are tabs, not filter chips (My tournaments, 2026-12-06).
 - Before writing a new composable that draws a box, a chip or a styled text, look in `designsystem` and in `ui`: if one
   is almost the same, use it or give it a parameter. Two copies with small differences are a bug.
 - Every regular audit runs `scripts/find-duplicates.py` and the convention tests, and checks this page against the

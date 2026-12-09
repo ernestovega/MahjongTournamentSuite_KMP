@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -67,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.HandStatOptio
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStatOptions
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentEditDialog
@@ -699,7 +699,7 @@ fun TournamentScreen(
                     }
                     // The works of other people the app uses, like the gong of the Timer (Ernesto, 2026-12-01). Apart from the
                     // tools of the tournament.
-                    HorizontalDivider()
+                    MtsDivider()
                     CreditsTopBarButton(onClick = { creditsOpen = true })
                     if (dataStatus.isNotBlank()) AppTopBarMenuNote(dataStatus, copyValue = dataRevisionText)
                 }

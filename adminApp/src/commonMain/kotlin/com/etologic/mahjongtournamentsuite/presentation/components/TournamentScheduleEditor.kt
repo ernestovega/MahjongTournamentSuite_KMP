@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -130,7 +129,7 @@ fun TournamentScheduleEditor(
             val compact = LocalCompactLayout.current
             val fieldTextStyle = compactDateTextStyle()
             roundRows.forEachIndexed { index, row ->
-                if (index > 0) HorizontalDivider()
+                if (index > 0) MtsDivider()
                 val datePickerFocusRequester = remember(row.roundId) { FocusRequester() }
                 val timePickerFocusRequester = remember(row.roundId) { FocusRequester() }
                 // A phone puts the round name over the two fields, so the date has room.
@@ -231,7 +230,7 @@ fun TournamentScheduleEditor(
             )
         }
         agendaRows.forEachIndexed { index, row ->
-            if (index > 0) HorizontalDivider()
+            if (index > 0) MtsDivider()
             val datePickerFocusRequester = remember(index) { FocusRequester() }
             val startTimePickerFocusRequester = remember(index) { FocusRequester() }
             Column(

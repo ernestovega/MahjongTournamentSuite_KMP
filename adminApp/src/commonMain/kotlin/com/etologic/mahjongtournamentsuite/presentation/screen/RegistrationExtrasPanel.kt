@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -69,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
@@ -174,7 +174,7 @@ internal fun RegistrationExtrasPanel(
                 // The counts are of the people with a place or on the waiting list: a pending email is not a registration yet.
                 val answers = data.registrations.filter { it.status != RegistrationStatus.PENDING }.map { it.extras }
                 fields.forEachIndexed { index, field ->
-                    if (index > 0) HorizontalDivider()
+                    if (index > 0) MtsDivider()
                     ExtraRow(
                         field = field,
                         fields = fields,
@@ -285,7 +285,7 @@ private fun ExtraRow(
                             },
                         )
                     }
-                    HorizontalDivider()
+                    MtsDivider()
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.regx_remove), color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },

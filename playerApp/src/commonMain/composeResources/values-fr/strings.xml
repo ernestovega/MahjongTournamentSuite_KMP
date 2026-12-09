@@ -380,4 +380,6 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="entry_hand_saved">Main %1$d enregistrée</string>
     <string name="entry_penalty_saved">Pénalité enregistrée</string>
     <string name="table_mistake_hint">Une erreur ? Prévenez le staff</string>
+    <string name="tournaments_mine_empty_title">Vous n’avez pas encore de tournois</string>
+    <string name="tournaments_mine_empty_message">Ici apparaissent les tournois où vous vous inscrivez ou jouez.</string>
 </resources>

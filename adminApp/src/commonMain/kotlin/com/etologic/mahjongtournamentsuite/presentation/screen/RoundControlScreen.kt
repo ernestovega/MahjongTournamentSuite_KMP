@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -86,6 +85,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
@@ -902,7 +902,7 @@ private fun TablesCard(
                     }
                     if (wide) TableRowsHeader()
                     tables.forEachIndexed { index, table ->
-                        if (index > 0 || wide || openIds.isNotEmpty()) HorizontalDivider()
+                        if (index > 0 || wide || openIds.isNotEmpty()) MtsDivider()
                         val requester = remember { BringIntoViewRequester() }
                         if (scrollTo == table.tableId) {
                             LaunchedEffect(scrollTo) {

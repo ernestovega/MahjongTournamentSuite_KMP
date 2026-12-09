@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,6 +70,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SC
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -258,7 +258,7 @@ private fun HandHistory(
     onDetailsChange: (Boolean) -> Unit,
 ) {
     // A divider and extra space separate the list from the players and the buttons above.
-    HorizontalDivider(Modifier.padding(top = MtsTheme.spacing.lg))
+    MtsDivider(Modifier.padding(top = MtsTheme.spacing.lg))
     val title: @Composable () -> Unit = {
         Text(
             stringResource(Res.string.stat_hands),
@@ -356,7 +356,7 @@ private fun HandCard(view: PlayerTournamentView, table: PlayerTable, hand: Table
             Column(Modifier.weight(1f)) {
                 if (hand.isDone) HandRow(view, hand)
                 penalties.forEachIndexed { index, values ->
-                    if (hand.isDone || index > 0) HorizontalDivider(Modifier.padding(start = 8.dp, end = 12.dp))
+                    if (hand.isDone || index > 0) MtsDivider(Modifier.padding(start = 8.dp, end = 12.dp))
                     PenaltyRow(view, table.seatIds(), values)
                 }
             }

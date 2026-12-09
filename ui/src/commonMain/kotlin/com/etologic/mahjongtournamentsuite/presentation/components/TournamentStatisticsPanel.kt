@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -264,7 +263,7 @@ private fun TournamentHandsCard(
         }
         // The trend by round goes under the ring, and the averages and the penalties close the card.
         if (trend != null) {
-            HorizontalDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
+            MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
             Text(
                 stringResource(Res.string.rounds_title),
                 Modifier.fillMaxWidth(),
@@ -305,7 +304,7 @@ private fun TournamentHandsCard(
                 },
             )
         }
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        MtsDivider(Modifier.padding(vertical = 8.dp))
         StatGrid(Modifier.fillMaxWidth()) {
             BigNumber(stringResource(Res.string.stat_average_hands_per_table), statistics.averageHandsPerTable.decimal())
             BigNumber(stringResource(Res.string.stat_average_winning_hand), statistics.averageHandScore.decimal())

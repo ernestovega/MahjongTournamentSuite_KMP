@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Leaderboard
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -208,7 +207,7 @@ fun PlayerTournamentsSection(
                     val columns = ((maxWidth + gap) / (TOURNAMENT_BLOCK_MIN_WIDTH + gap)).toInt().coerceIn(1, minOf(2, blocks.size))
                     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                         blocks.chunked(columns).forEachIndexed { index, row ->
-                            if (index > 0) HorizontalDivider()
+                            if (index > 0) MtsDivider()
                             Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Top) {
                                 // A row with a single block, as the last row, uses the full width.
                                 row.forEach { block -> block(Modifier.weight(1f)) }

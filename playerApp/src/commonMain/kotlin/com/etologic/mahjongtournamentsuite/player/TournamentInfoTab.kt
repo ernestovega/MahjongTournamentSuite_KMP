@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Timeline
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.StatGrid
@@ -190,7 +190,7 @@ private fun VenueButton(icon: ImageVector, label: String, description: String, o
 private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
     InfoCard(stringResource(Res.string.info_organizers), Icons.Default.Groups) {
         organizers.forEachIndexed { index, organizer ->
-            if (index > 0) HorizontalDivider()
+            if (index > 0) MtsDivider()
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -311,7 +311,7 @@ fun TournamentSchedule(tournament: Tournament, modifier: Modifier = Modifier) {
                     textAlign = TextAlign.Center,
                 )
                 entries.forEachIndexed { index, entry ->
-                    if (index > 0) HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
+                    if (index > 0) MtsDivider(color = colors.outlineVariant.copy(alpha = 0.6f))
                     val start = entry.time?.let(::formatLocalizedTime)
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),

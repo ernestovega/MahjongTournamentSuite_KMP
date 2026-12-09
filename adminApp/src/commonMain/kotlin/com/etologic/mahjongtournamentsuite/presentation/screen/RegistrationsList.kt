@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -60,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHead
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
@@ -116,7 +116,8 @@ internal fun RegistrationFilters(
             AdminSearchField(
                 value = query,
                 onValueChange = onQueryChange,
-                modifier = Modifier.weight(1f).testTag("registrations-search"),
+                modifier = Modifier.weight(1f),
+                tag = "registrations-search",
             )
         }
         Row(
@@ -506,7 +507,7 @@ private fun RegistrationMenu(
                     },
                 )
             }
-            HorizontalDivider()
+            MtsDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.reg_remove), color = MaterialTheme.colorScheme.error) },
                 onClick = {

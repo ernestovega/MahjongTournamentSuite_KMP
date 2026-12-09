@@ -1,10 +1,12 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -71,7 +73,43 @@ class TournamentsListUiTest {
         setContent { PlayerFrame(modules = { playerModules(tournaments = server) }, dark = false) { nav -> TournamentsScreen(nav) } }
 
         waitForText("Madrid Open 2026", substring = true)
-        onAllNodes(hasSetTextAction() and hasText("Search")).onFirst().performTextInput("zzzz")
+        onNodeWithTag(TOURNAMENT_SEARCH_TAG).performTextInput("zzzz")
         waitForText("No tournament matches the filters.")
+    }
+
+    /**
+     * The own tournaments have a tab of their own (2026-12-09): My tournaments lists only them, with the ribbon of the
+     * mark. Without an own tournament the tab says how to get one.
+     */
+    @Test
+    fun theMyTournamentsTabListsOnlyTheOwnTournaments() = runComposeUiTest {
+        val server = object : ScreenshotTournamentRepository() {
+            override suspend fun listMyTournamentSlots() = AppResult.Success(listOf(MyTournamentSlot(ScreenshotData.COMPLETED, 2, 0)))
+        }
+        setContent { PlayerFrame(modules = { playerModules(tournaments = server) }, dark = false) { nav -> TournamentsScreen(nav) } }
+
+        waitForText("Paris Classic 2026")
+        onNode(hasText("My tournaments") and hasClickAction()).performClick()
+        waitForText("Lisbon Cup 2025")
+        waitForIdle()
+        onNodeWithText("Paris Classic 2026").assertDoesNotExist()
+        onNodeWithTag("tournament-mark").assertExists()
+    }
+
+    @Test
+    fun theMyTournamentsTabWithoutOwnTournamentsSaysSo() = runComposeUiTest {
+        setContent { PlayerFrame(modules = { playerModules() }, dark = false) { nav -> TournamentsScreen(nav) } }
+
+        waitForText("Paris Classic 2026")
+        onNode(hasText("My tournaments") and hasClickAction()).performClick()
+        waitForText("You have no tournaments yet")
+    }
+
+    @Test
+    fun aGuestHasNoMyTournamentsTab() = runComposeUiTest {
+        setContent { PlayerFrame(modules = { playerModules(account = null) }, dark = false) { nav -> TournamentsScreen(nav) } }
+
+        waitForText("Paris Classic 2026")
+        onNodeWithText("My tournaments").assertDoesNotExist()
     }
 }

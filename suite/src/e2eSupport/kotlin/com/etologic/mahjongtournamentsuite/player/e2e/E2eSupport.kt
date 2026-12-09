@@ -288,17 +288,21 @@ fun ComposeUiTest.dumpScreen(label: String) {
 }
 
 /**
- * Opens a tournament of the list with the Open button of its card. A tap in the middle of the card can land on the
- * Directions or Contact button, which open another app.
+ * Opens a tournament of the list with a tap on its card, and then its [tab] when one is given ("Tables", "Players").
+ * A tournament opens on Info, or on Tables while the signed-in player plays it (2026-12-09).
  */
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.openTournament(name: String) {
+fun ComposeUiTest.openTournament(name: String, tab: String? = null) {
     closeTableReminder()
     scrollListTo(name)
-    val open = hasText("Open") and hasClickAction() and hasAnyAncestor(hasText(name))
-    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(open).fetchSemanticsNodes().isNotEmpty() }
-    runCatching { onNode(open).performScrollTo() }
-    onNode(open).performClick()
+    val card = hasText(name) and hasClickAction()
+    waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+    runCatching { onAllNodes(card)[0].performScrollTo() }
+    onAllNodes(card)[0].performClick()
+    if (tab != null) {
+        waitUntil(timeoutMillis = WAIT_MS) { onAllNodes(hasText(tab) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(hasText(tab) and hasClickAction())[0].performClick()
+    }
 }
 
 /** Presses the chip of a table in the row of table chips. */

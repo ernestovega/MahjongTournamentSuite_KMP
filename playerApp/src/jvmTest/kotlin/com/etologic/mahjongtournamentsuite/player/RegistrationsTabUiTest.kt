@@ -314,7 +314,7 @@ class RegistrationsTabUiTest {
 
     @Test
     fun aTournamentInRegistrationShowsOnlyPlayersAndInfo() {
-        assertEquals(listOf(MainTab.PLAYERS, MainTab.INFO), MainTab.visible(isTeams = true, inRegistration = true))
+        assertEquals(listOf(MainTab.INFO, MainTab.PLAYERS), MainTab.visible(isTeams = true, inRegistration = true))
         assertTrue(MainTab.TABLES in MainTab.visible(isTeams = false))
         assertTrue(tournament.inRegistration)
     }

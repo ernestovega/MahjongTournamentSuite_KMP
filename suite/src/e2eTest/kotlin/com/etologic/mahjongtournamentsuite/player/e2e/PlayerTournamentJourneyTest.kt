@@ -67,7 +67,7 @@ class PlayerTournamentJourneyTest : PlayerE2eTest() {
     @Test
     fun aPlayerPlaysAWholeTournamentFromThePhone() = e2e {
         start(players[0].email, ready = "My tournaments")
-        c.openTournament(NAME)
+        c.openTournament(NAME, tab = "Tables")
 
         // Round 1. The seats open a few minutes before the planned start. The player sets them before the gong.
         openMyTable(1)

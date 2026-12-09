@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -151,7 +150,7 @@ fun StatSection(title: String, modifier: Modifier = Modifier, content: @Composab
             color = MtsTheme.colors.link,
             modifier = Modifier.padding(bottom = 4.dp),
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.primary)
+        MtsDivider(color = MaterialTheme.colorScheme.primary)
         content()
     }
 }
@@ -169,7 +168,7 @@ fun StatRow(label: String, value: String, modifier: Modifier = Modifier, onClick
             Spacer(Modifier.width(12.dp))
             Text(value, style = MaterialTheme.typography.bodyLarge.emphasized())
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -282,7 +281,7 @@ private fun TableHeaderRow() {
         DataTableHeaderText(stringResource(Res.string.column_player), modifier = Modifier.weight(2.2f))
         tableColumns().forEach { DataTableHeaderText(it, modifier = Modifier.weight(1f)) }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -293,7 +292,7 @@ private fun TableValuesRow(name: String, cells: List<String>) {
             Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 private val HeaderImageSize = 64.dp

@@ -16,6 +16,8 @@ import kotlin.test.assertEquals
  * - A text that stands out uses `style = ....emphasized()` (or `emphasizedIf`), never its own `fontWeight`. Inside an
  *   annotated text or a text drawn on a canvas, `fontWeight = MtsEmphasizedWeight`.
  * - A text size comes from the type scale (`MaterialTheme.typography`, `MtsTheme.typography`), never a literal `12.sp`.
+ * - A divider is an [MtsDivider] (the fine line with the green diamond, Ernesto 2026-12-06), never the Material
+ *   `HorizontalDivider`. It has no exceptions.
  *
  * [allowed] holds the few files with a reason of their own, each with the reason. There is no list of files "to do
  * later": a new exception needs a reason here.
@@ -59,6 +61,7 @@ class DesignSystemConventionTest {
     private val surfaceCall = Regex("""(?<![\w.])Surface\(""")
     private val cardShape = Regex("""shapes\.(medium|large|extraLarge)\b""")
     private val ownWeight = Regex("""(?<![\w.])fontWeight\s*=(?!\s*(MtsEmphasizedWeight\b|if \([^)]*\) MtsEmphasizedWeight\b|fontWeight\b|null\b|FontWeight\.Normal\b))""")
+    private val materialDivider = Regex("""(?<![\w.])HorizontalDivider\(|import androidx\.compose\.material3\.HorizontalDivider""")
     private val literalSize = Regex("""(?<![\w.])\d+(\.\d+)?\.sp\b""")
 
     /** The arguments of the call that opens at [open] (the index of its bracket), skipping strings. */
@@ -126,6 +129,15 @@ class DesignSystemConventionTest {
             offenders,
             "Use MtsCard / MtsNotice and the type scale with .emphasized() (docs/design-system.md, \"One card, one notice, one bold\").",
         )
+    }
+
+    @Test
+    fun everyDividerIsTheDividerOfTheSuite() {
+        val offenders = sourceFiles().flatMap { file ->
+            val source = file.readText().replace(Regex("""//[^\n]*"""), "")
+            materialDivider.findAll(source).map { "${file.path}:${lineOf(source, it.range.first)}: Material HorizontalDivider, use MtsDivider" }.toList()
+        }
+        assertEquals(emptyList(), offenders, "Use MtsDivider (docs/design-system.md).")
     }
 
     @Test

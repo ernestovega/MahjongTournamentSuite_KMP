@@ -20,11 +20,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 
 /**
@@ -62,8 +69,15 @@ object MtsCardDefaults {
         @ReadOnlyComposable
         get() = MaterialTheme.shapes.medium
 
-    /** The shadow of a [MtsCardStyle.Raised] card. */
-    val RaisedElevation: Dp = 2.dp
+    /**
+     * The space under a [MtsCardStyle.Raised] card for the edge of the mahjong tile ([tileEdge]): the body and the green
+     * back show under the face of the card, and a little gap is left before the next one.
+     */
+    val TileEdgeHeight: Dp = 18.dp
+
+    /** How far the body of the tile and the green back show under the face of the card. */
+    internal val TileBodyDepth: Dp = 10.dp
+    internal val TileBackDepth: Dp = 15.dp
 
     /** The border of the own card (the player, the team, the seat of the user): 2 dp of the primary green. */
     @Composable
@@ -87,8 +101,31 @@ object MtsCardDefaults {
         MtsCardStyle.Plain -> MaterialTheme.colorScheme.surface
         MtsCardStyle.Tile -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
     }
+}
 
-    fun elevation(style: MtsCardStyle): Dp = if (style == MtsCardStyle.Raised) RaisedElevation else 0.dp
+/**
+ * The edge of a mahjong tile under a card, without a shadow (Ernesto, 2026-12-06): the body of the tile (ivory in light
+ * mode, the color of the card in dark mode, see [com.etologic.mahjongtournamentsuite.presentation.theme.MtsColors.tileBody])
+ * and the green back. It takes [MtsCardDefaults.TileEdgeHeight] under the card, so the next item does not cover it.
+ */
+@Composable
+fun Modifier.tileEdge(cardColor: Color): Modifier {
+    val body = MtsTheme.colors.tileBody.takeOrElse { cardColor }
+    val back = MtsTheme.colors.tileBack
+    val shape = MtsCardDefaults.shape
+    return this
+        .layout { measurable, constraints ->
+            val extra = MtsCardDefaults.TileEdgeHeight.roundToPx()
+            val placeable = measurable.measure(constraints.offset(vertical = -extra))
+            layout(placeable.width, placeable.height + extra) { placeable.place(0, 0) }
+        }
+        .drawBehind {
+            // The size here is the one of the card: the body and the back are drawn lower, in the room the layout added.
+            val face = Size(size.width, size.height)
+            val outline = shape.createOutline(face, layoutDirection, this)
+            translate(top = MtsCardDefaults.TileBackDepth.toPx()) { drawOutline(outline, back) }
+            translate(top = MtsCardDefaults.TileBodyDepth.toPx()) { drawOutline(outline, body) }
+        }
 }
 
 /**
@@ -122,12 +159,14 @@ fun MtsCard(
         disabledContainerColor = containerColor,
         disabledContentColor = contentColor,
     )
-    val elevation = CardDefaults.cardElevation(defaultElevation = MtsCardDefaults.elevation(style))
+    // No card has a shadow: a raised card stands on the edge of a mahjong tile instead (Ernesto, 2026-12-06).
+    val elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    val cardModifier = if (style == MtsCardStyle.Raised) modifier.tileEdge(containerColor) else modifier
     val stroke = border ?: if (style == MtsCardStyle.Outlined) MtsCardDefaults.outlinedBorder() else null
     if (onClick != null) {
         Card(
             onClick = onClick,
-            modifier = modifier,
+            modifier = cardModifier,
             enabled = enabled,
             shape = shape,
             colors = colors,
@@ -137,7 +176,7 @@ fun MtsCard(
             content = content,
         )
     } else {
-        Card(modifier = modifier, shape = shape, colors = colors, elevation = elevation, border = stroke, content = content)
+        Card(modifier = cardModifier, shape = shape, colors = colors, elevation = elevation, border = stroke, content = content)
     }
 }
 

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -99,7 +98,7 @@ fun HeadToHeadCard(headToHead: HeadToHead, me: PlayerProfile?, rival: PlayerProf
         )
         Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             rows.forEachIndexed { index, (label, value, text) ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 // The values are compared with "higher is better". The average place is negated for that.
                 CompareRow(label, value(a), value(b), text)
             }
@@ -129,7 +128,7 @@ fun SharedTablesCard(
         val openLabel = stringResource(Res.string.h2h_open_table)
         Column {
             headToHead.tables.forEach { table ->
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val mine = table.mine
                 val theirs = table.theirs
                 Row(
@@ -304,7 +303,7 @@ fun ComparisonCard(mine: PlayerStatistics, theirs: PlayerStatistics, me: PlayerP
         )
         Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             rows.forEachIndexed { index, line ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val a = line.value(mine)
                 val b = line.value(theirs)
                 when (line.higherIsBetter) {

@@ -16,12 +16,13 @@ class TournamentFilterTest {
             status = TournamentStatus.UPCOMING,
             country = "IT",
             year = 2026,
-            mineOnly = true,
         )
         assertEquals(filter, TournamentFilter.decode(filter.encode()))
         assertEquals(TournamentFilter(), TournamentFilter.decode(TournamentFilter().encode()))
         assertEquals(TournamentFilter(), TournamentFilter.decode("garbage"))
         assertEquals(TournamentFilter(), TournamentFilter.decode(null))
+        // A filter saved before the My tournaments tab had a fifth part, its chip: it is left out.
+        assertEquals(TournamentFilter(query = "open", year = 2026), TournamentFilter.decode("open|||2026|true"))
     }
 
     @Test
@@ -29,12 +30,10 @@ class TournamentFilterTest {
         val open = tournament("a", name = "Madrid Open", country = "es", start = "2026-05-01")
         val teams = tournament("b", name = "Copa Equipos", teams = true, country = "IT", start = "2025-03-01")
         val filter = TournamentFilter(query = "madrid", status = TournamentStatus.FINISHED, country = "ES", year = 2026)
-        assertTrue(filter.accepts(open, TournamentStatus.FINISHED, emptySet()))
-        assertFalse(filter.accepts(teams, TournamentStatus.FINISHED, emptySet()))
-        assertFalse(TournamentFilter(mineOnly = true).accepts(open, null, setOf("b")))
-        assertTrue(TournamentFilter(mineOnly = true).accepts(teams, null, setOf("b")))
-        assertFalse(TournamentFilter(status = TournamentStatus.IN_PROGRESS).accepts(open, TournamentStatus.FINISHED, emptySet()))
-        assertFalse(filter.accepts(open, TournamentStatus.UPCOMING, emptySet()))
+        assertTrue(filter.accepts(open, TournamentStatus.FINISHED))
+        assertFalse(filter.accepts(teams, TournamentStatus.FINISHED))
+        assertFalse(TournamentFilter(status = TournamentStatus.IN_PROGRESS).accepts(open, TournamentStatus.FINISHED))
+        assertFalse(filter.accepts(open, TournamentStatus.UPCOMING))
     }
 
     @Test

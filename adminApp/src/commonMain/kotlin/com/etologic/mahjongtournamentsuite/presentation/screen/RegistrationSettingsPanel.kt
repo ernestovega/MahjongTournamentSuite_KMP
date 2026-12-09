@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.moneyDecimalSeparator
@@ -156,7 +156,7 @@ internal fun RegistrationSettingsPanel(
                         }
                     }
                 }
-                HorizontalDivider()
+                MtsDivider()
                 SettingRow(
                     label = stringResource(Res.string.reg_places_label),
                     actions = { changeButton(RegistrationSettingField.PLACES, "registrations-edit-places") },
@@ -186,7 +186,7 @@ internal fun RegistrationSettingsPanel(
                         SettingDetail(stringResource(Res.string.reg_waiting_and_pending, settings.waiting, pending), Modifier.testTag("registrations-waiting-value"))
                     }
                 }
-                HorizontalDivider()
+                MtsDivider()
                 SettingRow(
                     label = stringResource(Res.string.reg_closes_label),
                     actions = { changeButton(RegistrationSettingField.CLOSES_ON, "registrations-edit-closes") },
@@ -209,11 +209,11 @@ internal fun RegistrationSettingsPanel(
                         )
                     }
                 }
-                HorizontalDivider()
+                MtsDivider()
             }
             FeeRow(settings, editing == RegistrationSettingField.FEE && canConfigure, onCancel, onSaveFee) { changeButton(RegistrationSettingField.FEE, "registrations-edit-fee") }
             if (data.drawPending && (data.publicLink.isNotBlank() || editing == RegistrationSettingField.LINK)) {
-                HorizontalDivider()
+                MtsDivider()
                 SettingRow(
                     label = stringResource(Res.string.reg_link_label),
                     actions = {

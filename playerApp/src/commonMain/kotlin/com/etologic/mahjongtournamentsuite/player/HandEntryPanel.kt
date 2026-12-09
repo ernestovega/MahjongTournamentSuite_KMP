@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -88,6 +87,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
@@ -1245,7 +1245,7 @@ private fun ReviewScoreTable(
                 }
             }
             // A line between players, so each row reads as one (Ernesto, 2026-12-06).
-            if (index != order.first()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            if (index != order.first()) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
             // The wind, the flag and the number above; under them the name, in two lines at most with "…" at the end,
             // and the numbers on its line, centered on it: never on a third line (Ernesto, 2026-12-06).
             Column(Modifier.fillMaxWidth()) {
@@ -1415,7 +1415,7 @@ private fun TableChangedDialog(
                         rows.forEachIndexed { index, (wind, id, result) ->
                             // A line between players (Ernesto, 2026-12-06). The wind is its icon, at the size of the text;
                             // the name takes two lines at most and the numbers stay on its line, centered on it.
-                            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             val numbers: @Composable () -> Unit = {
                                 Text(result.first.ifBlank { "—" }, style = LocalTextStyle.current.emphasized(), softWrap = false)
                                 Text(
@@ -1445,7 +1445,7 @@ private fun TableChangedDialog(
                                 }
                             }
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Text(
                             stringResource(Res.string.changed_saved_hands, table.doneHands, table.hands.size),
                             style = MaterialTheme.typography.bodyMedium,

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -29,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AppTopBarMoreMenu(content: @Composable () -> Unit) {
     if (LocalTopBarMenu.current != null) {
-        HorizontalDivider()
+        MtsDivider()
         content()
         return
     }
@@ -52,7 +51,7 @@ fun AppTopBarMoreMenu(content: @Composable () -> Unit) {
  */
 @Composable
 fun AppTopBarMenuNote(text: String, copyValue: String? = null, copyKind: CopiedValue = CopiedValue.DATA_REVISION) {
-    HorizontalDivider()
+    MtsDivider()
     CopyableText(
         text = text,
         value = copyValue.orEmpty(),

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -84,6 +83,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
@@ -553,7 +553,8 @@ private fun StepIndicator(current: Int, withTeams: Boolean, during: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         labels.forEachIndexed { index, label ->
-            if (index > 0) HorizontalDivider(Modifier.width(24.dp))
+            // A short line between the steps, not a divider.
+            if (index > 0) Box(Modifier.width(24.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
             val active = index == current
             val colors = MaterialTheme.colorScheme
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("playerCountStep-$index")) {
@@ -621,7 +622,7 @@ internal fun ColumnScope.ChooseContent(
         if (!during) {
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    HorizontalDivider()
+                    MtsDivider()
                     SectionTitle(stringResource(Res.string.pc_come_title))
                     AddTables(
                         added = form.addedTables,
@@ -672,7 +673,7 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                HorizontalDivider()
+                MtsDivider()
                 SectionTitle(stringResource(Res.string.pc_leave_people))
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))
@@ -810,7 +811,8 @@ private fun ChoiceSearch(form: PlayerCountForm, onFormChange: (PlayerCountForm) 
     AdminSearchField(
         value = form.query,
         onValueChange = { onFormChange(form.copy(query = it)) },
-        modifier = Modifier.fillMaxWidth().testTag("playerCountSearch"),
+        modifier = Modifier.fillMaxWidth(),
+        tag = "playerCountSearch",
     )
 }
 
@@ -932,7 +934,7 @@ internal fun ColumnScope.TeamsContent(
                     .background(if (target) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .testTag("playerCountTeam-$team"),
             ) {
-                HorizontalDivider()
+                MtsDivider()
                 Text(
                     stringResource(Res.string.pc_team_count, nameOf(team), members.size),
                     style = MaterialTheme.typography.titleSmall.emphasized(),

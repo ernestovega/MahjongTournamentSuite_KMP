@@ -205,11 +205,11 @@ class ManageUserDialogUiTest {
         onNodeWithText("Selected only").scrollToAndClick()
         waitForIdle()
 
-        field("Search").performTextInput("zzz")
+        onNodeWithTag("admin-search").performTextInput("zzz")
         waitForIdle()
         onNodeWithText("No tournaments match the search.").assertExists()
         button("Select results").assertIsNotEnabled()
-        field("Search").performTextReplacement("")
+        onNodeWithTag("admin-search").performTextReplacement("")
         waitForIdle()
 
         button("Select results").scrollToAndClick()

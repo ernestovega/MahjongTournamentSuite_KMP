@@ -45,9 +45,10 @@ class TournamentCardRegistrationUiTest {
     )
 
     private var opened = 0
+    private var registrations = 0
 
     private fun ComposeUiTest.card(tournament: Tournament, mark: MyTournamentMark?) {
-        setContent { MtsTheme(useDarkTheme = false) { TournamentCard(tournament, standing = null, mark = mark, onClick = { opened++ }) } }
+        setContent { MtsTheme(useDarkTheme = false) { TournamentCard(tournament, standing = null, mark = mark, onRegister = { registrations++ }, onClick = { opened++ }) } }
         waitForIdle()
     }
 
@@ -58,7 +59,8 @@ class TournamentCardRegistrationUiTest {
         onNodeWithText("40/64 · Waiting\u00A0list:\u00A03").assertExists()
         onNodeWithTag("tournament-register").performClick()
         waitForIdle()
-        assertEquals(1, opened, "Register opens the tournament, where the person registers")
+        assertEquals(1, registrations, "Register opens the registrations of the tournament, where the person registers")
+        assertEquals(0, opened)
     }
 
     @Test

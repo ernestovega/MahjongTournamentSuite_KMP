@@ -13,7 +13,7 @@ import kotlin.test.Test
 class PlayerStatisticsTest : PlayerE2eTest() {
     private fun openTournamentStatistics() {
         start(E2eAccounts.PLAYER, ready = "My tournaments")
-        c.openTournament("Test - Live ongoing tournament")
+        c.openTournament("Test - Live ongoing tournament", tab = "Tables")
         c.waitForText("Me")
         c.clickButton("Stats")
     }

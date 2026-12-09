@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -103,8 +104,8 @@ class TeamsScreenFiltersUiTest {
     private fun ComposeUiTest.shown(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
     private fun ComposeUiTest.search(text: String) {
-        onAllNodesWithText("Search")[0].performTextClearance()
-        onAllNodesWithText("Search")[0].performTextInput(text)
+        onAllNodesWithTag("admin-search")[0].performTextClearance()
+        onAllNodesWithTag("admin-search")[0].performTextInput(text)
         waitForIdle()
     }
 
@@ -165,10 +166,10 @@ class TeamsScreenFiltersUiTest {
         onNodeWithText("1 - ", substring = true).performClick()
         waitUntil(timeoutMillis = 5_000) { shown("Select player 1") }
 
-        onAllNodesWithText("Search").onLast().performTextInput("zzz")
+        onAllNodesWithTag("admin-search").onLast().performTextInput("zzz")
         waitUntil(timeoutMillis = 5_000) { shown("No players match the search.") }
-        onAllNodesWithText("Search").onLast().performTextClearance()
-        onAllNodesWithText("Search").onLast().performTextInput("eve")
+        onAllNodesWithTag("admin-search").onLast().performTextClearance()
+        onAllNodesWithTag("admin-search").onLast().performTextInput("eve")
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("EMA 15", substring = true).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText("EMA 15", substring = true).onFirst().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("is assigned to Dragons as player 5", substring = true).fetchSemanticsNodes().isNotEmpty() }

@@ -15,7 +15,7 @@ import kotlin.test.Test
 class PlayerSelectFieldTest : PlayerE2eTest() {
     private fun openRanking() {
         start(E2eAccounts.PLAYER, ready = "My tournaments")
-        c.openTournament("Test - Live ongoing tournament")
+        c.openTournament("Test - Live ongoing tournament", tab = "Tables")
         c.waitForText("Me")
         c.clickButton("Ranking")
         c.waitForNoText("No ranking yet")

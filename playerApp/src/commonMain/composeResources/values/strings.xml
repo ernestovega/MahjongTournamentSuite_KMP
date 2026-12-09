@@ -380,4 +380,6 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="entry_hand_saved">Hand %1$d saved</string>
     <string name="entry_penalty_saved">Penalty saved</string>
     <string name="table_mistake_hint">Made a mistake? Tell the staff</string>
+    <string name="tournaments_mine_empty_title">You have no tournaments yet</string>
+    <string name="tournaments_mine_empty_message">The tournaments where you register or play show here.</string>
 </resources>

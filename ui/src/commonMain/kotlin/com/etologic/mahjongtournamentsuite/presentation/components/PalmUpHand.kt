@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsFixedColors
 
 /**
  * A palm-up hand in one color, for the best hand scores: the hand that gets paid (Ernesto, 2026-12-01). The shape of
@@ -46,8 +47,8 @@ val PalmUpHandColor: ImageVector by lazy {
     builder.build()
 }
 
-private val PalmUpHandYellow = Color(0xFFFFDC5D)
-private val PalmUpHandShade = Color(0xFFEF9645)
+private val PalmUpHandYellow = MtsFixedColors.palmUpHandYellow
+private val PalmUpHandShade = MtsFixedColors.palmUpHandShade
 
 private val PALM_UP_HAND_PATHS = listOf(
     "M17.368 16.446a2 2 0 0 0-1.791 1.106c-1.162 2.324-3.655 4.978-5.411 6.294a2 2 0 1 0 2.401 3.2c2.107-1.581 5.068-4.667 6.589-7.706a1.999 1.999 0 0 0-1.788-2.894z",

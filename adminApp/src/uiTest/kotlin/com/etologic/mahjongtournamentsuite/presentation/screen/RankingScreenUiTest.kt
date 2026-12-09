@@ -308,7 +308,8 @@ class RankingScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Points").fetchSemanticsNodes().isNotEmpty() }
         fun shown(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         fun click(text: String) {
-            onAllNodesWithText(text).onFirst().performClick()
+            // The cards stand on the edge of a tile (2026-12-09): a button may be below the window, so it scrolls to it.
+            onAllNodesWithText(text).onFirst().performScrollTo().performClick()
             pressClock += 1.seconds
             mainClock.advanceTimeBy(600)
             waitForIdle()
@@ -319,7 +320,7 @@ class RankingScreenUiTest {
         assertTrue(onAllNodesWithContentDescription("Pause automatic paging").fetchSemanticsNodes().size == 1)
         assertTrue(!shown("PLAYER 1"))
 
-        onNodeWithTag("ranking_control_reveal_players").performClick()
+        onNodeWithTag("ranking_control_reveal_players").performScrollTo().performClick()
         pressClock += 1.seconds
         mainClock.advanceTimeBy(600)
         waitForIdle()

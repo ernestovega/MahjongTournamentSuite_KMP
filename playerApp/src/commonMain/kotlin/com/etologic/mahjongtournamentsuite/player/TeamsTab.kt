@@ -11,15 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,8 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -40,6 +34,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClear
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
@@ -64,7 +59,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import mahjongtournamentsuite.playerapp.generated.resources.teams_search_empty
 import mahjongtournamentsuite.playerapp.generated.resources.teams_search_hint
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
 /** The test tag of the search field of the team list. */
 const val TEAM_SEARCH_TAG = "team-search"
@@ -157,24 +151,13 @@ private fun TeamList(view: PlayerTournamentView, onSelect: (Int) -> Unit) {
         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + LocalFabClearance.current),
     ) {
         item(key = "search") {
-            OutlinedTextField(
+            MtsSearchBox(
                 value = query.orEmpty(),
                 onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth().testTag(TEAM_SEARCH_TAG),
-                singleLine = true,
-                label = { Text(stringResource(Res.string.filter_search_label)) },
-                placeholder = { Text(stringResource(Res.string.teams_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                trailingIcon = if (query.isNullOrEmpty()) {
-                    null
-                } else {
-                    {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = stringResource(Res.string.filter_clear))
-                        }
-                    }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                hint = stringResource(Res.string.teams_search_hint),
+                searchDescription = stringResource(Res.string.filter_search_label),
+                clearDescription = stringResource(Res.string.filter_clear),
+                tag = TEAM_SEARCH_TAG,
             )
         }
         if (shown.isEmpty()) {

@@ -126,15 +126,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 internal val TournamentColumnWidth = 720.dp
 
 @Composable
-fun TournamentScreen(navController: NavHostController, tournamentId: String, myTables: Boolean = false) {
+fun TournamentScreen(navController: NavHostController, tournamentId: String, myTables: Boolean = false, registrations: Boolean = false) {
     val (view, message) = rememberTournamentView(tournamentId)
     val session = koinInject<PlayerSessionPresenter>()
     // Null until the session is known, so a guest never sees the empty texts of an account for a moment.
     val signedIn by produceState<Boolean?>(null) { value = session.hasSession() }
-    // An account that is not linked to a player has no own tables. It starts on All tables.
-    // A negative value means that the player did not choose a tab.
-    // The name changed when the Players tab came in, so an old saved value does not open the wrong tab.
-    var tab by rememberPersistentInt("tournamentTab", MainTab.TABLES)
+    // The chosen tab. A negative value means that the player did not choose one: the tournament shows its start tab.
+    var tab by rememberPersistentInt("tournamentTab", -1)
 
     // A player opens on its own screen, over the tournament. Back comes to the same tab, with the same scroll.
     fun openPlayer(slot: Int, statistics: Boolean = false) {
@@ -151,8 +149,10 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     // The tabs in their order. Teams shows only in a tournament with teams.
     val inRegistration = view?.tournament?.inRegistration == true
     val mainTabs = MainTab.visible(isTeams = view?.tournament?.isTeams == true, inRegistration = inRegistration)
-    // A tournament that takes registrations opens on Players, the list of the registrations.
-    val shownTab = tab.takeIf { it in mainTabs } ?: mainTabs.first()
+    // A tournament opens on Info, or on the tables of the player while the player plays it (Ernesto, 2026-12-06).
+    val playsNow = view?.mySlotId != null && view.tournament.let { statusOf(it) == TournamentStatus.IN_PROGRESS }
+    val startTab = MainTab.start(playsNow).takeIf { it in mainTabs } ?: mainTabs.first()
+    val shownTab = tab.takeIf { it in mainTabs } ?: startTab
     // On a phone the row keeps four tabs with their words: Teams and Statistics go to the three-dots menu and open as a
     // page of their own, with the back arrow (UX review for older players, 5-dic-2026; six tabs did not fit with a big
     // system text).
@@ -161,9 +161,9 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     val rowTabs = mainTabs - moreTabs.toSet()
     val inMoreTab = shownTab in moreTabs
     val teamOpen = shownTab == MainTab.TEAMS && selectedTeam != null
-    // The back leaves the tournament from its first tab only, Tables (Players while it takes registrations). From any
-    // other tab it opens that one. An open team closes first.
-    val landingTab = mainTabs.first()
+    // The back leaves the tournament from its start tab only. From any other tab it opens that one. An open team closes
+    // first.
+    val landingTab = startTab
     PlatformBackHandler(enabled = shownTab != landingTab) { tab = landingTab }
     PlatformBackHandler(enabled = teamOpen) { selectedTeam = null }
     var chosenTablesTab by rememberPersistentInt("tablesTab", -1)
@@ -174,6 +174,14 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
             tab = MainTab.TABLES
             chosenTablesTab = 0
             myTablesOpened = true
+        }
+    }
+    // The Register button of a tournament card opens its registrations, one time.
+    var registrationsOpened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(registrations) {
+        if (registrations && !registrationsOpened) {
+            tab = MainTab.PLAYERS
+            registrationsOpened = true
         }
     }
     // The values are ids: 0 is My tables, 1 is All tables and 2 is Team tables (only in a tournament with teams).

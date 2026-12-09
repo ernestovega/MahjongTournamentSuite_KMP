@@ -35,7 +35,7 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         // the tap on the tournament can land on the floating button that opens the table.
         start(account, ready = "My tournaments")
         c.clickButton("All")
-        c.openTournament(NAME)
+        c.openTournament(NAME, tab = "Players")
         // A tournament that takes registrations opens on the list of the registrations.
         c.waitForText("Do you want to play?")
     }

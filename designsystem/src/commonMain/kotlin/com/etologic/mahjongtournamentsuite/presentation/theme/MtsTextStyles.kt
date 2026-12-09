@@ -44,11 +44,14 @@ val MtsTypography.chipNumber: TextStyle
     @ReadOnlyComposable
     get() = MaterialTheme.typography.bodyLarge.copy(lineHeight = 18.sp)
 
-/** The word of a rubber stamp over a card (the state of a tournament): the heaviest weight, spaced capitals. */
-val MtsTypography.stamp: TextStyle
+/**
+ * The word on a corner ribbon (the mark of the own tournaments): spaced capitals in the heaviest weight. It grows with the
+ * system text only up to 1.2 times, see `MtsCornerRibbon`.
+ */
+val MtsTypography.ribbon: TextStyle
     @Composable
     @ReadOnlyComposable
-    get() = MaterialTheme.typography.titleMedium.inTextFont().copy(letterSpacing = 1.sp, fontWeight = FontWeight.Black)
+    get() = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.sp, fontWeight = FontWeight.Black)
 
 /**
  * The headline of a big card (the status and the name of a tournament): 20 sp on a trimmed 24 dp line, so a status

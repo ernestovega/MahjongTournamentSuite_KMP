@@ -12,21 +12,18 @@ import androidx.compose.ui.test.performClick
 import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
 import kotlin.test.Test
 
-/** The buttons of the app ignore a second press within 500 ms. See DebouncedButtons.kt. */
-private const val BUTTON_PRESS_THRESHOLD_MS = 700L
-
 class PlayerHomeTest : PlayerE2eTest() {
     private fun home(email: String) = start(email, ready = "My tournaments")
 
     @Test
-    fun tournamentCardShowsVenueAndState() = e2e {
+    fun tournamentCardShowsTheStateAndNotTheVenue() = e2e {
         home(E2eAccounts.PLAYER)
         c.scrollListTo("Test - Live ongoing tournament")
-        c.waitForText("Madrid")
         c.waitForText("In progress")
-        // The card shows only the city and the flag. The address is behind the Directions icon and in the Info tab.
+        // The card shows the status, the name, the dates and the flag (2026-12-09). The address, the directions and
+        // the contact are in the Info tab.
         c.assertNoText("Eskalerria - Calle Cipriano Sancho 36, Madrid")
-        c.waitForText("Contact")
+        c.assertNoText("Contact")
     }
 
     /**
@@ -56,8 +53,9 @@ class PlayerHomeTest : PlayerE2eTest() {
     }
 
     @Test
-    fun cardHasLinkToTheMap() = e2e {
+    fun infoTabHasLinkToTheMap() = e2e {
         home(E2eAccounts.PLAYER)
+        c.openTournament("Test - Live ongoing tournament", tab = "Info")
         c.waitForText("Open directions in Google Maps")
     }
 
@@ -73,28 +71,24 @@ class PlayerHomeTest : PlayerE2eTest() {
         c.waitForText("Ranking")
     }
 
-    /** The buttons ignore a second press within 500 ms, so the test waits a moment before it hides the schedule. */
+    /** The schedule of a tournament is in its Info tab; the card does not show it any more (2026-12-09). */
     @Test
-    fun scheduleCanBeShownAndHidden() = e2e {
+    fun infoTabShowsTheSchedule() = e2e {
         home(E2eAccounts.PLAYER)
-        c.clickButton("Schedule")
-        c.waitForText("Hide schedule")
-        E2ePlatform.sleep(BUTTON_PRESS_THRESHOLD_MS)
-        c.clickButton("Hide schedule")
-        c.waitForNoText("Hide schedule")
+        c.openTournament("Test - Live ongoing tournament", tab = "Info")
         c.waitForText("Schedule")
     }
 
     /**
-     * Every tournament is public, so the list shows them all. The "My tournaments" filter leaves none for an account
-     * that does not play in any, and the list says that no tournament matches.
+     * Every tournament is public, so the list shows them all. The My tournaments tab has none for an account that does
+     * not play in any, and says so.
      */
     @Test
     fun playerWithoutTournamentsSeesAMessage() = e2e {
         home(E2eAccounts.STRANGER)
         // The filters fold away when the list scrolls, so the test does not scroll to a tournament first.
         c.clickButton("My tournaments")
-        c.waitForText("No tournament matches the filters.")
+        c.waitForText("You have no tournaments yet")
         c.waitForNoText("Test - Live ongoing tournament")
     }
 
@@ -149,8 +143,9 @@ class PlayerHomeTest : PlayerE2eTest() {
     @Test
     fun signOutReturnsToSignIn() = e2e {
         home(E2eAccounts.PLAYER)
-        // The stamp of an own tournament (20-nov): Playing while it is in play, Played once it ends. It shows in capitals.
-        c.waitForAnyText("PLAYING", "PLAYED")
+        // The ribbon of an own tournament (20-nov, a ribbon since 2026-12-09): Playing while it is in play, Played once it
+        // ends. It draws the word in capitals; screen readers get it as it is written.
+        c.waitForAnyText("Playing", "Played")
         c.clickButton("Profile")
         c.clickButton("Logout")
         c.waitForText("Do you want to sign out?")

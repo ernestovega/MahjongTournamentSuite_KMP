@@ -1007,7 +1007,8 @@ fun PlayerBaseScreen(navController: NavHostController) {
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             onClear = { searchFocusRequester.requestFocusIfAttached() },
-                            modifier = modifier.focusRequester(searchFocusRequester),
+                            modifier = modifier,
+                            fieldModifier = Modifier.focusRequester(searchFocusRequester),
                         )
                     }
                     // How many players the list shows, then the selected ones and, at the end of the line, their delete.

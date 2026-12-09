@@ -4,21 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,10 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
@@ -39,9 +33,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
-import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBoxIconButtonPadding
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBoxIconSize
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
@@ -65,24 +61,24 @@ import mahjongtournamentsuite.playerapp.generated.resources.filter_search
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.filter_status
 import mahjongtournamentsuite.playerapp.generated.resources.filter_year
-import mahjongtournamentsuite.playerapp.generated.resources.scope_my_tournaments
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsInputChip as InputChip
 
 /**
  * The filters of the tournament list. They combine: a tournament shows when it passes all of them.
  * A null value lets every tournament through.
  */
+internal const val TOURNAMENT_SEARCH_TAG = "tournament-search"
+internal const val TOURNAMENT_FILTERS_TAG = "tournament-filters"
+
 internal data class TournamentFilter(
     val query: String = "",
     val status: TournamentStatus? = null,
     val country: String? = null,
     val year: Int? = null,
-    val mineOnly: Boolean = false,
 ) {
     val isActive: Boolean get() = this != TournamentFilter()
 
@@ -92,19 +88,18 @@ internal data class TournamentFilter(
         status?.name.orEmpty(),
         country.orEmpty(),
         year?.toString().orEmpty(),
-        mineOnly.toString(),
     ).joinToString("|")
 
     companion object {
         fun decode(text: String?): TournamentFilter {
             val parts = text?.split('|') ?: return TournamentFilter()
-            if (parts.size != 5) return TournamentFilter()
+            // Before the My tournaments tab a fifth part held its chip (2026-12-09): it is left out.
+            if (parts.size != 4 && parts.size != 5) return TournamentFilter()
             return TournamentFilter(
                 query = parts[0],
                 status = TournamentStatus.entries.firstOrNull { it.name == parts[1] },
                 country = parts[2].ifBlank { null },
                 year = parts[3].toIntOrNull(),
-                mineOnly = parts[4] == "true",
             )
         }
     }
@@ -112,16 +107,15 @@ internal data class TournamentFilter(
 
 internal fun Tournament.year(): Int? = eventStartDate?.take(4)?.toIntOrNull()
 
-/** True when the tournament passes every filter. [mine] holds the ids of the tournaments where the account plays. */
-internal fun TournamentFilter.accepts(tournament: Tournament, status: TournamentStatus?, mine: Set<String>): Boolean {
+/** True when the tournament passes every filter. */
+internal fun TournamentFilter.accepts(tournament: Tournament, status: TournamentStatus?): Boolean {
     val words = query.trim().lowercase().split(' ').filter { it.isNotBlank() }
     val text = listOf(tournament.name, tournament.shortName, tournament.hostCity, tournament.venue.name)
         .joinToString(" ").lowercase()
     return words.all { it in text } &&
         (this.status == null || status == this.status) &&
         (country == null || tournament.hostCountry.equals(country, ignoreCase = true)) &&
-        (year == null || tournament.year() == year) &&
-        (!mineOnly || tournament.id in mine)
+        (year == null || tournament.year() == year)
 }
 
 /**
@@ -144,8 +138,8 @@ internal fun List<Tournament>.sortedForList(mine: Set<String>, statusOf: (Tourna
 }
 
 /**
- * Above the tournament list: the search field and the FILTERS button, and under them the "My tournaments" chip and the
- * chosen filters, each one a chip that removes it. The status, the country and the year are chosen in a dialog, as in
+ * Above the tournament list: the search ([MtsSearchBox]) and the FILTERS button, and under them the chosen filters,
+ * each one a chip that removes it. The own tournaments have their own tab, My tournaments (Ernesto, 2026-12-06). The status, the country and the year are chosen in a dialog, as in
  * Stats (Ernesto, 2026-12-04): the three dropdowns took a quarter of a phone.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -154,56 +148,50 @@ internal fun TournamentFilterBar(
     filter: TournamentFilter,
     onChange: (TournamentFilter) -> Unit,
     tournaments: List<Tournament>,
-    signedIn: Boolean,
     modifier: Modifier = Modifier,
 ) {
     var editing by remember { mutableStateOf(false) }
     val countryName = rememberCountryNames()
     val chosen = listOfNotNull(filter.status, filter.country, filter.year).size
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val searchField: @Composable (Modifier) -> Unit = { modifier ->
-            OutlinedTextField(
-                value = filter.query,
-                onValueChange = { onChange(filter.copy(query = it)) },
-                modifier = modifier,
-                singleLine = true,
-                // The title says what the field is. The hint, which is longer, shows while the person types.
-                label = { Text(stringResource(Res.string.filter_search_label)) },
-                placeholder = { Text(stringResource(Res.string.filter_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            )
-        }
-        val filtersButton: @Composable () -> Unit = {
-            OutlinedButton(onClick = { editing = true }) {
-                Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-                ButtonText(
-                    if (chosen == 0) stringResource(Res.string.filter_button) else stringResource(Res.string.filter_button_count, chosen),
-                    Modifier.padding(start = 8.dp),
-                    maxLines = 1,
+        // FILTERS shows only its icon, and the number of chosen filters, while the search is open in a row where both
+        // do not fit with their words.
+        val filtersButton: @Composable (Boolean) -> Unit = { iconOnly ->
+            OutlinedButton(
+                onClick = { editing = true },
+                modifier = Modifier.testTag(TOURNAMENT_FILTERS_TAG),
+                contentPadding = if (iconOnly) MtsSearchBoxIconButtonPadding else ButtonDefaults.ContentPadding,
+            ) {
+                Icon(
+                    Icons.Default.FilterList,
+                    contentDescription = if (iconOnly) stringResource(Res.string.filter_button) else null,
+                    Modifier.size(if (iconOnly) MtsSearchBoxIconSize.withTextScale() else 18.dp.withTextScale()),
                 )
+                if (!iconOnly) {
+                    ButtonText(
+                        if (chosen == 0) stringResource(Res.string.filter_button) else stringResource(Res.string.filter_button_count, chosen),
+                        Modifier.padding(start = 8.dp),
+                        maxLines = 1,
+                    )
+                } else if (chosen > 0) {
+                    ButtonText(chosen.toString(), Modifier.padding(start = 4.dp), maxLines = 1)
+                }
             }
         }
-        if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
-            // With a big system text the field beside the button was too narrow: "Search" broke in two lines. The
-            // button goes under the field (UX review, 5-dic-2026).
-            searchField(Modifier.fillMaxWidth())
-            filtersButton()
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                searchField(Modifier.weight(1f))
-                filtersButton()
-            }
-        }
-        if (signedIn || filter.isActive) {
+        MtsSearchBox(
+            value = filter.query,
+            onValueChange = { onChange(filter.copy(query = it)) },
+            hint = stringResource(Res.string.filter_search),
+            searchDescription = stringResource(Res.string.filter_search_label),
+            clearDescription = stringResource(Res.string.filter_clear),
+            tag = TOURNAMENT_SEARCH_TAG,
+        ) { iconOnly -> filtersButton(iconOnly) }
+        if (filter.isActive) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                if (signedIn) {
-                    Chip(stringResource(Res.string.scope_my_tournaments), filter.mineOnly) { onChange(filter.copy(mineOnly = !filter.mineOnly)) }
-                }
                 filter.status?.let { status ->
                     RemovableChip(stringResource(status.label)) { onChange(filter.copy(status = null)) }
                 }
@@ -213,9 +201,7 @@ internal fun TournamentFilterBar(
                 filter.year?.let { year ->
                     RemovableChip(year.toString()) { onChange(filter.copy(year = null)) }
                 }
-                if (filter.isActive) {
-                    TextButton(onClick = { onChange(TournamentFilter()) }) { ButtonText(stringResource(Res.string.filter_clear)) }
-                }
+                TextButton(onClick = { onChange(TournamentFilter()) }) { ButtonText(stringResource(Res.string.filter_clear)) }
             }
         }
     }
@@ -312,18 +298,4 @@ internal fun TournamentFiltersDialog(
             confirmButton = ButtonsInContent,
         )
     }
-}
-
-@Composable
-internal fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        leadingIcon = if (selected) {
-            { Icon(Icons.Default.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }
-        } else {
-            null
-        },
-    )
 }

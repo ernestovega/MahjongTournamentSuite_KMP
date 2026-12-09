@@ -316,7 +316,8 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
                                     onClear = { searchFocusRequester.requestFocus() },
-                                    modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    fieldModifier = Modifier.focusRequester(searchFocusRequester),
                                 )
                                 if (countryCodes.isNotEmpty()) {
                                     Row(

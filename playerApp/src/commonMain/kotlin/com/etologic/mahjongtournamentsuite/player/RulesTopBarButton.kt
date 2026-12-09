@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.TopBarMenuScope
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -68,7 +68,7 @@ fun RulesTopBarButton(
     val rules = stringResource(Res.string.menu_rules)
 
     if (LocalTopBarMenu.current != null) {
-        if (dividerAbove) HorizontalDivider()
+        if (dividerAbove) MtsDivider()
         Text(
             text = rules,
             style = MaterialTheme.typography.labelLarge,
@@ -78,7 +78,7 @@ fun RulesTopBarButton(
                 .semantics { heading() },
         )
         options()
-        if (dividerBelow) HorizontalDivider()
+        if (dividerBelow) MtsDivider()
         return
     }
 

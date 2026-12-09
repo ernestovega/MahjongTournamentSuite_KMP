@@ -614,9 +614,8 @@ private fun TournamentAssignmentsDialog(
                         value = searchText,
                         onValueChange = { searchText = it },
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(searchFocus)
-                            .focusProperties { previous = closeFocus },
+                            .fillMaxWidth(),
+                        fieldModifier = Modifier.focusRequester(searchFocus).focusProperties { previous = closeFocus },
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),

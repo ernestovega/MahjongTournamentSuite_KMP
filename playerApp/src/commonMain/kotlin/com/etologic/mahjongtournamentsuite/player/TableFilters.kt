@@ -4,24 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -40,7 +30,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.table_status_not_sta
 import mahjongtournamentsuite.playerapp.generated.resources.table_status_playing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
 /** The state of a table, as the color of its card shows it. */
 internal enum class TableStatus(val label: StringResource) {
@@ -119,26 +108,14 @@ internal fun TableFilterBar(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
+        MtsSearchBox(
             value = filter.query,
             onValueChange = { onChange(filter.copy(query = it)) },
-            modifier = Modifier.fillMaxWidth().testTag(TABLE_SEARCH_TAG),
-            singleLine = true,
-            // The title says what the field is. The hint, which is longer, shows while the person types.
-            label = { Text(stringResource(Res.string.filter_search_label)) },
-            placeholder = { Text(stringResource(Res.string.filter_table_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            trailingIcon = if (!filter.isActive) {
-                null
-            } else {
-                {
-                    // The button clears all the filters, so it also shows when only a dropdown is set.
-                    IconButton(onClick = { onChange(TableFilter()) }) {
-                        Icon(Icons.Default.Clear, contentDescription = stringResource(Res.string.filter_clear))
-                    }
-                }
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
+            hint = stringResource(Res.string.filter_table_search),
+            searchDescription = stringResource(Res.string.filter_search_label),
+            clearDescription = stringResource(Res.string.filter_clear),
+            tag = TABLE_SEARCH_TAG,
+            onClear = { onChange(TableFilter()) },
         )
         FieldTitlesAbove {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
