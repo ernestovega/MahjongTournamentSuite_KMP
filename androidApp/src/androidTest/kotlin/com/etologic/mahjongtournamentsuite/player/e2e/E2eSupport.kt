@@ -330,6 +330,19 @@ abstract class PlayerE2eTest {
     /** Runs a test. On Android the rules of the class give each test a clean app; the shared tests call it as on iOS. */
     protected fun e2e(block: () -> Unit) = block()
 
+    /**
+     * Runs a test with the largest text of the system (200 %), set in the settings of the emulator before the app starts
+     * and put back afterwards.
+     */
+    protected fun e2eLargeText(block: () -> Unit) {
+        setSystemFontScale(LARGE_TEXT_E2E_SCALE)
+        try {
+            block()
+        } finally {
+            setSystemFontScale(1f)
+        }
+    }
+
     /** Starts the app with a saved session of the account. [ready] is a text that shows when the first screen has loaded. */
     protected fun start(email: String, ready: String = "Test - Live ongoing tournament") {
         app.signInThroughFile(email)
@@ -374,7 +387,9 @@ fun ComposeTestRule.scrollListTo(text: String, substring: Boolean = false) {
  * so the players are found by their tag, in the order of the dialog.
  */
 fun ComposeTestRule.pickPlayer(index: Int) {
-    onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].performClick()
+    // With a big text the choices are taller than the dialog: the choice is scrolled into view first, or the tap lands
+    // outside the dialog and closes it.
+    onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].apply { scrollToIfHidden() }.performClick()
 }
 
 /** Presses the last button with this text. A dialog is the last one in the tree, so this reaches its button, not the page's. */
@@ -393,7 +408,7 @@ fun ComposeTestRule.typeHandScore(score: String) {
         return
     }
     score.forEach { key ->
-        onAllNodes(hasText(key.toString()) and hasClickAction() and hasAnyAncestor(numpad))[0].performClick()
+        onAllNodes(hasText(key.toString()) and hasClickAction() and hasAnyAncestor(numpad))[0].apply { scrollToIfHidden() }.performClick()
         waitForIdle()
     }
 }
@@ -420,3 +435,14 @@ fun ComposeTestRule.pressBack() {
 
 /** On Android the local backend always runs, so [block] always runs. */
 fun onlyWithBackend(block: () -> Unit) = block()
+
+/** The largest text of the system that the tests use: 200 %, the largest of Android. */
+const val LARGE_TEXT_E2E_SCALE = 2f
+
+/** Sets the size of the text of the system, as the accessibility settings do. */
+private fun setSystemFontScale(scale: Float) {
+    val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+    automation.executeShellCommand("settings put system font_scale $scale").close()
+    // The setting reaches the configuration of a new activity; give the system a moment to apply it.
+    Thread.sleep(500)
+}

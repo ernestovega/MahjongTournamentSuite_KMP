@@ -29,7 +29,7 @@ class PlayerMatchTimeTest : PlayerE2eTest() {
     private fun openMyTable(account: String, tournament: String) {
         start(account, ready = "My tournaments")
         closeTableReminders()
-        c.openTournament(tournament, tab = "Tables")
+        c.openTournament(tournament)
         // The Me list has only the tables of the signed-in player. The filter shows once the tournament has loaded.
         c.waitForText("Me")
         c.clickButton("Me")

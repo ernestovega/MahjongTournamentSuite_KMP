@@ -14,74 +14,72 @@ import kotlin.test.Test
 class PlayerTournamentTest : PlayerE2eTest() {
     private fun open(email: String = E2eAccounts.PLAYER) {
         start(email, ready = "My tournaments")
-        c.openTournament("Test - Live ongoing tournament", tab = "Tables")
+        c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
     }
 
     @Test
     fun tabsAreShown() = e2e {
         open()
-        listOf("Tables", "Ranking", "Players", "Stats", "Info").forEach { c.waitForText(it) }
+        // A player of the tournament has four tabs (2026-12-09): players and teams are in the ranking, the statistics in Info.
+        listOf("Me", "Ranking", "Tables", "Info").forEach { c.waitForText(it) }
     }
 
     /** A line of the player list. It shows the place in the ranking, such as "#3". The card merges its texts. */
     private val playerLine = hasClickAction() and hasText("#", substring = true) and !hasSetTextAction()
 
     @Test
-    fun playersTabOpensAPlayerAndBackReturnsToTheList() = e2e {
+    fun theRankingOpensAPlayerAndBackReturnsToTheRanking() = e2e {
         open()
-        c.clickButton("Players")
+        c.clickButton("Ranking")
         c.waitForText("Search")
         c.waitUntil(timeoutMillis = 20_000) { c.onAllNodes(playerLine).fetchSemanticsNodes().isNotEmpty() }
         c.onAllNodes(playerLine).onFirst().performClick()
-        // The player opens on its own screen, with its tables and its statistics.
-        c.waitForText("Stats")
-        c.clickButton("Stats")
+        // The player opens on its own page, with its results, its statistics and its tables.
+        c.waitForText("Rank after each round")
         c.waitForNoText("Something went wrong. Please try again.")
         c.clickButton("Back")
         c.waitForText("Search")
-        // Back goes to the tournament, on the Players tab.
+        // Back goes to the tournament, on the Ranking tab.
         c.waitForText("Test - Live ongoing tournament")
     }
 
     /**
-     * The back from any tab of the tournament opens its first tab, Tables, and only from there it leaves the
+     * The back from any tab of the tournament opens its first tab, Me for a player, and only from there it leaves the
      * tournament for the list (Ernesto 27-nov). The top bar arrow leaves at once.
      */
     @Test
-    fun backFromAnotherTabOpensTablesAndThenTheList() = e2e {
+    fun backFromAnotherTabOpensMeAndThenTheList() = e2e {
         if (!E2ePlatform.hasSystemBack) return@e2e
         open()
-        val tablesSelected = hasText("Tables", ignoreCase = true) and isSelected()
+        val meSelected = hasText("Me", ignoreCase = true) and isSelected()
         c.clickButton("Ranking")
-        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(tablesSelected).fetchSemanticsNodes().isEmpty() }
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(meSelected).fetchSemanticsNodes().isEmpty() }
         c.pressBack()
-        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(tablesSelected).fetchSemanticsNodes().isNotEmpty() }
-        c.waitForText("Me")
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(meSelected).fetchSemanticsNodes().isNotEmpty() }
         c.pressBack()
         c.waitForText("My tournaments")
     }
 
     @Test
-    fun myTablesListsTablesOfThePlayer() = e2e {
+    fun meShowsTheOwnTableOfTheRoundInPlay() = e2e {
         open()
-        c.scrollListTo("Table 5")
-        c.waitForText("Table 5")
+        c.waitForText("Round 4 - Table 5", substring = true)
     }
 
     @Test
-    fun allTablesListsMoreTables() = e2e {
+    fun tablesListsEveryTableOfTheRound() = e2e {
         open()
-        c.clickButton("All")
+        c.clickButton("Tables")
         c.scrollListTo("Table 1")
         c.waitForText("Table 1")
-        c.clickButton("Me")
-        c.scrollListTo("Round 4")
+        c.scrollListTo("Table 5")
     }
 
     @Test
     fun finishedTablesShowPositionsAndScores() = e2e {
         open()
+        c.clickButton("Tables")
         c.scrollListTo("Finished")
         c.waitForText("Finished")
         c.waitForText("Position 1")
@@ -90,6 +88,7 @@ class PlayerTournamentTest : PlayerE2eTest() {
     @Test
     fun tableInProgressShowsHandCount() = e2e {
         open()
+        c.clickButton("Tables")
         c.scrollListTo("11/16 hands")
         c.waitForText("11/16 hands")
     }
@@ -99,7 +98,8 @@ class PlayerTournamentTest : PlayerE2eTest() {
         open()
         c.clickButton("Ranking")
         c.waitForNoText("No ranking yet")
-        listOf("Players", "Teams", "Chicken", "Highest", "Me").forEach { c.waitForText(it) }
+        // The name of the ranking between its arrows, which are named after the ranking they open.
+        listOf("Players", "Teams", "Me").forEach { c.waitForText(it) }
     }
 
     @Test
@@ -119,9 +119,11 @@ class PlayerTournamentTest : PlayerE2eTest() {
     }
 
     @Test
-    fun statisticsTabOpensWithoutError() = e2e {
+    fun theStatisticsOfTheTournamentOpenFromInfo() = e2e {
         open()
-        c.clickButton("Stats")
+        c.clickButton("Info")
+        c.scrollListTo("Tournament statistics")
+        c.clickButton("Tournament statistics")
         c.waitForNoText("Something went wrong. Please try again.")
     }
 

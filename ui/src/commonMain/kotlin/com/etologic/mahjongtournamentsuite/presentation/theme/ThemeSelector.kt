@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,7 +62,7 @@ fun ThemeSelector(modifier: Modifier = Modifier) {
             val largeText = density.fontScale >= LARGE_TEXT_SCALE
             val iconRoom = if (largeText) 0.dp else 20.dp.withTextScale()
             if (widestWord + iconRoom > maxWidth / options.size - SegmentChrome) {
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().testTag(THEME_OPTIONS_LIST_TAG)) {
                     options.forEachIndexed { index, option ->
                         MtsRadioRow(
                             selected = controller.preference == option,
@@ -116,6 +117,9 @@ fun ThemeSelector(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The test tag of the themes as radio lines, when a word does not fit in a segmented button. */
+const val THEME_OPTIONS_LIST_TAG = "themeOptionsList"
 
 /** What a segmented button keeps around its label: its padding, its border and the room Material leaves. */
 private val SegmentChrome = 12.dp

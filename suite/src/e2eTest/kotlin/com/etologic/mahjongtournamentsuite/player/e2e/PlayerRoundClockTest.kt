@@ -39,7 +39,7 @@ class PlayerRoundClockTest : PlayerE2eTest() {
         clock("""{"action":"reset","force":true}""")
         clock("""{"action":"start"}""")
         start(E2eAccounts.EXTRA_TIME, ready = "My tournaments")
-        c.openTournament(tournament, tab = "Tables")
+        c.openTournament(tournament)
         c.waitForText("Me")
         c.settle()
         c.clickButton("Me")

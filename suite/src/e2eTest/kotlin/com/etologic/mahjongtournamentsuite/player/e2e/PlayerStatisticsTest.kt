@@ -13,9 +13,12 @@ import kotlin.test.Test
 class PlayerStatisticsTest : PlayerE2eTest() {
     private fun openTournamentStatistics() {
         start(E2eAccounts.PLAYER, ready = "My tournaments")
-        c.openTournament("Test - Live ongoing tournament", tab = "Tables")
+        c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
-        c.clickButton("Stats")
+        // The statistics of the tournament open from the end of Info (2026-12-09).
+        c.clickButton("Info")
+        c.scrollListTo("Tournament statistics")
+        c.clickButton("Tournament statistics")
     }
 
     private fun openMyStatistics() {

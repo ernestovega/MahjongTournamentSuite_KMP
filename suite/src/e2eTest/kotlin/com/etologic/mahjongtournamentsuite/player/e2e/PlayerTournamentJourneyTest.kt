@@ -6,10 +6,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
-import com.etologic.mahjongtournamentsuite.player.PLAYER_SEARCH_TAG
 import com.etologic.mahjongtournamentsuite.player.SEAT_OPTION_TAG
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -45,7 +42,7 @@ class PlayerTournamentJourneyTest : PlayerE2eTest() {
 
     private fun table(round: Int, number: Int) = draw.first { it.roundId == round && it.tableId == number }
 
-    /** Opens the next table of the player that has no hands yet, from the "Me" list of the tournament. */
+    /** Opens the next table of the player that has no hands yet, from the Me tab of the tournament. */
     private fun openMyTable(round: Int) {
         c.waitForText("Me")
         c.settle()
@@ -67,7 +64,7 @@ class PlayerTournamentJourneyTest : PlayerE2eTest() {
     @Test
     fun aPlayerPlaysAWholeTournamentFromThePhone() = e2e {
         start(players[0].email, ready = "My tournaments")
-        c.openTournament(NAME, tab = "Tables")
+        c.openTournament(NAME)
 
         // Round 1. The seats open a few minutes before the planned start. The player sets them before the gong.
         openMyTable(1)
@@ -144,12 +141,10 @@ class PlayerTournamentJourneyTest : PlayerE2eTest() {
         c.scrollListTo(players[0].lastName, substring = true)
         check(JourneyApi.finalRank(tournamentId, players[0].emaId) == 1) { "Slot 1 is not first in the final ranking" }
 
-        // The winner in the Players tab: the search finds the player and the player shows its tables.
-        c.clickButton("Players")
-        c.onNodeWithTag(PLAYER_SEARCH_TAG).performTextInput(players[0].lastName)
-        c.onAllNodes(hasClickAction() and hasText("#1")).onFirst().performClick()
-        c.waitForText("Stats")
-        c.waitForText("Table 1", substring = true)
+        // The winner in the ranking opens the own page, with the results and the tables at the end.
+        c.onAllNodes(hasClickAction() and hasText(players[0].lastName, substring = true, ignoreCase = true)).onFirst().performClick()
+        c.waitForText("Rank after each round")
+        c.scrollListTo("Table 1", substring = true)
     }
 
     private companion object {

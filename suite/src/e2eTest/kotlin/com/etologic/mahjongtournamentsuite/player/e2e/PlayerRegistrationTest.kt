@@ -4,8 +4,10 @@ package com.etologic.mahjongtournamentsuite.player.e2e
 
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -23,7 +25,7 @@ class PlayerRegistrationTest : PlayerE2eTest() {
     @AfterTest
     fun removeTheTournament() = onlyWithBackend { E2eApi.deleteTournamentsNamed(NAME) }
 
-    private fun openRegistrations(account: String = E2eAccounts.DONE) {
+    private fun openRegistrations(account: String = E2eAccounts.DONE, fromTheCard: Boolean = false) {
         val body = """{"name":"$NAME","shortName":"REG PL","organizerIds":["seed-org-test-club"],"eventStartDate":"2027-02-20",""" +
             """"eventEndDate":"2027-02-21","hostCountry":"ES","hostCity":"Madrid","venueName":"Club","venueAddress":"Calle 1",""" +
             """"contactEmail":"org@example.test","isTeams":false,"numRounds":2,"roundSchedules":[{"roundId":1,"date":"2027-02-20",""" +
@@ -35,7 +37,16 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         // the tap on the tournament can land on the floating button that opens the table.
         start(account, ready = "My tournaments")
         c.clickButton("All")
-        c.openTournament(NAME, tab = "Players")
+        if (fromTheCard) {
+            // The Register button of the card opens the tournament on its registrations (2026-12-09).
+            c.scrollListTo(NAME)
+            val register = hasTestTag("tournament-register") and hasAnyAncestor(hasText(NAME))
+            c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(register).fetchSemanticsNodes().isNotEmpty() }
+            runCatching { c.onNode(register).performScrollTo() }
+            c.onNode(register).performClick()
+        } else {
+            c.openTournament(NAME, tab = "Registrations")
+        }
         // A tournament that takes registrations opens on the list of the registrations.
         c.waitForText("Do you want to play?")
     }
@@ -46,6 +57,12 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         c.waitForText("Registrations are open")
         c.waitForText("Nobody has registered yet.")
         c.waitForText("0 of 4 places taken")
+    }
+
+    @Test
+    fun theRegisterButtonOfTheCardOpensTheRegistrations() = e2e {
+        openRegistrations(fromTheCard = true)
+        c.waitForText("Registrations are open")
     }
 
     @Test

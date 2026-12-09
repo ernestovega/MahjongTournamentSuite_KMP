@@ -28,7 +28,7 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
         registered.forEach { E2eRegistrationTournament.add(tournamentId, it) }
         start(E2eAccounts.DONE, ready = "My tournaments")
         c.clickButton("All")
-        c.openTournament(NAME, tab = "Players")
+        c.openTournament(NAME, tab = "Registrations")
         c.waitForText("Do you want to play?")
     }
 

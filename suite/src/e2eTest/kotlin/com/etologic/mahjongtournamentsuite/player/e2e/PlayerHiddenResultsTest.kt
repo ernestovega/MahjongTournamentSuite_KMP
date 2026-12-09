@@ -20,7 +20,7 @@ class PlayerHiddenResultsTest : PlayerE2eTest() {
         val reply = E2eApi.call("POST", "/tournaments/$LIVE_ID/results-visibility", token, """{"hideResultsFromRound":2}""")
         check(reply.status == 200) { "Hiding the results failed: ${reply.status}" }
         start(E2eAccounts.PLAYER, ready = "My tournaments")
-        c.openTournament("Test - Live ongoing tournament", tab = "Tables")
+        c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
         c.clickButton("Ranking")
         c.waitForText("Ranking frozen after round 1. The final results come at the prize giving.")

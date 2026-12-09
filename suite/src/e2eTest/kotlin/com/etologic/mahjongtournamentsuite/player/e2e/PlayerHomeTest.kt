@@ -27,29 +27,30 @@ class PlayerHomeTest : PlayerE2eTest() {
     }
 
     /**
-     * The back leaves the app only from the first tab of the start screen, In play here because a tournament is in
-     * play. From Stats or All it opens In play (Ernesto 27-nov). A back that left the app would fail pressBack.
+     * The back leaves the app only from the first tab of the start screen, My tournaments for a signed-in player
+     * (2026-12-09: no In play tab). From Stats or All it opens My tournaments (Ernesto 27-nov). A back that left the
+     * app would fail pressBack.
      */
     @Test
     fun backFromAnotherTabOpensTheFirstTabAndStaysInTheApp() = e2e {
         if (!E2ePlatform.hasSystemBack) return@e2e
         home(E2eAccounts.PLAYER)
-        val inPlaySelected = hasText("In play", ignoreCase = true) and isSelected()
-        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
+        val myTournamentsSelected = hasText("My tournaments", ignoreCase = true) and isSelected()
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(myTournamentsSelected).fetchSemanticsNodes().isNotEmpty() }
         c.clickButton("Stats")
         // The statistics of the player: their skills first.
         c.waitForText("Win rate")
         // The "Go to my table" reminder of the round in play would take the back: it closes with Later.
         c.closeTableReminder()
         c.pressBack()
-        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(myTournamentsSelected).fetchSemanticsNodes().isNotEmpty() }
         c.scrollListTo("Test - Live ongoing tournament")
 
         c.clickButton("All")
-        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isEmpty() }
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(myTournamentsSelected).fetchSemanticsNodes().isEmpty() }
         c.closeTableReminder()
         c.pressBack()
-        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(inPlaySelected).fetchSemanticsNodes().isNotEmpty() }
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(myTournamentsSelected).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -91,6 +92,33 @@ class PlayerHomeTest : PlayerE2eTest() {
         c.waitForText("You have no tournaments yet")
         c.waitForNoText("Test - Live ongoing tournament")
     }
+
+    /** The My tournaments tab lists the tournaments the player plays (2026-12-09). */
+    @Test
+    fun myTournamentsTabListsTheOwnTournaments() = e2e {
+        home(E2eAccounts.PLAYER)
+        c.clickButton("My tournaments")
+        c.scrollListTo("Test - Live ongoing tournament")
+        c.assertNoText("You have no tournaments yet")
+    }
+
+    /** A tournament that the player plays opens on Me, with the own table; any other opens on Info (2026-12-09). */
+    @Test
+    fun aTournamentThePlayerPlaysOpensOnMe() = e2e {
+        home(E2eAccounts.PLAYER)
+        c.openTournament("Test - Live ongoing tournament")
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(selectedTab("Me")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun aTournamentThePlayerDoesNotPlayOpensOnInfo() = e2e {
+        home(E2eAccounts.STRANGER)
+        c.openTournament("Test - Live ongoing tournament")
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(selectedTab("Info")).fetchSemanticsNodes().isNotEmpty() }
+        c.waitForText("Schedule")
+    }
+
+    private fun selectedTab(name: String) = hasText(name, ignoreCase = true) and isSelected()
 
     @Test
     fun seatedPlayerSeesTheTournament() = e2e {

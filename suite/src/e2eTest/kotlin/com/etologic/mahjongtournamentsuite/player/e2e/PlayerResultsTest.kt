@@ -2,12 +2,10 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.Test
 
 /**
@@ -18,14 +16,14 @@ import kotlin.test.Test
 class PlayerResultsTest : PlayerE2eTest() {
     private fun open() {
         start(E2eAccounts.SEATED, ready = "My tournaments")
-        c.openTournament(LIVE, tab = "Tables")
+        c.openTournament(LIVE)
         c.waitForText("Me")
     }
 
     private fun openMyResults() {
         open()
-        c.clickButton("Me")
-        c.clickButton("My results")
+        // The own results are on the own page, one tap from Me (2026-12-09).
+        c.clickButton("Your tables and statistics")
         c.waitForText("Rank after each round")
     }
 
@@ -39,22 +37,21 @@ class PlayerResultsTest : PlayerE2eTest() {
     }
 
     @Test
-    fun theTournamentChoiceOpensTheStatisticsOfAllTournaments() = e2e {
+    fun theButtonOfAllTheTournamentsOpensTheirStatistics() = e2e {
         openMyResults()
-        // The choice of the tournament, not the title: both show its name.
-        c.onAllNodes(hasText(LIVE, substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
-        c.clickLastButton("All")
+        c.scrollListTo("Statistics of all their tournaments")
+        c.clickButton("Statistics of all their tournaments")
         c.waitForNoText("Rank after each round")
-        c.waitForText("Stats")
+        c.waitForText("Tournaments")
     }
 
     @Test
     fun anotherPlayerHasItsResults() = e2e {
         open()
-        c.clickButton("Players")
+        // The other players are in the ranking. Their page shows their results first.
+        c.clickButton("Ranking")
         c.scrollListTo("CARMEN ALVAREZ")
         c.onAllNodes(hasText("CARMEN ALVAREZ") and hasClickAction()).onFirst().performClick()
-        c.clickButton("Results")
         c.waitForText("Rank after each round")
         c.waitForText("CARMEN ALVAREZ")
     }
@@ -62,11 +59,15 @@ class PlayerResultsTest : PlayerE2eTest() {
     @Test
     fun aTeamHasItsMembersAndItsStatistics() = e2e {
         open()
+        // The teams are the next ranking, after the arrow named after them. A team opens its own page.
+        c.clickButton("Ranking")
         c.clickButton("Teams")
         c.scrollListTo("Aces")
         c.clickButton("Aces")
-        listOf("LUCIA DIAZ", "JORGE MARTIN", "LUCIA PEREZ", "ELENA MARTIN").forEach { c.waitForText(it) }
-        c.clickLastButton("Stats")
+        listOf("LUCIA DIAZ", "JORGE MARTIN", "LUCIA PEREZ", "ELENA MARTIN").forEach {
+            c.scrollListTo(it)
+            c.waitForText(it)
+        }
         c.waitForText("The statistics add up the tables of every player of the team.", substring = true)
         c.waitForText("Members")
         listOf("Win rate", "Points", "Score").forEach { c.waitForText(it) }
@@ -75,8 +76,10 @@ class PlayerResultsTest : PlayerE2eTest() {
     @Test
     fun theDetailsOfATableShowEveryHandWithItsPoints() = e2e {
         open()
-        c.clickButton("Me")
-        c.clickButton("Table 6")
+        // The tables of the player are at the end of the own page.
+        c.clickButton("Your tables and statistics")
+        c.scrollListTo("Table 6", substring = true)
+        c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performClick()
         c.waitForText("Hands")
         c.waitForText("Self-draw")
         c.clickButton("Details")

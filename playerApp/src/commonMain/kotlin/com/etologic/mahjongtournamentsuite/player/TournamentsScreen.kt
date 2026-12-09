@@ -518,7 +518,7 @@ internal fun TournamentCard(
                 val beside = if (under) 0.dp else ribbonSide
                 val underTop = ribbonSide * 0.3f
                 // Under the ribbon the status ends where the band starts at the height of its line, so it stays whole.
-                val statusEnd = if (under && markText != null) maxOf(0.dp, mtsCornerRibbonReach(markText, CardPadding + underTop) - CardPadding) else beside * 0.62f
+                val statusEnd = if (under) maxOf(0.dp, mtsCornerRibbonReach(markText, CardPadding + underTop) - CardPadding) else beside * 0.62f
                 Row(Modifier.padding(top = if (under) underTop else 0.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TournamentLogo(tournament)
                     // Three lines: the status, the name and the dates (Ernesto, 17-nov). The status and the name have the same size.
