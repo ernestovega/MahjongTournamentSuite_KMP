@@ -1,11 +1,13 @@
 package com.etologic.mahjongtournamentsuite.presentation.screenshots
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -20,9 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
@@ -45,7 +49,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppSuccessDia
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.ComparePlacesCard
+import com.etologic.mahjongtournamentsuite.presentation.components.CompareSkillsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.CompareTournamentsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.ComparisonCard
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
@@ -55,10 +64,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.ComparePlacesCard
-import com.etologic.mahjongtournamentsuite.presentation.components.CompareSkillsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.CompareTournamentsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.ComparisonCard
 import com.etologic.mahjongtournamentsuite.presentation.components.HeadToHeadCard
 import com.etologic.mahjongtournamentsuite.presentation.components.HeadToHeadPlacesCard
 import com.etologic.mahjongtournamentsuite.presentation.components.HeadToHeadSkillsCard
@@ -69,6 +74,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LevelMedal
 import com.etologic.mahjongtournamentsuite.presentation.components.LevelMedalTag
 import com.etologic.mahjongtournamentsuite.presentation.components.LevelRibbonBadge
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppVersion
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCornerRibbon
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.PasswordResetConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.PhotoPublicNoticeDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
@@ -109,15 +118,16 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.screenshots.Variant
 import com.etologic.mahjongtournamentsuite.screenshots.componentDialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.componentVariants
+import com.etologic.mahjongtournamentsuite.screenshots.phoneWithLargeText
 import com.etologic.mahjongtournamentsuite.screenshots.dialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.narrowInEveryLanguage
 import com.etologic.mahjongtournamentsuite.screenshots.screenshots
-import kotlin.test.Test
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.photo_public_notice_hide
 import mahjongtournamentsuite.ui.generated.resources.photo_public_notice_text
 import org.jetbrains.compose.resources.stringResource
+import kotlin.test.Test
 
 /** The shared components of both apps (module ui), each one in its states, light and dark. */
 @OptIn(ExperimentalTestApi::class)
@@ -165,6 +175,54 @@ class UiComponentsScreenshotTest {
         DebouncedExtendedFloatingActionButton(onClick = {}) {
             Icon(Icons.Default.Add, null)
             Text("New tournament")
+        }
+    }
+
+    /**
+     * The look of 2026-12-09 (thread of the oriental touch): a raised card on the edge of a mahjong tile, the divider with
+     * the green diamond and the corner ribbons of the marks.
+     */
+    @Test
+    fun tilesDividerAndRibbons() = component("tiles-divider-ribbons", variants = componentVariants + phoneWithLargeText) {
+        listOf("Playing" to MaterialTheme.colorScheme.tertiary, "Registered" to MtsTheme.colors.ribbonRegistered, "Waiting list" to MtsTheme.colors.warning).forEach { (word, color) ->
+            Box(Modifier.fillMaxWidth()) {
+                MtsCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(MtsSpacing.lg), verticalArrangement = Arrangement.spacedBy(MtsSpacing.xs)) {
+                        Text("Madrid Open 2026", style = MaterialTheme.typography.titleMedium)
+                        Text("May 16 - 17, 2026")
+                    }
+                }
+                Box(Modifier.matchParentSize()) { MtsCornerRibbon(word, color, Modifier.align(Alignment.TopEnd)) }
+            }
+        }
+        MtsDivider()
+        MtsCard(Modifier.fillMaxWidth()) {
+            Text("A card without a mark", Modifier.padding(MtsSpacing.lg))
+        }
+    }
+
+    /**
+     * The one search field: open while it fits beside its buttons, with an X only when it has text; folded into a
+     * magnifier button at the right when it does not fit.
+     */
+    @Test
+    fun searchBox() = component("search-box", variants = componentVariants + phoneWithLargeText) {
+        MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear")
+        MtsSearchBox(value = "madrid", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear")
+        MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
+            DebouncedOutlinedButton(onClick = {}) { ButtonText(if (iconOnly) "2" else "Filters 2") }
+        }
+        // Narrow: it does not fit beside the button and folds into a magnifier.
+        Box(Modifier.width(220.dp)) {
+            MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
+                DebouncedOutlinedButton(onClick = {}) { ButtonText(if (iconOnly) "2" else "Filters 2") }
+            }
+        }
+        // Narrow with text: open, and the button shows only its short form.
+        Box(Modifier.width(220.dp)) {
+            MtsSearchBox(value = "madrid", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
+                DebouncedOutlinedButton(onClick = {}) { ButtonText(if (iconOnly) "2" else "Filters 2") }
+            }
         }
     }
 

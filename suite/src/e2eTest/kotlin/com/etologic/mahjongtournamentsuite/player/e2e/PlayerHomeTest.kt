@@ -92,6 +92,33 @@ class PlayerHomeTest : PlayerE2eTest() {
         c.waitForNoText("Test - Live ongoing tournament")
     }
 
+    /** The My tournaments tab lists the tournaments the player plays (2026-12-09). */
+    @Test
+    fun myTournamentsTabListsTheOwnTournaments() = e2e {
+        home(E2eAccounts.PLAYER)
+        c.clickButton("My tournaments")
+        c.scrollListTo("Test - Live ongoing tournament")
+        c.assertNoText("You have no tournaments yet")
+    }
+
+    /** A tournament in play that the player plays opens on their own tables; any other opens on Info (2026-12-09). */
+    @Test
+    fun aTournamentThePlayerPlaysNowOpensOnTheTables() = e2e {
+        home(E2eAccounts.PLAYER)
+        c.openTournament("Test - Live ongoing tournament")
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(selectedTab("Tables")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun aTournamentThePlayerDoesNotPlayOpensOnInfo() = e2e {
+        home(E2eAccounts.STRANGER)
+        c.openTournament("Test - Live ongoing tournament")
+        c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(selectedTab("Info")).fetchSemanticsNodes().isNotEmpty() }
+        c.waitForText("Schedule")
+    }
+
+    private fun selectedTab(name: String) = hasText(name, ignoreCase = true) and isSelected()
+
     @Test
     fun seatedPlayerSeesTheTournament() = e2e {
         home(E2eAccounts.SEATED)
