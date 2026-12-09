@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HorizontalRule
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.HorizontalDivider
@@ -75,6 +74,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.PalmUpHand
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePlayerNumberDigits
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
@@ -440,7 +440,7 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             // The word "Paid" says what the red name is, where an arrow said nothing to a new player (UX
-                            // review for older players, 5-dic-2026). The banknotes before it mark the discard at a
+                            // review for older players, 5-dic-2026). The hand that pays before it marks the discard at a
                             // glance, as the explosion marks a self-draw (Ernesto, 8-dic-2026).
                             Icon(
                                 HandKind.DISCARD.icon(),
@@ -551,15 +551,19 @@ private fun WinTypePill(selfDraw: Boolean) {
             // A self-draw says who pays: all the others (UX review for older players, 5-dic-2026).
             stringResource(if (selfDraw) Res.string.hand_self_pick_all_pay else Res.string.hand_draw),
             // The text font, as the player who discarded: the decorative font looked too heavy here (Ernesto, 2026-11-25).
-            style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(),
+            // Not bold, as "Paid" (Ernesto, 9-dic-2026).
+            style = MaterialTheme.typography.bodyMedium.inTextFont(),
             color = accent,
         )
     }
 }
 
-/** The icon of a discard (the loser pays: banknotes) or a draw. A self-draw uses [SelfDrawIcon]. */
+/**
+ * The icon of a discard (the hand that pays, palm up, the same as the Biggest payout: Ernesto, 9-dic-2026) or a draw.
+ * A self-draw uses [SelfDrawIcon].
+ */
 private fun HandKind.icon(): ImageVector = when (this) {
-    HandKind.SELF_PICK, HandKind.DISCARD -> Icons.Default.Payments
+    HandKind.SELF_PICK, HandKind.DISCARD -> PalmUpHand
     HandKind.DRAW -> Icons.Default.HorizontalRule
 }
 
