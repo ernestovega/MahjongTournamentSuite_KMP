@@ -3,9 +3,11 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -101,7 +103,8 @@ internal fun MeTab(
                 PlayerStandingCard(ranking.position, ranking.points, ranking.score, Modifier.fillMaxWidth(), places = places, of = view.players.size)
                 TextButton(onClick = onOpenRanking, modifier = Modifier.align(Alignment.End).testTag(ME_RANKING_BUTTON_TAG)) {
                     ButtonText(stringResource(Res.string.me_see_ranking))
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, Modifier.padding(start = 8.dp).size(18.dp.withTextScale()))
+                    Spacer(Modifier.width(MtsTheme.spacing.sm))
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                 }
             }
         }

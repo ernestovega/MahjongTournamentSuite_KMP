@@ -26,7 +26,7 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
     private fun openRegistrations(isTeams: Boolean = false, extras: List<String> = emptyList(), registered: List<String> = emptyList()) {
         tournamentId = E2eRegistrationTournament.create(NAME, maxPlayers = 8, isTeams = isTeams, extras = extras)
         registered.forEach { E2eRegistrationTournament.add(tournamentId, it) }
-        start(E2eAccounts.DONE, ready = "My tournaments")
+        start(E2eAccounts.DONE, ready = "Mine")
         c.clickButton("All")
         c.openTournament(NAME, tab = "Registrations")
         c.waitForText("Do you want to play?")

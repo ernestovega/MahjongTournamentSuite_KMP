@@ -198,6 +198,7 @@
     <string name="tournament_mark_registered">Iscritto</string>
     <string name="tournament_mark_waiting">In attesa</string>
     <string name="tournaments_tab_live">In corso</string>
+    <string name="tournaments_tab_mine">Miei</string>
     <string name="tournaments_tab_all">Tutti</string>
     <string name="table_sign_in_to_enter_hands">Accedi per segnare le mani del tuo tavolo</string>
     <string name="filter_search">Cerca per nome, città o sede</string>

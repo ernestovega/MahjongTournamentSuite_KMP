@@ -75,7 +75,7 @@ class SuiteSwitchTest : PlayerE2eTest() {
 
     @Test
     fun playerHasNoManagementButton() = e2e {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.assertNoText("Manager app")
     }
 }

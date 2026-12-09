@@ -22,7 +22,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
     fun restoreData() = onlyWithBackend { E2eApi.reset(LIVE_ID) }
 
     private fun openLive(account: String) {
-        start(account, ready = "My tournaments")
+        start(account, ready = "Mine")
         c.openTournament(LIVE)
         c.waitForText("Me")
     }
@@ -69,7 +69,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
     /** The words of the themes do not fit side by side at 200 %: they go one below the other, and a tap still picks one. */
     @Test
     fun theThemesAreOneBelowTheOtherAndCanBeChosen() = e2eLargeText {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.clickButton("Profile")
         c.waitForText("Alias")
         c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(THEME_OPTIONS_LIST_TAG)).fetchSemanticsNodes().isNotEmpty() }

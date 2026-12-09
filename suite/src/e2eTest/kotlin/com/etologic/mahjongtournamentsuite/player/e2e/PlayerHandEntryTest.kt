@@ -23,7 +23,7 @@ class PlayerHandEntryTest : PlayerE2eTest() {
 
     /** Opens the tournament and then the table of the player in round 4. */
     private fun openTable(account: String, tableText: String) {
-        start(account, ready = "My tournaments")
+        start(account, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
         c.scrollListTo(tableText)
@@ -149,7 +149,7 @@ class PlayerHandEntryTest : PlayerE2eTest() {
 
     @Test
     fun seatedPlayerWithoutHandsOpensTheTable() = e2e {
-        start(E2eAccounts.SEATED, ready = "My tournaments")
+        start(E2eAccounts.SEATED, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
         c.scrollListTo("Round 4")

@@ -69,6 +69,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnSc
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
+import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
@@ -183,7 +184,15 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                                     onClick = { tab = id },
                                     title = stringResource(MainTab.title(id)),
                                     trackingName = MainTab.trackingName(id),
-                                    icon = { Icon(MainTab.icon(id), contentDescription = null, Modifier.size(20.dp.withTextScale())) },
+                                    icon = {
+                                        // Me shows the photo of the player when there is one (Ernesto, 2026-12-09).
+                                        val me = view.mySlotId?.let { view.players[it] }
+                                        if (id == MainTab.ME && !me?.photoUrl.isNullOrBlank()) {
+                                            PlayerPhoto(me.photoUrl, view.nameOf(view.mySlotId), size = 24.dp.withTextScale())
+                                        } else {
+                                            Icon(MainTab.icon(id), contentDescription = null, Modifier.size(20.dp.withTextScale()))
+                                        }
+                                    },
                                 )
                             }
                         }

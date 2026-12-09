@@ -15,7 +15,7 @@ class PlayerInfoMenuTest : PlayerE2eTest() {
 
     /** The options are in the More menu on a wide screen, and in the Menu of the top bar on a phone. */
     private fun openOption(option: String) {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         if (!isShown(option)) c.clickButton(if (isShown("More")) "More" else "Menu")
         c.clickButton(option)
     }
@@ -28,7 +28,7 @@ class PlayerInfoMenuTest : PlayerE2eTest() {
         c.scrollListTo("Flags and icons")
         c.clickLastButton("Close")
         c.waitForNoText("By Martin Persson.")
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
     }
 
     @Test
@@ -61,7 +61,7 @@ class PlayerInfoMenuTest : PlayerE2eTest() {
         c.clickLastButton("Send")
         c.waitForText("Message sent. We will answer you by email as soon as we can.")
         c.clickLastButton("OK")
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
         val mail = E2eApi.sentEmails().map { it.toString() }
         assertTrue(mail.any { "E2E support message" in it }, "The support message did not reach the mailbox: $mail")
     }
@@ -71,6 +71,6 @@ class PlayerInfoMenuTest : PlayerE2eTest() {
         openOption("Support")
         c.waitForText("Write to us and we will answer you by email.")
         c.clickButton("Back")
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
     }
 }

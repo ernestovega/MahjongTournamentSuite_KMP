@@ -125,6 +125,22 @@ export async function scrollToButton(page, name, near) {
   await button(page, name).waitFor();
 }
 
+/**
+ * Scrolls the screen under the middle of the page until [locator] shows: a button below the fold of a long screen is in
+ * the tree but hidden until the list brings it into view.
+ */
+export async function scrollUntilVisible(locator, delta = 240) {
+  const page = locator.page();
+  const size = page.viewportSize() ?? { width: 800, height: 800 };
+  for (let attempt = 0; attempt < 30; attempt++) {
+    if (await locator.isVisible()) return;
+    await page.mouse.move(size.width / 2, size.height / 2);
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(300);
+  }
+  await locator.waitFor();
+}
+
 /** Waits until [text] is somewhere in the accessibility tree. */
 export async function seeText(page, text, timeout = TIMEOUT) {
   // The text nodes of the tree have no size, so Playwright never takes them as visible: read the tree instead.

@@ -89,7 +89,7 @@ class TournamentsListUiTest {
         setContent { PlayerFrame(modules = { playerModules(tournaments = server) }, dark = false) { nav -> TournamentsScreen(nav) } }
 
         waitForText("Paris Classic 2026")
-        onNode(hasText("My tournaments") and hasClickAction()).performClick()
+        onNode(hasText("Mine") and hasClickAction()).performClick()
         waitForText("Lisbon Cup 2025")
         waitForIdle()
         onNodeWithText("Paris Classic 2026").assertDoesNotExist()
@@ -101,7 +101,7 @@ class TournamentsListUiTest {
         setContent { PlayerFrame(modules = { playerModules() }, dark = false) { nav -> TournamentsScreen(nav) } }
 
         waitForText("Paris Classic 2026")
-        onNode(hasText("My tournaments") and hasClickAction()).performClick()
+        onNode(hasText("Mine") and hasClickAction()).performClick()
         waitForText("You have no tournaments yet")
     }
 
@@ -110,6 +110,6 @@ class TournamentsListUiTest {
         setContent { PlayerFrame(modules = { playerModules(account = null) }, dark = false) { nav -> TournamentsScreen(nav) } }
 
         waitForText("Paris Classic 2026")
-        onNodeWithText("My tournaments").assertDoesNotExist()
+        onNodeWithText("Mine").assertDoesNotExist()
     }
 }

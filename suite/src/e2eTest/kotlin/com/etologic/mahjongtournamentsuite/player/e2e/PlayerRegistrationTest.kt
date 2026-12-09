@@ -35,7 +35,7 @@ class PlayerRegistrationTest : PlayerE2eTest() {
         check(reply.status in 200..299) { "The tournament was not created: ${reply.status} ${reply.body}" }
         // The player of a finished table: one with a table in play gets the "Go to my table" reminder and, on an iPhone,
         // the tap on the tournament can land on the floating button that opens the table.
-        start(account, ready = "My tournaments")
+        start(account, ready = "Mine")
         c.clickButton("All")
         if (fromTheCard) {
             // The Register button of the card opens the tournament on its registrations (2026-12-09).

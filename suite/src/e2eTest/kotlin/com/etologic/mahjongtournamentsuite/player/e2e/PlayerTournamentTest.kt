@@ -13,7 +13,7 @@ import kotlin.test.Test
 
 class PlayerTournamentTest : PlayerE2eTest() {
     private fun open(email: String = E2eAccounts.PLAYER) {
-        start(email, ready = "My tournaments")
+        start(email, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
     }
@@ -58,7 +58,7 @@ class PlayerTournamentTest : PlayerE2eTest() {
         c.pressBack()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(meSelected).fetchSemanticsNodes().isNotEmpty() }
         c.pressBack()
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
     }
 
     @Test

@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,14 +10,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -35,7 +32,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,11 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,7 +61,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
-import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
@@ -488,58 +481,50 @@ private fun RankingPlaceTag(row: RankingRow) {
     }
 }
 
-/** The photo of a player in a ranking line: as tall as the name and the score chip. */
-private val RankingPhotoSize = 36.dp
+/** The photo of a player in a ranking line: big enough to know the face (Ernesto, 2026-12-09). */
+private val RankingPhotoSize = 48.dp
 
-/** The width of the column of the points (the chip) of a ranking line, also under its title. */
-@Composable
-private fun rankingChipWidth(narrow: Boolean): Dp = (if (narrow) 48.dp else 56.dp).withTextScale()
-
-/** The width of the column of the score of a ranking line, also under its title. */
-@Composable
-private fun rankingScoreWidth(narrow: Boolean): Dp = (if (narrow) 44.dp else 56.dp).withTextScale()
-
-/** The space between the columns of a ranking line. */
-private fun rankingGap(narrow: Boolean): Dp = if (narrow) 6.dp else 12.dp
+/** The space between the parts of a ranking line. */
+private fun rankingGap(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
 
 /** The space at the sides of a ranking line. */
 private fun rankingEdge(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
 
 /**
- * The titles of the two numbers of the players and the teams, above the first line and over their columns: the chip is
- * the points, the plain number the score (Ernesto, B6 of the review for older players). [arrow] keeps the room of the
- * arrow of the team lines.
+ * The titles of the two numbers of the players and the teams, above the first line and at its end, one over the other
+ * like the numbers: the points, big, and under them the score, small (Ernesto, B6 of the review for older players).
  */
 @Composable
 private fun RankingColumnTitles(narrow: Boolean, arrow: Boolean) {
-    val style = MaterialTheme.typography.labelMedium
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.fillMaxWidth().padding(horizontal = rankingEdge(narrow)).testTag(RANKING_COLUMN_TITLES_TAG),
         horizontalArrangement = Arrangement.spacedBy(rankingGap(narrow), Alignment.End),
         verticalAlignment = Alignment.Bottom,
     ) {
-        Text(stringResource(Res.string.team_member_points), Modifier.widthIn(min = rankingChipWidth(narrow)), style = style, color = color, textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.team_member_score), Modifier.widthIn(min = rankingScoreWidth(narrow)), style = style, color = color, textAlign = TextAlign.End)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(stringResource(Res.string.team_member_points), style = MaterialTheme.typography.labelMedium, color = color)
+            Text(stringResource(Res.string.team_member_score), style = MaterialTheme.typography.labelSmall, color = color)
+        }
         if (arrow) Spacer(Modifier.width(24.dp.withTextScale()))
     }
 }
 
 /**
- * The content of a ranking line. A team line ends with an arrow: it opens the page of the team. With large letters the
- * numbers go on their own line under the name, so the name has the whole width (Ernesto, 2026-12-05: names enough to
- * tell them apart; never smaller letters).
+ * The content of a ranking line: the photo, the name and, at the end, the main number (the points) big and without a
+ * frame, with the score under it at half its size (Ernesto, 2026-12-09). The numbers take one narrow column, so the
+ * name keeps the width also with large letters. A team line ends with an arrow: it opens the page of the team.
  */
 @Composable
 private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp = 0.dp) {
     val colors = MaterialTheme.colorScheme
-    // A phone gets less space around the position and the points.
-    val gap = rankingGap(narrow)
     val edge = rankingEdge(narrow)
-    val stacked = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
-    val name: @Composable RowScope.() -> Unit = {
-        // The place of a card is on its edge ([RankingPlaceTag]).
-        // The photo, then the name. The flag of a card is on its edge. A team has no photo and no flag.
+    Row(
+        Modifier.fillMaxWidth().padding(start = edge, top = 12.dp + topInset, end = edge, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(rankingGap(narrow)),
+    ) {
+        // The place of a card is on its edge ([RankingPlaceTag]), and so is the flag. A team has no photo and no flag.
         if (row.playerId != null) {
             PlayerPhoto(row.photoUrl, row.title, size = RankingPhotoSize)
         }
@@ -554,50 +539,29 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 Text(it, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             }
         }
-    }
-    val numbers: @Composable RowScope.() -> Unit = {
-        Surface(
-            Modifier.widthIn(min = rankingChipWidth(narrow)),
-            shape = MtsTheme.shapes.pill,
-            color = Color.Transparent,
-            border = BorderStroke(1.5.dp, colors.onSurface),
-        ) {
-            Row(
-                Modifier.padding(horizontal = if (narrow) MtsTheme.spacing.sm else MtsTheme.spacing.md, vertical = MtsTheme.spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
-            ) {
+        Column(horizontalAlignment = Alignment.End) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
                 if (row.chipChicken) ChickenIcon()
                 Text(
                     row.chip,
-                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
+                    style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
                     color = colors.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+            row.score?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall.inTextFont(),
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
-        row.score?.let {
-            Text(
-                it,
-                Modifier.widthIn(min = rankingScoreWidth(narrow)),
-                style = MaterialTheme.typography.titleLarge.inTextFont(),
-                color = colors.onSurface,
-                textAlign = TextAlign.End,
-            )
-        }
         if (row.teamId != null) {
             Icon(Icons.Default.ChevronRight, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = colors.onSurfaceVariant)
-        }
-    }
-    val padding = Modifier.fillMaxWidth().padding(start = edge, top = 12.dp + topInset, end = edge, bottom = 12.dp)
-    if (stacked) {
-        Column(padding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) { name() }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap, Alignment.End)) { numbers() }
-        }
-    } else {
-        Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
-            name()
-            numbers()
         }
     }
 }
@@ -645,7 +609,7 @@ private fun RankingKindStepper(kinds: List<RankingKind>, selected: RankingKind, 
                     )
                 }
                 // One dot for each ranking, the shown one in green: how many there are and where this one is.
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     kinds.forEach { kind ->
                         Box(
                             Modifier.size(7.dp.withTextScale()).clip(CircleShape)

@@ -12,7 +12,7 @@ import kotlin.test.Test
 /** The numbers come from the seeded live tournament, so they are the same on every run. */
 class PlayerStatisticsTest : PlayerE2eTest() {
     private fun openTournamentStatistics() {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
         // The statistics of the tournament open from the end of Info (2026-12-09).
@@ -22,7 +22,7 @@ class PlayerStatisticsTest : PlayerE2eTest() {
     }
 
     private fun openMyStatistics() {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.clickButton("Stats")
     }
 
@@ -120,7 +120,7 @@ class PlayerStatisticsTest : PlayerE2eTest() {
 
     @Test
     fun accountWithoutEmaNumberChoosesAPlayer() = e2e {
-        start(E2eAccounts.STRANGER, ready = "My tournaments")
+        start(E2eAccounts.STRANGER, ready = "Mine")
         c.clickButton("Stats")
         // Without an own player the tab works like for a guest: the statistics of everything, and the Filters button
         // chooses a player.

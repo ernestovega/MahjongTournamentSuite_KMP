@@ -191,7 +191,7 @@ class RehearsalPlayerTest : PlayerE2eTest() {
         log("slot $playerId of $openName")
 
         app.launch()
-        c.waitForText("My tournaments", timeoutMs = 120_000)
+        c.waitForText("Mine", timeoutMs = 120_000)
         c.openTournament(openName, tab = "Tables")
         var nextHandAt = 0L
         var missing = 0

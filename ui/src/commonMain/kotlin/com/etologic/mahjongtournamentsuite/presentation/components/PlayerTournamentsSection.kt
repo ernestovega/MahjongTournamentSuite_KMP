@@ -78,7 +78,6 @@ import mahjongtournamentsuite.ui.generated.resources.years_all
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.cancellation.CancellationException
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 
 /**
  * The tournaments of one person, the newest first. Each tournament is a card. Folded, the card already says the dates,
@@ -135,15 +134,10 @@ fun PlayerTournamentsSection(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (single == null && years.size > 1) {
-            RoundChipsRow(Modifier.fillMaxWidth(), 0.dp) {
-                FilterChip(selected = year == null, onClick = { year = null }, label = { Text(stringResource(Res.string.years_all)) })
-                years.forEach { y ->
-                    FilterChip(
-                        selected = y == year,
-                        onClick = { year = if (y == year) null else y },
-                        label = { Text(y.toString()) },
-                    )
-                }
+            // All the years or one, with the same button as the rounds ([MenuChoiceButton]).
+            val options = listOf(SelectOption(0, stringResource(Res.string.years_all))) + years.map { SelectOption(it, it.toString()) }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                MenuChoiceButton(options, year ?: 0, { year = it.takeIf { y -> y != 0 } })
             }
         }
         visible.forEach { (tournament, wholeStats) ->

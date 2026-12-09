@@ -27,7 +27,7 @@ class PlayerMatchTimeTest : PlayerE2eTest() {
     fun restoreData() = onlyWithBackend { E2eApi.reset("test-match-extra-time", "test-match-over") }
 
     private fun openMyTable(account: String, tournament: String) {
-        start(account, ready = "My tournaments")
+        start(account, ready = "Mine")
         closeTableReminders()
         c.openTournament(tournament)
         // The Me list has only the tables of the signed-in player. The filter shows once the tournament has loaded.

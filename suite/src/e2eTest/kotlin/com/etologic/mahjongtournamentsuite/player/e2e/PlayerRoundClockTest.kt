@@ -38,7 +38,7 @@ class PlayerRoundClockTest : PlayerE2eTest() {
     private fun openTheTableOfARoundJustStarted() {
         clock("""{"action":"reset","force":true}""")
         clock("""{"action":"start"}""")
-        start(E2eAccounts.EXTRA_TIME, ready = "My tournaments")
+        start(E2eAccounts.EXTRA_TIME, ready = "Mine")
         c.openTournament(tournament)
         c.waitForText("Me")
         c.settle()

@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -35,13 +36,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.forRound
 import com.etologic.mahjongtournamentsuite.domain.model.playedRounds
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.PlaceholderNames
-import kotlin.math.ceil
-import kotlin.math.roundToInt
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.hands_drawn
 import mahjongtournamentsuite.ui.generated.resources.hands_won_by_discard
 import mahjongtournamentsuite.ui.generated.resources.hands_won_by_self_draw
 import mahjongtournamentsuite.ui.generated.resources.outcome_hands_unit
+import mahjongtournamentsuite.ui.generated.resources.round_n
 import mahjongtournamentsuite.ui.generated.resources.round_short
 import mahjongtournamentsuite.ui.generated.resources.rounds_hands_of_round
 import mahjongtournamentsuite.ui.generated.resources.rounds_title
@@ -69,7 +69,8 @@ import mahjongtournamentsuite.ui.generated.resources.stats_totals
 import mahjongtournamentsuite.ui.generated.resources.tables_completed_of
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * The statistics of one tournament, or of all tournaments, in the same cards as the player statistics.
@@ -138,9 +139,9 @@ fun TournamentStatisticsPanel(
 }
 
 /**
- * The chips that choose the whole tournament or one round of [roundIds]. A round without a completed table has no chip.
- * A tap on the chosen round goes back to the whole tournament. The chips are one row that scrolls sideways.
- * The row reaches [edge] further on each side than its place, to the edge of the screen or of a card.
+ * The choice of the whole tournament or one round of [roundIds]: a button with the chosen one that opens the list
+ * (Totals, Round 1, Round 2...). A round without a completed table is not in the list. [edge] is kept for the callers
+ * that place it in a card: the button sits in the middle.
  */
 @Composable
 fun TournamentRoundChips(
@@ -153,26 +154,10 @@ fun TournamentRoundChips(
 ) {
     val played = remember(statistics, roundIds) { statistics.playedRounds(roundIds) }
     if (played.isEmpty()) return
-    RoundChipsRow(modifier, edge) {
-        FilterChip(
-            selected = selected == null,
-            onClick = { onSelect(null) },
-            label = { Text(stringResource(Res.string.stats_totals)) },
-        )
-        played.forEach { roundId ->
-            FilterChip(
-                selected = roundId == selected,
-                onClick = { onSelect(if (roundId == selected) null else roundId) },
-                label = { Text(stringResource(Res.string.round_short, roundId)) },
-            )
-        }
-    }
+    RoundChoice(played, selected, onSelect, modifier)
 }
 
-/**
- * The chips of the rounds that a player played in one tournament, from [results]: Totals and one chip per round.
- * They work like [TournamentRoundChips]: a tap on the chosen round goes back to Totals.
- */
+/** The choice of the rounds that a player played in one tournament, from [results]: Totals or one round. */
 @Composable
 fun PlayerRoundChips(
     results: List<TableResult>,
@@ -183,21 +168,24 @@ fun PlayerRoundChips(
 ) {
     val played = remember(results) { results.map { it.roundId }.distinct().sorted() }
     if (played.isEmpty()) return
-    RoundChipsRow(modifier, edge) {
-        FilterChip(
-            selected = selected == null,
-            onClick = { onSelect(null) },
-            label = { Text(stringResource(Res.string.stats_totals)) },
-        )
-        played.forEach { roundId ->
-            FilterChip(
-                selected = roundId == selected,
-                onClick = { onSelect(if (roundId == selected) null else roundId) },
-                label = { Text(stringResource(Res.string.round_short, roundId)) },
-            )
-        }
+    RoundChoice(played, selected, onSelect, modifier)
+}
+
+/** The test tag of the button that chooses Totals or one round of the statistics. */
+const val STATS_ROUND_CHOICE_TAG = "stats-round-choice"
+
+/** Totals or one of [rounds], with the same button as the round of the ranking ([MenuChoiceButton]). */
+@Composable
+private fun RoundChoice(rounds: List<Int>, selected: Int?, onSelect: (Int?) -> Unit, modifier: Modifier) {
+    val options = listOf(SelectOption(TOTALS_KEY, stringResource(Res.string.stats_totals))) +
+        rounds.map { SelectOption(it, stringResource(Res.string.round_n, it)) }
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        MenuChoiceButton(options, selected ?: TOTALS_KEY, { onSelect(it.takeIf { round -> round != TOTALS_KEY }) }, tag = STATS_ROUND_CHOICE_TAG)
     }
 }
+
+/** The key of Totals in the list of the rounds. A round is never 0. */
+private const val TOTALS_KEY = 0
 
 @Composable
 private fun TournamentTotalsCard(statistics: TournamentStatistics, tournamentCount: Int, playerCount: Int?) {

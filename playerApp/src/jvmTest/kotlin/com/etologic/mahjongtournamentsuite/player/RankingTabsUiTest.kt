@@ -139,9 +139,9 @@ class RankingTabsUiTest {
         rule.onNodeWithTag(RANKING_COLUMN_TITLES_TAG).assertDoesNotExist()
     }
 
-    /** With large letters the numbers go under the name, so the name keeps the whole width of the line. */
+    /** The score goes under the points, at half their size, and the name keeps the rest of the line (Ernesto, 2026-12-09). */
     @Test
-    fun withLargeLettersTheNumbersGoUnderTheName() {
+    fun theScoreGoesSmallUnderThePoints() {
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
@@ -150,7 +150,10 @@ class RankingTabsUiTest {
         }
         val name = rule.onNodeWithText("Player 1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val points = rule.onNodeWithText("99", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        assert(points.top >= name.bottom) { "name $name, points $points" }
+        val score = rule.onNodeWithText("999", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assert(points.left >= name.right) { "name $name, points $points" }
+        assert(score.top >= points.bottom - 1) { "points $points, score $score" }
+        assert(score.height < points.height) { "points $points, score $score" }
     }
 
     @Test

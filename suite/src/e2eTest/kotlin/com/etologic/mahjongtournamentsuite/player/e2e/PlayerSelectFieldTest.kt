@@ -14,7 +14,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class PlayerSelectFieldTest : PlayerE2eTest() {
     private fun openRanking() {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
         c.clickButton("Ranking")

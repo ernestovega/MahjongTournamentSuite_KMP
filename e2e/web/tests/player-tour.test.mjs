@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, describe, it } from "node:test";
 
 import { startSite } from "../server.mjs";
-import { API, ROOT, button, freshTree, launch, openApp, saveOpenPages, screenText, seeText, signIn, tap, tapButton } from "../support.mjs";
+import { API, ROOT, button, freshTree, launch, openApp, saveOpenPages, screenText, scrollUntilVisible, seeText, signIn, tap, tapButton } from "../support.mjs";
 
 const LIVE = "test-live-ongoing";
 const NAME = "Test - Live ongoing tournament";
@@ -49,6 +49,7 @@ describe("Player web: every screen", () => {
     await seeText(page, "Eskalerria");
     await seeText(page, "Registration and breakfast");
     // The statistics of the tournament open from the end of Info.
+    await scrollUntilVisible(button(page, "Tournament statistics"));
     await tapButton(page, "Tournament statistics");
     await page.waitForTimeout(2000);
     await freshTree(page);
@@ -60,7 +61,9 @@ describe("Player web: every screen", () => {
   it("a table shows its players and hands, and a player opens its tables", { timeout: 120_000 }, async () => {
     const page = await openTournament();
     await tapButton(page, "Tables");
-    await tap(page.getByRole("button", { name: /^Position 1, Position 2/ }).first());
+    const table = page.getByRole("button", { name: /^Position 1, Position 2/ }).first();
+    await scrollUntilVisible(table);
+    await tap(table);
     await seeText(page, "IRENE LOPEZ 140");
     await button(page, "Details").waitFor();
     await seeText(page, "Self-draw");
@@ -135,7 +138,7 @@ describe("Player web: every screen", () => {
     const page = await openApp(browser, site.url, "/", { phone: false });
     await signIn(page, "seated@e2e.test");
     await tapButton(page, "Later");
-    await freshTree(page, button(page, "My tournaments"));
+    await freshTree(page, button(page, "Mine"));
     await seeText(page, NAME);
     await seeText(page, "PLAYING");
     await button(page, "Go to my table").waitFor();
@@ -144,7 +147,7 @@ describe("Player web: every screen", () => {
     await seeText(page, "Win rate");
     await seeText(page, "Shared tables");
 
-    await freshTree(page, button(page, "My tournaments"));
+    await freshTree(page, button(page, "Mine"));
     await tapButton(page, "No photo");
     await seeText(page, "Profile");
     // The end of the dialog is out of view: those buttons are only in the tree.

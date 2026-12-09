@@ -66,8 +66,8 @@ Organizations: each tournament has a main organizer and co-organizers. The tourn
 
 ### 4.1 Tournament list
 
-- **Tabs My tournaments · All · Statistics** (2026-12-09: no «In play» tab; the floating «Go to my table» button takes you to your table).
-  - *My tournaments* (signed in only): the tournaments where you are registered, waiting, playing or played. It opens by itself once if you are playing one now.
+- **Tabs Mine · All · Statistics** (2026-12-09: no «In play» tab; «Mine» is short so it fits with large letters; the floating «Go to my table» button takes you to your table).
+  - *Mine* (signed in only): the tournaments where you are registered, waiting, playing or played. It opens by itself once if you are playing one now.
   - *All*: first the tournaments in progress where you play; then the rest by date, from the newest or upcoming to the oldest.
 - **Search and combinable filters** (My tournaments and All): status, country, year. The search folds into a magnifier button when it does not fit beside FILTERS.
 - **The card**: status, name, dates with the flag of the country and, before the draw, the registrations with «Register». A tap opens the tournament; the venue, the schedule and the contact are in its Info tab.

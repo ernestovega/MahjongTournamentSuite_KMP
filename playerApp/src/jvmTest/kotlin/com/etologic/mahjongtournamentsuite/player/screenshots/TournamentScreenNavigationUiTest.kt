@@ -59,7 +59,8 @@ class TournamentScreenNavigationUiTest {
     fun aPlayerOfTheRankingOpensItsScreen() = runComposeUiTest {
         show()
         tap("Ranking")
-        tap("Lucía Martín")
+        // The first line of the ranking: the lines further down are not drawn until the list scrolls.
+        tap("Jonas Becker")
         waitForText("Player ", substring = true)
     }
 

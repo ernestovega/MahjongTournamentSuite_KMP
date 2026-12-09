@@ -204,6 +204,7 @@
     <string name="tournament_mark_registered">Записан</string>
     <string name="tournament_mark_waiting">Ожидание</string>
     <string name="tournaments_tab_live">Идут</string>
+    <string name="tournaments_tab_mine">Мои</string>
     <string name="tournaments_tab_all">Все</string>
     <string name="table_sign_in_to_enter_hands">Войдите, чтобы записывать раздачи своего стола</string>
     <string name="filter_search">Поиск по названию, городу или месту</string>

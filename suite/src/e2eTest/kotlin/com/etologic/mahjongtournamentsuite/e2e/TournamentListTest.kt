@@ -85,7 +85,7 @@ class TournamentListTest : AdminE2eTest() {
     /** The admin part is for admins and editors. A player who reaches it goes back to the player part, signed in. */
     @Test
     fun playerSessionGoesBackToThePlayerPart() = e2e {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.assertNoText("Manager app")
         c.assertNoText(PROFILE_BUTTON)
         c.assertNoText("New tournament")

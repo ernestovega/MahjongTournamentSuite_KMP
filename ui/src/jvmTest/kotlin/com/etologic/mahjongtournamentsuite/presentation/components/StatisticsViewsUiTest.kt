@@ -12,13 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -34,10 +36,8 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
-import androidx.compose.ui.test.onNodeWithContentDescription
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 
 @OptIn(ExperimentalTestApi::class)
 class StatisticsViewsUiTest {
@@ -107,7 +107,11 @@ class StatisticsViewsUiTest {
         // The list comes in play order, the oldest first: three tournaments in 2025 and five in 2026.
         val items = (1..8).map { number ->
             Tournament(
-                id = "t$number", name = "Open $number", isTeams = false, numPlayers = 4, numRounds = 3,
+                id = "t$number",
+                name = "Open $number",
+                isTeams = false,
+                numPlayers = 4,
+                numRounds = 3,
                 eventStartDate = if (number <= 3) "2025-0$number-10" else "2026-0$number-10",
             ) to statistics
         }
@@ -130,17 +134,23 @@ class StatisticsViewsUiTest {
         assertEquals(8, onAllNodesWithText("2 of 8").fetchSemanticsNodes().size)
         // Every card starts folded, the newest too: no card shows its round chips.
         onNodeWithText("Totals").assertDoesNotExist()
-        listOf("All", "2026", "2025").forEach { onNodeWithText(it).assertExists() }
+        // The years are one button with the chosen one, All, that opens the list of the years.
+        onNodeWithText("All").performClick()
+        waitForIdle()
+        listOf("2026", "2025").forEach { onNodeWithText(it).assertExists() }
 
         // A year shows only its tournaments.
-        onNodeWithText("2025").performClick()
+        onAllNodesWithText("2025").onLast().performClick()
         waitForIdle()
         (1..3).forEach { onNodeWithText("Open $it").assertExists() }
         (4..8).forEach { onNodeWithText("Open $it").assertDoesNotExist() }
         // Choosing a year does not open any card.
         onNodeWithText("Totals").assertDoesNotExist()
-        // A tap on the chosen year shows all the years again.
+        // All in the list shows all the years again. A button ignores a second press within 500 ms of real time.
+        Thread.sleep(600)
         onNodeWithText("2025").performClick()
+        waitForIdle()
+        onAllNodesWithText("All").onLast().performClick()
         waitForIdle()
         onNodeWithText("Open 8").assertExists()
         assertEquals(1, asked.size)
@@ -169,10 +179,10 @@ class StatisticsViewsUiTest {
             }
         }
         waitForIdle()
-        // At the start the bar says "All tournaments" and every tournament shows, with the year chips.
+        // At the start the bar says "All tournaments" and every tournament shows, with the button of the years.
         onNodeWithText("All tournaments").assertExists()
         (1..4).forEach { onNodeWithText("Open $it").assertExists() }
-        onNodeWithText("2022").assertExists()
+        onNodeWithText("All").assertExists()
 
         onNodeWithText("Change").performClick()
         onNodeWithText("Tournament").performClick()
@@ -181,7 +191,7 @@ class StatisticsViewsUiTest {
         waitForIdle()
         // The bar shows the chosen tournament, and the list shows only that one, without the year chips.
         assertEquals(2, onAllNodesWithText("Open 2").fetchSemanticsNodes().size)
-        listOf("Open 1", "Open 3", "Open 4", "2022").forEach { onNodeWithText(it).assertDoesNotExist() }
+        listOf("Open 1", "Open 3", "Open 4", "All").forEach { onNodeWithText(it).assertDoesNotExist() }
         // The chosen tournament starts folded too.
         onNodeWithText("Totals").assertDoesNotExist()
     }
@@ -258,7 +268,8 @@ class StatisticsViewsUiTest {
                     SelectField(
                         "Player",
                         listOf("a" to "María José", "b" to "Pedro", "c" to "O'Brien") + (1..9).map { "n$it" to "Name $it" },
-                        null, { chosen = it },
+                        null,
+                        { chosen = it },
                     )
                 }
             }
@@ -291,17 +302,28 @@ class StatisticsViewsUiTest {
         onNodeWithText("Open 1").performClick()
         waitForIdle()
         // Totals shows the place and the score of the whole tournament.
-        listOf("Totals", "R1", "R2", "R3").forEach { onNodeWithText(it).assertExists() }
+        // Totals or one round, chosen in the list of one button.
+        onNodeWithText("Totals").performClick()
+        waitForIdle()
+        listOf("Round 1", "Round 2", "Round 3").forEach { onNodeWithText(it).assertExists() }
+        onAllNodesWithText("Totals").onLast().performClick()
+        waitForIdle()
         // The place and the score of the whole tournament show in the summary under the name.
         onNodeWithText("2 of 8").assertExists()
         onNodeWithText("Score 66").assertExists()
         // Round 2 shows only its own table: 22 points of score. The summary keeps the whole tournament.
-        onNodeWithText("R2").performClick()
+        Thread.sleep(600)
+        onNodeWithText("Totals").performClick()
+        waitForIdle()
+        onAllNodesWithText("Round 2").onLast().performClick()
         waitForIdle()
         onNodeWithText("2 of 8").assertExists()
         assertTrue(onAllNodesWithText("22").fetchSemanticsNodes().isNotEmpty())
-        // A tap on the chosen round goes back to the whole tournament.
-        onNodeWithText("R2").performClick()
+        // Totals in the list goes back to the whole tournament.
+        Thread.sleep(600)
+        onNodeWithText("Round 2").performClick()
+        waitForIdle()
+        onAllNodesWithText("Totals").onLast().performClick()
         waitForIdle()
         onNodeWithText("Score 66").assertExists()
     }
@@ -311,7 +333,11 @@ class StatisticsViewsUiTest {
         val statistics = CalculateStatisticsUseCase()(players, tables()).players.first { it.playerId == 1 }
         val items = (1..12).map { number ->
             Tournament(
-                id = "t$number", name = "Open $number", isTeams = false, numPlayers = 4, numRounds = 3,
+                id = "t$number",
+                name = "Open $number",
+                isTeams = false,
+                numPlayers = 4,
+                numRounds = 3,
                 eventStartDate = "2026-0${number % 9 + 1}-10",
             ) to statistics
         }

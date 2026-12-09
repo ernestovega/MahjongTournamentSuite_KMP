@@ -33,7 +33,7 @@ class DesktopShareResultsTest : PlayerE2eTest() {
 
     @Test
     fun shareSavesThePngOfTheResults() = e2e {
-        start(E2eAccounts.SEATED, ready = "My tournaments")
+        start(E2eAccounts.SEATED, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.clickButton("Me")
         c.clickButton("My results")

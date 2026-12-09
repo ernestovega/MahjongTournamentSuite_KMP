@@ -504,7 +504,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         // loaded, after a first tap on All, so the tap is repeated. In All the search field finds the tournament
         // among many game days; scrolling the long list did not always compose it. The list of the app can come from
         // before the tournament existed: it refreshes every 5 minutes (PollSchedule.LIST_IDLE).
-        c.waitForText("My tournaments", timeoutMs = 60_000)
+        c.waitForText("Mine", timeoutMs = 60_000)
         val card = hasText(name) and !hasSetTextAction()
         val found = runCatching {
             c.waitUntil(420_000) {

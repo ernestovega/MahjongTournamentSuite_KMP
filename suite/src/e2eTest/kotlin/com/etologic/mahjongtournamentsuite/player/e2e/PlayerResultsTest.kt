@@ -15,7 +15,7 @@ import kotlin.test.Test
  */
 class PlayerResultsTest : PlayerE2eTest() {
     private fun open() {
-        start(E2eAccounts.SEATED, ready = "My tournaments")
+        start(E2eAccounts.SEATED, ready = "Mine")
         c.openTournament(LIVE)
         c.waitForText("Me")
     }

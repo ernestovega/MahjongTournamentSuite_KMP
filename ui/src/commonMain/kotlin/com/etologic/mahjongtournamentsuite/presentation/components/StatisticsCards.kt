@@ -98,7 +98,9 @@ fun PlayerStandingCard(
     of: Int = 0,
 ) {
     StatCard(stringResource(Res.string.stats_standing), modifier) {
-        StatGrid(Modifier.fillMaxWidth()) {
+        // Short words and short numbers: narrow cells, so the three go in one line, and two per line with the largest
+        // letters (Ernesto, 2026-12-09).
+        StatGrid(Modifier.fillMaxWidth(), minCellWidth = 72.dp) {
             BigNumber(stringResource(Res.string.stat_rank), position.toString())
             BigNumber(stringResource(Res.string.column_points), formatPoints(points))
             BigNumber(stringResource(Res.string.column_score), score.toString())

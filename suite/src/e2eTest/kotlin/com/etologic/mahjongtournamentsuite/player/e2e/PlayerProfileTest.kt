@@ -17,7 +17,7 @@ import kotlin.test.Test
 /** The profile of a player: the data of the account, the private alias, the version that copies with a tap, and the delete. */
 class PlayerProfileTest : PlayerE2eTest() {
     private fun openProfile() {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.clickButton("Profile")
         c.waitForText("Alias")
     }
@@ -94,7 +94,7 @@ class PlayerProfileTest : PlayerE2eTest() {
 
     @Test
     fun anAccountWithoutAnEmaNumberSaysSo() = e2e {
-        start(E2eAccounts.STRANGER, ready = "My tournaments")
+        start(E2eAccounts.STRANGER, ready = "Mine")
         c.clickButton("Profile")
         c.waitForText("Alias")
         c.waitForText("No EMA number")
@@ -106,7 +106,7 @@ class PlayerProfileTest : PlayerE2eTest() {
      */
     @Test
     fun foodRestrictionsNeedTheConsentAndStayInTheProfile() = e2e {
-        start(E2eAccounts.STRANGER, ready = "My tournaments")
+        start(E2eAccounts.STRANGER, ready = "Mine")
         c.clickButton("Profile")
         c.waitForText("Alias")
         c.scrollListTo("Food restrictions")
@@ -141,6 +141,6 @@ class PlayerProfileTest : PlayerE2eTest() {
         openProfile()
         c.clickButton("Close")
         c.waitForNoText("Alias")
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
     }
 }

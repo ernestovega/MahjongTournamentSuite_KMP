@@ -13,7 +13,7 @@ class PlayerRulesTest : PlayerE2eTest() {
 
     /** The rules are buttons of the top bar on a wide screen, and a group of the Menu on a phone. */
     private fun openRule(option: String) {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         if (!isShown(option)) {
             if (isShown("Rules")) c.clickButton("Rules") else c.clickButton("Menu")
             if (!isShown(option) && isShown("Rules")) c.clickButton("Rules")
@@ -71,6 +71,6 @@ class PlayerRulesTest : PlayerE2eTest() {
         openRule("Combinations")
         c.waitForText("1 point (13)")
         c.clickButton("Back")
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
     }
 }

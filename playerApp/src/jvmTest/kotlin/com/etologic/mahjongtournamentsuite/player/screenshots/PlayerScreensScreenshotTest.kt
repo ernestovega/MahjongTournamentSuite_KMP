@@ -73,6 +73,7 @@ import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
 import com.etologic.mahjongtournamentsuite.player.WebApps
 import com.etologic.mahjongtournamentsuite.player.publishedVersions
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.STATS_ROUND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.screenshots.ScreenSize
@@ -270,9 +271,12 @@ class PlayerScreensScreenshotTest {
             waitForMadridOpen()
             onAllNodesWithText("Madrid Open 2026").onLast().performScrollTo().performClick()
             waitForIdle()
-            val round = uiText("round_short", 2)
+            // Totals or one round: the button opens the list, and Round 2 is chosen in it.
+            onNodeWithTag(STATS_ROUND_CHOICE_TAG).performScrollTo().performClick()
+            waitForIdle()
+            val round = uiText("round_n", 2)
             waitForText(round)
-            onAllNodesWithText(round).onFirst().performClick()
+            onAllNodesWithText(round).onLast().performClick()
             waitForIdle()
         },
     ) { nav -> TournamentsScreen(nav) }
@@ -543,7 +547,7 @@ class PlayerScreensScreenshotTest {
     fun tournamentsMineTab() = playerScreenshots(
         "tournaments-mine-tab",
         modules = { playerModules(tournaments = MineTournamentRepository()) },
-        ready = { openStartTab("scope_my_tournaments") },
+        ready = { openStartTab("tournaments_tab_mine") },
     ) { nav -> TournamentsScreen(nav) }
 
     private fun ComposeUiTest.openStartTab(key: String) {

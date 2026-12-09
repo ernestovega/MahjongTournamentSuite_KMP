@@ -198,6 +198,7 @@
     <string name="tournament_mark_registered">Ingeschreven</string>
     <string name="tournament_mark_waiting">Wachtlijst</string>
     <string name="tournaments_tab_live">Bezig</string>
+    <string name="tournaments_tab_mine">Mijn</string>
     <string name="tournaments_tab_all">Alle</string>
     <string name="table_sign_in_to_enter_hands">Log in om de handen van je tafel in te voeren</string>
     <string name="filter_search">Zoek op naam, stad of locatie</string>

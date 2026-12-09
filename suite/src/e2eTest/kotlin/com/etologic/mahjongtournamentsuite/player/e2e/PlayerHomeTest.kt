@@ -13,7 +13,7 @@ import com.etologic.mahjongtournamentsuite.e2e.E2ePlatform
 import kotlin.test.Test
 
 class PlayerHomeTest : PlayerE2eTest() {
-    private fun home(email: String) = start(email, ready = "My tournaments")
+    private fun home(email: String) = start(email, ready = "Mine")
 
     @Test
     fun tournamentCardShowsTheStateAndNotTheVenue() = e2e {
@@ -35,7 +35,7 @@ class PlayerHomeTest : PlayerE2eTest() {
     fun backFromAnotherTabOpensTheFirstTabAndStaysInTheApp() = e2e {
         if (!E2ePlatform.hasSystemBack) return@e2e
         home(E2eAccounts.PLAYER)
-        val myTournamentsSelected = hasText("My tournaments", ignoreCase = true) and isSelected()
+        val myTournamentsSelected = hasText("Mine", ignoreCase = true) and isSelected()
         c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(myTournamentsSelected).fetchSemanticsNodes().isNotEmpty() }
         c.clickButton("Stats")
         // The statistics of the player: their skills first.
@@ -88,7 +88,7 @@ class PlayerHomeTest : PlayerE2eTest() {
     fun playerWithoutTournamentsSeesAMessage() = e2e {
         home(E2eAccounts.STRANGER)
         // The filters fold away when the list scrolls, so the test does not scroll to a tournament first.
-        c.clickButton("My tournaments")
+        c.clickButton("Mine")
         c.waitForText("You have no tournaments yet")
         c.waitForNoText("Test - Live ongoing tournament")
     }
@@ -97,7 +97,7 @@ class PlayerHomeTest : PlayerE2eTest() {
     @Test
     fun myTournamentsTabListsTheOwnTournaments() = e2e {
         home(E2eAccounts.PLAYER)
-        c.clickButton("My tournaments")
+        c.clickButton("Mine")
         c.scrollListTo("Test - Live ongoing tournament")
         c.assertNoText("You have no tournaments yet")
     }
@@ -180,7 +180,7 @@ class PlayerHomeTest : PlayerE2eTest() {
         c.clickButton("Yes, sign out")
         c.waitForText("Sign in")
         c.waitForNoText("Profile")
-        c.waitForNoText("My tournaments")
+        c.waitForNoText("Mine")
         c.waitForNoText("Playing")
         c.waitForNoText("Played")
         c.scrollListTo("Test - Live ongoing tournament")

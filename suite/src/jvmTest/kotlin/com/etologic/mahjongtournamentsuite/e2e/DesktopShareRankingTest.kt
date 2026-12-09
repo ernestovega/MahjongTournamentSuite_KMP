@@ -42,7 +42,7 @@ class DesktopShareRankingTest : PlayerE2eTest() {
     }
 
     private fun openShare() {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
         c.clickButton("Ranking")
@@ -78,7 +78,7 @@ class DesktopShareRankingTest : PlayerE2eTest() {
 
     @Test
     fun theRankingOfAPastRoundSaysWhichRoundItIs() = e2e {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
         c.clickButton("Ranking")

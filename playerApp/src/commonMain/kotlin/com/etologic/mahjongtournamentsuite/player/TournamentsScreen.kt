@@ -102,7 +102,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.data_stale
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
 import mahjongtournamentsuite.playerapp.generated.resources.preg_open
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
-import mahjongtournamentsuite.playerapp.generated.resources.scope_my_tournaments
+import mahjongtournamentsuite.playerapp.generated.resources.tournaments_tab_mine
 import mahjongtournamentsuite.playerapp.generated.resources.stats_title
 import mahjongtournamentsuite.playerapp.generated.resources.status_finished
 import mahjongtournamentsuite.playerapp.generated.resources.status_in_progress
@@ -389,7 +389,7 @@ internal enum class StartTab(val title: StringResource, val trackingName: String
     STATS(Res.string.stats_title, "Statistics"),
 
     /** The tournaments of the account: registered, waiting or played. Last in the code, so saved tabs keep their number. */
-    MINE(Res.string.scope_my_tournaments, "Mine"),
+    MINE(Res.string.tournaments_tab_mine, "Mine"),
     ;
 
     companion object {

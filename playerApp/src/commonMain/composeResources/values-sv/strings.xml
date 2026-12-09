@@ -198,6 +198,7 @@
     <string name="tournament_mark_registered">Anmäld</string>
     <string name="tournament_mark_waiting">Väntelista</string>
     <string name="tournaments_tab_live">Pågår</string>
+    <string name="tournaments_tab_mine">Mina</string>
     <string name="tournaments_tab_all">Alla</string>
     <string name="table_sign_in_to_enter_hands">Logga in för att föra in händerna vid ditt bord</string>
     <string name="filter_search">Sök på namn, stad eller spelplats</string>

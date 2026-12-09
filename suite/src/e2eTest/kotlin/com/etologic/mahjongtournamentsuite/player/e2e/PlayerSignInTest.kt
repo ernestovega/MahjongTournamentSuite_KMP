@@ -9,7 +9,7 @@ class PlayerSignInTest : PlayerE2eTest() {
     fun playerSignsInAndSeesOwnTournament() = e2e {
         app.launch()
         c.signIn(E2eAccounts.PLAYER)
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
         c.waitForText("Test - Live ongoing tournament")
     }
 
@@ -65,9 +65,9 @@ class PlayerSignInTest : PlayerE2eTest() {
 
     @Test
     fun sessionSurvivesRestartingTheApp() = e2e {
-        start(E2eAccounts.PLAYER, ready = "My tournaments")
+        start(E2eAccounts.PLAYER, ready = "Mine")
         app.close()
         app.launch()
-        c.waitForText("My tournaments")
+        c.waitForText("Mine")
     }
 }
