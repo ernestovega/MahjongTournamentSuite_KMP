@@ -73,7 +73,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.label
@@ -89,6 +89,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.field_search
+import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
+import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
+import mahjongtournamentsuite.playerapp.generated.resources.players_search_empty
+import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
 import mahjongtournamentsuite.playerapp.generated.resources.jump_to_me
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_before_start
@@ -365,8 +369,8 @@ private fun RankingRows(
         }
         return
     }
-    val visible = rows
-    val options = remember(rows) { rows.map { it.key to it.title } }
+    var query by rememberSaveable { mutableStateOf("") }
+    val visible = remember(rows, query) { if (query.isBlank()) rows else rows.filter { it.title.matchesSearch(query) } }
     val listState = rememberPersistentLazyListState("ranking")
     ShowTabsAtTop(listState)
     val scope = rememberCoroutineScope()
@@ -401,25 +405,36 @@ private fun RankingRows(
                                 Text(stringResource(Res.string.scope_me), style = MaterialTheme.typography.labelMedium, color = MtsTheme.colors.link, maxLines = 1)
                             }
                         }
-                        // The dropdown does not filter the list. Choosing a line scrolls the list to it.
-                        SelectField<String>(
-                            label = stringResource(Res.string.field_search),
-                            options = options,
-                            selected = null,
-                            onSelect = { key ->
-                                val index = visible.indexOfFirst { it.key == key }
-                                if (index >= 0) scope.launch { listState.animateScrollToItem(index + firstLine) }
-                            },
+                        // The one search box of the app (Ernesto, 2026-12-09): it filters the lines, which keep their
+                        // place, and folds into a magnifier when it does not fit beside the buttons (big letters).
+                        MtsSearchBox(
+                            value = query,
+                            onValueChange = { query = it },
+                            hint = stringResource(Res.string.field_search),
+                            searchDescription = stringResource(Res.string.filter_search_label),
+                            clearDescription = stringResource(Res.string.filter_clear),
                             modifier = Modifier.weight(1f),
-                            compact = true,
-                        )
-                        roundButton?.invoke()
-                        onShare?.let { RankingShareButton(showLabel = !narrow, onClick = it) }
+                            tag = RANKING_SEARCH_TAG,
+                        ) {
+                            roundButton?.invoke()
+                            onShare?.let { RankingShareButton(showLabel = !narrow, onClick = it) }
+                        }
                     }
                 }
                 // The two numbers of the players and the teams get their titles, over their columns.
                 if (columnTitles) {
                     item(key = "column-titles") { RankingColumnTitles(narrow, arrow = visible.any { it.teamId != null }) }
+                }
+                if (visible.isEmpty()) {
+                    item(key = "no-match") {
+                        Text(
+                            stringResource(Res.string.players_search_empty),
+                            Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
                 items(visible, key = { it.key }) { row ->
                     ListItemMotion {
@@ -567,6 +582,9 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
 }
 
 /** The test tag of the titles of the columns of the ranking of the players and the teams. */
+/** The search box of the ranking. */
+const val RANKING_SEARCH_TAG = "ranking-search"
+
 const val RANKING_COLUMN_TITLES_TAG = "ranking-column-titles"
 
 /** The test tag of the arrow that shows the previous ranking. */

@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
@@ -16,9 +17,11 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandScoreRanking
 import com.etologic.mahjongtournamentsuite.domain.model.ChickenHandRanking
@@ -140,6 +143,29 @@ class RankingTabsUiTest {
     }
 
     /** The score goes under the points, at half their size, and the name keeps the rest of the line (Ernesto, 2026-12-09). */
+    @Test
+    fun theSearchFiltersTheLines() {
+        show(view(teams = false, chicken = false, best = false))
+        rule.onNodeWithTag(RANKING_SEARCH_TAG).performTextInput("player 2")
+        rule.waitForIdle()
+        rule.onNodeWithText("Player 2").assertIsDisplayed()
+        rule.onNodeWithText("Player 1").assertDoesNotExist()
+    }
+
+    @Test
+    fun withBigLettersOnAPhoneTheSearchFoldsIntoAMagnifier() {
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                MtsTheme(useDarkTheme = false) {
+                    Column(Modifier.width(412.dp)) { RankingTab(view(teams = false, chicken = false, best = false)) {} }
+                }
+            }
+        }
+        rule.onNodeWithTag("$RANKING_SEARCH_TAG-open").assertIsDisplayed()
+        rule.onNodeWithTag(RANKING_SEARCH_TAG).assertDoesNotExist()
+    }
+
     @Test
     fun theScoreGoesSmallUnderThePoints() {
         rule.setContent {

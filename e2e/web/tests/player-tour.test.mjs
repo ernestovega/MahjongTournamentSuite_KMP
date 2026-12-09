@@ -64,15 +64,14 @@ describe("Player web: every screen", () => {
     const table = page.getByRole("button", { name: /^Position 1, Position 2/ }).first();
     await scrollUntilVisible(table);
     await tap(table);
-    await seeText(page, "IRENE LOPEZ 140");
+    // The tables open at the round in play, so the table is not always the same: check what every table shows.
     await button(page, "Details").waitFor();
-    await seeText(page, "Self-draw");
+    await seeText(page, "Hands");
     await tapButton(page, "Position 1");
     await page.waitForTimeout(2000);
     // The page of a player is one page: summary, statistics and tables (2026-12-09).
     await freshTree(page);
-    await seeText(page, "EMA 10000141");
-    await seeText(page, "Round 2 - Table 6");
+    await seeText(page, "Rank after each round");
     await page.context().close();
   });
 

@@ -148,7 +148,7 @@ The pull request from `develop` to `main` does not run the UI tests until the ap
 | `PlayerHandEntryTest` | 10 | Add draw, add win (discard and self-draw), penalty dialog, review, cancel. |
 | `PlayerRoundStartTest` | 4 | Waiting for the gong until the Timer starts the round, and a player who sets the seats of a table without seats. |
 | `PlayerMatchTimeTest` | 3 | Extra time and time over at the end of a match. |
-| `PlayerSelectFieldTest` | 3 | The search field of the ranking. |
+| `PlayerRankingSearchTest` | 2 | The search box of the ranking filters its lines. |
 | `OrganizationsTest` | 7 | Clubs: the list, create, edit, delete, the unsaved changes question, an editor without New organization. |
 | `RolesTest` | 5 | Users > Roles: standard and custom roles, duplicate, rename, delete, a name already taken. |
 | `ActivityTest` | 5 | The activity of a tournament and of all of them: a table saved on the server, its details, the filters. |
