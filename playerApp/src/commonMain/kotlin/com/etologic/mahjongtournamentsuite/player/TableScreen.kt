@@ -75,6 +75,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PalmUpHand
+import com.etologic.mahjongtournamentsuite.presentation.components.PalmUpHandColor
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePlayerNumberDigits
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
@@ -442,11 +443,12 @@ private fun HandRow(view: PlayerTournamentView, hand: TableHand) {
                             // The word "Paid" says what the red name is, where an arrow said nothing to a new player (UX
                             // review for older players, 5-dic-2026). The hand that pays before it marks the discard at a
                             // glance, as the explosion marks a self-draw (Ernesto, 8-dic-2026).
+                            // In its own colors, as the self-draw, not red (Ernesto, 9-dic-2026).
                             Icon(
-                                HandKind.DISCARD.icon(),
+                                PalmUpHandColor,
                                 contentDescription = stringResource(Res.string.hand_discard),
                                 modifier = Modifier.size(18.dp.withTextScale()),
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = Color.Unspecified,
                             )
                             Text(
                                 stringResource(Res.string.hand_paid_by),
