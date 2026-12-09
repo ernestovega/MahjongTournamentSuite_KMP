@@ -65,7 +65,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
         openLive(E2eAccounts.SEATED)
         c.clickButton("Me")
         // The finished tables are on the own page of the player, from Me.
-        c.clickButton("Your tables and statistics")
+        c.openOwnPage()
         c.scrollListTo("Table 6", substring = true)
         c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performClick()
         c.waitForText("Hands")

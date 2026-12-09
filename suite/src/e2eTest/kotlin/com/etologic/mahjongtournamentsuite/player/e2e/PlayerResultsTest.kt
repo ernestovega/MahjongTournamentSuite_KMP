@@ -23,7 +23,7 @@ class PlayerResultsTest : PlayerE2eTest() {
     private fun openMyResults() {
         open()
         // The own results are on the own page, one tap from Me (2026-12-09).
-        c.clickButton("Your tables and statistics")
+        c.openOwnPage()
         c.waitForText("Rank after each round")
     }
 
@@ -77,7 +77,7 @@ class PlayerResultsTest : PlayerE2eTest() {
     fun theDetailsOfATableShowEveryHandWithItsPoints() = e2e {
         open()
         // The tables of the player are at the end of the own page.
-        c.clickButton("Your tables and statistics")
+        c.openOwnPage()
         c.scrollListTo("Table 6", substring = true)
         c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performClick()
         c.waitForText("Hands")

@@ -25,8 +25,8 @@ class PlayerTournamentTest : PlayerE2eTest() {
         listOf("Me", "Ranking", "Tables", "Info").forEach { c.waitForText(it) }
     }
 
-    /** A line of the player list. It shows the place in the ranking, such as "#3". The card merges its texts. */
-    private val playerLine = hasClickAction() and hasText("#", substring = true) and !hasSetTextAction()
+    /** The first line of the ranking of the seed: LUCIA DIAZ. The card merges its texts. */
+    private val playerLine = hasClickAction() and hasText("LUCIA DIAZ") and !hasSetTextAction()
 
     @Test
     fun theRankingOpensAPlayerAndBackReturnsToTheRanking() = e2e {

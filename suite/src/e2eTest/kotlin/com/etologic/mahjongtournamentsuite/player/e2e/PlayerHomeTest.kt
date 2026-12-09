@@ -141,7 +141,8 @@ class PlayerHomeTest : PlayerE2eTest() {
     @Test
     fun playerDoesNotSeeOtherTournaments() = e2e {
         home(E2eAccounts.PLAYER)
-        c.assertNoText("Test - Large team tournament")
+        // Mine has the tournaments of the player: the one in play and the team one that the player played.
+        c.scrollListTo("Test - Live ongoing tournament")
         c.assertNoText("Test - Minimum 16 players")
     }
 

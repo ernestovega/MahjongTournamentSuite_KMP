@@ -162,6 +162,7 @@ describe("Player web: every screen", () => {
     await page.goto(`${site.url}/t/${LIVE}`);
     await button(page, "Me").waitFor();
     await tapButton(page, "Me");
+    await scrollUntilVisible(button(page, "Your tables and statistics"));
     await tapButton(page, "Your tables and statistics");
     await page.waitForTimeout(2000);
     await freshTree(page);
