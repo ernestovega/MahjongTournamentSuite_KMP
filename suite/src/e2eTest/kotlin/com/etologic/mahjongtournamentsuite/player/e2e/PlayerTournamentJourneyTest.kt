@@ -143,7 +143,7 @@ class PlayerTournamentJourneyTest : PlayerE2eTest() {
 
         // The winner in the ranking opens the own page, with the results and the tables at the end.
         c.onAllNodes(hasClickAction() and hasText(players[0].lastName, substring = true, ignoreCase = true)).onFirst().performClick()
-        c.waitForText("Rank after each round")
+        c.waitForText("Standing")
         c.scrollListTo("Table 1", substring = true)
     }
 

@@ -267,7 +267,11 @@ fun TournamentsScreen(navController: NavHostController) {
                             tabs.forEach { option ->
                                 CompactTab(
                                     selected = tab == option,
-                                    onClick = { tabId = option.ordinal },
+                                    onClick = {
+                                        // A tab that the person chose wins over the jump to Mine when the data arrives.
+                                        StartTab.liveOpened = true
+                                        tabId = option.ordinal
+                                    },
                                     title = stringResource(option.title),
                                     trackingName = option.trackingName,
                                     icon = {

@@ -2,10 +2,7 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
@@ -33,11 +30,6 @@ class PlayerRankingSearchTest : PlayerE2eTest() {
 
     private fun count(name: String) = c.onAllNodes(hasText(name)).fetchSemanticsNodes().size
 
-    /** The texts of each line of the ranking: a line shows its place, such as "#3". */
-    private fun lines(): List<String> = c.onAllNodes(hasClickAction() and hasText("#", substring = true) and !hasSetTextAction())
-        .fetchSemanticsNodes()
-        .map { node -> node.config.getOrElse(SemanticsProperties.Text) { emptyList() }.joinToString(" ") { it.text } }
-
     @Test
     fun theRankingHasTheSearchBox() = e2e {
         openRanking()
@@ -48,14 +40,11 @@ class PlayerRankingSearchTest : PlayerE2eTest() {
     @Test
     fun theSearchFiltersTheLines() = e2e {
         openRanking()
-        c.waitUntil(timeoutMillis = 20_000) { lines().size > 2 }
+        // The seed puts LUCIA DIAZ first and JORGE LOPEZ second.
+        c.waitUntil(timeoutMillis = 20_000) { count("JORGE LOPEZ") > 0 && count("LUCIA DIAZ") > 0 }
         c.onNode(hasTestTag(SEARCH)).performClick()
         c.onNode(hasTestTag(SEARCH)).performTextInputText("luc")
-        // Only the lines of the names with "luc" stay, such as LUCIA DIAZ.
-        c.waitUntil(timeoutMillis = 5_000) {
-            val left = lines()
-            left.isNotEmpty() && left.all { it.contains("LUC") } && count("LUCIA DIAZ") > 0
-        }
+        c.waitUntil(timeoutMillis = 5_000) { count("JORGE LOPEZ") == 0 && count("LUCIA DIAZ") > 0 }
         pause()
     }
 

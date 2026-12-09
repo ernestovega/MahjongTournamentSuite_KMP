@@ -152,6 +152,8 @@ class PlayerHandEntryTest : PlayerE2eTest() {
         start(E2eAccounts.SEATED, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.waitForText("Me")
-        c.scrollListTo("Round 4")
+        // The tournament opens on Me, with the own table of the round in play at the top.
+        c.waitForText("Your table now")
+        c.waitForText("Round 4 - Table", substring = true)
     }
 }
