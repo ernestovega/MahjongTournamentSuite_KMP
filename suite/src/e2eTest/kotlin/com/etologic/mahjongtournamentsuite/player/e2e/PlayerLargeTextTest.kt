@@ -23,7 +23,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
 
     private fun openLive(account: String) {
         start(account, ready = "My tournaments")
-        c.openTournament(LIVE)
+        c.openTournament(LIVE, tab = "Tables")
         c.waitForText("Me")
     }
 

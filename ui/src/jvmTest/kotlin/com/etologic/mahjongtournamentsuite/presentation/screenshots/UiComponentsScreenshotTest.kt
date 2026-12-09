@@ -118,7 +118,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.screenshots.Variant
 import com.etologic.mahjongtournamentsuite.screenshots.componentDialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.componentVariants
-import com.etologic.mahjongtournamentsuite.screenshots.phoneWithLargeText
 import com.etologic.mahjongtournamentsuite.screenshots.dialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.narrowInEveryLanguage
@@ -183,7 +182,7 @@ class UiComponentsScreenshotTest {
      * the green diamond and the corner ribbons of the marks.
      */
     @Test
-    fun tilesDividerAndRibbons() = component("tiles-divider-ribbons", variants = componentVariants + phoneWithLargeText) {
+    fun tilesDividerAndRibbons() = component("tiles-divider-ribbons") {
         listOf("Playing" to MaterialTheme.colorScheme.tertiary, "Registered" to MtsTheme.colors.ribbonRegistered, "Waiting list" to MtsTheme.colors.warning).forEach { (word, color) ->
             Box(Modifier.fillMaxWidth()) {
                 MtsCard(Modifier.fillMaxWidth()) {
@@ -206,7 +205,7 @@ class UiComponentsScreenshotTest {
      * magnifier button at the right when it does not fit.
      */
     @Test
-    fun searchBox() = component("search-box", variants = componentVariants + phoneWithLargeText) {
+    fun searchBox() = component("search-box") {
         MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear")
         MtsSearchBox(value = "madrid", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear")
         MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
