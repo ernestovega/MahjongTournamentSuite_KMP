@@ -73,6 +73,7 @@ import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotAuthReposi
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
+import com.etologic.mahjongtournamentsuite.screenshots.phoneWithLargeText
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores
 import mahjongtournamentsuite.adminapp.generated.resources.best_hands
@@ -99,7 +100,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournamentsPlayerSwitch() = adminScreenshots(
         "tournaments-player-switch",
-        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) },
+        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) } + phoneWithLargeText,
         ready = { waitForText("Madrid Open 2026") },
     ) { nav ->
         CompositionLocalProvider(LocalSuiteAppSwitcher provides {}) { TournamentsScreen(nav) }
@@ -109,7 +110,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournamentsDevMenu() = adminScreenshots(
         "tournaments-dev-menu",
-        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) },
+        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) } + phoneWithLargeText,
         ready = {
             waitForText("Madrid Open 2026")
             val menus = onAllNodes(hasContentDescription("Menu") and hasClickAction())
@@ -136,7 +137,7 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournamentMoreMenu() = adminScreenshots(
         "tournament-more-menu",
-        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) },
+        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) } + phoneWithLargeText,
         ready = {
             waitForText("Madrid Open 2026")
             // On a phone the options are in the three-dots menu of the top bar; on a wide screen in "More".
@@ -378,7 +379,7 @@ class AdminScreensScreenshotTest {
     fun playersMenu() = adminScreenshots(
         "players-menu",
         modules = { adminModules(tournaments = withRegistrations()) },
-        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Phone, dark = false)),
+        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Phone, dark = false)) + phoneWithLargeText,
         ready = {
             waitForText("04010001", substring = true)
             onAllNodesWithContentDescription(adminText("player_actions")).onFirst().performClick()
@@ -391,7 +392,7 @@ class AdminScreensScreenshotTest {
     fun playersTeamEditor() = adminScreenshots(
         "players-team-editor",
         modules = { adminModules(tournaments = withRegistrations()) },
-        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Phone, dark = false)),
+        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Phone, dark = false)) + phoneWithLargeText,
         ready = {
             waitForText("04010001", substring = true)
             onAllNodesWithContentDescription(adminText("edit_team_n", 1)).onFirst().performClick()
@@ -416,7 +417,7 @@ class AdminScreensScreenshotTest {
     fun playersFilters() = adminScreenshots(
         "players-filters",
         modules = { adminModules(tournaments = withRegistrations()) },
-        variants = listOf(Variant(ScreenSize.Phone, dark = false), Variant(ScreenSize.Phone, dark = true)),
+        variants = listOf(Variant(ScreenSize.Phone, dark = false), Variant(ScreenSize.Phone, dark = true)) + phoneWithLargeText,
         ready = {
             waitForText("04010001", substring = true)
             onAllNodes(hasClickAction() and hasText(adminText("players_filters"), ignoreCase = true)).onFirst().performClick()
@@ -542,7 +543,7 @@ class AdminScreensScreenshotTest {
     fun registrationsEditor() = adminScreenshots(
         "registrations-editor",
         modules = { adminModules(role = GlobalUserRole.EDITOR) },
-        variants = listOf(Variant(ScreenSize.Desktop, false), Variant(ScreenSize.Phone, false)),
+        variants = listOf(Variant(ScreenSize.Desktop, false), Variant(ScreenSize.Phone, false)) + phoneWithLargeText,
         ready = {
             waitForText("bs99", substring = true)
             waitForIdle()

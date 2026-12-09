@@ -17,6 +17,7 @@ import com.etologic.mahjongtournamentsuite.screenshots.ScreenSize
 import com.etologic.mahjongtournamentsuite.screenshots.Variant
 import com.etologic.mahjongtournamentsuite.screenshots.narrowInEveryLanguage
 import com.etologic.mahjongtournamentsuite.screenshots.phoneInEveryLanguage
+import com.etologic.mahjongtournamentsuite.screenshots.phoneWithLargeText
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.players
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
@@ -35,7 +36,7 @@ class TopBarLongTitlesScreenshotTest {
     fun topBarLongTitles() = adminScreenshots(
         "components/top-bar-long-titles",
         variants = listOf(Variant(ScreenSize.Phone, dark = false), Variant(ScreenSize.Phone, dark = true)) +
-            phoneInEveryLanguage + narrowInEveryLanguage.filter { it.language == "es" },
+            phoneInEveryLanguage + narrowInEveryLanguage.filter { it.language == "es" } + phoneWithLargeText,
     ) {
         Column {
             // A name a little too long: it only gets smaller.

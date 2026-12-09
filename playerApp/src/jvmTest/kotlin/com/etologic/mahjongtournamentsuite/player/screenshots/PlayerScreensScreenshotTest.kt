@@ -85,6 +85,7 @@ import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.UPCOM
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotRegistrationRepository
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotTournamentRepository
 import com.etologic.mahjongtournamentsuite.screenshots.phoneInEveryLanguage
+import com.etologic.mahjongtournamentsuite.screenshots.phoneWithLargeText
 import kotlinx.coroutines.runBlocking
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_points
@@ -221,7 +222,8 @@ class PlayerScreensScreenshotTest {
     fun tournamentsAdminSwitch() = playerScreenshots(
         "tournaments-admin-switch",
         modules = { playerModules(account = ScreenshotData.playerAccount.copy(roles = setOf(GlobalUserRole.PLAYER, GlobalUserRole.EDITOR))) },
-        variants = listOf(ScreenSize.Phone, ScreenSize.Tablet, ScreenSize.Desktop).flatMap { size -> listOf(Variant(size, false), Variant(size, true)) },
+        variants = listOf(ScreenSize.Phone, ScreenSize.Tablet, ScreenSize.Desktop).flatMap { size -> listOf(Variant(size, false), Variant(size, true)) } +
+            phoneWithLargeText,
         ready = {
             waitForMadridOpen()
             val label = uiText("app_switch_to_admin")
@@ -298,7 +300,8 @@ class PlayerScreensScreenshotTest {
     @Test
     fun tournamentsMoreMenu() = playerScreenshots(
         "tournaments-more-menu",
-        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) } + phoneInEveryLanguage,
+        variants = listOf(ScreenSize.Desktop, ScreenSize.Phone).flatMap { listOf(Variant(it, false), Variant(it, true)) } + phoneInEveryLanguage +
+            phoneWithLargeText,
         ready = {
             waitForMadridOpen()
             val more = playerText("menu_more")
