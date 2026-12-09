@@ -58,8 +58,11 @@ val narrowInEveryLanguage: List<Variant> = otherLanguages.map { Variant(ScreenSi
 /** A phone, light, in each language besides English: the same window as `phone-light.png`, to compare them side by side. */
 val phoneInEveryLanguage: List<Variant> = otherLanguages.map { Variant(ScreenSize.Phone, dark = false, language = it) }
 
-/** Components: phone width, light and dark. Their size does not depend on the window. */
-val componentVariants: List<Variant> = listOf(Variant(ScreenSize.Phone, false), Variant(ScreenSize.Phone, true))
+/**
+ * Components: phone width, light and dark, and the phone with large text. Their size does not depend on the window;
+ * every case is also seen at 150 % and 200 % (Ernesto, 2026-12-09).
+ */
+val componentVariants: List<Variant> = listOf(Variant(ScreenSize.Phone, false), Variant(ScreenSize.Phone, true)) + phoneWithLargeText
 
 /**
  * Dialogs: phone and desktop, light and dark, and a small phone in every other language. A dialog keeps its width on a

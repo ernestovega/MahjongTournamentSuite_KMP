@@ -559,7 +559,10 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
             // On a phone with a big text the three columns of the podium are too narrow: one row per place, from the
             // first to the last (Ernesto, 2026-12-09).
             val asRows = bigText && maxWidth < PodiumRowsMaxWidth
-            Column(Modifier.fillMaxWidth().padding(MtsTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+            Column(
+                Modifier.fillMaxWidth().testTag(if (asRows) PODIUM_ROWS_TAG else PODIUM_TAG).padding(MtsTheme.spacing.md),
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            ) {
                 if (asRows) {
                     ranked.forEachIndexed { index, seatIndex ->
                         if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -580,6 +583,13 @@ private fun SeatsPodium(placed: List<PlacedSeat>, onPlayerClick: (Int) -> Unit) 
         }
     }
 }
+
+/** The ink of the points on the color of a medal: the steps of the podium and the pills of the rows. */
+private val MedalInk = Color.White
+
+/** The test tags of a finished table: the podium in three columns, or one row per place. */
+const val PODIUM_TAG = "seatsPodium"
+const val PODIUM_ROWS_TAG = "seatsPodiumRows"
 
 /** Narrower than this, with a big text, the podium is one row per place. */
 private val PodiumRowsMaxWidth = 600.dp
@@ -652,7 +662,7 @@ private fun PodiumPlace(
                         2 -> MaterialTheme.typography.titleLarge
                         else -> MaterialTheme.typography.titleMedium
                     }.inTextFont().emphasized(),
-                    color = Color.White,
+                    color = MedalInk,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -698,7 +708,7 @@ private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit)
                                 .background(positionColor(place), MaterialTheme.shapes.small)
                                 .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
                             style = pointsStyle,
-                            color = Color.White,
+                            color = MedalInk,
                         )
                     }
                 }

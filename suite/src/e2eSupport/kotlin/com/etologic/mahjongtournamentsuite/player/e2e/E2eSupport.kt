@@ -40,6 +40,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilDoesNotExist
+import androidx.compose.ui.unit.Density
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import com.etologic.mahjongtournamentsuite.SuiteRoot
 import com.etologic.mahjongtournamentsuite.data.session.storedSessionUid
@@ -80,7 +81,10 @@ class PlayerApp {
     private var shown by mutableStateOf(false)
 
     /** Runs [block] with a clean app pointed at the local backend. A failure adds the texts on the screen. */
-    fun runTest(block: () -> Unit) {
+    fun runTest(block: () -> Unit) = runTest(fontScale = 1f, block = block)
+
+    /** Runs [block] with the text of the system at [fontScale] (2 = the 200 % of the largest text of Android and iOS). */
+    fun runTest(fontScale: Float, block: () -> Unit) {
         // Without a backend (the normal test run) the end-to-end tests do nothing.
         if (E2ePlatform.backendUrl == null) return
         E2ePlatform.resetAppState()
@@ -89,15 +93,16 @@ class PlayerApp {
         val screen = E2ePlatform.screen(tablet = false)
         var failure: Throwable? = null
         try {
-            runOnScreen(screen, block) { failure = it }
+            runOnScreen(screen, fontScale, block) { failure = it }
         } catch (error: IllegalStateException) {
             // Removing the app after a failed test can make the navigation library fail too, which hides the failure.
             throw failure ?: error
         }
     }
 
-    private fun runOnScreen(screen: E2ePlatform.Screen, block: () -> Unit, onFailure: (Throwable) -> Unit) {
-        runSkikoComposeUiTest(size = screen.size, density = screen.density, testTimeout = 30.minutes) {
+    private fun runOnScreen(screen: E2ePlatform.Screen, fontScale: Float, block: () -> Unit, onFailure: (Throwable) -> Unit) {
+        val density = Density(screen.density.density, fontScale)
+        runSkikoComposeUiTest(size = screen.size, density = density, testTimeout = 30.minutes) {
             compose = this
             setContent {
                 if (shown) {
@@ -332,6 +337,9 @@ abstract class PlayerE2eTest {
     /** Runs a test: a clean app, the local backend, and the screen in the message of a failure. */
     protected fun e2e(block: () -> Unit) = app.runTest(block)
 
+    /** Runs a test as [e2e] with the largest text of the system (200 %), as Android and iOS allow. */
+    protected fun e2eLargeText(block: () -> Unit) = app.runTest(fontScale = LARGE_TEXT_E2E_SCALE, block = block)
+
     /** Starts the app with a saved session of the account. [ready] is a text that shows when the first screen has loaded. */
     protected fun start(email: String, ready: String = "Test - Live ongoing tournament") {
         app.signInThroughFile(email)
@@ -376,7 +384,9 @@ fun ComposeUiTest.scrollListTo(text: String, substring: Boolean = false) {
  * so the players are found by their tag, in the order of the dialog.
  */
 fun ComposeUiTest.pickPlayer(index: Int) {
-    onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].performClick()
+    // With a big text the choices are taller than the dialog: the choice is scrolled into view first, or the tap lands
+    // outside the dialog and closes it.
+    onAllNodesWithTag(PLAYER_CHOICE_TAG)[index].apply { scrollToIfHidden() }.performClick()
 }
 
 /** Presses the last button with this text. A dialog is the last one in the tree, so this reaches its button, not the page's. */
@@ -395,7 +405,7 @@ fun ComposeUiTest.typeHandScore(score: String) {
         return
     }
     score.forEach { key ->
-        onAllNodes(hasText(key.toString()) and hasClickAction() and hasAnyAncestor(numpad))[0].performClick()
+        onAllNodes(hasText(key.toString()) and hasClickAction() and hasAnyAncestor(numpad))[0].apply { scrollToIfHidden() }.performClick()
         waitForIdle()
     }
 }
@@ -411,3 +421,6 @@ fun ComposeUiTest.pressBack() {
 fun onlyWithBackend(block: () -> Unit) {
     if (E2ePlatform.backendUrl != null) block()
 }
+
+/** The largest text of the system that the tests use: 200 %, the largest of Android and about the largest of iOS. */
+const val LARGE_TEXT_E2E_SCALE = 2f
