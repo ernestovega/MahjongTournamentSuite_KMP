@@ -8,11 +8,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -228,6 +228,9 @@ class RegistrationActionsUiTest {
         waitForIdle()
     }
 
+    /** A button of the dialog that asks where a change of the food restrictions goes, never the one of the form under it. */
+    private fun ComposeUiTest.dialogButton(text: String) = onNode(hasText(text) and hasClickAction() and hasAnyAncestor(hasTestTag(FOOD_SCOPE_TAG)))
+
     private fun ComposeUiTest.field(label: String) = onNode(hasSetTextAction() and hasText(label, substring = true))
 
     @Test
@@ -267,10 +270,10 @@ class RegistrationActionsUiTest {
         onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t").assertDoesNotExist()
         onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t3").assertDoesNotExist()
         // Save waits for the choice.
-        onAllNodes(hasText("Save") and hasClickAction()).onLast().assertIsNotEnabled()
+        dialogButton("Save").assertIsNotEnabled()
         onNodeWithTag(FOOD_SCOPE_ONLY_HERE_TAG).performClick()
         onNodeWithTag("$FOOD_SCOPE_TOURNAMENT_TAG-t2").performScrollTo().performClick()
-        onAllNodes(hasText("Save") and hasClickAction()).onLast().performScrollTo().performClick()
+        dialogButton("Save").performScrollTo().performClick()
         waitUntil(timeoutMillis = 5_000) { copies.isNotEmpty() }
         assertEquals(listOf("food:Vegan:true:only-here"), repository.calls)
         assertEquals(listOf("Vegan:false:[t2]"), copies)
@@ -287,15 +290,17 @@ class RegistrationActionsUiTest {
         click("Save")
         waitForTag(FOOD_SCOPE_TAG)
         onNodeWithTag(FOOD_SCOPE_PROFILE_TAG).performClick()
-        onAllNodes(hasText("Cancel") and hasClickAction()).onLast().performScrollTo().performClick()
+        dialogButton("Cancel").performScrollTo().performClick()
         waitForIdle()
         onNodeWithTag(FOOD_SCOPE_TAG).assertDoesNotExist()
         assertEquals(emptyList(), repository.calls)
-        // The form is there again: the person saves, and now it keeps them in its profile too.
+        // The form is there again: the person saves, and now it keeps them in its profile too. A button ignores a second
+        // press within 500 ms of the real time.
+        Thread.sleep(600)
         click("Save")
         waitForTag(FOOD_SCOPE_TAG)
         onNodeWithTag(FOOD_SCOPE_PROFILE_TAG).performClick()
-        onAllNodes(hasText("Save") and hasClickAction()).onLast().performScrollTo().performClick()
+        dialogButton("Save").performScrollTo().performClick()
         waitUntil(timeoutMillis = 5_000) { repository.calls.isNotEmpty() }
         assertEquals(listOf("food:Vegan:true"), repository.calls)
     }
@@ -521,7 +526,7 @@ class RegistrationActionsUiTest {
         onNodeWithTag("registration-submit").scrollToAndClick()
         waitForTag(FOOD_SCOPE_TAG)
         onNodeWithTag(FOOD_SCOPE_ONLY_HERE_TAG).performClick()
-        onAllNodes(hasText("Save") and hasClickAction()).onLast().performScrollTo().performClick()
+        dialogButton("Save").performScrollTo().performClick()
         waitFor("You are number 3 on the waiting list")
         assertEquals(listOf("account:10990004", "register:10990004:Celiac, no pork:only-here"), repository.calls)
     }

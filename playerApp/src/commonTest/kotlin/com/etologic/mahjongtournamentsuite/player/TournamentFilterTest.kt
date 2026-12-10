@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -34,6 +35,18 @@ class TournamentFilterTest {
         assertFalse(filter.accepts(teams, TournamentStatus.FINISHED))
         assertFalse(TournamentFilter(status = TournamentStatus.IN_PROGRESS).accepts(open, TournamentStatus.FINISHED))
         assertFalse(filter.accepts(open, TournamentStatus.UPCOMING))
+    }
+
+    /** The one search box of the list (2026-12-09): every word must be in the name, the short name, the city or the venue. */
+    @Test
+    fun theSearchFindsEveryWordInTheNameTheCityOrTheVenueInAnyOrder() {
+        val open = tournament("a", name = "Riichi Open").copy(hostCity = "Madrid", venue = TournamentVenue(name = "Hotel Puerta"))
+        assertTrue(TournamentFilter(query = "madrid open").accepts(open, null))
+        assertTrue(TournamentFilter(query = "  PUERTA   riichi ").accepts(open, null))
+        assertFalse(TournamentFilter(query = "madrid barcelona").accepts(open, null))
+        // A bar in the search does not break the saved state.
+        val withBar = TournamentFilter(query = "a|b")
+        assertEquals(TournamentFilter(query = "a b"), TournamentFilter.decode(withBar.encode()))
     }
 
     @Test
