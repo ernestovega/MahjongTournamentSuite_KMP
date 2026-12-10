@@ -130,12 +130,14 @@ class TeamStatisticsTabUiTest {
     fun theMembersAreSortedByPointsAndATapOpensThePlayer() = show({ opened ->
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Members")).fetchSemanticsNodes().isNotEmpty() }
         // The names come from the EMA registry; these slots have none, so they show their numbers.
-        val members = onAllNodesWithText("Points ", substring = true).fetchSemanticsNodes()
+        // Each member has its numbers in three small cells: label and value (Ernesto, 10-dic-2026).
+        val members = onAllNodesWithText("Player ", substring = true).fetchSemanticsNodes()
             .mapNotNull { node -> node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } }
-        assertEquals(listOf("Player 2, Points 4  ·  Score 48  ·  Win rate 100%", "Player 1, Points 1  ·  Score -16  ·  Win rate 0%"), members)
+            .filter { "Win rate" in it }
+        assertEquals(listOf("Player 2, Points, 4, Score, 48, Win rate, 100%", "Player 1, Points, 1, Score, -16, Win rate, 0%"), members)
         onNodeWithText("The statistics add up the tables of every player of the team.").performScrollTo().assertExists()
 
-        onNodeWithText("Points 4  ·  Score 48", substring = true).performScrollTo().performClick()
+        onNode(hasText("Player 2") and hasText("Win rate", substring = true)).performScrollTo().performClick()
         assertEquals(listOf(2), opened)
     })
 

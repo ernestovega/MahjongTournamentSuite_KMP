@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -471,17 +472,21 @@ private fun MyTournamentMark.label(status: TournamentStatus?): StringResource = 
     MyTournamentMark.WAITING -> Res.string.tournament_mark_waiting
 }
 
+/** The logo of a tournament card with big letters: it grows with them, half as much as they do (Ernesto, 10-dic-2026). */
+@Composable
+private fun largeLogoSize(): Dp = CardLogoSize * (1f + (LocalDensity.current.fontScale.coerceAtLeast(1f) - 1f) / 2f)
+
 /** The logo of the tournament. A neutral box with a trophy shows while the tournament has no logo. */
 @Composable
-private fun TournamentLogo(tournament: Tournament) {
+private fun TournamentLogo(tournament: Tournament, size: Dp = CardLogoSize) {
     val shape = MaterialTheme.shapes.medium
-    val modifier = Modifier.size(CardLogoSize).clip(shape)
+    val modifier = Modifier.size(size).clip(shape)
     if (tournament.associationLogoUrl.isNullOrBlank()) {
         Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
             Icon(
                 Icons.Default.EmojiEvents,
                 contentDescription = null,
-                Modifier.size(44.dp),
+                Modifier.size(size * 0.55f),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -518,38 +523,74 @@ internal fun TournamentCard(
                 // With big letters the text goes under the ribbon, at the full width, and overlaps it a little (Ernesto,
                 // 2026-12-07). Else it goes beside the ribbon: the status keeps clear of its band, the name a bit less and
                 // the dates not at all.
-                val under = markText != null && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+                val large = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+                val under = markText != null && large
                 val beside = if (under) 0.dp else ribbonSide
                 val underTop = ribbonSide * 0.3f
-                // Under the ribbon the status ends where the band starts at the height of its line, so it stays whole.
-                val statusEnd = if (under) maxOf(0.dp, mtsCornerRibbonReach(markText, CardPadding + underTop) - CardPadding) else beside * 0.62f
-                Row(Modifier.padding(top = if (under) underTop else 0.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TournamentLogo(tournament)
-                    // Three lines: the status, the name and the dates (Ernesto, 17-nov). The status and the name have the same size.
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CardHeaderSpacing)) {
-                        if (status != null) {
-                            Box(Modifier.padding(end = statusEnd)) { StatusChip(status) }
+                val datesLine: @Composable () -> Unit = {
+                    if (dates != null || tournament.hostCountry.isNotBlank()) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (dates != null) {
+                                Text(dates, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            if (tournament.hostCountry.isNotBlank()) {
+                                CountryFlag(code = tournament.hostCountry, contentDescription = tournament.hostCountry)
+                            }
                         }
+                    }
+                }
+                if (large) {
+                    // With big letters the logo, a bit bigger, goes beside the status, and the name and the dates take the
+                    // whole width under them instead of a narrow column beside the logo (Ernesto, 10-dic-2026).
+                    // The status goes at the foot of the logo, below the band of the ribbon, or under the logo when it
+                    // does not fit beside it: its words are never cut.
+                    val logoSize = largeLogoSize()
+                    val top = if (under) underTop else 0.dp
+                    val statusClear = if (markText != null) maxOf(0.dp, mtsCornerRibbonReach(markText, CardPadding + top + logoSize / 2) - CardPadding) else 0.dp
+                    Row(Modifier.padding(top = top), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FlowRow(
+                            Modifier.weight(1f),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                        ) {
+                            TournamentLogo(tournament, logoSize)
+                            if (status != null) Box(Modifier.align(Alignment.Bottom).padding(end = statusClear)) { StatusChip(status) }
+                        }
+                        if (standing != null && markText == null) StandingBadges(standing)
+                    }
+                    // The name keeps clear of the band of the ribbon where its first line is.
+                    val nameDepth = CardPadding + top + logoSize + MtsTheme.spacing.md
+                    val nameEnd = if (markText != null) maxOf(0.dp, mtsCornerRibbonReach(markText, nameDepth) - CardPadding) else 0.dp
+                    Column(verticalArrangement = Arrangement.spacedBy(CardHeaderSpacing)) {
                         Text(
                             tournament.name,
-                            Modifier.padding(end = beside * 0.3f),
+                            Modifier.padding(end = nameEnd),
                             style = MtsTheme.typography.cardHeadline.emphasized(),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (dates != null || tournament.hostCountry.isNotBlank()) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (dates != null) {
-                                    Text(dates, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                                }
-                                if (tournament.hostCountry.isNotBlank()) {
-                                    CountryFlag(code = tournament.hostCountry, contentDescription = tournament.hostCountry)
-                                }
-                            }
-                        }
+                        datesLine()
                     }
-                    // The places of the player are at the top right, one line for each. With a ribbon they go under it.
-                    if (standing != null && markText == null) StandingBadges(standing)
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TournamentLogo(tournament)
+                        // Three lines: the status, the name and the dates (Ernesto, 17-nov). The status and the name have the same size.
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CardHeaderSpacing)) {
+                            if (status != null) {
+                                Box(Modifier.padding(end = beside * 0.62f)) { StatusChip(status) }
+                            }
+                            Text(
+                                tournament.name,
+                                Modifier.padding(end = beside * 0.3f),
+                                style = MtsTheme.typography.cardHeadline.emphasized(),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            datesLine()
+                        }
+                        // The places of the player are at the top right, one line for each. With a ribbon they go under it.
+                        if (standing != null && markText == null) StandingBadges(standing)
+                    }
                 }
                 if (standing != null && markText != null) StandingBadges(standing, Modifier.align(Alignment.End))
                 // A tournament before its draw shows its registrations. The button opens its registrations (the Players tab).

@@ -2,29 +2,25 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.MenuChoiceButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.filter_all_rounds
-import mahjongtournamentsuite.playerapp.generated.resources.filter_all_statuses
 import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
-import mahjongtournamentsuite.playerapp.generated.resources.filter_round
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
-import mahjongtournamentsuite.playerapp.generated.resources.filter_status
 import mahjongtournamentsuite.playerapp.generated.resources.round_n
 import mahjongtournamentsuite.playerapp.generated.resources.status_finished
+import mahjongtournamentsuite.playerapp.generated.resources.table_filter_all_rounds
+import mahjongtournamentsuite.playerapp.generated.resources.table_filter_all_statuses
 import mahjongtournamentsuite.playerapp.generated.resources.table_status_not_started
 import mahjongtournamentsuite.playerapp.generated.resources.table_status_playing
 import org.jetbrains.compose.resources.StringResource
@@ -115,33 +111,35 @@ internal fun TableFilterBar(
             tag = TABLE_SEARCH_TAG,
             onClear = { onChange(TableFilter()) },
         )
-        FieldTitlesAbove {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val allRounds = stringResource(Res.string.filter_all_rounds)
-                val roundOptions = rounds.map { it to stringResource(Res.string.round_n, it) }
-                SelectField(
-                    label = stringResource(Res.string.filter_round),
-                    options = listOf(0 to allRounds) + roundOptions,
-                    selected = filter.round ?: 0,
-                    onSelect = { onChange(filter.copy(round = it.takeIf { round -> round > 0 })) },
-                    modifier = Modifier.weight(1f),
-                    compact = false,
-                )
-                val allStatuses = stringResource(Res.string.filter_all_statuses)
-                // Each status has the color of the header of its table cards, in the menu and in the field.
-                val statusOptions = TableStatus.entries.map { SelectOption(it.name, stringResource(it.label), color = it.color()) }
-                SelectField(
-                    label = stringResource(Res.string.filter_status),
-                    options = listOf(SelectOption("", allStatuses)) + statusOptions,
-                    selected = filter.status?.name.orEmpty(),
-                    onSelect = { name -> onChange(filter.copy(status = TableStatus.entries.firstOrNull { it.name == name })) },
-                    modifier = Modifier.weight(1f),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = filter.status?.color() ?: Color.Unspecified),
-                )
-            }
+        // Two buttons that open their list, as the round of the ranking: no field boxes with titles above them, which
+        // looked heavy (Ernesto, 10-dic-2026). Each button says what it chooses: "All rounds", "Round 4", "Playing"…
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val roundOptions = listOf(SelectOption(0, stringResource(Res.string.table_filter_all_rounds))) +
+                rounds.map { SelectOption(it, stringResource(Res.string.round_n, it)) }
+            MenuChoiceButton(
+                options = roundOptions,
+                selected = filter.round ?: 0,
+                onSelect = { onChange(filter.copy(round = it.takeIf { round -> round > 0 })) },
+                tag = TABLE_ROUND_FILTER_TAG,
+            )
+            // Each status has the color of the header of its table cards, in the menu.
+            val statusOptions = listOf(SelectOption("", stringResource(Res.string.table_filter_all_statuses))) +
+                TableStatus.entries.map { SelectOption(it.name, stringResource(it.label), color = it.color()) }
+            MenuChoiceButton(
+                options = statusOptions,
+                selected = filter.status?.name.orEmpty(),
+                onSelect = { name -> onChange(filter.copy(status = TableStatus.entries.firstOrNull { it.name == name })) },
+                tag = TABLE_STATUS_FILTER_TAG,
+            )
         }
     }
 }
+
+/** The test tag of the button that chooses the round of the table list. */
+internal const val TABLE_ROUND_FILTER_TAG = "table-round-filter"
+
+/** The test tag of the button that chooses the status of the tables of the list. */
+internal const val TABLE_STATUS_FILTER_TAG = "table-status-filter"
 
 /** The test tag of the search field of the table list. */
 internal const val TABLE_SEARCH_TAG = "table-search"

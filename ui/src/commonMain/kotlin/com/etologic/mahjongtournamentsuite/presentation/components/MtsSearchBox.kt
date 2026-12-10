@@ -55,8 +55,11 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 /** The padding of a button of the search row that shows only an icon: the magnifier and FILTERS. */
 val MtsSearchBoxIconButtonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
 
-/** The size of the icon of a button of the search row that shows only an icon. */
-val MtsSearchBoxIconSize = 24.dp
+/**
+ * The size of the icon of a button of the search row that shows only an icon. It grows with the letters, but it stays
+ * clear of the edges of its button (Ernesto, 10-dic-2026).
+ */
+val MtsSearchBoxIconSize = 20.dp
 
 /**
  * The one search field of both apps (Ernesto, 2026-12-06/07).

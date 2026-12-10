@@ -232,6 +232,8 @@
     <string name="round_clock_over">Die Spielzeit ist abgelaufen.</string>
     <string name="filter_round">Runde</string>
     <string name="filter_all_rounds">Alle</string>
+    <string name="table_filter_all_rounds">Alle Runden</string>
+    <string name="table_filter_all_statuses">Alle Status</string>
     <string name="table_status_not_started">Nicht begonnen</string>
     <string name="table_status_playing">Läuft</string>
     <string name="tables_no_match">Kein Tisch passt zu den Filtern</string>

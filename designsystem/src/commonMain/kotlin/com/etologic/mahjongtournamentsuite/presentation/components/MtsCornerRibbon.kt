@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -28,6 +30,9 @@ import kotlin.math.sqrt
 
 /** The letters of a ribbon grow with the system text up to this many times: bigger, the band would cover the card. */
 private const val RibbonMaxTextScale = 1.2f
+
+/** The width of the band beyond the height of its text: room for the lines along its edges and their diamonds. */
+private val RibbonBandPadding = 13.dp
 
 /** How far the ends of the ribbon stick out past the top and the right edges of the card. */
 private val RibbonOverhang = 6.dp
@@ -70,7 +75,7 @@ fun mtsCornerRibbonReach(text: String, depth: Dp): Dp {
     val density = LocalDensity.current
     val label = remember(text) { text.uppercase() }
     val height = remember(label, style, density) { with(density) { measurer.measure(label, style, maxLines = 1, softWrap = false).size.height.toDp() } }
-    val half = (height + 9.dp) / sqrt(2f)
+    val half = (height + RibbonBandPadding) / sqrt(2f)
     return maxOf(0.dp, side * 0.6f + half - depth)
 }
 
@@ -79,7 +84,8 @@ fun mtsCornerRibbonReach(text: String, depth: Dp): Dp {
  * the user (Ernesto, 2026-12-06/07). Put it over the card, aligned `TopEnd` in a box of the size of the card
  * (`Modifier.matchParentSize()`): it never changes the size of the card. Its ends stick out a little past the top and the
  * right edges and fold behind the card (two darker triangles). It casts a soft shadow on the card and has two fine white
- * lines along its edges.
+ * lines along its edges, drawn like [MtsDivider]: they fade out at the ends and have a diamond between two dots in the
+ * middle (Ernesto, 10-dic-2026).
  */
 @Composable
 fun MtsCornerRibbon(text: String, color: Color, modifier: Modifier = Modifier) {
@@ -98,7 +104,7 @@ fun MtsCornerRibbon(text: String, color: Color, modifier: Modifier = Modifier) {
         Canvas(Modifier.matchParentSize()) {
             val over = RibbonOverhang.toPx()
             val c = 0.6f * side.toPx()
-            val half = (textLayout.size.height + 9.dp.toPx()) / sqrt(2f)
+            val half = (textLayout.size.height + RibbonBandPadding.toPx()) / sqrt(2f)
             val right = size.width - over
             val top = over
 
@@ -120,10 +126,23 @@ fun MtsCornerRibbon(text: String, color: Color, modifier: Modifier = Modifier) {
                 }
             }
             drawPath(band, color)
-            // Two fine lines along the edges, inside the ribbon.
+            // Two fine lines along the edges, inside the ribbon, like the dividers of the app.
             val inset = 2.6f * density * sqrt(2f)
+            val line = Color.White.copy(alpha = 0.8f)
             for (u in listOf(c - half + inset, c + half - inset)) {
-                drawLine(Color.White.copy(alpha = 0.7f), pt(u + over, -over), pt(-over, u + over), strokeWidth = 0.9f * density)
+                val start = pt(u + over, -over)
+                val end = pt(-over, u + over)
+                val middle = Offset((start.x + end.x) / 2, (start.y + end.y) / 2)
+                val length = (end - start).getDistance()
+                val along = (end - start) / length
+                val gap = 6 * density
+                drawLine(Brush.linearGradient(listOf(Color.Transparent, line), start, middle), start, middle - along * gap, strokeWidth = density)
+                drawLine(Brush.linearGradient(listOf(line, Color.Transparent), middle, end), middle + along * gap, end, strokeWidth = density)
+                // The line goes at 45 degrees, so a square with straight sides is a diamond on it.
+                val d = 1.8f * density
+                drawRect(Color.White, Offset(middle.x - d, middle.y - d), Size(2 * d, 2 * d))
+                drawCircle(line, 1.1f * density, middle - along * (gap + 2.5f * density))
+                drawCircle(line, 1.1f * density, middle + along * (gap + 2.5f * density))
             }
             val centre = pt(c / 2, c / 2)
             rotate(45f, centre) {

@@ -232,6 +232,8 @@
     <string name="round_clock_over">The match time is over.</string>
     <string name="filter_round">Round</string>
     <string name="filter_all_rounds">All</string>
+    <string name="table_filter_all_rounds">All rounds</string>
+    <string name="table_filter_all_statuses">All statuses</string>
     <string name="table_status_not_started">Not started</string>
     <string name="table_status_playing">Playing</string>
     <string name="tables_no_match">No table matches the filters</string>

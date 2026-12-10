@@ -10,15 +10,17 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -47,13 +49,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
@@ -69,11 +79,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.label
@@ -85,15 +95,14 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
+import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
-import mahjongtournamentsuite.playerapp.generated.resources.players_search_empty
-import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
-import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
 import mahjongtournamentsuite.playerapp.generated.resources.jump_to_me
+import mahjongtournamentsuite.playerapp.generated.resources.players_search_empty
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_before_start
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hand_scores
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_best_hands
@@ -115,11 +124,8 @@ import mahjongtournamentsuite.playerapp.generated.resources.ranking_title_now
 import mahjongtournamentsuite.playerapp.generated.resources.scope_me
 import mahjongtournamentsuite.playerapp.generated.resources.scope_players
 import mahjongtournamentsuite.playerapp.generated.resources.stats_round_table
-import mahjongtournamentsuite.playerapp.generated.resources.team_member_points
-import mahjongtournamentsuite.playerapp.generated.resources.team_member_score
 import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
@@ -313,7 +319,6 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         emptyIcon = if (hiddenFrom != null) Icons.Default.VisibilityOff else Icons.Default.Leaderboard,
         onPlayerClick = onPlayerClick,
         onTeamClick = onTeamClick,
-        columnTitles = kind == RankingKind.PLAYERS || kind == RankingKind.TEAMS,
         // A swipe on the list goes to the previous or the next ranking, as the arrows do.
         onSwipe = if (kinds.size > 1) ({ step -> chosen = kinds[(kinds.indexOf(kind) + step + kinds.size) % kinds.size] }) else null,
         // The choice of the round shows once a round has a ranking. Share needs lines to share.
@@ -358,8 +363,6 @@ private fun RankingRows(
     /** The button that chooses the ranking of now or of a past round. Null before any round has a ranking. */
     roundButton: (@Composable () -> Unit)? = null,
     onShare: (() -> Unit)? = null,
-    /** The lines have two numbers, points and score, that get their titles above the first line. */
-    columnTitles: Boolean = false,
 ) {
     if (rows.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -374,8 +377,8 @@ private fun RankingRows(
     ShowTabsAtTop(listState)
     val scope = rememberCoroutineScope()
     val myIndex = visible.indexOfFirst { it.mine }
-    // The lines start after the controls and, for the players and the teams, the titles of the columns.
-    val firstLine = if (columnTitles) 2 else 1
+    // The lines start after the controls.
+    val firstLine = 1
     Column {
         tabs()
         // On a phone the lines are narrow: less space around the position and the points, so the names keep more width.
@@ -392,15 +395,17 @@ private fun RankingRows(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         val jumpToMe = stringResource(Res.string.jump_to_me)
                         if (myIndex >= 0) {
+                            // No outline and no fill, so nothing rounds or cuts its text: it grows with the letters
+                            // (Ernesto, 10-dic-2026).
                             Column(
-                                Modifier.width(44.dp).height(44.dp)
-                                    .clip(MaterialTheme.shapes.medium)
+                                Modifier.widthIn(min = 44.dp).heightIn(min = 44.dp)
                                     .clickable { scope.launch { listState.animateScrollToItem(myIndex + firstLine) } }
-                                    .semantics { contentDescription = jumpToMe },
+                                    .semantics { contentDescription = jumpToMe }
+                                    .padding(horizontal = MtsTheme.spacing.xs),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center,
                             ) {
-                                Icon(Icons.Default.MyLocation, contentDescription = null, Modifier.size(20.dp), tint = MtsTheme.colors.link)
+                                Icon(Icons.Default.MyLocation, contentDescription = null, Modifier.size(20.dp.withTextScale()), tint = MtsTheme.colors.link)
                                 Text(stringResource(Res.string.scope_me), style = MaterialTheme.typography.labelMedium, color = MtsTheme.colors.link, maxLines = 1)
                             }
                         }
@@ -418,10 +423,6 @@ private fun RankingRows(
                             onShare?.let { RankingShareButton(showLabel = !narrow, onClick = it) }
                         }
                     }
-                }
-                // The two numbers of the players and the teams get their titles, over their columns.
-                if (columnTitles) {
-                    item(key = "column-titles") { RankingColumnTitles(narrow, arrow = visible.any { it.teamId != null }) }
                 }
                 if (visible.isEmpty()) {
                     item(key = "no-match") {
@@ -494,34 +495,18 @@ private fun RankingPlaceTag(row: RankingRow) {
     }
 }
 
-/** The photo of a player in a ranking line: big enough to know the face (Ernesto, 2026-12-09). */
-private val RankingPhotoSize = 48.dp
+/**
+ * The photo of a player in a ranking line: big enough to know the face (Ernesto, 2026-12-09). It grows with the letters,
+ * half as much as they do, so the name keeps its width (Ernesto, 10-dic-2026).
+ */
+@Composable
+private fun rankingPhotoSize(): Dp = 48.dp * (1f + (LocalDensity.current.fontScale.coerceAtLeast(1f) - 1f) / 2f)
 
 /** The space between the parts of a ranking line. */
 private fun rankingGap(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
 
 /** The space at the sides of a ranking line. */
 private fun rankingEdge(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
-
-/**
- * The titles of the two numbers of the players and the teams, above the first line and at its end, one over the other
- * like the numbers: the points, big, and under them the score, small (Ernesto, B6 of the review for older players).
- */
-@Composable
-private fun RankingColumnTitles(narrow: Boolean, arrow: Boolean) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = rankingEdge(narrow)).testTag(RANKING_COLUMN_TITLES_TAG),
-        horizontalArrangement = Arrangement.spacedBy(rankingGap(narrow), Alignment.End),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        Column(horizontalAlignment = Alignment.End) {
-            Text(stringResource(Res.string.team_member_points), style = MaterialTheme.typography.labelMedium, color = color)
-            Text(stringResource(Res.string.team_member_score), style = MaterialTheme.typography.labelSmall, color = color)
-        }
-        if (arrow) Spacer(Modifier.width(24.dp.withTextScale()))
-    }
-}
 
 /**
  * The content of a ranking line: the photo, the name and, at the end, the main number (the points) big and without a
@@ -539,7 +524,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
     ) {
         // The place of a card is on its edge ([RankingPlaceTag]), and so is the flag. A team has no photo and no flag.
         if (row.playerId != null) {
-            PlayerPhoto(row.photoUrl, row.title, size = RankingPhotoSize)
+            PlayerPhoto(row.photoUrl, row.title, size = rankingPhotoSize())
         }
         Column(Modifier.weight(1f)) {
             // The names of the players are always bold, in up to two lines with no word cut, so they can be told apart
@@ -583,8 +568,6 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
 /** The search box of the ranking. */
 const val RANKING_SEARCH_TAG = "ranking-search"
 
-const val RANKING_COLUMN_TITLES_TAG = "ranking-column-titles"
-
 /** The test tag of the arrow that shows the previous ranking. */
 const val RANKING_PREVIOUS_TAG = "ranking-previous"
 
@@ -615,15 +598,25 @@ private fun RankingKindStepper(kinds: List<RankingKind>, selected: RankingKind, 
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    RankingKindIcon(selected)
-                    Text(
-                        stringResource(selected.title),
-                        style = MaterialTheme.typography.titleMedium.emphasized(),
-                        color = colors.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                // The icon goes inside the text, before its first word: with big letters the name takes two lines and the
+                // icon stays next to it, not at the far side of the card (Ernesto, 10-dic-2026).
+                val title = stringResource(selected.title)
+                Text(
+                    buildAnnotatedString {
+                        appendInlineContent(RANKING_KIND_ICON, "*")
+                        append(" ")
+                        append(title)
+                    },
+                    modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
+                    style = MaterialTheme.typography.titleMedium.emphasized(),
+                    color = colors.onSurface,
+                    textAlign = TextAlign.Center,
+                    inlineContent = mapOf(
+                        RANKING_KIND_ICON to InlineTextContent(Placeholder(1.3.em, 1.3.em, PlaceholderVerticalAlign.TextCenter)) {
+                            RankingKindIcon(selected, Modifier.fillMaxSize())
+                        },
+                    ),
+                )
                 // One dot for each ranking, the shown one in green: how many there are and where this one is.
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     kinds.forEach { kind ->
@@ -641,17 +634,18 @@ private fun RankingKindStepper(kinds: List<RankingKind>, selected: RankingKind, 
     }
 }
 
-/** The icon of a ranking, in the color of the text so it does not stand out. */
+private const val RANKING_KIND_ICON = "ranking-kind-icon"
+
+/** The icon of a ranking, in color (Ernesto, 10-dic-2026): the colored chicken and the gold of the first place. */
 @Composable
-private fun RankingKindIcon(kind: RankingKind) {
-    val size = 20.dp.withTextScale()
+private fun RankingKindIcon(kind: RankingKind, modifier: Modifier) {
     when (kind) {
-        RankingKind.PLAYERS -> Icon(Icons.Default.People, contentDescription = null, Modifier.size(size))
-        RankingKind.TEAMS -> Icon(Icons.Default.Groups, contentDescription = null, Modifier.size(size))
-        RankingKind.CHICKEN -> Icon(painterResource(Res.drawable.icon_chicken_mono), contentDescription = null, Modifier.size(size))
-        RankingKind.BEST -> BestHandIcon(size = size, contentDescription = null)
-        RankingKind.TABLE_SCORE -> BestTableScoreIcon(size = size, contentDescription = null)
-        RankingKind.HAND_SCORE -> BestHandScoreIcon(size = size, contentDescription = null)
+        RankingKind.PLAYERS -> Icon(Icons.Default.People, contentDescription = null, modifier, tint = MtsTheme.colors.link)
+        RankingKind.TEAMS -> Icon(Icons.Default.Groups, contentDescription = null, modifier, tint = MtsTheme.colors.link)
+        RankingKind.CHICKEN -> ChickenIcon(modifier = modifier)
+        RankingKind.BEST -> BestHandIcon(place = 1, modifier = modifier, contentDescription = null)
+        RankingKind.TABLE_SCORE -> BestTableScoreIcon(place = 1, modifier = modifier, contentDescription = null)
+        RankingKind.HAND_SCORE -> BestHandScoreIcon(place = 1, modifier = modifier, contentDescription = null)
     }
 }
 

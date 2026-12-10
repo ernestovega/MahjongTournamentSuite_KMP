@@ -444,6 +444,14 @@ class PlayerScreensScreenshotTest {
         TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1))
     }
 
+    /** The members of a team, each one with its points, score and win rate in three small cells. */
+    @Test
+    fun tournamentTeamMembers() = playerScreenshots("tournament-team-members", ready = {
+        waitForText(playerText("team_members"))
+        onAllNodesWithText(playerText("team_member_win_rate"))[3].performScrollTo()
+        waitForIdle()
+    }) { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1)) }
+
     /** The statistics of the tournament, opened from the end of Info. */
     @Test
     fun tournamentStatistics() = playerScreenshots("tournament-statistics", ready = { waitForText(uiText("stats_totals")) }) { nav ->

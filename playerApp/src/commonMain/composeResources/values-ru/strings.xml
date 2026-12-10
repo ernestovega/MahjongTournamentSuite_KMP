@@ -238,6 +238,8 @@
     <string name="round_clock_over">Время игры вышло.</string>
     <string name="filter_round">Раунд</string>
     <string name="filter_all_rounds">Все</string>
+    <string name="table_filter_all_rounds">Все раунды</string>
+    <string name="table_filter_all_statuses">Все статусы</string>
     <string name="table_status_not_started">Не начат</string>
     <string name="table_status_playing">Идёт игра</string>
     <string name="tables_no_match">Нет столов по этим фильтрам</string>

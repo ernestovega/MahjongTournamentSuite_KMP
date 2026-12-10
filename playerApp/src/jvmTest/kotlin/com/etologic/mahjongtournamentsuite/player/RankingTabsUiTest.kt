@@ -132,16 +132,6 @@ class RankingTabsUiTest {
         rule.onNodeWithText("Round 3 - Table 4").assertIsDisplayed()
     }
 
-    @Test
-    fun thePointsAndTheScoreHaveTheirColumnTitlesOnlyInThePlayersAndTheTeams() {
-        show(view(teams = true, chicken = true, best = false))
-        rule.onNodeWithTag(RANKING_COLUMN_TITLES_TAG).assertIsDisplayed()
-        rule.onNodeWithText("Points").assertIsDisplayed()
-        rule.onNodeWithText("Score").assertIsDisplayed()
-        arrow("Chicken hands").performClick()
-        rule.onNodeWithTag(RANKING_COLUMN_TITLES_TAG).assertDoesNotExist()
-    }
-
     /** The score goes under the points, at half their size, and the name keeps the rest of the line (Ernesto, 2026-12-09). */
     @Test
     fun theSearchFiltersTheLines() {

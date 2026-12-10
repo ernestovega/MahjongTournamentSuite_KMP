@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -388,7 +389,9 @@ internal fun TableScrollbar(state: LazyListState, tables: List<PlayerTable>, mod
 @Composable
 private fun RoundHeader(roundId: Int, start: String?) {
     val colors = MaterialTheme.colorScheme
-    Row(
+    // The start goes beside the round name when it fits in one line, and in a line of its own under it when it does not
+    // (big letters): never squeezed into two lines beside it (Ernesto, 10-dic-2026).
+    FlowRow(
         Modifier
             .layout { measurable, constraints ->
                 // The content padding of the list narrows the header, so it grows back to the full width.
@@ -398,12 +401,12 @@ private fun RoundHeader(roundId: Int, start: String?) {
             }
             .background(colors.background)
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {
-        // The round name keeps its whole width: the start takes the rest, aligned to the end, and wraps when it does not fit.
         Text(
             stringResource(Res.string.round_n, roundId),
+            Modifier.align(Alignment.CenterVertically).padding(end = 8.dp),
             maxLines = 1,
             softWrap = false,
             style = MaterialTheme.typography.titleLarge.emphasized(),
@@ -418,10 +421,9 @@ private fun RoundHeader(roundId: Int, start: String?) {
                     append("\u00A0")
                     append(start)
                 },
-                Modifier.weight(1f),
+                Modifier.align(Alignment.CenterVertically),
                 style = MaterialTheme.typography.titleMedium.inTextFont(),
                 color = colors.onSurfaceVariant,
-                textAlign = TextAlign.End,
                 inlineContent = mapOf(
                     clock to InlineTextContent(Placeholder(1.25.em, 1.25.em, PlaceholderVerticalAlign.TextCenter)) {
                         Icon(Icons.Default.Schedule, contentDescription = null, Modifier.fillMaxSize(), tint = colors.onSurfaceVariant)

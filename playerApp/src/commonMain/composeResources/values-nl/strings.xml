@@ -232,6 +232,8 @@
     <string name="round_clock_over">De speeltijd is om.</string>
     <string name="filter_round">Ronde</string>
     <string name="filter_all_rounds">Alle</string>
+    <string name="table_filter_all_rounds">Alle rondes</string>
+    <string name="table_filter_all_statuses">Alle statussen</string>
     <string name="table_status_not_started">Niet begonnen</string>
     <string name="table_status_playing">Bezig</string>
     <string name="tables_no_match">Geen tafel past bij de filters</string>

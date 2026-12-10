@@ -232,6 +232,8 @@
     <string name="round_clock_over">Le temps de jeu est écoulé.</string>
     <string name="filter_round">Tour</string>
     <string name="filter_all_rounds">Tous</string>
+    <string name="table_filter_all_rounds">Tous les tours</string>
+    <string name="table_filter_all_statuses">Tous les états</string>
     <string name="table_status_not_started">Pas commencée</string>
     <string name="table_status_playing">En cours</string>
     <string name="tables_no_match">Aucune table ne correspond aux filtres</string>

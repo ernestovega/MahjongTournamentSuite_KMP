@@ -232,6 +232,8 @@
     <string name="round_clock_over">Matchtiden är slut.</string>
     <string name="filter_round">Omgång</string>
     <string name="filter_all_rounds">Alla</string>
+    <string name="table_filter_all_rounds">Alla omgångar</string>
+    <string name="table_filter_all_statuses">Alla statusar</string>
     <string name="table_status_not_started">Inte startat</string>
     <string name="table_status_playing">Spelas</string>
     <string name="tables_no_match">Inget bord matchar filtren</string>

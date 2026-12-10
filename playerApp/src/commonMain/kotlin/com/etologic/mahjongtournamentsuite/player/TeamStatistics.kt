@@ -29,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.TournamentStatisticsDa
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
+import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -37,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandin
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStatisticsPanel
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.StatCard
+import com.etologic.mahjongtournamentsuite.presentation.components.StatGrid
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.TeamRoundsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.hasResults
@@ -146,7 +148,6 @@ internal fun TeamStatisticsTab(
 private fun MembersCard(data: TournamentStatisticsData, members: List<Int>, onOpenPlayer: (Int) -> Unit) {
     val stats = data.statistics.players.associateBy { it.playerId }
     val rows = members.sortedByDescending { stats[it]?.totalPoints ?: 0.0 }
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     StatCard(stringResource(Res.string.team_members), Modifier.fillMaxWidth()) {
         rows.forEach { slot ->
             val player = stats[slot]
@@ -158,17 +159,17 @@ private fun MembersCard(data: TournamentStatisticsData, members: List<Int>, onOp
                     PlayerFlag(data.profiles[slot]?.country?.takeIf { it.isNotBlank() } ?: data.slots.firstOrNull { it.id == slot }?.country)
                     NameText(data.names[slot] ?: "-")
                 }
-                val numbers = listOf(
-                    stringResource(Res.string.team_member_points) to (player?.let { formatPoints(it.totalPoints) } ?: "-"),
-                    stringResource(Res.string.team_member_score) to (player?.totalScore?.toString() ?: "-"),
-                    stringResource(Res.string.team_member_win_rate) to (player?.winRate?.let { "${(it * 100).roundToInt()}%" } ?: "-"),
-                )
-                Text(
-                    numbers.joinToString("  ·  ") { (label, value) -> "$label $value" },
-                    // The numbers always show whole: the line wraps instead of cutting them.
-                    style = MaterialTheme.typography.bodySmall,
-                    color = muted,
-                )
+                // Three small cells, like the numbers of the standing but smaller (Ernesto, 10-dic-2026): they go in one
+                // line on a phone, and under each other when the letters are big.
+                StatGrid(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xs), minCellWidth = 72.dp, maxCellWidth = 160.dp, gap = 8.dp) {
+                    BigNumber(stringResource(Res.string.team_member_points), player?.let { formatPoints(it.totalPoints) } ?: "-", small = true)
+                    BigNumber(stringResource(Res.string.team_member_score), player?.totalScore?.toString() ?: "-", small = true)
+                    BigNumber(
+                        stringResource(Res.string.team_member_win_rate),
+                        player?.winRate?.let { "${(it * 100).roundToInt()}%" } ?: "-",
+                        small = true,
+                    )
+                }
             }
         }
     }

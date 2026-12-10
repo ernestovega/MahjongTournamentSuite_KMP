@@ -226,25 +226,33 @@ internal fun CardTitle(
  * The [suffix] follows the value in a smaller size, for example " of 40".
  */
 @Composable
-fun BigNumber(label: String, value: String, modifier: Modifier = Modifier, info: String? = null, suffix: String? = null) {
+fun BigNumber(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    info: String? = null,
+    suffix: String? = null,
+    /** A small cell, for a few numbers under a name, such as the members of a team (Ernesto, 10-dic-2026). */
+    small: Boolean = false,
+) {
     MtsCard(modifier, style = MtsCardStyle.Plain, containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)) {
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp),
+            Modifier.fillMaxSize().padding(horizontal = if (small) MtsTheme.spacing.sm else 12.dp, vertical = if (small) MtsTheme.spacing.sm else 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(if (small) MtsTheme.spacing.xxs else 4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 WordFitText(
                     label,
                     Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 if (info != null) InfoTip(info)
             }
             Spacer(Modifier.weight(1f))
-            val valueStyle = MaterialTheme.typography.headlineMedium.inTextFont()
+            val valueStyle = (if (small) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium).inTextFont()
             Text(
                 buildAnnotatedString {
                     append(value)

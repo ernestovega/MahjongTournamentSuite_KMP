@@ -68,7 +68,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.round_n
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_error
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
@@ -91,14 +90,15 @@ internal fun RankingRoundButton(rounds: List<Int>, selected: Int?, onSelect: (In
     Box(modifier) {
         OutlinedButton(
             onClick = menu::open,
-            modifier = Modifier.height(44.dp).testTag(RANKING_ROUND_BUTTON_TAG),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 4.dp),
+            // As high as the search box and the share button beside it, and growing with the letters (Ernesto, 10-dic-2026).
+            modifier = Modifier.heightIn(min = RankingControlHeight).testTag(RANKING_ROUND_BUTTON_TAG),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
         ) {
             ButtonText(
                 if (selected == null) stringResource(Res.string.ranking_now) else stringResource(Res.string.round_n, selected),
                 maxLines = 1,
             )
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
+            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, Modifier.size(24.dp.withTextScale()))
         }
         SelectMenu(menu, options, selected ?: NOW, { onSelect(it.takeIf { round -> round != NOW }) })
     }
@@ -111,15 +111,17 @@ private const val NOW = 0
 @Composable
 internal fun RankingShareButton(showLabel: Boolean, onClick: () -> Unit) {
     val title = stringResource(Res.string.summary_share)
-    if (showLabel) {
-        TextButton(onClick = onClick, modifier = Modifier.testTag(RANKING_SHARE_BUTTON_TAG)) {
-            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+    // The icon grows with the letters, as the magnifier of the search does, and the button is as high as the others of
+    // its row (Ernesto, 10-dic-2026).
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = RankingControlHeight).testTag(RANKING_SHARE_BUTTON_TAG),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Icon(Icons.Default.Share, contentDescription = if (showLabel) null else title, Modifier.size(20.dp.withTextScale()))
+        if (showLabel) {
             Spacer(Modifier.width(MtsTheme.spacing.sm))
             ButtonText(title, maxLines = 1)
-        }
-    } else {
-        IconButton(onClick = onClick, modifier = Modifier.testTag(RANKING_SHARE_BUTTON_TAG)) {
-            Icon(Icons.Default.Share, contentDescription = title, tint = MtsTheme.colors.link)
         }
     }
 }
@@ -256,3 +258,6 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
         }
     }
 }
+
+/** The height of the buttons beside the search of the ranking: the height of the search box. */
+private val RankingControlHeight = 48.dp
