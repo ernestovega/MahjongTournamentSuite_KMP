@@ -51,6 +51,17 @@ class MtsSearchBoxUiTest {
         }
     }
 
+    /** The caret stays after the last letter: on the web the letters after the first one went before it ("iveL"). */
+    @Test
+    fun theLettersGoAfterTheOnesAlreadyTyped() = runComposeUiTest {
+        show(width = 400)
+        onNodeWithTag("search").performTextInput("L")
+        waitForIdle()
+        onNodeWithTag("search").performTextInput("ive")
+        waitForIdle()
+        assertEquals("Live", query)
+    }
+
     @Test
     fun aFieldThatFitsIsAlwaysOpenAndItsXOnlyShowsWithText() = runComposeUiTest {
         show(width = 400)

@@ -32,11 +32,12 @@ describe("Player web", () => {
     await tapButton(page, "All");
     // The list is lazy and its order follows the dates of the seed: search, so the card is on screen.
     await typeIn(page, 0, "Live ongoing");
+    // The whole card is one button (2026-12-09), with no Open of its own.
     const card = page.getByRole("button").filter({ hasText: "Test - Live ongoing tournament" }).first();
     // The list shows what the device holds at once and checks the server right after (Ernesto, 2026-12-02): a tap
     // while it redraws can be lost, so it is tapped again until the tournament opens.
     for (let attempt = 0; attempt < 3; attempt++) {
-      await tap(card.getByRole("button", { name: "Open", exact: true }));
+      await tap(card);
       if (await button(page, "Tables").waitFor({ timeout: 10_000 }).then(() => true, () => false)) break;
     }
 
@@ -68,7 +69,8 @@ describe("Player web", () => {
     await freshTree(page, button(page, "Add draw"));
 
     await seeText(page, "Hand 13/16");
-    assert.match(await screenText(page), /#12 Draw/);
+    // The list of the hands starts each one with its number, without "#" (2026-12-08).
+    assert.match(await screenText(page), /(^|\s)12 Draw/);
     await page.context().close();
   });
 

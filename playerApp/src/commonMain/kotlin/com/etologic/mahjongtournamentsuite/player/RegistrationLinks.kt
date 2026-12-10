@@ -86,7 +86,9 @@ internal fun rememberRegistrationLinkOpener(navController: NavHostController): s
             is AppResult.Failure -> link.tournamentId
         }
         if (tournamentId != null) {
-            navController.navigate(TournamentRoute(tournamentId, myTables = link.myTable))
+            // A registration link opens the registrations, not Info, which became the first tab (navigation review,
+            // 9-dic-2026). After the draw the tournament has no registrations tab and opens on its first tab.
+            navController.navigate(TournamentRoute(tournamentId, myTables = link.myTable, registrations = !link.myTable))
             // The QR of the tournament opens the table of the player over My tables, so Back shows them.
             if (link.myTable) tables.find(tournamentId)?.let { navController.navigate(it) }
         }

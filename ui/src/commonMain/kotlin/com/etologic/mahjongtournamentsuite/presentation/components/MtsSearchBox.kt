@@ -44,7 +44,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -157,9 +159,16 @@ private fun SearchField(
     val colors = MaterialTheme.colorScheme
     // A pill, like the buttons beside it.
     val shape = ButtonDefaults.outlinedShape
+    // The field keeps its own caret and selection. With only the text, a field that is drawn again starts with the caret
+    // before the first letter: on the web the next letters went before the first one ("iveL" for "Live").
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    val shown = if (field.text == value) field else TextFieldValue(value, TextRange(value.length))
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = shown,
+        onValueChange = {
+            field = it
+            if (it.text != value) onValueChange(it.text)
+        },
         modifier = modifier.fillMaxWidth().focusRequester(focus)
             .semantics { contentDescription = hint }
             .onFocusChanged {

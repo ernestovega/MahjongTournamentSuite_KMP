@@ -4,7 +4,7 @@
 import { after, afterEach, before, describe, it } from "node:test";
 
 import { startSite } from "../server.mjs";
-import { ADMIN_ROOT, API, ROOT, button, launch, openAdmin, saveOpenPages, seeText, tapButton } from "../support.mjs";
+import { ADMIN_ROOT, API, ROOT, button, launch, openAdmin, saveOpenPages, scrollUntilVisible, seeText, tapButton } from "../support.mjs";
 
 const LIVE = "test-live-ongoing";
 const LIST = "TournamentsRoute {}";
@@ -43,7 +43,7 @@ describe("Admin web: every screen", () => {
     ["QR control", [LIST, TOURNAMENT, `TableQrControlRoute {"tournamentId":"${LIVE}"}`], "QR Control", ["Open projection"]],
     ["the stats of a tournament", [LIST, TOURNAMENT, `StatisticsRoute {"scope":"TOURNAMENT","tournamentId":"${LIVE}"}`], "Won by self-draw", ["Filters", "Totals"]],
     ["the activity", [LIST, TOURNAMENT, `ActivityRoute {"tournamentId":"${LIVE}"}`], "Activity", ["Reload", "Automatic"]],
-    ["the accounts", [LIST, "UsersRoute {}"], "player@e2e.test", ["Roles", "New user"]],
+    ["the accounts", [LIST, "UsersRoute {}"], "admin@e2e.test", ["Roles", "New user"]],
     ["the roles", [LIST, "UsersRoute {}", "RolesRoute {}"], "Standard roles", ["New role"]],
     ["the organizations", [LIST, "OrganizationsRoute {}"], "Organizations", ["New organization"]],
     ["the EMA players", [LIST, "PlayerBaseRoute {}"], "EMA players", ["New player"]],
@@ -54,7 +54,8 @@ describe("Admin web: every screen", () => {
   for (const [name, routes, ready, buttons] of screens) {
     it(`${name} shows its content and its buttons`, { timeout: 120_000 }, async () => {
       const page = await open(routes, ready);
-      for (const it of buttons) await button(page, it).waitFor();
+      // A button below the fold of a long screen (the theme of Timer control) is in the tree but hidden until it scrolls.
+      for (const it of buttons) await scrollUntilVisible(button(page, it));
       await page.context().close();
     });
   }
