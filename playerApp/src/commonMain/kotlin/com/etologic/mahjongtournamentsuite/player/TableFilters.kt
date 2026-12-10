@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -113,7 +114,8 @@ internal fun TableFilterBar(
         )
         // Two buttons that open their list, as the round of the ranking: no field boxes with titles above them, which
         // looked heavy (Ernesto, 10-dic-2026). Each button says what it chooses: "All rounds", "Round 4", "Playing"…
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Centered under the search (Ernesto, 10-dic-2026).
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val roundOptions = listOf(SelectOption(0, stringResource(Res.string.table_filter_all_rounds))) +
                 rounds.map { SelectOption(it, stringResource(Res.string.round_n, it)) }
             MenuChoiceButton(

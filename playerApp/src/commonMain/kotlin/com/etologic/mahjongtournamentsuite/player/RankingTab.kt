@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,8 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -49,21 +45,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
@@ -464,9 +457,11 @@ private fun RankingCard(row: RankingRow, onPlayerClick: (Int) -> Unit, onTeamCli
         MtsCard(
             // The ripple and the hover follow the round corners of the card.
             if (onClick != null) Modifier.fillMaxWidth().clip(MtsCardDefaults.shape).clickable(onClick = onClick) else Modifier.fillMaxWidth(),
-            border = if (row.mine) MtsCardDefaults.ownBorder() else null,
-            // Gold, silver and bronze for the first three places, softened so the text stays readable.
-            containerColor = if (row.position in 1..3) {
+            // The own line is filled with the green of a selected item, with white text, as the own seat of a table
+            // (Ernesto, 10-dic-2026). Gold, silver and bronze for the first three places, softened so the text stays readable.
+            containerColor = if (row.mine) {
+                MtsTheme.colors.selection
+            } else if (row.position in 1..3) {
                 // The first place uses a bright, light yellow so it is easy to tell from bronze.
                 val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position)
                 medal.copy(alpha = if (row.position == 1) 0.55f else 0.35f).compositeOver(MtsCardDefaults.containerColor(MtsCardStyle.Raised))
@@ -516,6 +511,8 @@ private fun rankingEdge(narrow: Boolean): Dp = if (narrow) 12.dp else 16.dp
 @Composable
 private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp = 0.dp) {
     val colors = MaterialTheme.colorScheme
+    val ink = if (row.mine) colors.onPrimary else colors.onSurface
+    val softInk = if (row.mine) colors.onPrimary else colors.onSurfaceVariant
     val edge = rankingEdge(narrow)
     Row(
         Modifier.fillMaxWidth().padding(start = edge, top = 12.dp + topInset, end = edge, bottom = 12.dp),
@@ -532,9 +529,10 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
             NameText(
                 row.title,
                 style = LocalTextStyle.current.copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
+                color = ink,
             )
             row.subtitle?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                Text(it, style = MaterialTheme.typography.labelMedium, color = softInk)
             }
         }
         val points: @Composable () -> Unit = {
@@ -543,7 +541,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 Text(
                     row.chip,
                     style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
-                    color = colors.onSurface,
+                    color = ink,
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -554,7 +552,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 Text(
                     it,
                     style = MaterialTheme.typography.bodySmall.inTextFont(),
-                    color = colors.onSurfaceVariant,
+                    color = softInk,
                     maxLines = 1,
                     softWrap = false,
                 )
@@ -568,14 +566,15 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 points()
             }
         } else {
-            // With the largest letters the score goes under the points, so the name keeps its width.
-            Column(horizontalAlignment = Alignment.End) {
+            // With the largest letters the score goes under the points, so the name keeps its width. The points are centered
+            // over the score (Ernesto, 10-dic-2026).
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 points()
                 score()
             }
         }
         if (row.teamId != null) {
-            Icon(Icons.Default.ChevronRight, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = colors.onSurfaceVariant)
+            Icon(Icons.Default.ChevronRight, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = softInk)
         }
     }
 }
@@ -616,25 +615,7 @@ private fun RankingKindStepper(kinds: List<RankingKind>, selected: RankingKind, 
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
             ) {
-                // The icon goes inside the text, before its first word: with big letters the name takes two lines and the
-                // icon stays next to it, not at the far side of the card (Ernesto, 10-dic-2026).
-                val title = stringResource(selected.title)
-                Text(
-                    buildAnnotatedString {
-                        appendInlineContent(RANKING_KIND_ICON, "*")
-                        append(" ")
-                        append(title)
-                    },
-                    modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
-                    style = MaterialTheme.typography.titleMedium.emphasized(),
-                    color = colors.onSurface,
-                    textAlign = TextAlign.Center,
-                    inlineContent = mapOf(
-                        RANKING_KIND_ICON to InlineTextContent(Placeholder(1.3.em, 1.3.em, PlaceholderVerticalAlign.TextCenter)) {
-                            RankingKindIcon(selected, Modifier.fillMaxSize())
-                        },
-                    ),
-                )
+                RankingKindTitle(selected)
                 // One dot for each ranking, the shown one in green: how many there are and where this one is.
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                     kinds.forEach { kind ->
@@ -652,7 +633,49 @@ private fun RankingKindStepper(kinds: List<RankingKind>, selected: RankingKind, 
     }
 }
 
-private const val RANKING_KIND_ICON = "ranking-kind-icon"
+/**
+ * The name of the shown ranking, centered on the card, with its icon just before its longest line and centered in height
+ * (Ernesto, 10-dic-2026): the icon never moves the name off the center, and it stays next to it also when the name
+ * takes two lines with big letters.
+ */
+@Composable
+private fun RankingKindTitle(kind: RankingKind) {
+    val title = stringResource(kind.title)
+    val layout = remember { arrayOfNulls<TextLayoutResult>(1) }
+    val gap = MtsTheme.spacing.sm
+    Layout(
+        content = {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium.emphasized(),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                onTextLayout = { layout[0] = it },
+            )
+            RankingKindIcon(kind, Modifier.size(20.dp.withTextScale()).clearAndSetSemantics {})
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val iconPlaceable = measurables[1].measure(Constraints())
+        val side = iconPlaceable.width + gap.roundToPx()
+        val width = constraints.maxWidth
+        // The same room on both sides, so the name stays in the middle of the card.
+        val text = measurables[0].measure(Constraints(maxWidth = (width - 2 * side).coerceAtLeast(0)))
+        val result = layout[0]
+        val longest = if (result == null) {
+            text.width.toFloat()
+        } else {
+            (0 until result.lineCount).maxOf { result.getLineRight(it) - result.getLineLeft(it) }
+        }
+        val height = maxOf(text.height, iconPlaceable.height)
+        layout(width, height) {
+            val textX = (width - text.width) / 2
+            text.place(textX, (height - text.height) / 2)
+            val lineStart = textX + ((text.width - longest) / 2).toInt()
+            iconPlaceable.place(lineStart - side, (height - iconPlaceable.height) / 2)
+        }
+    }
+}
 
 /** The icon of a ranking, in color (Ernesto, 10-dic-2026): the colored chicken and the gold of the first place. */
 @Composable

@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.HowToReg
@@ -103,7 +104,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.data_stale
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
 import mahjongtournamentsuite.playerapp.generated.resources.preg_open
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
-import mahjongtournamentsuite.playerapp.generated.resources.tournaments_tab_mine
 import mahjongtournamentsuite.playerapp.generated.resources.stats_title
 import mahjongtournamentsuite.playerapp.generated.resources.status_finished
 import mahjongtournamentsuite.playerapp.generated.resources.status_in_progress
@@ -120,6 +120,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.tournaments_mine_emp
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_no_match
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_tab_all
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_tab_live
+import mahjongtournamentsuite.playerapp.generated.resources.tournaments_tab_mine
 import mahjongtournamentsuite.playerapp.generated.resources.tournaments_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -465,6 +466,22 @@ private fun StatusChip(status: TournamentStatus) {
     )
 }
 
+/**
+ * The status of a tournament card with big letters, in its own line above the logo: it always fits in one line and
+ * shrinks a bit when it must (Ernesto, 10-dic-2026, the one place where the letters of a text may get smaller).
+ */
+@Composable
+private fun StatusLine(status: TournamentStatus, modifier: Modifier = Modifier) {
+    val style = MtsTheme.typography.cardHeadline.emphasized().copy(color = statusColor(status))
+    BasicText(
+        stringResource(status.label),
+        modifier,
+        style = style,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.6f, maxFontSize = style.fontSize, stepSize = style.fontSize * 0.05f),
+    )
+}
+
 /** The text of the mark of an own tournament: it plays or played, or it has a place or waits before the draw. */
 private fun MyTournamentMark.label(status: TournamentStatus?): StringResource = when (this) {
     MyTournamentMark.PLAYS -> if (status == TournamentStatus.FINISHED) Res.string.tournament_mark_played else Res.string.tournament_mark_plays
@@ -520,13 +537,9 @@ internal fun TournamentCard(
         MtsCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(CardPadding), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
                 val ribbonSide = if (markText != null) mtsCornerRibbonSize(markText) else 0.dp
-                // With big letters the text goes under the ribbon, at the full width, and overlaps it a little (Ernesto,
-                // 2026-12-07). Else it goes beside the ribbon: the status keeps clear of its band, the name a bit less and
-                // the dates not at all.
+                // Beside the ribbon the status keeps clear of its band, the name a bit less and the dates not at all.
                 val large = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
-                val under = markText != null && large
-                val beside = if (under) 0.dp else ribbonSide
-                val underTop = ribbonSide * 0.3f
+                val beside = ribbonSide
                 val datesLine: @Composable () -> Unit = {
                     if (dates != null || tournament.hostCountry.isNotBlank()) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -540,37 +553,30 @@ internal fun TournamentCard(
                     }
                 }
                 if (large) {
-                    // With big letters the logo, a bit bigger, goes beside the status, and the name and the dates take the
-                    // whole width under them instead of a narrow column beside the logo (Ernesto, 10-dic-2026).
-                    // The status goes at the foot of the logo, below the band of the ribbon, or under the logo when it
-                    // does not fit beside it: its words are never cut.
+                    // With big letters (Ernesto, 10-dic-2026): the status goes first, in one line from the left edge to the
+                    // ribbon, a bit smaller if it does not fit; then the logo, a bit bigger, with the name beside it; the
+                    // dates under them, at the whole width.
                     val logoSize = largeLogoSize()
-                    val top = if (under) underTop else 0.dp
-                    val statusClear = if (markText != null) maxOf(0.dp, mtsCornerRibbonReach(markText, CardPadding + top + logoSize / 2) - CardPadding) else 0.dp
-                    Row(Modifier.padding(top = top), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        FlowRow(
-                            Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                        ) {
-                            TournamentLogo(tournament, logoSize)
-                            if (status != null) Box(Modifier.align(Alignment.Bottom).padding(end = statusClear)) { StatusChip(status) }
-                        }
-                        if (standing != null && markText == null) StandingBadges(standing)
+                    val reachAt: @Composable (Dp) -> Dp = { depth ->
+                        if (markText != null) maxOf(0.dp, mtsCornerRibbonReach(markText, depth) - CardPadding) else 0.dp
                     }
-                    // The name keeps clear of the band of the ribbon where its first line is.
-                    val nameDepth = CardPadding + top + logoSize + MtsTheme.spacing.md
-                    val nameEnd = if (markText != null) maxOf(0.dp, mtsCornerRibbonReach(markText, nameDepth) - CardPadding) else 0.dp
-                    Column(verticalArrangement = Arrangement.spacedBy(CardHeaderSpacing)) {
+                    val headline = MtsTheme.typography.cardHeadline
+                    val statusHeight = with(LocalDensity.current) { (headline.fontSize * 1.3f).toDp() }
+                    if (status != null) StatusLine(status, Modifier.fillMaxWidth().padding(end = reachAt(CardPadding)))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TournamentLogo(tournament, logoSize)
+                        // The name keeps clear of the band of the ribbon where its first line is.
+                        val nameDepth = CardPadding + (if (status != null) statusHeight + MtsTheme.spacing.md else 0.dp)
                         Text(
                             tournament.name,
-                            Modifier.padding(end = nameEnd),
-                            style = MtsTheme.typography.cardHeadline.emphasized(),
-                            maxLines = 2,
+                            Modifier.weight(1f).padding(end = reachAt(nameDepth)),
+                            style = headline.emphasized(),
+                            maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        datesLine()
+                        if (standing != null && markText == null) StandingBadges(standing)
                     }
+                    datesLine()
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         TournamentLogo(tournament)
