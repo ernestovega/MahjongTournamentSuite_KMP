@@ -127,9 +127,14 @@ export async function scrollToButton(page, name, near) {
 
 /**
  * Scrolls the screen under the middle of the page until [locator] shows: a button below the fold of a long screen is in
- * the tree but hidden until the list brings it into view.
+ * the tree but hidden until the list brings it into view. It scrolls only when the button does not show within 10 s.
  */
 export async function scrollUntilVisible(locator, delta = 240) {
+  // First give the screen time to load: a scroll hides the header of some lists (HideOnScrollTabs), with its buttons.
+  try {
+    await locator.waitFor({ timeout: 10_000 });
+    return;
+  } catch {}
   const page = locator.page();
   const size = page.viewportSize() ?? { width: 800, height: 800 };
   for (let attempt = 0; attempt < 30; attempt++) {
