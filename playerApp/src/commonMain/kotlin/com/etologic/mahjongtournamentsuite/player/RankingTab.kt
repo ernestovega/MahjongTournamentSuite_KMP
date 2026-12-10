@@ -506,7 +506,7 @@ private fun rankingPhotoSize(): Dp = 48.dp * (1f + (LocalDensity.current.fontSca
 private fun rankingGap(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
 
 /** The space at the sides of a ranking line. */
-private fun rankingEdge(narrow: Boolean): Dp = if (narrow) 8.dp else 12.dp
+private fun rankingEdge(narrow: Boolean): Dp = if (narrow) 12.dp else 16.dp
 
 /**
  * The content of a ranking line: the photo, the name and, at the end, the main number (the points) big and without a
@@ -537,7 +537,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 Text(it, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             }
         }
-        Column(horizontalAlignment = Alignment.End) {
+        val points: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
                 if (row.chipChicken) ChickenIcon()
                 Text(
@@ -548,6 +548,8 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                     softWrap = false,
                 )
             }
+        }
+        val score: @Composable () -> Unit = {
             row.score?.let {
                 Text(
                     it,
@@ -558,13 +560,29 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 )
             }
         }
+        if (LocalDensity.current.fontScale < RANKING_STACKED_TEXT_SCALE) {
+            // Side by side, the score before the points, on their line (Ernesto, 9-dic-2026): the lines stay low. Only
+            // the largest letters (200 %) put the score under the points (Ernesto, 10-dic-2026).
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                score()
+                points()
+            }
+        } else {
+            // With the largest letters the score goes under the points, so the name keeps its width.
+            Column(horizontalAlignment = Alignment.End) {
+                points()
+                score()
+            }
+        }
         if (row.teamId != null) {
             Icon(Icons.Default.ChevronRight, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = colors.onSurfaceVariant)
         }
     }
 }
 
-/** The test tag of the titles of the columns of the ranking of the players and the teams. */
+/** From this text scale (200 %) on, the score of a ranking line goes under its points. */
+private const val RANKING_STACKED_TEXT_SCALE = 2f
+
 /** The search box of the ranking. */
 const val RANKING_SEARCH_TAG = "ranking-search"
 

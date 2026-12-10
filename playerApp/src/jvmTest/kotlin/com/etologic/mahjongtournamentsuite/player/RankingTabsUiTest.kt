@@ -132,7 +132,6 @@ class RankingTabsUiTest {
         rule.onNodeWithText("Round 3 - Table 4").assertIsDisplayed()
     }
 
-    /** The score goes under the points, at half their size, and the name keeps the rest of the line (Ernesto, 2026-12-09). */
     @Test
     fun theSearchFiltersTheLines() {
         show(view(teams = false, chicken = false, best = false))
@@ -156,6 +155,18 @@ class RankingTabsUiTest {
         rule.onNodeWithTag(RANKING_SEARCH_TAG).assertDoesNotExist()
     }
 
+    /** With the normal letters the small score goes before the points, on their line (Ernesto, 2026-12-09). */
+    @Test
+    fun theScoreGoesSmallBesideThePoints() {
+        show(view(teams = false, chicken = false, best = false))
+        val points = rule.onNodeWithText("99", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val score = rule.onNodeWithText("999", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assert(score.right <= points.left + 1) { "points $points, score $score" }
+        assert(score.top < points.bottom && score.bottom > points.top) { "points $points, score $score" }
+        assert(score.height < points.height) { "points $points, score $score" }
+    }
+
+    /** With big letters the score goes under the points, at half their size, and the name keeps the rest of the line. */
     @Test
     fun theScoreGoesSmallUnderThePoints() {
         rule.setContent {
