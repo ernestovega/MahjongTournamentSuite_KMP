@@ -59,7 +59,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -89,7 +88,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.combinations_example
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_fold
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_fold_all
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_points
-import mahjongtournamentsuite.playerapp.generated.resources.combinations_search_hint
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_title
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_unfold
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_unfold_all
@@ -409,7 +407,6 @@ private fun CombinationSearch(query: String, onChange: (String) -> Unit, modifie
         modifier = modifier.testTag(COMBINATIONS_SEARCH_TAG),
         singleLine = true,
         label = { Text(stringResource(Res.string.filter_search_label)) },
-        placeholder = { Text(stringResource(Res.string.combinations_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = if (query.isEmpty()) {
             null

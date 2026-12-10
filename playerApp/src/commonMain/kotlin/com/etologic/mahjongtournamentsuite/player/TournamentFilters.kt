@@ -57,7 +57,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.filter_chip_remove
 import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
 import mahjongtournamentsuite.playerapp.generated.resources.filter_country
 import mahjongtournamentsuite.playerapp.generated.resources.filter_dialog_title
-import mahjongtournamentsuite.playerapp.generated.resources.filter_search
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.filter_status
 import mahjongtournamentsuite.playerapp.generated.resources.filter_year
@@ -181,7 +180,6 @@ internal fun TournamentFilterBar(
         MtsSearchBox(
             value = filter.query,
             onValueChange = { onChange(filter.copy(query = it)) },
-            hint = stringResource(Res.string.filter_search),
             searchDescription = stringResource(Res.string.filter_search_label),
             clearDescription = stringResource(Res.string.filter_clear),
             tag = TOURNAMENT_SEARCH_TAG,

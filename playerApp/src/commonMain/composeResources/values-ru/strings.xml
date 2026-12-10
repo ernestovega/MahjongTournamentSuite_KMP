@@ -115,7 +115,6 @@
     <string name="hand_discard">Сброс</string>
     <string name="hand_draw">Ничья</string>
     <string name="tables_player_empty_message">У этого игрока пока нет стола в этом турнире.</string>
-    <string name="players_search_hint">Имя, страна или команда</string>
     <string name="players_search_empty">Нет игроков по этому запросу.</string>
     <string name="player_position">№%1$d</string>
     <string name="team_members">Участники</string>
@@ -207,7 +206,6 @@
     <string name="tournaments_tab_mine">Мои</string>
     <string name="tournaments_tab_all">Все</string>
     <string name="table_sign_in_to_enter_hands">Войдите, чтобы записывать раздачи своего стола</string>
-    <string name="filter_search">Поиск по названию, городу или месту</string>
     <string name="filter_country">Страна</string>
     <string name="filter_all_countries">Все</string>
     <string name="filter_year">Год</string>
@@ -238,7 +236,6 @@
     <string name="table_hand_announce_deleted">Раздача %1$d удалена</string>
     <string name="round_clock_paused">Пауза · Осталось: %1$s</string>
     <string name="round_clock_over">Время игры вышло.</string>
-    <string name="filter_table_search">Номер стола или игрок</string>
     <string name="filter_round">Раунд</string>
     <string name="filter_all_rounds">Все</string>
     <string name="table_status_not_started">Не начат</string>
@@ -305,7 +302,6 @@
     <string name="preg_has_account_forgot">Не помнишь свой аккаунт? На экране входа введи свой email и смени пароль или свяжись с организаторами.</string>
     <string name="preg_sign_in">Войти</string>
     <string name="preg_contact_organization">Связаться с организаторами</string>
-    <string name="preg_pick_hint">Имя или номер EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Видят только организаторы.</string>
     <string name="preg_email_account">Email твоего аккаунта. Его видят только организаторы.</string>

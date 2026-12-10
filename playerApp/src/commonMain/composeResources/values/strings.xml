@@ -109,7 +109,6 @@
     <string name="hand_discard">Discard</string>
     <string name="hand_draw">Draw</string>
     <string name="tables_player_empty_message">This player has no table in this tournament yet.</string>
-    <string name="players_search_hint">Name, country or team</string>
     <string name="players_search_empty">No player matches the search.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Members</string>
@@ -201,7 +200,6 @@
     <string name="tournaments_tab_mine">Mine</string>
     <string name="tournaments_tab_all">All</string>
     <string name="table_sign_in_to_enter_hands">Sign in to write down the hands of your table</string>
-    <string name="filter_search">Search by name, city or venue</string>
     <string name="filter_country">Country</string>
     <string name="filter_all_countries">All</string>
     <string name="filter_year">Year</string>
@@ -232,7 +230,6 @@
     <string name="table_hand_announce_deleted">Hand %1$d deleted</string>
     <string name="round_clock_paused">Paused · Time left: %1$s</string>
     <string name="round_clock_over">The match time is over.</string>
-    <string name="filter_table_search">Table number or player</string>
     <string name="filter_round">Round</string>
     <string name="filter_all_rounds">All</string>
     <string name="table_status_not_started">Not started</string>
@@ -297,7 +294,6 @@
     <string name="preg_has_account_forgot">Don't remember your account? On the sign-in screen, write your email and change the password, or contact the organization.</string>
     <string name="preg_sign_in">Sign in</string>
     <string name="preg_contact_organization">Contact the organization</string>
-    <string name="preg_pick_hint">Name or EMA number</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Only the organization sees it.</string>
     <string name="preg_email_account">The email of your account. Only the organization sees it.</string>

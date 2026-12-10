@@ -109,7 +109,6 @@
     <string name="hand_discard">Kast</string>
     <string name="hand_draw">Oavgjord</string>
     <string name="tables_player_empty_message">Den här spelaren har inget bord i den här turneringen än.</string>
-    <string name="players_search_hint">Namn, land eller lag</string>
     <string name="players_search_empty">Ingen spelare matchar sökningen.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Medlemmar</string>
@@ -201,7 +200,6 @@
     <string name="tournaments_tab_mine">Mina</string>
     <string name="tournaments_tab_all">Alla</string>
     <string name="table_sign_in_to_enter_hands">Logga in för att föra in händerna vid ditt bord</string>
-    <string name="filter_search">Sök på namn, stad eller spelplats</string>
     <string name="filter_country">Land</string>
     <string name="filter_all_countries">Alla</string>
     <string name="filter_year">År</string>
@@ -232,7 +230,6 @@
     <string name="table_hand_announce_deleted">Hand %1$d raderad</string>
     <string name="round_clock_paused">Pausad · Tid kvar: %1$s</string>
     <string name="round_clock_over">Matchtiden är slut.</string>
-    <string name="filter_table_search">Bordsnummer eller spelare</string>
     <string name="filter_round">Omgång</string>
     <string name="filter_all_rounds">Alla</string>
     <string name="table_status_not_started">Inte startat</string>
@@ -297,7 +294,6 @@
     <string name="preg_has_account_forgot">Kommer du inte ihåg ditt konto? Skriv din e-post på inloggningsskärmen och byt lösenord, eller kontakta organisationen.</string>
     <string name="preg_sign_in">Logga in</string>
     <string name="preg_contact_organization">Kontakta organisationen</string>
-    <string name="preg_pick_hint">Namn eller EMA-nummer</string>
     <string name="preg_email">E-post</string>
     <string name="preg_email_hint">Bara arrangören ser den.</string>
     <string name="preg_email_account">E-postadressen för ditt konto. Bara organisationen ser den.</string>

@@ -88,7 +88,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.field_search
 import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.players_search_empty
@@ -410,7 +409,6 @@ private fun RankingRows(
                         MtsSearchBox(
                             value = query,
                             onValueChange = { query = it },
-                            hint = stringResource(Res.string.field_search),
                             searchDescription = stringResource(Res.string.filter_search_label),
                             clearDescription = stringResource(Res.string.filter_clear),
                             modifier = Modifier.weight(1f),

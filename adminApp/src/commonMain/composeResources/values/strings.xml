@@ -1343,7 +1343,6 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ranking_round_of">Round %1$d of %2$d</string>
     <string name="projection_language">Projection language</string>
     <string name="all_countries">All countries</string>
-    <string name="search_country">Search country</string>
     <string name="filters">Filters</string>
     <string name="filter_deactivated">Deactivated</string>
     <string name="player_active">Active</string>

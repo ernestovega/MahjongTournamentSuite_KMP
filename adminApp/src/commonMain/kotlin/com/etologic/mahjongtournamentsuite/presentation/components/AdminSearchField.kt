@@ -20,14 +20,12 @@ fun AdminSearchField(
     modifier: Modifier = Modifier,
     fieldModifier: Modifier = Modifier,
     tag: String = "admin-search",
-    label: String = stringResource(Res.string.search),
     clearDescription: String = stringResource(Res.string.clear_search),
     onClear: () -> Unit = {},
 ) {
     MtsSearchBox(
         value = value,
         onValueChange = onValueChange,
-        hint = label,
         searchDescription = stringResource(Res.string.search),
         clearDescription = clearDescription,
         modifier = modifier,

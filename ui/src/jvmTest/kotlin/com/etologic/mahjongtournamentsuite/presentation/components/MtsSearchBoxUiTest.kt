@@ -36,7 +36,6 @@ class MtsSearchBoxUiTest {
                     MtsSearchBox(
                         value = query,
                         onValueChange = { query = it },
-                        hint = "Search by name",
                         searchDescription = "Search",
                         clearDescription = "Clear search",
                         tag = "search",

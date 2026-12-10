@@ -10,34 +10,32 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.runtime.key
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
-import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -48,12 +46,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.Permission
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
-import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
@@ -64,7 +62,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.PhotoEditor
+import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
@@ -110,21 +110,20 @@ import mahjongtournamentsuite.adminapp.generated.resources.ema_id
 import mahjongtournamentsuite.adminapp.generated.resources.ema_needed_for_player
 import mahjongtournamentsuite.adminapp.generated.resources.ema_owner_other
 import mahjongtournamentsuite.adminapp.generated.resources.email
-import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
-import mahjongtournamentsuite.adminapp.generated.resources.player
-import mahjongtournamentsuite.adminapp.generated.resources.used_by
 import mahjongtournamentsuite.adminapp.generated.resources.email_hidden
 import mahjongtournamentsuite.adminapp.generated.resources.email_hidden_info
 import mahjongtournamentsuite.adminapp.generated.resources.global_role
+import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_are_available
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_assigned
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_match
 import mahjongtournamentsuite.adminapp.generated.resources.no_tournaments_selected
 import mahjongtournamentsuite.adminapp.generated.resources.optional_display_name
+import mahjongtournamentsuite.adminapp.generated.resources.player
 import mahjongtournamentsuite.adminapp.generated.resources.plus_more
 import mahjongtournamentsuite.adminapp.generated.resources.role
 import mahjongtournamentsuite.adminapp.generated.resources.save
-import mahjongtournamentsuite.adminapp.generated.resources.search_ema_players
+import mahjongtournamentsuite.adminapp.generated.resources.search
 import mahjongtournamentsuite.adminapp.generated.resources.select_results
 import mahjongtournamentsuite.adminapp.generated.resources.selected_count
 import mahjongtournamentsuite.adminapp.generated.resources.selected_only
@@ -133,6 +132,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.tournament
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_assignments
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_assignments_other_organizations
 import mahjongtournamentsuite.adminapp.generated.resources.tournaments_selected
+import mahjongtournamentsuite.adminapp.generated.resources.used_by
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
@@ -409,7 +409,7 @@ internal fun ManageUserDialog(
                             },
                             noMatchesText = stringResource(Res.string.no_player_found),
                             label = stringResource(Res.string.ema_id),
-                            placeholder = stringResource(Res.string.search_ema_players),
+                            placeholder = stringResource(Res.string.search),
                             supportingText = emaHint,
                             enabled = !saving,
                             fieldTag = "user-ema-search",

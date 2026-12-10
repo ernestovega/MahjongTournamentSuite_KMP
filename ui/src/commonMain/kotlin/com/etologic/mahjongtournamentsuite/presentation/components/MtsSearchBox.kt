@@ -62,7 +62,8 @@ val MtsSearchBoxIconSize = 24.dp
  * The one search field of both apps (Ernesto, 2026-12-06/07).
  *
  * - When the field fits beside [trailing] (the FILTERS button, for example), or it is alone, it is always open: a pill
- *   with a magnifier and the [hint], and an X only while it has text.
+ *   with a magnifier and the word Search ([searchDescription]), and an X only while it has text. Every search field says
+ *   only "Search" (Ernesto, 2026-12-10).
  * - When it does not fit, it folds into a button with a magnifier, like the FILTERS button beside it, and both go to the
  *   right. A press opens the field, with the focus and an X; [trailing] then gets `true` and shows only its icon. The X
  *   empties and folds it, and an empty field folds when it loses the focus. It never folds while the person deletes.
@@ -74,7 +75,6 @@ val MtsSearchBoxIconSize = 24.dp
 fun MtsSearchBox(
     value: String,
     onValueChange: (String) -> Unit,
-    hint: String,
     searchDescription: String,
     clearDescription: String,
     modifier: Modifier = Modifier,
@@ -118,7 +118,7 @@ fun MtsSearchBox(
                         SearchField(
                             value = value,
                             onValueChange = onValueChange,
-                            hint = hint,
+                            hint = searchDescription,
                             clearDescription = clearDescription,
                             modifier = fieldModifier.testTag(tag),
                             folds = !fits,

@@ -70,6 +70,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
+import mahjongtournamentsuite.playerapp.generated.resources.field_search
 import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member
 import mahjongtournamentsuite.playerapp.generated.resources.preg_add_member_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel
@@ -91,7 +92,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_manage_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_ema_other
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_matches
 import mahjongtournamentsuite.playerapp.generated.resources.preg_own_title
-import mahjongtournamentsuite.playerapp.generated.resources.preg_pick_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_remove_member
 import mahjongtournamentsuite.playerapp.generated.resources.preg_rename_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_save
@@ -425,7 +425,7 @@ internal fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave
                             players = registry,
                             onPick = { picked = it },
                             noMatchesText = stringResource(Res.string.preg_no_matches),
-                            placeholder = stringResource(Res.string.preg_pick_hint),
+                            placeholder = stringResource(Res.string.field_search),
                             enabled = !busy,
                             fieldTag = "registration-ema-number-field",
                             modifier = Modifier.fillMaxWidth(),

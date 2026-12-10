@@ -4,7 +4,6 @@
     <string name="menu_rules">Rules</string>
     <string name="menu_penalties_overview">Penalties overview</string>
     <string name="combinations_title">Combinations</string>
-    <string name="combinations_search_hint">Name, points or description</string>
     <string name="combinations_empty">No combination matches the search.</string>
     <string name="combinations_unfold_all">Unfold all</string>
     <string name="combinations_fold_all">Fold all</string>

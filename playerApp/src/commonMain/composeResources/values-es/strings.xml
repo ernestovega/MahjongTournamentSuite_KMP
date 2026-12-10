@@ -109,7 +109,6 @@
     <string name="hand_discard">Descarte</string>
     <string name="hand_draw">Empate</string>
     <string name="tables_player_empty_message">Este jugador aún no tiene mesa en este torneo.</string>
-    <string name="players_search_hint">Nombre, país o equipo</string>
     <string name="players_search_empty">Ningún jugador coincide con la búsqueda.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Miembros</string>
@@ -201,7 +200,6 @@
     <string name="tournaments_tab_mine">Míos</string>
     <string name="tournaments_tab_all">Todos</string>
     <string name="table_sign_in_to_enter_hands">Inicia sesión para apuntar las manos de tu mesa</string>
-    <string name="filter_search">Buscar por nombre, ciudad o sede</string>
     <string name="filter_country">País</string>
     <string name="filter_all_countries">Todos</string>
     <string name="filter_year">Año</string>
@@ -232,7 +230,6 @@
     <string name="table_hand_announce_deleted">Mano %1$d borrada</string>
     <string name="round_clock_paused">En pausa · Tiempo restante: %1$s</string>
     <string name="round_clock_over">El tiempo de juego ha terminado.</string>
-    <string name="filter_table_search">Nº de mesa o jugador</string>
     <string name="filter_round">Ronda</string>
     <string name="filter_all_rounds">Todas</string>
     <string name="table_status_not_started">Sin empezar</string>
@@ -297,7 +294,6 @@
     <string name="preg_has_account_forgot">¿No recuerdas tu cuenta? En la pantalla de inicio de sesión escribe tu email y cambia la contraseña, o contacta con la organización.</string>
     <string name="preg_sign_in">Iniciar sesión</string>
     <string name="preg_contact_organization">Contactar con la organización</string>
-    <string name="preg_pick_hint">Nombre o número EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">Solo la ve la organización.</string>
     <string name="preg_email_account">El email de tu cuenta. Solo lo ve la organización.</string>

@@ -109,7 +109,6 @@
     <string name="hand_discard">Défausse</string>
     <string name="hand_draw">Nulle</string>
     <string name="tables_player_empty_message">Ce joueur n'a pas encore de table dans ce tournoi.</string>
-    <string name="players_search_hint">Nom, pays ou équipe</string>
     <string name="players_search_empty">Aucun joueur ne correspond à la recherche.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Membres</string>
@@ -201,7 +200,6 @@
     <string name="tournaments_tab_mine">Les miens</string>
     <string name="tournaments_tab_all">Tous</string>
     <string name="table_sign_in_to_enter_hands">Connectez-vous pour noter les mains de votre table</string>
-    <string name="filter_search">Rechercher par nom, ville ou lieu</string>
     <string name="filter_country">Pays</string>
     <string name="filter_all_countries">Tous</string>
     <string name="filter_year">Année</string>
@@ -232,7 +230,6 @@
     <string name="table_hand_announce_deleted">Main %1$d supprimée</string>
     <string name="round_clock_paused">En pause · Temps restant : %1$s</string>
     <string name="round_clock_over">Le temps de jeu est écoulé.</string>
-    <string name="filter_table_search">N° de table ou joueur</string>
     <string name="filter_round">Tour</string>
     <string name="filter_all_rounds">Tous</string>
     <string name="table_status_not_started">Pas commencée</string>
@@ -297,7 +294,6 @@
     <string name="preg_has_account_forgot">Tu ne te souviens plus de ton compte ? Sur l'écran de connexion, écris ton email et change le mot de passe, ou contacte l'organisation.</string>
     <string name="preg_sign_in">Se connecter</string>
     <string name="preg_contact_organization">Contacter l'organisation</string>
-    <string name="preg_pick_hint">Nom ou numéro EMA</string>
     <string name="preg_email">E-mail</string>
     <string name="preg_email_hint">Seule l'organisation le voit.</string>
     <string name="preg_email_account">L'email de ton compte. Seule l'organisation le voit.</string>

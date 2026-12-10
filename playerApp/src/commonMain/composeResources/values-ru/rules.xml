@@ -4,7 +4,6 @@
     <string name="menu_rules">Правила</string>
     <string name="menu_penalties_overview">Обзор штрафов</string>
     <string name="combinations_title">Комбинации</string>
-    <string name="combinations_search_hint">Название, очки или описание</string>
     <string name="combinations_empty">Ни одна комбинация не подходит под поиск.</string>
     <string name="combinations_unfold_all">Развернуть все</string>
     <string name="combinations_fold_all">Свернуть все</string>

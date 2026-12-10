@@ -4,7 +4,6 @@
     <string name="menu_rules">Regler</string>
     <string name="menu_penalties_overview">Översikt över straffen</string>
     <string name="combinations_title">Kombinationer</string>
-    <string name="combinations_search_hint">Namn, poäng eller beskrivning</string>
     <string name="combinations_empty">Ingen kombination matchar sökningen.</string>
     <string name="combinations_unfold_all">Fäll ut alla</string>
     <string name="combinations_fold_all">Fäll ihop alla</string>

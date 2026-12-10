@@ -1343,7 +1343,6 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ranking_round_of">Ronda %1$d de %2$d</string>
     <string name="projection_language">Idioma de la proyección</string>
     <string name="all_countries">Todos los países</string>
-    <string name="search_country">Buscar país</string>
     <string name="filters">Filtros</string>
     <string name="filter_deactivated">Desactivados</string>
     <string name="player_active">Activo</string>

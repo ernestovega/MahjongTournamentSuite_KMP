@@ -1401,7 +1401,6 @@
     <string name="ranking_round_of">Раунд %1$d из %2$d</string>
     <string name="projection_language">Язык проекции</string>
     <string name="all_countries">Все страны</string>
-    <string name="search_country">Найти страну</string>
     <string name="filters">Фильтры</string>
     <string name="filter_deactivated">Деактивированные</string>
     <string name="player_active">Активен</string>

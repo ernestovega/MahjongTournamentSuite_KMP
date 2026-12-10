@@ -109,7 +109,6 @@
     <string name="hand_discard">Abwurf</string>
     <string name="hand_draw">Remis</string>
     <string name="tables_player_empty_message">Dieser Spieler hat in diesem Turnier noch keinen Tisch.</string>
-    <string name="players_search_hint">Name, Land oder Team</string>
     <string name="players_search_empty">Kein Spieler passt zur Suche.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Mitglieder</string>
@@ -201,7 +200,6 @@
     <string name="tournaments_tab_mine">Meine</string>
     <string name="tournaments_tab_all">Alle</string>
     <string name="table_sign_in_to_enter_hands">Melde dich an, um die Hände deines Tisches einzutragen</string>
-    <string name="filter_search">Nach Name, Stadt oder Ort suchen</string>
     <string name="filter_country">Land</string>
     <string name="filter_all_countries">Alle</string>
     <string name="filter_year">Jahr</string>
@@ -232,7 +230,6 @@
     <string name="table_hand_announce_deleted">Hand %1$d gelöscht</string>
     <string name="round_clock_paused">Pausiert · Verbleibende Zeit: %1$s</string>
     <string name="round_clock_over">Die Spielzeit ist abgelaufen.</string>
-    <string name="filter_table_search">Tischnummer oder Spieler</string>
     <string name="filter_round">Runde</string>
     <string name="filter_all_rounds">Alle</string>
     <string name="table_status_not_started">Nicht begonnen</string>
@@ -297,7 +294,6 @@
     <string name="preg_has_account_forgot">Du weißt dein Konto nicht mehr? Gib auf dem Anmeldebildschirm deine E-Mail ein und ändere das Passwort, oder kontaktiere die Organisation.</string>
     <string name="preg_sign_in">Einloggen</string>
     <string name="preg_contact_organization">Organisation kontaktieren</string>
-    <string name="preg_pick_hint">Name oder EMA-Nummer</string>
     <string name="preg_email">E-Mail</string>
     <string name="preg_email_hint">Nur die Organisation sieht sie.</string>
     <string name="preg_email_account">Die E-Mail deines Kontos. Nur die Organisation sieht sie.</string>

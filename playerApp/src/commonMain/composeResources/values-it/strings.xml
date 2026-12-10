@@ -109,7 +109,6 @@
     <string name="hand_discard">Scarto</string>
     <string name="hand_draw">Patta</string>
     <string name="tables_player_empty_message">Questo giocatore non ha ancora un tavolo in questo torneo.</string>
-    <string name="players_search_hint">Nome, paese o squadra</string>
     <string name="players_search_empty">Nessun giocatore corrisponde alla ricerca.</string>
     <string name="player_position">#%1$d</string>
     <string name="team_members">Membri</string>
@@ -201,7 +200,6 @@
     <string name="tournaments_tab_mine">Miei</string>
     <string name="tournaments_tab_all">Tutti</string>
     <string name="table_sign_in_to_enter_hands">Accedi per segnare le mani del tuo tavolo</string>
-    <string name="filter_search">Cerca per nome, città o sede</string>
     <string name="filter_country">Paese</string>
     <string name="filter_all_countries">Tutti</string>
     <string name="filter_year">Anno</string>
@@ -232,7 +230,6 @@
     <string name="table_hand_announce_deleted">Mano %1$d eliminata</string>
     <string name="round_clock_paused">In pausa · Tempo rimasto: %1$s</string>
     <string name="round_clock_over">Il tempo di gioco è finito.</string>
-    <string name="filter_table_search">N. tavolo o giocatore</string>
     <string name="filter_round">Turno</string>
     <string name="filter_all_rounds">Tutti</string>
     <string name="table_status_not_started">Non iniziato</string>
@@ -297,7 +294,6 @@
     <string name="preg_has_account_forgot">Non ricordi il tuo account? Nella schermata di accesso scrivi la tua email e cambia la password, oppure contatta l'organizzazione.</string>
     <string name="preg_sign_in">Accedi</string>
     <string name="preg_contact_organization">Contatta l'organizzazione</string>
-    <string name="preg_pick_hint">Nome o numero EMA</string>
     <string name="preg_email">Email</string>
     <string name="preg_email_hint">La vede solo l'organizzazione.</string>
     <string name="preg_email_account">L'email del tuo account. La vede solo l'organizzazione.</string>

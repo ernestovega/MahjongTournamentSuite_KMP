@@ -70,6 +70,7 @@ import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.action_cancel
+import mahjongtournamentsuite.playerapp.generated.resources.field_search
 import mahjongtournamentsuite.playerapp.generated.resources.preg_confirm
 import mahjongtournamentsuite.playerapp.generated.resources.preg_consent
 import mahjongtournamentsuite.playerapp.generated.resources.preg_contact_organization
@@ -83,7 +84,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_forgot
 import mahjongtournamentsuite.playerapp.generated.resources.preg_has_account_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_no_matches
-import mahjongtournamentsuite.playerapp.generated.resources.preg_pick_hint
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register_check
 import mahjongtournamentsuite.playerapp.generated.resources.preg_register_info
@@ -191,7 +191,7 @@ internal fun RegisterDialog(
                                 players = registry,
                                 onPick = { picked = it },
                                 noMatchesText = stringResource(Res.string.preg_no_matches),
-                                placeholder = stringResource(Res.string.preg_pick_hint),
+                                placeholder = stringResource(Res.string.field_search),
                                 fieldTag = "registration-ema-search",
                                 modifier = Modifier.fillMaxWidth(),
                             )

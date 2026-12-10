@@ -248,20 +248,20 @@ class UiComponentsScreenshotTest {
      */
     @Test
     fun searchBox() = component("search-box") {
-        MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear")
-        MtsSearchBox(value = "madrid", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear")
-        MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
+        MtsSearchBox(value = "", onValueChange = {}, searchDescription = "Search", clearDescription = "Clear")
+        MtsSearchBox(value = "madrid", onValueChange = {}, searchDescription = "Search", clearDescription = "Clear")
+        MtsSearchBox(value = "", onValueChange = {}, searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
             DebouncedOutlinedButton(onClick = {}) { ButtonText(if (iconOnly) "2" else "Filters 2") }
         }
         // Narrow: it does not fit beside the button and folds into a magnifier.
         Box(Modifier.width(220.dp)) {
-            MtsSearchBox(value = "", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
+            MtsSearchBox(value = "", onValueChange = {}, searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
                 DebouncedOutlinedButton(onClick = {}) { ButtonText(if (iconOnly) "2" else "Filters 2") }
             }
         }
         // Narrow with text: open, and the button shows only its short form.
         Box(Modifier.width(220.dp)) {
-            MtsSearchBox(value = "madrid", onValueChange = {}, hint = "Search by name or city", searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
+            MtsSearchBox(value = "madrid", onValueChange = {}, searchDescription = "Search", clearDescription = "Clear") { iconOnly ->
                 DebouncedOutlinedButton(onClick = {}) { ButtonText(if (iconOnly) "2" else "Filters 2") }
             }
         }

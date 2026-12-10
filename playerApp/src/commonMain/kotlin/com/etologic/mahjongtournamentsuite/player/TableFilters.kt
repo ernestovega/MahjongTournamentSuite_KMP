@@ -23,7 +23,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
 import mahjongtournamentsuite.playerapp.generated.resources.filter_round
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import mahjongtournamentsuite.playerapp.generated.resources.filter_status
-import mahjongtournamentsuite.playerapp.generated.resources.filter_table_search
 import mahjongtournamentsuite.playerapp.generated.resources.round_n
 import mahjongtournamentsuite.playerapp.generated.resources.status_finished
 import mahjongtournamentsuite.playerapp.generated.resources.table_status_not_started
@@ -111,7 +110,6 @@ internal fun TableFilterBar(
         MtsSearchBox(
             value = filter.query,
             onValueChange = { onChange(filter.copy(query = it)) },
-            hint = stringResource(Res.string.filter_table_search),
             searchDescription = stringResource(Res.string.filter_search_label),
             clearDescription = stringResource(Res.string.filter_clear),
             tag = TABLE_SEARCH_TAG,

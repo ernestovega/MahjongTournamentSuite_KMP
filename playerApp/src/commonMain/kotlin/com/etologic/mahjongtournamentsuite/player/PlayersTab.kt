@@ -71,7 +71,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.player_position
 import mahjongtournamentsuite.playerapp.generated.resources.player_tables_title
 import mahjongtournamentsuite.playerapp.generated.resources.player_this_tournament_button
 import mahjongtournamentsuite.playerapp.generated.resources.players_search_empty
-import mahjongtournamentsuite.playerapp.generated.resources.players_search_hint
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
 import mahjongtournamentsuite.playerapp.generated.resources.scope_me
 import mahjongtournamentsuite.playerapp.generated.resources.scope_player
@@ -148,7 +147,6 @@ private fun PlayerList(view: PlayerTournamentView, onSelect: (Int) -> Unit) {
             MtsSearchBox(
                 value = query.orEmpty(),
                 onValueChange = { query = it },
-                hint = stringResource(Res.string.players_search_hint),
                 searchDescription = stringResource(Res.string.filter_search_label),
                 clearDescription = stringResource(Res.string.filter_clear),
                 tag = PLAYER_SEARCH_TAG,
