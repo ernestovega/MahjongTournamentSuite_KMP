@@ -214,10 +214,9 @@ class UiComponentsScreenshotTest {
     fun namesNumbersAndEdgeTags() = component("names-numbers-edge-tags") {
         Box(Modifier.width(200.dp)) { NameText("María de los Ángeles Fernández de la Concepción") }
         Box(Modifier.width(200.dp)) { NameText("Ana Ruiz") }
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.lg)) {
-            Box(Modifier.width(24.dp)) { FitNumber("-12345", emphasized = true) }
-            Box(Modifier.width(24.dp)) { FitNumber("+3.5") }
-        }
+        // A slot narrower than the number: the number still shows whole, centered on its slot.
+        Box(Modifier.padding(start = 48.dp).width(40.dp)) { FitNumber("-12345", emphasized = true) }
+        Box(Modifier.padding(start = 48.dp).width(40.dp)) { FitNumber("+3.5") }
         EdgeTagged(
             modifier = Modifier.fillMaxWidth(),
             startTags = { NumberAndFlagEdgeTag(11, "ES") },
