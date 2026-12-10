@@ -2,10 +2,13 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.AfterTest
 import kotlin.test.Test
 
@@ -14,6 +17,15 @@ import kotlin.test.Test
  * them, puts them in order and removes them. The test makes its own tournament with registrations through the API.
  */
 class RegistrationExtrasTest : AdminE2eTest() {
+    /**
+     * Opens the menu of an option by its click action: the floating "Add a person" can cover the button of the last
+     * option, and a touch there would open the form of a new person.
+     */
+    private fun openActionsOf(option: String) {
+        c.waitForText("More actions for $option")
+        c.onNode(hasContentDescription("More actions for $option")).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+    }
+
     private var tournamentId = ""
 
     @AfterTest
@@ -121,7 +133,7 @@ class RegistrationExtrasTest : AdminE2eTest() {
     @Test
     fun changeRenamesAnOption() = e2e {
         openRegistrations(LUNCH)
-        c.clickButton("More actions for Lunch")
+        openActionsOf("Lunch")
         c.clickButton("Change")
         c.waitForText("Change extra option")
         c.onNodeWithTag("registration-extra-title").performTextReplacementText("Dinner")
@@ -133,11 +145,11 @@ class RegistrationExtrasTest : AdminE2eTest() {
     @Test
     fun moveDownPutsTheOptionsInAnotherOrder() = e2e {
         openRegistrations(LUNCH, DINNER)
-        c.clickButton("More actions for Lunch")
+        openActionsOf("Lunch")
         c.clickButton("Move down")
         c.waitUntil(timeoutMillis = 30_000) { titles() == listOf("Dinner", "Lunch") }
         E2ePlatform.sleep(700)
-        c.clickButton("More actions for Lunch")
+        openActionsOf("Lunch")
         c.clickButton("Move up")
         c.waitUntil(timeoutMillis = 30_000) { titles() == listOf("Lunch", "Dinner") }
     }
@@ -157,7 +169,7 @@ class RegistrationExtrasTest : AdminE2eTest() {
     @Test
     fun removeAsksFirstAndCancelKeepsTheOption() = e2e {
         openRegistrations(LUNCH)
-        c.clickButton("More actions for Lunch")
+        openActionsOf("Lunch")
         c.clickButton("Remove")
         c.waitForText("Remove the option")
         c.waitForText("Remove «Lunch»? Its answers will no longer show.")
@@ -169,7 +181,7 @@ class RegistrationExtrasTest : AdminE2eTest() {
     @Test
     fun aRemovedOptionLeavesTheForm() = e2e {
         openRegistrations(LUNCH)
-        c.clickButton("More actions for Lunch")
+        openActionsOf("Lunch")
         c.clickButton("Remove")
         c.onNodeWithTag("registration-extra-remove-confirm").performClick()
         c.waitUntil(timeoutMillis = 30_000) { extras().isEmpty() }

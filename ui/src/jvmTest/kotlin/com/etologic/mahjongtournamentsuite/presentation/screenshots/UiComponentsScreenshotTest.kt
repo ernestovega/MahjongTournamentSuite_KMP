@@ -64,6 +64,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.HeadToHeadCard
 import com.etologic.mahjongtournamentsuite.presentation.components.HeadToHeadPlacesCard
 import com.etologic.mahjongtournamentsuite.presentation.components.HeadToHeadSkillsCard
@@ -74,10 +76,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LevelMedal
 import com.etologic.mahjongtournamentsuite.presentation.components.LevelMedalTag
 import com.etologic.mahjongtournamentsuite.presentation.components.LevelRibbonBadge
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppVersion
+import com.etologic.mahjongtournamentsuite.presentation.components.MenuChoiceButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCornerRibbon
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PasswordResetConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.PhotoPublicNoticeDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
@@ -102,6 +107,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsFil
 import com.etologic.mahjongtournamentsuite.presentation.components.SuiteAppChooserDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.SupportForm
 import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsView
+import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
@@ -198,6 +204,43 @@ class UiComponentsScreenshotTest {
         MtsCard(Modifier.fillMaxWidth()) {
             Text("A card without a mark", Modifier.padding(MtsSpacing.lg))
         }
+    }
+
+    /**
+     * The pieces for older players (5 to 9-dic-2026): a name in up to two lines that ends in "…", a number that always
+     * shows whole, the tags on the top edge of a card (number with flag, wind) and the choice of one round from a list.
+     */
+    @Test
+    fun namesNumbersAndEdgeTags() = component("names-numbers-edge-tags") {
+        Box(Modifier.width(200.dp)) { NameText("María de los Ángeles Fernández de la Concepción") }
+        Box(Modifier.width(200.dp)) { NameText("Ana Ruiz") }
+        Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.lg)) {
+            Box(Modifier.width(24.dp)) { FitNumber("-12345", emphasized = true) }
+            Box(Modifier.width(24.dp)) { FitNumber("+3.5") }
+        }
+        EdgeTagged(
+            modifier = Modifier.fillMaxWidth(),
+            startTags = { NumberAndFlagEdgeTag(11, "ES") },
+            endTags = { WindEdgeTag(SeatWind.EAST) },
+        ) { topInset ->
+            MtsCard(Modifier.fillMaxWidth()) {
+                NameText("Lucía Martínez", Modifier.padding(start = MtsSpacing.lg, end = MtsSpacing.lg, top = MtsSpacing.md + topInset, bottom = MtsSpacing.md))
+            }
+        }
+        EdgeTagged(
+            modifier = Modifier.fillMaxWidth(),
+            startTags = { NumberAndFlagEdgeTag(12, null, highlighted = true) },
+            endTags = { WindEdgeTag(SeatWind.NORTH, highlighted = true) },
+        ) { topInset ->
+            MtsCard(Modifier.fillMaxWidth()) {
+                NameText("Lucía Fernández", Modifier.padding(start = MtsSpacing.lg, end = MtsSpacing.lg, top = MtsSpacing.md + topInset, bottom = MtsSpacing.md))
+            }
+        }
+        MenuChoiceButton(
+            options = listOf(SelectOption(0, "Whole tournament")) + (1..3).map { SelectOption(it, "Round $it") },
+            selected = 2,
+            onSelect = {},
+        )
     }
 
     /**

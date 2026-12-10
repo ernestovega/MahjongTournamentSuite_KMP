@@ -2,11 +2,13 @@
 
 package com.etologic.mahjongtournamentsuite.player.e2e
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -33,8 +35,18 @@ class PlayerMatchTimeTest : PlayerE2eTest() {
         // The Me list has only the tables of the signed-in player. The filter shows once the tournament has loaded.
         c.waitForText("Me")
         c.clickButton("Me")
-        c.waitForText("Table 1", substring = true)
-        c.onAllNodes(hasText("Table 1", substring = true) and hasClickAction()).onFirst().performClick()
+        val table = hasText("Table 1", substring = true) and hasClickAction()
+        // Me shows the table of the round in play. When the clock of the round has stopped, the table is on the own
+        // page, which opens from the end of Me.
+        c.waitUntil(timeoutMillis = 20_000) {
+            c.onAllNodes(table).fetchSemanticsNodes().isNotEmpty() || c.onAllNodes(hasTestTag("me-player")).fetchSemanticsNodes().isNotEmpty()
+        }
+        if (c.onAllNodes(table).fetchSemanticsNodes().isEmpty()) {
+            c.openOwnPage()
+            c.scrollListTo("Table 1", substring = true)
+        }
+        // The floating "Go to my table" can sit over the card: its click action, not a touch.
+        c.onAllNodes(table).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("Round 1 - Table 1")
     }
 

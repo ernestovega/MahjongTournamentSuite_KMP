@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.e2e
 
 import android.os.ParcelFileDescriptor
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -12,7 +11,6 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -37,7 +35,6 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.etologic.mahjongtournamentsuite.MainActivity
@@ -222,7 +219,9 @@ private fun windowOf(node: SemanticsNode): Int = generateSequence(node) { it.par
  * It opens the menu first: "More" on a wide screen, or the three-dots menu of the top bar on a phone.
  */
 fun ComposeTestRule.clickMoreMenuButton(text: String) {
-    openMoreMenu()
+    // On a wide window the top bar shows some of the options of More as buttons of their own (Players, Timer Control):
+    // with the menu open, a press on the top bar would only close the menu, so such a button is pressed at once.
+    if (onAllNodes(hasLabel(text) and hasClickAction()).fetchSemanticsNodes().isEmpty()) openMoreMenu()
     clickButton(text)
 }
 
@@ -341,7 +340,9 @@ fun ComposeTestRule.openTournament(name: String) {
         }
         onAllNodes(hasText(name)).fetchSemanticsNodes().isNotEmpty()
     }
-    onNode(hasClickAction() and hasAnyDescendant(hasText(name)), useUnmergedTree = true).performTouchInput { click(Offset(40f, height / 2f)) }
+    // The click action of the card, not a touch: a card that the list scrolled to its edge can sit under the search
+    // and the filters above the list, and a touch there would reach them.
+    onNode(hasClickAction() and hasAnyDescendant(hasText(name)), useUnmergedTree = true).performSemanticsAction(SemanticsActions.OnClick)
 }
 
 /**

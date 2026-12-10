@@ -181,6 +181,15 @@ fun SemanticsNodeInteraction.scrollToIfHidden() {
     runCatching { performScrollTo() }
 }
 
+/**
+ * Opens the own page from Me: the button "Your tables and statistics" is at the end of Me, where the floating "Go to my
+ * table" can cover it, so it gets its click action instead of a touch.
+ */
+fun ComposeTestRule.openOwnPage() {
+    waitUntil(WAIT_MS) { onAllNodes(hasTestTag("me-player")).fetchSemanticsNodes().isNotEmpty() }
+    onNode(hasTestTag("me-player")).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+}
+
 fun ComposeTestRule.clickButton(text: String) {
     if (!text.equals(TABLE_REMINDER_GO, ignoreCase = true) && !text.equals(TABLE_REMINDER_LATER, ignoreCase = true)) closeTableReminder()
     // On a phone the keyboard can cover the button.

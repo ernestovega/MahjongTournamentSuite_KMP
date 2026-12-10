@@ -28,6 +28,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
@@ -35,7 +36,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
@@ -45,7 +45,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundClocks
 import com.etologic.mahjongtournamentsuite.domain.model.TableHand
 import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
-import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.player.MainTab
 import com.etologic.mahjongtournamentsuite.player.TableScreen
@@ -54,6 +53,7 @@ import com.etologic.mahjongtournamentsuite.player.TournamentPlayerScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentsScreen
 import com.etologic.mahjongtournamentsuite.presentation.theme.GangOfThreeFontFamily
+import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.UPCOMING
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotRegistrationRepository
@@ -138,9 +138,14 @@ class StoreScreenshotsTest {
             1,
             "tournaments",
             captions(
-                en = "Follow every tournament", es = "Sigue todos los torneos", fr = "Suivez tous les tournois",
-                it = "Segui tutti i tornei", de = "Verfolge jedes Turnier", sv = "Följ alla turneringar",
-                nl = "Volg elk toernooi", ru = "Следите за всеми турнирами",
+                en = "Follow every tournament",
+                es = "Sigue todos los torneos",
+                fr = "Suivez tous les tournois",
+                it = "Segui tutti i tornei",
+                de = "Verfolge jedes Turnier",
+                sv = "Följ alla turneringar",
+                nl = "Volg elk toernooi",
+                ru = "Следите за всеми турнирами",
             ),
             ready = { openStartTab("tournaments_tab_all") },
         ) { nav -> TournamentsScreen(nav) },
@@ -148,9 +153,14 @@ class StoreScreenshotsTest {
             2,
             "my-tables",
             captions(
-                en = "Your tables, round by round", es = "Tus mesas, ronda a ronda", fr = "Vos tables, manche par manche",
-                it = "I tuoi tavoli, turno per turno", de = "Deine Tische, Runde für Runde", sv = "Dina bord, rond för rond",
-                nl = "Je tafels, ronde per ronde", ru = "Ваши столы по раундам",
+                en = "Your tables, round by round",
+                es = "Tus mesas, ronda a ronda",
+                fr = "Vos tables, manche par manche",
+                it = "I tuoi tavoli, turno per turno",
+                de = "Deine Tische, Runde für Runde",
+                sv = "Dina bord, rond för rond",
+                nl = "Je tafels, ronde per ronde",
+                ru = "Ваши столы по раундам",
             ),
             ready = {
                 openTab(MainTab.ME)
@@ -161,9 +171,14 @@ class StoreScreenshotsTest {
             3,
             "table-in-play",
             captions(
-                en = "Enter the hands at your table", es = "Anota las manos en tu mesa", fr = "Notez les mains à votre table",
-                it = "Segna le mani al tuo tavolo", de = "Trage die Hände am Tisch ein", sv = "För in händerna vid bordet",
-                nl = "Noteer de handen aan je tafel", ru = "Записывайте раздачи за столом",
+                en = "Enter the hands at your table",
+                es = "Anota las manos en tu mesa",
+                fr = "Notez les mains à votre table",
+                it = "Segna le mani al tuo tavolo",
+                de = "Trage die Hände am Tisch ein",
+                sv = "För in händerna vid bordet",
+                nl = "Noteer de handen aan je tafel",
+                ru = "Записывайте раздачи за столом",
             ),
             ready = {
                 waitForText("LUCÍA MARTÍN", substring = true)
@@ -175,9 +190,14 @@ class StoreScreenshotsTest {
             4,
             "tournament-ranking",
             captions(
-                en = "Live rankings", es = "Clasificaciones en directo", fr = "Classements en direct",
-                it = "Classifiche in diretta", de = "Live-Ranglisten", sv = "Ranking live",
-                nl = "Live klassementen", ru = "Рейтинги в реальном времени",
+                en = "Live rankings",
+                es = "Clasificaciones en directo",
+                fr = "Classements en direct",
+                it = "Classifiche in diretta",
+                de = "Live-Ranglisten",
+                sv = "Ranking live",
+                nl = "Live klassementen",
+                ru = "Рейтинги в реальном времени",
             ),
             ready = { openTab(MainTab.RANKING) },
         ) { nav -> TournamentScreen(nav, ONGOING) },
@@ -185,9 +205,14 @@ class StoreScreenshotsTest {
             5,
             "my-results",
             captions(
-                en = "Share your results", es = "Comparte tus resultados", fr = "Partagez vos résultats",
-                it = "Condividi i tuoi risultati", de = "Teile deine Ergebnisse", sv = "Dela dina resultat",
-                nl = "Deel je resultaten", ru = "Делитесь результатами",
+                en = "Share your results",
+                es = "Comparte tus resultados",
+                fr = "Partagez vos résultats",
+                it = "Condividi i tuoi risultati",
+                de = "Teile deine Ergebnisse",
+                sv = "Dela dina resultat",
+                nl = "Deel je resultaten",
+                ru = "Делитесь результатами",
             ),
             ready = {
                 waitForText("EMA 04010001", substring = true)
@@ -197,9 +222,14 @@ class StoreScreenshotsTest {
             6,
             "statistics",
             captions(
-                en = "Your skills and your hands", es = "Tus habilidades y tus manos", fr = "Vos compétences et vos mains",
-                it = "Le tue abilità e le tue mani", de = "Deine Fähigkeiten und Hände", sv = "Dina färdigheter och händer",
-                nl = "Je vaardigheden en handen", ru = "Ваши навыки и раздачи",
+                en = "Your skills and your hands",
+                es = "Tus habilidades y tus manos",
+                fr = "Vos compétences et vos mains",
+                it = "Le tue abilità e le tue mani",
+                de = "Deine Fähigkeiten und Hände",
+                sv = "Dina färdigheter och händer",
+                nl = "Je vaardigheden en handen",
+                ru = "Ваши навыки и раздачи",
             ),
             ready = {
                 openStartTab(null)
@@ -212,9 +242,14 @@ class StoreScreenshotsTest {
             7,
             "registrations",
             captions(
-                en = "Register for tournaments", es = "Inscríbete en los torneos", fr = "Inscrivez-vous aux tournois",
-                it = "Iscriviti ai tornei", de = "Melde dich für Turniere an", sv = "Anmäl dig till turneringar",
-                nl = "Schrijf je in voor toernooien", ru = "Регистрируйтесь на турниры",
+                en = "Register for tournaments",
+                es = "Inscríbete en los torneos",
+                fr = "Inscrivez-vous aux tournois",
+                it = "Iscriviti ai tornei",
+                de = "Melde dich für Turniere an",
+                sv = "Anmäl dig till turneringar",
+                nl = "Schrijf je in voor toernooien",
+                ru = "Регистрируйтесь на турниры",
             ),
             modules = {
                 playerModules(
@@ -231,9 +266,14 @@ class StoreScreenshotsTest {
             8,
             "tournament-info",
             captions(
-                en = "Schedule, venue and directions", es = "Horario, sede y cómo llegar", fr = "Horaires, lieu et itinéraire",
-                it = "Orari, sede e indicazioni", de = "Zeitplan, Ort und Anfahrt", sv = "Schema, plats och väg dit",
-                nl = "Schema, locatie en route", ru = "Расписание, место и маршрут",
+                en = "Schedule, venue and directions",
+                es = "Horario, sede y cómo llegar",
+                fr = "Horaires, lieu et itinéraire",
+                it = "Orari, sede e indicazioni",
+                de = "Zeitplan, Ort und Anfahrt",
+                sv = "Schema, plats och väg dit",
+                nl = "Schema, locatie en route",
+                ru = "Расписание, место и маршрут",
             ),
             ready = {
                 openTab(MainTab.INFO)
@@ -338,8 +378,7 @@ class StoreScreenshotsTest {
         val StoreGreen = Color(0xFF00934A)
         val StoreGreenDark = Color(0xFF00783C)
 
-        fun captions(en: String, es: String, fr: String, it: String, de: String, sv: String, nl: String, ru: String) =
-            mapOf("en" to en, "es" to es, "fr" to fr, "it" to it, "de" to de, "sv" to sv, "nl" to nl, "ru" to ru)
+        fun captions(en: String, es: String, fr: String, it: String, de: String, sv: String, nl: String, ru: String) = mapOf("en" to en, "es" to es, "fr" to fr, "it" to it, "de" to de, "sv" to sv, "nl" to nl, "ru" to ru)
     }
 }
 
@@ -362,8 +401,7 @@ private class StoreTournamentRepository : MineTournamentRepository() {
     }
 
     // The first read of a screen comes from the cache, without the fresh clocks: the listed tournament has them too.
-    override suspend fun listTournaments(refreshMode: RefreshMode): AppResult<List<Tournament>> =
-        AppResult.Success(tournaments.map { if (it.id == ONGOING) it.copy(roundClocks = clocks().clocks) else it })
+    override suspend fun listTournaments(refreshMode: RefreshMode): AppResult<List<Tournament>> = AppResult.Success(tournaments.map { if (it.id == ONGOING) it.copy(roundClocks = clocks().clocks) else it })
 
     override suspend fun getRoundClocks(tournamentId: String): AppResult<RoundClocks> = AppResult.Success(clocks())
 
@@ -375,12 +413,9 @@ private class StoreTournamentRepository : MineTournamentRepository() {
         return state to hands + empty
     }
 
-    override suspend fun getTableWithHands(tournamentId: String, roundId: Int, tableId: Int, refreshMode: RefreshMode) =
-        AppResult.Success(inPlay(ScreenshotData.table(tournamentId, roundId, tableId)))
+    override suspend fun getTableWithHands(tournamentId: String, roundId: Int, tableId: Int, refreshMode: RefreshMode) = AppResult.Success(inPlay(ScreenshotData.table(tournamentId, roundId, tableId)))
 
-    override suspend fun getRoundTablesWithHands(tournamentId: String, roundId: Int, refreshMode: RefreshMode) =
-        AppResult.Success((1..4).map { inPlay(ScreenshotData.table(tournamentId, roundId, it)) })
+    override suspend fun getRoundTablesWithHands(tournamentId: String, roundId: Int, refreshMode: RefreshMode) = AppResult.Success((1..4).map { inPlay(ScreenshotData.table(tournamentId, roundId, it)) })
 
-    override suspend fun getAllTablesWithHands(tournamentId: String, refreshMode: RefreshMode) =
-        AppResult.Success((1..4).flatMap { round -> (1..4).map { inPlay(ScreenshotData.table(tournamentId, round, it)) } })
+    override suspend fun getAllTablesWithHands(tournamentId: String, refreshMode: RefreshMode) = AppResult.Success((1..4).flatMap { round -> (1..4).map { inPlay(ScreenshotData.table(tournamentId, round, it)) } })
 }

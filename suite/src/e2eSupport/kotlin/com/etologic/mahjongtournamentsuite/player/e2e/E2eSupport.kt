@@ -283,7 +283,8 @@ private fun SemanticsNodeInteraction.isUnderTheTableButton(): Boolean {
     val root = generateSequence(node) { it.parent }.last()
     fun SemanticsNode.all(): Sequence<SemanticsNode> = sequenceOf(this) + children.asSequence().flatMap { it.all() }
     val fab = root.all().firstOrNull { other ->
-        other.id != node.id && other.config.contains(SemanticsActions.OnClick) &&
+        other.id != node.id &&
+            other.config.contains(SemanticsActions.OnClick) &&
             other.config.getOrElse(SemanticsProperties.Text) { emptyList() }.any { it.text.equals(TABLE_REMINDER_GO, ignoreCase = true) }
     } ?: return false
     return fab.boundsInRoot.contains(node.boundsInRoot.center)

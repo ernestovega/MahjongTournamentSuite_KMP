@@ -84,13 +84,14 @@ class PlayerResultsTest : PlayerE2eTest() {
         // The floating "Go to my table" can sit over the card: its click action, not a touch.
         c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         c.waitForText("Hands")
-        c.waitForText("Self-draw")
+        // "Self-draw · all pay"
+        c.waitForText("Self-draw", substring = true)
         c.clickButton("Details")
         // The table of the hands: their number and the points of each seat.
         c.waitForText("#1")
         c.waitForText("+35")
         c.clickButton("Details")
-        c.waitForText("Self-draw")
+        c.waitForText("Self-draw", substring = true)
     }
 
     private companion object {

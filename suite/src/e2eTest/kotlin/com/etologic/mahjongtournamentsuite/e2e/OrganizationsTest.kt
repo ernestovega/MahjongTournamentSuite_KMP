@@ -31,7 +31,10 @@ class OrganizationsTest : AdminE2eTest() {
         c.field("Search").performTextInputText("Broken")
         c.waitForText("Test Club With A Broken Logo")
         c.waitForNoText("Test Mahjong Club")
-        c.field("Search").performTextReplacementText("no such club")
+        // The hint "Search" goes away with the text: the X empties the field, and then it has the hint again.
+        c.clickButton("Clear search")
+        c.waitForText("Test Mahjong Club")
+        c.field("Search").performTextInputText("no such club")
         c.waitForText("No matches")
     }
 
