@@ -514,67 +514,80 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
     val ink = if (row.mine) colors.onPrimary else colors.onSurface
     val softInk = if (row.mine) colors.onPrimary else colors.onSurfaceVariant
     val edge = rankingEdge(narrow)
-    Row(
+    // With the largest letters the line under the name (the table points and the score of the chickens and the other
+    // rankings) goes under the photo, the name and the number, at the whole width of the card (Ernesto, 2026-12-11).
+    val subtitleBelow = row.subtitle != null && LocalDensity.current.fontScale >= RANKING_STACKED_TEXT_SCALE
+    Column(
         Modifier.fillMaxWidth().padding(start = edge, top = 12.dp + topInset, end = edge, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(rankingGap(narrow)),
+        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {
-        // The place of a card is on its edge ([RankingPlaceTag]), and so is the flag. A team has no photo and no flag.
-        if (row.playerId != null) {
-            PlayerPhoto(row.photoUrl, row.title, size = rankingPhotoSize())
-        }
-        Column(Modifier.weight(1f)) {
-            // The names of the players are always bold, in up to two lines with no word cut, so they can be told apart
-            // also with a big system text (Ernesto, 5-dic-2026).
-            NameText(
-                row.title,
-                style = LocalTextStyle.current.copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
-                color = ink,
-            )
-            row.subtitle?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium, color = softInk)
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(rankingGap(narrow)),
+        ) {
+            // The place of a card is on its edge ([RankingPlaceTag]), and so is the flag. A team has no photo and no flag.
+            if (row.playerId != null) {
+                PlayerPhoto(row.photoUrl, row.title, size = rankingPhotoSize())
             }
-        }
-        val points: @Composable () -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-                if (row.chipChicken) ChickenIcon()
-                Text(
-                    row.chip,
-                    style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+            Column(Modifier.weight(1f)) {
+                // The names of the players are always bold, in up to two lines with no word cut, so they can be told apart
+                // also with a big system text (Ernesto, 5-dic-2026).
+                NameText(
+                    row.title,
+                    style = LocalTextStyle.current.copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
                     color = ink,
-                    maxLines = 1,
-                    softWrap = false,
                 )
+                if (!subtitleBelow) {
+                    row.subtitle?.let {
+                        Text(it, style = MaterialTheme.typography.labelMedium, color = softInk)
+                    }
+                }
+            }
+            val points: @Composable () -> Unit = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+                    if (row.chipChicken) ChickenIcon()
+                    Text(
+                        row.chip,
+                        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+                        color = ink,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+            val score: @Composable () -> Unit = {
+                row.score?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall.inTextFont(),
+                        color = softInk,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+            if (LocalDensity.current.fontScale < RANKING_STACKED_TEXT_SCALE) {
+                // Side by side, the score before the points, on their line (Ernesto, 9-dic-2026): the lines stay low. Only
+                // the largest letters (200 %) put the score under the points (Ernesto, 10-dic-2026).
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    score()
+                    points()
+                }
+            } else {
+                // With the largest letters the score goes under the points, so the name keeps its width. The points are centered
+                // over the score (Ernesto, 10-dic-2026).
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    points()
+                    score()
+                }
+            }
+            if (row.teamId != null) {
+                Icon(Icons.Default.ChevronRight, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = softInk)
             }
         }
-        val score: @Composable () -> Unit = {
-            row.score?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall.inTextFont(),
-                    color = softInk,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
-        }
-        if (LocalDensity.current.fontScale < RANKING_STACKED_TEXT_SCALE) {
-            // Side by side, the score before the points, on their line (Ernesto, 9-dic-2026): the lines stay low. Only
-            // the largest letters (200 %) put the score under the points (Ernesto, 10-dic-2026).
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                score()
-                points()
-            }
-        } else {
-            // With the largest letters the score goes under the points, so the name keeps its width. The points are centered
-            // over the score (Ernesto, 10-dic-2026).
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                points()
-                score()
-            }
-        }
-        if (row.teamId != null) {
-            Icon(Icons.Default.ChevronRight, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = softInk)
+        if (subtitleBelow) {
+            row.subtitle?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = softInk) }
         }
     }
 }
