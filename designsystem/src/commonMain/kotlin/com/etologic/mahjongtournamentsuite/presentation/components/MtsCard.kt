@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -103,14 +104,19 @@ object MtsCardDefaults {
     }
 }
 
+/** How much darker than its card the body of a colored tile is. */
+private const val TileColoredBodyShade = 0.18f
+
 /**
  * The edge of a mahjong tile under a card, without a shadow (Ernesto, 2026-12-06): the body of the tile (ivory in light
  * mode, the color of the card in dark mode, see [com.etologic.mahjongtournamentsuite.presentation.theme.MtsColors.tileBody])
  * and the green back. It takes [MtsCardDefaults.TileEdgeHeight] under the card, so the next item does not cover it.
+ * A card with a color of its own ([colored], such as the medals and the own line of the ranking) has a body of that
+ * color, a bit darker, so the tile keeps its volume (Ernesto, 2026-12-11).
  */
 @Composable
-fun Modifier.tileEdge(cardColor: Color): Modifier {
-    val body = MtsTheme.colors.tileBody.takeOrElse { cardColor }
+fun Modifier.tileEdge(cardColor: Color, colored: Boolean = false): Modifier {
+    val body = if (colored) lerp(cardColor, Color.Black, TileColoredBodyShade) else MtsTheme.colors.tileBody.takeOrElse { cardColor }
     val back = MtsTheme.colors.tileBack
     val shape = MtsCardDefaults.shape
     return this
@@ -161,7 +167,11 @@ fun MtsCard(
     )
     // No card has a shadow: a raised card stands on the edge of a mahjong tile instead (Ernesto, 2026-12-06).
     val elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    val cardModifier = if (style == MtsCardStyle.Raised) modifier.tileEdge(containerColor) else modifier
+    val cardModifier = if (style == MtsCardStyle.Raised) {
+        modifier.tileEdge(containerColor, colored = containerColor != MtsCardDefaults.containerColor(style))
+    } else {
+        modifier
+    }
     val stroke = border ?: if (style == MtsCardStyle.Outlined) MtsCardDefaults.outlinedBorder() else null
     if (onClick != null) {
         Card(
