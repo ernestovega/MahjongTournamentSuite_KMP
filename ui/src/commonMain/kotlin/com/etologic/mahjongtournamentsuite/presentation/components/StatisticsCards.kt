@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,21 +32,37 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.RivalWeights
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingBigText
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.roundToInt
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.card_fold
 import mahjongtournamentsuite.ui.generated.resources.card_unfold
@@ -81,8 +98,6 @@ import mahjongtournamentsuite.ui.generated.resources.stats_records
 import mahjongtournamentsuite.ui.generated.resources.stats_standing
 import mahjongtournamentsuite.ui.generated.resources.stats_totals
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.max
-import kotlin.math.roundToInt
 
 /**
  * The place, the points and the score of a player, or of a team, in one tournament. With [places], the place at the
@@ -209,14 +224,11 @@ internal fun CardTitle(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text,
-            Modifier.weight(1f, fill = false),
-            style = style,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        if (info != null) InfoTip(info, Modifier.padding(start = 8.dp))
+        if (info == null) {
+            Text(text, Modifier.weight(1f, fill = false), style = style, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+        } else {
+            TextWithInfo(text, info, Modifier.weight(1f, fill = false), style = style, color = MaterialTheme.colorScheme.onSurface, gap = 8.dp)
+        }
     }
 }
 
@@ -241,22 +253,21 @@ fun BigNumber(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (small) MtsTheme.spacing.xxs else 4.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                WordFitText(
-                    label,
-                    Modifier.weight(1f, fill = false),
-                    style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                if (info != null) InfoTip(info)
+            val labelStyle = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall
+            if (info == null) {
+                WordFitText(label, style = labelStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            } else {
+                TextWithInfo(label, info, style = labelStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.weight(1f))
-            val valueStyle = (if (small) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium).inTextFont()
+            val baseStyle = (if (small) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium).inTextFont()
+            // A value already twice the size of the text does not grow with the letters (Ernesto, 2026-12-11).
+            val valueStyle = baseStyle.holdingBigText()
+            val suffixSize = valueStyle.fontSize * (MaterialTheme.typography.titleMedium.fontSize.value / baseStyle.fontSize.value)
             Text(
                 buildAnnotatedString {
                     append(value)
-                    if (suffix != null) withStyle(SpanStyle(fontSize = MaterialTheme.typography.titleMedium.fontSize)) { append(suffix) }
+                    if (suffix != null) withStyle(SpanStyle(fontSize = suffixSize)) { append(suffix) }
                 },
                 style = valueStyle.emphasized(),
                 textAlign = TextAlign.Center,
@@ -273,6 +284,68 @@ fun BigNumber(
 @Composable
 internal fun HoverTip(text: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     AppTooltipBox(text, modifier) { content() }
+}
+
+/**
+ * [text] with the [info] icon right after its longest line, also when the text wraps (Ernesto, 2026-12-11): in a Row
+ * a text of two lines takes the whole width and leaves the icon far from the words. The icon is centered on the text.
+ */
+@Composable
+internal fun TextWithInfo(
+    text: String,
+    info: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign = TextAlign.Center,
+    gap: Dp = 4.dp,
+) {
+    val layout = remember { arrayOfNulls<TextLayoutResult>(1) }
+    val gapPx = with(LocalDensity.current) { gap.roundToPx() }
+    val policy = remember(gapPx, textAlign) { TextWithInfoPolicy(layout, gapPx, textAlign) }
+    Layout(
+        content = {
+            Text(text, style = style, color = color, textAlign = textAlign, onTextLayout = { layout[0] = it })
+            InfoTip(info)
+        },
+        modifier = modifier,
+        measurePolicy = policy,
+    )
+}
+
+/** Places the text of [TextWithInfo] and its icon right after the longest line of the text. */
+private class TextWithInfoPolicy(
+    private val layout: Array<TextLayoutResult?>,
+    private val gapPx: Int,
+    private val textAlign: TextAlign,
+) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val icon = measurables[1].measure(Constraints())
+        val side = icon.width + gapPx
+        val textPlaceable = measurables[0].measure(Constraints(maxWidth = (constraints.maxWidth - side).coerceAtLeast(0)))
+        val result = layout[0]
+        val lineLeft = result?.let { r -> floor((0 until r.lineCount).minOf { r.getLineLeft(it) }).toInt() } ?: 0
+        val lineRight = result?.let { r -> ceil((0 until r.lineCount).maxOf { r.getLineRight(it) }).toInt() } ?: textPlaceable.width
+        val block = lineRight - lineLeft + side
+        val width = block.coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = max(textPlaceable.height, icon.height).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val start = if (textAlign == TextAlign.Center) (width - block) / 2 else 0
+        return layout(width, height) {
+            textPlaceable.place(start - lineLeft, (height - textPlaceable.height) / 2)
+            icon.place(start + lineRight - lineLeft + gapPx, (height - icon.height) / 2)
+        }
+    }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int {
+        val side = measurables[1].maxIntrinsicWidth(Constraints.Infinity) + gapPx
+        return max(measurables[0].maxIntrinsicHeight((width - side).coerceAtLeast(0)), measurables[1].maxIntrinsicHeight(Constraints.Infinity))
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int = maxIntrinsicHeight(measurables, width)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int = measurables[0].maxIntrinsicWidth(height) + measurables[1].maxIntrinsicWidth(height) + gapPx
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int = measurables[0].minIntrinsicWidth(height) + measurables[1].minIntrinsicWidth(height) + gapPx
 }
 
 /** A small info icon. The tooltip shows [text] on hover, or while a finger touches the icon. */

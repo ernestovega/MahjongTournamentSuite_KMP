@@ -587,7 +587,15 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
             }
         }
         if (subtitleBelow) {
-            row.subtitle?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = softInk) }
+            row.subtitle?.let {
+                Text(
+                    it,
+                    Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = softInk,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

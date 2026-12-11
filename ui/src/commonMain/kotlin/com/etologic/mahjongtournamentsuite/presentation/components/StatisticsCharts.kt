@@ -404,18 +404,18 @@ private fun LevelBadge(statistics: PlayerStatistics) {
                 } else {
                     LevelRibbonBadge(level)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (score == null) {
-                            stringResource(Res.string.level_needs_hands, MIN_HANDS_FOR_LEADERBOARD.toString())
-                        } else {
-                            stringResource(Res.string.level_skill_score_of, score.roundToInt())
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    InfoTip(levelInfo())
-                }
+                TextWithInfo(
+                    if (score == null) {
+                        stringResource(Res.string.level_needs_hands, MIN_HANDS_FOR_LEADERBOARD.toString())
+                    } else {
+                        stringResource(Res.string.level_skill_score_of, score.roundToInt())
+                    },
+                    levelInfo(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Start,
+                    gap = MtsTheme.spacing.sm,
+                )
                 if (score != null && statistics.isLevelProvisional) {
                     Text(stringResource(Res.string.level_provisional), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.BestHandRanking
@@ -35,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import org.junit.Rule
+import kotlin.math.abs
 import kotlin.test.Test
 
 /** The ranking tab has the arrows of the rankings on top, and the "Me" button and the search scroll with the list. */
@@ -181,6 +184,27 @@ class RankingTabsUiTest {
         assert(points.left >= name.right) { "name $name, points $points" }
         assert(score.top >= points.bottom - 1) { "points $points, score $score" }
         assert(score.height < points.height) { "points $points, score $score" }
+    }
+
+    /** At 200 % the line under the name goes under the whole row, centered (Ernesto, 2026-12-11). */
+    @Test
+    fun atTwiceTheLettersTheLineUnderTheNameIsCentered() {
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                MtsTheme(useDarkTheme = false) {
+                    Column(Modifier.width(412.dp)) { RankingTab(view(teams = false, chicken = false, best = true, handScores = true)) {} }
+                }
+            }
+        }
+        arrow("Biggest payouts").performClick()
+        val node = rule.onNodeWithText("Round 3 - Table 4", useUnmergedTree = true).fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val layout = layouts.single()
+        val left = layout.getLineLeft(0)
+        val right = layout.size.width - layout.getLineRight(0)
+        assert(left > 1f && abs(left - right) <= 2f) { "left $left, right $right" }
     }
 
     @Test
