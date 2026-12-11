@@ -33,9 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -53,7 +51,6 @@ import com.etologic.mahjongtournamentsuite.domain.model.STEADY_LEVEL_HANDS
 import com.etologic.mahjongtournamentsuite.domain.model.SkillScale
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsFixedColors
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
@@ -113,22 +110,20 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 /** The hands won, lost and neutral (drawn, or won by a third player with a discard) in the inner ring. The way of each win or loss in the outer ring. */
 @Composable
 internal fun HandOutcomes(s: PlayerStatistics, chartSize: Dp, modifier: Modifier = Modifier) {
-    val won = MaterialTheme.colorScheme.primary
-    val lost = MaterialTheme.colorScheme.error
-    val neutral = MaterialTheme.colorScheme.outline
+    val c = MtsTheme.colors.outcomes
 
     // [inOuter] parts are the sectors of the outer ring.
     class Part(val label: String, val value: Int, val color: Color, val sub: Boolean, val inOuter: Boolean = sub)
     val parts = listOf(
-        Part(stringResource(Res.string.outcome_hands_won), s.handsWon, won, false),
-        Part(stringResource(Res.string.outcome_by_discard), s.winsByDiscard, won.copy(alpha = 0.75f), true),
-        Part(stringResource(Res.string.outcome_by_self_draw), s.selfDraws, won.copy(alpha = 0.45f), true),
-        Part(stringResource(Res.string.outcome_hands_lost), s.dealIns + s.lostToSelfDraws, lost, false),
-        Part(stringResource(Res.string.outcome_by_discard_deal_in), s.dealIns, lost.copy(alpha = 0.75f), true),
-        Part(stringResource(Res.string.outcome_lost_to_self_draw), s.lostToSelfDraws, lost.copy(alpha = 0.5f), true),
-        Part(stringResource(Res.string.outcome_neutral_hands), s.otherWins + s.drawnHands, neutral, false),
-        Part(stringResource(Res.string.outcome_third_player_win), s.otherWins, neutral.copy(alpha = 0.75f), true),
-        Part(stringResource(Res.string.outcome_hands_drawn), s.drawnHands, neutral.copy(alpha = 0.5f), true),
+        Part(stringResource(Res.string.outcome_hands_won), s.handsWon, c.won, false),
+        Part(stringResource(Res.string.outcome_by_discard), s.winsByDiscard, c.wonByDiscard, true),
+        Part(stringResource(Res.string.outcome_by_self_draw), s.selfDraws, c.wonBySelfDraw, true),
+        Part(stringResource(Res.string.outcome_hands_lost), s.dealIns + s.lostToSelfDraws, c.lost, false),
+        Part(stringResource(Res.string.outcome_by_discard_deal_in), s.dealIns, c.lostByDealIn, true),
+        Part(stringResource(Res.string.outcome_lost_to_self_draw), s.lostToSelfDraws, c.lostToSelfDraw, true),
+        Part(stringResource(Res.string.outcome_neutral_hands), s.otherWins + s.drawnHands, c.neutral, false),
+        Part(stringResource(Res.string.outcome_third_player_win), s.otherWins, c.neutralOtherWin, true),
+        Part(stringResource(Res.string.outcome_hands_drawn), s.drawnHands, c.neutralDrawn, true),
     )
     val inner = parts.filter { !it.sub }.map { Slice(it.value, it.color) }
     val outer = parts.filter { it.inOuter }.map { Slice(it.value, it.color) }
@@ -181,17 +176,17 @@ internal fun LegendRow(
 ) {
     val style = if (detail) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-        Box(Modifier.size(if (detail) 10.dp else 12.dp).background(color, CircleShape))
+        Box(Modifier.size((if (detail) 10.dp else 12.dp).withTextScale()).background(color, CircleShape))
         Text(label, Modifier.weight(1f).padding(end = 12.dp), style = style.emphasizedIf(bold))
         Text(value, style = style.emphasizedIf(!detail))
     }
 }
 
+/** How much a [SectorChart] grows with a large text at most, so it still fits on a phone. */
+private const val MaxChartGrowth = 1.6f
+
 /** One sector of a [SectorChart]. */
 internal class Slice(val value: Int, val color: Color)
-
-/** Dark text on a light sector and white text on a dark sector. */
-private fun textColorOn(background: Color): Color = if (background.luminance() > 0.5f) MtsFixedColors.inkOnLight else Color.White
 
 /**
  * A ring chart. [inner] is the main ring. The optional [outer] ring splits the sectors of the inner ring in parts.
@@ -208,9 +203,10 @@ internal fun SectorChart(
     centerLabel: String? = null,
 ) {
     val empty = MaterialTheme.colorScheme.outlineVariant
-    val surface = MaterialTheme.colorScheme.surface
     val measurer = rememberTextMeasurer()
-    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+    // The ring grows with the text (up to 1.6 times), so the white numbers of each sector stay inside it at 200 %.
+    val grown = size * LocalDensity.current.fontScale.coerceIn(1f, MaxChartGrowth)
+    Box(Modifier.size(grown), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val ringWidth = this.size.minDimension * thickness
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
@@ -235,7 +231,8 @@ internal fun SectorChart(
                     val layout = measurer.measure(
                         text,
                         TextStyle(
-                            color = textColorOn(slice.color.compositeOver(surface)),
+                            // White on every sector, so a chart never mixes white and black numbers (Ernesto, 2026-12-11).
+                            color = Color.White,
                             fontSize = 11.sp,
                             lineHeight = 12.sp,
                             fontWeight = MtsEmphasizedWeight,
@@ -244,7 +241,7 @@ internal fun SectorChart(
                     )
                     val extent = max(layout.size.width, layout.size.height)
                     val arcLength = radius * (sweep * PI / 180.0).toFloat()
-                    if (arcLength >= extent + 4.dp.toPx() && ringWidth >= extent) {
+                    if (arcLength >= extent + 4.dp.toPx() && ringWidth >= extent + 4.dp.toPx()) {
                         val mid = (start + sweep / 2f) * PI / 180.0
                         drawText(
                             layout,
@@ -665,8 +662,8 @@ internal fun PlaceSectors(statistics: PlayerStatistics, size: Dp, modifier: Modi
         Column(Modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             counts.forEachIndexed { index, value ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(12.dp).background(positionColor(index + 1), CircleShape))
-                    if (index < 3) PositionTrophy(index + 1, size = 22.dp) else LastPlaceIcon(size = 22.dp)
+                    Box(Modifier.size(12.dp.withTextScale()).background(positionColor(index + 1), CircleShape))
+                    if (index < 3) PositionTrophy(index + 1, size = 22.dp.withTextScale()) else LastPlaceIcon(size = 22.dp.withTextScale())
                     Text(placeNames[index], Modifier.width(30.dp), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         "$value (${if (tables == 0) 0 else (value * 100.0 / tables).roundToInt()}%)",

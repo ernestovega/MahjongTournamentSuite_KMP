@@ -84,6 +84,7 @@ fun MtsCatalog(modifier: Modifier = Modifier) {
                 colors.levels.forEachIndexed { index, c ->
                     Swatch("level ${index + 1}", c.fill, c.content, border = c.rim)
                 }
+                colors.outcomes.all.forEachIndexed { index, c -> Swatch("outcome ${index + 1}", c, Color.White) }
             }
 
             CatalogTitle("Text styles")

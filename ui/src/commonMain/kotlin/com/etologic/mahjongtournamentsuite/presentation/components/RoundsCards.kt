@@ -332,16 +332,14 @@ private fun PlayerHandsView(
     members: List<Pair<String, List<PlayerRound>>> = emptyList(),
     onSelect: (Int) -> Unit,
 ) {
-    val won = MaterialTheme.colorScheme.primary
-    val lost = MaterialTheme.colorScheme.error
-    val neutral = MaterialTheme.colorScheme.outline
+    val c = MtsTheme.colors.outcomes
     fun parts(s: PlayerStatistics) = listOf(
-        Triple(Res.string.outcome_by_discard, s.winsByDiscard, won.copy(alpha = 0.85f)),
-        Triple(Res.string.outcome_by_self_draw, s.selfDraws, won.copy(alpha = 0.5f)),
-        Triple(Res.string.outcome_by_discard_deal_in, s.dealIns, lost.copy(alpha = 0.85f)),
-        Triple(Res.string.outcome_lost_to_self_draw, s.lostToSelfDraws, lost.copy(alpha = 0.5f)),
-        Triple(Res.string.outcome_third_player_win, s.otherWins, neutral.copy(alpha = 0.75f)),
-        Triple(Res.string.outcome_hands_drawn, s.drawnHands, neutral.copy(alpha = 0.4f)),
+        Triple(Res.string.outcome_by_discard, s.winsByDiscard, c.wonByDiscard),
+        Triple(Res.string.outcome_by_self_draw, s.selfDraws, c.wonBySelfDraw),
+        Triple(Res.string.outcome_by_discard_deal_in, s.dealIns, c.lostByDealIn),
+        Triple(Res.string.outcome_lost_to_self_draw, s.lostToSelfDraws, c.lostToSelfDraw),
+        Triple(Res.string.outcome_third_player_win, s.otherWins, c.neutralOtherWin),
+        Triple(Res.string.outcome_hands_drawn, s.drawnHands, c.neutralDrawn),
     )
     val scroll = rememberScrollState()
     // Like the charts, the row starts at the end, where the last rounds are.

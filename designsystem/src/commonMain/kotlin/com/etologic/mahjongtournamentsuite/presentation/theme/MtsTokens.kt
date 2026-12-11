@@ -112,6 +112,29 @@ object MtsContentWidth {
 @Immutable
 data class MtsLevelColors(val fill: Color, val rim: Color, val content: Color)
 
+/**
+ * The colors of the ways a hand ends, in the rings, the legends and the lines of the stats. Solid colors, dark enough
+ * for white text on every sector of a ring (Ernesto, 2026-12-11: all the numbers of a chart white, none black), and the
+ * same in both themes. In each family the way by discard is the lightest, the way by self-draw darker (the green of the
+ * top bar) and the total the darkest.
+ */
+@Immutable
+data class MtsOutcomeColors(
+    val won: Color,
+    val wonByDiscard: Color,
+    val wonBySelfDraw: Color,
+    val lost: Color,
+    val lostByDealIn: Color,
+    val lostToSelfDraw: Color,
+    /** The hands that the player neither won nor lost: a third player won them, or they were drawn. */
+    val neutral: Color,
+    val neutralOtherWin: Color,
+    val neutralDrawn: Color,
+) {
+    /** All the colors, for the tests and the catalog. */
+    val all: List<Color> get() = listOf(won, wonByDiscard, wonBySelfDraw, lost, lostByDealIn, lostToSelfDraw, neutral, neutralOtherWin, neutralDrawn)
+}
+
 /** The colors of the domain, which the Material color scheme has no role for. */
 @Immutable
 data class MtsColors(
@@ -180,6 +203,8 @@ data class MtsColors(
     val ribbonPlayed: Color,
     /** The player levels, from the lowest to the highest. `ui` maps a `PlayerLevel` to them with `level()`. */
     val levels: List<MtsLevelColors>,
+    /** The ways a hand ends, in the charts of the stats. */
+    val outcomes: MtsOutcomeColors = HandOutcomeColors,
 ) {
 
     /** The color of a position at a table: the medals, and the error red for the fourth. */
@@ -196,7 +221,7 @@ data class MtsColors(
  * with the theme either.
  */
 object MtsFixedColors {
-    /** Text on a light fill, such as a light sector of a chart: almost black. Text on a dark fill is white. */
+    /** Text on a light fill: almost black. Text on a dark fill is white. */
     val inkOnLight: Color = Color(0xFF1B1B1B)
 
     /** The black center of the master level medal, a black hole: a black with a touch of blue. */
@@ -222,6 +247,18 @@ private val LevelColorsByLevel = listOf(
     MtsLevelColors(Color(0xFFF2692E), Color(0xFFB53B10), Color.White),
     MtsLevelColors(ExpertPurple, ExpertPurpleDark, Color.White),
     MtsLevelColors(Color(0xFF15181E), Color.Black, Color.White),
+)
+
+private val HandOutcomeColors = MtsOutcomeColors(
+    won = MahjongGreenDarker,
+    wonByDiscard = MahjongGreen,
+    wonBySelfDraw = MahjongGreenDark,
+    lost = Color(0xFFA62B2B),
+    lostByDealIn = Color(0xFFFA6868),
+    lostToSelfDraw = Color(0xFFD23F3F),
+    neutral = Color(0xFF4F5B56),
+    neutralOtherWin = Color(0xFF8C9993),
+    neutralDrawn = Color(0xFF6F8078),
 )
 
 internal val LightMtsColors = MtsColors(

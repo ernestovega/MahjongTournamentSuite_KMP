@@ -69,6 +69,20 @@ class MtsContrastTest {
         assertEquals(emptyMap(), gaps(dark = true))
     }
 
+    /**
+     * Every sector of a chart of the stats has white numbers (Ernesto, 2026-12-11), so no color of the ways a hand ends is
+     * lighter than the green of the brand, the lightest fill that has white text in the app (filled buttons).
+     */
+    @Test
+    fun whiteReadsOnEveryOutcomeColor() {
+        for (dark in listOf(false, true)) {
+            val outcomes = themeOf(dark).second.outcomes
+            assertEquals(9, outcomes.all.toSet().size)
+            val dim = outcomes.all.filter { ratio(Color.White, it) < ratio(Color.White, MahjongGreen) }
+            assertEquals(emptyList(), dim)
+        }
+    }
+
     /** The admin app has the green of the player app again (Ernesto, 2026-11-29), not the purple it had for two days. */
     @Test
     fun theAdminAppHasTheColorsOfThePlayerApp() {

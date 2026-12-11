@@ -221,11 +221,11 @@ private fun TournamentHandsCard(
 ) {
     if (statistics.handsPlayed == 0) return
     val byDiscard = (statistics.handsPlayed - statistics.drawnHands - statistics.selfDraws).coerceAtLeast(0)
-    val won = MaterialTheme.colorScheme.primary
+    val outcomes = MtsTheme.colors.outcomes
     val parts = listOf(
-        Triple(stringResource(Res.string.hands_won_by_discard), byDiscard, won.copy(alpha = 0.75f)),
-        Triple(stringResource(Res.string.hands_won_by_self_draw), statistics.selfDraws, won.copy(alpha = 0.45f)),
-        Triple(stringResource(Res.string.hands_drawn), statistics.drawnHands, MaterialTheme.colorScheme.outline),
+        Triple(stringResource(Res.string.hands_won_by_discard), byDiscard, outcomes.wonByDiscard),
+        Triple(stringResource(Res.string.hands_won_by_self_draw), statistics.selfDraws, outcomes.wonBySelfDraw),
+        Triple(stringResource(Res.string.hands_drawn), statistics.drawnHands, outcomes.neutralDrawn),
     )
     StatCard(stringResource(Res.string.stat_hands), Modifier.fillMaxWidth()) {
         FlowRow(
