@@ -1005,7 +1005,10 @@ private fun TableRow(
             HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
         }
     } else {
-        Column(modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The 48dp line of the name already has 14dp of air above its box, so 2dp on top give the same space above the
+        // box as the 12dp below the last buttons leave above the next line (Ernesto, 2026-12-12: same padding above
+        // and below).
+        Column(modifier.padding(top = 2.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // The name stays centered (Ernesto, 2026-11-29) and the box sits at the start; the whole line checks it.
             Box(
                 Modifier
