@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -226,12 +225,13 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
                     else -> colors.surface
                 }
                 Row(
-                    Modifier.fillMaxWidth().height(32.dp).background(background).padding(horizontal = MtsTheme.spacing.sm),
+                    // At least 32 dp: with big letters the line grows instead of cutting its names and numbers.
+                    Modifier.fillMaxWidth().heightIn(min = 32.dp).background(background).padding(horizontal = MtsTheme.spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                 ) {
                     val number = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
-                    Text("${line.position}", Modifier.width(28.dp), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                    Text("${line.position}", Modifier.widthIn(min = 28.dp.withTextScale()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                     if (line.country != null) PlayerFlag(line.country, width = 20.dp)
                     Text(
                         line.name,
@@ -242,9 +242,9 @@ private fun SharedRankingCard(tournament: String, subtitle: String, lines: List<
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(line.main, Modifier.widthIn(min = 36.dp), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
+                    Text(line.main, Modifier.widthIn(min = 36.dp.withTextScale()), style = number, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, maxLines = 1)
                     line.second?.let {
-                        Text(it, Modifier.widthIn(min = 52.dp), style = number, color = if (it.startsWith("-")) colors.error else colors.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1)
+                        Text(it, Modifier.widthIn(min = 52.dp.withTextScale()), style = number, color = if (it.startsWith("-")) colors.error else colors.onSurfaceVariant, textAlign = TextAlign.End, maxLines = 1)
                     }
                 }
             }

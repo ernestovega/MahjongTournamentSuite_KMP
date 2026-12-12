@@ -460,6 +460,7 @@ fun RegistrationsScreen(
             title = stringResource(Res.string.reg_add_title),
             registration = null,
             registry = registry,
+            registeredEmaIds = current?.registrations.orEmpty().mapTo(mutableSetOf()) { it.emaId },
             isTeams = current.isTeams,
             teamName = "",
             onSave = { emaId, email, teamName, food, paid, notify, extras ->
@@ -480,6 +481,7 @@ fun RegistrationsScreen(
             title = stringResource(Res.string.reg_edit_title),
             registration = registration,
             registry = registry,
+            registeredEmaIds = current?.registrations.orEmpty().mapTo(mutableSetOf()) { it.emaId },
             isTeams = current?.isTeams == true,
             teamName = current?.teamOf(registration)?.name.orEmpty(),
             onSave = { emaId, email, teamName, food, paid, _, extras ->

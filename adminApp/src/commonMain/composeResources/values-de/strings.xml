@@ -1426,4 +1426,7 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="users_none_match">Kein Konto passt zur Suche oder zu den Filtern.</string>
     <string name="organizations_none_match">Keine Organisation passt zur Suche oder zu den Filtern.</string>
     <string name="round_control_clock_elsewhere">Die Runde wird in %1$s gestartet, pausiert und gestoppt.</string>
+    <string name="ema_player_has_place">Bereits Spieler %1$d dieses Turniers</string>
+    <string name="ema_player_is_disabled">In EMA-Spieler deaktiviert</string>
+    <string name="reg_already_in_list">Bereits in der Liste</string>
 </resources>

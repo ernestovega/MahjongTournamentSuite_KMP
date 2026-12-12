@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ContactSupport
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +26,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBar
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.PasswordResetConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.SignInForm
 import com.etologic.mahjongtournamentsuite.presentation.components.SuiteAppChooserDialog
@@ -282,7 +282,7 @@ fun InfoTopBarButtons(
             icon = Icons.Default.MoreVert,
             onClick = { open = true },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MtsDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // The options draw as menu items and close this menu when they are chosen.
             CompositionLocalProvider(LocalTopBarMenu provides TopBarMenuScope { open = false }) { options() }
         }

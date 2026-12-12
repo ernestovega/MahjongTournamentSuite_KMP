@@ -1,11 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.material3.LocalTextStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,14 +35,19 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
+import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
+import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -58,13 +58,13 @@ import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
+import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.change
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_found
-import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_ema_pending
+import mahjongtournamentsuite.adminapp.generated.resources.reg_already_in_list
+import mahjongtournamentsuite.adminapp.generated.resources.reg_choose_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_choose_new_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_ema_self_managed
-import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.reg_choose_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_email
 import mahjongtournamentsuite.adminapp.generated.resources.reg_email_optional
 import mahjongtournamentsuite.adminapp.generated.resources.reg_file_ema
@@ -79,6 +79,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.reg_paid
 import mahjongtournamentsuite.adminapp.generated.resources.reg_pick_person
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_duplicate_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_ema_not_found
+import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_ema_pending
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_invalid_ema
 import mahjongtournamentsuite.adminapp.generated.resources.reg_problem_invalid_email
 import mahjongtournamentsuite.adminapp.generated.resources.reg_save
@@ -101,6 +102,8 @@ internal fun RegistrationEditDialog(
     settings: RegistrationSettings = RegistrationSettings(),
     /** After the draw only the payment, the food restrictions and the extra options change. */
     afterDraw: Boolean = false,
+    /** The EMA numbers already in the list: the search shows them greyed out with the reason, and they cannot be picked. */
+    registeredEmaIds: Set<String> = emptySet(),
 ) {
     var person by remember { mutableStateOf(registration?.let { Player(it.emaId, it.name, "", it.country) }) }
     var picking by remember { mutableStateOf(false) }
@@ -124,7 +127,7 @@ internal fun RegistrationEditDialog(
                             // The same EMA search as the registration dialog of the Player app.
                             val chosen = person
                             if (chosen == null) {
-                                EmaSearch(registry, query, { query = it }, stringResource(Res.string.reg_pick_person)) {
+                                EmaSearch(registry, registeredEmaIds, query, { query = it }, stringResource(Res.string.reg_pick_person)) {
                                     person = it
                                     query = ""
                                 }
@@ -150,7 +153,7 @@ internal fun RegistrationEditDialog(
                                     }
                                 }
                                 if (picking) {
-                                    EmaSearch(registry, query, { query = it }, stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema)) {
+                                    EmaSearch(registry, registeredEmaIds - registration.emaId, query, { query = it }, stringResource(if (registration.emaPending) Res.string.reg_choose_new_ema else Res.string.reg_choose_ema)) {
                                         person = it
                                         query = ""
                                         picking = false
@@ -222,7 +225,14 @@ internal fun RegistrationEditDialog(
  */
 /** The shared EMA search, with the texts of this dialog. */
 @Composable
-private fun EmaSearch(registry: List<Player>, query: String, onQueryChange: (String) -> Unit, label: String, onPick: (Player) -> Unit) {
+private fun EmaSearch(
+    registry: List<Player>,
+    registered: Set<String>,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    label: String,
+    onPick: (Player) -> Unit,
+) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     EmaPlayerSearchField(
@@ -235,6 +245,7 @@ private fun EmaSearch(registry: List<Player>, query: String, onQueryChange: (Str
         focusRequester = focus,
         fieldTag = "registration-ema-search",
         modifier = Modifier.fillMaxWidth(),
+        unavailableReason = { player -> if (player.emaId in registered) stringResource(Res.string.reg_already_in_list) else null },
     )
 }
 

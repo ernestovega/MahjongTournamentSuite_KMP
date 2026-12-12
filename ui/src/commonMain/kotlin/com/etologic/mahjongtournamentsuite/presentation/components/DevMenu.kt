@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Science
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -114,7 +113,7 @@ fun DevMenuButton(actions: DevMenuActions) {
         } else {
             AppTopBarButton(text = label, icon = Icons.Default.Code, onClick = { open = true })
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MtsDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             entries.forEach { entry ->
                 if (entry.dividerAbove) MtsDivider()
                 DropdownMenuItem(

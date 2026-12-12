@@ -2,7 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.theme
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -50,16 +50,16 @@ class MtsComponentsScreenshotTest {
     @Test
     fun tags() = gallery("tags") {
         val colors = MtsTheme.colors
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.sm)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.sm)) {
             MtsOutlinedTag(colors.info) { Text("MOM26", color = colors.info) }
             MtsOutlinedTag(colors.warning) { Text("Private", color = colors.warning) }
             MtsOutlinedTag(MaterialTheme.colorScheme.error) { Text("Disabled", color = MaterialTheme.colorScheme.error) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.sm)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.sm)) {
             MtsTintedChip(Icons.Default.Star, "Best hand", colors.medalGold)
             MtsTintedChip(Icons.Default.Person, "16 players", colors.info)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.sm)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.sm)) {
             MtsTintedChip(Icons.Default.Star, "Small", colors.gain, small = true)
             MtsTintedChip(Icons.Default.Person, "Small", colors.changed, small = true)
         }
@@ -67,12 +67,12 @@ class MtsComponentsScreenshotTest {
 
     @Test
     fun signedValues() = gallery("signed-values") {
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.lg)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.lg)) {
             listOf(1250, 0, -875).forEach { value ->
                 Text(signedText(value), color = signedColor(value), style = MtsTheme.typography.scoreLarge)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.lg)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MtsSpacing.lg)) {
             listOf(2.5, 0.0, -1.75).forEach { value -> Text(signedText(value), color = signedColor(value)) }
         }
     }

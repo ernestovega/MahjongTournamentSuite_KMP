@@ -3,8 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
@@ -68,9 +68,18 @@ fun SuiteAppChooserDialog(onChoose: (app: SuiteApp) -> Unit) {
             title = { MtsDialogTitle(stringResource(Res.string.app_chooser_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ChooserCard(SuiteApp.PLAYER, stringResource(Res.string.app_switch_to_player), Modifier.weight(1f)) { onChoose(SuiteApp.PLAYER) }
-                        ChooserCard(SuiteApp.ADMIN, stringResource(Res.string.app_switch_to_admin), Modifier.weight(1f)) { onChoose(SuiteApp.ADMIN) }
+                    // With big letters the two names do not fit side by side without breaking their words: one card
+                    // under the other, as wide as the dialog (UX audit, 12-dic-2026).
+                    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ChooserCard(SuiteApp.PLAYER, stringResource(Res.string.app_switch_to_player), Modifier.fillMaxWidth(), square = false) { onChoose(SuiteApp.PLAYER) }
+                            ChooserCard(SuiteApp.ADMIN, stringResource(Res.string.app_switch_to_admin), Modifier.fillMaxWidth(), square = false) { onChoose(SuiteApp.ADMIN) }
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            ChooserCard(SuiteApp.PLAYER, stringResource(Res.string.app_switch_to_player), Modifier.weight(1f)) { onChoose(SuiteApp.PLAYER) }
+                            ChooserCard(SuiteApp.ADMIN, stringResource(Res.string.app_switch_to_admin), Modifier.weight(1f)) { onChoose(SuiteApp.ADMIN) }
+                        }
                     }
                     Text(
                         text = stringResource(Res.string.app_chooser_hint),
@@ -86,12 +95,16 @@ fun SuiteAppChooserDialog(onChoose: (app: SuiteApp) -> Unit) {
     }
 }
 
-/** A square card with the icon of the app and its name. */
+/**
+ * A card with the icon of the app and its name, square or taller: with big letters a square cut the name (UX review,
+ * 12-dic-2026), so the card grows down to show it whole.
+ */
 @Composable
-private fun ChooserCard(app: SuiteApp, title: String, modifier: Modifier, onClick: () -> Unit) {
-    MtsCard(style = MtsCardStyle.Outlined, onClick = onClick, modifier = modifier.aspectRatio(1f)) {
+private fun ChooserCard(app: SuiteApp, title: String, modifier: Modifier, square: Boolean = true, onClick: () -> Unit) {
+    MtsCard(style = MtsCardStyle.Outlined, onClick = onClick, modifier = modifier) {
+        // The square goes on the column, so its icon and name stay centered in it.
         Column(
-            modifier = Modifier.fillMaxSize().padding(12.dp),
+            modifier = Modifier.fillMaxWidth().then(if (square) Modifier.atLeastSquare() else Modifier).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -99,4 +112,12 @@ private fun ChooserCard(app: SuiteApp, title: String, modifier: Modifier, onClic
             Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
     }
+}
+
+/** At least as high as it is wide, and higher when its content needs it. */
+private fun Modifier.atLeastSquare(): Modifier = layout { measurable, constraints ->
+    val side = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+    val minHeight = side.coerceIn(constraints.minHeight, constraints.maxHeight)
+    val placeable = measurable.measure(constraints.copy(minHeight = minHeight))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }

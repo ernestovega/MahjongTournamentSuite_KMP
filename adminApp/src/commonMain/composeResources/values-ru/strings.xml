@@ -1484,4 +1484,7 @@
     <string name="users_none_match">Нет аккаунтов, подходящих под поиск или фильтры.</string>
     <string name="organizations_none_match">Нет организаций, подходящих под поиск или фильтры.</string>
     <string name="round_control_clock_elsewhere">Раунд запускается, ставится на паузу и останавливается в разделе %1$s.</string>
+    <string name="ema_player_has_place">Уже игрок %1$d этого турнира</string>
+    <string name="ema_player_is_disabled">Отключён в игроках EMA</string>
+    <string name="reg_already_in_list">Уже в списке</string>
 </resources>

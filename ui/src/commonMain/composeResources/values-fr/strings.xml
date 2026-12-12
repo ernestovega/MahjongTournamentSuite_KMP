@@ -849,4 +849,6 @@ La première qui marche gagne</string>
     <string name="text_size_normal">Normal</string>
     <string name="text_size_large">Grand</string>
     <string name="text_size_extra_large">Très grand</string>
+    <string name="dropdown_more_options">%1$d sur %2$d affichés. Recherchez pour trouver les autres.</string>
+    <string name="ema_search_more_matches">D’autres joueurs correspondent. Tapez davantage du nom ou du numéro EMA.</string>
 </resources>

@@ -7,7 +7,6 @@ import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.TopBarMenuScope
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -89,7 +89,7 @@ fun RulesTopBarButton(
             icon = Icons.AutoMirrored.Filled.LibraryBooks,
             onClick = { open = true },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MtsDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             // The options draw as menu items and close this menu when they are chosen.
             CompositionLocalProvider(LocalTopBarMenu provides TopBarMenuScope { open = false }) { options() }
         }

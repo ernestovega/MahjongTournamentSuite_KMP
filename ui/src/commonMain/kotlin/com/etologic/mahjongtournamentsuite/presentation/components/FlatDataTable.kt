@@ -19,9 +19,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +40,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
@@ -71,8 +73,45 @@ fun DataTableHeaderRow(
 
 /** Table column titles are always bold and centered in their column, in every table. */
 @Composable
-fun dataTableHeaderStyle(base: TextStyle = MaterialTheme.typography.labelLarge): TextStyle =
-    base.copy(textAlign = TextAlign.Center).emphasized()
+fun dataTableHeaderStyle(base: TextStyle = MaterialTheme.typography.labelLarge): TextStyle = base.copy(textAlign = TextAlign.Center).emphasized()
+
+/**
+ * The width of a column that has to show its [title] and every one of its [values] whole, on one line: an EMA number,
+ * a short status. Measured with the user's font size, so the column grows with the text instead of cutting it.
+ */
+@Composable
+fun dataTableColumnWidth(title: String, vararg values: String): Dp {
+    val measurer = rememberTextMeasurer()
+    val headerStyle = dataTableHeaderStyle()
+    val valueStyle = LocalTextStyle.current
+    val density = LocalDensity.current
+    val all = values.toList()
+    return remember(title, all, headerStyle, valueStyle, density) {
+        val widest = maxOf(
+            measurer.measure(title, headerStyle, maxLines = 1).size.width,
+            all.maxOfOrNull { measurer.measure(it, valueStyle, maxLines = 1).size.width } ?: 0,
+        )
+        with(density) { widest.toDp() } + DataTableColumnSlack
+    }
+}
+
+/**
+ * The width of a column whose [texts] may take more lines but never break a word: its widest word, in [style]. A column
+ * title on two lines ("Highest hand"), a status label.
+ */
+@Composable
+fun dataTableWordsWidth(vararg texts: String, style: TextStyle = dataTableHeaderStyle()): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val words = texts.flatMap { it.split(' ', '\n') }.filter { it.isNotBlank() }
+    return remember(words, style, density) {
+        val widest = words.maxOfOrNull { measurer.measure(it, style, maxLines = 1).size.width } ?: 0
+        with(density) { widest.toDp() } + DataTableColumnSlack
+    }
+}
+
+// Rounding between measuring and drawing must never send the last letter to a second line.
+private val DataTableColumnSlack = 4.dp
 
 /** One column title of a table: bold and centered in its column. */
 @Composable
@@ -210,7 +249,7 @@ fun RowActionsMenu(
         )
     }
 
-    DropdownMenu(
+    MtsDropdownMenu(
         expanded = expanded,
         onDismissRequest = { expanded = false },
     ) {

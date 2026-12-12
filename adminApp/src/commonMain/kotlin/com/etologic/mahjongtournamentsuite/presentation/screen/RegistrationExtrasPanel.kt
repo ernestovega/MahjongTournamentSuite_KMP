@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RadioButtonChecked
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +68,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScro
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
@@ -256,7 +256,7 @@ private fun ExtraRow(
                 FocusedIconButton(onClick = { menu = true }, enabled = !busy, modifier = Modifier.testTag("registration-extra-menu-${field.id}")) {
                     Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.regx_more_actions, field.title))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                MtsDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.regx_edit)) },
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },

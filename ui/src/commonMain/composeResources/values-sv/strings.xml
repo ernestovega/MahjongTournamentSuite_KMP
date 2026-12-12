@@ -848,4 +848,6 @@ Den första som fungerar vinner</string>
     <string name="text_size_normal">Normal</string>
     <string name="text_size_large">Stor</string>
     <string name="text_size_extra_large">Extra stor</string>
+    <string name="dropdown_more_options">Visar %1$d av %2$d. Sök för att hitta resten.</string>
+    <string name="ema_search_more_matches">Fler spelare matchar. Skriv mer av namnet eller EMA-numret.</string>
 </resources>

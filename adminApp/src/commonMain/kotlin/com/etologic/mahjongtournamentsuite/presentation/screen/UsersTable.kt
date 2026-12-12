@@ -54,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableColumnWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
@@ -107,6 +108,14 @@ internal fun UsersTable(
     val listState = rememberPersistentLazyListState("users")
     // Back at the top, the filters always show, also with a mouse wheel or a trackpad.
     ShowTabsAtTop(listState)
+    // An EMA number and a status are always shown whole (numbers never cut, 5-dic-2026): those columns take what they
+    // need at the user's font size, and the names and emails share the rest.
+    val emaColumnWidth = dataTableColumnWidth(stringResource(Res.string.ema_id), "00000000")
+    val statusColumnWidth = dataTableColumnWidth(
+        stringResource(Res.string.status),
+        stringResource(Res.string.user_status_active),
+        stringResource(Res.string.user_status_disabled),
+    )
     LazyColumnWithScrollbar(
         state = listState,
         // The list reaches the edges and the bottom of the window, so its shadows take the whole width; the margins go
@@ -141,8 +150,8 @@ internal fun UsersTable(
                     DataTableHeaderText(stringResource(Res.string.alias), modifier = Modifier.weight(0.25f))
                     DataTableHeaderText(stringResource(Res.string.email), modifier = Modifier.weight(0.3f))
                     DataTableHeaderText(stringResource(Res.string.role), modifier = Modifier.weight(0.2f))
-                    DataTableHeaderText(stringResource(Res.string.ema_id), modifier = Modifier.weight(0.12f))
-                    DataTableHeaderText(stringResource(Res.string.status), modifier = Modifier.weight(0.13f))
+                    DataTableHeaderText(stringResource(Res.string.ema_id), modifier = Modifier.width(emaColumnWidth), maxLines = 1)
+                    DataTableHeaderText(stringResource(Res.string.status), modifier = Modifier.width(statusColumnWidth), maxLines = 1)
                 }
                 DataTableDivider()
             }
@@ -240,10 +249,11 @@ internal fun UsersTable(
                             maxLines = 1,
                             textAlign = TextAlign.Center,
                         )
-                        Text(user.emaId ?: "—", modifier = Modifier.weight(0.12f), maxLines = 1, textAlign = TextAlign.Center)
+                        Text(user.emaId ?: "—", modifier = Modifier.width(emaColumnWidth), maxLines = 1, textAlign = TextAlign.Center)
                         Text(
                             stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active),
-                            modifier = Modifier.weight(0.13f),
+                            modifier = Modifier.width(statusColumnWidth),
+                            maxLines = 1,
                             textAlign = TextAlign.Center,
                         )
                     }

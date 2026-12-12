@@ -1426,4 +1426,7 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="users_none_match">Geen account past bij de zoekopdracht of de filters.</string>
     <string name="organizations_none_match">Geen organisatie past bij de zoekopdracht of de filters.</string>
     <string name="round_control_clock_elsewhere">De ronde start, pauzeert en stopt in %1$s.</string>
+    <string name="ema_player_has_place">Al speler %1$d van dit toernooi</string>
+    <string name="ema_player_is_disabled">Uitgeschakeld in EMA-spelers</string>
+    <string name="reg_already_in_list">Al in de lijst</string>
 </resources>

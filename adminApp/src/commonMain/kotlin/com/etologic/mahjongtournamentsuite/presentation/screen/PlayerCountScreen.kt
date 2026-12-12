@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DragIndicator
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -84,6 +83,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
@@ -1033,7 +1033,7 @@ private fun TeamPicker(slotId: Int, current: Int, options: List<Pair<Int, Int>>,
             onClick = { open = true },
             buttonModifier = Modifier.testTag("playerCountMove-$slotId"),
         ) { ButtonText(nameOf(current)) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MtsDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (team, count) ->
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.pc_team_count, nameOf(team), count)) },

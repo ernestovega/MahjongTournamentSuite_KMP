@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,7 +38,7 @@ fun AppTopBarMoreMenu(content: @Composable () -> Unit) {
             icon = Icons.Default.MoreVert,
             onClick = { open = true },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        MtsDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             CompositionLocalProvider(LocalTopBarMenu provides TopBarMenuScope { open = false }) { content() }
         }
     }

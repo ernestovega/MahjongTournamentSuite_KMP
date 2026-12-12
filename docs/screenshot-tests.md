@@ -37,6 +37,31 @@ resizes something on a screen fails the test and shows where.
 - A screen that loads in the background needs a `ready` step, usually `waitForText(...)`. When it is not ready in
   time, the test saves what it drew to `build/outputs/roborazzi/not-ready/`.
 
+## UX audit
+
+Every screenshot also checks the screen as a user would see it (`screenshotTesting` `UxAudit.kt`, 12-dic-2026): in
+every window (the screen, its dialogs, menus and popups) it looks for
+
+- content cut by a dialog, a box or the window with no scroll that brings it into view (vertical or horizontal),
+- texts squeezed by a column with no room left (shown in part or not at all),
+- short words (8 letters or fewer, such as "2nd", "2025", "Yes") broken in two lines,
+- numbers cut, ended with "…" or broken in two lines (numbers always show whole), also a date or a year at the end of
+  a longer text that ends with "…".
+
+A component drawn on its own (`componentVariants`) ignores the bottom of the window, since it sits in a screen that
+scrolls. `UxAuditUiTest` (ui) shows what it catches and what it lets pass.
+
+Findings go to `<module>/build/outputs/ux-audit/<screenshot>/<variant>.txt`. The known ones still to fix are in
+`<module>/ux-audit-baseline.txt`; any other fails the test, on Linux only (macOS measures text in its own way, see
+"Fonts"). To refresh the baseline after fixing findings:
+
+```bash
+MTS_UX_AUDIT=report ./gradlew :designsystem:jvmTest :ui:jvmTest :adminApp:jvmTest :playerApp:jvmTest --tests '*Screenshot*'
+python3 scripts/ux-audit-baseline.py
+```
+
+The baseline only shrinks: never add a line by hand to let a new screen in.
+
 ## Fonts
 
 The apps draw their text with the system font, which is a different font on macOS and on each Linux. On Linux, the

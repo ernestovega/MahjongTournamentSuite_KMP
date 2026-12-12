@@ -38,6 +38,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.chipCaption
 import com.etologic.mahjongtournamentsuite.presentation.theme.chipNumber
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.no_player_photo
 import mahjongtournamentsuite.adminapp.generated.resources.photo_of
@@ -87,8 +88,11 @@ internal fun roundTablesByPlayer(tables: List<TournamentTable>): Map<Int, List<P
     }
     .groupBy(keySelector = { it.first }, valueTransform = { it.second })
 
-/** The width of the strip of tables of [rounds] rounds, to know whether it fits beside the name. */
-internal fun playerRoundsStripWidth(rounds: Int): Dp = RoundCellWidth * rounds + RoundCellGap * (rounds - 1).coerceAtLeast(0)
+/**
+ * The width of the strip of tables of [rounds] rounds, to know whether it fits beside the name. The cells grow with the
+ * letters ([textScale], the font scale of the system, at least 1).
+ */
+internal fun playerRoundsStripWidth(rounds: Int, textScale: Float = 1f): Dp = RoundCellWidth * textScale * rounds + RoundCellGap * (rounds - 1).coerceAtLeast(0)
 
 /**
  * The tables of a player, one cell per round of the tournament: the round on top and the table below. The round in
@@ -122,7 +126,8 @@ private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Bool
         table = roundTable?.tableId?.toString() ?: "—",
         now = now,
         pending = pending,
-        modifier = Modifier.size(RoundCellWidth, RoundCellHeight).clearAndSetSemantics { contentDescription = description },
+        // The cell grows with the letters: at its fixed size big letters cut the round and the table (12-dic-2026).
+        modifier = Modifier.size(RoundCellWidth.withTextScale(), RoundCellHeight.withTextScale()).clearAndSetSemantics { contentDescription = description },
     )
 }
 

@@ -188,7 +188,8 @@ private fun ResultsTable(rows: List<ResultsSummaryRow>) {
                 val sized = base.copy(fontSize = size.sp)
                 val longest = title.trim().split(' ').maxOf { word -> measurer.measure(word, sized, maxLines = 1, softWrap = false).size.width }
                 val wanted = with(density) { longest.toDp() } + CellPadding * 2 + 2.dp
-                maxOf(wanted, ValueWidths[index])
+                // The values grow with the letters too, so their room does (UX review, 12-dic-2026).
+                maxOf(wanted, ValueWidths[index] * density.fontScale.coerceAtLeast(1f))
             }
             val size = generateSequence(base.fontSize.value) { it - 0.5f }.takeWhile { it >= MIN_TITLE_SIZE }
                 .firstOrNull { needs(it).fold(0.dp) { sum, width -> sum + width } <= available } ?: MIN_TITLE_SIZE
@@ -229,7 +230,8 @@ private fun ResultRow(row: ResultsSummaryRow, weights: List<Float>, striped: Boo
     val background = if (striped) colors.surfaceContainerHigh else colors.surface
     val style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
     Row(
-        Modifier.fillMaxWidth().height(RowHeight).background(background).padding(horizontal = RowPadding),
+        // At least this high: with big letters the row grows, instead of cutting its numbers.
+        Modifier.fillMaxWidth().heightIn(min = RowHeight).background(background).padding(horizontal = RowPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Cell(weights[0], row.round.toString(), style, TextAlign.Center)

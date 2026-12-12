@@ -119,7 +119,7 @@ fun screenshots(
                     ready()
                 } catch (e: Throwable) {
                     // With large text the awaited text can be pushed below the window: the screen is ready, it shows less.
-                    if (variant.fontScale != 1f) return@runDesktopComposeUiTest captureLarge(name, variant)
+                    if (variant.fontScale != 1f) return@runDesktopComposeUiTest captureLarge(name, variant, variants)
                     // The image of a screen that never got ready shows why: an error, an empty list, another text.
                     val file = File("build/outputs/roborazzi/not-ready/$name/${variant.fileName}").apply { parentFile.mkdirs() }
                     ImageIO.write(onAllNodes(isRoot()).onFirst().captureToImage().toAwtImage(), "png", file)
@@ -127,6 +127,7 @@ fun screenshots(
                 }
                 waitForIdle()
                 onAllNodes(isRoot()).onFirst().captureRoboImage("screenshots/$name/${variant.fileName}", roborazziOptions = options)
+                auditUx(name, variant, variants)
             }
         } catch (e: Throwable) {
             failures += AssertionError("$name ${variant.fileName}: ${e.message}", e)
@@ -142,9 +143,57 @@ fun screenshots(
 }
 
 @OptIn(ExperimentalTestApi::class)
-private fun ComposeUiTest.captureLarge(name: String, variant: Variant) {
+private fun ComposeUiTest.captureLarge(name: String, variant: Variant, variants: List<Variant>) {
     waitForIdle()
     onAllNodes(isRoot()).onFirst().captureRoboImage("screenshots/$name/${variant.fileName}", roborazziOptions = options)
+    auditUx(name, variant, variants)
+}
+
+/** Screenshots that are not screens of the apps: the colour catalog of the design system packs its swatches on purpose. */
+private val notAudited = setOf("catalog")
+
+/**
+ * The audit fails a test only on Linux, where the bundled fonts make the text the same on every machine (see
+ * docs/screenshot-tests.md, "Fonts"); macOS measures text in its own way. `MTS_UX_AUDIT=report` only writes the findings.
+ */
+private val auditFails: Boolean =
+    System.getenv("MTS_UX_AUDIT") != "report" && System.getProperty("os.name").orEmpty().startsWith("Linux")
+
+/**
+ * The findings that are known and still to fix, one per line as `<name>/<variant>: <finding>`, in `ux-audit-baseline.txt`
+ * of the module. A finding that is not in it fails the test, so no new one gets in; a fix removes its lines.
+ */
+private val auditBaseline: Set<String> by lazy {
+    File("ux-audit-baseline.txt").takeIf { it.exists() }?.readLines()?.map { it.trim() }?.filter { it.isNotEmpty() && !it.startsWith("#") }?.toSet().orEmpty()
+}
+
+/**
+ * Every screenshot also checks that nothing is cut without a scroll to reach it, no text is squeezed or broken in a short
+ * word and no number is cut ([findUnreachableContent], Ernesto 12-dic-2026). All findings go to
+ * `build/outputs/ux-audit/<name>/<variant>.txt`; the test fails on those that are not in the baseline, unless
+ * `MTS_UX_AUDIT=report`.
+ */
+@OptIn(ExperimentalTestApi::class)
+private fun ComposeUiTest.auditUx(name: String, variant: Variant, variants: List<Variant>) {
+    if (name in notAudited) return
+    // A component drawn on its own sits in a screen that scrolls in the app, so the window edge does not count there.
+    val component = variants === componentVariants || variants === componentDialogVariants
+    val found = findUnreachableContent(ignoreWindowEdgeOfContent = component)
+    val variantName = variant.fileName.removeSuffix(".png")
+    val file = File("build/outputs/ux-audit/$name/$variantName.txt")
+    // A clean screenshot leaves no file, also when an earlier run left one.
+    if (found.isEmpty()) {
+        file.delete()
+        return
+    }
+    file.parentFile.mkdirs()
+    file.writeText(found.joinToString("\n", postfix = "\n") { it.key })
+    val fresh = found.filter { "$name/$variantName: ${it.key}" !in auditBaseline }
+    if (fresh.isNotEmpty() && auditFails) {
+        throw AssertionError(
+            "Content cut, squeezed or broken in ${variant.fileName} (${fresh.size}), see UxAudit.kt:\n" + fresh.joinToString("\n") { "  - $it" },
+        )
+    }
 }
 
 /** [screenshots] with the content inside [MtsTheme], light or dark as the variant says. */

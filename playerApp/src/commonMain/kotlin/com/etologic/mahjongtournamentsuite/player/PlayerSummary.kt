@@ -95,7 +95,8 @@ internal fun PlayerSummaryCard(view: PlayerTournamentView, slotId: Int, emaId: S
     if (shareError) AppErrorDialog(UiText.of(Res.string.summary_share_error), onDismiss = { shareError = false })
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // On a narrow phone the card keeps its smallest width and scrolls sideways; the image still has all of it.
-        val cardWidth = (maxWidth - ImageMargin * 2).coerceIn(ResultsSummaryMinWidth, ResultsSummaryMaxWidth)
+        // The smallest width grows with the letters, so big letters scroll sideways instead of cutting the numbers.
+        val cardWidth = (maxWidth - ImageMargin * 2).coerceIn(ResultsSummaryMinWidth.withTextScale(), ResultsSummaryMaxWidth.withTextScale())
         Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
             val background = MaterialTheme.colorScheme.background
             val labelled = cardWidth >= LabelledShareMinWidth

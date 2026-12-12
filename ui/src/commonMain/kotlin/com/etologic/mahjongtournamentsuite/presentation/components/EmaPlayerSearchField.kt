@@ -39,9 +39,15 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEmaPick
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberEmaPickTracking
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
+import mahjongtournamentsuite.ui.generated.resources.Res
+import mahjongtournamentsuite.ui.generated.resources.ema_search_more_matches
+import org.jetbrains.compose.resources.stringResource
 
 /** How many EMA players the search suggests at most, so the list stays short while the person types. */
 const val EMA_SEARCH_MAX_SUGGESTIONS = 8
+
+/** How many matches the search looks at to choose the rows it shows, the free players first. */
+internal const val EMA_SEARCH_LOOKAHEAD = 200
 
 /**
  * The EMA players whose name or EMA number holds every word of [query], ignoring case and accents.
@@ -89,8 +95,15 @@ fun EmaPlayerSearchField(
     fieldTag: String = "ema-search",
     unavailableReason: @Composable (Player) -> String? = { null },
 ) {
-    val matches = if (query.isBlank()) emptyList() else searchEmaPlayers(players, query)
-    val reasons = matches.map { unavailableReason(it) }
+    // It looks further than the rows it shows and puts the players that can be picked first: when most matches are
+    // taken (staging, where test accounts hold almost every EMA number), the free ones were left out of the 8 rows and
+    // the person could not reach them (Ernesto, 12-dic-2026).
+    val candidates = if (query.isBlank()) emptyList() else searchEmaPlayers(players, query, EMA_SEARCH_LOOKAHEAD)
+    val candidateReasons = candidates.map { unavailableReason(it) }
+    val ordered = candidates.indices.sortedBy { if (candidateReasons[it] == null) 0 else 1 }.take(EMA_SEARCH_MAX_SUGGESTIONS)
+    val matches = ordered.map(candidates::get)
+    val reasons = ordered.map(candidateReasons::get)
+    val moreMatch = candidates.size > matches.size
     val available = matches.indices.filter { reasons[it] == null }
     val firstAvailable = available.firstOrNull()?.let(matches::get)
     val trackPick = rememberEmaPickTracking()
@@ -197,6 +210,15 @@ fun EmaPlayerSearchField(
                         Text(player.emaId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     MtsDivider()
+                }
+                // Only the first rows show: the person learns that typing more finds the rest.
+                if (moreMatch) {
+                    Text(
+                        stringResource(Res.string.ema_search_more_matches),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 8.dp).testTag("ema-search-more"),
+                    )
                 }
                 if (matches.isEmpty()) Text(noMatchesText, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
             }

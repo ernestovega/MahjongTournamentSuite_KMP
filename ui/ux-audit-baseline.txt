@@ -1,0 +1,17 @@
+# Known findings of the UX audit of the screenshots, still to fix (see screenshotTesting UxAudit.kt).
+# One line per finding: <screenshot>/<variant>: "<text>" (<kind>). A finding that is not here fails the test.
+# Written by scripts/ux-audit-baseline.py; fix findings and run it again so the list only shrinks.
+components/data-table/phone-light-font200: "Points" (word broken)
+components/dialog-statistics-filters/phone-light-font150: "HUGO GARCÍA (04010002)" (number cut)
+components/dialog-statistics-filters/phone-light-font150: "LUCÍA MARTÍN (04010001)" (number cut)
+components/dialog-statistics-filters/phone-light-font200: "HUGO GARCÍA (04010002)" (number cut)
+components/dialog-statistics-filters/phone-light-font200: "LUCÍA MARTÍN (04010001)" (number cut)
+components/statistics-comparison-tournaments/phone-light-font200: "Madrid Open 2026" (number cut)
+components/statistics-comparison/phone-light-font200: "33%" (number on two lines)
+components/statistics-filter-bar/phone-light-font200: "Madrid Open 2026" (number cut)
+components/statistics-head-to-head-charts/phone-light-font200: "33%" (number on two lines)
+components/statistics-head-to-head-charts/phone-light-font200: "Lisbon Cup 2025" (number cut)
+components/statistics-head-to-head-charts/phone-light-font200: "Madrid Open 2026" (number cut)
+components/statistics-top-players/phone-light-font200: "LUCÍA MARTÍN" (word broken)
+components/top-bar/phone-light-font150: "Madrid Open 2026" (number cut)
+components/top-bar/phone-light-font200: "Madrid Open 2026" (number cut)

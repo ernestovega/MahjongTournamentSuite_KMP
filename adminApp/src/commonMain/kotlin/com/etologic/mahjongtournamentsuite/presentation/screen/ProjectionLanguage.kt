@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.language.LanguageSelector
 import com.etologic.mahjongtournamentsuite.presentation.language.ProjectionLanguageStorage
@@ -125,7 +125,7 @@ fun ProjectionLanguageSelector(projection: Projection, modifier: Modifier = Modi
 fun ProjectionLanguageMenu(projection: Projection, expanded: Boolean, onDismiss: () -> Unit) {
     val languages by ProjectionLanguages.all.collectAsState()
     val current = languages[projection] ?: AppLanguage.English
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    MtsDropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         AppLanguage.entries.forEach { language ->
             DropdownMenuItem(
                 text = { Text(language.endonym, fontFamily = TitleFontFamily(language.tag)) },

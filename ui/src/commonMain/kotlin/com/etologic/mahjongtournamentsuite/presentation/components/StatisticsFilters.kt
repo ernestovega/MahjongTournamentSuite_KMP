@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -443,21 +444,33 @@ internal fun StatisticsFiltersDialog(
                         // With a person the country of the players does not apply.
                         enabled = draft.emaId == null,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    // Side by side, or one under the other with big letters, so a year never gets cut (12-dic-2026).
+                    val fromField: @Composable (Modifier) -> Unit = { fieldModifier ->
                         SelectField(
                             stringResource(Res.string.stats_filter_from_year),
                             yearOptions,
                             draft.fromYear,
                             { year -> draft = draft.copy(fromYear = year, toYear = draft.toYear?.takeIf { year == null || it >= year }) },
-                            Modifier.weight(1f),
+                            fieldModifier,
                         )
+                    }
+                    val toField: @Composable (Modifier) -> Unit = { fieldModifier ->
                         SelectField(
                             stringResource(Res.string.stats_filter_to_year),
                             yearOptions,
                             draft.toYear,
                             { year -> draft = draft.copy(toYear = year, fromYear = draft.fromYear?.takeIf { year == null || it <= year }) },
-                            Modifier.weight(1f),
+                            fieldModifier,
                         )
+                    }
+                    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+                        fromField(Modifier.fillMaxWidth())
+                        toField(Modifier.fillMaxWidth())
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                            fromField(Modifier.weight(1f))
+                            toField(Modifier.weight(1f))
+                        }
                     }
                     MtsDialogScrollButtons {
                         DebouncedButton(onClick = { onApply(draft) }) { ButtonText(stringResource(Res.string.stats_filter_apply)) }
@@ -471,5 +484,4 @@ internal fun StatisticsFiltersDialog(
 }
 
 /** The EMA numbers of the players who shared a table with the person of [data]. Guests without EMA are left out. */
-fun opponentsOf(data: PersonStatisticsData?): Set<String> =
-    data?.overall?.results.orEmpty().flatMap { it.rivals }.map { it.opponent }.filter { '#' !in it && it != data?.emaId }.toSet()
+fun opponentsOf(data: PersonStatisticsData?): Set<String> = data?.overall?.results.orEmpty().flatMap { it.rivals }.map { it.opponent }.filter { '#' !in it && it != data?.emaId }.toSet()

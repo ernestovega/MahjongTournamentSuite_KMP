@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -113,6 +113,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWit
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -516,12 +517,9 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         selectedIds = selectedIds.intersect(ids)
         if (detailSlotId != null && detailSlotId !in ids) detailSlotId = null
     }
-    val assignedEmaIds = remember(players) { players.mapNotNullTo(mutableSetOf()) { it.assignedEmaId } }
-    // A place takes an EMA player that has no place yet. A deactivated EMA player is not offered for new seats; its
-    // existing seats keep it. The search of the dialog filters them by name or number.
-    val assignableBasePlayers = remember(basePlayers, assignedEmaIds) {
-        basePlayers.filterNot { it.emaId in assignedEmaIds || it.disabled }
-    }
+    // Every EMA player shows in the search: one already in a place of the tournament, or disabled, shows greyed out
+    // with the reason. Hidden, the search said "no match" and looked like the player was missing (Ernesto, 12-dic-2026).
+    val slotIdByEma = remember(players) { players.mapNotNull { slot -> slot.assignedEmaId?.let { it to slot.id } }.toMap() }
     val assignmentSlot = assignmentSlotId?.let { id -> players.firstOrNull { it.id == id } }
     val clearAssignmentSlot = clearAssignmentSlotId?.let { id -> players.firstOrNull { it.id == id } }
     emailSlotId?.let { id -> players.firstOrNull { it.id == id } }?.let { slot ->
@@ -645,7 +643,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
     if (assignmentSlot != null) {
         AssignEmaPlayerDialog(
             slotId = assignmentSlot.id,
-            players = assignableBasePlayers,
+            players = basePlayers,
+            slotIdByEma = slotIdByEma,
             searchQuery = assignmentSearchQuery,
             onSearchQueryChange = { assignmentSearchQuery = it },
             onAssign = { player -> assign(assignmentSlot.id, player) },
@@ -1009,7 +1008,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     // The tables of every round go beside the name when they fit, and under it when they do not.
                                     val stripBeside = !compact &&
                                         tableRounds.isNotEmpty() &&
-                                        maxWidth - playerRoundsStripWidth(tableRounds.size) - accountColumnWidth -
+                                        maxWidth - playerRoundsStripWidth(tableRounds.size, LocalDensity.current.fontScale.coerceAtLeast(1f)) - accountColumnWidth -
                                         (if (showPayment) paidColumnWidth + 12.dp else 0.dp) - actionColumnWidth >= PlayersRowWithoutStripMinWidth
                                     // With room to spare, Player and Tables share it in halves, so the gaps on both sides
                                     // of the tables look alike (Ernesto, 30-nov-2026).
@@ -1018,7 +1017,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     val fixedWidth = 24.dp + 40.dp + PlayersIdColumnWidth + (if (byTable) 20.dp else 0.dp) +
                                         TournamentPlayerCompactLeadingWidth + accountColumnWidth + (if (showPayment) paidColumnWidth else 0.dp) +
                                         actionColumnWidth + 12.dp * (columnCount - 1)
-                                    val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size), (maxWidth - fixedWidth) / 2)
+                                    val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size, LocalDensity.current.fontScale.coerceAtLeast(1f)), (maxWidth - fixedWidth) / 2)
                                     // Only the tables on a second line fold: beside the name they take no room of their own.
                                     val tablesOnSecondLine = !stripBeside && tableRounds.isNotEmpty() && orderedPlayers.isNotEmpty()
                                     Column(Modifier.fillMaxWidth()) {
@@ -1171,9 +1170,11 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                             style = MaterialTheme.typography.labelMedium.emphasized(),
                                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                             textAlign = TextAlign.End,
+                                                                            // The word is always whole: with big letters it takes more than the
+                                                                            // start of the strip, and the strip scrolls in what is left.
                                                                             maxLines = 1,
-                                                                            overflow = TextOverflow.Ellipsis,
-                                                                            modifier = Modifier.width(stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
+                                                                            softWrap = false,
+                                                                            modifier = Modifier.widthIn(min = stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
                                                                         )
                                                                         Spacer(Modifier.width(8.dp))
                                                                         PlayerRoundsStrip(
@@ -1343,7 +1344,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                                     }
                                                                                 },
                                                                         ) { Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.player_actions)) }
-                                                                        DropdownMenu(
+                                                                        MtsDropdownMenu(
                                                                             expanded = actionsMenuOpen,
                                                                             onDismissRequest = { actionsMenuOpen = false },
                                                                         ) {
