@@ -190,7 +190,12 @@ internal fun PlayerDetailContent(
                 // The account goes here, under who the player is, with no card of its own (Ernesto, 30-nov-2026).
                 if (state != SlotAccountState.NOT_ASSIGNED) {
                     // The payment beside the account, when the tournament took registrations (Ernesto, 30-nov-2026).
-                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // The payment goes under the account when both do not fit, so neither is cut with a big text (Ernesto, 2026-12-12).
+                    FlowRow(
+                        Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         AccountPill(state)
                         data.registration?.let { PaidPill(it.paid, data.currency) }
                     }
