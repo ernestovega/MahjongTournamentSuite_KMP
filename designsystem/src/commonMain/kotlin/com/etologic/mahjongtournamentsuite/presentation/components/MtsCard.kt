@@ -80,6 +80,11 @@ object MtsCardDefaults {
     internal val TileBodyDepth: Dp = 10.dp
     internal val TileBackDepth: Dp = 15.dp
 
+    /** The same for a small tile ([tileEdge] with `small`), such as a player on a table. */
+    val SmallTileEdgeHeight: Dp = 12.dp
+    internal val SmallTileBodyDepth: Dp = 5.dp
+    internal val SmallTileBackDepth: Dp = 10.dp
+
     /** The border of the own card (the player, the team, the seat of the user): 2 dp of the primary green. */
     @Composable
     @ReadOnlyComposable
@@ -113,15 +118,24 @@ private const val TileColoredBodyShade = 0.18f
  * and the green back. It takes [MtsCardDefaults.TileEdgeHeight] under the card, so the next item does not cover it.
  * A card with a color of its own ([colored], such as the medals and the own line of the ranking) has a body of that
  * color, a bit darker, so the tile keeps its volume (Ernesto, 2026-12-11).
+ * A [small] tile, such as a player on a table, has a thinner edge; [back] changes the green of the back where the
+ * default one would not show, such as on the felt of a table.
  */
 @Composable
-fun Modifier.tileEdge(cardColor: Color, colored: Boolean = false): Modifier {
+fun Modifier.tileEdge(
+    cardColor: Color,
+    colored: Boolean = false,
+    back: Color = MtsTheme.colors.tileBack,
+    small: Boolean = false,
+): Modifier {
     val body = if (colored) lerp(cardColor, Color.Black, TileColoredBodyShade) else MtsTheme.colors.tileBody.takeOrElse { cardColor }
-    val back = MtsTheme.colors.tileBack
     val shape = MtsCardDefaults.shape
+    val edge = if (small) MtsCardDefaults.SmallTileEdgeHeight else MtsCardDefaults.TileEdgeHeight
+    val backDepth = if (small) MtsCardDefaults.SmallTileBackDepth else MtsCardDefaults.TileBackDepth
+    val bodyDepth = if (small) MtsCardDefaults.SmallTileBodyDepth else MtsCardDefaults.TileBodyDepth
     return this
         .layout { measurable, constraints ->
-            val extra = MtsCardDefaults.TileEdgeHeight.roundToPx()
+            val extra = edge.roundToPx()
             val placeable = measurable.measure(constraints.offset(vertical = -extra))
             layout(placeable.width, placeable.height + extra) { placeable.place(0, 0) }
         }
@@ -129,8 +143,8 @@ fun Modifier.tileEdge(cardColor: Color, colored: Boolean = false): Modifier {
             // The size here is the one of the card: the body and the back are drawn lower, in the room the layout added.
             val face = Size(size.width, size.height)
             val outline = shape.createOutline(face, layoutDirection, this)
-            translate(top = MtsCardDefaults.TileBackDepth.toPx()) { drawOutline(outline, back) }
-            translate(top = MtsCardDefaults.TileBodyDepth.toPx()) { drawOutline(outline, body) }
+            translate(top = backDepth.toPx()) { drawOutline(outline, back) }
+            translate(top = bodyDepth.toPx()) { drawOutline(outline, body) }
         }
 }
 

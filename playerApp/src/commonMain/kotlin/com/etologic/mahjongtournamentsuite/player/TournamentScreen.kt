@@ -67,12 +67,17 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LastPlaceIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
+import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
+import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
+import com.etologic.mahjongtournamentsuite.presentation.components.tileEdge
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTableCard
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -434,7 +439,10 @@ private fun RoundHeader(roundId: Int, start: String?) {
     }
 }
 
-/** A table with its four players. The points of the table show only for a complete table. */
+/**
+ * A table with its four players: a mahjong table seen from above, its felt with a wooden rim and legs, and each player a
+ * small tile on it (Ernesto, 2026-12-11/12). The points of the table show only for a complete table.
+ */
 @Composable
 internal fun TableSummaryCard(
     view: PlayerTournamentView,
@@ -446,51 +454,25 @@ internal fun TableSummaryCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val complete = table.isComplete
-    val ongoing = !complete && table.doneHands > 0
-    // The header color shows the state of the table: finished, ongoing or not started.
-    val headerColor = when {
-        complete -> colors.primaryContainer
-        ongoing -> colors.tertiaryContainer
-        else -> colors.surfaceContainerHighest
-    }
-    val headerContent = when {
-        complete -> colors.onPrimaryContainer
-        ongoing -> colors.onTertiaryContainer
-        else -> colors.onSurfaceVariant
-    }
-    MtsCard(
-        onClick = onClick,
-        modifier = Modifier.entrance().fillMaxWidth(),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().background(headerColor).padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+    MtsTableCard(onClick = onClick, modifier = Modifier.entrance().fillMaxWidth()) {
+        Column(
+            Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
         ) {
-            Text(
-                if (showRound) stringResource(Res.string.stats_round_table, table.roundId, table.tableId) else stringResource(Res.string.table_n, table.tableId),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium.emphasized(),
-                color = headerContent,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                val statusIcon = when {
-                    complete -> Icons.Default.CheckCircle
-                    ongoing -> Icons.Default.PlayArrow
-                    else -> Icons.Default.HourglassEmpty
-                }
-                Icon(statusIcon, contentDescription = null, Modifier.size(20.dp.withTextScale()), tint = headerContent)
+            // The name of the table and its state on the felt. The state goes under the name when both do not fit.
+            FlowRow(
+                Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+            ) {
                 Text(
-                    when {
-                        complete -> stringResource(Res.string.status_finished)
-                        else -> stringResource(Res.string.table_hands_done, table.doneHands, table.hands.size)
-                    },
-                    style = MaterialTheme.typography.labelLarge.emphasized(),
-                    color = headerContent,
+                    if (showRound) stringResource(Res.string.stats_round_table, table.roundId, table.tableId) else stringResource(Res.string.table_n, table.tableId),
+                    Modifier.align(Alignment.CenterVertically).padding(end = 8.dp),
+                    style = MaterialTheme.typography.titleMedium.emphasized(),
+                    color = Color.White,
                 )
+                TableStatusPill(table, Modifier.align(Alignment.CenterVertically))
             }
-        }
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             // Seat order (east to north) while the table is open. Winner to last when it is complete.
             val seats = table.seatsFor(view).let { all ->
                 if (complete) {
@@ -503,26 +485,29 @@ internal fun TableSummaryCard(
             seats.forEachIndexed { position, seat ->
                 val highlighted = seat.slotId != null && seat.slotId == highlightSlot
                 val teammate = !highlighted && view.isTeammate(seat.slotId)
+                // My tile: the green of a selected item with white text. The other members of my team: the grey of the
+                // containers. The rest: the face of a card.
+                val face = when {
+                    highlighted -> MtsTheme.colors.selection
+                    teammate -> colors.surfaceVariant
+                    else -> MtsCardDefaults.containerColor(MtsCardStyle.Raised)
+                }
                 val ink = if (highlighted) colors.onPrimary else colors.onSurface
-                // The number and the flag of the player as a tag on the top edge of the row, so the name has the room
-                // (Ernesto, 2026-12-06).
+                // The wind of hand 1 while the seats are set and the table is open (Ernesto, 2026-12-11).
+                val wind = if (!complete && table.seatsAssigned) SeatWind.entries[position] else null
+                // The number and the flag of the player as a tag on the top edge of the tile, the wind on the right
+                // one, so the name has the room (Ernesto, 2026-12-06).
                 EdgeTagged(
                     modifier = Modifier.fillMaxWidth(),
                     startTags = { NumberAndFlagEdgeTag(seat.slotId, seat.country) },
+                    endTags = wind?.let { { WindEdgeTag(it) } },
                 ) { topInset ->
                     Row(
                         Modifier.fillMaxWidth()
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(
-                                when {
-                                    // My row: the green of a selected item with white text, no pale green (Ernesto, 2026-12-04).
-                                    highlighted -> MtsTheme.colors.selection
-                                    // The other members of my team: the grey of the containers.
-                                    teammate -> colors.surfaceVariant
-                                    else -> Color.Transparent
-                                },
-                            )
-                            .padding(start = 8.dp, top = 8.dp + topInset, end = 8.dp, bottom = 8.dp),
+                            .tileEdge(face, colored = highlighted || teammate, back = MtsTheme.colors.tableTileBack, small = true)
+                            .clip(MtsCardDefaults.shape)
+                            .background(face)
+                            .padding(start = MtsTheme.spacing.md, top = MtsTheme.spacing.sm + topInset, end = MtsTheme.spacing.md, bottom = MtsTheme.spacing.md),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                     ) {
@@ -551,8 +536,8 @@ internal fun TableSummaryCard(
                         }
                         Text(
                             seat.score.ifBlank { "-" },
-                            // At least 56 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
-                            Modifier.widthIn(min = 56.dp),
+                            // At least 48 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
+                            Modifier.widthIn(min = 48.dp),
                             style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
                             color = ink,
                             textAlign = TextAlign.End,
@@ -562,5 +547,40 @@ internal fun TableSummaryCard(
                 }
             }
         }
+    }
+}
+
+/** The state of a table as a pill on its felt: finished, the hands of an ongoing table, or not started. */
+@Composable
+private fun TableStatusPill(table: PlayerTable, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val complete = table.isComplete
+    val ongoing = !complete && table.doneHands > 0
+    val (fill, ink) = when {
+        complete -> colors.primaryContainer to colors.onPrimaryContainer
+        ongoing -> colors.tertiaryContainer to colors.onTertiaryContainer
+        // Not started: a see-through white, so the felt shows through.
+        else -> Color.White.copy(alpha = 0.16f) to Color.White
+    }
+    Row(
+        modifier.clip(MtsTheme.shapes.pill).background(fill).padding(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+    ) {
+        val statusIcon = when {
+            complete -> Icons.Default.CheckCircle
+            ongoing -> Icons.Default.PlayArrow
+            else -> Icons.Default.HourglassEmpty
+        }
+        Icon(statusIcon, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = ink)
+        Text(
+            when {
+                complete -> stringResource(Res.string.status_finished)
+                else -> stringResource(Res.string.table_hands_done, table.doneHands, table.hands.size)
+            },
+            style = MaterialTheme.typography.labelLarge.emphasized(),
+            color = ink,
+            maxLines = 1,
+        )
     }
 }
