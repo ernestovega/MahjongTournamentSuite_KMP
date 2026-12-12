@@ -703,7 +703,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         return PlayerDetailData(
             slot = slot,
             player = assigned,
-            countryName = assigned?.country?.trim()?.uppercase()?.takeUnless { it == "EU" || it.isEmpty() }?.let { countryNameOf(it, countries) }.orEmpty(),
             teamName = if (isTeamsTournament) teamNamesById[slot.team]?.ifBlank { null } ?: teamLabel(slot.team) else null,
             teammates = if (isTeamsTournament) players.filter { it.team == slot.team && it.id != slot.id && it.isAssigned }.map(nameOfSlot) else emptyList(),
             registration = assigned?.emaId?.let { emaId -> registrations?.registrations?.firstOrNull { it.emaId == emaId } },

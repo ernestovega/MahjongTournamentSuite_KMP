@@ -103,7 +103,6 @@ internal const val PlayerDetailTag = "player-detail"
 internal data class PlayerDetailData(
     val slot: TournamentPlayer,
     val player: Player?,
-    val countryName: String,
     /** Null in a tournament without teams. */
     val teamName: String?,
     val teammates: List<String> = emptyList(),
@@ -177,9 +176,10 @@ internal fun PlayerDetailContent(
                 )
                 if (player != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        CountryFlag(code = player.country, width = 20.dp)
+                        CountryFlag(code = player.country, width = 20.dp.withTextScale())
                         Text(
-                            listOf(data.countryName, "EMA ${player.emaId}").filter { it.isNotBlank() && it != "—" }.joinToString(" · "),
+                            // The flag already says the country: no name beside it (Ernesto, 2026-12-12).
+                            "EMA ${player.emaId}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
