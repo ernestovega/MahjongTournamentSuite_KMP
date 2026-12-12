@@ -707,6 +707,7 @@ private fun ClockLinkCard(
 }
 
 /** The time left and the state of the round, centered, in red once the time is over, like the Timer. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Boolean) {
     val status = when {
@@ -716,10 +717,13 @@ private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Bool
         else -> Res.string.round_control_running
     }
     val color = if (finished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Row(
+    // With large text the state goes under the time instead of breaking inside a word (Ernesto, 2026-12-06: never cut
+    // or shrink a text).
+    FlowRow(
         Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont().emphasized(), color = color)
         Text(
