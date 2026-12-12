@@ -1,12 +1,17 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
@@ -16,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
@@ -158,5 +164,21 @@ class EmaPlayerSearchPickUiTest {
 
         onNodeWithTag("ema-search").assertIsFocused()
         assertEquals(emptyList(), picked)
+    }
+
+    @Test
+    fun everySuggestionIsShownWhole() = runComposeUiTest {
+        val many = (1..EMA_SEARCH_MAX_SUGGESTIONS).map { Player(emaId = "1099000$it", firstName = "Victor $it", lastName = "Long Surname", country = "ES") }
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    EmaPlayerSearchField(query = "victor", onQueryChange = {}, players = many, onPick = { picked += it.emaId }, noMatchesText = "Nobody")
+                }
+            }
+        }
+        // The last one was cut off by a height limit without a scroll of its own.
+        onNodeWithTag("ema-suggestion-1099000$EMA_SEARCH_MAX_SUGGESTIONS").performScrollTo().assertIsDisplayed()
+        onNodeWithTag("ema-suggestion-1099000$EMA_SEARCH_MAX_SUGGESTIONS").performClick()
+        assertEquals(listOf("1099000$EMA_SEARCH_MAX_SUGGESTIONS"), picked)
     }
 }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -136,7 +135,9 @@ fun EmaPlayerSearchField(
                 .testTag(fieldTag),
         )
         if (query.isNotBlank()) {
-            Column(Modifier.heightIn(max = 280.dp).testTag("ema-search-suggestions")) {
+            // No height limit: the list has at most EMA_SEARCH_MAX_SUGGESTIONS rows and scrolls with the form or dialog
+            // around it. A limit without its own scroll cut the last rows off (Ernesto, 2026-12-12).
+            Column(Modifier.testTag("ema-search-suggestions")) {
                 matches.forEachIndexed { index, player ->
                     val reason = reasons[index]
                     val pickable = enabled && reason == null
