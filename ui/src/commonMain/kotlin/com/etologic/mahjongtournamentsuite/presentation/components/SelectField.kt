@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -66,7 +67,9 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -319,7 +322,7 @@ fun <K> SelectMenu(
 ) {
     val scroll = rememberMenuScrollState(state.expanded, shownIndexOf(options, selected, maxShown), defaultIndex)
     DropdownMenu(expanded = state.expanded, onDismissRequest = state::close, modifier = modifier, scrollState = scroll) {
-        SelectMenuItems(options, selected, scroll, searchable, maxShown, fontFamily = null) {
+        SelectMenuItems(options, selected, scroll, searchable, maxShown, fontFamily = null, fitLongest = true) {
             state.choose()
             onSelect(it)
         }
@@ -479,6 +482,8 @@ private fun <K> ColumnScope.SelectMenuItems(
     searchable: Boolean,
     maxShown: Int,
     fontFamily: FontFamily?,
+    /** Grows the menu so that its longest option fits in one line. A field menu keeps the width of its field instead. */
+    fitLongest: Boolean = false,
     onSelect: (K) -> Unit,
 ) {
     // The menu content leaves the composition when the menu closes, so the query starts empty at each opening.
@@ -492,17 +497,44 @@ private fun <K> ColumnScope.SelectMenuItems(
     if (shown.isEmpty()) {
         DropdownMenuItem(text = { Text(stringResource(Res.string.dropdown_no_match)) }, onClick = {}, enabled = false)
     }
+    val width = if (fitLongest) Modifier.widthIn(min = menuWidthFor(shown, fontFamily)) else Modifier
     shown.forEach { option ->
+        val highlight = if (option.key == selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)) else Modifier
         DropdownMenuItem(
             text = { Text(option.label, color = option.color, fontFamily = option.fontFamily ?: fontFamily) },
             leadingIcon = option.leadingIcon,
             trailingIcon = option.trailingIcon,
             enabled = option.enabled,
-            modifier = if (option.key == selected) Modifier.background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)) else Modifier,
+            modifier = width.then(highlight),
             onClick = { onSelect(option.key) },
         )
     }
 }
+
+/**
+ * The width that fits the longest option of a menu in one line: its text, its icons and the paddings of a menu item.
+ * A Material menu item stops at 280 dp, so with big letters the options broke into two lines although the screen had
+ * room. This width lets the menu grow past it, up to the width of the window, where the text breaks again
+ * (Ernesto, 12-dic-2026). With normal letters it is the width the menu already had, so no space is left over.
+ */
+@Composable
+private fun <K> menuWidthFor(options: List<SelectOption<K>>, fontFamily: FontFamily?): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val density = LocalDensity.current
+    val icon = 24.dp.withTextScale()
+    return remember(options, fontFamily, style, density, icon) {
+        options.maxOfOrNull { option ->
+            val text = measurer.measure(option.label, style.copy(fontFamily = option.fontFamily ?: fontFamily ?: style.fontFamily), softWrap = false).size.width
+            // The item pads 12 dp at each end and puts 12 dp between an icon and the text.
+            val icons = (icon + MenuItemGap) * listOfNotNull(option.leadingIcon, option.trailingIcon).size
+            with(density) { text.toDp() } + icons + MenuItemGap * 2
+        } ?: 0.dp
+    }
+}
+
+/** The padding of a Material menu item at its ends and between its icons and its text. */
+private val MenuItemGap = 12.dp
 
 /**
  * The search field at the top of a long menu. It stays at the top while the options scroll below it.

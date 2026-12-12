@@ -1,15 +1,18 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasTestTag
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -26,11 +30,13 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.THEME_OPTIONS_LIST
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import java.util.Locale
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The layouts that change with a big system text (150 % and 200 %), for older players (Ernesto, 2026-12-09): a finished
@@ -119,4 +125,35 @@ class LargeTextLayoutsUiTest {
 
     @Test
     fun theThemesGoOneBelowTheOtherAt200AndStillPickATheme() = assertEquals(true to ThemePreference.Dark, themeOptionsAsList(2f))
+
+    /** The lines of each option of an open menu, for a menu button in a window of [width]. */
+    private fun menuLines(fontScale: Float, width: Dp): List<Int> {
+        val labels = listOf("Players", "Biggest payouts", "Best table scores")
+        var lines = emptyList<Int>()
+        // The window of the test has the width, because the menu opens in a popup over the whole window.
+        runDesktopComposeUiTest(width = width.value.toInt(), height = 800) {
+            setContent {
+                WithText(fontScale, width) {
+                    val menu = rememberSelectMenuState()
+                    LaunchedEffect(Unit) { menu.open() }
+                    Box {
+                        SelectMenu(menu, labels.map { SelectOption(it, it, leadingIcon = { Box(Modifier.size(20.dp.withTextScale())) }) }, "Players", {})
+                    }
+                }
+            }
+            waitForIdle()
+            lines = labels.map { label ->
+                val results = mutableListOf<TextLayoutResult>()
+                onNodeWithText(label).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+                results.single().lineCount
+            }
+        }
+        return lines
+    }
+
+    @Test
+    fun withTwiceTheLettersAMenuGrowsSoEachOptionTakesOneLine() = assertEquals(listOf(1, 1, 1), menuLines(fontScale = 2f, width = 400.dp))
+
+    @Test
+    fun aMenuNeverGrowsPastTheWindowAndThenItsOptionsBreak() = assertTrue(menuLines(fontScale = 2f, width = 200.dp).last() > 1)
 }
