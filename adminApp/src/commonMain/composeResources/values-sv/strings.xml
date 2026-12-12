@@ -1426,4 +1426,7 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="users_none_match">Inget konto matchar sökningen eller filtren.</string>
     <string name="organizations_none_match">Ingen organisation matchar sökningen eller filtren.</string>
     <string name="round_control_clock_elsewhere">Omgången startas, pausas och stoppas i %1$s.</string>
+    <string name="ema_player_has_place">Redan spelare %1$d i den här turneringen</string>
+    <string name="ema_player_is_disabled">Inaktiverad i EMA-spelare</string>
+    <string name="reg_already_in_list">Redan i listan</string>
 </resources>

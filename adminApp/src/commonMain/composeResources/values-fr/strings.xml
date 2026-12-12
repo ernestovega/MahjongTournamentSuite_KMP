@@ -1426,4 +1426,7 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="users_none_match">Aucun compte ne correspond à la recherche ou aux filtres.</string>
     <string name="organizations_none_match">Aucune organisation ne correspond à la recherche ou aux filtres.</string>
     <string name="round_control_clock_elsewhere">Le tour se lance, se met en pause et s'arrête dans %1$s.</string>
+    <string name="ema_player_has_place">Déjà joueur %1$d de ce tournoi</string>
+    <string name="ema_player_is_disabled">Désactivé dans Joueurs EMA</string>
+    <string name="reg_already_in_list">Déjà dans la liste</string>
 </resources>

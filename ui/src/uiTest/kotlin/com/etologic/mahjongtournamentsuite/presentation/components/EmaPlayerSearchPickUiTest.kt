@@ -181,4 +181,49 @@ class EmaPlayerSearchPickUiTest {
         onNodeWithTag("ema-suggestion-1099000$EMA_SEARCH_MAX_SUGGESTIONS").performClick()
         assertEquals(listOf("1099000$EMA_SEARCH_MAX_SUGGESTIONS"), picked)
     }
+
+    private fun emaOf(n: Int) = "2000" + n.toString().padStart(4, '0')
+
+    private fun ComposeUiTest.showMany(count: Int, taken: Set<String>) = setContent {
+        val many = (1..count).map { Player(emaId = emaOf(it), firstName = "Ana $it", lastName = "García", country = "ES") }
+        MtsTheme(useDarkTheme = false) {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                EmaPlayerSearchField(
+                    query = "garcia",
+                    onQueryChange = {},
+                    players = many,
+                    onPick = { picked += it.emaId },
+                    noMatchesText = "Nobody",
+                    unavailableReason = { if (it.emaId in taken) "Used by someone@example.test" else null },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun freePlayersComeFirstWhenMostMatchesAreTaken() = runComposeUiTest {
+        // Staging, 12-dic-2026: the test accounts held almost every EMA number, so the 8 rows were all taken and the
+        // free players behind them could not be reached.
+        showMany(count = 20, taken = (1..15).map { emaOf(it) }.toSet())
+
+        (16..20).forEach { onNodeWithTag("ema-suggestion-" + emaOf(it)).assertExists() }
+        onNodeWithTag("ema-search").requestFocus()
+        key("ema-search", Key.Enter)
+        assertEquals(listOf("20000016"), picked)
+    }
+
+    @Test
+    fun aLineSaysThatMorePlayersMatchThanTheRowsShown() = runComposeUiTest {
+        showMany(count = EMA_SEARCH_MAX_SUGGESTIONS + 1, taken = emptySet())
+
+        onNodeWithTag("ema-search-more").performScrollTo().assertIsDisplayed()
+        onNodeWithText("More players match. Type more of the name or the EMA number.").assertExists()
+    }
+
+    @Test
+    fun noLineWhenEveryMatchIsShown() = runComposeUiTest {
+        showMany(count = EMA_SEARCH_MAX_SUGGESTIONS, taken = emptySet())
+
+        onNodeWithTag("ema-search-more").assertDoesNotExist()
+    }
 }

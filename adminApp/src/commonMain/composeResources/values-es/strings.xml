@@ -1426,4 +1426,7 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="users_none_match">Ninguna cuenta coincide con la búsqueda o los filtros.</string>
     <string name="organizations_none_match">Ninguna organización coincide con la búsqueda o los filtros.</string>
     <string name="round_control_clock_elsewhere">La ronda se inicia, pausa y para en %1$s.</string>
+    <string name="ema_player_has_place">Ya es el jugador %1$d de este torneo</string>
+    <string name="ema_player_is_disabled">Desactivado en Jugadores EMA</string>
+    <string name="reg_already_in_list">Ya está en la lista</string>
 </resources>

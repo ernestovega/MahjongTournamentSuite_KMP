@@ -120,6 +120,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ProfileTopBar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.SignOutConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableColumnWidth
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableWordsWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.emaCountryFlagCode
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
@@ -595,15 +597,15 @@ fun TournamentsScreen(
                                             val scrollState = rememberScrollState()
                                             val listState = rememberPersistentLazyListState("tournaments")
                                             val cellMinWidth = 56.dp
-                                            val numColumns = 9
                                             val actionCellMinWidth = 56.dp
-                                            val flexibleColumns = 5
-                                            val columnsMinWidth = (cellMinWidth * flexibleColumns) + featuresGroupMinWidth(cellMinWidth) +
-                                                CountryColumnWidth + ShortNameColumnWidth + actionCellMinWidth +
-                                                (PlayersColumnMinWidth - cellMinWidth)
                                             val columnSpacing = 12.dp
-                                            val baseMinWidth = columnsMinWidth + (columnSpacing * (numColumns - 1)) + sideMargin * 2
-                                            val needsHorizontalScroll = baseMinWidth > maxWidth
+                                            val fixedWidth = CountryColumnWidth + ShortNameColumnWidth + actionCellMinWidth +
+                                                columnSpacing * (TournamentColumnCount - 1) + sideMargin * 2 +
+                                                // The padding of the rows, 12 dp on each side.
+                                                24.dp
+                                            val widths = tournamentColumnWidths(tournaments, available = maxWidth - fixedWidth)
+                                            val baseMinWidth = widths.total + fixedWidth
+                                            val needsHorizontalScroll = baseMinWidth > maxWidth + 0.5.dp
 
                                             val headerBackground = MaterialTheme.colorScheme.background
                                             val tableContent: @Composable (Modifier) -> Unit = { modifier ->
@@ -618,6 +620,7 @@ fun TournamentsScreen(
                                                         // The background takes the whole width, so the rows go out of sight under it.
                                                         Column(modifier = Modifier.background(headerBackground).padding(horizontal = sideMargin)) {
                                                             TournamentTableHeader(
+                                                                widths = widths,
                                                                 cellMinWidth = cellMinWidth,
                                                                 actionCellMinWidth = actionCellMinWidth,
                                                             )
@@ -640,6 +643,7 @@ fun TournamentsScreen(
                                                                     },
                                                                 tournament = tournament,
                                                                 enabled = !isLoading,
+                                                                widths = widths,
                                                                 cellMinWidth = cellMinWidth,
                                                                 actionCellMinWidth = actionCellMinWidth,
                                                                 showEdit = canEditTournament(tournament),
@@ -817,28 +821,29 @@ private fun SignOutConfirm(
 
 @Composable
 private fun TournamentTableHeader(
+    widths: TournamentColumnWidths,
     cellMinWidth: Dp,
     actionCellMinWidth: Dp,
 ) {
     DataTableHeaderRow {
-        HeaderCell(text = stringResource(Res.string.logo), minWidth = cellMinWidth, weight = .5f)
+        HeaderCell(text = stringResource(Res.string.logo), minWidth = 0.dp, weight = 0f, width = widths.logo)
         HeaderCell(text = stringResource(Res.string.country), minWidth = cellMinWidth, weight = 0f, width = CountryColumnWidth)
-        HeaderCell(text = stringResource(Res.string.city), minWidth = cellMinWidth, weight = 0.7f)
+        HeaderCell(text = stringResource(Res.string.city), minWidth = 0.dp, weight = 0f, width = widths.city)
         HeaderCell(text = stringResource(Res.string.short_name), minWidth = cellMinWidth, weight = 0f, width = ShortNameColumnWidth)
-        HeaderCell(text = stringResource(Res.string.name), minWidth = cellMinWidth, weight = NameWeight)
-        HeaderCell(text = stringResource(Res.string.status), minWidth = StatusColumnMinWidth, weight = StatusWeight)
-        HeaderCell(text = stringResource(Res.string.players), minWidth = PlayersColumnMinWidth, weight = .5f)
-        HeaderCell(text = stringResource(Res.string.from_to), minWidth = cellMinWidth, weight = 1.8f)
+        HeaderCell(text = stringResource(Res.string.name), minWidth = 0.dp, weight = 0f, width = widths.name)
+        HeaderCell(text = stringResource(Res.string.status), minWidth = 0.dp, weight = 0f, width = widths.status)
+        HeaderCell(text = stringResource(Res.string.players), minWidth = 0.dp, weight = 0f, width = widths.players)
+        HeaderCell(text = stringResource(Res.string.from_to), minWidth = 0.dp, weight = 0f, width = widths.dates)
         Row(
-            modifier = Modifier.weight(FeaturesGroupWeight).widthIn(min = featuresGroupMinWidth(cellMinWidth)),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.width(widths.features),
+            horizontalArrangement = Arrangement.spacedBy(FeaturesSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            HeaderCell(text = stringResource(Res.string.teams), minWidth = TeamsColumnMinWidth, weight = TeamsWeight)
-            HeaderCell(text = stringResource(Res.string.best_hands_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
-            HeaderCell(text = stringResource(Res.string.chicken_hands_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
-            HeaderCell(text = stringResource(Res.string.best_hand_scores_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
-            HeaderCell(text = stringResource(Res.string.best_table_scores_header), minWidth = FeatureColumnMinWidth, weight = FeatureWeight, maxLines = 2)
+            HeaderCell(text = stringResource(Res.string.teams), minWidth = 0.dp, weight = 0f, width = widths.teams)
+            HeaderCell(text = stringResource(Res.string.best_hands_header), minWidth = 0.dp, weight = 0f, width = widths.feature, maxLines = 2)
+            HeaderCell(text = stringResource(Res.string.chicken_hands_header), minWidth = 0.dp, weight = 0f, width = widths.feature, maxLines = 2)
+            HeaderCell(text = stringResource(Res.string.best_hand_scores_header), minWidth = 0.dp, weight = 0f, width = widths.feature, maxLines = 2)
+            HeaderCell(text = stringResource(Res.string.best_table_scores_header), minWidth = 0.dp, weight = 0f, width = widths.feature, maxLines = 2)
         }
         Text(
             text = "",
@@ -857,6 +862,7 @@ private fun TournamentTableRow(
     modifier: Modifier = Modifier,
     tournament: Tournament,
     enabled: Boolean,
+    widths: TournamentColumnWidths,
     cellMinWidth: Dp,
     actionCellMinWidth: Dp,
     showEdit: Boolean,
@@ -871,13 +877,13 @@ private fun TournamentTableRow(
         TournamentLogoCell(
             logoUrl = tournament.associationLogoUrl,
             tournamentName = tournament.name,
-            minWidth = cellMinWidth,
+            width = widths.logo,
         )
         TournamentCountryCell(
             countryCode = tournament.hostCountry,
             minWidth = cellMinWidth,
         )
-        BodyCell(text = tournament.hostCity.ifBlank { "—" }, minWidth = cellMinWidth, weight = 0.7f, maxLines = 2)
+        BodyCell(text = tournament.hostCity.ifBlank { "—" }, minWidth = 0.dp, weight = 0f, width = widths.city, maxLines = 2)
         BodyCell(
             text = tournament.shortName.ifBlank { "—" },
             minWidth = cellMinWidth,
@@ -886,20 +892,22 @@ private fun TournamentTableRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        BodyCell(text = tournament.name, minWidth = cellMinWidth, weight = NameWeight, maxLines = 2)
-        Box(Modifier.weight(StatusWeight).widthIn(min = StatusColumnMinWidth), contentAlignment = Alignment.Center) {
+        BodyCell(text = tournament.name, minWidth = 0.dp, weight = 0f, width = widths.name, maxLines = 2)
+        Box(Modifier.width(widths.status), contentAlignment = Alignment.Center) {
             TournamentStatusLabel(tournament)
         }
         BodyCell(
             text = tournament.playersLabel(),
-            minWidth = PlayersColumnMinWidth,
-            weight = .5f,
+            minWidth = 0.dp,
+            weight = 0f,
+            width = widths.players,
             textAlign = TextAlign.Center,
         )
         BodyCell(
             text = tournamentDateRange(tournament),
-            minWidth = cellMinWidth,
-            weight = 1.8f,
+            minWidth = 0.dp,
+            weight = 0f,
+            width = widths.dates,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -907,44 +915,39 @@ private fun TournamentTableRow(
             maxLines = 2,
         )
         Row(
-            modifier = Modifier.weight(FeaturesGroupWeight).widthIn(min = featuresGroupMinWidth(cellMinWidth)),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.width(widths.features),
+            horizontalArrangement = Arrangement.spacedBy(FeaturesSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FeatureStateCell(
                 enabled = tournament.isTeams,
                 enabledDescription = stringResource(Res.string.feature_team),
                 disabledDescription = stringResource(Res.string.feature_individual),
-                minWidth = TeamsColumnMinWidth,
-                weight = TeamsWeight,
+                width = widths.teams,
             )
             FeatureStateCell(
                 enabled = tournament.countBestHands,
                 enabledDescription = stringResource(Res.string.feature_best_on),
                 disabledDescription = stringResource(Res.string.feature_best_off),
-                minWidth = FeatureColumnMinWidth,
-                weight = FeatureWeight,
+                width = widths.feature,
             )
             FeatureStateCell(
                 enabled = tournament.countChickenHands,
                 enabledDescription = stringResource(Res.string.feature_chicken_on),
                 disabledDescription = stringResource(Res.string.feature_chicken_off),
-                minWidth = FeatureColumnMinWidth,
-                weight = FeatureWeight,
+                width = widths.feature,
             )
             FeatureStateCell(
                 enabled = tournament.countBestHandScores,
                 enabledDescription = stringResource(Res.string.feature_hand_score_on),
                 disabledDescription = stringResource(Res.string.feature_hand_score_off),
-                minWidth = FeatureColumnMinWidth,
-                weight = FeatureWeight,
+                width = widths.feature,
             )
             FeatureStateCell(
                 enabled = tournament.countBestTableScores,
                 enabledDescription = stringResource(Res.string.feature_table_score_on),
                 disabledDescription = stringResource(Res.string.feature_table_score_off),
-                minWidth = FeatureColumnMinWidth,
-                weight = FeatureWeight,
+                width = widths.feature,
             )
         }
         Row(
@@ -1083,13 +1086,12 @@ private fun RowScope.TournamentCountryCell(
 private fun RowScope.TournamentLogoCell(
     logoUrl: String?,
     tournamentName: String,
-    minWidth: Dp,
+    width: Dp,
 ) {
     val noLogoDescription = stringResource(Res.string.no_logo_for, tournamentName)
     Box(
         modifier = Modifier
-            .weight(.5f)
-            .widthIn(min = minWidth)
+            .width(width)
             .height(32.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -1162,13 +1164,10 @@ private fun RowScope.FeatureStateCell(
     enabled: Boolean,
     enabledDescription: String,
     disabledDescription: String,
-    minWidth: Dp,
-    weight: Float,
+    width: Dp,
 ) {
     Box(
-        modifier = Modifier
-            .weight(weight)
-            .widthIn(min = minWidth),
+        modifier = Modifier.width(width),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -1179,12 +1178,91 @@ private fun RowScope.FeatureStateCell(
     }
 }
 
-/** Minimum width of the Best hand values, Chicken hands, Best table scores and Best hand scores columns. It fits their titles. */
+/** Never narrower than this, the Best hand values, Chicken hands, Best table scores and Best hand scores columns. */
 private val FeatureColumnMinWidth = 96.dp
 
-/** The status column: "In progress", "Registrations open"… on up to two lines. */
+/** The status column never narrower than this: "In progress", "Registrations open"… on up to two lines. */
 private val StatusColumnMinWidth = 104.dp
-private const val StatusWeight = 1.0f
+
+// The border and the padding around a status label.
+private val StatusLabelChrome = 18.dp
+private val FeaturesSpacing = 12.dp
+
+/**
+ * The width of every column but the country, the short name and the actions, which are fixed. The status, the players,
+ * the teams and the features are measured at the user's font size so their titles and values show whole; the logo, the
+ * city, the name and the dates never go under what their words need, and share what is left by their weights. When
+ * there is no room for all, the table scrolls sideways (UX audit, 12-dic-2026: "Players", "Upcoming", "Highest hand"
+ * and the cities were broken in the middle of a word on a tablet, because a weight does not keep a minimum width).
+ */
+private data class TournamentColumnWidths(
+    val logo: Dp,
+    val city: Dp,
+    val name: Dp,
+    val status: Dp,
+    val players: Dp,
+    val dates: Dp,
+    val teams: Dp,
+    val feature: Dp,
+) {
+    val features: Dp get() = teams + feature * 4 + FeaturesSpacing * 4
+    val total: Dp get() = logo + city + name + status + players + dates + features
+}
+
+@Composable
+private fun tournamentColumnWidths(tournaments: List<Tournament>, available: Dp): TournamentColumnWidths {
+    val body = MaterialTheme.typography.bodyMedium
+    val statusWords = dataTableWordsWidth(
+        *TournamentListStatus.entries.map { stringResource(it.label) }.toTypedArray(),
+        style = MaterialTheme.typography.labelMedium.emphasized(),
+    ) + StatusLabelChrome
+    val status = maxOf(statusWords, dataTableWordsWidth(stringResource(Res.string.status)), StatusColumnMinWidth)
+    val players = dataTableColumnWidth(stringResource(Res.string.players), *tournaments.map { it.playersLabel() }.toTypedArray())
+    val teams = maxOf(dataTableColumnWidth(stringResource(Res.string.teams)), 48.dp)
+    val feature = maxOf(
+        dataTableWordsWidth(
+            stringResource(Res.string.best_hands_header),
+            stringResource(Res.string.chicken_hands_header),
+            stringResource(Res.string.best_hand_scores_header),
+            stringResource(Res.string.best_table_scores_header),
+        ),
+        FeatureColumnMinWidth,
+    )
+    val logo = maxOf(dataTableWordsWidth(stringResource(Res.string.logo)), 40.dp)
+    val city = maxOf(dataTableWordsWidth(stringResource(Res.string.city)), dataTableWordsWidth(*tournaments.map { it.hostCity }.toTypedArray(), style = body), FlexibleColumnMinWidth)
+    val name = maxOf(dataTableWordsWidth(stringResource(Res.string.name)), NameColumnMinWidth)
+    // Each date keeps its words together (tournamentDateRange), so a whole date is the narrowest the column can be.
+    val dates = maxOf(
+        dataTableWordsWidth(stringResource(Res.string.from_to)),
+        // The second date can start its line with the dash.
+        dataTableWordsWidth(*tournaments.flatMap { tournamentDateRange(it).split(" - ") }.map { "-\u00A0$it" }.toTypedArray(), style = body),
+        FlexibleColumnMinWidth,
+    )
+    val fixed = status + players + teams + feature * 4 + FeaturesSpacing * 4
+    val extra = (available - fixed - logo - city - name - dates).coerceAtLeast(0.dp)
+    val weights = LogoWeight + CityWeight + NameWeight + DatesWeight
+    return TournamentColumnWidths(
+        logo = logo + extra * (LogoWeight / weights),
+        city = city + extra * (CityWeight / weights),
+        name = name + extra * (NameWeight / weights),
+        status = status,
+        players = players,
+        dates = dates + extra * (DatesWeight / weights),
+        teams = teams,
+        feature = feature,
+    )
+}
+
+// How the logo, the city, the name and the dates share the width that is left; the name takes the most.
+private const val LogoWeight = .5f
+private const val CityWeight = .7f
+private const val DatesWeight = 1.8f
+private val FlexibleColumnMinWidth = 56.dp
+private val NameColumnMinWidth = 120.dp
+
+// The columns of the table, for the space between them: logo, country, city, short name, name, status, players,
+// dates, features and actions.
+private const val TournamentColumnCount = 10
 
 /**
  * Where the tournament is, in the color of its status, as in the player app: in play, taking registrations, ahead or
@@ -1210,17 +1288,9 @@ private fun TournamentStatusLabel(tournament: Tournament, modifier: Modifier = M
 
 /** The name takes the width that the removed Open button left free. */
 private const val NameWeight = 3.0f
-private const val TeamsWeight = .5f
-private const val FeatureWeight = .8f
 
-/** The Features group holds the Teams, Best hand values, Chicken hands, Best table scores and Best hand scores columns. Its weight is their sum. */
-private const val FeaturesGroupWeight = TeamsWeight + FeatureWeight * 4
-
-private fun featuresGroupMinWidth(cellMinWidth: Dp): Dp = TeamsColumnMinWidth + (FeatureColumnMinWidth * 4) + 48.dp
 private val CountryColumnWidth = 76.dp
 private val ShortNameColumnWidth = 88.dp
-private val PlayersColumnMinWidth = 80.dp
-private val TeamsColumnMinWidth = 80.dp
 
 private fun UserProfile.toUiName(): String {
     val rawName = email

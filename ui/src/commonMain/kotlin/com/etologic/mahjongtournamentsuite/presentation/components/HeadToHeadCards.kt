@@ -216,9 +216,11 @@ private fun CompareRow(label: String, left: Double?, right: Double?, text: (Doub
 @Composable
 /** A value of a row: in bold green when [compare] is 1, the better one, and in red when it is -1, the worse one. */
 private fun CompareValue(value: String, compare: Int, modifier: Modifier) {
+    // A number always shows whole, on one line, even with big letters in a narrow column (Ernesto, 5-dic-2026).
     Text(
         value,
-        modifier,
+        modifier.wholeWidth(),
+        softWrap = false,
         style = MaterialTheme.typography.titleLarge.inTextFont().emphasizedIf(compare > 0),
         color = when {
             compare > 0 -> MtsTheme.colors.gain

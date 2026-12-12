@@ -227,7 +227,8 @@ private fun DrawScope.drawMedal(level: PlayerLevel, colors: LevelColors, laurel:
 fun LevelRibbonBadge(level: PlayerLevel, modifier: Modifier = Modifier, medalSize: Dp = 96.dp) {
     val levelDescription = stringResource(Res.string.level_description, level.label())
     val colors = level.colors()
-    val tapeHeight = 28.dp
+    // The tape grows with the letters, so its name never gets cut (UX review, 12-dic-2026).
+    val tapeHeight = 28.dp.withTextScale()
     val overlap = 14.dp
     val shape = remember {
         GenericShape { size, _ ->

@@ -1426,4 +1426,7 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="users_none_match">No account matches the search or the filters.</string>
     <string name="organizations_none_match">No organization matches the search or the filters.</string>
     <string name="round_control_clock_elsewhere">Start, pause and stop the round in %1$s.</string>
+    <string name="ema_player_has_place">Already Player %1$d of this tournament</string>
+    <string name="ema_player_is_disabled">Disabled in EMA players</string>
+    <string name="reg_already_in_list">Already in the list</string>
 </resources>

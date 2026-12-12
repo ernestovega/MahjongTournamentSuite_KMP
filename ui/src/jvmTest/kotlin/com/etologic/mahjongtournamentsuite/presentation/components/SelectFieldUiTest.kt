@@ -2,21 +2,31 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -28,23 +38,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.click
-import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -692,6 +693,57 @@ class SelectFieldUiTest {
             }
         }
         assertEquals(onNodeWithTag("text").getBoundsInRoot().height, onNodeWithTag("select").getBoundsInRoot().height)
+    }
+
+    @Test
+    fun aLongListThatShowsOnlyItsFirstOptionsSaysHowManyAndThatTheSearchFindsTheRest() = runComposeUiTest {
+        // Ernesto, 12-dic-2026: lists that look complete but are cut. The menu of all players composes 50 at most.
+        val many = (1..120).map { "k$it" to "Player $it" }
+        setContent { SelectField("Player", options(many), null, {}, Modifier.testTag(FIELD), maxShown = SELECT_MAX_SHOWN) }
+        openField("Player 1")
+        onNodeWithTag(SELECT_MORE_TAG).performScrollTo()
+        onNodeWithText("Showing 50 of 120. Search to find the rest.").assertExists()
+
+        search("Player 11")
+        waitForIdle()
+        // "Player 11" and "Player 110" to "Player 119": all of them fit, so the line goes away.
+        onNodeWithTag(SELECT_MORE_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSearchThatStillMatchesTooManySaysSoToo() = runComposeUiTest {
+        val many = (1..120).map { "k$it" to "Player $it" }
+        setContent { SelectField("Player", options(many), null, {}, Modifier.testTag(FIELD), maxShown = 10) }
+        openField("Player 1")
+        search("Player 1")
+        waitForIdle()
+        // "Player 1", 10-19 and 100-120: 32 matches, 10 shown.
+        onNodeWithTag(SELECT_MORE_TAG).performScrollTo()
+        onNodeWithText("Showing 10 of 32. Search to find the rest.").assertExists()
+    }
+
+    @Test
+    fun aShortListHasNoCountLine() = runComposeUiTest {
+        setContent { SelectField("Player", options(players), null, {}, Modifier.testTag(FIELD), maxShown = SELECT_MAX_SHOWN) }
+        openField("Player 1")
+        onNodeWithTag(SELECT_MORE_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun downFromTheSearchGoesToTheOptionsAndEnterChoosesTheFocusedOne() = runComposeUiTest {
+        var chosen: String? = null
+        setContent { SelectField("Player", options(players), null, { chosen = it }, Modifier.testTag(FIELD)) }
+        openField("Player 1")
+        onNodeWithTag(SELECT_SEARCH_TAG).requestFocus()
+        search("Player 2")
+        waitForIdle()
+        onNodeWithTag(SELECT_SEARCH_TAG).performKeyInput { pressKey(Key.DirectionDown) }
+        item("Player 2").assertIsFocused()
+        item("Player 2").performKeyInput { pressKey(Key.DirectionDown) }
+        item("Player 20").assertIsFocused()
+        item("Player 20").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        assertEquals("k20", chosen)
     }
 
     private companion object {

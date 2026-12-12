@@ -1,12 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,14 +21,16 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -39,6 +39,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.clear_assignment
 import mahjongtournamentsuite.adminapp.generated.resources.clear_assignment_2
 import mahjongtournamentsuite.adminapp.generated.resources.clear_assignment_message
+import mahjongtournamentsuite.adminapp.generated.resources.ema_player_has_place
+import mahjongtournamentsuite.adminapp.generated.resources.ema_player_is_disabled
 import mahjongtournamentsuite.adminapp.generated.resources.no_ema_players_match
 import mahjongtournamentsuite.adminapp.generated.resources.search_ema_players
 import mahjongtournamentsuite.adminapp.generated.resources.this_assignment
@@ -48,12 +50,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 
 /**
  * The dialog that assigns an EMA player to the place [slotId] of the tournament: the same EMA search as the
- * registration dialog. [players] are the ones that the place can take; typing a name or a number suggests them.
+ * registration dialog. Typing a name or a number suggests [players]; one that already has a place ([slotIdByEma]) or
+ * that is disabled shows greyed out with the reason, and cannot be picked.
  */
 @Composable
 internal fun AssignEmaPlayerDialog(
     slotId: Int,
     players: List<Player>,
+    slotIdByEma: Map<String, Int> = emptyMap(),
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onAssign: (Player) -> Unit,
@@ -78,6 +82,13 @@ internal fun AssignEmaPlayerDialog(
                         label = stringResource(Res.string.search_ema_players),
                         focusRequester = searchFocusRequester,
                         fieldTag = "assign-ema-search",
+                        unavailableReason = { player ->
+                            when {
+                                player.emaId in slotIdByEma -> stringResource(Res.string.ema_player_has_place, slotIdByEma.getValue(player.emaId))
+                                player.disabled -> stringResource(Res.string.ema_player_is_disabled)
+                                else -> null
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     MtsDialogScrollButtons {

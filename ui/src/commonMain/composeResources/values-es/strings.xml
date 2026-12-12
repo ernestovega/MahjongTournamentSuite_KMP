@@ -849,4 +849,6 @@ Gana el primero que sale bien</string>
     <string name="text_size_normal">Normal</string>
     <string name="text_size_large">Grande</string>
     <string name="text_size_extra_large">Muy grande</string>
+    <string name="dropdown_more_options">Se muestran %1$d de %2$d. Busca para encontrar el resto.</string>
+    <string name="ema_search_more_matches">Hay más jugadores que coinciden. Escribe más del nombre o el número EMA.</string>
 </resources>

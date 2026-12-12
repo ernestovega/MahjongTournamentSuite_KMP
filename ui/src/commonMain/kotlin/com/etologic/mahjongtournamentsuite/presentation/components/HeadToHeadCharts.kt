@@ -250,8 +250,8 @@ fun ComparePlacesCard(mine: PlayerStatistics, theirs: PlayerStatistics, me: Play
             (0 until 4).forEach { place ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                     Icon(Icons.Default.EmojiEvents, contentDescription = null, Modifier.size(20.dp.withTextScale()), tint = MtsTheme.colors.position(place + 1, MaterialTheme.colorScheme.error))
-                    Text(myShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = myColors.text)
-                    Text(theirShares[place].percent(), style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = theirColors.text)
+                    Text(myShares[place].percent(), Modifier.wholeWidth(), softWrap = false, style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = myColors.text)
+                    Text(theirShares[place].percent(), Modifier.wholeWidth(), softWrap = false, style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(), color = theirColors.text)
                 }
             }
         }

@@ -292,7 +292,8 @@ private fun CornerBlock(corner: LeaderCorner, names: Map<Int, String>, photos: M
 
 /**
  * The value in the middle of its block, and the calculation in brackets to its right. The calculation takes the same
- * room on the left too, so it does not push the value off the middle.
+ * room on the left too, so it does not push the value off the middle. When both do not fit on one line, the
+ * calculation goes under the value.
  */
 @Composable
 private fun CenteredValue(value: String, calculation: String) {
@@ -310,6 +311,15 @@ private fun CenteredValue(value: String, calculation: String) {
         // The calculation keeps one line.
         val side = measurables.getOrNull(1)?.measure(Constraints())
         val sideRoom = side?.let { it.width + gap } ?: 0
+        // With big letters a narrow block has no room for both on one line: the calculation goes under the value,
+        // whole, instead of being cut at the edge (UX review, 12-dic-2026).
+        if (side != null && valueText.width + sideRoom > constraints.maxWidth) {
+            val width = max(valueText.width, side.width).coerceIn(constraints.minWidth, max(constraints.minWidth, constraints.maxWidth))
+            return@Layout layout(width, valueText.height + side.height) {
+                valueText.place((width - valueText.width) / 2, 0)
+                side.place(((width - side.width) / 2).coerceAtLeast(0), valueText.height)
+            }
+        }
         val width = (valueText.width + 2 * sideRoom).coerceIn(constraints.minWidth, max(constraints.minWidth, constraints.maxWidth))
         layout(width, valueText.height) {
             // In the middle; in a block too narrow for that, as far right as the calculation lets it.

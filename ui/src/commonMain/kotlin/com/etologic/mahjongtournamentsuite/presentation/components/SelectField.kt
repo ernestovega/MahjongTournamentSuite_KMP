@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -42,6 +41,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -58,6 +58,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -77,6 +78,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import mahjongtournamentsuite.ui.generated.resources.Res
+import mahjongtournamentsuite.ui.generated.resources.dropdown_more_options
 import mahjongtournamentsuite.ui.generated.resources.dropdown_no_match
 import mahjongtournamentsuite.ui.generated.resources.dropdown_search
 import org.jetbrains.compose.resources.stringResource
@@ -322,7 +324,7 @@ fun <K> SelectMenu(
     defaultIndex: Int = 0,
 ) {
     val scroll = rememberMenuScrollState(state.expanded, shownIndexOf(options, selected, maxShown), defaultIndex)
-    DropdownMenu(expanded = state.expanded, onDismissRequest = state::close, modifier = modifier, scrollState = scroll) {
+    MtsDropdownMenu(expanded = state.expanded, onDismissRequest = state::close, modifier = modifier, scrollState = scroll) {
         SelectMenuItems(options, selected, scroll, searchable, maxShown, fontFamily = null, fitLongest = true) {
             state.choose()
             onSelect(it)
@@ -401,7 +403,8 @@ private fun ExposedDropdownMenuBoxScope.SelectFieldBox(
         OutlinedTextFieldDefaults.DecorationBox(
             value = text,
             innerTextField = {
-                Text(text = text, style = textStyle, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                // Two lines, as every name: "LUCÍA MARTÍN (04010001)" lost its EMA number on a phone (UX audit, 12-dic-2026).
+                Text(text = text, style = textStyle, color = textColor, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
             },
             enabled = enabled,
             singleLine = true,
@@ -491,6 +494,9 @@ private fun <K> ColumnScope.SelectMenuItems(
     var query by remember { mutableStateOf("") }
     val trimmed = query.trim()
     val shown = remember(options, selected, trimmed, maxShown) { shownOptions(options, selected, trimmed, maxShown) }
+    val matching = remember(options, trimmed, maxShown) {
+        if (trimmed.isEmpty() || options.size <= maxShown) options.size else options.count { it.label.matchesSearch(trimmed) || it.searchText.matchesSearch(trimmed) }
+    }
     LaunchedEffect(trimmed) { if (trimmed.isNotEmpty()) scroll.scrollTo(0) }
     if (searchable) {
         SelectSearchRow(query, { query = it }, scroll) { shown.firstOrNull { it.enabled }?.let { option -> onSelect(option.key) } }
@@ -506,11 +512,24 @@ private fun <K> ColumnScope.SelectMenuItems(
             leadingIcon = option.leadingIcon,
             trailingIcon = option.trailingIcon,
             enabled = option.enabled,
-            modifier = width.then(highlight),
+            modifier = width.then(highlight).menuArrowKeys(),
             onClick = { onSelect(option.key) },
         )
     }
+    // A long list shows only its first options. Without this line the person scrolled to the end and did not find the
+    // one they wanted, with no hint that the rest is one search away (Ernesto, 12-dic-2026).
+    if (matching > shown.size && shown.isNotEmpty()) {
+        Text(
+            stringResource(Res.string.dropdown_more_options, shown.size, matching),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = width.padding(horizontal = MenuItemGap, vertical = 8.dp).testTag(SELECT_MORE_TAG),
+        )
+    }
 }
+
+/** The test tag of the line at the end of a long menu that says how many options it shows of how many. */
+const val SELECT_MORE_TAG = "select-more"
 
 /**
  * The width that fits the longest option of a menu in one line: its text, its icons and the paddings of a menu item.
@@ -540,10 +559,11 @@ private val MenuItemGap = 12.dp
 /**
  * The search field at the top of a long menu. It stays at the top while the options scroll below it.
  * It does not take the focus when the menu opens, so the keyboard of a phone stays closed until the user taps it.
- * Enter chooses the first match.
+ * Enter chooses the first match; Down goes on to the options ([menuArrowKeys]).
  */
 @Composable
 private fun SelectSearchRow(query: String, onQueryChange: (String) -> Unit, scroll: ScrollState, onEnter: () -> Unit) {
+    val focusManager = LocalFocusManager.current
     Row(
         modifier = Modifier
             .zIndex(1f)
@@ -563,11 +583,15 @@ private fun SelectSearchRow(query: String, onQueryChange: (String) -> Unit, scro
                 .fillMaxWidth()
                 .testTag(SELECT_SEARCH_TAG)
                 .onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)) {
-                        onEnter()
-                        true
-                    } else {
-                        false
+                    if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    when (event.key) {
+                        Key.Enter, Key.NumPadEnter -> {
+                            onEnter()
+                            true
+                        }
+                        // Down goes on to the options, so the keyboard reaches them from the search (12-dic-2026).
+                        Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Down)
+                        else -> false
                     }
                 },
         )

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
@@ -664,7 +665,8 @@ internal fun PlaceSectors(statistics: PlayerStatistics, size: Dp, modifier: Modi
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(12.dp.withTextScale()).background(positionColor(index + 1), CircleShape))
                     if (index < 3) PositionTrophy(index + 1, size = 22.dp.withTextScale()) else LastPlaceIcon(size = 22.dp.withTextScale())
-                    Text(placeNames[index], Modifier.width(30.dp), style = MaterialTheme.typography.bodyMedium)
+                    // A width that grows with the letters: a fixed 30 dp broke "2nd" in two lines with big letters.
+                    Text(placeNames[index], Modifier.widthIn(min = 30.dp.withTextScale()), style = MaterialTheme.typography.bodyMedium, softWrap = false)
                     Text(
                         "$value (${if (tables == 0) 0 else (value * 100.0 / tables).roundToInt()}%)",
                         style = MaterialTheme.typography.bodyMedium.emphasized(),

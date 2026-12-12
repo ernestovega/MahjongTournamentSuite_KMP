@@ -1,0 +1,182 @@
+package com.etologic.mahjongtournamentsuite.screenshots
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+
+/**
+ * One piece of content that the user cannot see whole and cannot scroll to: a text, an icon or a button cut by the
+ * edge of a dialog, a card, a menu or the window, with no scroll that brings the rest into view.
+ */
+data class UnreachableContent(val label: String, val visible: Rect, val whole: Rect, val axis: String) {
+    /** The finding without its position, which moves with every small change of the layout. */
+    val key: String get() = "\"${label.replace('\n', ' ')}\" ($axis)"
+
+    override fun toString(): String = "$key: shows $visible of $whole"
+}
+
+/** Less than this many pixels cut does not count: rounding, borders, shadows and the label of a field over its border. */
+private const val TOLERANCE_PX = 5f
+
+/**
+ * The content of every window (the screen, its dialogs, menus and popups) that is cut and cannot be scrolled into view
+ * (Ernesto, 12-dic-2026: lists that do not scroll and items that are cut). A node counts when it shows something to the
+ * user (a text, a description, a click) and an ancestor or the window cuts it. It is fine when an ancestor scrolls in
+ * that direction and that ancestor is itself in view: the user scrolls it to see the rest.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.findUnreachableContent(
+    /**
+     * True for a component drawn on its own: in the app it sits in a screen that scrolls, so the bottom of the window
+     * cutting it is not a fault. Its dialogs and menus are still checked whole.
+     */
+    ignoreWindowEdgeOfContent: Boolean = false,
+): List<UnreachableContent> = onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false).flatMapIndexed { index, root ->
+    val window = if (ignoreWindowEdgeOfContent && index == 0) root.boundsInWindow else null
+    buildList { collectUnreachable(root, window, this) }
+}.distinctBy { it.label to it.whole }
+
+/** Fails with the list of [findUnreachableContent], if any. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.assertNoUnreachableContent(context: String = "") {
+    val found = findUnreachableContent()
+    if (found.isNotEmpty()) {
+        throw AssertionError(
+            "Content cut with no scroll to reach it$context (${found.size}):\n" + found.joinToString("\n") { "  - $it" },
+        )
+    }
+}
+
+private fun collectUnreachable(node: SemanticsNode, window: Rect?, into: MutableList<UnreachableContent>) {
+    val label = node.label()
+    if (label != null && node.isShown()) {
+        val whole = node.wholeBounds().let { if (window == null) it else it.intersect(window) }
+        val visible = node.boundsInWindow
+        if (whole.width > 0f && whole.height > 0f) {
+            val cutVertically = visible.height < whole.height - TOLERANCE_PX
+            val cutHorizontally = visible.width < whole.width - TOLERANCE_PX
+            val reachVertically = !cutVertically || node.reachableBy(vertical = true)
+            val reachHorizontally = !cutHorizontally || node.reachableBy(vertical = false)
+            // A node scrolled out of view along one axis shows nothing, so it looks cut along the other axis too.
+            val hidden = visible.width <= 0f || visible.height <= 0f
+            val fault = if (hidden) !(cutVertically && reachVertically) && !(cutHorizontally && reachHorizontally) else !reachVertically || !reachHorizontally
+            if (fault) into += UnreachableContent(label, visible, whole, if (!reachVertically) "vertical" else "horizontal")
+        }
+    }
+    // A squeezed text can have no height at all, so this does not ask for a size.
+    if (node.isVisibleToUser()) node.cutText()?.let { into += it }
+    node.children.forEach { collectUnreachable(it, window, into) }
+}
+
+/**
+ * A text that its layout cuts: a column with no room left gives the last texts less height than one line (or none),
+ * so they show in part or not at all, with no scroll that brings them back. A text cut at its last allowed line
+ * (with an ellipsis) is fine for a name, but never for a number: numbers always show whole (Ernesto, 5-dic-2026).
+ */
+private fun SemanticsNode.cutText(): UnreachableContent? {
+    // A text field scrolls its own text, so it never cuts it.
+    if (config.contains(SemanticsProperties.EditableText)) return null
+    val layout = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action ?: return null
+    val results = mutableListOf<TextLayoutResult>()
+    if (layout(results) != true) return null
+    val result = results.firstOrNull() ?: return null
+    val text = result.layoutInput.text.text
+    if (text.isBlank()) return null
+    val whole = Rect(positionInWindow, Size(result.size.width.toFloat(), result.multiParagraph.height))
+    val visible = boundsInWindow
+    // Squeezed: the box got less height than the lines it lays out, below the line limit of the text.
+    val squeezed = result.didOverflowHeight && result.lineCount < result.layoutInput.maxLines
+    val partOfFirstLine = result.lineCount > 0 && result.size.height < result.getLineBottom(0) - TOLERANCE_PX
+    // Cut at its line limit, or wider than its box on one line. A glyph that pokes a pixel out does not count.
+    val widerThanBox = !result.layoutInput.softWrap && result.multiParagraph.intrinsics.maxIntrinsicWidth > result.size.width + TOLERANCE_PX
+    // Also a date or a score inside a longer text that ends with "…" before its last digit: "May 17, 20…".
+    val wholeNumberCut = text.matches(NUMBER_TEXT) && (result.multiParagraph.didExceedMaxLines || widerThanBox)
+    val endingNumberCut = result.multiParagraph.didExceedMaxLines && result.lineCount > 0 && text.endsWithHiddenNumber(result)
+    val numberCut = wholeNumberCut || endingNumberCut
+    val numberBroken = text.matches(NUMBER_TEXT) && result.lineCount > 1 && !text.contains('\n')
+    // Narrower than its longest word: the word breaks in the middle, or a row with no room left gives it no width.
+    // A long name or a compound word may have to break with big letters on a phone; a short word never should.
+    val longestWord = text.split(' ', '\n', '-').maxOf { it.length }
+    val wordBroken =
+        result.layoutInput.softWrap &&
+            longestWord <= SHORT_WORD &&
+            result.multiParagraph.intrinsics.minIntrinsicWidth > result.size.width + TOLERANCE_PX
+    return when {
+        squeezed || partOfFirstLine -> UnreachableContent(text, visible, whole, "text squeezed")
+        numberBroken -> UnreachableContent(text, visible, whole, "number on two lines")
+        wordBroken -> UnreachableContent(text, visible, whole, "word broken")
+        numberCut -> UnreachableContent(text, visible, whole, "number cut")
+        else -> null
+    }
+}
+
+/**
+ * True when the text ends with "…" and the hidden part holds a digit: a date, a year or a score that the reader cannot
+ * see whole. The hidden part starts where the last shown line leaves its box, or after the last line it may take.
+ */
+private fun String.endsWithHiddenNumber(result: TextLayoutResult): Boolean {
+    val lastLine = (result.layoutInput.maxLines - 1).coerceAtMost(result.lineCount - 1)
+    val lineEnd = result.getLineEnd(lastLine).coerceIn(0, length)
+    val lineWidth = result.getLineRight(lastLine) - result.getLineLeft(lastLine)
+    val hiddenFrom = if (lineWidth > result.size.width + TOLERANCE_PX) {
+        val middle = (result.getLineTop(lastLine) + result.getLineBottom(lastLine)) / 2
+        result.getOffsetForPosition(Offset(result.size.width.toFloat(), middle)).coerceIn(0, length)
+    } else {
+        lineEnd
+    }
+    return substring(hiddenFrom).any { it.isDigit() }
+}
+
+/** A word this short always fits its box whole: "2nd", "2025", "Total", "Yes". */
+private const val SHORT_WORD = 8
+
+/** A text that is a number, a score or a count: digits with signs, separators and short units. */
+private val NUMBER_TEXT = Regex("""^[\s\d.,:%+\-−±#·/×()Σ]*\d[\s\d.,:%+\-−±#·/×()Σ]*(pts?|p)?$""")
+
+private fun SemanticsNode.wholeBounds(): Rect = Rect(positionInWindow, Size(size.width.toFloat(), size.height.toFloat()))
+
+/** False for the parts that screen readers skip and for nodes with no size. */
+private fun SemanticsNode.isShown(): Boolean = isVisibleToUser() && size.width > 0 && size.height > 0
+
+private fun SemanticsNode.isVisibleToUser(): Boolean = !config.contains(SemanticsProperties.InvisibleToUser) && !config.contains(SemanticsProperties.HideFromAccessibility)
+
+/** What the node shows the user: its text, its description or, for a control, its role. Null for a plain layout node. */
+private fun SemanticsNode.label(): String? {
+    val text = config.getOrNull(SemanticsProperties.Text)?.joinToString(" ", transform = AnnotatedString::text)?.takeIf { it.isNotBlank() }
+    val description = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")?.takeIf { it.isNotBlank() }
+    val editable = config.getOrNull(SemanticsProperties.EditableText)?.text
+    return text ?: description ?: editable?.let { "field \"$it\"" }
+}
+
+/**
+ * True when an ancestor that scrolls along that axis can bring the node into view: it has room to scroll and its own
+ * window on the content is in view, or can be scrolled into view by a further ancestor.
+ */
+private fun SemanticsNode.reachableBy(vertical: Boolean): Boolean {
+    var ancestor = parent
+    while (ancestor != null) {
+        if (ancestor.scrolls(vertical)) {
+            val whole = ancestor.wholeBounds()
+            val visible = ancestor.boundsInWindow
+            val cut = if (vertical) visible.height < whole.height - TOLERANCE_PX else visible.width < whole.width - TOLERANCE_PX
+            return !cut || ancestor.reachableBy(vertical)
+        }
+        ancestor = ancestor.parent
+    }
+    return false
+}
+
+private fun SemanticsNode.scrolls(vertical: Boolean): Boolean {
+    val range = config.getOrNull(if (vertical) SemanticsProperties.VerticalScrollAxisRange else SemanticsProperties.HorizontalScrollAxisRange)
+        ?: return false
+    return range.maxValue() > 0f
+}

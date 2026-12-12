@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_ORGANIZATION_COLOR
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
@@ -46,7 +46,10 @@ fun OrganizationLogo(
             Text(
                 text = name.trim().take(1).uppercase(),
                 color = Color.White,
-                fontSize = (size.value * 0.45f).sp,
+                // Part of the drawing of the logo: it keeps its size in the circle, also with big letters, which
+                // made it larger than the circle (UX review, 12-dic-2026).
+                fontSize = with(LocalDensity.current) { (size * 0.45f).toSp() },
+                lineHeight = with(LocalDensity.current) { (size * 0.6f).toSp() },
                 style = MaterialTheme.typography.labelLarge.emphasized(),
             )
         }

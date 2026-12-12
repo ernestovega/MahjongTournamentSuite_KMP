@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
@@ -651,7 +650,7 @@ private fun TopBarOverflowMenu(isLoading: Boolean, icon: ImageVector = Icons.Def
         IconButton(onClick = { menuOpen = true }) {
             Icon(icon, contentDescription = stringResource(Res.string.menu), tint = MtsTheme.colors.onHeader)
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        MtsDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             CompositionLocalProvider(
                 LocalAppButtonsEnabled provides !isLoading,
                 LocalTopBarMenu provides TopBarMenuScope { menuOpen = false },

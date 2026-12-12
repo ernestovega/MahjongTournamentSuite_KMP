@@ -11,10 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.formatMoney
@@ -98,17 +100,26 @@ fun RegistrationExtrasForm(
                     Text(field.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 when (field.type) {
-                    // Yes and No side by side: two short answers fit in one line (Ernesto, 29-nov).
-                    RegistrationExtraType.YES_NO -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                        field.options.forEach { option ->
+                    // Yes and No side by side: two short answers fit in one line (Ernesto, 29-nov). With big letters
+                    // half the width broke the price in two lines, so then they go one under the other (12-dic-2026).
+                    RegistrationExtraType.YES_NO -> {
+                        val sideBySide = LocalDensity.current.fontScale < LARGE_TEXT_SCALE
+                        val optionRow: @Composable (RegistrationExtraOption, Modifier) -> Unit = { option, optionModifier ->
                             MtsRadioRow(
                                 selected = option.id in answer.optionIds,
                                 onClick = { set(RegistrationExtraAnswer(optionIds = listOf(option.id))) },
                                 enabled = canChange,
-                                modifier = Modifier.weight(1f).testTag("extra-${field.id}-${option.id}"),
+                                modifier = optionModifier.testTag("extra-${field.id}-${option.id}"),
                             ) {
                                 OptionText(extraOptionLabel(field, option.id), priceChange(option.priceCents, currency))
                             }
+                        }
+                        if (sideBySide) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                field.options.forEach { optionRow(it, Modifier.weight(1f)) }
+                            }
+                        } else {
+                            field.options.forEach { optionRow(it, Modifier.fillMaxWidth()) }
                         }
                     }
                     RegistrationExtraType.ONE -> field.options.forEach { option ->

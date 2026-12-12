@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
@@ -478,7 +478,7 @@ private fun RegistrationMenu(
         FocusedIconButton(onClick = { menu = true }, enabled = enabled) {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.reg_more_actions, displayName))
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        MtsDropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.reg_edit)) },
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
@@ -488,7 +488,7 @@ private fun RegistrationMenu(
                     onEdit?.invoke()
                 },
             )
-            if (afterDraw) return@DropdownMenu
+            if (afterDraw) return@MtsDropdownMenu
             if (registration.status != RegistrationStatus.CONFIRMED) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.reg_give_place)) },
