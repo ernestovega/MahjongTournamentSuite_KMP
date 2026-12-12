@@ -251,7 +251,7 @@ private fun TournamentHandsCard(
         }
         // The trend by round goes under the ring, and the averages and the penalties close the card.
         if (trend != null) {
-            MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
+            MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.sm))
             Text(
                 stringResource(Res.string.rounds_title),
                 Modifier.fillMaxWidth(),
@@ -292,7 +292,7 @@ private fun TournamentHandsCard(
                 },
             )
         }
-        MtsDivider(Modifier.padding(vertical = 8.dp))
+        MtsSectionDivider(Modifier.padding(vertical = 8.dp))
         StatGrid(Modifier.fillMaxWidth()) {
             BigNumber(stringResource(Res.string.stat_average_hands_per_table), statistics.averageHandsPerTable.decimal())
             BigNumber(stringResource(Res.string.stat_average_winning_hand), statistics.averageHandScore.decimal())

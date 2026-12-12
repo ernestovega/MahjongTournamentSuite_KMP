@@ -313,7 +313,7 @@ fun ProfileDialog(
                     // Only in the player app, which offers the size of its text (UX review for older players, 5-dic-2026).
                     TextSizeSelector(Modifier.padding(bottom = MtsTheme.spacing.md))
                     LanguageSelector(Modifier.fillMaxWidth())
-                    MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
+                    MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
                     // The photo sits beside the EMA number and the alias, centered on them. On a phone it is small. On a bigger
                     // window there is room, so it is as tall as both fields.
                     val compact = MtsTheme.windowWidth == MtsWindowWidth.Compact
@@ -444,7 +444,7 @@ fun ProfileDialog(
                     val analyticsConsent = LocalAnalyticsConsent.current
                     if (onSignOut != null || onDeleteAccount != null || analyticsConsent != null) {
                         // The same room above and below the line, more than between the fields.
-                        MtsDivider(Modifier.padding(vertical = 8.dp))
+                        MtsSectionDivider(Modifier.padding(vertical = 8.dp))
                         AccountActions {
                             // The special cases, rarely used, first and as red text without a border. Logout last, red and filled.
                             if (onDeleteAccount != null) {

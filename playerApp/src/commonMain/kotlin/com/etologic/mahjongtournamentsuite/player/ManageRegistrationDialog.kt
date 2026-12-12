@@ -49,7 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
@@ -192,7 +192,7 @@ internal fun ManageRegistrationDialog(
                             color = MtsTheme.colors.warning,
                             modifier = Modifier.testTag("registration-shared-email"),
                         )
-                        MtsDivider()
+                        MtsSectionDivider()
                     }
                     if (fields.isNotEmpty()) {
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), lockedIds = locked, enabled = !busy)
@@ -200,7 +200,7 @@ internal fun ManageRegistrationDialog(
                     FoodFields(food, { food = it }, consent, { consent = it }, toProfile = signedIn)
                     if (settings != null) RegistrationExtrasTotal(settings.feeCents, settings.currency, fields, extras)
                     if (!afterDraw && list?.isTeams == true) {
-                        MtsDivider()
+                        MtsSectionDivider()
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Groups, contentDescription = null)
                             Text(stringResource(Res.string.preg_team), style = MaterialTheme.typography.titleSmall)
