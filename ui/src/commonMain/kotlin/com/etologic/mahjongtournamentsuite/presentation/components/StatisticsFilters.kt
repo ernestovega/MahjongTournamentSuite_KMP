@@ -313,7 +313,7 @@ private fun FilterChip(chip: Chip, onRemove: () -> Unit) {
     InputChip(
         selected = true,
         onClick = onRemove,
-        label = { Text(chip.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        label = { Text(chip.label, maxLines = linesForBigText(1), overflow = TextOverflow.Ellipsis) },
         modifier = Modifier.widthIn(max = 320.dp).semantics { contentDescription = description },
         leadingIcon = chip.icon,
         trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, Modifier.size(InputChipDefaults.IconSize)) },

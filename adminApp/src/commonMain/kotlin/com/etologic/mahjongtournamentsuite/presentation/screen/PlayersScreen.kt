@@ -1239,7 +1239,13 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                     maxLines = 2,
                                                                     overflow = TextOverflow.Ellipsis,
                                                                 )
-                                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                // The warning goes to the next line when it does not fit: beside the
+                                                                // number it cut the EMA number in two (UX review 12-dic-2026).
+                                                                FlowRow(
+                                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                                                    itemVerticalAlignment = Alignment.CenterVertically,
+                                                                ) {
                                                                     if (assigned != null) CountryFlag(code = facts.country, width = 16.dp)
                                                                     Text(
                                                                         text = listOfNotNull(
@@ -1252,7 +1258,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                         // Two lines, so the EMA number is never cut with a big text (Ernesto, 2026-12-06).
                                                                         maxLines = 2,
                                                                         overflow = TextOverflow.Ellipsis,
-                                                                        modifier = Modifier.weight(1f, fill = false),
                                                                     )
                                                                     if (state == SlotAccountState.NO_EMAIL) {
                                                                         Text(

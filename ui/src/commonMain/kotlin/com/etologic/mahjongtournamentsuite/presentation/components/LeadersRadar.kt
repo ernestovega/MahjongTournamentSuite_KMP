@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -21,9 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -144,7 +148,59 @@ internal fun LeadersCard(
     val corners = leaderCorners(statistics)
     if (corners.all { it.player == null }) return
     StatCard(stringResource(Res.string.stats_leaders), Modifier.fillMaxWidth()) {
-        LeadersWeb(corners, names, photos, onOpenPlayer)
+        if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+            // With big letters the side blocks had a third of the width and cut the names ("LUCÍA MAR…", UX review
+            // 12-dic-2026): the web goes alone on top and the best players one under the other.
+            LeadersWebCanvas(corners, Modifier.fillMaxWidth().height(LeadersWebAloneHeight)) { size ->
+                val radius = min(size.width, size.height) / 2f - 8.dp.toPx()
+                Triple(radius, radius, Offset(size.width / 2f, size.height / 2f))
+            }
+            val openLabel = stringResource(Res.string.open_player_statistics)
+            corners.forEachIndexed { index, corner ->
+                if (index > 0) MtsDivider()
+                val player = corner.player
+                val open = if (player != null && onOpenPlayer != null) {
+                    Modifier.clickable(onClickLabel = openLabel) { onOpenPlayer(player.playerId) }
+                } else {
+                    Modifier
+                }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CornerBlock(corner, names, photos, open) }
+            }
+        } else {
+            LeadersWeb(corners, names, photos, onOpenPlayer)
+        }
+    }
+}
+
+/** The height of the web drawn alone, over the list of the best players. */
+private val LeadersWebAloneHeight = 180.dp
+
+/**
+ * The web of the best players: its rings, its axes and the shape of the best values. [geometry] gives, for the size of
+ * the canvas, the radius across, the radius up and down, and the center.
+ */
+@Composable
+private fun LeadersWebCanvas(corners: List<LeaderCorner>, modifier: Modifier, geometry: DrawScope.(Size) -> Triple<Float, Float, Offset>) {
+    val primary = MaterialTheme.colorScheme.primary
+    val grid = MaterialTheme.colorScheme.outlineVariant
+    val count = corners.size
+    Canvas(modifier) {
+        val (radius, heightRadius, center) = geometry(size)
+        if (radius <= 0f) return@Canvas
+        fun point(index: Int, fraction: Float): Offset {
+            val angle = cornerAngle(index, count)
+            return Offset(center.x + (radius * fraction * cos(angle)).toFloat(), center.y + (heightRadius * fraction * sin(angle)).toFloat())
+        }
+        fun shape(fractions: List<Float>) = Path().apply {
+            fractions.forEachIndexed { i, f -> point(i, f).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } }
+            close()
+        }
+        listOf(0.25f, 0.5f, 0.75f, 1f).forEach { ring -> drawPath(shape(List(count) { ring }), grid, style = Stroke(width = 1.dp.toPx())) }
+        repeat(count) { i -> drawLine(grid, center, point(i, 1f), strokeWidth = 1.dp.toPx()) }
+        val reaches = corners.map { it.reach }
+        drawPath(shape(reaches), primary.copy(alpha = 0.22f))
+        drawPath(shape(reaches), primary, style = Stroke(width = 2.dp.toPx()))
+        reaches.forEachIndexed { i, reach -> drawCircle(primary, 3.5.dp.toPx(), point(i, reach)) }
     }
 }
 
@@ -162,8 +218,6 @@ private fun LeadersWeb(
     photos: Map<Int, String?>,
     onOpenPlayer: ((Int) -> Unit)?,
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-    val grid = MaterialTheme.colorScheme.outlineVariant
     val count = corners.size
     val radiusState = remember { mutableFloatStateOf(0f) }
     val centerYState = remember { mutableFloatStateOf(0f) }
@@ -174,25 +228,8 @@ private fun LeadersWeb(
     Layout(
         modifier = Modifier.fillMaxWidth(),
         content = {
-            Canvas(Modifier.fillMaxSize()) {
-                val radius = radiusState.floatValue
-                val heightRadius = heightRadiusState.floatValue
-                if (radius <= 0f) return@Canvas
-                val center = Offset(size.width / 2f, centerYState.floatValue)
-                fun point(index: Int, fraction: Float): Offset {
-                    val angle = cornerAngle(index, count)
-                    return Offset(center.x + (radius * fraction * cos(angle)).toFloat(), center.y + (heightRadius * fraction * sin(angle)).toFloat())
-                }
-                fun shape(fractions: List<Float>) = Path().apply {
-                    fractions.forEachIndexed { i, f -> point(i, f).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } }
-                    close()
-                }
-                listOf(0.25f, 0.5f, 0.75f, 1f).forEach { ring -> drawPath(shape(List(count) { ring }), grid, style = Stroke(width = 1.dp.toPx())) }
-                repeat(count) { i -> drawLine(grid, center, point(i, 1f), strokeWidth = 1.dp.toPx()) }
-                val reaches = corners.map { it.reach }
-                drawPath(shape(reaches), primary.copy(alpha = 0.22f))
-                drawPath(shape(reaches), primary, style = Stroke(width = 2.dp.toPx()))
-                reaches.forEachIndexed { i, reach -> drawCircle(primary, 3.5.dp.toPx(), point(i, reach)) }
+            LeadersWebCanvas(corners, Modifier.fillMaxSize()) { size ->
+                Triple(radiusState.floatValue, heightRadiusState.floatValue, Offset(size.width / 2f, centerYState.floatValue))
             }
             corners.forEach { corner ->
                 val player = corner.player

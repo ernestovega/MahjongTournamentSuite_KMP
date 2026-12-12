@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,7 +36,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.etologic.mahjongtournamentsuite.domain.model.topHandScores
@@ -44,8 +43,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStatOptions
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -203,7 +204,8 @@ internal fun TableHandsCard(
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             HandsHeader(
-                seatNames = seatFullNames,
+                // With big letters on a phone four names do not fit over the columns: the player numbers do, whole.
+                seatNames = if (compact && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) seatIds.map { "#$it" } else seatFullNames,
                 wide = !compact,
                 modifier = Modifier
                     .zIndex(1f)
@@ -229,22 +231,22 @@ internal fun TableHandsCard(
             editor.hands.forEachIndexed { index, hand ->
                 HandCard(
                     index = index,
-                        hand = hand,
-                        seatPlayerIds = seatIds,
-                        seatNames = seatShortNames,
-                        enabled = handsEnabled,
-                        forceDoneChecked = editor.isCompleted,
-                        canMarkDone = editor.canMarkDone(hand),
-                        result = if (hand.isBlank) SeatTextValues.EMPTY else handResults.getOrNull(index) ?: SeatTextValues.EMPTY,
-                        subtotal = handSubtotals.getOrNull(index) ?: SeatTextValues.EMPTY,
-                        preview = if (hand.handId in expandedIds) editor.previewFor(index) else null,
-                        expanded = hand.handId in expandedIds,
-                        onExpandedChange = { open -> chosenExpandedIds = if (open) expandedIds + hand.handId else expandedIds - hand.handId },
-                        wide = !compact,
-                        navigation = rowNavigators.getOrNull(index) ?: HandRowKeyboardNavigator(),
-                        previousNavigation = rowNavigators.getOrNull(index - 1),
-                        nextNavigation = rowNavigators.getOrNull(index + 1),
-                    )
+                    hand = hand,
+                    seatPlayerIds = seatIds,
+                    seatNames = seatShortNames,
+                    enabled = handsEnabled,
+                    forceDoneChecked = editor.isCompleted,
+                    canMarkDone = editor.canMarkDone(hand),
+                    result = if (hand.isBlank) SeatTextValues.EMPTY else handResults.getOrNull(index) ?: SeatTextValues.EMPTY,
+                    subtotal = handSubtotals.getOrNull(index) ?: SeatTextValues.EMPTY,
+                    preview = if (hand.handId in expandedIds) editor.previewFor(index) else null,
+                    expanded = hand.handId in expandedIds,
+                    onExpandedChange = { open -> chosenExpandedIds = if (open) expandedIds + hand.handId else expandedIds - hand.handId },
+                    wide = !compact,
+                    navigation = rowNavigators.getOrNull(index) ?: HandRowKeyboardNavigator(),
+                    previousNavigation = rowNavigators.getOrNull(index - 1),
+                    nextNavigation = rowNavigators.getOrNull(index + 1),
+                )
             }
         }
         HandsTotalsRow(totals = editor.calculatedHandScoreTotals, wide = !compact, seatNames = seatFullNames)
@@ -261,8 +263,8 @@ private fun HandsHeader(seatNames: List<String>, wide: Boolean, modifier: Modifi
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small)
-            .height(GridHeaderHeight)
-            .padding(horizontal = if (wide) 5.dp else 11.dp),
+            .heightIn(min = GridHeaderHeight)
+            .padding(horizontal = if (wide) 5.dp else 11.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (wide) {
@@ -273,13 +275,7 @@ private fun HandsHeader(seatNames: List<String>, wide: Boolean, modifier: Modifi
         seatNames.forEachIndexed { seat, name ->
             Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 SeatWindIcon(seat, Modifier.size(18.dp))
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.labelSmall.emphasized(),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                NameText(name = name, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
             }
         }
         if (wide) {

@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.screenshots
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -59,11 +60,14 @@ fun ComposeUiTest.assertNoUnreachableContent(context: String = "") {
 private fun collectUnreachable(node: SemanticsNode, window: Rect?, into: MutableList<UnreachableContent>) {
     val label = node.label()
     if (label != null && node.isShown()) {
-        val whole = node.wholeBounds().let { if (window == null) it else it.intersect(window) }
+        val whole = node.drawnBounds().let { if (window == null) it else it.intersect(window) }
         val visible = node.boundsInWindow
         if (whole.width > 0f && whole.height > 0f) {
-            val cutVertically = visible.height < whole.height - TOLERANCE_PX
-            val cutHorizontally = visible.width < whole.width - TOLERANCE_PX
+            // A button keeps a touch area of 48 dp around a smaller drawing (a day of a calendar is 40 dp high): its
+            // edge may go up to 8 dp under its neighbour or the list without hiding anything.
+            val tolerance = if (node.config.contains(SemanticsActions.OnClick)) maxOf(TOLERANCE_PX, TOUCH_MARGIN_DP * node.layoutInfo.density.density + 1f) else TOLERANCE_PX
+            val cutVertically = visible.height < whole.height - tolerance
+            val cutHorizontally = visible.width < whole.width - tolerance
             val reachVertically = !cutVertically || node.reachableBy(vertical = true)
             val reachHorizontally = !cutHorizontally || node.reachableBy(vertical = false)
             // A node scrolled out of view along one axis shows nothing, so it looks cut along the other axis too.
@@ -136,6 +140,9 @@ private fun String.endsWithHiddenNumber(result: TextLayoutResult): Boolean {
     return substring(hiddenFrom).any { it.isDigit() }
 }
 
+/** How far the touch area of a button may stand out of its drawing: (48 dp - 32 dp) / 2. */
+private const val TOUCH_MARGIN_DP = 8f
+
 /** A word this short always fits its box whole: "2nd", "2025", "Total", "Yes". */
 private const val SHORT_WORD = 8
 
@@ -143,6 +150,17 @@ private const val SHORT_WORD = 8
 private val NUMBER_TEXT = Regex("""^[\s\d.,:%+\-−±#·/×()Σ]*\d[\s\d.,:%+\-−±#·/×()Σ]*(pts?|p)?$""")
 
 private fun SemanticsNode.wholeBounds(): Rect = Rect(positionInWindow, Size(size.width.toFloat(), size.height.toFloat()))
+
+/**
+ * The [wholeBounds] of a node drawn smaller than its layout (scaled down to fit its box, as the clock of the timer):
+ * where it is drawn, with nothing cutting it.
+ */
+private fun SemanticsNode.drawnBounds(): Rect {
+    val laidOut = wholeBounds()
+    val drawn = runCatching { layoutInfo.coordinates.takeIf { it.isAttached }?.boundsInWindow(clipBounds = false) }.getOrNull() ?: return laidOut
+    val scaledDown = drawn.width < laidOut.width - TOLERANCE_PX || drawn.height < laidOut.height - TOLERANCE_PX
+    return if (scaledDown) drawn else laidOut
+}
 
 /** False for the parts that screen readers skip and for nodes with no size. */
 private fun SemanticsNode.isShown(): Boolean = isVisibleToUser() && size.width > 0 && size.height > 0
@@ -178,5 +196,7 @@ private fun SemanticsNode.reachableBy(vertical: Boolean): Boolean {
 private fun SemanticsNode.scrolls(vertical: Boolean): Boolean {
     val range = config.getOrNull(if (vertical) SemanticsProperties.VerticalScrollAxisRange else SemanticsProperties.HorizontalScrollAxisRange)
         ?: return false
-    return range.maxValue() > 0f
+    // A lazy list only knows its items near the screen: before its first scroll it can report no room to scroll,
+    // although it lays out the next items under its edge (the months of a calendar). It still scrolls to them.
+    return range.maxValue() > 0f || config.contains(SemanticsActions.ScrollToIndex)
 }

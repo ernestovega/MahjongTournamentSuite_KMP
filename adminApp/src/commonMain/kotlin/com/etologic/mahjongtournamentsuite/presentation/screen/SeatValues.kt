@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import org.jetbrains.compose.resources.painterResource
 
@@ -43,11 +44,11 @@ internal fun SeatValuesRow(
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (showWinds) SeatWindIcon(seat, Modifier.size(16.dp))
-                    Text(
+                    FitNumber(
                         text = values.bySeat(seat).ifBlank { "-" },
-                        style = MaterialTheme.typography.bodyLarge.emphasized(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        emphasized = true,
                         color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                        maxLines = 1,
                     )
                 }
                 names?.getOrNull(seat)?.let { name ->
@@ -60,11 +61,10 @@ internal fun SeatValuesRow(
                     )
                 }
                 subtotals?.let {
-                    Text(
+                    FitNumber(
                         text = it.bySeat(seat).ifBlank { "-" },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
                     )
                 }
             }

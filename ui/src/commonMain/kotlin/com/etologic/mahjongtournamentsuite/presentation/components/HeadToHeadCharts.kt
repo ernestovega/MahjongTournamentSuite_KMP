@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -81,7 +80,7 @@ fun HeadToHeadSkillsCard(
                 RadarSeries(skillsOf(mine), myColors.fill, myColors.text),
                 RadarSeries(skillsOf(theirs), theirColors.fill, theirColors.text),
             ),
-            Modifier.fillMaxWidth().height(300.dp),
+            Modifier.fillMaxWidth(),
         )
     }
 }
@@ -165,7 +164,7 @@ fun HeadToHeadPlacesCard(
                         tournament.name,
                         Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 2,
+                        maxLines = linesForBigText(2),
                         overflow = TextOverflow.Ellipsis,
                     )
                     RankText(myRanks[index], theirRanks[index], myColors.text)
@@ -317,7 +316,7 @@ private fun TournamentPlace(entry: Pair<Tournament, Standing?>?, colors: HeadToH
         entry?.first?.let { tournament ->
             Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                 CountryFlag(tournament.hostCountry, width = 20.dp)
-                Text(tournament.name, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(tournament.name, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = linesForBigText(2), overflow = TextOverflow.Ellipsis)
             }
         }
     }

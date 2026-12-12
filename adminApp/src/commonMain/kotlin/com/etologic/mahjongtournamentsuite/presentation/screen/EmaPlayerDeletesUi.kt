@@ -1,12 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.layout.Spacer
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ErrorOutline
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,12 +28,18 @@ import com.etologic.mahjongtournamentsuite.domain.model.EmaPlayerDeleteOutcome
 import com.etologic.mahjongtournamentsuite.domain.model.EmaPlayerDeleteResult
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.SelectShownCheckbox
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
+import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -135,12 +138,13 @@ internal fun EmaPlayerDeletesConfirmDialog(
     LaunchedEffect(Unit) { cancelFocus.requestFocus() }
     TrackedDialog("DeletePlayersConfirm") {
         AlertDialog(
-            textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { if (!busy) onDismiss() },
             title = { MtsDialogTitle(stringResource(Res.string.ema_players_delete_confirm_title)) },
             text = {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                // The whole text scrolls, with the list of players (its own scroll, of a limited height) and the buttons
+                // inside: with big letters the warning under the list had no room left (UX review 12-dic-2026).
+                Column(Modifier.fillMaxWidth().dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (deletable > 0) {
                         Text(pluralStringResource(Res.plurals.ema_players_delete_will_delete, deletable, deletable))
                     }
@@ -157,26 +161,25 @@ internal fun EmaPlayerDeletesConfirmDialog(
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
-                }
-            },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(
-                        onClick = onConfirm,
-                        enabled = !busy,
-                        focusRequester = deleteFocus,
-                        buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
-                        colors = MtsButtons.destructiveColors(),
-                    ) { ButtonText(stringResource(Res.string.delete_players_count, count)) }
+                    MtsDialogScrollButtons {
+                        FocusedButton(
+                            onClick = onConfirm,
+                            enabled = !busy,
+                            focusRequester = deleteFocus,
+                            buttonModifier = Modifier.focusLoop(cancelFocus, cancelFocus),
+                            colors = MtsButtons.destructiveColors(),
+                        ) { ButtonText(stringResource(Res.string.delete_players_count, count)) }
 
-                    FocusedTextButton(
-                        onClick = onDismiss,
-                        enabled = !busy,
-                        focusRequester = cancelFocus,
-                        buttonModifier = Modifier.focusLoop(deleteFocus, deleteFocus),
-                    ) { ButtonText(stringResource(Res.string.cancel)) }
+                        FocusedTextButton(
+                            onClick = onDismiss,
+                            enabled = !busy,
+                            focusRequester = cancelFocus,
+                            buttonModifier = Modifier.focusLoop(deleteFocus, deleteFocus),
+                        ) { ButtonText(stringResource(Res.string.cancel)) }
+                    }
                 }
             },
+            confirmButton = ButtonsInContent,
         )
     }
 }

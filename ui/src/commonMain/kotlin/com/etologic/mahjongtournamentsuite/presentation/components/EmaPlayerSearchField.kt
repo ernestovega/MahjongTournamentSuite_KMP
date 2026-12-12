@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -234,13 +235,24 @@ fun PickedEmaPlayerRow(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
-    Row(modifier.testTag("ema-picked"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val who: @Composable RowScope.() -> Unit = {
         CountryFlag(code = player?.country.orEmpty(), width = 20.dp)
         Text(
             player?.let { "${it.displayName.ifBlank { it.emaId }} · ${it.emaId}" } ?: emaId,
             style = LocalTextStyle.current.emphasized(),
             modifier = Modifier.weight(1f),
         )
-        action?.invoke()
+    }
+    if (action != null && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+        // With big letters the button goes under the player: beside it the name and the number broke (UX review 12-dic-2026).
+        Column(modifier.testTag("ema-picked"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = who)
+            action()
+        }
+    } else {
+        Row(modifier.testTag("ema-picked"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            who()
+            action?.invoke()
+        }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,11 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
@@ -187,7 +190,12 @@ internal fun RankingShareDialog(
                             .background(background)
                             .padding(8.dp),
                     ) {
-                        SharedRankingCard(tournament, subtitle, lines)
+                        // The image has one design whatever the size of text of the phone that makes it: with big letters
+                        // the names had no room left beside the numbers (UX review 12-dic-2026). It is shared to be seen
+                        // on other phones, where it can be zoomed.
+                        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)) {
+                            SharedRankingCard(tournament, subtitle, lines)
+                        }
                     }
                     MtsDialogScrollButtons {
                         FocusedButton(onClick = share) {

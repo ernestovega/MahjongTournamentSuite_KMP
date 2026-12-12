@@ -1,8 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.ui.text.AnnotatedString
-import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -21,9 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.CalendarLocale
 import androidx.compose.material3.DatePicker
@@ -74,6 +70,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -82,8 +79,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.etologic.mahjongtournamentsuite.domain.validation.TournamentDateRangeValidator
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import kotlinx.coroutines.delay
@@ -241,9 +241,10 @@ fun TournamentColorPickerDialog(
                             modifier = Modifier.weight(1f),
                         )
                         // The value of the slider, so the user knows where it is.
-                        Text(
+                        // Room for "100%" at the size of the text: 40 dp put "69%" on two lines with big letters.
+                        FitNumber(
                             "${(brightness * 100).roundToInt()}%",
-                            modifier = Modifier.width(40.dp).testTag("brightness_value"),
+                            modifier = Modifier.widthIn(min = 40.dp.withTextScale()).testTag("brightness_value"),
                             style = MaterialTheme.typography.bodySmall,
                             textAlign = TextAlign.End,
                         )
@@ -538,7 +539,27 @@ fun TournamentDatePickerDialog(
                 }
             },
         ) {
-            DatePicker(state = state, colors = tournamentDatePickerColors())
+            // With big letters the date is typed: the calendar cuts its days (see pickersTypeTheValue).
+            val typed = pickersTypeTheValue()
+            LaunchedEffect(typed) { if (typed) state.displayMode = DisplayMode.Input }
+            val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
+            DatePicker(
+                state = state,
+                colors = tournamentDatePickerColors(),
+                showModeToggle = !typed,
+                headline = if (typed) {
+                    { PickerHeadline(state.selectedDateMillis?.let { dateFormatter.formatDate(it, locale) }.orEmpty()) }
+                } else {
+                    {
+                        DatePickerDefaults.DatePickerHeadline(
+                            selectedDateMillis = state.selectedDateMillis,
+                            displayMode = state.displayMode,
+                            dateFormatter = dateFormatter,
+                            modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
+                        )
+                    }
+                },
+            )
         }
     }
 }
@@ -590,7 +611,8 @@ fun TournamentTimePickerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TimePicker(state = state)
+                    // With big letters the clock cuts its hours: the time is typed (see pickersTypeTheValue).
+                    if (pickersTypeTheValue()) TypedTimeInput(state) else TimePicker(state = state)
                 }
             },
             confirmButton = {
@@ -669,11 +691,14 @@ fun TournamentDateRangePickerDialog(
     val locale = remember { mondayFirstCalendarLocale() }
     val pickerColors = tournamentDatePickerColors()
     val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
-    val state = remember(initialStartMillis, initialEndMillis) {
+    // With big letters the dates are typed: the calendar cuts its days (see pickersTypeTheValue).
+    val typed = pickersTypeTheValue()
+    val state = remember(initialStartMillis, initialEndMillis, typed) {
         DateRangePickerState(
             locale = locale,
             initialSelectedStartDateMillis = initialStartMillis,
             initialSelectedEndDateMillis = initialEndMillis,
+            initialDisplayMode = if (typed) DisplayMode.Input else DisplayMode.Picker,
         )
     }
 
@@ -718,8 +743,16 @@ fun TournamentDateRangePickerDialog(
                                     contentColor = pickerColors.titleContentColor,
                                 )
                             },
+                            showModeToggle = !typed,
                             headline = {
                                 ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+                                    if (typed) {
+                                        PickerHeadline(
+                                            listOfNotNull(state.selectedStartDateMillis, state.selectedEndDateMillis)
+                                                .joinToString(" - ") { dateFormatter.formatDate(it, locale).orEmpty() },
+                                        )
+                                        return@ProvideTextStyle
+                                    }
                                     DateRangePickerDefaults.DateRangePickerHeadline(
                                         selectedStartDateMillis = state.selectedStartDateMillis,
                                         selectedEndDateMillis = state.selectedEndDateMillis,

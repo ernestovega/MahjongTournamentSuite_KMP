@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -29,16 +29,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HintTooltip
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
+import com.etologic.mahjongtournamentsuite.presentation.components.WordFitText
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -99,6 +106,7 @@ internal fun TableResultsCard(
     // On a phone the summary (chicken hands, best hands) goes under the table, not above it.
     val compactCard = LocalCompactLayout.current
     SectionCard(
+        modifier = Modifier.testTag("table-results"),
         title = title ?: stringResource(Res.string.players_results),
         header = header,
         titleStyle = MaterialTheme.typography.headlineSmall.emphasized(),
@@ -192,11 +200,10 @@ internal fun TableResultsCard(
             } else if (compact) {
                 // The name and the number go on two lines, so the name has the full width of the cell.
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = playerNameOrNull(id, playerNamesById)?.asString() ?: "-",
+                    NameText(
+                        name = playerNameOrNull(id, playerNamesById)?.asString() ?: "-",
                         style = bigNumberStyle,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
                     )
                     Text(
                         text = "#${id.trim()}",
@@ -248,7 +255,7 @@ internal fun TableResultsCard(
                             onNavigateRight = { moveScoreFocus(seat + 1) },
                         )
                     } else {
-                        Text(text = value.ifBlank { "-" }, style = bigNumberStyle, maxLines = 1)
+                        FitNumber(text = value.ifBlank { "-" }, style = bigNumberStyle)
                     }
                 }
                 Box(Modifier.width(checkSlot), contentAlignment = Alignment.Center) {
@@ -267,7 +274,34 @@ internal fun TableResultsCard(
                 maxLines = if (compact) 2 else 1,
             )
         }
-        if (compact) {
+        if (compact && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+            // With big letters four columns cut the names and the numbers ("-2" for -266, UX review 12-dic-2026): each
+            // seat is a row with the player on top and the total and the table points under it, each with its name.
+            val totalScoresLabel = stringResource(Res.string.total_scores)
+            val tablePointsLabel = stringResource(Res.string.table_points)
+            GridTable {
+                (0..3).forEach { seat ->
+                    GridRow(height = CompactSeatRowHeight, topDivider = seat > 0) {
+                        GridCell(modifier = Modifier.weight(1f), last = true) {
+                            Column(
+                                modifier = Modifier.padding(vertical = MtsTheme.spacing.sm),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                            ) {
+                                // The wind goes over the player, without its word (UI rules): a narrow column beside
+                                // the player cut "South" to "S…".
+                                SeatWindIcon(seat, Modifier.size(18.dp.withTextScale()))
+                                playerCell(seat)
+                                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                    LabeledSeatValue(totalScoresLabel, Modifier.weight(1f)) { scoreCell(seat) }
+                                    LabeledSeatValue(tablePointsLabel, Modifier.weight(1f)) { pointsCell(seat) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (compact) {
             // On a phone the seats are the rows, so the four players fit in the width.
             GridTable {
                 GridRow(height = GridHeaderHeight, topDivider = false) {
@@ -320,6 +354,20 @@ internal fun TableResultsCard(
                 HandSummaryTitleAction(editor, otherTablesBestHandScores)
             }
         }
+    }
+}
+
+/** A value of a seat with its name over it, for the seat rows of a phone with big letters. */
+@Composable
+private fun LabeledSeatValue(label: String, modifier: Modifier, value: @Composable () -> Unit) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        WordFitText(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        value()
     }
 }
 
