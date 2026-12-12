@@ -110,7 +110,7 @@ One page, no tabs (2026-12-09), in this order:
 
 - **Seats**: the players of the table choose East, South and West from 10 minutes before the round until the first hand; the one left is North.
 - **Enter hands**: winner, who discarded (or self-draw), value, and **penalties**. Each player is a big card with the full name across its whole width (two lines when long, «…» at the end of the second), and «#N», their wind and their flag as tags on the top edge of the card. **Add win** goes across the width, with **Add draw** and **Add penalty** under it. The value has its title above the field. After a save a large notice says «✓ Hand N saved» (or «Penalty saved») with a short vibration, and the list of hands reminds the players of the table to tell the staff about a mistake. The score of the hand in the check goes on its own card under the green and red boxes. The chicken hand box turns off by itself above 16 points, with no text about the limit.
-- **Hand list**: «Paid» before the player who paid, «Self-draw · all pay» on a self-drawn hand.
+- **Hand list**: «Paid» before the player who paid, «Self-draw» on a self-drawn hand.
 - **Live**: animation of a new, corrected or deleted hand; totals that count up with «+N». It looks the same on the phone that saves and on the others.
 - **Differences** between players (can be hidden per tournament).
 - **Time left** in the round, using the server's time (a wrong phone clock does not matter).

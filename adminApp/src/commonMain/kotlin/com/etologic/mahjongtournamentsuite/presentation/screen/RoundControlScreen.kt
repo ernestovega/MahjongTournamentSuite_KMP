@@ -474,6 +474,7 @@ internal fun RoundControlContent(
                     }
                 }
                 // The rounds stay on top while the rest scrolls.
+                val noticeAboveRounds = showTables && (finishedOpenTables.isNotEmpty() || state.tournament?.hideResultsFromRound != null)
                 if (!embedded) {
                     RoundStrip(
                         numRounds = state.numRounds,
@@ -482,7 +483,9 @@ internal fun RoundControlContent(
                         allTables = allTables,
                         openTablesByRound = if (showTables) finishedOpenTables.groupingBy { it.roundId }.eachCount() else emptyMap(),
                         contentPadding = PaddingValues(horizontal = side),
-                        modifier = Modifier.padding(top = MtsTheme.spacing.md),
+                        // Right under the top bar the 48dp touch line of the chips is enough air (Ernesto,
+                        // 2026-12-12: too much space between the top bar and the rounds). Under a notice, the usual gap.
+                        modifier = Modifier.padding(top = if (noticeAboveRounds) MtsTheme.spacing.md else 0.dp),
                         onSelect = controller::selectRound,
                     )
                 }
@@ -704,6 +707,7 @@ private fun ClockLinkCard(
 }
 
 /** The time left and the state of the round, centered, in red once the time is over, like the Timer. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Boolean) {
     val status = when {
@@ -713,10 +717,13 @@ private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Bool
         else -> Res.string.round_control_running
     }
     val color = if (finished) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Row(
+    // With large text the state goes under the time instead of breaking inside a word (Ernesto, 2026-12-06: never cut
+    // or shrink a text).
+    FlowRow(
         Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont().emphasized(), color = color)
         Text(
@@ -1005,7 +1012,10 @@ private fun TableRow(
             HandsSegments(table.tableId, handsMode, enabled, Modifier.width(TABLE_HANDS_WIDTH), onChange)
         }
     } else {
-        Column(modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The 48dp line of the name already has 14dp of air above its box, so 2dp on top give the same space above the
+        // box as the 12dp below the last buttons leave above the next line (Ernesto, 2026-12-12: same padding above
+        // and below).
+        Column(modifier.padding(top = 2.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // The name stays centered (Ernesto, 2026-11-29) and the box sits at the start; the whole line checks it.
             Box(
                 Modifier
