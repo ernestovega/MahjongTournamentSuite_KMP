@@ -219,6 +219,8 @@ fun AppScaffold(
                             actionIconContentColor = MtsTheme.colors.onHeaderMuted,
                         )
 
+                        // With a big text the bar grows, so the title is never cut at the bottom (Ernesto, 2026-12-12).
+                        val barHeight = topBarHeight(hasSubtitle = shownSubtitle != null || subtitleContent != null)
                         when {
                             compact -> {
                                 // On a phone the bar never has more than two icons: one at the left and one at the right.
@@ -273,6 +275,7 @@ fun AppScaffold(
                                             }
                                         },
                                         colors = colors,
+                                        expandedHeight = barHeight,
                                     )
                                 }
                             }
@@ -281,6 +284,7 @@ fun AppScaffold(
                                 navigationIcon = navigationContent,
                                 actions = { Row { actionsContent() } },
                                 colors = colors,
+                                expandedHeight = barHeight,
                             )
                         }
 
@@ -347,12 +351,44 @@ private fun AdminAppLabel() {
     Box(modifier = Modifier.padding(vertical = 1.dp)) {
         Text(
             text = ADMIN_LABEL,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp, letterSpacing = 0.8.sp).emphasized(),
+            style = adminLabelStyle(),
             color = MtsTheme.colors.onHeader,
             maxLines = 1,
         )
     }
 }
+
+@Composable
+private fun adminLabelStyle(): TextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp, letterSpacing = 0.8.sp).emphasized()
+
+/**
+ * The height of the top bar: the usual one, or more when the user made the text bigger, so the ADMIN label, the title
+ * and the subtitle fit with their margins (Ernesto, 2026-12-12). The texts are measured, never shrunk.
+ */
+@Composable
+private fun topBarHeight(hasSubtitle: Boolean): Dp {
+    val density = LocalDensity.current
+    if (density.fontScale <= 1f) return TopAppBarDefaults.TopAppBarExpandedHeight
+    val measurer = rememberTextMeasurer()
+    val titleStyle = MaterialTheme.typography.titleLarge
+    val subtitleStyle = MaterialTheme.typography.bodySmall
+    val labelStyle = adminLabelStyle()
+    val admin = LocalMtsAdminApp.current
+    val subtitleGap = MtsTheme.spacing.xxs
+    val needed = remember(density, titleStyle, subtitleStyle, labelStyle, admin, hasSubtitle, subtitleGap) {
+        fun heightOf(style: TextStyle) = measurer.measure("Ág", style, maxLines = 1, softWrap = false).size.height
+        with(density) {
+            var total = heightOf(titleStyle) + (TopBarTextMargin * 2).roundToPx()
+            if (hasSubtitle) total += heightOf(subtitleStyle) + subtitleGap.roundToPx()
+            if (admin) total += heightOf(labelStyle) + (2.dp + AdminLabelGap).roundToPx()
+            total.toDp()
+        }
+    }
+    return maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, needed)
+}
+
+/** The space kept above and below the texts of a top bar that grew with a big text. */
+private val TopBarTextMargin = 6.dp
 
 /** The same word in every language, like the name of a role. */
 private const val ADMIN_LABEL = "ADMIN"
@@ -376,7 +412,9 @@ private fun AdminTitleLayout(label: @Composable () -> Unit, title: @Composable (
         val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
         val labelPlaceable = labelMeasurables.first().measure(loose)
         val titlePlaceable = titleMeasurables.first().measure(loose)
-        val height = AdminTitleHeight.roundToPx().coerceAtMost(constraints.maxHeight)
+        // As tall as the bar, which grows with a big text, so the title is never cut (Ernesto, 2026-12-12).
+        val height = maxOf(AdminTitleHeight.roundToPx(), labelPlaceable.height + AdminLabelGap.roundToPx() + titlePlaceable.height)
+            .coerceAtMost(constraints.maxHeight)
         // The label, the gap and the title centered together in the bar, as before: only the label moves.
         val labelGap = AdminLabelGap.roundToPx()
         val titleY = ((height - labelPlaceable.height - labelGap - titlePlaceable.height) / 2).coerceAtLeast(0) + labelPlaceable.height + labelGap
