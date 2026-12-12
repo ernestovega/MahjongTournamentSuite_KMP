@@ -35,6 +35,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -949,10 +950,12 @@ private fun SliderSetting(
         Text(label, style = MaterialTheme.typography.bodyLarge.emphasized())
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = MtsTheme.spacing.xl + MtsTheme.spacing.xs)) {
             Text(valueText(range.first), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val trackRange = range.first.toFloat()..range.last.toFloat().coerceAtLeast(range.first + 1f)
+            val state = remember(trackRange) { SliderState(value.toFloat(), trackRange = trackRange) }
+            state.value = value.toFloat()
             Slider(
-                value = value.toFloat(),
+                state = state,
                 onValueChange = { onValueChange(it.roundToInt().coerceIn(range)) },
-                valueRange = range.first.toFloat()..range.last.toFloat().coerceAtLeast(range.first + 1f),
                 enabled = canMove,
                 interactionSource = interactionSource,
                 thumb = {

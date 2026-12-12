@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,6 +46,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.AlignmentLine
@@ -134,6 +137,7 @@ fun AppScaffold(
     content: @Composable () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    val contentFocus = remember { FocusRequester() }
     // The time until the content shows. Telemetry counts it, and the benchmark reads it on the web.
     ReportScreenLoading(isLoading)
 
@@ -141,7 +145,13 @@ fun AppScaffold(
         if (autoFocusFirst) {
             // Wait until the first layout pass. Web focus changes can otherwise
             // run while Compose is still measuring the focus group.
-            withFrameNanos { }
+            // The first control of the content gets the focus, not the Back button of the top bar. Since Compose 1.13
+            // the content can still have no focus target after the first frame, so try a few frames.
+            repeat(AUTO_FOCUS_FRAMES) {
+                withFrameNanos { }
+                if (runCatching { contentFocus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+            }
+            // A content with nothing to focus: the first control of the screen, as before.
             focusManager.moveFocus(FocusDirection.Next)
         }
     }
@@ -300,7 +310,11 @@ fun AppScaffold(
             snackbarHost = snackbarHost,
             containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
-            PullToRefreshArea(pullToRefresh, enabled = !contentLoading, modifier = Modifier.padding(padding)) {
+            PullToRefreshArea(
+                pullToRefresh,
+                enabled = !contentLoading,
+                modifier = Modifier.padding(padding).focusRequester(contentFocus).focusGroup(),
+            ) {
                 // The content stays in the same place whether the logo shows or not, so it keeps its state.
                 AppBackground(showLogo = showBackgroundLogo && showsLoadingBackgroundLogo && !contentLoading) {
                     CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {
@@ -612,3 +626,6 @@ private fun TopBarOverflowMenu(isLoading: Boolean, icon: ImageVector = Icons.Def
 private fun AppBackButton(onClick: () -> Unit, showLabel: Boolean = true) {
     AppTopBarButton(text = stringResource(Res.string.action_back), icon = Icons.AutoMirrored.Filled.ArrowBack, onClick = onClick, showLabel = showLabel)
 }
+
+/** The frames the first focus waits at most for the content to be ready. */
+private const val AUTO_FOCUS_FRAMES = 5

@@ -236,7 +236,8 @@ class RankingTabsUiTest {
         rule.onNodeWithText("Me").assertIsDisplayed()
         rule.onNodeWithText("Player 1").performTouchInput { swipeUp() }
         rule.waitForIdle()
-        rule.onNodeWithText("Me").assertDoesNotExist()
+        // Since Compose 1.13 the list may keep an item that left the screen composed, so the button can still exist off screen.
+        check(runCatching { rule.onNodeWithText("Me").assertIsDisplayed() }.isFailure) { "The Me button is still on screen" }
     }
 
     @Test

@@ -37,6 +37,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -147,11 +148,11 @@ private fun LabeledSlider(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
         Text(label, modifier = Modifier.padding(start = 8.dp).width(110.dp))
+        val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+        state.value = value
         Slider(
-            value = value,
+            state = state,
             onValueChange = onValueChange,
-            valueRange = valueRange,
-            steps = steps,
             modifier = Modifier.weight(1f),
             thumb = {
                 Box(
