@@ -12,14 +12,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -36,9 +40,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnSc
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import org.junit.Rule
 import kotlin.math.abs
 import kotlin.test.Test
+import org.junit.Rule
 
 /** The ranking tab has the arrows of the rankings on top, and the "Me" button and the search scroll with the list. */
 @OptIn(ExperimentalTestApi::class)
@@ -84,52 +88,70 @@ class RankingTabsUiTest {
         }
     }
 
-    /** The arrows around the name of the ranking: each one is named after the ranking it opens. */
-    private fun arrow(kind: String) = rule.onAllNodes(hasContentDescription(kind)).onFirst()
+    /** Opens the list of the rankings with the button in the middle. */
+    private fun openKinds() {
+        rule.onNodeWithTag(RANKING_KIND_CHOICE_TAG).performClick()
+        rule.waitForIdle()
+    }
+
+    /** Chooses the ranking [kind] in the list of the rankings. */
+    private fun choose(kind: String) {
+        // A button ignores a second press within 500 ms of real time.
+        Thread.sleep(600)
+        openKinds()
+        rule.onAllNodesWithText(kind).onLast().performClick()
+        rule.waitForIdle()
+    }
 
     @Test
-    fun theArrowsGoOnlyThroughTheRankingsThatTheTournamentHas() {
+    fun theListHasOnlyTheRankingsThatTheTournamentHas() {
         show(view(teams = true, chicken = true, best = false))
-        rule.onNodeWithText("Players").assertIsDisplayed()
-        // Next is Teams and, going round, the one before Players is the last one: Chicken hands.
-        rule.onNode(hasContentDescription("Teams")).assertIsDisplayed()
-        rule.onNode(hasContentDescription("Chicken hands")).assertIsDisplayed()
-        rule.onNode(hasContentDescription("Highest hands")).assertDoesNotExist()
-        rule.onNode(hasContentDescription("Teams")).performClick()
+        rule.onNodeWithTag(RANKING_KIND_CHOICE_TAG).assertTextContains("Players")
+        openKinds()
         rule.onNodeWithText("Teams").assertIsDisplayed()
+        rule.onNodeWithText("Chicken hands").assertIsDisplayed()
+        rule.onNodeWithText("Highest hands").assertDoesNotExist()
+        rule.onNodeWithText("Teams").performClick()
+        rule.onNodeWithTag(RANKING_KIND_CHOICE_TAG).assertTextContains("Teams")
     }
 
     @Test
     fun noTabsShowWhenOnlyThePlayersRankingExists() {
         show(view(teams = false, chicken = false, best = false))
-        rule.onNodeWithText("Players").assertDoesNotExist()
+        rule.onNodeWithTag(RANKING_KIND_CHOICE_TAG).assertDoesNotExist()
         rule.onNode(hasContentDescription("Search")).assertIsDisplayed()
     }
 
     @Test
-    fun anArrowChangesTheRanking() {
+    fun theListChangesTheRanking() {
         show(view(teams = true, chicken = true, best = true))
         rule.onNodeWithText("Player 1").assertIsDisplayed()
-        // Players, Teams, Chicken hands, Highest hands: the arrow before Players goes round to the last one.
-        arrow("Highest hands").performClick()
+        choose("Highest hands")
         rule.onNodeWithText("80").assertIsDisplayed()
-        // A button ignores a second press within 500 ms of real time.
-        Thread.sleep(600)
-        arrow("Chicken hands").performClick()
+        choose("Chicken hands")
         rule.onNodeWithText("3").assertIsDisplayed()
+    }
+
+    @Test
+    fun aSwipeOnTheListGoesToTheNextRanking() {
+        show(view(teams = true, chicken = false, best = false))
+        rule.onNodeWithText("Player 1").performTouchInput { swipeLeft() }
+        rule.waitForIdle()
+        rule.onNodeWithTag(RANKING_KIND_CHOICE_TAG).assertTextContains("Teams")
     }
 
     @Test
     fun theBestHandScoresHaveTheirOwnRankingOnlyWhenTheTournamentCountsThem() {
         show(view(teams = false, chicken = false, best = true))
-        rule.onNode(hasContentDescription("Biggest payouts")).assertDoesNotExist()
-        arrow("Highest hands").assertIsDisplayed()
+        openKinds()
+        rule.onNodeWithText("Biggest payouts").assertDoesNotExist()
+        rule.onNodeWithText("Highest hands").assertIsDisplayed()
     }
 
     @Test
     fun theBestHandScoresShowWhatTheWinnerGotWithItsRoundAndTable() {
         show(view(teams = false, chicken = false, best = true, handScores = true))
-        arrow("Biggest payouts").performClick()
+        choose("Biggest payouts")
         rule.onNodeWithText("120").assertIsDisplayed()
         rule.onNodeWithText("Player 2").assertIsDisplayed()
         rule.onNodeWithText("Round 3 - Table 4").assertIsDisplayed()
@@ -197,7 +219,7 @@ class RankingTabsUiTest {
                 }
             }
         }
-        arrow("Biggest payouts").performClick()
+        choose("Biggest payouts")
         val node = rule.onNodeWithText("Round 3 - Table 4", useUnmergedTree = true).fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
@@ -237,9 +259,9 @@ class RankingTabsUiTest {
     @Test
     fun theTabsHideWhenTheListScrollsDown() {
         show(view(teams = true, chicken = false, best = false), hideOnScroll = true)
-        arrow("Teams").assertIsDisplayed()
+        rule.onNodeWithTag(RANKING_KIND_CHOICE_TAG).assertIsDisplayed()
         rule.onNodeWithText("Player 1").performTouchInput { swipeUp() }
-        rule.waitUntil(5_000) { rule.onAllNodes(hasContentDescription("Teams")).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithTag(RANKING_KIND_CHOICE_TAG).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test

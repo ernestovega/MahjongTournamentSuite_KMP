@@ -4,9 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -71,12 +72,13 @@ class TeamRankingAndTablesUiTest {
     )
 
     @Test
-    fun theArrowsGoToTheTeamRankingAndATapOnATeamOpensIt() = runComposeUiTest {
+    fun theListGoesToTheTeamRankingAndATapOnATeamOpensIt() = runComposeUiTest {
         val opened = mutableListOf<Int>()
         setContent { MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RankingTab(view, onTeamClick = { opened += it }) {} } } }
-        // The players first; the arrow names the ranking that it opens.
-        onNodeWithTag(RANKING_NEXT_TAG).assertContentDescriptionEquals("Teams")
-        onNodeWithTag(RANKING_NEXT_TAG).performClick()
+        // The players first; the button in the middle opens the list of the rankings.
+        onNodeWithTag(RANKING_KIND_CHOICE_TAG).performClick()
+        waitForIdle()
+        onAllNodesWithText("Teams").onLast().performClick()
         waitForIdle()
         onNodeWithText("Winds").assertExists()
         // A team without a name has its number.
@@ -84,8 +86,11 @@ class TeamRankingAndTablesUiTest {
         onNode(hasClickAction() and hasText("Winds", substring = true)).performClick()
         waitForIdle()
         assertEquals(listOf(2), opened)
-        // The arrows go round: back from the teams is the players again.
-        onNodeWithTag(RANKING_PREVIOUS_TAG).performClick()
+        // Back to the players with the same list. A button ignores a second press within 500 ms of real time.
+        Thread.sleep(600)
+        onNodeWithTag(RANKING_KIND_CHOICE_TAG).performClick()
+        waitForIdle()
+        onAllNodesWithText("Players").onLast().performClick()
         waitForIdle()
         onNodeWithText("Winds").assertDoesNotExist()
     }

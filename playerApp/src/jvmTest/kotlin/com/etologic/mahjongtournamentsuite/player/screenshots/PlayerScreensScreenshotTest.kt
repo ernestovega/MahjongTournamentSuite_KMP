@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -49,7 +51,7 @@ import com.etologic.mahjongtournamentsuite.player.MyTableReminderDialog
 import com.etologic.mahjongtournamentsuite.player.MyTournamentMark
 import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TAG
 import com.etologic.mahjongtournamentsuite.player.PenaltiesScreen
-import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
+import com.etologic.mahjongtournamentsuite.player.RANKING_KIND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.player.RANKING_ROUND_BUTTON_TAG
 import com.etologic.mahjongtournamentsuite.player.RankingShareDialog
 import com.etologic.mahjongtournamentsuite.player.RoundMoment
@@ -117,17 +119,16 @@ class PlayerScreensScreenshotTest {
         waitForIdle()
     }
 
-    /** Opens the ranking, then goes with the arrows to the ranking with the title [key]. */
+    /** Opens the ranking, then chooses in its list the ranking with the title [key]. */
     private fun ComposeUiTest.openRankingKind(key: String) {
         openTab(MainTab.RANKING)
         val title = playerText(key)
-        repeat(6) {
-            if (onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()) return
-            // A button ignores a second press within 500 ms of real time.
-            Thread.sleep(600)
-            onNodeWithTag(RANKING_NEXT_TAG).performClick()
-            waitForIdle()
-        }
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(RANKING_KIND_CHOICE_TAG).fetchSemanticsNodes().isNotEmpty() }
+        // Through the semantics: a pointer click would leave the mouse over the button or the first line, shown as hovered.
+        onNodeWithTag(RANKING_KIND_CHOICE_TAG).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        onAllNodesWithText(title).onLast().performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
         waitForText(title)
     }
 
