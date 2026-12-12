@@ -456,7 +456,9 @@ internal fun TableSummaryCard(
     val complete = table.isComplete
     MtsTableCard(onClick = onClick, modifier = Modifier.entrance().fillMaxWidth()) {
         Column(
-            Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 4.dp),
+            // The last tile keeps 2 dp of its edge room free under its back, so 10 dp more leave the same 12 dp of felt
+            // under it as on the sides (Ernesto, 2026-12-12).
+            Modifier.padding(start = MtsTheme.spacing.md, top = MtsTheme.spacing.md, end = MtsTheme.spacing.md, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xxs),
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
         ) {
             // The name of the table and its state on the felt. The state goes under the name when both do not fit.
