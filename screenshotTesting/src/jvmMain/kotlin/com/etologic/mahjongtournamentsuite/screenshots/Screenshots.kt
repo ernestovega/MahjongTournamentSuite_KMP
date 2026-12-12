@@ -9,7 +9,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -109,6 +109,8 @@ fun screenshots(
         // The texts of the apps follow the language of the system.
         Locale.setDefault(variant.language?.let(Locale::forLanguageTag) ?: locale)
         try {
+            // The v2 test queues the coroutines as in the apps. The old one ran them unconfined, and since Compose 1.13
+            // a string read (stringResource) of a row composed during a swipe waited there forever.
             runDesktopComposeUiTest(variant.size.width, variant.size.height) {
                 setContent {
                     val density = LocalDensity.current
