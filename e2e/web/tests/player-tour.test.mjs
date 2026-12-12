@@ -41,11 +41,10 @@ describe("Player web: every screen", () => {
     await seeText(page, "Table 1");
     await tapButton(page, "Ranking");
     await button(page, "Share").waitFor();
-    // The green button in the middle shows the ranking and opens the list of the rankings.
-    await tapButton(page, "Players");
-    await tap(page.getByRole("menuitem", { name: "Teams", exact: true }).or(button(page, "Teams")).first());
+    // The arrows of the ranking are named after the ranking they open: players, then teams, then the hands.
+    await tapButton(page, "Teams");
     await seeText(page, "Aces");
-    await button(page, "Teams").waitFor();
+    await button(page, "Chicken hands").waitFor();
     await tapButton(page, "Info");
     await seeText(page, "Eskalerria");
     await seeText(page, "Registration and breakfast");

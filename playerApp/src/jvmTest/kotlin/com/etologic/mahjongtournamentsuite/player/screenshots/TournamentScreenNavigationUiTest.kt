@@ -7,9 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -17,7 +15,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.etologic.mahjongtournamentsuite.player.RANKING_KIND_CHOICE_TAG
+import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentTeamRoute
@@ -70,11 +68,9 @@ class TournamentScreenNavigationUiTest {
     fun aTeamOfTheRankingOpensItsPage() = runComposeUiTest {
         show()
         tap("Ranking")
-        // The list of the rankings goes to the teams.
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(RANKING_KIND_CHOICE_TAG).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithTag(RANKING_KIND_CHOICE_TAG).performClick()
-        waitForIdle()
-        onAllNodesWithText("Teams").onLast().performClick()
+        // The arrow after the players goes to the teams.
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(RANKING_NEXT_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(RANKING_NEXT_TAG).performClick()
         waitForIdle()
         tap("Red Dragons")
         waitForText("Team ", substring = true)

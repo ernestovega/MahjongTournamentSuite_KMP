@@ -18,9 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.People
@@ -44,19 +45,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
@@ -120,7 +124,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.stats_round_table
 import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
 /** [short] is the label of the tab of the ranking. It is short because the tabs share one row. */
 private enum class RankingKind(val title: StringResource, val short: StringResource) {
@@ -312,7 +316,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         emptyIcon = if (hiddenFrom != null) Icons.Default.VisibilityOff else Icons.Default.Leaderboard,
         onPlayerClick = onPlayerClick,
         onTeamClick = onTeamClick,
-        // A swipe on the list goes to the previous or the next ranking.
+        // A swipe on the list goes to the previous or the next ranking, as the arrows do.
         onSwipe = if (kinds.size > 1) ({ step -> chosen = kinds[(kinds.indexOf(kind) + step + kinds.size) % kinds.size] }) else null,
         // The choice of the round shows once a round has a ranking. Share needs lines to share.
         roundButton = if (playedRounds.isEmpty()) null else ({ RankingRoundButton(playedRounds, round, { afterRound = it }) }),
@@ -320,7 +324,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         tabs = {
             if (kinds.size > 1) {
                 HideOnScrollTabs(kinds.size) {
-                    RankingKindChoice(kinds, kind, { chosen = it }, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+                    RankingKindStepper(kinds, kind, { chosen = it }, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
                 }
             }
             // Under the tabs (Ernesto, 2026-11-27): it is about the list below them.
@@ -606,52 +610,109 @@ private const val RANKING_STACKED_TEXT_SCALE = 2f
 /** The search box of the ranking. */
 const val RANKING_SEARCH_TAG = "ranking-search"
 
-/** The test tag of the button that chooses the ranking. */
+/** The test tag of the arrow that shows the previous ranking. */
+const val RANKING_PREVIOUS_TAG = "ranking-previous"
+
+/** The test tag of the arrow that shows the next ranking. */
+const val RANKING_NEXT_TAG = "ranking-next"
+
+/** The test tag of the name of the ranking, which opens the list of the rankings. */
 const val RANKING_KIND_CHOICE_TAG = "ranking-kind-choice"
 
 /** The test tag of the notice of the ranking before the first hand, above the players. */
 const val RANKING_BEFORE_START_TAG = "ranking-before-start"
 
 /**
- * The choice of the ranking: a green button in the middle with the icon and the name of the shown ranking, that opens
- * the list of the rankings, like the player of the statistics (Ernesto, 12-dic-2026; before, two arrows). Only one
- * ranking shows at a time, so it reads as one choice. A swipe on the list still goes to the previous or next one.
+ * The choice of the ranking: its name, big, between two arrows, with one dot for each ranking under the name. Only one
+ * ranking shows at a time, so it reads as one choice, and it takes one line (Ernesto, 9-dic-2026: no chips). The
+ * arrows go round: after the last ranking comes the first one. A swipe on the list does the same. A tap on the name
+ * opens the list of all the rankings, each with its icon (Ernesto, 12-dic-2026).
  */
 @Composable
-private fun RankingKindChoice(kinds: List<RankingKind>, selected: RankingKind, onSelect: (RankingKind) -> Unit, modifier: Modifier = Modifier) {
+private fun RankingKindStepper(kinds: List<RankingKind>, selected: RankingKind, onSelect: (RankingKind) -> Unit, modifier: Modifier = Modifier) {
+    val index = kinds.indexOf(selected).coerceAtLeast(0)
+    val previous = kinds[(index - 1 + kinds.size) % kinds.size]
+    val next = kinds[(index + 1) % kinds.size]
+    val colors = MaterialTheme.colorScheme
     val menu = rememberSelectMenuState()
     val options = kinds.map { kind ->
         SelectOption(kind, stringResource(kind.title), leadingIcon = { RankingKindIcon(kind, Modifier.size(20.dp.withTextScale())) })
     }
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Box {
-            Button(
-                onClick = menu::open,
-                modifier = Modifier.heightIn(min = RankingKindChoiceHeight).testTag(RANKING_KIND_CHOICE_TAG),
-                contentPadding = PaddingValues(start = MtsTheme.spacing.sm, end = MtsTheme.spacing.sm),
-            ) {
-                // The icon in a white circle, so the green icons show on the green button.
-                Box(
-                    Modifier.size(32.dp.withTextScale()).clip(CircleShape).background(MaterialTheme.colorScheme.surface),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    RankingKindIcon(selected, Modifier.size(20.dp.withTextScale()).clearAndSetSemantics {})
-                }
-                ButtonText(
-                    stringResource(selected.title),
-                    Modifier.padding(start = MtsTheme.spacing.sm),
-                    fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                    textAlign = TextAlign.Center,
-                )
-                Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, Modifier.size(24.dp.withTextScale()))
+    MtsCard(modifier.fillMaxWidth(), style = MtsCardStyle.Flat) {
+        Row(Modifier.fillMaxWidth().padding(MtsTheme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onSelect(previous) }, modifier = Modifier.testTag(RANKING_PREVIOUS_TAG)) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(previous.title), tint = MtsTheme.colors.link)
             }
-            SelectMenu(menu, options, selected, onSelect)
+            Box(Modifier.weight(1f)) {
+                Column(
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.DropdownList, onClick = menu::open)
+                        .testTag(RANKING_KIND_CHOICE_TAG).semantics(mergeDescendants = true) {}.padding(vertical = MtsTheme.spacing.xs),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+                ) {
+                    RankingKindTitle(selected)
+                    // One dot for each ranking, the shown one in green: how many there are and where this one is.
+                    Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                        kinds.forEach { kind ->
+                            Box(
+                                Modifier.size(7.dp.withTextScale()).clip(CircleShape)
+                                    .background(if (kind == selected) MtsTheme.colors.link else colors.outlineVariant),
+                            )
+                        }
+                    }
+                }
+                SelectMenu(menu, options, selected, onSelect)
+            }
+            IconButton(onClick = { onSelect(next) }, modifier = Modifier.testTag(RANKING_NEXT_TAG)) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(next.title), tint = MtsTheme.colors.link)
+            }
         }
     }
 }
 
-/** The height of the button that chooses the ranking: a bit taller than the others, as the main choice of the tab. */
-private val RankingKindChoiceHeight = 52.dp
+/**
+ * The name of the shown ranking, centered on the card, with its icon just before its longest line and centered in height
+ * (Ernesto, 10-dic-2026): the icon never moves the name off the center, and it stays next to it also when the name
+ * takes two lines with big letters.
+ */
+@Composable
+private fun RankingKindTitle(kind: RankingKind) {
+    val title = stringResource(kind.title)
+    val layout = remember { arrayOfNulls<TextLayoutResult>(1) }
+    val gap = MtsTheme.spacing.sm
+    Layout(
+        content = {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium.emphasized(),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                onTextLayout = { layout[0] = it },
+            )
+            RankingKindIcon(kind, Modifier.size(20.dp.withTextScale()).clearAndSetSemantics {})
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val iconPlaceable = measurables[1].measure(Constraints())
+        val side = iconPlaceable.width + gap.roundToPx()
+        val width = constraints.maxWidth
+        // The same room on both sides, so the name stays in the middle of the card.
+        val text = measurables[0].measure(Constraints(maxWidth = (width - 2 * side).coerceAtLeast(0)))
+        val result = layout[0]
+        val longest = if (result == null) {
+            text.width.toFloat()
+        } else {
+            (0 until result.lineCount).maxOf { result.getLineRight(it) - result.getLineLeft(it) }
+        }
+        val height = maxOf(text.height, iconPlaceable.height)
+        layout(width, height) {
+            val textX = (width - text.width) / 2
+            text.place(textX, (height - text.height) / 2)
+            val lineStart = textX + ((text.width - longest) / 2).toInt()
+            iconPlaceable.place(lineStart - side, (height - iconPlaceable.height) / 2)
+        }
+    }
+}
 
 /** The icon of a ranking, in color (Ernesto, 10-dic-2026): the colored chicken and the gold of the first place. */
 @Composable
