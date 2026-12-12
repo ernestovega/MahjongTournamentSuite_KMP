@@ -404,6 +404,17 @@ class GlobalUsersScreenFlowsUiTest {
     }
 
     @Test
+    fun theSearchFindsAnAccountByTheNameOfItsEmaPlayer() = runComposeUiTest {
+        // Ernesto 12-dic: to free an EMA number, find the account that has it by the player's name.
+        show(world(me, ann, ed.copy(emaId = "55")))
+        awaitText("ed@example.test")
+        onNode(hasTestTag("admin-search") and hasSetTextAction()).performTextInput("new nina")
+        waitForIdle()
+        assertEquals(0, count("ann@example.test"))
+        onNodeWithText("ed@example.test").assertExists()
+    }
+
+    @Test
     fun whenNothingLoadsTheFirstErrorShows() = runComposeUiTest {
         show(World(users = listOf(me), everythingFails = true), waitFor = "Network request failed.")
     }

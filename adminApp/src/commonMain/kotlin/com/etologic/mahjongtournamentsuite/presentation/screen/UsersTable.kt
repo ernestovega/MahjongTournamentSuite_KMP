@@ -224,21 +224,28 @@ internal fun UsersTable(
                                 CountryFlag(code = country, contentDescription = stringResource(Res.string.country_n, country))
                             }
                         }
-                        Text(user.alias.ifBlank { "—" }, modifier = Modifier.weight(0.25f), maxLines = 1)
+                        // The data is centered in its column, as the titles (Ernesto, 2026-12-12). Names take 2 lines.
+                        Text(user.alias.ifBlank { "—" }, modifier = Modifier.weight(0.25f), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                         Text(
                             emailText,
                             modifier = Modifier.weight(0.3f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
                             color = if (user.emailHidden) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
                         )
                         Text(
                             user.roles.sorted().map { it.label() }.joinToString(" + ").ifBlank { user.role.label() },
                             modifier = Modifier.weight(0.2f),
                             maxLines = 1,
+                            textAlign = TextAlign.Center,
                         )
-                        Text(user.emaId ?: "—", modifier = Modifier.weight(0.12f), maxLines = 1)
-                        Text(stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active), modifier = Modifier.weight(0.13f))
+                        Text(user.emaId ?: "—", modifier = Modifier.weight(0.12f), maxLines = 1, textAlign = TextAlign.Center)
+                        Text(
+                            stringResource(if (user.disabled) Res.string.user_status_disabled else Res.string.user_status_active),
+                            modifier = Modifier.weight(0.13f),
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
                 DataTableDivider()

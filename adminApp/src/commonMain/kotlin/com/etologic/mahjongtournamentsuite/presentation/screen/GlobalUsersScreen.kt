@@ -147,11 +147,13 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
     val rowFocusRequesters = remember(users.map(ManagedUser::uid)) {
         users.associate { it.uid to FocusRequester() }
     }
-    // The search looks in every field of the list: country, alias, email, roles, EMA number and status.
+    // The search looks in every field of the list: country, alias, email, roles, EMA number and status, and also in the
+    // name of the EMA player of the account, in either order, to find who has an EMA number (Ernesto, 2026-12-12).
     val roleLabels = GlobalUserRole.entries.associateWith { it.label() }
     val activeLabel = stringResource(Res.string.user_status_active)
     val disabledLabel = stringResource(Res.string.user_status_disabled)
     val countryByEmaId = emaPlayers.associate { it.emaId to it.country }
+    val emaNamesByEmaId = emaPlayers.associate { it.emaId to listOf("${it.firstName} ${it.lastName}", "${it.lastName} ${it.firstName}") }
     val emaIdsWithPhoto = emaPlayers.filterNot { it.photoUrl.isNullOrBlank() }.map { it.emaId }.toSet()
     val filteredUsers = users.filter { user ->
         listOf(
@@ -161,7 +163,7 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
             (user.roles.sorted().map { roleLabels.getValue(it) }.ifEmpty { listOf(roleLabels.getValue(user.role)) }).joinToString(" + "),
             user.emaId.orEmpty(),
             if (user.disabled) disabledLabel else activeLabel,
-        ).any { it.matchesSearch(searchQuery) } &&
+        ).plus(user.emaId?.let(emaNamesByEmaId::get).orEmpty()).any { it.matchesSearch(searchQuery) } &&
             (selectedRoles.isEmpty() || user.roles.ifEmpty { setOf(user.role) }.any { it in selectedRoles }) &&
             user.matchesPhotoFilters(selectedPhotoFilters, emaIdsWithPhoto) &&
             (
