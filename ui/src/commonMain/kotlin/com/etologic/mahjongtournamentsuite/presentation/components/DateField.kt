@@ -1,16 +1,15 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
-import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,12 +17,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.action_ok
 import mahjongtournamentsuite.ui.generated.resources.date_field_clear
 import mahjongtournamentsuite.ui.generated.resources.date_field_pick
 import org.jetbrains.compose.resources.stringResource
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /**
  * A read-only field for a date in the form YYYY-MM-DD. The calendar button opens a date picker.
@@ -50,7 +55,12 @@ fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier
         modifier = modifier,
     )
     if (open) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = isoDateToEpochMillis(value))
+        // With big letters the date is typed: the calendar cuts its days (see pickersTypeTheValue).
+        val typed = pickersTypeTheValue()
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = isoDateToEpochMillis(value),
+            initialDisplayMode = if (typed) DisplayMode.Input else DisplayMode.Picker,
+        )
         TrackedDialog("DatePicker") {
             DialogBackHandler(onDismiss = { open = false })
             MtsDatePickerDialog(
@@ -65,7 +75,25 @@ fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier
                     ) { ButtonText(stringResource(Res.string.action_ok)) }
                     TextButton(onClick = { open = false }) { ButtonText(stringResource(Res.string.action_cancel)) }
                 },
-            ) { DatePicker(state = state) }
+            ) {
+                val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
+                DatePicker(
+                    state = state,
+                    showModeToggle = !typed,
+                    headline = if (typed) {
+                        { PickerHeadline(state.selectedDateMillis?.let { formatLocalizedDate(epochMillisToIsoDate(it)) }.orEmpty()) }
+                    } else {
+                        {
+                            DatePickerDefaults.DatePickerHeadline(
+                                selectedDateMillis = state.selectedDateMillis,
+                                displayMode = state.displayMode,
+                                dateFormatter = dateFormatter,
+                                modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
+                            )
+                        }
+                    },
+                )
+            }
         }
     }
 }

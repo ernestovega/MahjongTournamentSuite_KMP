@@ -240,16 +240,16 @@ fun TournamentPlaceFields(
             enabled = enabled && PlaceField.ADDRESS !in locked,
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        // On a phone the country and the city go one under the other: beside the city the country showed only "S" of Spain
+        // (UX review 12-dic-2026).
+        val stackPlace = LocalCompactLayout.current
+        val placeFields: @Composable (countryModifier: Modifier, cityModifier: Modifier) -> Unit = { countryModifier, cityModifier ->
             if (showCountry) {
                 EmaCountryDropdown(
                     selectedCode = hostCountry,
                     onCountrySelected = onHostCountryChange,
                     enabled = enabled && PlaceField.COUNTRY !in locked && !countryLocked,
-                    modifier = Modifier.weight(1f),
+                    modifier = countryModifier,
                     focusRequester = countryFocusRequester,
                     isError = countryError != null,
                     errorMessage = countryError,
@@ -269,10 +269,18 @@ fun TournamentPlaceFields(
                 isError = cityError != null,
                 supportingText = cityError?.let { message -> { Text(message) } },
                 enabled = enabled && PlaceField.CITY !in locked,
-                modifier = Modifier.weight(2f).let { base ->
+                modifier = cityModifier.let { base ->
                     if (cityFocusRequester != null) base.focusRequester(cityFocusRequester) else base
                 },
             )
+        }
+        if (stackPlace) {
+            placeFields(Modifier.fillMaxWidth(), Modifier.fillMaxWidth())
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) { placeFields(Modifier.weight(1f), Modifier.weight(2f)) }
         }
         if (showContactEmail) {
             OutlinedTextField(

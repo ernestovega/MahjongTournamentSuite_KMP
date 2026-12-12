@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -62,29 +63,30 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CompactTab
 import com.etologic.mahjongtournamentsuite.presentation.components.DraggableScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.EntranceScope
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.LastPlaceIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTabRow
-import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsTableCard
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
-import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
-import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
-import com.etologic.mahjongtournamentsuite.presentation.components.tileEdge
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsTableCard
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
+import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatLevelMedal
+import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
+import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.hideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberHideOnScrollState
@@ -92,6 +94,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.components.tileEdge
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -497,6 +500,7 @@ internal fun TableSummaryCard(
                 val ink = if (highlighted) colors.onPrimary else colors.onSurface
                 // The wind of hand 1 while the seats are set and the table is open (Ernesto, 2026-12-11).
                 val wind = if (!complete && table.seatsAssigned) SeatWind.entries[position] else null
+                val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
                 // The number and the flag of the player as a tag on the top edge of the tile, the wind on the right
                 // one, so the name has the room (Ernesto, 2026-12-06).
                 EdgeTagged(
@@ -518,33 +522,50 @@ internal fun TableSummaryCard(
                             if (position < 3) PositionTrophy(position + 1, size = 24.dp) else LastPlaceIcon(size = 24.dp)
                         }
                         SeatLevelMedal(seat, size = 24.dp)
-                        // The names of the players are always bold, in up to two rows, a word never cut.
-                        NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = ink)
-                        if (complete && seat.points.isNotBlank()) {
-                            // The table points have the same outlined style as in the ranking.
-                            Surface(
-                                shape = MtsTheme.shapes.pill,
-                                color = Color.Transparent,
-                                border = BorderStroke(1.5.dp, ink),
-                            ) {
-                                Text(
-                                    formatPoints(seat.points),
-                                    Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = 2.dp),
-                                    style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
-                                    color = ink,
-                                    maxLines = 1,
-                                )
+                        val result: @Composable () -> Unit = {
+                            if (complete && seat.points.isNotBlank()) {
+                                // The table points have the same outlined style as in the ranking.
+                                Surface(
+                                    shape = MtsTheme.shapes.pill,
+                                    color = Color.Transparent,
+                                    border = BorderStroke(1.5.dp, ink),
+                                ) {
+                                    FitNumber(
+                                        formatPoints(seat.points),
+                                        Modifier.padding(horizontal = MtsTheme.spacing.sm, vertical = 2.dp),
+                                        style = MaterialTheme.typography.titleMedium.inTextFont(),
+                                        emphasized = true,
+                                        color = ink,
+                                    )
+                                }
                             }
+                            FitNumber(
+                                seat.score.ifBlank { "-" },
+                                // At least 48 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
+                                Modifier.widthIn(min = 48.dp),
+                                style = MaterialTheme.typography.titleLarge.inTextFont(),
+                                emphasized = true,
+                                color = ink,
+                                textAlign = TextAlign.End,
+                            )
                         }
-                        Text(
-                            seat.score.ifBlank { "-" },
-                            // At least 48 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
-                            Modifier.widthIn(min = 48.dp),
-                            style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
-                            color = ink,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                        )
+                        if (bigLetters) {
+                            // With big letters the points and the score go under the name: beside them the name broke in
+                            // the middle of its words (UX review 12-dic-2026).
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
+                                // The names of the players are always bold, in up to two rows, a word never cut.
+                                NameText(seat.name, style = MaterialTheme.typography.bodyLarge, color = ink)
+                                Row(
+                                    Modifier.align(Alignment.End),
+                                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) { result() }
+                            }
+                        } else {
+                            // The names of the players are always bold, in up to two rows, a word never cut.
+                            NameText(seat.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = ink)
+                            result()
+                        }
                     }
                 }
             }

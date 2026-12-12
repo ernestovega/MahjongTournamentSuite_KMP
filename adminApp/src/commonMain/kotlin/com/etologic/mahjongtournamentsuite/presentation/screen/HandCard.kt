@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -49,8 +51,12 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStatOptions
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.WordFitText
 import com.etologic.mahjongtournamentsuite.presentation.components.focusRing
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -128,6 +134,7 @@ internal fun HandCard(
     val shownValues = if (counts) result else preview?.first ?: SeatTextValues.EMPTY
     val shownTotals = if (counts) subtotal else preview?.second ?: SeatTextValues.EMPTY
     val isPreview = !counts && preview != null && expanded
+    val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
 
     Column(
         modifier = Modifier
@@ -166,8 +173,8 @@ internal fun HandCard(
                         modifier = Modifier.weight(1f).then(toggle),
                     )
                 }
-            } else if (!expanded) {
-                HandSummary(hand, seatPlayerIds, seatNames, Modifier.weight(1f).then(toggle))
+            } else if (!expanded && !bigLetters) {
+                HandSummary(hand, seatPlayerIds, seatNames, Modifier.weight(1f).padding(end = MtsTheme.spacing.sm).then(toggle))
             } else {
                 Spacer(Modifier.weight(1f).height(24.dp).then(toggle))
             }
@@ -182,6 +189,10 @@ internal fun HandCard(
                     contentDescription = stringResource(if (expanded) Res.string.close_hand_n else Res.string.open_hand_n, number),
                 )
             }
+        }
+        if (!wide && !expanded && bigLetters) {
+            // With big letters the summary has its own line: next to Done it was cut to "J…" (UX review 12-dic-2026).
+            HandSummary(hand, seatPlayerIds, seatNames, Modifier.fillMaxWidth(), wrap = true)
         }
         if (expanded) {
             HandEditor(
@@ -204,7 +215,7 @@ internal fun HandCard(
 
 /** Who won from whom and the score, in one line. A hand without a winner is a draw. */
 @Composable
-private fun HandSummary(hand: HandDraftState, seatPlayerIds: List<String>, seatNames: List<String>, modifier: Modifier) {
+private fun HandSummary(hand: HandDraftState, seatPlayerIds: List<String>, seatNames: List<String>, modifier: Modifier, wrap: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     fun nameOf(id: String): String = seatPlayerIds.indexOf(id).takeIf { it >= 0 }?.let { seatNames[it] } ?: id
     val winner = hand.playerWinnerId.trim()
@@ -212,7 +223,8 @@ private fun HandSummary(hand: HandDraftState, seatPlayerIds: List<String>, seatN
     val score = hand.handScore.trim()
     val penalties = hand.penaltyRows.count { row -> (0..3).any { row.value(it).isNotBlank() } }
     val isEmpty = hand.isBlank
-    Row(modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+    // [shared] is the room of a text that shares the line; in a wrapping summary each part takes its own width.
+    val parts: @Composable (shared: Modifier) -> Unit = { shared ->
         when {
             isEmpty -> Text("-", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             winner.isEmpty() -> Text(
@@ -221,26 +233,38 @@ private fun HandSummary(hand: HandDraftState, seatPlayerIds: List<String>, seatN
                 maxLines = 1,
             )
             else -> {
-                Text(
-                    text = nameOf(winner) + if (loser.isNotEmpty()) " ← ${nameOf(loser)}" else "",
-                    style = MaterialTheme.typography.bodyMedium.emphasized(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
+                NameText(
+                    name = nameOf(winner) + if (loser.isNotEmpty()) " ← ${nameOf(loser)}" else "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = shared,
                 )
                 if (loser.isEmpty()) {
-                    Text(stringResource(Res.string.hand_self_draw), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    WordFitText(stringResource(Res.string.hand_self_draw), shared, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
                 }
-                if (score.isNotEmpty()) Text("· $score", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                if (score.isNotEmpty()) FitNumber("· $score", style = MaterialTheme.typography.bodyMedium)
             }
         }
         if (hand.isChickenHand) ChickenIcon(16.dp)
         if (penalties > 0) {
-            Text(
+            FitNumber(
                 text = "P$penalties",
-                style = MaterialTheme.typography.labelMedium.emphasized(),
+                style = MaterialTheme.typography.labelMedium,
+                emphasized = true,
                 color = colors.tertiary,
             )
+        }
+    }
+    if (wrap) {
+        // With big letters the parts go to the next line whole instead of splitting "Self-draw" (UX review 12-dic-2026).
+        FlowRow(
+            modifier.heightIn(min = 32.dp),
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) { parts(Modifier) }
+    } else {
+        Row(modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            parts(Modifier.weight(1f, fill = false))
         }
     }
 }

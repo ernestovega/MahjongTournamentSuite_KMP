@@ -57,6 +57,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
+import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -651,7 +652,8 @@ internal fun AccountPermissionsDialog(
                                 reference = rolePermissions,
                             )
                             if (managesPermissions && current != rolePermissions) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                // One under the other when they do not fit: side by side the second broke its words.
+                                RowOrStack(Modifier.fillMaxWidth()) {
                                     FocusedTextButton(onClick = { permissions[level] = rolePermissions }, enabled = !saving) {
                                         ButtonText(stringResource(Res.string.account_permissions_reset))
                                     }

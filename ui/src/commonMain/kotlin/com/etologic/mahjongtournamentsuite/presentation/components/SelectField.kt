@@ -404,7 +404,9 @@ private fun ExposedDropdownMenuBoxScope.SelectFieldBox(
             value = text,
             innerTextField = {
                 // Two lines, as every name: "LUCÍA MARTÍN (04010001)" lost its EMA number on a phone (UX audit, 12-dic-2026).
-                Text(text = text, style = textStyle, color = textColor, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                // More lines with big letters, so a number at the end ("LUCÍA MARTÍN (04010001)") still shows whole.
+                val lines = if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) 4 else 2
+                Text(text = text, style = textStyle, color = textColor, maxLines = lines, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
             },
             enabled = enabled,
             singleLine = true,

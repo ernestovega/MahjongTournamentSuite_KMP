@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -89,6 +88,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
+import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -766,10 +766,10 @@ private fun ClockCard(
                 textAlign = TextAlign.Center,
             )
         }
-        // Centered rows of buttons: the main action first and the others under it. Plain rows instead of a FlowRow,
-        // because a FlowRow reports one line as its intrinsic height and the two column layout measures with intrinsics.
-        val buttonRow: @Composable (@Composable RowScope.() -> Unit) -> Unit = { buttons ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), content = buttons)
+        // Centered rows of buttons: the main action first and the others under it. They go one under the other when they
+        // do not fit whole (big text, long languages). Not a FlowRow: the two column layout measures with intrinsics.
+        val buttonRow: @Composable (@Composable () -> Unit) -> Unit = { buttons ->
+            RowOrStack(Modifier.fillMaxWidth(), content = buttons)
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {

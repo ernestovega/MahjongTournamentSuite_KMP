@@ -110,6 +110,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SupportForm
 import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsView
 import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableColumnWidth
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.language.LanguageController
@@ -306,17 +307,20 @@ class UiComponentsScreenshotTest {
     @Test
     fun dataTable() = component("data-table") {
         SectionCard(title = "Players") {
+            // The short columns take the width of their widest word, as the screens do; the name takes the rest.
+            val idWidth = dataTableColumnWidth("ID", "1", "2", "3")
+            val pointsWidth = dataTableColumnWidth("Points", "12", "9", "7")
             DataTableHeaderRow {
-                Text("ID", Modifier.weight(0.2f))
+                Text("ID", Modifier.width(idWidth))
                 Text("Name", Modifier.weight(1f))
-                Text("Points", Modifier.weight(0.4f))
+                Text("Points", Modifier.width(pointsWidth))
             }
             DataTableDivider()
             listOf(Triple(1, "Lucía Martín", "12"), Triple(2, "Hugo García", "9"), Triple(3, "Claire Dubois", "7")).forEachIndexed { index, (id, name, points) ->
                 DataTableRow(onClick = {}, highlighted = index == 0) {
-                    Text("$id", Modifier.weight(0.2f))
+                    Text("$id", Modifier.width(idWidth))
                     Text(name, Modifier.weight(1f))
-                    Text(points, Modifier.weight(0.4f))
+                    Text(points, Modifier.width(pointsWidth))
                 }
                 DataTableDivider()
             }

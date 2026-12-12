@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,12 +49,14 @@ import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.extraAnswerText
 import com.etologic.mahjongtournamentsuite.presentation.components.label
@@ -362,43 +365,8 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
     val pending = !now && roundTable.state == RoundTableState.PENDING
     // The round in play is a green line with every text in white, and its table chip stays white (Ernesto, 30-nov-2026).
     val textColor = if (now) colors.onPrimary else colors.onSurfaceVariant
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(if (now) MtsTheme.colors.selection else Color.Transparent, MaterialTheme.shapes.small)
-            .padding(vertical = 8.dp, horizontal = 4.dp)
-            .testTag(PlayerRoundHistoryTag),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            "R${roundTable.roundId}",
-            style = MaterialTheme.typography.labelLarge.emphasized(),
-            color = textColor,
-            modifier = Modifier.widthIn(min = 32.dp.withTextScale()),
-            textAlign = TextAlign.Center,
-        )
-        RoundTableChip(
-            caption = stringResource(Res.string.table).uppercase(),
-            table = roundTable.tableId.toString(),
-            now = now,
-            pending = pending,
-            onSelection = true,
-            modifier = Modifier.widthIn(min = 56.dp.withTextScale()).heightIn(min = 40.dp.withTextScale()),
-        )
-        FlowRow(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            roundTable.rivalIds.forEach { id ->
-                val (name, country) = rivals[id] ?: (stringResource(Res.string.player_n, id) to "")
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CountryFlag(code = country, width = 16.dp, tooltip = false)
-                    Text(name, style = MaterialTheme.typography.bodySmall, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
+    val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+    val state: @Composable () -> Unit = {
         Text(
             stringResource(
                 when {
@@ -411,6 +379,65 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             color = textColor,
             maxLines = 1,
         )
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(if (now) MtsTheme.colors.selection else Color.Transparent, MaterialTheme.shapes.small)
+            .padding(vertical = 8.dp, horizontal = 4.dp)
+            .testTag(PlayerRoundHistoryTag),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "R${roundTable.roundId}",
+                style = MaterialTheme.typography.labelLarge.emphasized(),
+                color = textColor,
+                modifier = Modifier.widthIn(min = 32.dp.withTextScale()),
+                textAlign = TextAlign.Center,
+            )
+            RoundTableChip(
+                caption = stringResource(Res.string.table).uppercase(),
+                table = roundTable.tableId.toString(),
+                now = now,
+                pending = pending,
+                onSelection = true,
+                modifier = Modifier.widthIn(min = 56.dp.withTextScale()).heightIn(min = 40.dp.withTextScale()),
+            )
+            if (bigLetters) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    roundTable.rivalIds.forEach { id ->
+                        val (name, country) = rivals[id] ?: (stringResource(Res.string.player_n, id) to "")
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            CountryFlag(code = country, width = 16.dp, tooltip = false)
+                            Text(name, style = MaterialTheme.typography.bodySmall, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+            state()
+        }
+        if (bigLetters) {
+            // With big letters the rivals go under the line, one per line: between the chip and the state the names had no
+            // room and only their flags showed (UX review 12-dic-2026).
+            roundTable.rivalIds.forEach { id ->
+                val (name, country) = rivals[id] ?: (stringResource(Res.string.player_n, id) to "")
+                Row(
+                    Modifier.padding(start = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CountryFlag(code = country, width = 16.dp.withTextScale(), tooltip = false)
+                    NameText(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodySmall, color = textColor, emphasized = false)
+                }
+            }
+        }
     }
 }
 

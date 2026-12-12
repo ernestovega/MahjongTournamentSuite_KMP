@@ -601,6 +601,10 @@ internal fun TournamentCard(
                 if (standing != null && markText != null) StandingBadges(standing, Modifier.align(Alignment.End))
                 // A tournament before its draw shows its registrations. The button opens its registrations (the Players tab).
                 tournament.registration?.takeIf { tournament.inRegistration }?.let { registration ->
+                    // With big letters the button goes under the registrations: beside them it split "REGISTER" and
+                    // "Registrations" in the middle (UX review 12-dic-2026).
+                    val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+                    val showRegister = registration.isOpen && mark != MyTournamentMark.REGISTERED && mark != MyTournamentMark.WAITING
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.HowToReg, contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = MtsTheme.colors.link)
                         Column(Modifier.weight(1f)) {
@@ -616,11 +620,16 @@ internal fun TournamentCard(
                             )
                         }
                         // Already registered: no button. The ribbon of the card says it (Ernesto, 21-nov).
-                        if (registration.isOpen && mark != MyTournamentMark.REGISTERED && mark != MyTournamentMark.WAITING) {
+                        if (showRegister && !bigLetters) {
                             // Narrow, so a long text goes to two lines instead of eating the line of the places (Ernesto, 29-nov).
                             Button(onClick = onRegister, modifier = Modifier.widthIn(max = RegisterButtonMaxWidth).testTag("tournament-register")) {
                                 ButtonText(stringResource(Res.string.preg_register), textAlign = TextAlign.Center)
                             }
+                        }
+                    }
+                    if (showRegister && bigLetters) {
+                        Button(onClick = onRegister, modifier = Modifier.align(Alignment.End).testTag("tournament-register")) {
+                            ButtonText(stringResource(Res.string.preg_register), textAlign = TextAlign.Center)
                         }
                     }
                 }

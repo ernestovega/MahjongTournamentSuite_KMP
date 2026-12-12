@@ -133,6 +133,17 @@ class AdminScreensScreenshotTest {
         TournamentScreen(nav, ONGOING, roundControlInitiallyExpanded = true)
     }
 
+    /** A table of the tournament scrolled to its results and hands (UX review 12-dic-2026: names and numbers at big letters). */
+    @Test
+    fun tournamentTableHands() = adminScreenshots(
+        "tournament-table-hands",
+        ready = {
+            // By tag: at big letters the top bar shows the short name of the tournament.
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("table-results").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("table-results").performScrollTo()
+        },
+    ) { nav -> TournamentScreen(nav, ONGOING) }
+
     /** The "More" menu of the top bar of a tournament: Players, Tables IDs, Score sheets, Stats, EMA report and Activity. */
     @Test
     fun tournamentMoreMenu() = adminScreenshots(

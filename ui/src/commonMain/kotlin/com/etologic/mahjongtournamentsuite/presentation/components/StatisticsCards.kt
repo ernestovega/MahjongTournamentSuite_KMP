@@ -485,33 +485,54 @@ private fun RivalNumbers(labels: List<String>, values: List<String>) {
 @Composable
 private fun RivalHeading(name: String, heat: Int, compare: (() -> Unit)?) {
     val flame = MaterialTheme.colorScheme.error
+    val nameText: @Composable (Modifier) -> Unit = { modifier ->
+        Text(name, modifier, style = MaterialTheme.typography.titleMedium.inTextFont().emphasized())
+    }
+    val flames: @Composable () -> Unit = {
+        Row {
+            repeat(FLAMES) { index ->
+                Icon(
+                    Icons.Default.LocalFireDepartment,
+                    contentDescription = null,
+                    Modifier.size(16.dp.withTextScale()),
+                    tint = if (index < heat) flame else MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
+        }
+    }
+    val compareButton: @Composable () -> Unit = {
+        if (compare != null) {
+            DebouncedOutlinedButton(onClick = compare, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                ButtonText(stringResource(Res.string.rival_compare))
+            }
+        }
+    }
+    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+        // With big letters the name has its own line: beside the flames and Compare it broke in the middle of its words
+        // (UX review 12-dic-2026).
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            nameText(Modifier)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                flames()
+                compareButton()
+            }
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 40.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                name,
-                Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.titleMedium.inTextFont().emphasized(),
-            )
-            Row {
-                repeat(FLAMES) { index ->
-                    Icon(
-                        Icons.Default.LocalFireDepartment,
-                        contentDescription = null,
-                        Modifier.size(16.dp.withTextScale()),
-                        tint = if (index < heat) flame else MaterialTheme.colorScheme.outlineVariant,
-                    )
-                }
-            }
+            nameText(Modifier.weight(1f, fill = false))
+            flames()
         }
-        if (compare != null) {
-            DebouncedOutlinedButton(onClick = compare, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                ButtonText(stringResource(Res.string.rival_compare))
-            }
-        }
+        compareButton()
     }
 }
 

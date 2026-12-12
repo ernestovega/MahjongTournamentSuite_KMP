@@ -35,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -441,7 +442,7 @@ internal fun SkillsBlock(statistics: PlayerStatistics, chartHeight: Dp, modifier
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showLevel && LocalFeatureFlags.current.levelsEnabled) LevelBadge(statistics)
-        RadarChart(skillsOf(statistics), Modifier.fillMaxWidth().height(chartHeight))
+        RadarChart(skillsOf(statistics), Modifier.fillMaxWidth(), chartHeight = chartHeight)
     }
 }
 
@@ -455,8 +456,8 @@ internal fun SkillsCard(statistics: PlayerStatistics, modifier: Modifier) {
  * The skill at [highlight] stands out: its axis, its point and its name are in the main color.
  */
 @Composable
-internal fun RadarChart(skills: List<Skill>, modifier: Modifier = Modifier, highlight: Int? = null) {
-    RadarChartOf(listOf(RadarSeries(skills, MaterialTheme.colorScheme.primary, Color.Unspecified)), modifier, highlight)
+internal fun RadarChart(skills: List<Skill>, modifier: Modifier = Modifier, highlight: Int? = null, chartHeight: Dp = RadarChartHeight) {
+    RadarChartOf(listOf(RadarSeries(skills, MaterialTheme.colorScheme.primary, Color.Unspecified)), modifier, highlight, chartHeight)
 }
 
 /**
@@ -471,52 +472,72 @@ internal class RadarSeries(val skills: List<Skill>, val fill: Color, val text: C
  */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-internal fun RadarChartOf(series: List<RadarSeries>, modifier: Modifier = Modifier, highlight: Int? = null) {
+internal fun RadarChartOf(series: List<RadarSeries>, modifier: Modifier = Modifier, highlight: Int? = null, chartHeight: Dp = RadarChartHeight) {
     val primary = MaterialTheme.colorScheme.primary
     val grid = MaterialTheme.colorScheme.outlineVariant
     val skills = series.first().skills
     val count = skills.size
     val gap = with(LocalDensity.current) { 6.dp.roundToPx() }
+    // With big letters the names around the radar covered each other and their numbers (UX review 12-dic-2026): the
+    // radar is drawn alone, and the names and numbers go under it as a list.
+    val listed = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
     // The layout makes the radar smaller when a name at a side does not fit next to it, and the canvas draws it that size.
     val laidOutRadius = remember { mutableFloatStateOf(0f) }
-    Layout(
-        modifier = modifier,
-        content = {
-            Canvas(Modifier.fillMaxSize()) {
-                val center = Offset(size.width / 2f, size.height / 2f)
-                val radius = laidOutRadius.floatValue.takeIf { it > 0f } ?: radiusFor(size.width, size.height, density)
-                fun point(index: Int, fraction: Float): Offset {
-                    val angle = -PI / 2 + 2 * PI * index / count
-                    return Offset(center.x + (radius * fraction * cos(angle)).toFloat(), center.y + (radius * fraction * sin(angle)).toFloat())
-                }
-                listOf(0.25f, 0.5f, 0.75f, 1f).forEach { ring ->
-                    val path = Path()
-                    repeat(count) { i -> point(i, ring).let { if (i == 0) path.moveTo(it.x, it.y) else path.lineTo(it.x, it.y) } }
-                    path.close()
-                    drawPath(path, grid, style = Stroke(width = 1.dp.toPx()))
-                }
-                repeat(count) { i ->
-                    if (i == highlight) {
-                        drawLine(primary, center, point(i, 1f), strokeWidth = 2.dp.toPx())
-                    } else {
-                        drawLine(grid, center, point(i, 1f), strokeWidth = 1.dp.toPx())
-                    }
-                }
-                // With two shapes the fill is lighter, so the one under shows through the one over it.
-                val fillAlpha = if (series.size > 1) 0.18f else 0.25f
-                series.forEach { one ->
-                    val shape = Path()
-                    one.skills.forEachIndexed { i, skill ->
-                        point(i, skill.fraction).let { if (i == 0) shape.moveTo(it.x, it.y) else shape.lineTo(it.x, it.y) }
-                    }
-                    shape.close()
-                    drawPath(shape, one.fill.copy(alpha = fillAlpha))
-                    drawPath(shape, one.fill, style = Stroke(width = 2.dp.toPx()))
-                    one.skills.forEachIndexed { i, skill ->
-                        drawCircle(one.fill, if (i == highlight) 6.dp.toPx() else 3.5.dp.toPx(), point(i, skill.fraction))
-                    }
+    val radar: @Composable (Modifier) -> Unit = { canvasModifier ->
+        Canvas(canvasModifier) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = if (listed) {
+                min(size.width, size.height) / 2f - gap
+            } else {
+                laidOutRadius.floatValue.takeIf { it > 0f } ?: radiusFor(size.width, size.height, density)
+            }
+            fun point(index: Int, fraction: Float): Offset {
+                val angle = -PI / 2 + 2 * PI * index / count
+                return Offset(center.x + (radius * fraction * cos(angle)).toFloat(), center.y + (radius * fraction * sin(angle)).toFloat())
+            }
+            listOf(0.25f, 0.5f, 0.75f, 1f).forEach { ring ->
+                val path = Path()
+                repeat(count) { i -> point(i, ring).let { if (i == 0) path.moveTo(it.x, it.y) else path.lineTo(it.x, it.y) } }
+                path.close()
+                drawPath(path, grid, style = Stroke(width = 1.dp.toPx()))
+            }
+            repeat(count) { i ->
+                if (i == highlight) {
+                    drawLine(primary, center, point(i, 1f), strokeWidth = 2.dp.toPx())
+                } else {
+                    drawLine(grid, center, point(i, 1f), strokeWidth = 1.dp.toPx())
                 }
             }
+            // With two shapes the fill is lighter, so the one under shows through the one over it.
+            val fillAlpha = if (series.size > 1) 0.18f else 0.25f
+            series.forEach { one ->
+                val shape = Path()
+                one.skills.forEachIndexed { i, skill ->
+                    point(i, skill.fraction).let { if (i == 0) shape.moveTo(it.x, it.y) else shape.lineTo(it.x, it.y) }
+                }
+                shape.close()
+                drawPath(shape, one.fill.copy(alpha = fillAlpha))
+                drawPath(shape, one.fill, style = Stroke(width = 2.dp.toPx()))
+                one.skills.forEachIndexed { i, skill ->
+                    drawCircle(one.fill, if (i == highlight) 6.dp.toPx() else 3.5.dp.toPx(), point(i, skill.fraction))
+                }
+            }
+        }
+    }
+    if (listed) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            radar(Modifier.fillMaxWidth().height(chartHeight * RadarAloneShare))
+            skills.forEachIndexed { index, skill ->
+                if (index > 0) MtsDivider()
+                RadarListLine(skill, series.map { one -> one.skills.getOrNull(index)?.text.orEmpty() to one.text }, highlighted = index == highlight)
+            }
+        }
+        return
+    }
+    Layout(
+        modifier = modifier.height(chartHeight),
+        content = {
+            radar(Modifier.fillMaxSize())
             skills.forEachIndexed { index, skill ->
                 val highlighted = index == highlight
                 val labelColor = if (highlighted) MtsTheme.colors.link else Color.Unspecified
@@ -599,6 +620,42 @@ internal fun RadarChartOf(series: List<RadarSeries>, modifier: Modifier = Modifi
                     x.roundToInt().coerceIn(0, max(0, width - label.width)),
                     y.roundToInt().coerceIn(0, max(0, height - label.height)),
                 )
+            }
+        }
+    }
+}
+
+/** The height of a radar with its names around it. */
+internal val RadarChartHeight = 300.dp
+
+/** With big letters the radar alone takes this share of [RadarChartHeight]: its names go under it. */
+private const val RadarAloneShare = 0.7f
+
+/** One skill under a radar drawn alone: its name, with its explanation in a tooltip, and the number of each series. */
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun RadarListLine(skill: Skill, values: List<Pair<String, Color>>, highlighted: Boolean) {
+    val labelColor = if (highlighted) MtsTheme.colors.link else Color.Unspecified
+    AppTooltipBox(skill.explanation) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                listOfNotNull(skill.label, skill.subLabel).joinToString(" "),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.labelMedium.emphasizedIf(highlighted),
+                color = labelColor,
+            )
+            Icon(
+                Icons.Outlined.Info,
+                contentDescription = stringResource(Res.string.more_information),
+                modifier = Modifier.size(14.dp.withTextScale()),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            values.forEach { (text, color) ->
+                FitNumber(text, style = MaterialTheme.typography.bodyLarge, emphasized = true, color = if (color.isSpecified) color else labelColor)
             }
         }
     }

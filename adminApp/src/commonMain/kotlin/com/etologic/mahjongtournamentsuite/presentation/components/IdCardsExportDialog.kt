@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,8 +29,6 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Straighten
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
@@ -55,6 +54,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -62,8 +62,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardSheetLayout
 import com.etologic.mahjongtournamentsuite.domain.model.IdCardStaffCandidate
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.add_a_sheet
 import mahjongtournamentsuite.adminapp.generated.resources.add_person
@@ -145,11 +148,9 @@ private fun LabeledSlider(
     steps: Int,
     thumbText: String,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-        Text(label, modifier = Modifier.padding(start = 8.dp).width(110.dp))
-        val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
-        state.value = value
+    val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+    state.value = value
+    LabeledSetting(icon, label) {
         Slider(
             state = state,
             onValueChange = onValueChange,
@@ -157,7 +158,7 @@ private fun LabeledSlider(
             thumb = {
                 Box(
                     modifier = Modifier
-                        .height(24.dp)
+                        .heightIn(min = 24.dp)
                         .widthIn(min = 32.dp)
                         .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
                         .padding(horizontal = 8.dp),
@@ -171,6 +172,32 @@ private fun LabeledSlider(
                 }
             },
         )
+    }
+}
+
+/**
+ * A setting with its icon and its name on the left of its control. With big letters the name goes over the control, which
+ * then has the whole width: beside it, "Orientation" broke in two and the sliders had no room (UX review 12-dic-2026).
+ */
+@Composable
+private fun LabeledSetting(icon: ImageVector, label: String, control: @Composable RowScope.() -> Unit) {
+    val name: @Composable () -> Unit = {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp.withTextScale()))
+    }
+    if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                name()
+                Text(label, modifier = Modifier.padding(start = 8.dp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, content = control)
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            name()
+            Text(label, modifier = Modifier.padding(start = 8.dp).width(110.dp))
+            control()
+        }
     }
 }
 
@@ -306,9 +333,7 @@ fun IdCardsExportDialog(
                     }
                     // Orientation has its own line, with an icon and a title like the sliders above.
                     val orientation: @Composable () -> Unit = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.ScreenRotation, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Text(stringResource(Res.string.card_orientation), modifier = Modifier.padding(start = 8.dp).width(110.dp))
+                        LabeledSetting(Icons.Default.ScreenRotation, stringResource(Res.string.card_orientation)) {
                             FilledTonalIconToggleButton(
                                 checked = !layout.landscape,
                                 onCheckedChange = { applyOrientation(false) },

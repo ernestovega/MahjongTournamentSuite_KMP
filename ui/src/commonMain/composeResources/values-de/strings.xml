@@ -850,4 +850,6 @@ Die erste, die klappt, gewinnt</string>
     <string name="text_size_extra_large">Sehr groß</string>
     <string name="dropdown_more_options">%1$d von %2$d angezeigt. Suche, um den Rest zu finden.</string>
     <string name="ema_search_more_matches">Weitere Spieler passen. Gib mehr vom Namen oder der EMA-Nummer ein.</string>
+    <string name="time_input_hour">Stunde</string>
+    <string name="time_input_minute">Minute</string>
 </resources>

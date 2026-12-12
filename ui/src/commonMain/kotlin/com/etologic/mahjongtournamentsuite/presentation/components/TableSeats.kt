@@ -687,31 +687,44 @@ private fun PlaceRow(item: PlacedSeat, place: Int, onPlayerClick: (Int) -> Unit)
             .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {
+        val result: @Composable () -> Unit = {
+            SeatScore(seat.score, item.score)
+            if (seat.points.isNotBlank()) {
+                val pointsStyle = MaterialTheme.typography.labelLarge.inTextFont().emphasized()
+                if (last) {
+                    Text(tablePointsText(seat.points), style = pointsStyle, color = MaterialTheme.colorScheme.error)
+                } else {
+                    // The points on a pill of the color of the medal, as the step of the podium.
+                    Text(
+                        tablePointsText(seat.points),
+                        Modifier
+                            .background(positionColor(place), MaterialTheme.shapes.small)
+                            .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
+                        style = pointsStyle,
+                        color = MedalInk,
+                    )
+                }
+            }
+        }
+        // With big letters the score and the points go under the name: beside it the name broke in the middle of its
+        // words (UX review 12-dic-2026).
+        val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-            if (last) LastPlaceIcon(size = 28.dp) else PositionTrophy(place, size = 28.dp)
+            if (last) LastPlaceIcon(size = 28.dp.withTextScale()) else PositionTrophy(place, size = 28.dp.withTextScale())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
                 PlayerFlagAndNumber(seat.country, seat.slotId)
                 NameText(seat.name, style = MaterialTheme.typography.bodyMedium)
                 SeatExtras(seat)
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
-                SeatScore(seat.score, item.score)
-                if (seat.points.isNotBlank()) {
-                    val pointsStyle = MaterialTheme.typography.labelLarge.inTextFont().emphasized()
-                    if (last) {
-                        Text(tablePointsText(seat.points), style = pointsStyle, color = MaterialTheme.colorScheme.error)
-                    } else {
-                        // The points on a pill of the color of the medal, as the step of the podium.
-                        Text(
-                            tablePointsText(seat.points),
-                            Modifier
-                                .background(positionColor(place), MaterialTheme.shapes.small)
-                                .padding(horizontal = MtsTheme.spacing.sm, vertical = MtsTheme.spacing.xxs),
-                            style = pointsStyle,
-                            color = MedalInk,
-                        )
-                    }
+                if (bigLetters) {
+                    Row(
+                        Modifier.align(Alignment.End),
+                        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) { result() }
                 }
+            }
+            if (!bigLetters) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) { result() }
             }
         }
     }

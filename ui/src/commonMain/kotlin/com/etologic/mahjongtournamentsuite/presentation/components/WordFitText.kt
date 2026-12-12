@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -101,3 +102,10 @@ fun Modifier.wholeWidth(): Modifier = layout { measurable, constraints ->
 
 /** From this system text scale on, the screens make room for the big letters. */
 const val LARGE_TEXT_SCALE = 1.3f
+
+/**
+ * The lines of a text that holds a name with a number in it ("Madrid Open 2026"): [normal] at the usual text size, two
+ * more with big letters, so the number at its end is not hidden behind "…" (UX review 12-dic-2026).
+ */
+@Composable
+fun linesForBigText(normal: Int): Int = if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) normal + 2 else normal
