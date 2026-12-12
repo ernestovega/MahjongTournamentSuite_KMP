@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -59,6 +61,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_has
@@ -367,7 +370,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             "R${roundTable.roundId}",
             style = MaterialTheme.typography.labelLarge.emphasized(),
             color = textColor,
-            modifier = Modifier.width(32.dp),
+            modifier = Modifier.widthIn(min = 32.dp.withTextScale()),
             textAlign = TextAlign.Center,
         )
         RoundTableChip(
@@ -376,7 +379,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             now = now,
             pending = pending,
             onSelection = true,
-            modifier = Modifier.size(56.dp, 40.dp),
+            modifier = Modifier.widthIn(min = 56.dp.withTextScale()).heightIn(min = 40.dp.withTextScale()),
         )
         FlowRow(
             modifier = Modifier.weight(1f),

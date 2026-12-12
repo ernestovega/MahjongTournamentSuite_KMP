@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -1005,11 +1006,12 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                 val paidColumnWidth = headerWidth(stringResource(Res.string.reg_paid))
                                 // The last column holds only the menu, unless a shown player waits for the Assign button.
                                 val actionColumnWidth = if (orderedPlayers.any { !it.isAssigned }) TournamentPlayerActionColumnWidth else PlayersMenuColumnWidth
+                                val fontScale = LocalDensity.current.fontScale
                                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                                     // The tables of every round go beside the name when they fit, and under it when they do not.
                                     val stripBeside = !compact &&
                                         tableRounds.isNotEmpty() &&
-                                        maxWidth - playerRoundsStripWidth(tableRounds.size) - accountColumnWidth -
+                                        maxWidth - playerRoundsStripWidth(tableRounds.size, fontScale) - accountColumnWidth -
                                         (if (showPayment) paidColumnWidth + 12.dp else 0.dp) - actionColumnWidth >= PlayersRowWithoutStripMinWidth
                                     // With room to spare, Player and Tables share it in halves, so the gaps on both sides
                                     // of the tables look alike (Ernesto, 30-nov-2026).
@@ -1018,7 +1020,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     val fixedWidth = 24.dp + 40.dp + PlayersIdColumnWidth + (if (byTable) 20.dp else 0.dp) +
                                         TournamentPlayerCompactLeadingWidth + accountColumnWidth + (if (showPayment) paidColumnWidth else 0.dp) +
                                         actionColumnWidth + 12.dp * (columnCount - 1)
-                                    val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size), (maxWidth - fixedWidth) / 2)
+                                    val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size, fontScale), (maxWidth - fixedWidth) / 2)
                                     // Only the tables on a second line fold: beside the name they take no room of their own.
                                     val tablesOnSecondLine = !stripBeside && tableRounds.isNotEmpty() && orderedPlayers.isNotEmpty()
                                     Column(Modifier.fillMaxWidth()) {
@@ -1171,9 +1173,11 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                             style = MaterialTheme.typography.labelMedium.emphasized(),
                                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                             textAlign = TextAlign.End,
+                                                                            // Never cut: with a big text the word takes the room it needs
+                                                                            // and the strip starts after it (Ernesto, 2026-12-12).
                                                                             maxLines = 1,
-                                                                            overflow = TextOverflow.Ellipsis,
-                                                                            modifier = Modifier.width(stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
+                                                                            softWrap = false,
+                                                                            modifier = Modifier.widthIn(min = stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),
                                                                         )
                                                                         Spacer(Modifier.width(8.dp))
                                                                         PlayerRoundsStrip(
