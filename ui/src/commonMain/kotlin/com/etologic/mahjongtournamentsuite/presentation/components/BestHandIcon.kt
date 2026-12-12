@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsFixedColors
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -41,7 +42,8 @@ fun BestHandIcon(
 
 /**
  * The icon of the best table scores (the highest score of a player in one table): a table. Like [BestHandIcon], it is
- * gold, silver or bronze for the first three places and has the color of the content otherwise.
+ * gold, silver or bronze for the first three places and has the color of the content otherwise. With [wood] it is the
+ * wooden table of the self-draw icon, whatever the place: the icon of the ranking itself (Ernesto, 2026-12-12).
  */
 @Composable
 fun BestTableScoreIcon(
@@ -49,13 +51,18 @@ fun BestTableScoreIcon(
     size: Dp = 22.dp,
     modifier: Modifier = Modifier,
     contentDescription: String? = stringResource(Res.string.stat_best_table_score),
+    wood: Boolean = false,
 ) {
     val content = LocalContentColor.current
     Icon(
         Icons.Default.TableRestaurant,
         contentDescription = contentDescription,
         modifier = modifier.size(size.withTextScale()),
-        tint = if (place != null && place in 1..3) MtsTheme.colors.position(place, content) else content,
+        tint = when {
+            wood -> MtsFixedColors.iconTableWood
+            place != null && place in 1..3 -> MtsTheme.colors.position(place, content)
+            else -> content
+        },
     )
 }
 

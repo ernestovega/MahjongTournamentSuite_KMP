@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.People
@@ -673,7 +674,8 @@ private fun RankingKindStepper(kinds: List<RankingKind>, selected: RankingKind, 
 /**
  * The name of the shown ranking, centered on the card, with its icon just before its longest line and centered in height
  * (Ernesto, 10-dic-2026): the icon never moves the name off the center, and it stays next to it also when the name
- * takes two lines with big letters.
+ * takes two lines with big letters. A down arrow just after the longest line says that a tap opens the list of the
+ * rankings (Ernesto, 12-dic-2026), the same arrow as the other menu choices.
  */
 @Composable
 private fun RankingKindTitle(kind: RankingKind) {
@@ -690,11 +692,13 @@ private fun RankingKindTitle(kind: RankingKind) {
                 onTextLayout = { layout[0] = it },
             )
             RankingKindIcon(kind, Modifier.size(20.dp.withTextScale()).clearAndSetSemantics {})
+            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, Modifier.size(24.dp.withTextScale()), tint = MtsTheme.colors.link)
         },
         modifier = Modifier.fillMaxWidth(),
     ) { measurables, constraints ->
         val iconPlaceable = measurables[1].measure(Constraints())
-        val side = iconPlaceable.width + gap.roundToPx()
+        val arrowPlaceable = measurables[2].measure(Constraints())
+        val side = maxOf(iconPlaceable.width, arrowPlaceable.width) + gap.roundToPx()
         val width = constraints.maxWidth
         // The same room on both sides, so the name stays in the middle of the card.
         val text = measurables[0].measure(Constraints(maxWidth = (width - 2 * side).coerceAtLeast(0)))
@@ -704,17 +708,19 @@ private fun RankingKindTitle(kind: RankingKind) {
         } else {
             (0 until result.lineCount).maxOf { result.getLineRight(it) - result.getLineLeft(it) }
         }
-        val height = maxOf(text.height, iconPlaceable.height)
+        val height = maxOf(text.height, iconPlaceable.height, arrowPlaceable.height)
         layout(width, height) {
             val textX = (width - text.width) / 2
             text.place(textX, (height - text.height) / 2)
             val lineStart = textX + ((text.width - longest) / 2).toInt()
-            iconPlaceable.place(lineStart - side, (height - iconPlaceable.height) / 2)
+            val lineEnd = lineStart + longest.toInt()
+            iconPlaceable.place(lineStart - gap.roundToPx() - iconPlaceable.width, (height - iconPlaceable.height) / 2)
+            arrowPlaceable.place(lineEnd + gap.roundToPx() / 2, (height - arrowPlaceable.height) / 2)
         }
     }
 }
 
-/** The icon of a ranking, in color (Ernesto, 10-dic-2026): the colored chicken and the gold of the first place. */
+/** The icon of a ranking, in color (Ernesto, 10-dic-2026): the colored chicken, the gold of the first place and the wooden table (12-dic). */
 @Composable
 private fun RankingKindIcon(kind: RankingKind, modifier: Modifier) {
     when (kind) {
@@ -722,7 +728,7 @@ private fun RankingKindIcon(kind: RankingKind, modifier: Modifier) {
         RankingKind.TEAMS -> Icon(Icons.Default.Groups, contentDescription = null, modifier, tint = MtsTheme.colors.link)
         RankingKind.CHICKEN -> ChickenIcon(modifier = modifier)
         RankingKind.BEST -> BestHandIcon(place = 1, modifier = modifier, contentDescription = null)
-        RankingKind.TABLE_SCORE -> BestTableScoreIcon(place = 1, modifier = modifier, contentDescription = null)
+        RankingKind.TABLE_SCORE -> BestTableScoreIcon(modifier = modifier, contentDescription = null, wood = true)
         RankingKind.HAND_SCORE -> BestHandScoreIcon(place = 1, modifier = modifier, contentDescription = null)
     }
 }

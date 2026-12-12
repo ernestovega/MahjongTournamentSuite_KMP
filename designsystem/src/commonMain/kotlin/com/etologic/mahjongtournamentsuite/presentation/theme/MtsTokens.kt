@@ -240,6 +240,9 @@ object MtsFixedColors {
     /** The yellow and the shade of the palm-up hand emoji (Twemoji) of a win by discard, in its own colors (2026-12-09). */
     val palmUpHandYellow: Color = Color(0xFFFFDC5D)
     val palmUpHandShade: Color = Color(0xFFEF9645)
+
+    /** The wood of the table under the blast of the self-draw icon (icon_self_draw.xml), also the table of the best table scores ranking (Ernesto, 2026-12-12). */
+    val iconTableWood: Color = Color(0xFF795548)
 }
 
 // The palette of the domain colors, unified by Ernesto on 2026-11-13: the greens are the primary green of the theme,
