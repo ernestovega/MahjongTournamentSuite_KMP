@@ -28,7 +28,12 @@ fun signingValue(name: String): String? {
 
 android {
     namespace = "com.etologic.mahjongtournamentsuite"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    // Compose 1.13 needs the Android 37.1 APIs (AAR metadata).
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "com.etologic.mahjongtournamentsuite"

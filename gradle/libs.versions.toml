@@ -8,10 +8,11 @@ agp = "9.4.1"
 # See the published ones with: python3 scripts/versions.py status
 # MAJOR and MINOR only change by hand, when the owner decides.
 web-versionName = "1.0.739"
-admin-versionName = "1.0.687"
-admin-versionCode = "687"
+admin-versionName = "1.0.688"
+admin-versionCode = "688"
 backend-versionName = "1.0.152"
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "24"
 android-targetSdk = "36"
 androidx-activity = "1.13.0"

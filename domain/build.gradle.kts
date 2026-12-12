@@ -67,7 +67,12 @@ val generateAppVersionConstants by tasks.registering(GenerateAppVersionConstants
 kotlin {
     android {
         namespace = "com.etologic.mahjongtournamentsuite.domain"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        // Compose 1.13 needs the Android 37.1 APIs (AAR metadata).
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
