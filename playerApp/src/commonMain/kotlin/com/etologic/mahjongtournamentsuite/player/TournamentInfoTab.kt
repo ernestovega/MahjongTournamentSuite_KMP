@@ -46,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClear
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.StatGrid
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
@@ -207,7 +208,7 @@ private fun VenueButton(icon: ImageVector, label: String, description: String, o
 private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
     InfoCard(stringResource(Res.string.info_organizers), Icons.Default.Groups) {
         organizers.forEachIndexed { index, organizer ->
-            if (index > 0) MtsDivider()
+            if (index > 0) MtsSectionDivider() // The diamond reads well between the organizers (Ernesto, 2026-12-12).
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,

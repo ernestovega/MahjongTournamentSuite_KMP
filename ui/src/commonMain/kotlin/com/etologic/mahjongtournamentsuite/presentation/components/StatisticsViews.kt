@@ -150,7 +150,7 @@ fun StatSection(title: String, modifier: Modifier = Modifier, content: @Composab
             color = MtsTheme.colors.link,
             modifier = Modifier.padding(bottom = 4.dp),
         )
-        MtsDivider(color = MaterialTheme.colorScheme.primary)
+        MtsSectionDivider(color = MaterialTheme.colorScheme.primary)
         content()
     }
 }

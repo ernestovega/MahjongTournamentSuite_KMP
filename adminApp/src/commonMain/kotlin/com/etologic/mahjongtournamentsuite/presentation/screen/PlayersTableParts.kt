@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -90,9 +93,9 @@ internal fun roundTablesByPlayer(tables: List<TournamentTable>): Map<Int, List<P
 
 /**
  * The width of the strip of tables of [rounds] rounds, to know whether it fits beside the name. The cells grow with the
- * letters ([textScale], the font scale of the system, at least 1).
+ * user's [fontScale], so the round and the table are never cut with a big text (Ernesto, 2026-12-12).
  */
-internal fun playerRoundsStripWidth(rounds: Int, textScale: Float = 1f): Dp = RoundCellWidth * textScale * rounds + RoundCellGap * (rounds - 1).coerceAtLeast(0)
+internal fun playerRoundsStripWidth(rounds: Int, fontScale: Float = 1f): Dp = RoundCellWidth * fontScale.coerceAtLeast(1f) * rounds + RoundCellGap * (rounds - 1).coerceAtLeast(0)
 
 /**
  * The tables of a player, one cell per round of the tournament: the round on top and the table below. The round in
@@ -126,8 +129,11 @@ private fun PlayerRoundCell(round: Int, roundTable: PlayerRoundTable?, now: Bool
         table = roundTable?.tableId?.toString() ?: "—",
         now = now,
         pending = pending,
-        // The cell grows with the letters: at its fixed size big letters cut the round and the table (12-dic-2026).
-        modifier = Modifier.size(RoundCellWidth.withTextScale(), RoundCellHeight.withTextScale()).clearAndSetSemantics { contentDescription = description },
+        // As big as the text needs: the cells grow with the font, never the font shrinks (Ernesto, 2026-12-12).
+        modifier = Modifier
+            .widthIn(min = RoundCellWidth.withTextScale())
+            .heightIn(min = RoundCellHeight.withTextScale())
+            .clearAndSetSemantics { contentDescription = description },
     )
 }
 
@@ -158,7 +164,11 @@ internal fun RoundTableChip(caption: String, table: String, now: Boolean, pendin
         border = if (pending) BorderStroke(1.dp, colors.outlineVariant) else null,
         modifier = modifier,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Column(
+            modifier = Modifier.padding(horizontal = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
             Text(
                 caption,
                 style = MtsTheme.typography.chipCaption,

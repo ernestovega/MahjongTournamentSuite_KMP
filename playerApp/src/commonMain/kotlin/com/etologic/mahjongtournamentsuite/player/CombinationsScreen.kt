@@ -5,7 +5,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
 import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
@@ -612,7 +612,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             )
                         }
                         if (combination.examples.isNotEmpty()) {
-                            MtsDivider()
+                            MtsSectionDivider()
                             Text(
                                 stringResource(Res.string.combinations_examples),
                                 Modifier.fillMaxWidth(),

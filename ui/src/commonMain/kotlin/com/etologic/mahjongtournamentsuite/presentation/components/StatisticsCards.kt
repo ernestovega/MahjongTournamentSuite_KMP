@@ -534,7 +534,7 @@ internal fun OverviewCard(statistics: PlayerStatistics, modifier: Modifier) {
             BigNumber(stringResource(Res.string.stat_hands), if (hasHands) statistics.handsPlayed.toString() else EMPTY)
         }
         if (hasHands) {
-            MtsDivider(Modifier.padding(vertical = 8.dp))
+            MtsSectionDivider(Modifier.padding(vertical = 8.dp))
             HandOutcomes(statistics, 300.dp)
         }
     }

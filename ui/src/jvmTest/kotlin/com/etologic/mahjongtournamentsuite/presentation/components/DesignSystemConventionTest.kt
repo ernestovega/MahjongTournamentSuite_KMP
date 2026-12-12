@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
  * - A text that stands out uses `style = ....emphasized()` (or `emphasizedIf`), never its own `fontWeight`. Inside an
  *   annotated text or a text drawn on a canvas, `fontWeight = MtsEmphasizedWeight`.
  * - A text size comes from the type scale (`MaterialTheme.typography`, `MtsTheme.typography`), never a literal `12.sp`.
- * - A divider is an [MtsDivider] (the fine line with the green diamond, Ernesto 2026-12-06), never the Material
+ * - A divider is an [MtsDivider] (lists) or an [MtsSectionDivider] (sections, with the diamond), never the Material
  *   `HorizontalDivider`. It has no exceptions.
  *
  * [allowed] holds the few files with a reason of their own, each with the reason. There is no list of files "to do

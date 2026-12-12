@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -59,6 +61,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account_has
@@ -100,7 +103,6 @@ internal const val PlayerDetailTag = "player-detail"
 internal data class PlayerDetailData(
     val slot: TournamentPlayer,
     val player: Player?,
-    val countryName: String,
     /** Null in a tournament without teams. */
     val teamName: String?,
     val teammates: List<String> = emptyList(),
@@ -176,7 +178,8 @@ internal fun PlayerDetailContent(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         CountryFlag(code = player.country, width = 20.dp)
                         Text(
-                            listOf(data.countryName, "EMA ${player.emaId}").filter { it.isNotBlank() && it != "—" }.joinToString(" · "),
+                            // The flag already says the country: no name beside it (Ernesto, 2026-12-12).
+                            "EMA ${player.emaId}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -187,7 +190,12 @@ internal fun PlayerDetailContent(
                 // The account goes here, under who the player is, with no card of its own (Ernesto, 30-nov-2026).
                 if (state != SlotAccountState.NOT_ASSIGNED) {
                     // The payment beside the account, when the tournament took registrations (Ernesto, 30-nov-2026).
-                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // The payment goes under the account when both do not fit, so neither is cut with a big text (Ernesto, 2026-12-12).
+                    FlowRow(
+                        Modifier.padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         AccountPill(state)
                         data.registration?.let { PaidPill(it.paid, data.currency) }
                     }
@@ -367,7 +375,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             "R${roundTable.roundId}",
             style = MaterialTheme.typography.labelLarge.emphasized(),
             color = textColor,
-            modifier = Modifier.width(32.dp),
+            modifier = Modifier.widthIn(min = 32.dp.withTextScale()),
             textAlign = TextAlign.Center,
         )
         RoundTableChip(
@@ -376,7 +384,7 @@ private fun RoundHistoryLine(roundTable: PlayerRoundTable, now: Boolean, rivals:
             now = now,
             pending = pending,
             onSelection = true,
-            modifier = Modifier.size(56.dp, 40.dp),
+            modifier = Modifier.widthIn(min = 56.dp.withTextScale()).heightIn(min = 40.dp.withTextScale()),
         )
         FlowRow(
             modifier = Modifier.weight(1f),

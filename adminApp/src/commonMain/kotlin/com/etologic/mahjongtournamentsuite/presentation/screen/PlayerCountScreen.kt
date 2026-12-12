@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -86,6 +87,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDropdownMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
@@ -622,7 +624,7 @@ internal fun ColumnScope.ChooseContent(
         if (!during) {
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    MtsDivider()
+                    MtsSectionDivider()
                     SectionTitle(stringResource(Res.string.pc_come_title))
                     AddTables(
                         added = form.addedTables,
@@ -673,7 +675,7 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                MtsDivider()
+                MtsSectionDivider()
                 SectionTitle(stringResource(Res.string.pc_leave_people))
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))
@@ -900,7 +902,13 @@ internal fun ColumnScope.TeamsContent(
             color = if (open.isEmpty()) MtsTheme.colors.link else MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("playerCountTeamsStatus"),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        // With large text the two buttons do not fit side by side: Undo goes below instead of being squeezed into a
+        // column of single letters that stretches the row above and below "Complete the teams".
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             OutlinedButton(
                 onClick = { onFormChange(form.copy(teamMoves = PlayerCountRules.proposeTeams(players, form.chosen, form.teamMoves))) },
                 enabled = open.size >= 2,

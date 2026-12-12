@@ -47,6 +47,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
@@ -189,7 +190,7 @@ internal fun RegistrationEditDialog(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
                         )
                         if (settings.extras.isNotEmpty()) {
-                            MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+                            MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
                             RegistrationExtrasForm(
                                 fields = settings.extras,
                                 answers = extras,

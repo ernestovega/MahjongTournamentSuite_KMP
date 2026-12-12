@@ -71,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -100,7 +101,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.hand_draw
 import mahjongtournamentsuite.playerapp.generated.resources.hand_discard
 import mahjongtournamentsuite.playerapp.generated.resources.hand_paid_by
 import mahjongtournamentsuite.playerapp.generated.resources.hand_penalty
-import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick_all_pay
+import mahjongtournamentsuite.playerapp.generated.resources.hand_self_pick
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_over
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_paused
 import mahjongtournamentsuite.playerapp.generated.resources.round_clock_remaining
@@ -258,7 +259,7 @@ private fun HandHistory(
     onDetailsChange: (Boolean) -> Unit,
 ) {
     // A divider and extra space separate the list from the players and the buttons above.
-    MtsDivider(Modifier.padding(top = MtsTheme.spacing.lg))
+    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg))
     val title: @Composable () -> Unit = {
         Text(
             stringResource(Res.string.stat_hands),
@@ -553,8 +554,8 @@ private fun WinTypePill(selfDraw: Boolean) {
         // A self-draw shows the explosion, the same as in the dialogs of a hand (Ernesto, 2026-11-25).
         if (selfDraw) SelfDrawIcon(18.dp) else Icon(HandKind.DRAW.icon(), contentDescription = null, Modifier.size(18.dp.withTextScale()), tint = accent)
         Text(
-            // A self-draw says who pays: all the others (UX review for older players, 5-dic-2026).
-            stringResource(if (selfDraw) Res.string.hand_self_pick_all_pay else Res.string.hand_draw),
+            // Only "Self-draw": everyone knows the others pay (Ernesto, 2026-12-12).
+            stringResource(if (selfDraw) Res.string.hand_self_pick else Res.string.hand_draw),
             // The text font, as the player who discarded: the decorative font looked too heavy here (Ernesto, 2026-11-25).
             // Not bold, as "Paid" (Ernesto, 9-dic-2026).
             style = MaterialTheme.typography.bodyMedium.inTextFont(),

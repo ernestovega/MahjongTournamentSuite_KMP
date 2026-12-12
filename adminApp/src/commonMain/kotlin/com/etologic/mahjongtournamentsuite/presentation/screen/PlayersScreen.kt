@@ -701,7 +701,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
         return PlayerDetailData(
             slot = slot,
             player = assigned,
-            countryName = assigned?.country?.trim()?.uppercase()?.takeUnless { it == "EU" || it.isEmpty() }?.let { countryNameOf(it, countries) }.orEmpty(),
             teamName = if (isTeamsTournament) teamNamesById[slot.team]?.ifBlank { null } ?: teamLabel(slot.team) else null,
             teammates = if (isTeamsTournament) players.filter { it.team == slot.team && it.id != slot.id && it.isAssigned }.map(nameOfSlot) else emptyList(),
             registration = assigned?.emaId?.let { emaId -> registrations?.registrations?.firstOrNull { it.emaId == emaId } },
@@ -1004,11 +1003,12 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                 val paidColumnWidth = headerWidth(stringResource(Res.string.reg_paid))
                                 // The last column holds only the menu, unless a shown player waits for the Assign button.
                                 val actionColumnWidth = if (orderedPlayers.any { !it.isAssigned }) TournamentPlayerActionColumnWidth else PlayersMenuColumnWidth
+                                val fontScale = LocalDensity.current.fontScale
                                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                                     // The tables of every round go beside the name when they fit, and under it when they do not.
                                     val stripBeside = !compact &&
                                         tableRounds.isNotEmpty() &&
-                                        maxWidth - playerRoundsStripWidth(tableRounds.size, LocalDensity.current.fontScale.coerceAtLeast(1f)) - accountColumnWidth -
+                                        maxWidth - playerRoundsStripWidth(tableRounds.size, fontScale) - accountColumnWidth -
                                         (if (showPayment) paidColumnWidth + 12.dp else 0.dp) - actionColumnWidth >= PlayersRowWithoutStripMinWidth
                                     // With room to spare, Player and Tables share it in halves, so the gaps on both sides
                                     // of the tables look alike (Ernesto, 30-nov-2026).
@@ -1017,7 +1017,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     val fixedWidth = 24.dp + 40.dp + PlayersIdColumnWidth + (if (byTable) 20.dp else 0.dp) +
                                         TournamentPlayerCompactLeadingWidth + accountColumnWidth + (if (showPayment) paidColumnWidth else 0.dp) +
                                         actionColumnWidth + 12.dp * (columnCount - 1)
-                                    val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size, LocalDensity.current.fontScale.coerceAtLeast(1f)), (maxWidth - fixedWidth) / 2)
+                                    val tablesColumnWidth = maxOf(playerRoundsStripWidth(tableRounds.size, fontScale), (maxWidth - fixedWidth) / 2)
                                     // Only the tables on a second line fold: beside the name they take no room of their own.
                                     val tablesOnSecondLine = !stripBeside && tableRounds.isNotEmpty() && orderedPlayers.isNotEmpty()
                                     Column(Modifier.fillMaxWidth()) {
@@ -1170,8 +1170,8 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                             style = MaterialTheme.typography.labelMedium.emphasized(),
                                                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                                             textAlign = TextAlign.End,
-                                                                            // The word is always whole: with big letters it takes more than the
-                                                                            // start of the strip, and the strip scrolls in what is left.
+                                                                            // Never cut: with a big text the word takes the room it needs
+                                                                            // and the strip starts after it (Ernesto, 2026-12-12).
                                                                             maxLines = 1,
                                                                             softWrap = false,
                                                                             modifier = Modifier.widthIn(min = stripStart - 8.dp).padding(start = 8.dp, end = 8.dp),

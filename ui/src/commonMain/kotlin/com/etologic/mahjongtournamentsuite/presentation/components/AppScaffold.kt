@@ -211,9 +211,6 @@ fun AppScaffold(
                             }
                         }
 
-                        // The bar grows with big letters: at its fixed 64 dp a title with a subtitle got cut at the
-                        // top and the bottom from 150 % on (UX review, 12-dic-2026).
-                        val barHeight = topBarHeight(hasSubtitle = subtitle != null || subtitleContent != null)
                         val colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MtsTheme.colors.header,
                             titleContentColor = MtsTheme.colors.onHeader,
@@ -221,6 +218,8 @@ fun AppScaffold(
                             actionIconContentColor = MtsTheme.colors.onHeaderMuted,
                         )
 
+                        // With a big text the bar grows, so the title is never cut at the bottom (Ernesto, 2026-12-12).
+                        val barHeight = topBarHeight(hasSubtitle = shownSubtitle != null || subtitleContent != null)
                         when {
                             compact -> {
                                 // On a phone the bar never has more than two icons: one at the left and one at the right.
@@ -351,12 +350,44 @@ private fun AdminAppLabel() {
     Box(modifier = Modifier.padding(vertical = 1.dp)) {
         Text(
             text = ADMIN_LABEL,
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp, letterSpacing = 0.8.sp).emphasized(),
+            style = adminLabelStyle(),
             color = MtsTheme.colors.onHeader,
             maxLines = 1,
         )
     }
 }
+
+@Composable
+private fun adminLabelStyle(): TextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp, letterSpacing = 0.8.sp).emphasized()
+
+/**
+ * The height of the top bar: the usual one, or more when the user made the text bigger, so the ADMIN label, the title
+ * and the subtitle fit with their margins (Ernesto, 2026-12-12). The texts are measured, never shrunk.
+ */
+@Composable
+private fun topBarHeight(hasSubtitle: Boolean): Dp {
+    val density = LocalDensity.current
+    if (density.fontScale <= 1f) return TopAppBarDefaults.TopAppBarExpandedHeight
+    val measurer = rememberTextMeasurer()
+    val titleStyle = MaterialTheme.typography.titleLarge
+    val subtitleStyle = MaterialTheme.typography.bodySmall
+    val labelStyle = adminLabelStyle()
+    val admin = LocalMtsAdminApp.current
+    val subtitleGap = MtsTheme.spacing.xxs
+    val needed = remember(density, titleStyle, subtitleStyle, labelStyle, admin, hasSubtitle, subtitleGap) {
+        fun heightOf(style: TextStyle) = measurer.measure("Ág", style, maxLines = 1, softWrap = false).size.height
+        with(density) {
+            var total = heightOf(titleStyle) + (TopBarTextMargin * 2).roundToPx()
+            if (hasSubtitle) total += heightOf(subtitleStyle) + subtitleGap.roundToPx()
+            if (admin) total += heightOf(labelStyle) + (2.dp + AdminLabelGap).roundToPx()
+            total.toDp()
+        }
+    }
+    return maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, needed)
+}
+
+/** The space kept above and below the texts of a top bar that grew with a big text. */
+private val TopBarTextMargin = 6.dp
 
 /** The same word in every language, like the name of a role. */
 private const val ADMIN_LABEL = "ADMIN"
@@ -380,12 +411,11 @@ private fun AdminTitleLayout(label: @Composable () -> Unit, title: @Composable (
         val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
         val labelPlaceable = labelMeasurables.first().measure(loose)
         val titlePlaceable = titleMeasurables.first().measure(loose)
-        val labelGap = AdminLabelGap.roundToPx()
-        // With big letters the label, the title and the subtitle need more than 64 dp: the bar grows (topBarHeight)
-        // and so does this, so the subtitle is never cut at the bottom (UX audit, 12-dic-2026).
-        val needed = labelPlaceable.height + labelGap + titlePlaceable.height
-        val height = maxOf(AdminTitleHeight.roundToPx(), needed).coerceAtMost(constraints.maxHeight)
+        // As tall as the bar, which grows with a big text, so the title is never cut (Ernesto, 2026-12-12).
+        val height = maxOf(AdminTitleHeight.roundToPx(), labelPlaceable.height + AdminLabelGap.roundToPx() + titlePlaceable.height)
+            .coerceAtMost(constraints.maxHeight)
         // The label, the gap and the title centered together in the bar, as before: only the label moves.
+        val labelGap = AdminLabelGap.roundToPx()
         val titleY = ((height - labelPlaceable.height - labelGap - titlePlaceable.height) / 2).coerceAtLeast(0) + labelPlaceable.height + labelGap
         // The top of the capital letters of the title, inside the title. Without it, the top of the title.
         val capTop = titlePlaceable[TitleCapTop].takeIf { it != AlignmentLine.Unspecified } ?: 0
@@ -400,24 +430,6 @@ private fun AdminTitleLayout(label: @Composable () -> Unit, title: @Composable (
 
 /** The top of the capital letters of the top bar title, measured from its baseline. */
 private val TitleCapTop = HorizontalAlignmentLine { a, b -> minOf(a, b) }
-
-/**
- * The height of the top bar: the Material 64 dp, or more when the letters are big enough that the title, and the
- * subtitle under it, need more room. The title line is about 28 dp and the subtitle line 18 dp at the normal size.
- */
-@Composable
-private fun topBarHeight(hasSubtitle: Boolean): Dp {
-    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    val text = if (hasSubtitle) 48.dp else 28.dp
-    // The ADMIN label of the admin app goes above the title (12 dp of line and 2 of padding) and grows with it. At the
-    // normal size the three fit the 64 dp of Material, as always; with big letters the subtitle was cut (12-dic-2026).
-    val needed = when {
-        !LocalMtsAdminApp.current -> text * scale + 16.dp
-        hasSubtitle -> (text + 18.dp) * scale - 2.dp
-        else -> (text + 14.dp) * scale + 6.dp
-    }
-    return maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, needed)
-}
 
 /** The height of the capital letters of the title font, in parts of its size. */
 private const val TitleCapHeightRatio = 0.77f

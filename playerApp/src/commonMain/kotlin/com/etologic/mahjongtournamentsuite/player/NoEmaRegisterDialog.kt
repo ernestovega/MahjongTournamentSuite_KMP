@@ -44,7 +44,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaul
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
@@ -151,7 +151,7 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                     )
                     FederationNotice(settings?.closesOn)
                     if (fields.isNotEmpty()) {
-                        MtsDivider()
+                        MtsSectionDivider()
                         RegistrationExtrasForm(fields, extras, { extras = it }, settings?.currency.orEmpty(), enabled = !busy)
                     }
                     FoodFields(food, { food = it }, consent, { consent = it }, toProfile = accountEmail != null)
