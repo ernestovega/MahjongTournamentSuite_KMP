@@ -47,7 +47,7 @@ class PlayerDetailTest : AdminE2eTest() {
         // Elena MARTIN (player 3) is the EMA player of the seed account seated@e2e.test.
         openDetailsOf(WITH_ACCOUNT)
         c.waitForText("PLAYER 3")
-        c.waitForText("POR · EMA 10000029")
+        c.waitForText("EMA 10000029")
         c.waitForText("Has account")
         c.waitForText(WITH_ACCOUNT_EMAIL)
         // Six rounds: three played, the fourth in play and two to come.

@@ -2,6 +2,7 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -29,7 +30,7 @@ class EmaPlayersTest : AdminE2eTest() {
 
     /** Opens the details of the player [name] after a search of [emaId]: the search field holds the number too. */
     private fun openPlayer(emaId: String, name: String) {
-        c.field("Search").performTextInputText(emaId)
+        c.onNode(hasTestTag("admin-search")).performTextInputText(emaId)
         c.waitForText("1 player ·", substring = true)
         c.onAllNodes(hasText(name, substring = true) and hasClickAction() and !hasSetTextAction()).onFirst().performClick()
         c.waitForText("EMA number")
@@ -83,7 +84,7 @@ class EmaPlayersTest : AdminE2eTest() {
         c.clickButton("Create")
         c.waitUntil(timeoutMillis = 30_000) { Registry.exists(emaId) }
         c.waitForNoText("First name")
-        c.field("Search").performTextInputText(emaId)
+        c.onNode(hasTestTag("admin-search")).performTextInputText(emaId)
         c.waitForText("ZETA TESTER", substring = true)
         check(Registry.player(emaId).getString("country") == "ESP")
     }
@@ -134,7 +135,7 @@ class EmaPlayersTest : AdminE2eTest() {
     fun aPlayerWithoutResultsIsDeletedForGood() = e2e {
         val emaId = Registry.create("Zeta", "GONE")
         openEmaPlayers()
-        c.field("Search").performTextInputText(emaId)
+        c.onNode(hasTestTag("admin-search")).performTextInputText(emaId)
         c.waitForText("1 player ·", substring = true)
         c.clickButton("Select all shown (1)")
         c.clickButton("Delete players (1)")
@@ -149,7 +150,7 @@ class EmaPlayersTest : AdminE2eTest() {
     @Test
     fun aPlayerWithResultsWouldBeDeactivatedAndCancelKeepsIt() = e2e {
         openEmaPlayers()
-        c.field("Search").performTextInputText("10000119")
+        c.onNode(hasTestTag("admin-search")).performTextInputText("10000119")
         c.waitForText("1 player ·", substring = true)
         c.clickButton("Select all shown (1)")
         c.clickButton("Delete players (1)")

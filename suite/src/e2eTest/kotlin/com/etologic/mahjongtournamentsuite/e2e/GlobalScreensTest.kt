@@ -4,6 +4,7 @@ package com.etologic.mahjongtournamentsuite.e2e
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -91,7 +92,7 @@ class GlobalScreensTest : AdminE2eTest() {
         start(E2eAccounts.ADMIN)
         c.clickButton("EMA players")
         c.waitForText("160 players · 8 countries")
-        c.field("Search").performTextInputText("10000119")
+        c.onNode(hasTestTag("admin-search")).performTextInputText("10000119")
         c.waitForText("CARMEN ALVAREZ")
         c.assertNoText("ANA ALVAREZ")
     }
