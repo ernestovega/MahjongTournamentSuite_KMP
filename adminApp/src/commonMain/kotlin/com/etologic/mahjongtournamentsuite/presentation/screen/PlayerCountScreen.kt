@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -901,7 +902,13 @@ internal fun ColumnScope.TeamsContent(
             color = if (open.isEmpty()) MtsTheme.colors.link else MaterialTheme.colorScheme.error,
             modifier = Modifier.testTag("playerCountTeamsStatus"),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        // With large text the two buttons do not fit side by side: Undo goes below instead of being squeezed into a
+        // column of single letters that stretches the row above and below "Complete the teams".
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             OutlinedButton(
                 onClick = { onFormChange(form.copy(teamMoves = PlayerCountRules.proposeTeams(players, form.chosen, form.teamMoves))) },
                 enabled = open.size >= 2,
