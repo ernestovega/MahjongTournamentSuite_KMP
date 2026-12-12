@@ -474,6 +474,7 @@ internal fun RoundControlContent(
                     }
                 }
                 // The rounds stay on top while the rest scrolls.
+                val noticeAboveRounds = showTables && (finishedOpenTables.isNotEmpty() || state.tournament?.hideResultsFromRound != null)
                 if (!embedded) {
                     RoundStrip(
                         numRounds = state.numRounds,
@@ -482,7 +483,9 @@ internal fun RoundControlContent(
                         allTables = allTables,
                         openTablesByRound = if (showTables) finishedOpenTables.groupingBy { it.roundId }.eachCount() else emptyMap(),
                         contentPadding = PaddingValues(horizontal = side),
-                        modifier = Modifier.padding(top = MtsTheme.spacing.md),
+                        // Right under the top bar the 48dp touch line of the chips is enough air (Ernesto,
+                        // 2026-12-12: too much space between the top bar and the rounds). Under a notice, the usual gap.
+                        modifier = Modifier.padding(top = if (noticeAboveRounds) MtsTheme.spacing.md else 0.dp),
                         onSelect = controller::selectRound,
                     )
                 }
