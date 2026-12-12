@@ -115,8 +115,9 @@ data class MtsLevelColors(val fill: Color, val rim: Color, val content: Color)
 /**
  * The colors of the ways a hand ends, in the rings, the legends and the lines of the stats. Solid colors, dark enough
  * for white text on every sector of a ring (Ernesto, 2026-12-11: all the numbers of a chart white, none black), and the
- * same in both themes. In each family the way by discard is the lightest, the way by self-draw darker (the green of the
- * top bar) and the total the darkest.
+ * same in both themes. In each family the way by discard is the lightest and the way by self-draw darker. Ernesto chose
+ * on 2026-12-12 the greens of the tournament ring: discard the brand green, self-draw the dark green that the old
+ * dark theme had (227252), drawn the green grey 6F8078.
  */
 @Immutable
 data class MtsOutcomeColors(
@@ -261,7 +262,7 @@ private val LevelColorsByLevel = listOf(
 private val HandOutcomeColors = MtsOutcomeColors(
     won = MahjongGreenDarker,
     wonByDiscard = MahjongGreen,
-    wonBySelfDraw = MahjongGreenDark,
+    wonBySelfDraw = Color(0xFF227252),
     lost = Color(0xFFA62B2B),
     lostByDealIn = Color(0xFFFA6868),
     lostToSelfDraw = Color(0xFFD23F3F),
