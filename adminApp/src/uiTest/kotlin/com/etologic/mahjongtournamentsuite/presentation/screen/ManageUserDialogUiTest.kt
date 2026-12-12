@@ -1,9 +1,12 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -17,9 +20,13 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
@@ -293,6 +300,30 @@ class ManageUserDialogUiTest {
         onNodeWithTag("user-ema-search").assertExists()
         assertEquals(0, onAllNodesWithTag("ema-picked").fetchSemanticsNodes().size)
         assertEquals(0, host.saved.size)
+    }
+
+    @Test
+    fun theEmaSearchPicksWithTheKeyboard() = runComposeUiTest {
+        // Ernesto 12-dic: in Add account no suggestion could be picked with the arrows or Tab.
+        show()
+        onNodeWithTag("user-ema-search").performTextInput("a")
+        waitForIdle()
+        onNodeWithTag("user-ema-search").requestFocus()
+        onNodeWithTag("user-ema-search").performKeyInput { pressKey(Key.DirectionDown) }
+        onNodeWithTag("ema-suggestion-${ana.emaId}").assertIsFocused()
+        onNodeWithTag("ema-suggestion-${ana.emaId}").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+        onNode(hasTestTag("ema-picked") and hasAnyDescendant(hasText("01000001", substring = true))).assertExists()
+    }
+
+    @Test
+    fun theEmaSearchPicksWithAMouseClick() = runComposeUiTest {
+        show()
+        onNodeWithTag("user-ema-search").performTextInput("ana")
+        waitForIdle()
+        onNodeWithTag("ema-suggestion-${ana.emaId}").performScrollTo().performMouseInput { click() }
+        waitForIdle()
+        onNode(hasTestTag("ema-picked") and hasAnyDescendant(hasText("01000001", substring = true))).assertExists()
     }
 
     @Test

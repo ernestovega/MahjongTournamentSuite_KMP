@@ -1,0 +1,162 @@
+package com.etologic.mahjongtournamentsuite.presentation.components
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
+import com.etologic.mahjongtournamentsuite.domain.model.Player
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * Picking a suggestion of the shared EMA search with the mouse, a finger and the keyboard (Ernesto, 2026-12-12: in
+ * Admin > Add account no suggestion could be picked with the mouse, the arrows or Tab). The field is shared by every
+ * EMA number field: the account editor, the registrations of Player and Admin and the places of a tournament.
+ */
+@OptIn(ExperimentalTestApi::class)
+class EmaPlayerSearchPickUiTest {
+    private val victor = Player(emaId = "10990053", firstName = "Víctor", lastName = "González Fuente", country = "ES")
+    private val vicky = Player(emaId = "09990202", firstName = "Vicky", lastName = "Ma", country = "SE")
+    private val viktor = Player(emaId = "11000034", firstName = "Viktor", lastName = "Tiberg", country = "SE")
+    private val picked = mutableListOf<String>()
+
+    private fun ComposeUiTest.show(query: String = "vi", taken: Set<String> = emptySet()) = setContent {
+        var text by mutableStateOf(query)
+        MtsTheme(useDarkTheme = false) {
+            EmaPlayerSearchField(
+                query = text,
+                onQueryChange = { text = it },
+                players = listOf(victor, vicky, viktor),
+                onPick = { picked += it.emaId },
+                noMatchesText = "Nobody",
+                unavailableReason = { if (it.emaId in taken) "Used by someone@example.test" else null },
+            )
+        }
+    }
+
+    private fun ComposeUiTest.key(tag: String, key: Key) = onNodeWithTag(tag).performKeyInput { pressKey(key) }
+
+    @Test
+    fun aMouseClickOnASuggestionPicksIt() = runComposeUiTest {
+        show()
+        onNodeWithTag("ema-suggestion-09990202").performMouseInput { click() }
+
+        assertEquals(listOf("09990202"), picked)
+    }
+
+    @Test
+    fun aTapOnASuggestionPicksIt() = runComposeUiTest {
+        show()
+        onNodeWithTag("ema-suggestion-11000034").assertHasClickAction().performClick()
+
+        assertEquals(listOf("11000034"), picked)
+    }
+
+    @Test
+    fun downGoesToTheSuggestionsAndEnterPicksTheFocusedOne() = runComposeUiTest {
+        show()
+        onNodeWithTag("ema-search").requestFocus()
+        key("ema-search", Key.DirectionDown)
+        onNodeWithTag("ema-suggestion-10990053").assertIsFocused()
+        key("ema-suggestion-10990053", Key.DirectionDown)
+        onNodeWithTag("ema-suggestion-09990202").assertIsFocused()
+        key("ema-suggestion-09990202", Key.Enter)
+
+        assertEquals(listOf("09990202"), picked)
+    }
+
+    @Test
+    fun upFromTheFirstSuggestionGoesBackToTheField() = runComposeUiTest {
+        show()
+        onNodeWithTag("ema-search").requestFocus()
+        key("ema-search", Key.DirectionDown)
+        key("ema-suggestion-10990053", Key.DirectionDown)
+        key("ema-suggestion-09990202", Key.DirectionUp)
+        onNodeWithTag("ema-suggestion-10990053").assertIsFocused()
+        key("ema-suggestion-10990053", Key.DirectionUp)
+        onNodeWithTag("ema-search").assertIsFocused()
+    }
+
+    @Test
+    fun downOnTheLastSuggestionStaysThere() = runComposeUiTest {
+        show()
+        onNodeWithTag("ema-search").requestFocus()
+        key("ema-search", Key.DirectionDown)
+        key("ema-suggestion-10990053", Key.DirectionDown)
+        key("ema-suggestion-09990202", Key.DirectionDown)
+        key("ema-suggestion-11000034", Key.DirectionDown)
+        onNodeWithTag("ema-suggestion-11000034").assertIsFocused()
+    }
+
+    @Test
+    fun tabGoesToTheFirstSuggestionAndSpacePicksIt() = runComposeUiTest {
+        show()
+        onNodeWithTag("ema-search").requestFocus()
+        key("ema-search", Key.Tab)
+        onNodeWithTag("ema-suggestion-10990053").assertIsFocused()
+        key("ema-suggestion-10990053", Key.Spacebar)
+
+        assertEquals(listOf("10990053"), picked)
+    }
+
+    @Test
+    fun shiftTabLeavesTheFieldBackwardsInsteadOfGoingToTheSuggestions() = runComposeUiTest {
+        show()
+        onNodeWithTag("ema-search").requestFocus()
+        onNodeWithTag("ema-search").performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
+
+        onNodeWithTag("ema-suggestion-10990053").assertIsNotFocused()
+        assertEquals(emptyList(), picked)
+    }
+
+    @Test
+    fun theKeyboardSkipsPlayersThatCantBePicked() = runComposeUiTest {
+        show(taken = setOf("10990053"))
+        onNodeWithTag("ema-search").requestFocus()
+        key("ema-search", Key.DirectionDown)
+        onNodeWithTag("ema-suggestion-09990202").assertIsFocused()
+        key("ema-suggestion-09990202", Key.DirectionUp)
+        onNodeWithTag("ema-search").assertIsFocused()
+        key("ema-search", Key.Enter)
+
+        assertEquals(listOf("09990202"), picked)
+    }
+
+    @Test
+    fun aPlayerThatCantBePickedShowsWhyAndIgnoresClicks() = runComposeUiTest {
+        show(taken = setOf("10990053"))
+        onNodeWithText("Used by someone@example.test").assertExists()
+        onNodeWithTag("ema-suggestion-10990053").assertIsNotEnabled()
+        onNodeWithTag("ema-suggestion-10990053").performMouseInput { click() }
+
+        assertEquals(emptyList(), picked)
+    }
+
+    @Test
+    fun whenNobodyCanBePickedTheKeysLeaveTheFieldAlone() = runComposeUiTest {
+        show(taken = setOf("10990053", "09990202", "11000034"))
+        onNodeWithTag("ema-search").requestFocus()
+        key("ema-search", Key.DirectionDown)
+        key("ema-search", Key.Enter)
+
+        onNodeWithTag("ema-search").assertIsFocused()
+        assertEquals(emptyList(), picked)
+    }
+}

@@ -1,25 +1,36 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,11 +63,16 @@ fun searchEmaPlayers(players: List<Player>, query: String, limit: Int = EMA_SEAR
 
 /**
  * A search field that suggests EMA players while the person types their name or number, below the field.
- * Tapping a suggestion, or Enter for the first one, picks it. Every field of an EMA number shares it: the
- * registration dialogs, the account editor and the places of a tournament.
+ * Every field of an EMA number shares it: the registration dialogs, the account editor and the places of a tournament.
  *
- * [unavailableReason] greys out a player that can't be picked, with the reason below its name (for example,
- * another account already has it).
+ * Picking works with the mouse, a finger and the keyboard (Ernesto, 2026-12-12):
+ * - a click or a tap on a suggestion picks it;
+ * - Enter in the field picks the first player that can be picked;
+ * - Down (or Tab) goes from the field to the suggestions, Up and Down move between them, Up from the first one goes
+ *   back to the field, and Enter or Space on a suggestion picks it.
+ *
+ * [unavailableReason] greys out a player that can't be picked, with a block icon and the reason below its name (for
+ * example, another account already has it). The keyboard skips those players.
  */
 @Composable
 fun EmaPlayerSearchField(
@@ -76,8 +92,16 @@ fun EmaPlayerSearchField(
 ) {
     val matches = if (query.isBlank()) emptyList() else searchEmaPlayers(players, query)
     val reasons = matches.map { unavailableReason(it) }
-    val firstAvailable = matches.indices.firstOrNull { reasons[it] == null }?.let(matches::get)
+    val available = matches.indices.filter { reasons[it] == null }
+    val firstAvailable = available.firstOrNull()?.let(matches::get)
     val trackPick = rememberEmaPickTracking()
+    val fieldFocus = focusRequester ?: remember { FocusRequester() }
+    val rowFocus = remember { mutableMapOf<String, FocusRequester>() }
+    fun rowRequester(player: Player) = rowFocus.getOrPut(player.emaId) { FocusRequester() }
+    fun focusRow(index: Int?): Boolean {
+        if (index == null) return false
+        return runCatching { rowRequester(matches[index]).requestFocus() }.isSuccess
+    }
     Column(modifier) {
         // Inside FieldTitlesAbove the label is a title above the field, as in the forms.
         MtsOutlinedTextField(
@@ -91,16 +115,22 @@ fun EmaPlayerSearchField(
             modifier = Modifier.fillMaxWidth(),
             // The focus, the keys and the tag go on the field itself, also when its title is above it.
             fieldModifier = Modifier
-                .let { if (focusRequester != null) it.focusRequester(focusRequester) else it }
-                // Enter picks the first player that can be picked, so a keyboard needs no mouse.
+                .focusRequester(fieldFocus)
                 .onPreviewKeyEvent { event ->
-                    val enter = event.key == Key.Enter || event.key == Key.NumPadEnter
-                    if (enter && event.type == KeyEventType.KeyDown && enabled && firstAvailable != null) {
-                        trackPick(TelemetryEmaPick.ENTER)
-                        onPick(firstAvailable)
-                        true
-                    } else {
-                        false
+                    if (event.type != KeyEventType.KeyDown || !enabled) return@onPreviewKeyEvent false
+                    when (event.key) {
+                        // Enter picks the first player that can be picked, so a keyboard needs no mouse.
+                        Key.Enter, Key.NumPadEnter -> if (firstAvailable != null) {
+                            trackPick(TelemetryEmaPick.ENTER)
+                            onPick(firstAvailable)
+                            true
+                        } else {
+                            false
+                        }
+                        // Down and Tab go on to the first suggestion that can be picked.
+                        Key.DirectionDown -> focusRow(available.firstOrNull())
+                        Key.Tab -> !event.isShiftPressed && focusRow(available.firstOrNull())
+                        else -> false
                     }
                 }
                 .testTag(fieldTag),
@@ -109,13 +139,36 @@ fun EmaPlayerSearchField(
             Column(Modifier.heightIn(max = 280.dp).testTag("ema-search-suggestions")) {
                 matches.forEachIndexed { index, player ->
                     val reason = reasons[index]
+                    val pickable = enabled && reason == null
+                    val position = available.indexOf(index)
+                    val interaction = remember(player.emaId) { MutableInteractionSource() }
+                    val focused by interaction.collectIsFocusedAsState()
+                    val pick = {
+                        trackPick(TelemetryEmaPick.SUGGESTION)
+                        onPick(player)
+                    }
                     Row(
                         Modifier.fillMaxWidth()
-                            .clickable(enabled = enabled && reason == null) {
-                                trackPick(TelemetryEmaPick.SUGGESTION)
-                                onPick(player)
+                            .then(if (reason == null) Modifier.focusRequester(rowRequester(player)) else Modifier)
+                            .focusRing(focused, MaterialTheme.shapes.small)
+                            .onPreviewKeyEvent { event ->
+                                if (event.type != KeyEventType.KeyDown || !pickable) return@onPreviewKeyEvent false
+                                when (event.key) {
+                                    Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
+                                        pick()
+                                        true
+                                    }
+                                    Key.DirectionDown -> focusRow(available.getOrNull(position + 1)) || true
+                                    Key.DirectionUp -> if (position > 0) {
+                                        focusRow(available[position - 1])
+                                    } else {
+                                        runCatching { fieldFocus.requestFocus() }.isSuccess
+                                    }
+                                    else -> false
+                                }
                             }
-                            .padding(vertical = 8.dp)
+                            .clickable(enabled = pickable, interactionSource = interaction, indication = LocalIndication.current) { pick() }
+                            .padding(vertical = 8.dp, horizontal = 4.dp)
                             .testTag("ema-suggestion-${player.emaId}"),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -124,12 +177,20 @@ fun EmaPlayerSearchField(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 player.displayName.ifBlank { player.emaId },
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                color = if (reason == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (reason == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                             )
                             if (reason != null) {
-                                Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(
+                                        Icons.Default.Block,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(with(LocalDensity.current) { MaterialTheme.typography.bodySmall.fontSize.toDp() }),
+                                    )
+                                    Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
                         Text(player.emaId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
