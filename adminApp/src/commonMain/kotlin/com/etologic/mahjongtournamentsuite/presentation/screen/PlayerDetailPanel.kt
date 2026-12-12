@@ -176,7 +176,7 @@ internal fun PlayerDetailContent(
                 )
                 if (player != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        CountryFlag(code = player.country, width = 20.dp.withTextScale())
+                        CountryFlag(code = player.country, width = 20.dp)
                         Text(
                             // The flag already says the country: no name beside it (Ernesto, 2026-12-12).
                             "EMA ${player.emaId}",
