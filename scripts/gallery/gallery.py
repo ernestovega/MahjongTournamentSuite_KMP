@@ -340,7 +340,12 @@ def command_build(args):
             if found.get(oid) is None:
                 sys.exit(f"Image {oid} could not be downloaded.")
             shutil.copyfile(found[oid], out / "img" / f"{oid}.png")
-            dims[oid] = make_thumb(found[oid], out / THUMB_DIR / f"{oid}.webp")
+            try:
+                dims[oid] = make_thumb(found[oid], out / THUMB_DIR / f"{oid}.webp")
+            except Exception as error:  # noqa: BLE001 - one bad image must not stop the gallery
+                # An old commit can hold a file that is not a picture (a Git LFS pointer committed as its own
+                # content, 12-dic-2026). The gallery shows it without a thumbnail instead of failing.
+                log(f"Image {oid} is not a picture ({error}); it gets no thumbnail.")
 
     manifest = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
