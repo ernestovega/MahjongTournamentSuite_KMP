@@ -2,6 +2,7 @@
 
 package com.etologic.mahjongtournamentsuite.e2e
 
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import kotlin.test.Test
 
@@ -72,7 +73,7 @@ class AccountsAndEmaPlayersTest : AdminE2eTest() {
         start(E2eAccounts.ADMIN)
         c.clickButton("EMA players")
         c.waitForText("160 players · 8 countries")
-        c.field("Search").performTextInputText("10000119")
+        c.onNode(hasTestTag("admin-search")).performTextInputText("10000119")
         c.clickButton("CARMEN ALVAREZ")
         c.clickButton("Edit")
         c.waitForText("Edit player")
