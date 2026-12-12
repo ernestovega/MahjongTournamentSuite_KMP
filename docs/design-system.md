@@ -72,7 +72,8 @@ In `designsystem/.../presentation/components`:
 | `ButtonText` | The text of a button, drawn in capitals. Screen readers and tests get the text as written. |
 | `MtsCard`, `MtsCardStyle`, `MtsCardDefaults` | The one card of the suite (see "One card, one notice, one bold"). |
 | `MtsNotice`, `MtsNoticeTone` | A notice in a colored box: icon, text and an optional button (info, neutral, warning, error). |
-| `MtsDivider` | The one divider: a fine line that fades toward its ends, with a small green diamond and two dots in the middle. |
+| `MtsDivider` | The divider of lists, table rows, menus and the lines of a card: one continuous fine line that fades only at its ends. |
+| `MtsSectionDivider` | The divider between sections, where it is decoration: a fine line that fades toward its ends, with a small green diamond and two dots in the middle. Never between the items of a list (Ernesto, 2026-12-12). |
 | `MtsCornerRibbon`, `mtsCornerRibbonSize` | A ribbon across the top right corner of a card (the mark of an own tournament): folds, soft shadow, two fine white lines. |
 | `Modifier.tileEdge` | The edge of a mahjong tile under a `Raised` card: ivory body (the card color in dark mode) and the green back, no shadow. |
 
@@ -116,7 +117,7 @@ Now:
   `fontWeight` or a literal `.sp` outside the design system. Its short `allowed` list holds the screens projected in
   the room or drawn into a shared image, the charts, the toasts and the fitted texts, each with its reason. There is no
   list of files "to do later". A text never shrinks below the size the user chose (Ernesto, 2026-12-06): a number uses `FitNumber` (one line, never cut), a name `NameText` (two lines, «…» at the end of the second). An icon, a wind or a flag beside a text takes its size with `Dp.withTextScale()`. The number, the wind and the flag of a player go as tags on the top edge of its card with `EdgeTagged`/`EdgeTag` (ui), so the name keeps the whole width.
-- **Dividers**: `MtsDivider`, never the Material `HorizontalDivider` (`DesignSystemConventionTest`, no exceptions).
+- **Dividers**: `MtsDivider` between items of a list, `MtsSectionDivider` (with the diamond) between sections; never the Material `HorizontalDivider` (`DesignSystemConventionTest`, no exceptions).
 - **Search**: `MtsSearchBox` (or `AdminSearchField` in the admin app), never an `OutlinedTextField` with a magnifier.
   Its X empties it; it folds into a button only when it does not fit, and then the buttons beside it show only their
   icon. "Mine" lists are tabs, not filter chips (My tournaments, 2026-12-06).

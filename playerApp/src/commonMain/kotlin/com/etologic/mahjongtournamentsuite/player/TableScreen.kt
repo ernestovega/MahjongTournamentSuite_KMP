@@ -71,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsTintedChip
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -258,7 +259,7 @@ private fun HandHistory(
     onDetailsChange: (Boolean) -> Unit,
 ) {
     // A divider and extra space separate the list from the players and the buttons above.
-    MtsDivider(Modifier.padding(top = MtsTheme.spacing.lg))
+    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg))
     val title: @Composable () -> Unit = {
         Text(
             stringResource(Res.string.stat_hands),

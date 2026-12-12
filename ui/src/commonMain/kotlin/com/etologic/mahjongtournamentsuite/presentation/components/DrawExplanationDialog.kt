@@ -93,7 +93,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))
                         HelpSection(stringResource(Res.string.draw_help_random_title), stringResource(Res.string.draw_help_random))
                         // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov).
-                        MtsDivider(Modifier.padding(top = 12.dp))
+                        MtsSectionDivider(Modifier.padding(top = 12.dp))
                         MethodTitle(stringResource(Res.string.draw_backup_title), Modifier.testTag("drawBackupTitle"))
                         Text(
                             stringResource(Res.string.draw_backup_intro),
@@ -105,7 +105,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_backup_how))
                         HelpSection(stringResource(Res.string.draw_backup_time_title), stringResource(Res.string.draw_backup_time))
                         // The third case, more rounds than fit without repeats: the blocks (Ernesto, 22-nov and 23-nov).
-                        MtsDivider(Modifier.padding(top = 12.dp))
+                        MtsSectionDivider(Modifier.padding(top = 12.dp))
                         MethodTitle(stringResource(Res.string.draw_blocks_title), Modifier.testTag("drawBlocksTitle"))
                         Text(
                             stringResource(Res.string.draw_blocks_intro),

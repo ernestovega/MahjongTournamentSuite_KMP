@@ -43,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInCont
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
@@ -186,7 +187,7 @@ internal fun RegistrationEditDialog(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
                         )
                         if (settings.extras.isNotEmpty()) {
-                            MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+                            MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
                             RegistrationExtrasForm(
                                 fields = settings.extras,
                                 answers = extras,

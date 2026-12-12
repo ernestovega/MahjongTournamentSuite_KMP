@@ -81,6 +81,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCornerRibbon
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PasswordResetConfirmDialog
@@ -200,6 +201,10 @@ class UiComponentsScreenshotTest {
                 Box(Modifier.matchParentSize()) { MtsCornerRibbon(word, color, Modifier.align(Alignment.TopEnd)) }
             }
         }
+        MtsSectionDivider()
+        Text("A list: continuous lines between the items")
+        MtsDivider()
+        Text("Second item")
         MtsDivider()
         MtsCard(Modifier.fillMaxWidth()) {
             Text("A card without a mark", Modifier.padding(MtsSpacing.lg))
