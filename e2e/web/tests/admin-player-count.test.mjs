@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, describe, it } from "node:test";
 
 import { startSite } from "../server.mjs";
-import { ADMIN_ROOT, API, ROOT, button, launch, openAdmin, resetTournaments, saveOpenPages, scrollToButton, seeText, tapButton } from "../support.mjs";
+import { ADMIN_ROOT, API, ROOT, button, launch, openAdmin, resetTournaments, saveOpenPages, scrollToButton, seeText, tap, tapButton } from "../support.mjs";
 
 const UPCOMING = "test-registration-open";
 
@@ -39,8 +39,12 @@ describe("Admin web", () => {
       // A tap that the browser loses (WebKit, now and then) is tapped again.
       // The list of the people is a short scroll inside the screen.
       await scrollToButton(page, new RegExp(`^#${number} · `), /^#\d+ · /);
+      // Since Compose 1.13 the row is a checkbox in the web tree: tap it only while it is not ticked, so a late tap is
+      // never undone by the next one.
+      const row = button(page, new RegExp(`^#${number} · `));
       for (let attempt = 0; attempt < 3; attempt++) {
-        await tapButton(page, new RegExp(`^#${number} · `));
+        if ((await row.getAttribute("aria-checked")) === "true") break;
+        await tap(row);
         if (await seeText(page, `Marked: ${number}.`, 5_000).then(() => true, () => false)) break;
       }
     }

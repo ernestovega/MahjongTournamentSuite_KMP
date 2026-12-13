@@ -90,9 +90,26 @@ async function acceptAnalyticsIfAsked(page) {
   if (await accept.isVisible()) await tap(accept);
 }
 
+/**
+ * Since Compose 1.13 the web tree also holds the nodes of a screen that are out of view, so a node can be visible to
+ * Playwright and still lie below the window: the canvas scrolls under the middle of the page until it is inside.
+ */
+async function scrollIntoViewport(locator) {
+  const page = locator.page();
+  const size = page.viewportSize() ?? { width: 800, height: 800 };
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const box = await locator.boundingBox();
+    if (!box || (box.y >= 0 && box.y + box.height <= size.height)) return;
+    await page.mouse.move(size.width / 2, size.height / 2);
+    await page.mouse.wheel(0, box.y < 0 ? -240 : 240);
+    await page.waitForTimeout(300);
+  }
+}
+
 /** A real click at the place of [locator] on the canvas. */
 export async function tap(locator) {
   await locator.waitFor();
+  await scrollIntoViewport(locator);
   await locator.click({ force: true });
   // The pointer leaves the place it tapped: a tooltip under it (a flag, an icon) takes the whole accessibility tree of the
   // page while it shows, and hides the dialog that the tap opened.
@@ -104,14 +121,15 @@ export async function tap(locator) {
 
 /**
  * The control [name] that a tap acts on. Since Compose 1.13 the web tree gives tabs, segmented choices and rows that
- * tick their role (tab, radio, checkbox), where before every clickable node was a button.
+ * tick their role (tab, radio, checkbox, switch), where before every clickable node was a button. A dialog is in the
+ * tree after the screen under it, which stays in the tree too: the last match is the one on top.
  */
 export function anyButton(page, name) {
   const options = { name, exact: typeof name === "string" };
-  return ["tab", "radio", "checkbox"].reduce((found, role) => found.or(page.getByRole(role, options)), page.getByRole("button", options));
+  return ["tab", "radio", "checkbox", "switch"].reduce((found, role) => found.or(page.getByRole(role, options)), page.getByRole("button", options));
 }
 
-export const button = (page, name) => anyButton(page, name).first();
+export const button = (page, name) => anyButton(page, name).last();
 
 export async function tapButton(page, name) {
   await tap(button(page, name));
