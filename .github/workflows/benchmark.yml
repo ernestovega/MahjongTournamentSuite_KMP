@@ -11,8 +11,8 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    # 05:00 UTC, when nobody plays.
-    - cron: "0 5 * * *"
+    # 05:07 UTC, when nobody plays. Off the hour and the half hour: GitHub starts the schedules that everyone puts there hours late (13-dic: about 14 h).
+    - cron: "7 5 * * *"
   workflow_dispatch:
     inputs:
       url:

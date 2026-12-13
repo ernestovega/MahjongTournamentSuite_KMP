@@ -3,11 +3,11 @@
 name: Test · Game day · Auto
 
 on:
-  # Once a week, Sunday at 03:15 UTC, after the other night tests (Ernesto, 2026-11-24: weekly, not nightly, because it
+  # Once a week, Sunday at 03:22 UTC, after the other night tests (Ernesto, 2026-11-24: weekly, not nightly, because it
   # costs money): small on even weeks of the year, corners on odd weeks, with teams, chicken and best hands, without
   # phone emulators. It deploys its branch (develop, the default branch) to staging first.
   schedule:
-    - cron: "15 3 * * 0"
+    - cron: "22 3 * * 0"
   workflow_dispatch:
     inputs:
       scenario:

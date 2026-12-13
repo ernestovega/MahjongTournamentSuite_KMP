@@ -274,6 +274,9 @@
     <string name="preg_manage">My registration</string>
     <string name="preg_edit">Edit</string>
     <string name="preg_register">Register</string>
+    <string name="info_registration_full">All places are taken: you will go on the waiting list.</string>
+    <string name="info_registration_last_day">Last day to register: %1$s</string>
+    <string name="info_registration_see">See registrations</string>
     <string name="preg_no_ema">I have no EMA number</string>
     <string name="preg_account_without_ema">Your account has no EMA number. Register with “I have no EMA number”.\nIf you already have one, ask the organization to add it to your account.</string>
     <string name="preg_search_ema">Search</string>

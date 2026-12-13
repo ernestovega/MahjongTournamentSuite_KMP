@@ -14,10 +14,10 @@ on:
     branches: [main]
   push:
     branches: [main]
-  # Every night at 02:30 UTC (03:30 in Madrid) every test runs on the default branch (develop), and nothing is deployed. GitHub emails the owner
+  # Every night at 02:37 UTC (03:37 in Madrid) every test runs on the default branch (develop), and nothing is deployed. GitHub emails the owner
   # when it fails.
   schedule:
-    - cron: "30 2 * * *"
+    - cron: "37 2 * * *"
   workflow_dispatch:
     inputs:
       store_listing:

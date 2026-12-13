@@ -14,11 +14,11 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Part | Code lines | Unit | UI (JVM) | Screenshot | Integration | Android E2E | Web E2E | Lines run | Branches run |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `domain`: business rules, use cases | 6,715 | 306 | – | – | – | – | – | 100 % | 95 % |
-| `data`: repositories, network, telemetry | 8,395 | 545 | – | – | – | – | – | 99 % | 90 % |
-| `designsystem`: theme, base components | 3,096 | 6 | 40 | 4 | – | – | – | 94 % | 61 % |
+| `data`: repositories, network, telemetry | 8,425 | 548 | – | – | – | – | – | 99 % | 90 % |
+| `designsystem`: theme, base components | 3,097 | 6 | 40 | 4 | – | – | – | 94 % | 61 % |
 | `ui`: shared Compose components | 22,188 | 132 | 454 | 30 | – | – | – | 97 % | 72 % |
 | `adminApp`: admin screens | 44,041 | 458 | 744 | 130 | – | 1 | 9 | 93 % | 72 % |
-| `playerApp`: player screens | 13,657 | 228 | 258 | 64 | – | 1 | 15 | 95 % | 69 % |
+| `playerApp`: player screens | 13,872 | 228 | 273 | 66 | – | 1 | 15 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,266 | 69 | – | – | 401 | – | – | 93 % | 86 % |
 | Backend: services | 18,636 | 490 | – | – | 319 | – | – | 96 % | 88 % |
@@ -26,7 +26,7 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Backend: maintenance and seed scripts | 2,859 | 6 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 8,019 | 132 | – | – | – | – | – | – | – |
-| **Total** | **132,394** | **2,412** | **1,496** | **228** | **720** | **2** | **24** | **95 %** | **76 %** |
+| **Total** | **132,640** | **2,415** | **1,511** | **230** | **720** | **2** | **24** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.
@@ -50,11 +50,11 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Screenshot tests (Roborazzi) | `*ScreenshotTest`, references in `*/screenshots/` | `docs/screenshot-tests.md` | By hand and Actions > Check · Screenshots |
 | Backend unit tests | `firebase/functions/src/**/*.test.ts` | `npm test` | By hand and on the pull request to `main` |
 | Backend integration tests (Auth and Firestore emulators) | `firebase/functions/src/**/*.integration.test.ts` | `npm run test:integration` | Same |
-| Android instrumented E2E | `androidApp/src/androidTest` (36 classes, journeys included) | `scripts/run-e2e-parallel.py` on the Mac | By hand, and every night at 03:00 UTC (Actions > Test · UI) |
+| Android instrumented E2E | `androidApp/src/androidTest` (36 classes, journeys included) | `scripts/run-e2e-parallel.py` on the Mac | By hand, and every night at 03:07 UTC (Actions > Test · UI) |
 | Game day (bots on staging) | `scripts/rehearsal`, `.github/workflows/scenario.yml`, `rehearsal.yml` | Actions > Test · Game day | By hand |
 | Tests of the Game day scripts | `scripts/rehearsal/test/*.test.mjs` | `node --test scripts/rehearsal/test/*.test.mjs` | By hand |
 | Project rules | `scoringCases` (server, admin, player share `testdata/scoring-cases.json`), `clientContract.test` (app calls match API routes), `CommonCodeIsMultiplatformTest` (no JVM-only APIs in `commonMain`), `AnalyticsCoverageTest`, `LocalizationParityTest`, `DesignTokenRatchetTest`, `ButtonConventionTest`, `ScrollIndicatorsConventionTest` | With the Kotlin and backend tests | Same |
-| Web E2E (Playwright, Chromium) | `e2e/web/tests/*.test.mjs`: the Wasm Player against the local test backend | `e2e/web/README.md` | Every night at 03:30 UTC (Actions > Test · Web E2E) and by hand |
+| Web E2E (Playwright, Chromium) | `e2e/web/tests/*.test.mjs`: the Wasm Player against the local test backend | `e2e/web/README.md` | Every night at 03:37 UTC (Actions > Test · Web E2E) and by hand |
 | Smoke test of a deploy | `scripts/smoke/smoke.mjs`, its tests in `scripts/smoke/test/` | `node scripts/smoke/smoke.mjs` (`MTS_SITE_URL` for staging) | At the end of every deploy to production and to staging |
 | Performance | `benchmarks/`, `.github/workflows/benchmark.yml` | Actions | Every morning against production |
 | Tooling scripts | `scripts/versions_test.py`, `scripts/recovery.test.mjs` | `python3 scripts/versions_test.py`, `node --test` | CI: Scripts and diagnostics tests (and nightly) |

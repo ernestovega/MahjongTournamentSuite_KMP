@@ -5,9 +5,9 @@
 name: Test · UI (desktop)
 
 on:
-  # Every night at 03:30 UTC, with the tests of the other platforms.
+  # Every night at 03:37 UTC, with the tests of the other platforms.
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "37 3 * * *"
   workflow_dispatch:
     inputs:
       form:

@@ -86,6 +86,7 @@ class DefaultRegistrationRepositoryTest {
     private fun repository(
         auth: AuthRepository = FakeAuthRepository(),
         withCache: Boolean = true,
+        nowMs: () -> Long = { 0L },
         answer: (HttpRequestData) -> Pair<HttpStatusCode, String>,
     ) = DefaultRegistrationRepository(
         backendApi = mockBackendApi { request ->
@@ -101,6 +102,7 @@ class DefaultRegistrationRepositoryTest {
         logger = Logger.withTag("DefaultRegistrationRepositoryTest"),
         tokens = tokens,
         cache = cache.takeIf { withCache },
+        nowMs = nowMs,
     )
 
     private fun ok(body: String) = HttpStatusCode.OK to body
@@ -109,6 +111,63 @@ class DefaultRegistrationRepositoryTest {
 
     private val own = """{"emaId":"10990001","name":"Ana García","country":"ES","status":"WAITING","position":3,
         "email":"a***@example.test","foodRestrictions":"Vegan","manageToken":"token-new"}"""
+
+    private val emptyList = """{"settings":{"status":"OPEN","confirmed":0,"waiting":0},"isTeams":false,"registrations":[],"teams":[]}"""
+
+    @Test
+    fun aChangeOfTheOwnRegistrationReadsThePublicListPastTheCacheForAMinute() = runTest {
+        var now = 1_000L
+        val repository = repository(auth = NoSession(), nowMs = { now }) { request ->
+            when {
+                request.method == HttpMethod.Delete -> ok("""{"ok":true}""")
+                request.url.encodedPath.endsWith("/registrations") -> ok(emptyList)
+                else -> ok(own)
+            }
+        }
+        tokens.values["registration-token.t-1"] = "token-1"
+
+        // Reading the own registration changes nothing: the list comes from the cache.
+        repository.loadOwn("t-1")
+        repository.loadPublicList("t-1")
+        assertNull(requests.last().url.parameters["fresh"])
+
+        // After the cancel (Ernesto, 13-dic: the own row stayed until a reload), each read is a new address.
+        assertIs<AppResult.Success<Unit>>(repository.cancelOwn("t-1"))
+        now = 2_000L
+        repository.loadPublicList("t-1")
+        assertEquals("2000", requests.last().url.parameters["fresh"])
+        now = 3_000L
+        repository.loadPublicList("t-1")
+        assertEquals("3000", requests.last().url.parameters["fresh"])
+        // Another tournament keeps its cache.
+        repository.loadPublicList("t-2")
+        assertNull(requests.last().url.parameters["fresh"])
+
+        // Past the window the CDN has the new list: the cache serves it again.
+        now = 1_000L + OWN_CHANGE_FRESH_MS + 1
+        repository.loadPublicList("t-1")
+        assertNull(requests.last().url.parameters["fresh"])
+    }
+
+    @Test
+    fun aFailedChangeKeepsTheCacheOfThePublicList() = runTest {
+        val repository = repository(auth = NoSession()) { request ->
+            if (request.url.encodedPath.endsWith("/registrations")) ok(emptyList) else HttpStatusCode.Conflict to """{"error":"no"}"""
+        }
+        assertIs<AppResult.Failure>(repository.cancelOwn("t-1"))
+        repository.loadPublicList("t-1")
+        assertNull(requests.last().url.parameters["fresh"])
+    }
+
+    @Test
+    fun registeringAndConfirmingAlsoReadThePublicListFresh() = runTest {
+        val repository = repository(auth = NoSession(), nowMs = { 5L }) { request ->
+            if (request.url.encodedPath.endsWith("/registrations") && request.method == HttpMethod.Get) ok(emptyList) else ok(own)
+        }
+        repository.confirm("t-1", "token")
+        repository.loadPublicList("t-1")
+        assertEquals("5", requests.last().url.parameters["fresh"])
+    }
 
     @Test
     fun thePublicListReadsSettingsPeopleAndTeams() = runTest {

@@ -151,6 +151,8 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
             registrationsOpened = true
         }
     }
+    // The dialog that the registration card of Info asks the Registrations tab to open, once.
+    var registrationRequest by remember { mutableStateOf<RegistrationRequest?>(null) }
     // The tab row hides when the content scrolls down and shows when it scrolls up.
     val hideOnScroll = rememberHideOnScrollState()
 
@@ -223,10 +225,19 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                             // All the tables, the round in play at the top. The own seat is green in its table.
                             MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
                             MainTab.RANKING -> RankingTab(view, onPlayerClick = ::openPlayer, onTeamClick = ::openTeam)
-                            MainTab.PLAYERS -> RegistrationsTab(view.tournament, onSignIn = { navController.navigate(SignInRoute()) })
+                            MainTab.PLAYERS -> RegistrationsTab(
+                                view.tournament,
+                                onSignIn = { navController.navigate(SignInRoute()) },
+                                request = registrationRequest,
+                                onRequestHandled = { registrationRequest = null },
+                            )
                             else -> TournamentInfoTab(
                                 view,
                                 onOpenStatistics = { navController.navigate(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)) },
+                                onOpenRegistration = { request ->
+                                    registrationRequest = request
+                                    tab = MainTab.PLAYERS
+                                },
                             )
                         }
                     }

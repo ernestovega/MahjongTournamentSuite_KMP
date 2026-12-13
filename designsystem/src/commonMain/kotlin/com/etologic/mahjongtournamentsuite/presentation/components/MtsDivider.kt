@@ -10,9 +10,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 
 /**
  * The divider of the suite between the items of a list, the rows of a table, the entries of a menu or the lines of a
@@ -85,7 +85,5 @@ object MtsDividerDefaults {
 
     /** The line: the outline of the theme, a bit see-through (more opaque in the dark theme, where it is harder to see). */
     @Composable
-    fun lineColor(): Color = MaterialTheme.colorScheme.outline.copy(alpha = if (MtsTheme.colors.tileBody.isSpecified()) 0.6f else 0.75f)
+    fun lineColor(): Color = MaterialTheme.colorScheme.outline.copy(alpha = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) 0.75f else 0.6f)
 }
-
-private fun Color.isSpecified(): Boolean = this != Color.Unspecified

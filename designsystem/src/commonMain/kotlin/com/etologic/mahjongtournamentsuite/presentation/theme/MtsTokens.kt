@@ -186,8 +186,10 @@ data class MtsColors(
      */
     val brandTitle: Color,
     /**
-     * The body of the mahjong tile under a raised card: ivory in the light theme. In the dark theme it is
-     * [Color.Unspecified]: the body takes the color of the card, so it does not shine (Ernesto, 2026-12-06).
+     * The body of the mahjong tile under a raised card: ivory in the light theme. In the dark theme a dim, warm grey:
+     * lighter than the card and the page, so the edge of the tile reads at rest, but not so light that it shines
+     * (Ernesto, 2026-12-13: with the color of the card the edge only showed on hover). [Color.Unspecified] takes the
+     * color of the card.
      */
     val tileBody: Color,
     /** The green back of the mahjong tile under a raised card. */
@@ -317,8 +319,8 @@ internal val DarkMtsColors = LightMtsColors.copy(
     selection = MahjongGreenDarker,
     info = Color(0xFF4D9BFF),
     brandTitle = Color.White,
-    tileBody = Color.Unspecified,
-    tileBack = MahjongGreenDarker,
+    tileBody = Color(0xFF726E63),
+    tileBack = MahjongGreenDark,
     tableFelt = Color(0xFF0E3F2A),
     tableWood = Color(0xFF4A3220),
     tableTileBack = MahjongGreenDark,
