@@ -104,6 +104,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.components.windOfChair
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -1208,6 +1209,7 @@ private fun ReviewScoreTable(
     val totalWidth = columnWidth(totalHeader, totals)
     val pointsWidth = columnWidth(pointsHeader, points.orEmpty())
     val columnGap = MtsTheme.spacing.md
+    val numbersOnTop = bigLetters()
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
             Spacer(Modifier.weight(1f))
@@ -1249,10 +1251,21 @@ private fun ReviewScoreTable(
             // The wind, the flag and the number above; under them the name, in two lines at most with "…" at the end,
             // and the numbers on its line, centered on it: never on a third line (Ernesto, 2026-12-06).
             Column(Modifier.fillMaxWidth()) {
-                windAndNumber()
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
-                    NameText(view.nameOf(slot), Modifier.weight(1f))
-                    numbers()
+                if (numbersOnTop) {
+                    // With big letters the numbers go up, on the line of the wind and the number, and the name has the
+                    // whole width: beside the numbers "MAXIMILIANO" broke in the middle (UX review 13-dic-2026).
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
+                        windAndNumber()
+                        Spacer(Modifier.weight(1f))
+                        numbers()
+                    }
+                    NameText(view.nameOf(slot), Modifier.fillMaxWidth())
+                } else {
+                    windAndNumber()
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(columnGap)) {
+                        NameText(view.nameOf(slot), Modifier.weight(1f))
+                        numbers()
+                    }
                 }
             }
         }
