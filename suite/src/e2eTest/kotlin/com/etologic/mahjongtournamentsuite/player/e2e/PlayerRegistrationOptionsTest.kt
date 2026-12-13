@@ -63,7 +63,11 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
         c.clickLastButton("Confirm")
         c.waitForText("You are registered", substring = true)
         c.clickLastButton("Close")
-        // A wide screen has My registration; a phone shows the missing team with its own button.
+        // A wide screen has My registration; a phone shows the missing team with its own button. Wait for one of them:
+        // the notice of the missing team comes a moment after the dialog closes.
+        c.waitUntil(timeoutMillis = 30_000) {
+            c.onAllNodes((hasText("Set up my team") or hasText("My registration")) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+        }
         val setUp = c.onAllNodes(hasText("Set up my team") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         c.clickButton(if (setUp) "Set up my team" else "My registration")
         c.waitForText("A team has 4 people.", substring = true)

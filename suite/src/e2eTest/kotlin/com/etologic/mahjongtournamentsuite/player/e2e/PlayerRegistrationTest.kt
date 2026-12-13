@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -145,6 +146,8 @@ class PlayerRegistrationTest : PlayerE2eTest() {
     @Test
     fun theEmaNumberThatCameLaterIsWrittenInTheRegistration() = e2e {
         registerWithoutEmaNumber()
+        // The button comes with the registration, a moment after the list shows it.
+        c.waitUntil(timeoutMillis = 30_000) { c.onAllNodesWithTag("registration-ema-number").fetchSemanticsNodes().isNotEmpty() }
         c.onNodeWithTag("registration-ema-number").performScrollTo()
         c.onNodeWithTag("registration-ema-number").performClick()
         c.waitForText("My EMA number")
