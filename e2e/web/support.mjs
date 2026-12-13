@@ -192,7 +192,10 @@ export async function notSeeText(page, text) {
 
 /** Types [value] in the field at [index] of the screen (0 = first text field). */
 export async function typeIn(page, index, value) {
-  const field = page.getByRole("textbox").nth(index);
+  // Since Compose 1.13 the screen under a dialog stays in the tree: count the fields of the dialog on top.
+  const dialogs = page.getByRole("dialog");
+  const scope = (await dialogs.count()) ? dialogs.last() : page;
+  const field = scope.getByRole("textbox").nth(index);
   await tap(field);
   // Compose 1.13 on the web loses keys sent all at once right after the focus: a moment for the field, then a key at a
   // time at the pace of a fast typist.

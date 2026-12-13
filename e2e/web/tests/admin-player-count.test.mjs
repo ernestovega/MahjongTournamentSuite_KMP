@@ -35,17 +35,17 @@ describe("Admin web", () => {
       `PlayerCountRoute {"tournamentId":"${UPCOMING}"}`,
     ]);
     await button(page, /^#1 · /).waitFor();
-    for (const number of [1, 2, 3, 4]) {
-      // A tap that the browser loses (WebKit, now and then) is tapped again.
-      // The list of the people is a short scroll inside the screen.
-      await scrollToButton(page, new RegExp(`^#${number} · `), /^#\d+ · /);
-      // Since Compose 1.13 the row is a checkbox in the web tree: tap it only while it is not ticked, so a late tap is
-      // never undone by the next one.
-      const row = button(page, new RegExp(`^#${number} · `));
-      for (let attempt = 0; attempt < 3; attempt++) {
-        if ((await row.getAttribute("aria-checked")) === "true") break;
+    // A tap that the browser loses (WebKit, now and then) is tapped again, and the screen can draw the list again from
+    // the server right after it opens, which clears the marks: go over the four until all of them are ticked.
+    // Since Compose 1.13 each row is a checkbox in the web tree.
+    for (let pass = 0; pass < 4 && !(await seeText(page, "Marked: 4.", 2_000).then(() => true, () => false)); pass++) {
+      for (const number of [1, 2, 3, 4]) {
+        // The list of the people is a short scroll inside the screen.
+        await scrollToButton(page, new RegExp(`^#${number} · `), /^#\d+ · /);
+        const row = button(page, new RegExp(`^#${number} · `));
+        if (await row.isChecked().catch(() => false)) continue;
         await tap(row);
-        if (await seeText(page, `Marked: ${number}.`, 5_000).then(() => true, () => false)) break;
+        await page.waitForTimeout(1000);
       }
     }
     await tapButton(page, "Continue");
