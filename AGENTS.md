@@ -176,6 +176,8 @@ Apply these rules to every new or changed screen, dialog, list, and interactive 
 - Support forward navigation with Tab and reverse navigation with Shift+Tab.
 - Keep focus inside each active screen or dialog. Tab on the last control must return to the first control. Shift+Tab on the first control must return to the last control.
 - Support logical spatial navigation with the arrow keys.
+- Tab never types in a field: a field of several lines gets `Modifier.tabMovesFocus()` (`MtsOutlinedTextField` already
+  has it); `MultiLineFieldTabConventionTest` checks it.
 - In every text field, Left and Right move the caret within the text first. Move focus only when Left is at the start or Right is at the end. Preserve selections and do not move focus from an active selection.
 - Keep list focus in place while the next item is visible.
 - Scroll a list only when focus moves past its first or last visible item.

@@ -160,7 +160,8 @@ fun SupportForm(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 160.dp)
-                            .focusRequester(messageRequester),
+                            .focusRequester(messageRequester)
+                            .tabMovesFocus(),
                         minLines = 6,
                         enabled = !busy,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

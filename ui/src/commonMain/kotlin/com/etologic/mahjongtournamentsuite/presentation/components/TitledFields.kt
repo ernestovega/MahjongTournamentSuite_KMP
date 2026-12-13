@@ -98,7 +98,8 @@ fun MtsOutlinedTextField(
     fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = fieldLayout,
+        // A field of one line already moves the focus with Tab.
+        modifier = if (singleLine) fieldLayout else fieldLayout.tabMovesFocus(),
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
@@ -168,7 +169,8 @@ fun MtsOutlinedTextField(
     fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = fieldLayout,
+        // A field of one line already moves the focus with Tab.
+        modifier = if (singleLine) fieldLayout else fieldLayout.tabMovesFocus(),
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,

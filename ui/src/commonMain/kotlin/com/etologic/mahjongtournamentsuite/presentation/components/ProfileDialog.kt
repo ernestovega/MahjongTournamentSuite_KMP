@@ -419,7 +419,7 @@ fun ProfileDialog(
                             label = { Text(stringResource(Res.string.profile_food)) },
                             trailingIcon = { InfoIcon(stringResource(Res.string.profile_food_info)) },
                             enabled = !saving,
-                            modifier = Modifier.fillMaxWidth().testTag(PROFILE_FOOD_TAG),
+                            modifier = Modifier.fillMaxWidth().testTag(PROFILE_FOOD_TAG).tabMovesFocus(),
                         )
                         if (food.isNotBlank() && food.trim() != profile.foodRestrictions.trim()) {
                             MtsCheckboxRow(

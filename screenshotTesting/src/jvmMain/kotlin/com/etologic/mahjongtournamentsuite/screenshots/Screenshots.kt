@@ -180,7 +180,8 @@ private fun ComposeUiTest.auditUx(name: String, variant: Variant, variants: List
     if (name in notAudited) return
     // A component drawn on its own sits in a screen that scrolls in the app, so the window edge does not count there.
     val component = variants === componentVariants || variants === componentDialogVariants
-    val found = findUnreachableContent(ignoreWindowEdgeOfContent = component)
+    val found = findUnreachableContent(ignoreWindowEdgeOfContent = component).map { it.key } +
+        (if (variant == keyboardVariant(variants)) findKeyboardProblems() else emptyList())
     val variantName = variant.fileName.removeSuffix(".png")
     val file = File("build/outputs/ux-audit/$name/$variantName.txt")
     // A clean screenshot leaves no file, also when an earlier run left one.
@@ -189,13 +190,22 @@ private fun ComposeUiTest.auditUx(name: String, variant: Variant, variants: List
         return
     }
     file.parentFile.mkdirs()
-    file.writeText(found.joinToString("\n", postfix = "\n") { it.key })
-    val fresh = found.filter { "$name/$variantName: ${it.key}" !in auditBaseline }
+    file.writeText(found.joinToString("\n", postfix = "\n"))
+    val fresh = found.filter { "$name/$variantName: $it" !in auditBaseline }
     if (fresh.isNotEmpty() && auditFails) {
         throw AssertionError(
-            "Content cut, squeezed or broken in ${variant.fileName} (${fresh.size}), see UxAudit.kt:\n" + fresh.joinToString("\n") { "  - $it" },
+            "Content cut, squeezed or broken, or out of reach of the keyboard, in ${variant.fileName} (${fresh.size}), see UxAudit.kt and KeyboardAudit.kt:\n" + fresh.joinToString("\n") { "  - $it" },
         )
     }
+}
+
+/**
+ * The one variant of a screenshot where [findKeyboardProblems] presses Tab: the desktop, where the keyboard is used most,
+ * or else the first light variant at normal size in English.
+ */
+private fun keyboardVariant(variants: List<Variant>): Variant? {
+    val plain = variants.filter { !it.dark && it.language == null && it.fontScale == 1f }
+    return plain.firstOrNull { it.size == ScreenSize.Desktop } ?: plain.firstOrNull()
 }
 
 /** [screenshots] with the content inside [MtsTheme], light or dark as the variant says. */

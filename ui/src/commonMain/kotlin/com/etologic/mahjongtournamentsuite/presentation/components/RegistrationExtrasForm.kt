@@ -149,7 +149,7 @@ fun RegistrationExtrasForm(
                         value = answer.text,
                         onValueChange = { set(RegistrationExtraAnswer(text = it.take(RegistrationExtra.MAX_TEXT_LENGTH))) },
                         enabled = canChange,
-                        modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xs).testTag("extra-${field.id}-text"),
+                        modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xs).testTag("extra-${field.id}-text").tabMovesFocus(),
                     )
                 }
                 val until = field.changeUntil

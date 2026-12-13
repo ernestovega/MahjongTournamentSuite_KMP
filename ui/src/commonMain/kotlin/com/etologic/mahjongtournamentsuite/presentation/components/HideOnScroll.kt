@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsInputModality
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -106,8 +107,10 @@ class HideOnScrollState(
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
             if (changedInThisDrag) return Offset.Zero
-            // Only a content that really moved hides the rows. A short list that does not move keeps them.
-            if (consumed.y < 0f && visible) {
+            // Only a content that really moved hides the rows. A short list that does not move keeps them. With the
+            // keyboard they stay: Tab scrolls the list to the next control, and hidden rows could not get the focus,
+            // so Tab never came back to the tabs and the search (UX review, tanda 4, 13-dic-2026).
+            if (consumed.y < 0f && visible && !MtsInputModality.keyboard) {
                 scrolledDown -= consumed.y
                 if (scrolledDown > hideDistancePx) {
                     hide()

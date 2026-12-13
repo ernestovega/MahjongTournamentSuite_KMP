@@ -1,10 +1,20 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
@@ -51,6 +61,15 @@ fun AlertDialog(
     textScrolls: Boolean = false,
 ) {
     DialogBackHandler(properties.dismissOnBackPress, onDismissRequest)
+    // A dialog that does not focus a control of its own takes the focus itself, so Tab goes through its controls and
+    // not through the screen behind it (UX review, tanda 4, 13-dic-2026). The dialog, not its first control: a text
+    // field would open the keyboard of a phone.
+    val dialogFocus = remember { FocusRequester() }
+    var holdsFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        repeat(DIALOG_FOCUS_FRAMES) { withFrameNanos { } }
+        if (!holdsFocus) runCatching { dialogFocus.requestFocus() }
+    }
     val content: (@Composable () -> Unit)? = when {
         text == null -> null
         // With the buttons inside the content, the space that Material keeps under the text for them goes to the content.
@@ -65,7 +84,7 @@ fun AlertDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = modifier,
+        modifier = modifier.focusRequester(dialogFocus).onFocusChanged { holdsFocus = it.hasFocus }.focusable(),
         dismissButton = dismissButton,
         icon = icon,
         title = title,
@@ -87,6 +106,9 @@ fun AlertDialog(
  * edge of the dialog. The buttons keep that padding under them, inside the scroll.
  */
 val ButtonsInContent: @Composable () -> Unit = {}
+
+/** The frames a dialog waits for its content to focus a control of its own. */
+private const val DIALOG_FOCUS_FRAMES = 3
 
 /**
  * The space that Material keeps under the text of an AlertDialog: the gap to its buttons and the padding of the

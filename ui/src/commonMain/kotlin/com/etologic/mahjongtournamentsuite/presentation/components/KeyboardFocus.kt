@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -21,34 +20,27 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonElevation
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -62,7 +54,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.isSpecified
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsInputModality
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -86,22 +77,37 @@ internal fun rememberThresholdOnClick(onClick: () -> Unit): () -> Unit {
     val timeSource = LocalPressTimeSource.current
     return remember(timeSource) {
         var lastPress: TimeMark? = null
-        {
+        val onPress: () -> Unit = {
             val previousPress = lastPress
             if (previousPress == null || previousPress.elapsedNow() >= ButtonPressThreshold) {
                 lastPress = timeSource.markNow()
                 currentOnClick()
             }
         }
+        onPress
     }
 }
 
-/** Preserves child focus and handles arrow keys that the focused control does not use. */
+/**
+ * Preserves child focus and handles arrow keys that the focused control does not use. The focus comes back to the
+ * control that had it, after a dialog or a sub-screen, but not with Tab: a Tab after the last control goes to the first
+ * one. With `focusRestorer` it went back to the same control, so on a phone Tab never reached the back button
+ * (UX review, 13-dic-2026).
+ */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun Modifier.appFocusGroup(): Modifier {
     val focusManager = LocalFocusManager.current
+    val group = remember { FocusRequester() }
     return this
-        .focusRestorer()
+        .focusRequester(group)
+        .focusProperties {
+            onExit = { group.saveFocusedChild() }
+            onEnter = {
+                val tab = requestedFocusDirection == FocusDirection.Next || requestedFocusDirection == FocusDirection.Previous
+                if (!tab && group.restoreFocusedChild()) cancelFocusChange()
+            }
+        }
         .focusGroup()
         .onKeyEvent { event ->
             if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
@@ -116,17 +122,34 @@ fun Modifier.appFocusGroup(): Modifier {
         }
 }
 
-/** Moves focus within a closed control group. Enter remains available for activation. */
+/**
+ * In a field of several lines Tab typed a tab, so the keyboard could not leave it. Here Tab and Shift+Tab move the focus,
+ * as in every other field (UX review, 13-dic-2026).
+ */
+@Composable
+fun Modifier.tabMovesFocus(): Modifier {
+    val focusManager = LocalFocusManager.current
+    return onPreviewKeyEvent { event ->
+        if (event.key != Key.Tab) return@onPreviewKeyEvent false
+        if (event.type == KeyEventType.KeyDown) {
+            focusManager.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+        }
+        true
+    }
+}
+
+/**
+ * The arrows move the focus within a closed control group, such as the buttons of a dialog. Enter remains available
+ * for activation. Tab is left to the screen: it goes through every control in order and comes round inside a dialog.
+ * When Tab also jumped from button to button, a dialog with options or a field never reached them, and on the timer
+ * the round buttons were out of reach (UX review, tanda 4, 13-dic-2026).
+ */
 fun Modifier.focusLoop(
     previous: FocusRequester,
     next: FocusRequester,
 ): Modifier = onPreviewKeyEvent { event ->
     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
     when (event.key) {
-        Key.Tab -> {
-            if (event.isShiftPressed) previous.requestFocus() else next.requestFocus()
-            true
-        }
         Key.DirectionLeft, Key.DirectionUp -> {
             previous.requestFocus()
             true
@@ -358,8 +381,7 @@ fun keyboardInUse(): Boolean {
  * a line in the accent color (pink), not a fill, so it does not mix with the green of the controls.
  */
 @Composable
-fun Modifier.focusRing(focused: Boolean, shape: Shape): Modifier =
-    if (focused && keyboardInUse()) border(FocusRingWidth, MaterialTheme.colorScheme.tertiary, shape) else this
+fun Modifier.focusRing(focused: Boolean, shape: Shape): Modifier = if (focused && keyboardInUse()) border(FocusRingWidth, MaterialTheme.colorScheme.tertiary, shape) else this
 
 /**
  * A press of the mouse moves the focus to the control under it, so Tab and the arrows go on from there. A finger does

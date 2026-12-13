@@ -1,14 +1,25 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -30,10 +41,19 @@ fun MtsDropdownMenu(
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // An open menu takes the focus, so Tab and the arrows go through its items and not through the screen behind it
+    // (UX review, tanda 4, 13-dic-2026).
+    val menuFocus = remember { FocusRequester() }
+    var holdsFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(expanded) {
+        if (!expanded) return@LaunchedEffect
+        repeat(MENU_FOCUS_FRAMES) { withFrameNanos { } }
+        if (!holdsFocus) runCatching { menuFocus.requestFocus() }
+    }
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.menuArrowKeys(),
+        modifier = modifier.menuArrowKeys().focusRequester(menuFocus).onFocusChanged { holdsFocus = it.hasFocus }.focusable(),
         offset = offset,
         scrollState = scrollState,
         content = content,
@@ -52,7 +72,12 @@ fun Modifier.menuArrowKeys(): Modifier {
         when (event.key) {
             Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Down) || focusManager.moveFocus(FocusDirection.Next)
             Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up) || focusManager.moveFocus(FocusDirection.Previous)
+            // Tab walks the items too, and comes round at the end: never out to the screen behind the menu.
+            Key.Tab -> focusManager.moveFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
             else -> false
         }
     }
 }
+
+/** The frames an open menu waits before it takes the focus, for an item that asks for it. */
+private const val MENU_FOCUS_FRAMES = 3

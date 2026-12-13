@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,27 +17,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.components.tabMovesFocus
 
 /** Keeps digits and a hyphen at the start. Other characters are dropped. */
-internal fun String.toSignedIntegerInput(): String =
-    filterIndexed { index, char -> char.isDigit() || (index == 0 && char == '-') }
+internal fun String.toSignedIntegerInput(): String = filterIndexed { index, char -> char.isDigit() || (index == 0 && char == '-') }
 
 @Composable
 internal fun CompactOutlinedTextField(
@@ -88,7 +88,8 @@ internal fun CompactOutlinedTextField(
             fieldValue = typed
             onValueChange(typed.text)
         },
-        modifier = (if (compactHeight != null) modifier.height(compactHeight) else modifier).then(keyModifier),
+        modifier = (if (compactHeight != null) modifier.height(compactHeight) else modifier).then(keyModifier)
+            .then(if (singleLine) Modifier else Modifier.tabMovesFocus()),
         enabled = enabled,
         isError = isError,
         readOnly = readOnly,
@@ -149,6 +150,7 @@ internal fun KeyboardAwareOutlinedTextField(
         },
         modifier = (if (compactHeight != null) modifier.height(compactHeight) else modifier)
             .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+            .then(if (singleLine) Modifier else Modifier.tabMovesFocus())
             .onPreviewKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val selection = fieldValue.selection

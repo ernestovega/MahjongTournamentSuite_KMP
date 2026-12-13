@@ -60,6 +60,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationE
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
+import com.etologic.mahjongtournamentsuite.presentation.components.tabMovesFocus
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -325,7 +326,7 @@ internal fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean
         value = food,
         onValueChange = { onFood(it.take(MAX_FOOD_RESTRICTIONS_LENGTH)) },
         supportingText = { Text(stringResource(if (toProfile) Res.string.preg_food_hint_profile else Res.string.preg_food_hint)) },
-        modifier = Modifier.fillMaxWidth().testTag("registration-food"),
+        modifier = Modifier.fillMaxWidth().testTag("registration-food").tabMovesFocus(),
     )
     if (food.isNotBlank()) {
         MtsCheckboxRow(

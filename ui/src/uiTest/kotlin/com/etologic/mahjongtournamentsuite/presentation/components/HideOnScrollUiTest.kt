@@ -1,15 +1,16 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
@@ -18,8 +19,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsInputModality
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -41,6 +42,18 @@ class HideOnScrollUiTest {
         assertTrue(state.visible, "A short scroll keeps the rows.")
         state.scroll(-60f)
         assertFalse(state.visible, "The rows hide after the distance.")
+    }
+
+    @Test
+    fun withTheKeyboardTheRowsStaySoTabCanComeBackToThem() {
+        val state = HideOnScrollState(hideDistance)
+        MtsInputModality.keyboard = true
+        try {
+            state.scroll(-300f)
+            assertTrue(state.visible, "Tab scrolled the list, and the tabs and the search hid out of its reach.")
+        } finally {
+            MtsInputModality.keyboard = false
+        }
     }
 
     @Test

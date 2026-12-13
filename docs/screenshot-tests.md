@@ -48,6 +48,12 @@ every window (the screen, its dialogs, menus and popups) it looks for
 - numbers cut, ended with "…" or broken in two lines (numbers always show whole), also a date or a year at the end of
   a longer text that ends with "…".
 
+In one variant of each screenshot (the desktop, or else the first light one at normal size in English) it also presses
+Tab through the window on top (`KeyboardAudit.kt`, 13-dic-2026) and reports
+
+- controls (a click or a text field) that Tab never reaches: `"<name>" (no Tab)`,
+- a Tab that takes the focus out of a dialog to the screen behind it: `"<name>" (Tab leaves the dialog)`.
+
 A component drawn on its own (`componentVariants`) ignores the bottom of the window, since it sits in a screen that
 scrolls. `UxAuditUiTest` (ui) shows what it catches and what it lets pass.
 
