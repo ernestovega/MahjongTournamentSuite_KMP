@@ -33,14 +33,14 @@ class HoldingBigTextTest {
     }
 
     @Test
-    fun aDialogTitleAtTwiceTheLettersShowsAsBigAsTheBodyText() {
-        // A 24 sp title (headlineSmall) at 200 %: the body text shows at 28 sp, so the title too, not at 48 sp.
-        assertEquals(body.value * 2f, base.headlineSmall.heldAt(2f, body, fromRatio = 1f).fontSize.value * 2f, 0.01f)
+    fun aDialogTitleAtTwiceTheLettersShowsAQuarterBiggerThanTheBodyText() {
+        // A 24 sp title (headlineSmall) at 200 %: the body text shows at 28 sp, the title at 35 sp, not at 48 sp.
+        assertEquals(body.value * 2f * TITLE_ABOVE_BODY, base.headlineSmall.heldAt(2f, body, fromRatio = 1f, aboveBody = TITLE_ABOVE_BODY).fontSize.value * 2f, 0.01f)
     }
 
     @Test
-    fun aDialogTitleAtOneAndAHalfKeepsItsSize() {
-        // At 150 % the body text shows at 21 sp, below the 24 sp of the title: the title stays at 24 sp.
-        assertEquals(base.headlineSmall.fontSize.value, base.headlineSmall.heldAt(1.5f, body, fromRatio = 1f).fontSize.value * 1.5f, 0.01f)
+    fun aDialogTitleAtOneAndAHalfGrowsLess() {
+        // At 150 % the body text shows at 21 sp, and a quarter more is 26 sp: the title shows at 26 sp, not at 36 sp.
+        assertEquals(body.value * 1.5f * TITLE_ABOVE_BODY, base.headlineSmall.heldAt(1.5f, body, fromRatio = 1f, aboveBody = TITLE_ABOVE_BODY).fontSize.value * 1.5f, 0.01f)
     }
 }

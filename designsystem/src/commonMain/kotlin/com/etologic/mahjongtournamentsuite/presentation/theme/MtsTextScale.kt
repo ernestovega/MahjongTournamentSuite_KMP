@@ -36,16 +36,22 @@ fun TextStyle.holdingBigText(): TextStyle = heldAt(LocalDensity.current.fontScal
 
 /**
  * A title (of a dialog) grows with the letters only once the body text reaches its size: at 200 % "SUBSTITUTION" broke
- * in the middle in the brand font of the titles (UX review 13-dic-2026). It never shows smaller than the body text.
+ * in the middle in the brand font of the titles (UX review 13-dic-2026). It stays a quarter bigger than the body text.
  */
 @Composable
 @ReadOnlyComposable
-fun TextStyle.holdingTitle(): TextStyle = heldAt(LocalDensity.current.fontScale, MaterialTheme.typography.bodyMedium.fontSize, fromRatio = 1f)
+fun TextStyle.holdingTitle(): TextStyle = heldAt(LocalDensity.current.fontScale, MaterialTheme.typography.bodyMedium.fontSize, fromRatio = 1f, aboveBody = TITLE_ABOVE_BODY)
 
-/** [holdingBigText] at [fontScale], for a body text of [body], for a style at least [fromRatio] times the body. */
-internal fun TextStyle.heldAt(fontScale: Float, body: TextUnit, fromRatio: Float = 2f): TextStyle {
+/** A held title stays this much bigger than the body text: the capitals of the brand font look smaller than they are. */
+internal const val TITLE_ABOVE_BODY = 1.25f
+
+/**
+ * [holdingBigText] at [fontScale], for a body text of [body], for a style at least [fromRatio] times the body; past
+ * that it grows to [aboveBody] times the body text.
+ */
+internal fun TextStyle.heldAt(fontScale: Float, body: TextUnit, fromRatio: Float = 2f, aboveBody: Float = 1f): TextStyle {
     val size = fontSize.value
     if (fontScale <= 1f || !fontSize.isSp || size < fromRatio * body.value) return this
-    val factor = max(size, body.value * fontScale) / size / fontScale
+    val factor = max(size, body.value * fontScale * aboveBody) / size / fontScale
     return copy(fontSize = fontSize * factor, lineHeight = if (lineHeight.isSp) lineHeight * factor else lineHeight)
 }
