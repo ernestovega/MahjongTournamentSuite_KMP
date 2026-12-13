@@ -6,9 +6,9 @@
 name: Test · UI (emulators)
 
 on:
-  # Every night at 03:00 UTC both parts run on the GitHub emulators (Ernesto, 2026-11-24).
+  # Every night at 03:07 UTC both parts run on the GitHub emulators (Ernesto, 2026-11-24).
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "7 3 * * *"
   workflow_dispatch:
     inputs:
       runner:

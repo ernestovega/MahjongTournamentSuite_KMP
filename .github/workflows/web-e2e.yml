@@ -3,9 +3,9 @@
 name: Test · Web E2E
 
 on:
-  # Every night at 03:30 UTC on main (no gate on the pull requests until production).
+  # Every night at 03:37 UTC on main (no gate on the pull requests until production).
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "37 3 * * *"
   workflow_dispatch:
   # Part of the gate before production (firebase.yml).
   workflow_call:

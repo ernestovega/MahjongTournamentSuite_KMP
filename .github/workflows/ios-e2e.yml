@@ -5,9 +5,9 @@
 name: Test · UI (iOS simulator)
 
 on:
-  # Every night at 03:30 UTC, after the Android tests start.
+  # Every night at 03:37 UTC, after the Android tests start.
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "37 3 * * *"
   workflow_dispatch:
     inputs:
       form:

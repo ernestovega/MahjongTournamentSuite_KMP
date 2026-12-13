@@ -44,16 +44,17 @@ The workflow `.github/workflows/firebase.yml` (shown in GitHub as **Deploy · Pr
 ### Every night
 
 Every test runs on `develop` (the default branch) every night (the game day once a week), and GitHub emails the owner when one fails (Ernesto, 2026-11-24). Times in UTC
-(Madrid is one hour later in winter):
+(Madrid is one hour later in winter). The minutes are off the hour and the half hour on purpose: GitHub starts the
+schedules that most repositories put there hours late (in December 2026 about 14 h).
 
 | Time | Workflow | What |
 |---|---|---|
-| 02:30 | Deploy · Production | The five checks of **Build and test**, and **Test coverage**: it measures the coverage again and shows the table of tests per part of the code in the summary of the run (`scripts/test-coverage.py --measure`). Nothing is deployed. |
-| 02:45 | Test · Screenshots | Compares every screen with its reference image. |
-| 03:00 | Test · UI (emulators) | The instrumented UI tests of both parts on the GitHub emulators. |
-| 03:15 (Sundays only) | Test · Game day · Auto | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
-| 03:30 | Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
-| 05:00 | Check · Production benchmark | The times of production (see [benchmark.md](benchmark.md)). |
+| 02:37 | Deploy · Production | The five checks of **Build and test**, and **Test coverage**: it measures the coverage again and shows the table of tests per part of the code in the summary of the run (`scripts/test-coverage.py --measure`). Nothing is deployed. |
+| 02:52 | Test · Screenshots | Compares every screen with its reference image. |
+| 03:07 | Test · UI (emulators) | The instrumented UI tests of both parts on the GitHub emulators. |
+| 03:22 (Sundays only) | Test · Game day · Auto | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
+| 03:37 | Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
+| 05:07 | Check · Production benchmark | The times of production (see [benchmark.md](benchmark.md)). |
 
 Two tests guard the lists themselves: `testList.test.ts` fails when a unit test of the functions is not in `npm test`,
 or an integration test is outside the folders of `npm run test:integration`. The scripts job runs the tests of
