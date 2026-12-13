@@ -34,6 +34,17 @@ class TournamentPickersTest : AdminE2eTest() {
 
     private fun ddMmYyyy(date: kotlinx.datetime.LocalDate) = "${date.day.toString().padStart(2, '0')}/${date.month.ordinal.plus(1).toString().padStart(2, '0')}/${date.year}"
 
+    /** Opens the calendar of the dates. A press that the screen takes while it settles is pressed again. */
+    private fun openCalendar(dayInIt: String) {
+        repeat(3) {
+            c.clickButton("Choose start date")
+            val shown = runCatching {
+                c.waitUntil(timeoutMillis = 10_000) { c.onAllNodes(hasText(dayInIt, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            }.isSuccess
+            if (shown) return
+        }
+    }
+
     private fun clickDay(label: String) {
         c.scrollListTo(label, substring = true)
         c.onAllNodes(hasText(label, substring = true) and hasClickAction()).onFirst().performClick()
@@ -44,8 +55,8 @@ class TournamentPickersTest : AdminE2eTest() {
     @Test
     fun theCalendarOfTheTournamentFillsBothDays() = e2e {
         openForm()
-        c.clickButton("Choose start date")
         val tomorrow = today.plus(DatePeriod(days = 1))
+        openCalendar(dayLabel(today))
         clickDay(dayLabel(today))
         clickDay(dayLabel(tomorrow))
         c.clickLastButton("OK")
@@ -58,8 +69,8 @@ class TournamentPickersTest : AdminE2eTest() {
         openForm()
         // A new tournament starts and ends today until the organizer chooses.
         fieldHolds("From", ddMmYyyy(today))
-        c.clickButton("Choose start date")
         val later = today.plus(DatePeriod(days = 2))
+        openCalendar(dayLabel(today))
         clickDay(dayLabel(later))
         c.clickLastButton("Cancel")
         c.waitForNoText(dayLabel(later), substring = true)

@@ -115,7 +115,9 @@ class TableEditingTest : AdminE2eTest() {
         val end = currentTimeMillis() + SERVER_WAIT_MS
         while (E2eApi.lastTableVersion(token) <= before) {
             check(currentTimeMillis() < end) { "The save did not reach the server within $SERVER_WAIT_MS ms." }
-            E2ePlatform.sleep(250)
+            // The save runs in the coroutines of the screen: with the v2 rule of Android they only run while the test
+            // lets the app run, never during a plain sleep.
+            c.settle(1)
         }
     }
 
