@@ -2,7 +2,9 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -12,8 +14,10 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.unit.Density
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistrations
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
@@ -39,11 +43,13 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationTeam
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentRankings
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRegistrations
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.KoinApplication
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -83,7 +89,18 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     val registered = mutableListOf<RegisterRequest>()
     var cancelled = 0
 
-    override suspend fun loadPublicList(tournamentId: String) = AppResult.Success(list)
+    /** When set, the cancel waits for it: the server is slow. */
+    var cancelGate: CompletableDeferred<Unit>? = null
+
+    /** When set, the reads of the list wait for it. */
+    var listGate: CompletableDeferred<Unit>? = null
+    var listReads = 0
+
+    override suspend fun loadPublicList(tournamentId: String): AppResult<TournamentRegistrations> {
+        listReads++
+        listGate?.await()
+        return AppResult.Success(list)
+    }
     override suspend fun resolveLink(slug: String) = AppResult.Success("t")
     override suspend fun loadAccount(tournamentId: String, emaId: String) = AppResult.Success(RegistrationAccount(hasAccount = false))
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> {
@@ -94,6 +111,7 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = AppResult.Success(own)
     override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions, extras = extras ?: own!!.extras).also { own = it })
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> {
+        cancelGate?.await()
         cancelled++
         own = null
         return AppResult.Success(Unit)
@@ -248,6 +266,59 @@ class RegistrationsTabUiTest {
         onNodeWithText("Cancel registration").scrollToAndClick()
         waitUntil { repository.cancelled == 1 }
         waitUntil { onAllNodesWithTagExists("registration-register") }
+    }
+
+    @Test
+    fun theFormStaysBehindTheConfirmationWhileTheCancelRunsAndBothCloseTogether() = runComposeUiTest {
+        // Ernesto, 13-dic: after confirming, "My registration" opened again with its animation and blinked.
+        val gate = CompletableDeferred<Unit>()
+        val repository = FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2)).apply { cancelGate = gate }
+        show(repository)
+        waitUntil { onAllNodesWithTextExists("You have place 2") }
+        onNodeWithTag("registration-manage").scrollToAndClick()
+        waitUntil { onAllNodesWithTagExists("registration-cancel") }
+        onNodeWithTag("registration-cancel").scrollToAndClick()
+        waitUntil { onAllNodesWithTextExists("Cancel your registration?") }
+        // The form is still there, behind the confirmation.
+        onNodeWithTag("registration-save").assertExists()
+        onNodeWithTag("registration-cancel-confirm").performClick()
+        // While the server answers, the confirmation stays, busy, and the form stays behind it: nothing opens again.
+        waitUntil { onAllNodesWithTagExists("registration-cancelling") }
+        onNodeWithText("Cancel your registration?").assertIsDisplayed()
+        onNodeWithTag("registration-cancel-confirm").assertIsNotEnabled()
+        onNodeWithTag("registration-save").assertExists()
+        gate.complete(Unit)
+        waitUntil { repository.cancelled == 1 }
+        waitUntil { !onAllNodesWithTextExists("Cancel your registration?") }
+        onNodeWithTag("registration-save").assertDoesNotExist()
+        onNodeWithTag("registration-cancel").assertDoesNotExist()
+        waitUntil { onAllNodesWithTagExists("registration-register") }
+    }
+
+    @Test
+    fun theOwnRowLeavesTheListAtOnceAfterTheCancelAndTheListIsReadAgain() = runComposeUiTest {
+        // Ernesto, 13-dic: the own row stayed in the list until a reload of the page.
+        val repository = FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2))
+        show(repository)
+        waitUntil { onAllNodesWithTextExists("BEA RUIZ (you)") }
+        val readsBefore = repository.listReads
+        // The next read of the list is slow: the row must leave before it answers.
+        val listGate = CompletableDeferred<Unit>()
+        repository.listGate = listGate
+        onNodeWithTag("registration-manage").scrollToAndClick()
+        waitUntil { onAllNodesWithTagExists("registration-cancel") }
+        onNodeWithTag("registration-cancel").scrollToAndClick()
+        onNodeWithTag("registration-cancel-confirm").performClick()
+        waitUntil { repository.cancelled == 1 }
+        waitUntil { repository.listReads > readsBefore }
+        waitUntil { !onAllNodesWithTextExists("BEA RUIZ", substring = true) }
+        onNodeWithText("ANA LOPEZ").assertIsDisplayed()
+        // The server answers without the row: it stays out.
+        repository.list = publicList.copy(registrations = publicList.registrations.filterNot { it.emaId == "10990002" })
+        listGate.complete(Unit)
+        waitForIdle()
+        onNodeWithText("BEA RUIZ", substring = true).assertDoesNotExist()
+        onNodeWithTag("registration-register").assertIsDisplayed()
     }
 
     @Test
@@ -413,6 +484,153 @@ class RegistrationsTabUiTest {
         onNodeWithTag("extra-menu-fish").scrollToAndClick()
         onNodeWithTag("registration-save").scrollToAndClick()
         waitUntil { repository.own?.extras?.get("menu")?.optionIds == listOf("fish") }
+    }
+
+    /** Info of [shown] before the draw, recording what its registration card asks for. */
+    private fun androidx.compose.ui.test.ComposeUiTest.showInfo(repository: FakeRegistrations, shown: Tournament = tournament, requests: MutableList<RegistrationRequest>, fontScale: Float = 1f) = setContent {
+        KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, guest, registry) } }) }) {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                MtsTheme(useDarkTheme = false) {
+                    Column(Modifier.fillMaxSize()) {
+                        val view = buildPlayerTournamentView(shown, emptyList(), emptyList(), emptyList(), TournamentRankings(emptyList(), emptyList(), emptyList(), emptyList()), myEmaId = null)
+                        TournamentInfoTab(view, onOpenRegistration = { requests += it })
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun infoInvitesAGuestToRegisterAndSaysThatTheNextOneGoesToTheWaitingList() = runComposeUiTest {
+        val requests = mutableListOf<RegistrationRequest>()
+        showInfo(FakeRegistrations(), requests = requests)
+        waitUntil { onAllNodesWithTagExists(INFO_REGISTRATION_CARD_TAG) }
+        onNodeWithText("Do you want to play?").assertIsDisplayed()
+        onNodeWithText("2 of 2 places taken").assertIsDisplayed()
+        onNodeWithText("All places are taken: you will go on the waiting list.").assertIsDisplayed()
+        onNodeWithText("Last day to register:", substring = true).assertIsDisplayed()
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).assertTextContains("REGISTER", ignoreCase = true).performClick()
+        assertEquals(listOf(RegistrationRequest.REGISTER), requests)
+    }
+
+    @Test
+    fun infoWithFreePlacesDoesNotTalkAboutTheWaitingList() = runComposeUiTest {
+        val free = settings.copy(maxPlayers = 40)
+        showInfo(FakeRegistrations(), tournament.copy(registration = free), mutableListOf())
+        waitUntil { onAllNodesWithTagExists(INFO_REGISTRATION_CARD_TAG) }
+        onNodeWithText("2 of 40 places taken").assertIsDisplayed()
+        onNodeWithText("All places are taken", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun infoTellsAPersonWithAPlaceItsPlaceAndOpensMyRegistration() = runComposeUiTest {
+        val requests = mutableListOf<RegistrationRequest>()
+        showInfo(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2)), requests = requests)
+        waitUntil { onAllNodesWithTextExists("You have place 2") }
+        onNodeWithText("Do you want to play?").assertDoesNotExist()
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).assertTextContains("My registration", ignoreCase = true).performClick()
+        assertEquals(listOf(RegistrationRequest.MANAGE), requests)
+    }
+
+    @Test
+    fun infoTellsAPersonOnTheWaitingListItsNumberAndOpensMyRegistration() = runComposeUiTest {
+        val requests = mutableListOf<RegistrationRequest>()
+        showInfo(FakeRegistrations(own = OwnRegistration("10990003", "CARLA GIL", "FR", RegistrationStatus.WAITING, 1)), requests = requests)
+        waitUntil { onAllNodesWithTextExists("You are number 1 on the waiting list") }
+        onNodeWithText("When a place frees up, it goes to the first of the list at once, and you get an email.").assertIsDisplayed()
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).performClick()
+        assertEquals(listOf(RegistrationRequest.MANAGE), requests)
+    }
+
+    @Test
+    fun infoAsksAPendingRegistrationToConfirmTheEmailAndShowsTheList() = runComposeUiTest {
+        val requests = mutableListOf<RegistrationRequest>()
+        showInfo(FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.PENDING, 0)), requests = requests)
+        waitUntil { onAllNodesWithTextExists("Confirm your email") }
+        onNodeWithText("Open the link of the email we sent you to confirm your registration.").assertIsDisplayed()
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).assertTextContains("See registrations", ignoreCase = true).performClick()
+        assertEquals(listOf(RegistrationRequest.LIST), requests)
+    }
+
+    @Test
+    fun infoSaysWhenTheRegistrationsAreClosedAndShowsTheList() = runComposeUiTest {
+        val requests = mutableListOf<RegistrationRequest>()
+        val closed = settings.copy(status = RegistrationPhase.CLOSED)
+        showInfo(FakeRegistrations(), tournament.copy(registration = closed), requests)
+        waitUntil { onAllNodesWithTextExists("Registrations are closed") }
+        onNodeWithText("Nobody can register now.", substring = true).assertIsDisplayed()
+        onNodeWithText("Do you want to play?").assertDoesNotExist()
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).assertTextContains("See registrations", ignoreCase = true).performClick()
+        assertEquals(listOf(RegistrationRequest.LIST), requests)
+    }
+
+    @Test
+    fun infoAfterTheDrawHasNoRegistrationCard() = runComposeUiTest {
+        showInfo(FakeRegistrations(), tournament.copy(drawPending = false), mutableListOf())
+        waitForIdle()
+        onNodeWithTag(INFO_REGISTRATION_CARD_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun theRegistrationCardKeepsItsWholeTextAndButtonWithTheBiggestLetters() = runComposeUiTest {
+        showInfo(FakeRegistrations(own = OwnRegistration("10990003", "CARLA GIL", "FR", RegistrationStatus.WAITING, 12)), requests = mutableListOf(), fontScale = 2f)
+        waitUntil { onAllNodesWithTextExists("You are number 12 on the waiting list") }
+        // The title is complete, in two or more lines, never cut or made smaller.
+        onNodeWithText("You are number 12 on the waiting list").assertIsDisplayed()
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun theButtonForEachCaseOfTheRegistration() {
+        val waiting = OwnRegistration("1", "A", "ES", RegistrationStatus.WAITING, 1)
+        val pending = waiting.copy(status = RegistrationStatus.PENDING)
+        assertEquals(RegistrationRequest.MANAGE, registrationCall(waiting, open = false, AccountEma.WITH_EMA))
+        assertEquals(RegistrationRequest.LIST, registrationCall(pending, open = true, AccountEma.WITH_EMA))
+        assertEquals(RegistrationRequest.LIST, registrationCall(null, open = false, AccountEma.GUEST))
+        assertEquals(RegistrationRequest.REGISTER, registrationCall(null, open = true, AccountEma.GUEST))
+        assertEquals(RegistrationRequest.REGISTER, registrationCall(null, open = true, AccountEma.WITH_EMA))
+        // An account without an EMA number registers only without it (Ernesto, 2-dic).
+        assertEquals(RegistrationRequest.NO_EMA, registrationCall(null, open = true, AccountEma.WITHOUT_EMA))
+    }
+
+    @Test
+    fun theTabOpensTheDialogToRegisterThatInfoAskedForOnce() = runComposeUiTest {
+        var handled = 0
+        setContent {
+            KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(FakeRegistrations(), guest, registry) } }) }) {
+                MtsTheme(useDarkTheme = false) {
+                    Column(Modifier.fillMaxSize()) { RegistrationsTab(tournament, request = RegistrationRequest.REGISTER, onRequestHandled = { handled++ }) }
+                }
+            }
+        }
+        waitUntil { onAllNodesWithTagExists("registration-ema-search") }
+        assertEquals(1, handled)
+    }
+
+    @Test
+    fun theTabOpensMyRegistrationThatInfoAskedForWhenItArrives() = runComposeUiTest {
+        var handled = 0
+        val repository = FakeRegistrations(own = OwnRegistration("10990001", "ANA LOPEZ", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "dragons"))
+        setContent {
+            KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(repository, guest, registry) } }) }) {
+                MtsTheme(useDarkTheme = false) {
+                    Column(Modifier.fillMaxSize()) { RegistrationsTab(tournament, request = RegistrationRequest.MANAGE, onRequestHandled = { handled++ }) }
+                }
+            }
+        }
+        waitUntil { onAllNodesWithTagExists("registration-cancel") }
+        assertEquals(1, handled)
+    }
+
+    @Test
+    fun theTabOpensTheDialogWithoutEmaThatInfoAskedFor() = runComposeUiTest {
+        setContent {
+            KoinApplication(application = { modules(module { factory { PlayerRegistrationPresenter(FakeRegistrations(), guest, registry) } }) }) {
+                MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxSize()) { RegistrationsTab(tournament, request = RegistrationRequest.NO_EMA) } }
+            }
+        }
+        waitUntil { onAllNodesWithTagExists("no-ema-name") }
     }
 
     @Test

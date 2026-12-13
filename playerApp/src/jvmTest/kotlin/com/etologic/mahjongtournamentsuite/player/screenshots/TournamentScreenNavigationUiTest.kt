@@ -15,12 +15,14 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.etologic.mahjongtournamentsuite.player.INFO_REGISTRATION_ACTION_TAG
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
 import com.etologic.mahjongtournamentsuite.player.TournamentPlayerRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentScreen
 import com.etologic.mahjongtournamentsuite.player.TournamentTeamRoute
 import com.etologic.mahjongtournamentsuite.player.TournamentTeamScreen
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
+import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.UPCOMING
 import kotlin.test.Test
 
 /** A tap on a player or a team of the ranking opens its page, and a player of a team page opens the page of that player. */
@@ -82,5 +84,20 @@ class TournamentScreenNavigationUiTest {
         waitForText(playerText("team_members"))
         tap("Lucía Martín")
         waitForText("Player ", substring = true)
+    }
+
+    /** Before the draw the tournament opens on Info, and the card on top takes a guest to the form to register in one tap. */
+    @Test
+    fun theRegistrationCardOfInfoOpensTheFormInTheRegistrationsTab() = runComposeUiTest {
+        setContent {
+            PlayerFrame(modules = { playerModules(account = null, tournaments = RegistrationTournamentRepository()) }, dark = false) { nav ->
+                TournamentScreen(nav, UPCOMING)
+            }
+        }
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(INFO_REGISTRATION_ACTION_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag(INFO_REGISTRATION_ACTION_TAG).performClick()
+        // The form of the registration, over the list of the Registrations tab.
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("registration-ema-search").fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithTag("registration-summary").assertExists()
     }
 }

@@ -975,7 +975,11 @@ class FunctionsBackendApi(
     // Registrations. See docs/registrations.md. The calls of a person send the account (bearer), the token of the
     // links of the emails (x-registration-token), or both.
 
-    suspend fun publicRegistrations(tournamentId: String): PublicRegistrationsDto = get(path = "/public/tournaments/${tournamentId.encodeURLPath()}/registrations")
+    /**
+     * The public list of registrations. The CDN and the browser keep it a few seconds (PUBLIC_CACHE_SECONDS.live): after
+     * a change of the own registration, [fresh] (a time in ms) makes a new address, so the person sees the change at once.
+     */
+    suspend fun publicRegistrations(tournamentId: String, fresh: Long? = null): PublicRegistrationsDto = get(path = "/public/tournaments/${tournamentId.encodeURLPath()}/registrations" + (fresh?.let { "?fresh=$it" } ?: ""))
 
     suspend fun registrationLink(slug: String): RegistrationLinkDto = get(path = "/public/registration-links/${slug.encodeURLPath()}")
 

@@ -282,6 +282,9 @@
     <string name="preg_manage">Моя регистрация</string>
     <string name="preg_edit">Изменить</string>
     <string name="preg_register">Записаться</string>
+    <string name="info_registration_full">Все места заняты: вы попадёте в лист ожидания.</string>
+    <string name="info_registration_last_day">Последний день регистрации: %1$s</string>
+    <string name="info_registration_see">Список регистраций</string>
     <string name="preg_no_ema">У меня нет номера EMA</string>
     <string name="preg_account_without_ema">У твоего аккаунта нет номера EMA. Зарегистрируйся через «У меня нет номера EMA».\nЕсли номер у тебя уже есть, попроси организаторов добавить его в аккаунт.</string>
     <string name="preg_search_ema">Поиск</string>
