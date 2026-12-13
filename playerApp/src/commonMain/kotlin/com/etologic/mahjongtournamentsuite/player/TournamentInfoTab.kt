@@ -14,20 +14,32 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Directions
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -35,7 +47,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
+import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
+import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
@@ -44,6 +59,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
@@ -72,15 +89,34 @@ import mahjongtournamentsuite.playerapp.generated.resources.info_open_venue
 import mahjongtournamentsuite.playerapp.generated.resources.info_organizer_club
 import mahjongtournamentsuite.playerapp.generated.resources.info_organizer_federation
 import mahjongtournamentsuite.playerapp.generated.resources.info_organizers
+import mahjongtournamentsuite.playerapp.generated.resources.info_registration_full
+import mahjongtournamentsuite.playerapp.generated.resources.info_registration_last_day
+import mahjongtournamentsuite.playerapp.generated.resources.info_registration_see
 import mahjongtournamentsuite.playerapp.generated.resources.info_schedule
 import mahjongtournamentsuite.playerapp.generated.resources.info_tournament_stats
 import mahjongtournamentsuite.playerapp.generated.resources.info_venue
+import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
+import mahjongtournamentsuite.playerapp.generated.resources.preg_closed_detail
+import mahjongtournamentsuite.playerapp.generated.resources.preg_join_title
+import mahjongtournamentsuite.playerapp.generated.resources.preg_manage
+import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_pending
+import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_place
+import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_waiting
+import mahjongtournamentsuite.playerapp.generated.resources.preg_mine_waiting_detail
+import mahjongtournamentsuite.playerapp.generated.resources.preg_no_ema
+import mahjongtournamentsuite.playerapp.generated.resources.preg_places_value
+import mahjongtournamentsuite.playerapp.generated.resources.preg_places_value_no_limit
+import mahjongtournamentsuite.playerapp.generated.resources.preg_register
+import mahjongtournamentsuite.playerapp.generated.resources.preg_status_pending
 import mahjongtournamentsuite.playerapp.generated.resources.progress_ongoing_label
 import mahjongtournamentsuite.playerapp.generated.resources.progress_rounds_label
 import mahjongtournamentsuite.playerapp.generated.resources.progress_tables_label
 import mahjongtournamentsuite.playerapp.generated.resources.progress_title
 import mahjongtournamentsuite.playerapp.generated.resources.round_n
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
@@ -88,11 +124,34 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedText
 /** The test tag of the button of Info that opens the statistics of the tournament. */
 const val INFO_STATISTICS_BUTTON_TAG = "info-statistics"
 
+/** The test tag of the card on top of Info that sends the person to the registration, before the draw. */
+const val INFO_REGISTRATION_CARD_TAG = "info-registration"
+
+/** The test tag of the button of that card. */
+const val INFO_REGISTRATION_ACTION_TAG = "info-registration-action"
+
+/** What the Registrations tab opens when the card of Info sends the person there. */
+enum class RegistrationRequest {
+    /** Only the tab: the list of the registrations and the own state. */
+    LIST,
+
+    /** The dialog to register. */
+    REGISTER,
+
+    /** The dialog to register without an EMA number, the only way for an account without one. */
+    NO_EMA,
+
+    /** The dialog of the own registration. */
+    MANAGE,
+}
+
 @Composable
 fun TournamentInfoTab(
     view: PlayerTournamentView,
     /** Opens the statistics of the tournament. They are at the end of Info since the navigation review (9-dic-2026). */
     onOpenStatistics: () -> Unit = {},
+    /** Opens the Registrations tab, and the dialog that the card of the registration asks for. */
+    onOpenRegistration: (RegistrationRequest) -> Unit = {},
 ) {
     val tournament = view.tournament
     val venue = tournament.venue
@@ -105,6 +164,8 @@ fun TournamentInfoTab(
     ) {
         // The progress shows once the first hand is played: before, «0/4 · 0/16 · 0» said nothing and pushed the
         // registration down (UX review, 5-dic-2026).
+        // Before the draw the registration comes first, like "Go to my table" during the play (Ernesto, 13-dic-2026).
+        if (tournament.inRegistration) RegistrationCallCard(tournament, onOpenRegistration)
         val started = tournament.isCompleted || view.tables.any { it.isComplete || it.doneHands > 0 }
         if (!tournament.inRegistration && started) ProgressCard(view.progress)
         // After the draw the person still sees what it pays and its options, and changes them while they are open.
@@ -132,6 +193,105 @@ fun TournamentInfoTab(
             }
         }
     }
+}
+
+/**
+ * The card on top of Info before the draw: where the person is in the registration and one big button that takes it
+ * there. It registers, opens the own registration, or shows the list when nothing else can be done. It waits for the own
+ * registration, so it never shows "Register" to a person who has a place.
+ */
+@Composable
+private fun RegistrationCallCard(tournament: Tournament, onOpen: (RegistrationRequest) -> Unit) {
+    val presenter = koinInject<PlayerRegistrationPresenter>()
+    // The own registration and the kind of account, read again each time Info opens.
+    var loaded by remember(tournament.id) { mutableStateOf<Pair<OwnRegistration?, AccountEma>?>(null) }
+    LaunchedEffect(tournament.id) {
+        val own = (presenter.loadOwn(tournament.id) as? AppResult.Success)?.value
+        loaded = own to presenter.accountEma()
+    }
+    val (own, accountEma) = loaded ?: return
+    val settings = tournament.registration
+    val open = settings?.isOpen == true
+    val call = registrationCall(own, open, accountEma)
+    val accent = when (own?.status) {
+        RegistrationStatus.CONFIRMED -> MtsTheme.colors.link
+        RegistrationStatus.WAITING -> MtsTheme.colors.warning
+        else -> null
+    }
+    val title = when (own?.status) {
+        RegistrationStatus.CONFIRMED -> stringResource(Res.string.preg_mine_place, own.position)
+        RegistrationStatus.WAITING -> stringResource(Res.string.preg_mine_waiting, own.position)
+        RegistrationStatus.PENDING -> stringResource(Res.string.preg_mine_pending)
+        null -> stringResource(if (open) Res.string.preg_join_title else Res.string.preg_closed)
+    }
+    val icon = when (own?.status) {
+        RegistrationStatus.CONFIRMED -> Icons.Default.CheckCircle
+        RegistrationStatus.WAITING -> Icons.Default.HourglassTop
+        RegistrationStatus.PENDING -> Icons.Default.MarkEmailUnread
+        null -> Icons.Default.HowToReg
+    }
+    InfoCard(title, icon, Modifier.testTag(INFO_REGISTRATION_CARD_TAG), accent = accent) {
+        val details = buildList {
+            when (own?.status) {
+                RegistrationStatus.WAITING -> add(stringResource(Res.string.preg_mine_waiting_detail))
+                RegistrationStatus.PENDING -> add(stringResource(Res.string.preg_status_pending))
+                null -> if (!open) {
+                    add(stringResource(Res.string.preg_closed_detail))
+                } else if (settings != null) {
+                    val max = settings.maxPlayers
+                    add(
+                        if (max == null) {
+                            pluralStringResource(Res.plurals.preg_places_value_no_limit, settings.confirmed, settings.confirmed)
+                        } else {
+                            stringResource(Res.string.preg_places_value, settings.confirmed, max)
+                        },
+                    )
+                    // A new registration goes to the waiting list: the person knows it before it registers.
+                    if (max != null && settings.confirmed >= max) add(stringResource(Res.string.info_registration_full))
+                    settings.closesOn?.let { add(stringResource(Res.string.info_registration_last_day, formatLocalizedDate(it))) }
+                }
+                RegistrationStatus.CONFIRMED -> Unit
+            }
+        }
+        details.forEach { line ->
+            Text(line, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        }
+        val (label, buttonIcon) = when (call) {
+            RegistrationRequest.REGISTER -> stringResource(Res.string.preg_register) to Icons.Default.HowToReg
+            RegistrationRequest.NO_EMA -> stringResource(Res.string.preg_no_ema) to Icons.Default.HowToReg
+            RegistrationRequest.MANAGE -> stringResource(Res.string.preg_manage) to Icons.Default.Edit
+            RegistrationRequest.LIST -> stringResource(Res.string.info_registration_see) to Icons.Default.Groups
+        }
+        val buttonModifier = Modifier.padding(top = 4.dp).fillMaxWidth().testTag(INFO_REGISTRATION_ACTION_TAG)
+        val buttonContent: @Composable () -> Unit = {
+            Icon(buttonIcon, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+            ButtonText(label, Modifier.padding(start = 8.dp))
+        }
+        if (call == RegistrationRequest.LIST) {
+            OutlinedButton(onClick = { onOpen(call) }, modifier = buttonModifier) { buttonContent() }
+        } else {
+            // The accent of the brand, like "Go to my table" while the tournament plays.
+            Button(
+                onClick = { onOpen(call) },
+                modifier = buttonModifier,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary,
+                ),
+            ) { buttonContent() }
+        }
+    }
+}
+
+/**
+ * What the button of the registration card does: the own registration when there is one to change, the dialog to
+ * register while the registration is open, and the list otherwise.
+ */
+internal fun registrationCall(own: OwnRegistration?, open: Boolean, accountEma: AccountEma): RegistrationRequest = when {
+    own != null -> if (own.status == RegistrationStatus.PENDING) RegistrationRequest.LIST else RegistrationRequest.MANAGE
+    !open -> RegistrationRequest.LIST
+    accountEma == AccountEma.WITHOUT_EMA -> RegistrationRequest.NO_EMA
+    else -> RegistrationRequest.REGISTER
 }
 
 /** How far the tournament is: finished rounds, finished tables and ongoing tables, as mini cards like the statistics. */
@@ -243,8 +403,19 @@ private fun ContactCard(email: String) {
 }
 
 @Composable
-private fun InfoCard(title: String, icon: ImageVector, content: @Composable () -> Unit) {
-    MtsCard(Modifier.entrance().fillMaxWidth()) {
+private fun InfoCard(
+    title: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    /** The color of the state of the card for its icon, its title and its border. Null keeps the plain card. */
+    accent: Color? = null,
+    content: @Composable () -> Unit,
+) {
+    MtsCard(
+        modifier.entrance().fillMaxWidth(),
+        style = if (accent == null) MtsCardStyle.Raised else MtsCardStyle.Flat,
+        border = accent?.let { MtsCardDefaults.accentBorder(it) },
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // The icon is on the left of the title. The pair is centered.
             Row(
@@ -252,10 +423,13 @@ private fun InfoCard(title: String, icon: ImageVector, content: @Composable () -
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
-                Icon(icon, contentDescription = null, Modifier.size(28.dp.withTextScale()), tint = MtsTheme.colors.link)
+                Icon(icon, contentDescription = null, Modifier.size(28.dp.withTextScale()), tint = accent ?: MtsTheme.colors.link)
                 Text(
                     title,
+                    // A long title goes to a second line, never smaller: the weight lets it wrap beside the icon.
+                    Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.titleLarge.emphasized(),
+                    color = accent ?: Color.Unspecified,
                     textAlign = TextAlign.Center,
                 )
             }

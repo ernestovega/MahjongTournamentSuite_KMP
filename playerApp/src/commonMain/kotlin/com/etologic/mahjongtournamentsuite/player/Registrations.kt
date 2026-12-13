@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,6 +92,8 @@ import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.preg_account_without_ema
 import mahjongtournamentsuite.playerapp.generated.resources.preg_close
@@ -147,13 +150,22 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedText
 /** How often the list of registrations is read again while it is on screen. */
 private const val REGISTRATIONS_REFRESH_MS = 60_000L
 
+/** How long a request of the card of Info waits for the own registration before it gives up on its dialog. */
+private const val OWN_WAIT_MS = 15_000L
+
 /**
  * The Players tab of a tournament before its draw: the people with a place, the waiting list, the button to register
  * and the own registration. Nothing private shows here: no email, no food restrictions and no registration date.
  */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {}) {
+internal fun RegistrationsTab(
+    tournament: Tournament,
+    onSignIn: () -> Unit = {},
+    /** The dialog that the registration card of Info asked for, to open once the tab is there. */
+    request: RegistrationRequest? = null,
+    onRequestHandled: () -> Unit = {},
+) {
     val presenter = koinInject<PlayerRegistrationPresenter>()
     val scope = rememberCoroutineScope()
     var list by remember(tournament.id) { mutableStateOf<TournamentRegistrations?>(null) }
@@ -191,6 +203,18 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
             pulled = false
             delay(REGISTRATIONS_REFRESH_MS)
         }
+    }
+
+    // The card of Info sends the person here with the dialog it needs: one tap from Info to the form.
+    LaunchedEffect(request) {
+        when (request ?: return@LaunchedEffect) {
+            RegistrationRequest.LIST -> Unit
+            RegistrationRequest.REGISTER -> registering = true
+            RegistrationRequest.NO_EMA -> noEma = true
+            // The own registration comes with the first load of the tab.
+            RegistrationRequest.MANAGE -> if (withTimeoutOrNull(OWN_WAIT_MS) { snapshotFlow { own }.first { it != null } } != null) managing = true
+        }
+        onRequestHandled()
     }
 
     val current = list
