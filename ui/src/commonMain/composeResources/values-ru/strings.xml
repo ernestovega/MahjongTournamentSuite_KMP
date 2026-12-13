@@ -856,6 +856,4 @@
     <string name="text_size_extra_large">Очень крупный</string>
     <string name="dropdown_more_options">Показано %1$d из %2$d. Воспользуйтесь поиском, чтобы найти остальные.</string>
     <string name="ema_search_more_matches">Подходят и другие игроки. Введите больше букв имени или номера EMA.</string>
-    <string name="time_input_hour">Час</string>
-    <string name="time_input_minute">Минута</string>
 </resources>

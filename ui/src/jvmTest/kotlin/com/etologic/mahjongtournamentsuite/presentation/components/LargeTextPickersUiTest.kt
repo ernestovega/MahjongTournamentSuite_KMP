@@ -1,66 +1,72 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TimePickerState
-import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.screenshots.findUnreachableContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * With big letters the calendar and the clock of Material cut their numbers, so the date and the time are typed
- * (UX review, 12-dic-2026).
+ * The calendar and the clock of Material keep their look with big letters: their letters grow only up to a limit, so
+ * the days of the week do not cover the first week and the hours do not overlap (Ernesto, 13-dic-2026).
  */
 @OptIn(ExperimentalTestApi::class, ExperimentalMaterial3Api::class)
 class LargeTextPickersUiTest {
     @Composable
-    private fun BigLetters(content: @Composable () -> Unit) {
+    private fun Letters(fontScale: Float, content: @Composable () -> Unit) {
         val density = LocalDensity.current
-        CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) { MtsTheme { content() } }
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) { MtsTheme { content() } }
     }
 
     @Test
-    fun theTypedTimeGoesToTheStateOnlyWhenItIsAValidTime() = runDesktopComposeUiTest(412, 915) {
-        lateinit var state: TimePickerState
+    fun theLettersOfAPickerGrowOnlyUpToItsLimit() = runDesktopComposeUiTest {
+        var big = 0f
+        var small = 0f
+        var clock = 0f
         setContent {
-            BigLetters {
-                state = rememberTimePickerState(initialHour = 9, initialMinute = 0, is24Hour = true)
-                TypedTimeInput(state)
+            Letters(2f) {
+                PickerTextScale(CALENDAR_MAX_FONT_SCALE) { big = LocalDensity.current.fontScale }
+                PickerTextScale(CLOCK_MAX_FONT_SCALE) { clock = LocalDensity.current.fontScale }
+            }
+            Letters(1.15f) { PickerTextScale(CALENDAR_MAX_FONT_SCALE) { small = LocalDensity.current.fontScale } }
+        }
+        waitForIdle()
+        assertEquals(CALENDAR_MAX_FONT_SCALE, big)
+        assertEquals(1f, clock)
+        assertEquals(1.15f, small)
+    }
+
+    @Test
+    fun theChosenDateOfTheCalendarDoesNotGrow() = runDesktopComposeUiTest(412, 915) {
+        var headline = 0f
+        var inside = 0f
+        setContent {
+            Letters(2f) {
+                PickerTextScale(CALENDAR_MAX_FONT_SCALE) {
+                    val state = rememberDatePickerState(initialSelectedDateMillis = 1_778_889_600_000)
+                    DatePicker(
+                        state = state,
+                        headline = {
+                            headline = LocalDensity.current.fontScale
+                            PickerHeadline { inside = LocalDensity.current.fontScale }
+                            CalendarHeadline(state)
+                        },
+                    )
+                }
             }
         }
-        onNodeWithTag(TYPED_HOUR_TAG).performTextReplacement("18")
-        onNodeWithTag(TYPED_MINUTE_TAG).performTextReplacement("45")
         waitForIdle()
-        assertEquals(18 to 45, state.hour to state.minute)
-
-        onNodeWithTag(TYPED_HOUR_TAG).performTextReplacement("25")
-        onNodeWithTag(TYPED_MINUTE_TAG).performTextReplacement("7a")
-        waitForIdle()
-        assertEquals(18 to 7, state.hour to state.minute)
-        assertEquals(emptyList(), findUnreachableContent().map { it.key })
-    }
-
-    @Test
-    fun withBigLettersTheDateFieldOpensToTypeTheDateWithoutTheCalendar() = runDesktopComposeUiTest(412, 915) {
-        setContent { BigLetters { DateField("Birth date", "2026-05-16", onChange = {}) } }
-        onNodeWithContentDescription("Pick Birth date", substring = true, ignoreCase = true).performClick()
-        waitForIdle()
-        // No switch back to the calendar, and no day of the calendar on screen.
-        onAllNodesWithContentDescription("Switch to calendar", substring = true, ignoreCase = true).assertCountEquals(0)
-        onAllNodesWithContentDescription("Saturday, May 16, 2026", substring = true, ignoreCase = true).assertCountEquals(0)
-        assertEquals(emptyList(), findUnreachableContent().map { it.key })
+        // The headline is called with the letters of the calendar, and draws the date at the normal size.
+        assertEquals(CALENDAR_MAX_FONT_SCALE, headline)
+        assertEquals(1f, inside)
+        onNodeWithText("May 16, 2026").assertExists()
     }
 }

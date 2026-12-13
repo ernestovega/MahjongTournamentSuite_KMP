@@ -852,6 +852,4 @@ The first one that works wins</string>
     <string name="text_size_extra_large">Extra large</string>
     <string name="dropdown_more_options">Showing %1$d of %2$d. Search to find the rest.</string>
     <string name="ema_search_more_matches">More players match. Type more of the name or the EMA number.</string>
-    <string name="time_input_hour">Hour</string>
-    <string name="time_input_minute">Minute</string>
 </resources>

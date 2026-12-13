@@ -851,6 +851,4 @@ La première qui marche gagne</string>
     <string name="text_size_extra_large">Très grand</string>
     <string name="dropdown_more_options">%1$d sur %2$d affichés. Recherchez pour trouver les autres.</string>
     <string name="ema_search_more_matches">D’autres joueurs correspondent. Tapez davantage du nom ou du numéro EMA.</string>
-    <string name="time_input_hour">Heure</string>
-    <string name="time_input_minute">Minute</string>
 </resources>

@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -313,7 +314,7 @@ private fun FilterChip(chip: Chip, onRemove: () -> Unit) {
     InputChip(
         selected = true,
         onClick = onRemove,
-        label = { Text(chip.label, maxLines = linesForBigText(1), overflow = TextOverflow.Ellipsis) },
+        label = { Text(chip.label, maxLines = linesForBigText(1), overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) },
         modifier = Modifier.widthIn(max = 320.dp).semantics { contentDescription = description },
         leadingIcon = chip.icon,
         trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, Modifier.size(InputChipDefaults.IconSize)) },

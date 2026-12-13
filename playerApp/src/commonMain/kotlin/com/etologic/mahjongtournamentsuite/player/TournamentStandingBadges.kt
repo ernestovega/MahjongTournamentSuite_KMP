@@ -2,7 +2,7 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -107,12 +107,18 @@ internal fun tournamentStandingOf(
 internal fun standingColor(rank: Int): Color = MtsTheme.colors.position(rank, MaterialTheme.colorScheme.onSurface)
 
 /**
- * One line for each place of the player: the ranking, the team, the best hand and the chicken hands. Each line has the
- * place and the icon of the stat in the color of the place. The tooltip of the line says the details.
+ * The places of the player side by side: the ranking, the team, the best hand and the chicken hands (Ernesto,
+ * 13-dic-2026: one under the other made no sense). Each has the place and the icon of the stat in the color of the
+ * place, and the tooltip says the details. When they do not fit one line they go on to the next.
  */
 @Composable
 internal fun StandingBadges(standing: TournamentStanding, modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         StandingLine(
             icon = rememberVectorPainter(Icons.Default.Leaderboard),
             rank = standing.position,
