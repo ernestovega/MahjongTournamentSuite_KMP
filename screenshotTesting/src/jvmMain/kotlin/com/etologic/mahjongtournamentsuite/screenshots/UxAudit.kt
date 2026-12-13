@@ -107,13 +107,9 @@ private fun SemanticsNode.cutText(): UnreachableContent? {
     val endingNumberCut = result.multiParagraph.didExceedMaxLines && result.lineCount > 0 && text.endsWithHiddenNumber(result)
     val numberCut = wholeNumberCut || endingNumberCut
     val numberBroken = text.matches(NUMBER_TEXT) && result.lineCount > 1 && !text.contains('\n')
-    // Narrower than its longest word: the word breaks in the middle, or a row with no room left gives it no width.
-    // A long name or a compound word may have to break with big letters on a phone; a short word never should.
-    val longestWord = text.split(' ', '\n', '-').maxOf { it.length }
-    val wordBroken =
-        result.layoutInput.softWrap &&
-            longestWord <= SHORT_WORD &&
-            result.multiParagraph.intrinsics.minIntrinsicWidth > result.size.width + TOLERANCE_PX
+    // A line that ends in the middle of a word: the box is narrower than the word, or a row with no room left gives it
+    // no width. A long name or a compound word may have to break with big letters on a phone; a shorter word never.
+    val wordBroken = result.layoutInput.softWrap && text.brokenWordLength(result).let { it in 1..SHORT_WORD }
     return when {
         squeezed || partOfFirstLine -> UnreachableContent(text, visible, whole, "text squeezed")
         numberBroken -> UnreachableContent(text, visible, whole, "number on two lines")
@@ -121,6 +117,31 @@ private fun SemanticsNode.cutText(): UnreachableContent? {
         numberCut -> UnreachableContent(text, visible, whole, "number cut")
         else -> null
     }
+}
+
+/**
+ * The length of the shortest word that a line break of [result] cuts in two, or 0 when every line ends between words.
+ * A word cut by the ellipsis of the last line does not count: the text is shortened on purpose.
+ */
+private fun String.brokenWordLength(result: TextLayoutResult): Int {
+    var shortest = 0
+    for (line in 0 until result.lineCount - 1) {
+        val end = result.getLineEnd(line)
+        if (end <= 0 || end >= length || !this[end - 1].isLetterOrDigit() || !this[end].isLetterOrDigit()) continue
+        var start = end - 1
+        while (start > 0 && this[start - 1].isLetterOrDigit()) start--
+        var stop = end
+        while (stop < length && this[stop].isLetterOrDigit()) stop++
+        // An email or a web address has no other place to break.
+        var tokenStart = start
+        while (tokenStart > 0 && !this[tokenStart - 1].isWhitespace()) tokenStart--
+        var tokenStop = stop
+        while (tokenStop < length && !this[tokenStop].isWhitespace()) tokenStop++
+        if (substring(tokenStart, tokenStop).let { it.contains('@') || WEB_ADDRESS.containsMatchIn(it) }) continue
+        val word = stop - start
+        if (shortest == 0 || word < shortest) shortest = word
+    }
+    return shortest
 }
 
 /**
@@ -140,11 +161,15 @@ private fun String.endsWithHiddenNumber(result: TextLayoutResult): Boolean {
     return substring(hiddenFrom).any { it.isDigit() }
 }
 
+/** A web address: letters, a dot and letters again ("mts.mahjongmadrid.com"). */
+private val WEB_ADDRESS = Regex("""\p{L}\.\p{L}""")
+
 /** How far the touch area of a button may stand out of its drawing: (48 dp - 32 dp) / 2. */
 private const val TOUCH_MARGIN_DP = 8f
 
-/** A word this short always fits its box whole: "2nd", "2025", "Total", "Yes". */
-private const val SHORT_WORD = 8
+/** A word this short always fits its box whole: "2nd", "2025", "Total", "Orientation", "Registrations". Longer
+ * compounds (German) and long names may break with big letters on a phone. */
+private const val SHORT_WORD = 13
 
 /** A text that is a number, a score or a count: digits with signs, separators and short units. */
 private val NUMBER_TEXT = Regex("""^[\s\d.,:%+\-−±#·/×()Σ]*\d[\s\d.,:%+\-−±#·/×()Σ]*(pts?|p)?$""")

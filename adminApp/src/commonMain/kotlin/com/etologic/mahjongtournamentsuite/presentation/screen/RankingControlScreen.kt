@@ -86,6 +86,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableWordsWidth
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -356,8 +357,10 @@ private fun PlaybackCard(
             // All the steps as tall as the tallest, when a name takes two lines (Ernesto, 2026-11-27). Each step has
             // the icon of its list; when the names do not fit (five lists on a phone), only the icons show, and the
             // name of the list on screen is above them.
+            // A name also needs its longest word whole: "Hühnerhände" broke in the middle in German (13-dic-2026).
+            val widestWord = dataTableWordsWidth(*pages.map { it.title }.toTypedArray(), style = MaterialTheme.typography.labelLarge) + PAGE_STEP_PADDING
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val withNames = maxWidth / pages.size >= MIN_PAGE_STEP_WIDTH_WITH_NAME
+                val withNames = maxWidth / pages.size >= maxOf(MIN_PAGE_STEP_WIDTH_WITH_NAME, widestWord)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     pages.forEachIndexed { index, page ->
                         SegmentedButton(
@@ -386,6 +389,9 @@ private fun PlaybackCard(
 
 /** The narrowest step of a list that still shows its name under its icon. */
 private val MIN_PAGE_STEP_WIDTH_WITH_NAME = 84.dp
+
+/** The padding of a step around its name, both sides, and its border. */
+private val PAGE_STEP_PADDING = 10.dp
 
 /** The list that the room sees, big, with its part right under it (Ernesto, 2026-11-30). */
 @Composable

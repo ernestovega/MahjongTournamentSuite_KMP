@@ -11,6 +11,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsLargeTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 
 /**
@@ -100,8 +101,8 @@ fun Modifier.wholeWidth(): Modifier = layout { measurable, constraints ->
     layout(width, placeable.height) { placeable.place((width - placeable.width) / 2, 0) }
 }
 
-/** From this system text scale on, the screens make room for the big letters. */
-const val LARGE_TEXT_SCALE = 1.3f
+/** From this system text scale on, the screens make room for the big letters ([MtsLargeTextScale]). */
+const val LARGE_TEXT_SCALE = MtsLargeTextScale
 
 /**
  * The lines of a text that holds a name with a number in it ("Madrid Open 2026"): [normal] at the usual text size, two

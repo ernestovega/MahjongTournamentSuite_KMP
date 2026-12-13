@@ -108,4 +108,16 @@ class UxAuditUiTest {
     fun aNameThatEndsWithAnEllipsisBeforeAnyNumberPasses() {
         assertEquals(emptyList(), findings { Text("Bartholomew Montgomery-Smithson", Modifier.width(90.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) })
     }
+
+    @Test
+    fun aWordBrokenInTwoLinesIsFoundUpToThirteenLetters() {
+        // "Registrations" (13 letters) on a box narrower than the word breaks in the middle (UX review 13-dic-2026).
+        assertEquals(listOf("Registrations"), findings { Text("Registrations", Modifier.width(60.dp)) })
+    }
+
+    @Test
+    fun wordsThatWrapBetweenThemPassAndALongerCompoundMayBreak() {
+        assertEquals(emptyList(), findings { Text("Total of the round", Modifier.width(60.dp)) })
+        assertEquals(emptyList(), findings { Text("Turnierverwaltungen", Modifier.width(60.dp)) })
+    }
 }

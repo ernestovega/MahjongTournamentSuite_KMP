@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -34,6 +35,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 
 /**
  * The kinds of card of the suite. Every card of both apps is an [MtsCard] of one of these, so a change to the look of the
@@ -262,14 +265,22 @@ fun MtsNotice(
         shape = MaterialTheme.shapes.medium,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
+        // With big letters the action goes under the text, at its end: beside it, "REVEAL RESULTS" broke in three
+        // lines and squeezed the text (UX review 13-dic-2026).
+        val actionBelow = action != null && bigLetters()
+        Column(
             Modifier.padding(horizontal = MtsTheme.spacing.md, vertical = MtsTheme.spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            horizontalAlignment = Alignment.End,
         ) {
-            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(MtsNoticeIconSize))
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = content)
-            action?.invoke(this)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            ) {
+                if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(MtsNoticeIconSize.withTextScale()))
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, content = content)
+                if (!actionBelow) action?.invoke(this)
+            }
+            if (actionBelow) Row(verticalAlignment = Alignment.CenterVertically) { action?.invoke(this) }
         }
     }
 }

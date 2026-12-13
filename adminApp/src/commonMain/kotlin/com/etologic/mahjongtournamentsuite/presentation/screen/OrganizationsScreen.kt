@@ -1,17 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.unit.dp
-import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
-import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
-import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
-import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
-import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
-import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -35,13 +23,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +51,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
@@ -71,7 +63,12 @@ import com.etologic.mahjongtournamentsuite.domain.model.OrganizationPlace
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
+import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
+import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
+import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
+import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
@@ -85,6 +82,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
@@ -117,9 +116,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrol
 import com.etologic.mahjongtournamentsuite.presentation.platform.SelectedImage
 import com.etologic.mahjongtournamentsuite.presentation.platform.rememberImagePicker
 import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
+import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.Job
@@ -394,11 +396,16 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
     }
 }
 
-/** The organizations in a grid of cards: as many columns as fit [OrganizationCardMinWidth], and two on a phone. */
+/**
+ * The organizations in a grid of cards: as many columns as fit [OrganizationCardMinWidth], and two on a phone. With big
+ * letters one card per line on a phone: two broke "Federación" and "Federation" in the middle (13-dic-2026).
+ */
 @Composable
 private fun OrganizationsGrid(organizations: List<Organization>, card: @Composable (Organization) -> Unit) {
+    val minColumns = if (bigLetters()) 1 else 2
+    val cardMinWidth = OrganizationCardMinWidth.withTextScale()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = (maxWidth / OrganizationCardMinWidth).toInt().coerceAtLeast(2)
+        val columns = (maxWidth / cardMinWidth).toInt().coerceAtLeast(minColumns)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             organizations.chunked(columns).forEach { row ->
                 // The cards of a row take the height of the tallest one.

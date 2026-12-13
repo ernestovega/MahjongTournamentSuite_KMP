@@ -174,7 +174,8 @@ internal fun HandCard(
                     )
                 }
             } else if (!expanded && !bigLetters) {
-                HandSummary(hand, seatPlayerIds, seatNames, Modifier.weight(1f).padding(end = MtsTheme.spacing.sm).then(toggle))
+                // The parts wrap whole on a phone: sharing the line broke "Självdragen" or the name in the middle (13-dic-2026).
+                HandSummary(hand, seatPlayerIds, seatNames, Modifier.weight(1f).padding(end = MtsTheme.spacing.sm).then(toggle), wrap = true)
             } else {
                 Spacer(Modifier.weight(1f).height(24.dp).then(toggle))
             }

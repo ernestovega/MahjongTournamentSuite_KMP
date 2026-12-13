@@ -90,6 +90,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.code
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.localizedDateTimeOrNull
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -336,9 +337,10 @@ fun ErrorsScreen(navController: NavHostController) {
 @Composable
 private fun ErrorKpis(shown: List<ErrorGroup>, now: Long) {
     val lastSeen = shown.maxOfOrNull { it.lastSeen }
-    // Two tiles per line on a phone, so the numbers do not push the list down.
+    // Two tiles per line on a phone, so the numbers do not push the list down. The width grows with the letters: at
+    // 200 % two tiles broke "Occurrences" in the middle (13-dic-2026).
     val compact = LocalCompactLayout.current
-    StaggeredColumns(minColumnWidth = if (compact) 140.dp else 200.dp, spacing = if (compact) 8.dp else 12.dp) {
+    StaggeredColumns(minColumnWidth = (if (compact) 140.dp else 200.dp).withTextScale(), spacing = if (compact) 8.dp else 12.dp) {
         KpiTile(stringResource(Res.string.errors_kpi_problems), shown.size.toString())
         KpiTile(stringResource(Res.string.errors_kpi_occurrences), shown.sumOf { it.count }.toString())
         KpiTile(
@@ -449,11 +451,14 @@ private fun ErrorGroupsTable(
 ) {
     if (groups.isEmpty()) {
         if (showEmpty) {
-            // The same empty state as the player app: an icon, a title and a sentence (UX review, 5-dic-2026).
-            if (noneLogged) {
-                AppEmptyState(Icons.Default.CheckCircle, stringResource(Res.string.errors_empty_title), stringResource(Res.string.errors_none_logged), compact = true)
-            } else {
-                AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.errors_none_match), compact = true)
+            // The same empty state as the player app: an icon, a title and a sentence (UX review, 5-dic-2026). It scrolls:
+            // with big letters the figures above left it no room, and it was squeezed away (13-dic-2026).
+            ScrollableColumnWithScrollbar(rememberScrollState(), Modifier.fillMaxWidth()) {
+                if (noneLogged) {
+                    AppEmptyState(Icons.Default.CheckCircle, stringResource(Res.string.errors_empty_title), stringResource(Res.string.errors_none_logged), compact = true)
+                } else {
+                    AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.errors_none_match), compact = true)
+                }
             }
         } else {
             // A change of the period reads the list again: the logo shows here and the filters stay on screen.

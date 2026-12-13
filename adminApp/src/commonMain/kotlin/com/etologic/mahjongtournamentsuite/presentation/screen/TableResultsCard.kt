@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -43,10 +44,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.WordFitText
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableWordsWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -274,52 +276,69 @@ internal fun TableResultsCard(
                 maxLines = if (compact) 2 else 1,
             )
         }
-        if (compact && LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) {
-            // With big letters four columns cut the names and the numbers ("-2" for -266, UX review 12-dic-2026): each
-            // seat is a row with the player on top and the total and the table points under it, each with its name.
-            val totalScoresLabel = stringResource(Res.string.total_scores)
-            val tablePointsLabel = stringResource(Res.string.table_points)
-            GridTable {
-                (0..3).forEach { seat ->
-                    GridRow(height = CompactSeatRowHeight, topDivider = seat > 0) {
-                        GridCell(modifier = Modifier.weight(1f), last = true) {
-                            Column(
-                                modifier = Modifier.padding(vertical = MtsTheme.spacing.sm),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                            ) {
-                                // The wind goes over the player, without its word (UI rules): a narrow column beside
-                                // the player cut "South" to "S…".
-                                SeatWindIcon(seat, Modifier.size(18.dp.withTextScale()))
-                                playerCell(seat)
-                                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                    LabeledSeatValue(totalScoresLabel, Modifier.weight(1f)) { scoreCell(seat) }
-                                    LabeledSeatValue(tablePointsLabel, Modifier.weight(1f)) { pointsCell(seat) }
+        if (compact) {
+            // On a phone the seats are the rows, so the four players fit in the width. The score and points columns are
+            // as wide as the longest word of their title, so "Tischpunkte" or "Puntuación" never break in the middle
+            // (UX review 13-dic-2026); the names take the rest, in two lines.
+            val totalScoresTitle = stringResource(Res.string.total_scores)
+            val tablePointsTitle = stringResource(Res.string.table_points)
+            val headerStyle = MaterialTheme.typography.titleMedium.emphasized()
+            val scoreWidth = maxOf(CompactScoreColumnWidth, dataTableWordsWidth(totalScoresTitle, style = headerStyle) + GridCellPadding)
+            val pointsWidth = maxOf(CompactPointsColumnWidth, dataTableWordsWidth(tablePointsTitle, style = headerStyle) + GridCellPadding)
+            val stackedTable: @Composable () -> Unit = {
+                // With big letters four columns cut the names and the numbers ("-2" for -266, UX review 12-dic-2026): each
+                // seat is a row with the player on top and the total and the table points under it, each with its name.
+                val totalScoresLabel = stringResource(Res.string.total_scores)
+                val tablePointsLabel = stringResource(Res.string.table_points)
+                GridTable {
+                    (0..3).forEach { seat ->
+                        GridRow(height = CompactSeatRowHeight, topDivider = seat > 0) {
+                            GridCell(modifier = Modifier.weight(1f), last = true) {
+                                Column(
+                                    modifier = Modifier.padding(vertical = MtsTheme.spacing.sm),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                                ) {
+                                    // The wind goes over the player, without its word (UI rules): a narrow column beside
+                                    // the player cut "South" to "S…".
+                                    SeatWindIcon(seat, Modifier.size(18.dp.withTextScale()))
+                                    playerCell(seat)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                        LabeledSeatValue(totalScoresLabel, Modifier.weight(1f)) { scoreCell(seat) }
+                                        LabeledSeatValue(tablePointsLabel, Modifier.weight(1f)) { pointsCell(seat) }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        } else if (compact) {
-            // On a phone the seats are the rows, so the four players fit in the width.
-            GridTable {
-                GridRow(height = GridHeaderHeight, topDivider = false) {
-                    GridHeaderCell(text = "", modifier = Modifier.width(CompactSeatColumnWidth))
-                    GridHeaderCell(text = stringResource(Res.string.player), modifier = Modifier.weight(1.7f))
-                    GridHeaderCell(text = stringResource(Res.string.total_scores), modifier = Modifier.weight(1.1f))
-                    GridHeaderCell(text = stringResource(Res.string.table_points), modifier = Modifier.weight(0.9f), last = true)
-                }
-                seatLabels().forEachIndexed { seat, label ->
-                    GridRow(height = CompactSeatRowHeight) {
-                        GridCell(modifier = Modifier.width(CompactSeatColumnWidth), background = MaterialTheme.colorScheme.surfaceContainerHighest) {
-                            SeatWindLabel(seat, label)
+            val columnsTable: @Composable () -> Unit = {
+                GridTable {
+                    GridRow(height = GridHeaderHeight, topDivider = false) {
+                        GridHeaderCell(text = "", modifier = Modifier.width(CompactSeatColumnWidth))
+                        GridHeaderCell(text = stringResource(Res.string.player), modifier = Modifier.weight(1f))
+                        GridHeaderCell(text = totalScoresTitle, modifier = Modifier.width(scoreWidth))
+                        GridHeaderCell(text = tablePointsTitle, modifier = Modifier.width(pointsWidth), last = true)
+                    }
+                    seatLabels().forEachIndexed { seat, label ->
+                        GridRow(height = CompactSeatRowHeight) {
+                            GridCell(modifier = Modifier.width(CompactSeatColumnWidth), background = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                                SeatWindLabel(seat, label)
+                            }
+                            GridCell(modifier = Modifier.weight(1f)) { playerCell(seat) }
+                            GridCell(modifier = Modifier.width(scoreWidth)) { scoreCell(seat) }
+                            GridCell(modifier = Modifier.width(pointsWidth), last = true) { pointsCell(seat) }
                         }
-                        GridCell(modifier = Modifier.weight(1.7f)) { playerCell(seat) }
-                        GridCell(modifier = Modifier.weight(1.1f)) { scoreCell(seat) }
-                        GridCell(modifier = Modifier.weight(0.9f), last = true) { pointsCell(seat) }
                     }
                 }
+            }
+            // With big letters, or when the titles of the numbers leave the names too little room ("JONAS" broke in
+            // German, 13-dic-2026), each seat is a row with the player on top and its numbers under it.
+            val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+            val minNameWidth = CompactMinNameWidth.withTextScale()
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (bigLetters || maxWidth - CompactSeatColumnWidth - scoreWidth - pointsWidth < minNameWidth) stackedTable() else columnsTable()
             }
         } else {
             GridTable {
@@ -391,6 +410,16 @@ internal fun SeatWindLabel(seat: Int, label: String) {
 }
 
 private val CompactSeatColumnWidth = 56.dp
+
+// The share of a 412 dp phone that the score and the points had (weights 1.1 and 0.9 next to the name's 1.7).
+private val CompactScoreColumnWidth = 96.dp
+private val CompactPointsColumnWidth = 80.dp
+
+// The narrowest name column of the compact table: a short name in capitals on one line.
+private val CompactMinNameWidth = 128.dp
+
+// The horizontal padding of a grid cell, both sides, and its border.
+private val GridCellPadding = 18.dp
 private val CompactSeatRowHeight = 72.dp
 private val CompactScoreCheckSlotWidth = 26.dp
 

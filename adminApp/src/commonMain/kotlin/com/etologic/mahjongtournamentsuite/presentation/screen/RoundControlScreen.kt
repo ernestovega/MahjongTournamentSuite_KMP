@@ -98,6 +98,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -1051,50 +1052,73 @@ private fun LabeledSegments(label: String, content: @Composable () -> Unit) {
 /** In play or Completed: the same mark as the Completed switch of the table editor. A completed table takes no hand. */
 @Composable
 private fun StatusSegments(table: TournamentTable, enabled: Boolean, modifier: Modifier, onChange: (RoundControlChange) -> Unit) {
-    // Every label is as tall as the tallest one, so all the segments are as tall, with the short labels centered.
-    var labelHeight by remember { mutableIntStateOf(0) }
-    SingleChoiceSegmentedButtonRow(modifier) {
-        SegmentedButton(
-            selected = !table.isCompleted,
-            enabled = enabled,
-            onClick = { if (table.isCompleted) onChange(RoundControlChange(reopenTables = listOf(table.tableId))) },
-            shape = SegmentedButtonDefaults.itemShape(0, 2),
-            icon = {},
-            label = { SegmentLabel(stringResource(Res.string.round_control_table_in_play), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
-            modifier = Modifier.testTag("table_${table.tableId}_in_play"),
-        )
-        SegmentedButton(
-            selected = table.isCompleted,
-            enabled = enabled,
-            onClick = { if (!table.isCompleted) onChange(RoundControlChange(completeTables = listOf(table.tableId))) },
-            shape = SegmentedButtonDefaults.itemShape(1, 2),
-            icon = {},
-            label = { SegmentLabel(stringResource(Res.string.round_control_table_completed), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
-            modifier = Modifier.testTag("table_${table.tableId}_completed"),
-        )
-    }
+    ChoiceSegments(
+        choices = listOf(
+            Choice(stringResource(Res.string.round_control_table_in_play), !table.isCompleted, "table_${table.tableId}_in_play") {
+                if (table.isCompleted) onChange(RoundControlChange(reopenTables = listOf(table.tableId)))
+            },
+            Choice(stringResource(Res.string.round_control_table_completed), table.isCompleted, "table_${table.tableId}_completed") {
+                if (!table.isCompleted) onChange(RoundControlChange(completeTables = listOf(table.tableId)))
+            },
+        ),
+        enabled = enabled,
+        modifier = modifier,
+    )
 }
 
 /** Like the round, Open or Closed: the hand entry of one table. */
 @Composable
 private fun HandsSegments(tableId: Int, selected: ControlMode, enabled: Boolean, modifier: Modifier, onChange: (RoundControlChange) -> Unit) {
-    // Every label is as tall as the tallest one, so all the segments are as tall, with the short labels centered.
-    var labelHeight by remember { mutableIntStateOf(0) }
-    SingleChoiceSegmentedButtonRow(modifier) {
-        ControlMode.entries.forEachIndexed { index, mode ->
+    ChoiceSegments(
+        choices = ControlMode.entries.map { mode ->
             val label = when (mode) {
                 ControlMode.AUTO -> Res.string.round_control_table_round
                 ControlMode.OPEN -> Res.string.round_control_open
                 ControlMode.CLOSED -> Res.string.round_control_closed
             }
+            Choice(stringResource(label), mode == selected, "table_${tableId}_${mode.name.lowercase()}") {
+                if (mode != selected) onChange(RoundControlChange(table = tableId to mode))
+            }
+        },
+        enabled = enabled,
+        modifier = modifier,
+    )
+}
+
+/** One option of [ChoiceSegments]: its text, whether it is the chosen one, its test tag and what choosing it does. */
+private class Choice(val label: String, val selected: Boolean, val tag: String, val onClick: () -> Unit)
+
+/**
+ * Segmented buttons, one beside the other. With big letters a radio button under the other, each with its whole line:
+ * three segments on a phone broke "Closed" and "Completed" in the middle (UX review 13-dic-2026).
+ */
+@Composable
+private fun ChoiceSegments(choices: List<Choice>, enabled: Boolean, modifier: Modifier) {
+    if (bigLetters()) {
+        Column(modifier) {
+            choices.forEach { choice ->
+                MtsRadioRow(
+                    selected = choice.selected,
+                    onClick = choice.onClick,
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth().testTag(choice.tag),
+                ) { Text(choice.label) }
+            }
+        }
+        return
+    }
+    // Every label is as tall as the tallest one, so all the segments are as tall, with the short labels centered.
+    var labelHeight by remember { mutableIntStateOf(0) }
+    SingleChoiceSegmentedButtonRow(modifier) {
+        choices.forEachIndexed { index, choice ->
             SegmentedButton(
-                selected = mode == selected,
+                selected = choice.selected,
                 enabled = enabled,
-                onClick = { if (mode != selected) onChange(RoundControlChange(table = tableId to mode)) },
-                shape = SegmentedButtonDefaults.itemShape(index, ControlMode.entries.size),
+                onClick = choice.onClick,
+                shape = SegmentedButtonDefaults.itemShape(index, choices.size),
                 icon = {},
-                label = { SegmentLabel(stringResource(label), labelHeight) { labelHeight = maxOf(labelHeight, it) } },
-                modifier = Modifier.testTag("table_${tableId}_${mode.name.lowercase()}"),
+                label = { SegmentLabel(choice.label, labelHeight) { labelHeight = maxOf(labelHeight, it) } },
+                modifier = Modifier.testTag(choice.tag),
             )
         }
     }
@@ -1215,8 +1239,8 @@ private fun HiddenResultsNotice(fromRound: Int, revealed: Boolean, enabled: Bool
         icon = Icons.Outlined.WarningAmber,
         action = {
             // On a phone the button text goes on two lines, so the text on the left keeps its room. A wide screen has room
-            // for one line (Ernesto, 2026-11-27).
-            val buttonModifier = if (LocalCompactLayout.current) Modifier.widthIn(max = HIDDEN_RESULTS_BUTTON_MAX_WIDTH) else Modifier
+            // for one line (Ernesto, 2026-11-27). With big letters the button goes under the text and has the whole width.
+            val buttonModifier = if (LocalCompactLayout.current && !bigLetters()) Modifier.widthIn(max = HIDDEN_RESULTS_BUTTON_MAX_WIDTH) else Modifier
             if (revealed) {
                 FocusedButton(enabled = enabled, onClick = onHideAgain, modifier = buttonModifier) {
                     ButtonText(stringResource(Res.string.hide_results_again), textAlign = TextAlign.Center)
