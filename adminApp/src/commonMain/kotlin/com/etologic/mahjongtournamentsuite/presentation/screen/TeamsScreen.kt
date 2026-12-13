@@ -82,7 +82,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScro
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
-import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
@@ -639,7 +638,7 @@ internal fun TeamEditorDialog(
                 title = { MtsDialogTitle(stringResource(Res.string.edit_team_n, team.id)) },
                 text = {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         MtsOutlinedTextField(
@@ -678,11 +677,10 @@ internal fun TeamEditorDialog(
                                         enabled = !saving && !assignmentsLocked,
                                         focusRequester = slotFocusRequesters[index],
                                         label = {
-                                            // Two lines, like every name: one line squeezed it with big letters.
-                                            NameText(
-                                                name = "${slot.id} - ${selected?.displayName ?: stringResource(Res.string.not_assigned)}",
-                                                emphasized = false,
-                                                modifier = Modifier.padding(vertical = 4.dp),
+                                            Text(
+                                                text = "${slot.id} - ${selected?.displayName ?: stringResource(Res.string.not_assigned)}",
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                             )
                                         },
                                     )

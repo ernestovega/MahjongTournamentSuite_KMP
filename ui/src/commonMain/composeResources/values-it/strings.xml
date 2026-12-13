@@ -851,6 +851,4 @@ Vince la prima che riesce</string>
     <string name="text_size_extra_large">Molto grande</string>
     <string name="dropdown_more_options">Mostrati %1$d di %2$d. Cerca per trovare gli altri.</string>
     <string name="ema_search_more_matches">Altri giocatori corrispondono. Scrivi di più del nome o del numero EMA.</string>
-    <string name="time_input_hour">Ora</string>
-    <string name="time_input_minute">Minuto</string>
 </resources>

@@ -850,6 +850,4 @@ De eerste die lukt, wint</string>
     <string name="text_size_extra_large">Extra groot</string>
     <string name="dropdown_more_options">%1$d van %2$d getoond. Zoek om de rest te vinden.</string>
     <string name="ema_search_more_matches">Meer spelers komen overeen. Typ meer van de naam of het EMA-nummer.</string>
-    <string name="time_input_hour">Uur</string>
-    <string name="time_input_minute">Minuut</string>
 </resources>

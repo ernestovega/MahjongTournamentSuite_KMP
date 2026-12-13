@@ -539,27 +539,9 @@ fun TournamentDatePickerDialog(
                 }
             },
         ) {
-            // With big letters the date is typed: the calendar cuts its days (see pickersTypeTheValue).
-            val typed = pickersTypeTheValue()
-            LaunchedEffect(typed) { if (typed) state.displayMode = DisplayMode.Input }
-            val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
-            DatePicker(
-                state = state,
-                colors = tournamentDatePickerColors(),
-                showModeToggle = !typed,
-                headline = if (typed) {
-                    { PickerHeadline(state.selectedDateMillis?.let { dateFormatter.formatDate(it, locale) }.orEmpty()) }
-                } else {
-                    {
-                        DatePickerDefaults.DatePickerHeadline(
-                            selectedDateMillis = state.selectedDateMillis,
-                            displayMode = state.displayMode,
-                            dateFormatter = dateFormatter,
-                            modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
-                        )
-                    }
-                },
-            )
+            PickerTextScale(CALENDAR_MAX_FONT_SCALE) {
+                DatePicker(state = state, colors = tournamentDatePickerColors(), headline = { CalendarHeadline(state) })
+            }
         }
     }
 }
@@ -611,8 +593,7 @@ fun TournamentTimePickerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    // With big letters the clock cuts its hours: the time is typed (see pickersTypeTheValue).
-                    if (pickersTypeTheValue()) TypedTimeInput(state) else TimePicker(state = state)
+                    PickerTextScale(CLOCK_MAX_FONT_SCALE) { TimePicker(state = state) }
                 }
             },
             confirmButton = {
@@ -691,14 +672,11 @@ fun TournamentDateRangePickerDialog(
     val locale = remember { mondayFirstCalendarLocale() }
     val pickerColors = tournamentDatePickerColors()
     val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
-    // With big letters the dates are typed: the calendar cuts its days (see pickersTypeTheValue).
-    val typed = pickersTypeTheValue()
-    val state = remember(initialStartMillis, initialEndMillis, typed) {
+    val state = remember(initialStartMillis, initialEndMillis) {
         DateRangePickerState(
             locale = locale,
             initialSelectedStartDateMillis = initialStartMillis,
             initialSelectedEndDateMillis = initialEndMillis,
-            initialDisplayMode = if (typed) DisplayMode.Input else DisplayMode.Picker,
         )
     }
 
@@ -725,45 +703,41 @@ fun TournamentDateRangePickerDialog(
                     tonalElevation = DatePickerDefaults.TonalElevation,
                 ) {
                     Column {
-                        DateRangePicker(
-                            state = state,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            colors = pickerColors,
-                            title = {
-                                DateRangePickerDefaults.DateRangePickerTitle(
-                                    displayMode = state.displayMode,
-                                    modifier = Modifier.padding(
-                                        start = 24.dp,
-                                        top = 24.dp,
-                                        end = 24.dp,
-                                        bottom = 8.dp,
-                                    ),
-                                    contentColor = pickerColors.titleContentColor,
-                                )
-                            },
-                            showModeToggle = !typed,
-                            headline = {
-                                ProvideTextStyle(MaterialTheme.typography.titleMedium) {
-                                    if (typed) {
-                                        PickerHeadline(
-                                            listOfNotNull(state.selectedStartDateMillis, state.selectedEndDateMillis)
-                                                .joinToString(" - ") { dateFormatter.formatDate(it, locale).orEmpty() },
-                                        )
-                                        return@ProvideTextStyle
-                                    }
-                                    DateRangePickerDefaults.DateRangePickerHeadline(
-                                        selectedStartDateMillis = state.selectedStartDateMillis,
-                                        selectedEndDateMillis = state.selectedEndDateMillis,
+                        PickerTextScale(CALENDAR_MAX_FONT_SCALE) {
+                            DateRangePicker(
+                                state = state,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f),
+                                colors = pickerColors,
+                                title = {
+                                    DateRangePickerDefaults.DateRangePickerTitle(
                                         displayMode = state.displayMode,
-                                        dateFormatter = dateFormatter,
-                                        modifier = Modifier.padding(start = 24.dp, end = 8.dp, bottom = 16.dp),
-                                        contentColor = pickerColors.headlineContentColor,
+                                        modifier = Modifier.padding(
+                                            start = 24.dp,
+                                            top = 24.dp,
+                                            end = 24.dp,
+                                            bottom = 8.dp,
+                                        ),
+                                        contentColor = pickerColors.titleContentColor,
                                     )
-                                }
-                            },
-                        )
+                                },
+                                headline = {
+                                    PickerHeadline {
+                                        ProvideTextStyle(MaterialTheme.typography.titleMedium) {
+                                            DateRangePickerDefaults.DateRangePickerHeadline(
+                                                selectedStartDateMillis = state.selectedStartDateMillis,
+                                                selectedEndDateMillis = state.selectedEndDateMillis,
+                                                displayMode = state.displayMode,
+                                                dateFormatter = dateFormatter,
+                                                modifier = Modifier.padding(start = 24.dp, end = 8.dp, bottom = 16.dp),
+                                                contentColor = pickerColors.headlineContentColor,
+                                            )
+                                        }
+                                    }
+                                },
+                            )
+                        }
                         // OK on top and Cancel under it, centered, like every dialog (Ernesto, 2026-12-01).
                         MtsDialogButtons(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                             FocusedButton(
