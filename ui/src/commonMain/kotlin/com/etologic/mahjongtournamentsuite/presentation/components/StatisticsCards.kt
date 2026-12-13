@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -149,16 +148,16 @@ fun StatCard(
     summary: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = MaterialTheme.shapes.large
+    // The color is opaque, so the edge of the tile does not show through the card.
+    val color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface)
     Surface(
         border = border,
-        // The same soft shadow under every card. An elevation shadow grows with the distance from the top of the
-        // window, so the cards lower on the screen had a bigger shadow than the cards at the top.
+        // Like every raised card of the suite, a statistics card stands on the edge of a mahjong tile, without a shadow
+        // (Ernesto, 2026-12-13: the statistics still had the old shadow).
         // The card enters as a whole, so the rows inside it do not enter again on their own.
-        modifier = modifier.entrance().dropShadow(shape, CardShadow),
-        shape = shape,
-        // The color is opaque, so the shadow does not show through the card.
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface),
+        modifier = modifier.entrance().tileEdge(color),
+        shape = MtsCardDefaults.shape,
+        color = color,
     ) {
         if (title != null && onToggle != null) {
             // The title of a card that folds is a button as wide as the card. Its hover and its ripple reach the sides

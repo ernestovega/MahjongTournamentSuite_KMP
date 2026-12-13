@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import { FieldValue } from "firebase-admin/firestore";
+
 import { db } from "../firebase";
 import { requireEmulator, seedTournament } from "../testing/firestoreFixtures";
 import { loadOverview, loadPersonStatistics, loadStandings, refreshTournamentStats, removeTournamentStats } from "./statisticsStore";
@@ -17,9 +19,9 @@ async function seedSlots(tournamentId: string, tag: string) {
   }
 }
 
-function saveTotals(tournamentId: string, expectedVersion: number, scores: [string, string, string, string]) {
+function saveTotals(tournamentId: string, expectedVersion: number, scores: [string, string, string, string], roundId = 1) {
   return saveTableState({
-    tournamentId, roundId: 1, tableId: 1, expectedVersion, handPatches: [], actor,
+    tournamentId, roundId, tableId: 1, expectedVersion, handPatches: [], actor,
     tablePatch: {
       playerEastId: "1", playerSouthId: "2", playerWestId: "3", playerNorthId: "4",
       useTotalsOnly: true,
@@ -63,8 +65,8 @@ describe("statistics store", () => {
     const person = await loadPersonStatistics(ema(tag, 4), null);
     assert.equal(person.tournaments.length, 1);
     assert.equal(person.tournaments[0].results[0].position, 4);
-    assert.deepEqual(withoutPoints(await loadStandings(ema(tag, 4), [id, "other"])), [{ tournamentId: id, rank: 4, of: 4, score: -50, teamRank: null, teamOf: null, teamPoints: null, chickenRank: null, chickenHands: 0, chickenOf: 0, bestHandRank: null, bestHand: 0, bestHandOf: 0 }]);
-    assert.deepEqual(withoutPoints(await loadStandings(ema(tag, 1), [id])), [{ tournamentId: id, rank: 1, of: 4, score: 50, teamRank: null, teamOf: null, teamPoints: null, chickenRank: null, chickenHands: 0, chickenOf: 0, bestHandRank: null, bestHand: 0, bestHandOf: 0 }]);
+    assert.deepEqual(withoutPoints(await loadStandings(ema(tag, 4), [id, "other"])), [{ tournamentId: id, rank: 4, of: 4, score: -50, teamRank: null, teamOf: null, teamPoints: null, chickenRank: null, chickenHands: 0, chickenOf: 0, bestHandRank: null, bestHand: 0, bestHandOf: 0, places: { 1: 4 } }]);
+    assert.deepEqual(withoutPoints(await loadStandings(ema(tag, 1), [id])), [{ tournamentId: id, rank: 1, of: 4, score: 50, teamRank: null, teamOf: null, teamPoints: null, chickenRank: null, chickenHands: 0, chickenOf: 0, bestHandRank: null, bestHand: 0, bestHandOf: 0, places: { 1: 1 } }]);
     assert.equal((await loadPersonStatistics(ema(tag, 4), new Set(["other"]))).tournaments.length, 0);
   });
 
@@ -145,6 +147,24 @@ describe("statistics store", () => {
 
     assert.equal(await refreshTournamentStats(id), 1);
     assert.equal((await playerDoc(ema(tag, 2))).get("tables"), 1);
+  });
+
+  it("keeps the sums of each round, and builds them from the tables for a tournament saved before them", async () => {
+    const tag = `e${Date.now()}`;
+    const id = await seedTournament({ tables: [{ roundId: 1, tableId: 1 }, { roundId: 2, tableId: 1 }] });
+    await seedSlots(id, tag);
+    await saveTotals(id, 0, ["30", "10", "-10", "-30"], 1);
+    await saveTotals(id, 0, ["-60", "10", "20", "30"], 2);
+    // Slot 1 wins round 1 and slot 4 wins round 2: the same points, and slot 4 has the better score after round 2.
+    assert.deepEqual((await loadStandings(ema(tag, 1), [id]))[0].places, { 1: 1, 2: 2 });
+    assert.deepEqual((await loadStandings(ema(tag, 4), [id]))[0].places, { 1: 4, 2: 1 });
+
+    // A document from before the sums by round: they come back from the stored tables, once.
+    const ref = db.collection("statsTournaments").doc(id);
+    await ref.update({ rounds: { 2: { 1: { points: 1, score: 1 } } }, roundsVersion: FieldValue.delete() });
+    assert.deepEqual((await loadStandings(ema(tag, 1), [id]))[0].places, { 1: 1, 2: 2 });
+    assert.equal((await ref.get()).get("roundsVersion"), 1);
+    assert.deepEqual((await loadStandings(ema(tag, 4), [id]))[0].places, { 1: 4, 2: 1 });
   });
 
   it("lists the players of the leaderboards", async () => {

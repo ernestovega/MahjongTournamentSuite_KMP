@@ -73,6 +73,8 @@ data class Standing(
     /** The value of the best hand of the player, and the number of best hands it is compared with. */
     val bestHand: Int = 0,
     val bestHandOf: Int = 0,
+    /** The place of the player at the end of each round, by round number. Empty when the server does not know them. */
+    val places: Map<Int, Int> = emptyMap(),
 )
 
 class LoadStatisticsUseCase(

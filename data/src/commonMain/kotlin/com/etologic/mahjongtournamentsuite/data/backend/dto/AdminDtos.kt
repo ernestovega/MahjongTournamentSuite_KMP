@@ -173,6 +173,8 @@ data class StandingDto(
     val bestHandRank: Int? = null,
     val bestHand: Int = 0,
     val bestHandOf: Int = 0,
+    /** The place of the player at the end of each round, by round number. */
+    val places: Map<String, Int> = emptyMap(),
 )
 
 @Serializable
