@@ -79,9 +79,33 @@ class DefaultRegistrationRepository(
      * list, and the draw makes the players, the teams, the rounds and the tables.
      */
     private val cache: RepositoryCache? = null,
+    /** The time now, in ms. */
+    private val nowMs: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
 ) : RegistrationRepository {
+    /**
+     * When this app last changed the own registration of each tournament. For a while after it, the public list skips
+     * the cache of the CDN and of the browser, so the person never sees its old row (Ernesto, 13-dic: after a cancel
+     * the own row stayed until a reload of the page).
+     */
+    private val ownChanges = mutableMapOf<String, Long>()
+
+    private fun ownChanged(tournamentId: String) {
+        ownChanges[tournamentId] = nowMs()
+    }
+
+    /** The time to put in the address of the list, or null when the cached list can be used. */
+    private fun freshKey(tournamentId: String): Long? {
+        val changed = ownChanges[tournamentId] ?: return null
+        val now = nowMs()
+        if (now - changed > OWN_CHANGE_FRESH_MS) {
+            ownChanges.remove(tournamentId)
+            return null
+        }
+        return now
+    }
+
     override suspend fun loadPublicList(tournamentId: String): AppResult<TournamentRegistrations> = call("Reading the registrations") {
-        backendApi.publicRegistrations(tournamentId).let { dto ->
+        backendApi.publicRegistrations(tournamentId, freshKey(tournamentId)).let { dto ->
             TournamentRegistrations(
                 settings = dto.settings.toDomain(),
                 isTeams = dto.isTeams,
@@ -95,7 +119,7 @@ class DefaultRegistrationRepository(
         backendApi.registrationLink(slug.trim().lowercase()).tournamentId
     }
 
-    override suspend fun loadAccount(tournamentId: String, emaId: String): AppResult<RegistrationAccount> = personCall(tournamentId, "Checking the account of an EMA number") { idToken, _ ->
+    override suspend fun loadAccount(tournamentId: String, emaId: String): AppResult<RegistrationAccount> = personCall(tournamentId, "Checking the account of an EMA number", writes = false) { idToken, _ ->
         backendApi.registrationAccount(idToken, tournamentId, emaId.trim()).let { RegistrationAccount(it.hasAccount, it.foodRestrictions) }
     }
 
@@ -126,12 +150,13 @@ class DefaultRegistrationRepository(
     override suspend fun confirm(tournamentId: String, token: String): AppResult<OwnRegistration> = call("Confirming a registration") {
         backendApi.confirmRegistration(tournamentId, token.trim()).toDomain().also {
             saveToken(tournamentId, it.manageToken.ifBlank { token.trim() })
+            ownChanged(tournamentId)
             countersChanged()
             profileChanged()
         }
     }
 
-    override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = personCall(tournamentId, "Reading the own registration") { idToken, token ->
+    override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = personCall(tournamentId, "Reading the own registration", writes = false) { idToken, token ->
         if (idToken == null && token == null) return@personCall null
         try {
             backendApi.ownRegistration(idToken, token, tournamentId).toDomain()
@@ -358,9 +383,11 @@ class DefaultRegistrationRepository(
     )
 
     /** A call of a person: with the account when there is a session, and with the saved token of the tournament. */
+    /** A call of the person about its registration in [tournamentId]. A call that [writes] marks the list to read fresh. */
     private suspend fun <T> personCall(
         tournamentId: String,
         action: String,
+        writes: Boolean = true,
         block: suspend (idToken: String?, token: String?) -> T,
     ): AppResult<T> = call(action) {
         val tournamentToken = savedToken(tournamentId)
@@ -368,7 +395,7 @@ class DefaultRegistrationRepository(
             block(null, tournamentToken)
         } else {
             authRepository.withFreshIdToken { idToken -> block(idToken, tournamentToken) }
-        }
+        }.also { if (writes) ownChanged(tournamentId) }
     }
 
     private suspend fun <T> adminCall(action: String, block: suspend (String) -> T): AppResult<T> = call(action) {
@@ -377,6 +404,9 @@ class DefaultRegistrationRepository(
 }
 
 private const val TOURNAMENTS_CACHE_KEY = "global:tournaments"
+
+/** Longer than the cache of the public list in the CDN (15 s), with a margin. */
+internal const val OWN_CHANGE_FRESH_MS = 60_000L
 
 internal fun RegistrationSettingsDto.toDomain() = RegistrationSettings(
     status = if (status == RegistrationPhase.CLOSED.name) RegistrationPhase.CLOSED else RegistrationPhase.OPEN,

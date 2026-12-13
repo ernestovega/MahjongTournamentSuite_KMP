@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.domain.model.AdminRegistration
@@ -44,6 +45,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import kotlinx.coroutines.CompletableDeferred
 import org.koin.compose.KoinApplication
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
@@ -83,7 +85,18 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     val registered = mutableListOf<RegisterRequest>()
     var cancelled = 0
 
-    override suspend fun loadPublicList(tournamentId: String) = AppResult.Success(list)
+    /** When set, the cancel waits for it: the server is slow. */
+    var cancelGate: CompletableDeferred<Unit>? = null
+
+    /** When set, the reads of the list wait for it. */
+    var listGate: CompletableDeferred<Unit>? = null
+    var listReads = 0
+
+    override suspend fun loadPublicList(tournamentId: String): AppResult<TournamentRegistrations> {
+        listReads++
+        listGate?.await()
+        return AppResult.Success(list)
+    }
     override suspend fun resolveLink(slug: String) = AppResult.Success("t")
     override suspend fun loadAccount(tournamentId: String, emaId: String) = AppResult.Success(RegistrationAccount(hasAccount = false))
     override suspend fun register(tournamentId: String, request: RegisterRequest): AppResult<RegisterResult> {
@@ -94,6 +107,7 @@ private class FakeRegistrations(var own: OwnRegistration? = null, var list: Tour
     override suspend fun loadOwn(tournamentId: String): AppResult<OwnRegistration?> = AppResult.Success(own)
     override suspend fun updateOwn(tournamentId: String, foodRestrictions: String, consent: Boolean, extras: Map<String, RegistrationExtraAnswer>?, saveFoodToProfile: Boolean) = AppResult.Success(own!!.copy(foodRestrictions = foodRestrictions, extras = extras ?: own!!.extras).also { own = it })
     override suspend fun cancelOwn(tournamentId: String): AppResult<Unit> {
+        cancelGate?.await()
         cancelled++
         own = null
         return AppResult.Success(Unit)
@@ -248,6 +262,59 @@ class RegistrationsTabUiTest {
         onNodeWithText("Cancel registration").scrollToAndClick()
         waitUntil { repository.cancelled == 1 }
         waitUntil { onAllNodesWithTagExists("registration-register") }
+    }
+
+    @Test
+    fun theFormStaysBehindTheConfirmationWhileTheCancelRunsAndBothCloseTogether() = runComposeUiTest {
+        // Ernesto, 13-dic: after confirming, "My registration" opened again with its animation and blinked.
+        val gate = CompletableDeferred<Unit>()
+        val repository = FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2)).apply { cancelGate = gate }
+        show(repository)
+        waitUntil { onAllNodesWithTextExists("You have place 2") }
+        onNodeWithTag("registration-manage").scrollToAndClick()
+        waitUntil { onAllNodesWithTagExists("registration-cancel") }
+        onNodeWithTag("registration-cancel").scrollToAndClick()
+        waitUntil { onAllNodesWithTextExists("Cancel your registration?") }
+        // The form is still there, behind the confirmation.
+        onNodeWithTag("registration-save").assertExists()
+        onNodeWithTag("registration-cancel-confirm").performClick()
+        // While the server answers, the confirmation stays, busy, and the form stays behind it: nothing opens again.
+        waitUntil { onAllNodesWithTagExists("registration-cancelling") }
+        onNodeWithText("Cancel your registration?").assertIsDisplayed()
+        onNodeWithTag("registration-cancel-confirm").assertIsNotEnabled()
+        onNodeWithTag("registration-save").assertExists()
+        gate.complete(Unit)
+        waitUntil { repository.cancelled == 1 }
+        waitUntil { !onAllNodesWithTextExists("Cancel your registration?") }
+        onNodeWithTag("registration-save").assertDoesNotExist()
+        onNodeWithTag("registration-cancel").assertDoesNotExist()
+        waitUntil { onAllNodesWithTagExists("registration-register") }
+    }
+
+    @Test
+    fun theOwnRowLeavesTheListAtOnceAfterTheCancelAndTheListIsReadAgain() = runComposeUiTest {
+        // Ernesto, 13-dic: the own row stayed in the list until a reload of the page.
+        val repository = FakeRegistrations(own = OwnRegistration("10990002", "BEA RUIZ", "IT", RegistrationStatus.CONFIRMED, 2))
+        show(repository)
+        waitUntil { onAllNodesWithTextExists("BEA RUIZ (you)") }
+        val readsBefore = repository.listReads
+        // The next read of the list is slow: the row must leave before it answers.
+        val listGate = CompletableDeferred<Unit>()
+        repository.listGate = listGate
+        onNodeWithTag("registration-manage").scrollToAndClick()
+        waitUntil { onAllNodesWithTagExists("registration-cancel") }
+        onNodeWithTag("registration-cancel").scrollToAndClick()
+        onNodeWithTag("registration-cancel-confirm").performClick()
+        waitUntil { repository.cancelled == 1 }
+        waitUntil { repository.listReads > readsBefore }
+        waitUntil { !onAllNodesWithTextExists("BEA RUIZ", substring = true) }
+        onNodeWithText("ANA LOPEZ").assertIsDisplayed()
+        // The server answers without the row: it stays out.
+        repository.list = publicList.copy(registrations = publicList.registrations.filterNot { it.emaId == "10990002" })
+        listGate.complete(Unit)
+        waitForIdle()
+        onNodeWithText("BEA RUIZ", substring = true).assertDoesNotExist()
+        onNodeWithTag("registration-register").assertIsDisplayed()
     }
 
     @Test
