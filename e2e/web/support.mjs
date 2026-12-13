@@ -194,7 +194,10 @@ export async function notSeeText(page, text) {
 export async function typeIn(page, index, value) {
   const field = page.getByRole("textbox").nth(index);
   await tap(field);
-  await page.keyboard.type(value);
+  // Compose 1.13 on the web loses keys sent all at once right after the focus: a moment for the field, then a key at a
+  // time at the pace of a fast typist.
+  await page.waitForTimeout(300);
+  await page.keyboard.type(value, { delay: 40 });
   // The app takes the text on the next frames; a button that depends on it is enabled a moment later.
   await page.waitForTimeout(500);
 }
