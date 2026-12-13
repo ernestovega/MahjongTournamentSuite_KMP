@@ -44,6 +44,8 @@ import com.etologic.mahjongtournamentsuite.player.COMBINATION_DIALOG_TAG
 import com.etologic.mahjongtournamentsuite.player.CombinationDialog
 import com.etologic.mahjongtournamentsuite.player.Combinations
 import com.etologic.mahjongtournamentsuite.player.CombinationsScreen
+import com.etologic.mahjongtournamentsuite.player.INFO_REGISTRATION_ACTION_TAG
+import com.etologic.mahjongtournamentsuite.player.INFO_REGISTRATION_CARD_TAG
 import com.etologic.mahjongtournamentsuite.player.LocalWebApps
 import com.etologic.mahjongtournamentsuite.player.MainTab
 import com.etologic.mahjongtournamentsuite.player.MyTableButton
@@ -509,6 +511,29 @@ class PlayerScreensScreenshotTest {
             waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("extra-dinner").fetchSemanticsNodes().isNotEmpty() }
         },
     ) { nav -> TournamentScreen(nav, UPCOMING, registrations = true) }
+
+    /** A tournament before its draw opens on Info: the card on top invites to register and opens the registration. */
+    @Test
+    fun tournamentInfoRegistrationOpen() = playerScreenshots(
+        "tournament-info-registration-open",
+        modules = { playerModules(account = null, tournaments = RegistrationTournamentRepository()) },
+        ready = { waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(INFO_REGISTRATION_CARD_TAG).fetchSemanticsNodes().isNotEmpty() } },
+    ) { nav -> TournamentScreen(nav, UPCOMING) }
+
+    /** The same card for a person with a place: it says the place and opens "My registration". */
+    @Test
+    fun tournamentInfoRegistrationMine() = playerScreenshots(
+        "tournament-info-registration-mine",
+        modules = {
+            playerModules(
+                tournaments = RegistrationTournamentRepository(),
+                registrations = ScreenshotRegistrationRepository(
+                    own = OwnRegistration("04010001", "LUCÍA MARTÍN", "ES", RegistrationStatus.CONFIRMED, 1, teamId = "t-red", extras = ScreenshotData.registrationAnswers(0)),
+                ),
+            )
+        },
+        ready = { waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(INFO_REGISTRATION_ACTION_TAG).fetchSemanticsNodes().isNotEmpty() } },
+    ) { nav -> TournamentScreen(nav, UPCOMING) }
 
     /** After the draw, the Info tab keeps the own registration: what the person pays and its options, with Edit. */
     @Test

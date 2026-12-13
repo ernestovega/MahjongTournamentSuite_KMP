@@ -274,6 +274,9 @@
     <string name="preg_manage">Mi inscripción</string>
     <string name="preg_edit">Editar</string>
     <string name="preg_register">Inscribirme</string>
+    <string name="info_registration_full">Todas las plazas están ocupadas: entrarás en la lista de espera.</string>
+    <string name="info_registration_last_day">Último día para inscribirse: %1$s</string>
+    <string name="info_registration_see">Ver inscripciones</string>
     <string name="preg_no_ema">No tengo número EMA</string>
     <string name="preg_account_without_ema">Tu cuenta no tiene número EMA. Inscríbete con «No tengo número EMA».\nSi ya tienes uno, pide a la organización que lo añada a tu cuenta.</string>
     <string name="preg_search_ema">Buscar</string>
