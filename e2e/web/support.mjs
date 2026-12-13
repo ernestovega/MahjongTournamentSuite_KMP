@@ -102,7 +102,16 @@ export async function tap(locator) {
   await page.waitForTimeout(600);
 }
 
-export const button = (page, name) => page.getByRole("button", { name, exact: typeof name === "string" }).first();
+/**
+ * The control [name] that a tap acts on. Since Compose 1.13 the web tree gives tabs, segmented choices and rows that
+ * tick their role (tab, radio, checkbox), where before every clickable node was a button.
+ */
+export function anyButton(page, name) {
+  const options = { name, exact: typeof name === "string" };
+  return ["tab", "radio", "checkbox"].reduce((found, role) => found.or(page.getByRole(role, options)), page.getByRole("button", options));
+}
+
+export const button = (page, name) => anyButton(page, name).first();
 
 export async function tapButton(page, name) {
   await tap(button(page, name));

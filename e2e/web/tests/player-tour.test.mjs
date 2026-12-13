@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, describe, it } from "node:test";
 
 import { startSite } from "../server.mjs";
-import { API, ROOT, button, freshTree, launch, openApp, saveOpenPages, screenText, scrollUntilVisible, seeText, signIn, tap, tapButton } from "../support.mjs";
+import { API, ROOT, anyButton, button, freshTree, launch, openApp, saveOpenPages, screenText, scrollUntilVisible, seeText, signIn, tap, tapButton } from "../support.mjs";
 
 const LIVE = "test-live-ongoing";
 const NAME = "Test - Live ongoing tournament";
@@ -151,7 +151,7 @@ describe("Player web: every screen", () => {
     await seeText(page, "Profile");
     // The end of the dialog is out of view: those buttons are only in the tree.
     for (const it of ["Light", "Dark", "System", "Edit photo", "Save", "Delete my account", "Logout"]) {
-      const inTree = page.getByRole("button", { name: it, exact: true });
+      const inTree = anyButton(page, it);
       // The dialog fills in while the account loads: wait for the button in the tree, not on screen.
       for (let attempt = 0; attempt < 40 && !(await inTree.count()); attempt++) await page.waitForTimeout(250);
       assert.ok(await inTree.count(), `${it} is in the profile`);

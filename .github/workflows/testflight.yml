@@ -49,8 +49,10 @@ jobs:
     # Production comes only from main (Ernesto, 2026-11-26). Run by hand on develop, it does nothing.
     if: github.ref == 'refs/heads/main'
     needs: gate
-    runs-on: macos-26
-    timeout-minutes: 120
+    # The Intel runner has 14 GB of memory; the Apple silicon one only 7 GB, and the release link of the framework ran
+    # out of it at -Xmx5g (2026-12-13). Kotlin/Native builds iosArm64 on an Intel Mac too.
+    runs-on: macos-26-intel
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
 
@@ -81,9 +83,9 @@ jobs:
           printf '%s\n' "$API_KEY" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
           echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
 
-      # The release link (with its whole-program optimisations) needs more memory than the runner (7 GB) has left next
-      # to the Gradle daemon: the Kotlin/Native compiler runs in a process of its own with most of the memory. In the
-      # Gradle home, so the build phase of Xcode uses it too.
+      # The release link (with its whole-program optimisations) needs most of the runner's memory (14 GB): the
+      # Kotlin/Native compiler runs in a process of its own with most of it. In the Gradle home, so the build phase of
+      # Xcode uses it too.
       - name: Memory for the Kotlin/Native compiler
         run: |
           mkdir -p "$HOME/.gradle"
@@ -91,7 +93,7 @@ jobs:
             echo "org.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8"
             echo "kotlin.daemon.jvmargs=-Xmx1g"
             echo "kotlin.native.disableCompilerDaemon=true"
-            echo "kotlin.native.jvmArgs=-Xmx5g"
+            echo "kotlin.native.jvmArgs=-Xmx10g"
           } >> "$HOME/.gradle/gradle.properties"
 
       # The build phase of Xcode links the release framework (about 40 minutes): linking it in a step before would only
