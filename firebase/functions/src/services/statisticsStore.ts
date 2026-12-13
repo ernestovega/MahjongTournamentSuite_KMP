@@ -14,8 +14,8 @@ import { buildTableDigest, DIGEST_VERSION, type DigestResult, type DigestTable, 
  *
  * - `statsTables/{tournamentId}_{round}_{table}`: the digest of one completed table.
  * - `statsPlayers/{emaId}`: the sums of one player over all tournaments, and the values of the leaderboards.
- * - `statsTournaments/{tournamentId}`: points and score of every slot, the team of every slot, and the chicken hands
- *   and the best hand of every slot at every table. The standings of the tournament list read only this document.
+ * - `statsTournaments/{tournamentId}`: points and score of every slot, in total and in each round, the team of every
+ *   slot, and the chicken hands and the best hand of every slot at every table. The standings read only this document.
  * - `statsGlobal/overview-{n}`: sums of all tournaments, split in shards so that many saves do not wait for each other.
  * - `statsTournamentSummaries/{tournamentId}`: built on demand for the statistics groups, see statisticsGroups.ts.
  */
@@ -262,6 +262,8 @@ export async function prepareTableStats(
           totals[String(slotId)] = { points: FieldValue.increment(round6(delta.points)), score: FieldValue.increment(delta.score) };
         });
         tournamentChanges.totals = totals;
+        // The same sums for the round of the table: the place of a player after each round comes from them.
+        tournamentChanges.rounds = { [String(params.roundId)]: totals };
       }
       // The chicken hands and the best hand are set for one table and one slot, so a repeat of the same save changes nothing.
       const tableKey = `${params.roundId}_${params.tableId}`;
@@ -425,6 +427,41 @@ export async function loadPersonStatistics(emaId: string, allowedTournamentIds: 
   };
 }
 
+/**
+ * The version of the sums by round (`rounds`) of a tournament document. A document without it was written before the
+ * sums by round, or has only the rounds of the tables saved since then: [withRounds] builds them again from its tables.
+ */
+const ROUNDS_VERSION = 1;
+
+/**
+ * The tournament document with complete sums by round. The first time, it reads the stored tables of the tournament and
+ * writes the sums of every round, in a transaction, so a table saved at the same time is not lost.
+ */
+async function withRounds(tournamentId: string, data: Data): Promise<Data> {
+  if (data.roundsVersion === ROUNDS_VERSION || data.totals == null) return data;
+  const ref = tournamentsCollection().doc(tournamentId);
+  return db.runTransaction(async (transaction) => {
+    const [snapshot, tables] = await Promise.all([
+      transaction.get(ref),
+      transaction.get(tablesCollection().where("tournamentId", "==", tournamentId)),
+    ]);
+    const current = snapshot.data() ?? {};
+    if (current.roundsVersion === ROUNDS_VERSION || !snapshot.exists) return current;
+    const rounds: Record<string, Record<string, { points: number; score: number }>> = {};
+    tables.docs.forEach((doc) => {
+      const stored = doc.data() as StoredTable;
+      stored.results.filter((result) => result.countsForSlot !== false).forEach((result) => {
+        const round = rounds[String(stored.roundId)] ??= {};
+        const sum = round[String(result.slotId)] ??= { points: 0, score: 0 };
+        sum.points = round6(sum.points + result.points);
+        sum.score += result.score;
+      });
+    });
+    transaction.update(ref, { rounds, roundsVersion: ROUNDS_VERSION });
+    return { ...current, rounds, roundsVersion: ROUNDS_VERSION };
+  });
+}
+
 /** The most tournaments that one standings request can ask for. */
 export const MAX_STANDINGS_PER_REQUEST = 25;
 
@@ -437,7 +474,7 @@ export async function loadStandings(emaId: string, tournamentIds: string[]): Pro
       tournamentsCollection().doc(tournamentId).get(),
     ]);
     if (slots.empty) return null;
-    return standingOf(tournamentId, Number(slots.docs[0].id), totalsSnapshot.data() ?? {});
+    return standingOf(tournamentId, Number(slots.docs[0].id), await withRounds(tournamentId, totalsSnapshot.data() ?? {}));
   }));
   return standings.filter((standing): standing is PersonStanding => standing != null);
 }

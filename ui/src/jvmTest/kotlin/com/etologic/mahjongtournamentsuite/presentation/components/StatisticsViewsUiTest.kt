@@ -292,7 +292,7 @@ class StatisticsViewsUiTest {
         setContent {
             MtsTheme(useDarkTheme = false) {
                 Column(Modifier.width(900.dp).padding(16.dp)) {
-                    PlayerTournamentsSection(items, loadStandings = { ids -> ids.associateWith { Standing(2, 8, 3.5, 66) } })
+                    PlayerTournamentsSection(items, loadStandings = { ids -> ids.associateWith { Standing(2, 8, 3.5, 66, places = mapOf(1 to 5, 2 to 3, 3 to 2)) } })
                 }
             }
         }
@@ -311,6 +311,8 @@ class StatisticsViewsUiTest {
         // The place and the score of the whole tournament show in the summary under the name.
         onNodeWithText("2 of 8").assertExists()
         onNodeWithText("Score 66").assertExists()
+        // The place in the ranking after each round shows for the whole tournament.
+        onNodeWithTag(RESULTS_PLACE_CHART_TAG).assertExists()
         // Round 2 shows only its own table: 22 points of score. The summary keeps the whole tournament.
         Thread.sleep(600)
         onNodeWithText("Totals").performClick()
@@ -319,6 +321,7 @@ class StatisticsViewsUiTest {
         waitForIdle()
         onNodeWithText("2 of 8").assertExists()
         assertTrue(onAllNodesWithText("22").fetchSemanticsNodes().isNotEmpty())
+        onNodeWithTag(RESULTS_PLACE_CHART_TAG).assertDoesNotExist()
         // Totals in the list goes back to the whole tournament.
         Thread.sleep(600)
         onNodeWithText("Round 2").performClick()
@@ -326,6 +329,7 @@ class StatisticsViewsUiTest {
         onAllNodesWithText("Totals").onLast().performClick()
         waitForIdle()
         onNodeWithText("Score 66").assertExists()
+        onNodeWithTag(RESULTS_PLACE_CHART_TAG).assertExists()
     }
 
     @Test

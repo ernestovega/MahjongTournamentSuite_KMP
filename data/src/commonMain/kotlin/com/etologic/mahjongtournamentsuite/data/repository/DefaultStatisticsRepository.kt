@@ -156,6 +156,8 @@ internal fun StandingDto.toStanding() = Standing(
     chickenOf = chickenOf,
     bestHand = bestHand,
     bestHandOf = bestHandOf,
+    // A key that is not a round number is left out.
+    places = places.mapNotNull { (round, place) -> round.toIntOrNull()?.let { it to place } }.toMap(),
 )
 
 /** The query of a group filter, with the names of the server route. */

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Leaderboard
@@ -36,7 +37,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,7 +46,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.model.TableResult
@@ -182,6 +181,17 @@ fun PlayerTournamentsSection(
                     BigNumber(stringResource(Res.string.stat_best_hand), stats.bestHand.text())
                     if (tournament.countChickenHands && hasHands) BigNumber(stringResource(Res.string.stat_chicken_hands), stats.chickenHands.toString())
                     BigNumber(stringResource(Res.string.stat_penalties), penaltiesText(stats), info = stringResource(Res.string.stat_penalties_info))
+                }
+                // The place in the ranking after each round, like the standing of a player in one tournament
+                // (Ernesto, 2026-12-13). Only for the whole tournament: one round has no line.
+                val places = standing?.places.orEmpty()
+                if (round == null && places.size >= 2 && standing != null && standing.of > 1) {
+                    PlaceChart(
+                        (1..places.keys.max()).map { places[it] },
+                        standing.of,
+                        Modifier.align(Alignment.CenterHorizontally).widthIn(max = 560.dp).fillMaxWidth().padding(top = MtsTheme.spacing.sm),
+                        roundLabels = true,
+                    )
                 }
                 // The skills and the hands go in the first row. The places and the place history go in the second row. With less room each block takes one row.
                 BoxWithConstraints(Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.xl)) {
@@ -427,6 +437,3 @@ internal fun PlaceHistory(results: List<TableResult>, tournaments: List<Tourname
         }
     }
 }
-
-/** The shadow of a [StatCard]. */
-internal val CardShadow = Shadow(radius = 4.dp, color = Color.Black.copy(alpha = 0.25f), offset = DpOffset(0.dp, 1.dp))

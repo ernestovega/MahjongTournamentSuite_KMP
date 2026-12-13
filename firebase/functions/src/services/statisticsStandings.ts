@@ -25,6 +25,11 @@ export type PersonStanding = {
   /** The value of the best hand of the player (0 without a hand), and the number of best hands it is compared with. */
   bestHand: number;
   bestHandOf: number;
+  /**
+   * The place of the player at the end of each round, by round number, among the slots with a result up to that round.
+   * Empty when the document has no sums by round.
+   */
+  places: Record<string, number>;
 };
 
 type SlotRow = { slot: number; points: number; score: number; chicken: number; best: number };
@@ -33,6 +38,28 @@ const sumOf = (value: unknown): number =>
   Object.values((value ?? {}) as Record<string, number>).reduce((sum, count) => sum + (Number(count) || 0), 0);
 const maxOf = (value: unknown): number =>
   Object.values((value ?? {}) as Record<string, number>).reduce((best, hand) => Math.max(best, Number(hand) || 0), 0);
+
+/**
+ * The place of [slotId] at the end of each round, from the points and the score of every slot in each round
+ * (`rounds.{round}.{slot}`). A round where the slot has no result yet has no place.
+ */
+function placesByRound(slotId: number, data: Data, beats: (a: Totals, b: Totals) => boolean): Record<string, number> {
+  const rounds = (data.rounds ?? {}) as Record<string, Record<string, { points?: number; score?: number }> | null>;
+  const running = new Map<number, Totals>();
+  const places: Record<string, number> = {};
+  Object.keys(rounds).map(Number).filter((round) => Number.isInteger(round) && round > 0).sort((a, b) => a - b).forEach((round) => {
+    Object.entries(rounds[String(round)] ?? {}).forEach(([slot, value]) => {
+      const sum = running.get(Number(slot)) ?? { points: 0, score: 0 };
+      running.set(Number(slot), { points: round6(sum.points + Number(value?.points ?? 0)), score: sum.score + Number(value?.score ?? 0) });
+    });
+    const mine = running.get(slotId);
+    if (mine == null) return;
+    places[String(round)] = [...running.values()].filter((other) => beats(other, mine)).length + 1;
+  });
+  return places;
+}
+
+type Totals = { points: number; score: number };
 
 /** The places of one slot in a tournament, from the stored document of the tournament. */
 export function standingOf(tournamentId: string, slotId: number, data: Data): PersonStanding | null {
@@ -49,7 +76,7 @@ export function standingOf(tournamentId: string, slotId: number, data: Data): Pe
   }));
   const mine = rows.find((row) => row.slot === slotId);
   if (mine == null) return null;
-  const beats = (a: { points: number; score: number }, b: { points: number; score: number }) =>
+  const beats = (a: Totals, b: Totals) =>
     a.points > b.points || (a.points === b.points && a.score > b.score);
 
   const teamIds = [...new Set(rows.map((row) => teams[String(row.slot)]).filter((team) => team != null))];
@@ -79,6 +106,7 @@ export function standingOf(tournamentId: string, slotId: number, data: Data): Pe
     bestHandRank: mine.best === 0 ? null : bestHands.filter((hand) => hand > mine.best).length + 1,
     bestHand: mine.best,
     bestHandOf: bestHands.filter((hand) => hand > 0).length,
+    places: placesByRound(slotId, data, beats),
   };
 }
 
