@@ -138,6 +138,7 @@ internal fun ManageRegistrationDialog(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var confirmCancel by remember { mutableStateOf(false) }
+    var cancelling by remember { mutableStateOf(false) }
     val team = list?.teams?.firstOrNull { it.id == own.teamId }
     val isCaptain = team?.captainEmaId == own.emaId
 
@@ -150,33 +151,6 @@ internal fun ManageRegistrationDialog(
         busy = false
     }
     error?.let { AppErrorDialog(it, onDismiss = { error = null }) }
-    if (confirmCancel) {
-        TrackedDialog("CancelRegistration") {
-            AlertDialog(
-                onDismissRequest = { confirmCancel = false },
-                title = { MtsDialogTitle(stringResource(Res.string.preg_cancel_title)) },
-                text = { MtsDialogText(stringResource(Res.string.preg_cancel_message)) },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(
-                            colors = MtsButtons.destructiveColors(),
-                            onClick = {
-                                confirmCancel = false
-                                scope.launch {
-                                    when (val result = presenter.cancel(tournamentId)) {
-                                        is AppResult.Success -> onCancelled()
-                                        is AppResult.Failure -> error = result.error.toUiText()
-                                    }
-                                }
-                            },
-                        ) { ButtonText(stringResource(Res.string.preg_cancel_confirm)) }
-                        TextButton(onClick = { confirmCancel = false }) { ButtonText(stringResource(Res.string.action_cancel)) }
-                    }
-                },
-            )
-        }
-        return
-    }
     askFoodScope.Dialog()
     TrackedDialog("ManageRegistration") {
         AlertDialog(
@@ -287,6 +261,46 @@ internal fun ManageRegistrationDialog(
             },
             confirmButton = ButtonsInContent,
         )
+    }
+    // The confirmation opens on top of the form, which stays behind it: after CANCEL REGISTRATION the form must not show up
+    // again while the server answers (Ernesto, 13-dic: it opened again with its animation and blinked). The confirmation
+    // stays, busy, until the answer; a success closes both at once.
+    if (confirmCancel) {
+        TrackedDialog("CancelRegistration") {
+            AlertDialog(
+                onDismissRequest = { if (!cancelling) confirmCancel = false },
+                title = { MtsDialogTitle(stringResource(Res.string.preg_cancel_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (cancelling) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("registration-cancelling"))
+                        MtsDialogText(stringResource(Res.string.preg_cancel_message))
+                    }
+                },
+                confirmButton = {
+                    MtsDialogButtons {
+                        Button(
+                            colors = MtsButtons.destructiveColors(),
+                            enabled = !cancelling,
+                            onClick = {
+                                cancelling = true
+                                scope.launch {
+                                    when (val result = presenter.cancel(tournamentId)) {
+                                        is AppResult.Success -> onCancelled()
+                                        is AppResult.Failure -> {
+                                            confirmCancel = false
+                                            error = result.error.toUiText()
+                                        }
+                                    }
+                                    cancelling = false
+                                }
+                            },
+                            modifier = Modifier.testTag("registration-cancel-confirm"),
+                        ) { ButtonText(stringResource(Res.string.preg_cancel_confirm)) }
+                        TextButton(onClick = { confirmCancel = false }, enabled = !cancelling) { ButtonText(stringResource(Res.string.action_cancel)) }
+                    }
+                },
+            )
+        }
     }
 }
 

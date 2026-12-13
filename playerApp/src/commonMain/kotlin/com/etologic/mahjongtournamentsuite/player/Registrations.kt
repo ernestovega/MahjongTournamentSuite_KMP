@@ -315,6 +315,8 @@ internal fun RegistrationsTab(tournament: Tournament, onSignIn: () -> Unit = {})
                 onCancelled = {
                     managing = false
                     own = null
+                    // The own row leaves the list at once; the fresh read that follows brings the places and the waiting list.
+                    list = current?.let { shownList -> shownList.copy(registrations = shownList.registrations.filterNot { it.emaId == mine.emaId }) }
                     reload++
                 },
                 onDismiss = { managing = false },
