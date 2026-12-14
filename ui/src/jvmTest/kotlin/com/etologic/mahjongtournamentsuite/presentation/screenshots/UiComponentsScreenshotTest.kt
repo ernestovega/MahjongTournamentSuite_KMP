@@ -112,6 +112,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsVie
 import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableColumnWidth
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.language.LanguageController
@@ -311,10 +312,11 @@ class UiComponentsScreenshotTest {
             // The short columns take the width of their widest word, as the screens do; the name takes the rest.
             val idWidth = dataTableColumnWidth("ID", "1", "2", "3")
             val pointsWidth = dataTableColumnWidth("Points", "12", "9", "7")
+            // Column titles bold and centred, as every table draws them (the widths are measured in that style).
             DataTableHeaderRow {
-                Text("ID", Modifier.width(idWidth))
-                Text("Name", Modifier.weight(1f))
-                Text("Points", Modifier.width(pointsWidth))
+                Text("ID", Modifier.width(idWidth), style = dataTableHeaderStyle())
+                Text("Name", Modifier.weight(1f), style = dataTableHeaderStyle())
+                Text("Points", Modifier.width(pointsWidth), style = dataTableHeaderStyle())
             }
             DataTableDivider()
             listOf(Triple(1, "Lucía Martín", "12"), Triple(2, "Hugo García", "9"), Triple(3, "Claire Dubois", "7")).forEachIndexed { index, (id, name, points) ->

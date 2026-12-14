@@ -446,7 +446,8 @@ class CreateTournamentDialogFlowsUiTest {
         field("City").performScrollTo().performTextInput("Madrid")
         field("Contact email").performScrollTo().performTextInput("club@example.test")
         create()
-        assertTrue(count("required", substring = true) >= 1)
+        assertTrue(count("Add a Google Maps link, or type the venue name and the address.") >= 1)
+        assertEquals(emptyList(), world.requests)
 
         field("Venue name").performScrollTo().performTextInput("Club")
         field("Address").performScrollTo().performTextInput("Calle 1")

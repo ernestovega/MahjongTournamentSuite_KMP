@@ -115,6 +115,15 @@ class AppTooltipAnchorScope internal constructor(
         if (lastTouchUp?.let { it.elapsedNow() < TouchClickWindow } == true) return
         if (state.isVisible) state.dismiss() else scope.launch { state.show() }
     }
+
+    /**
+     * Shows the tooltip, and keeps it when it already shows: the keyboard focus and the hover already open it, so a
+     * press of Enter or a click must not close it.
+     */
+    fun showTooltip() {
+        if (lastTouchUp?.let { it.elapsedNow() < TouchClickWindow } == true) return
+        if (!state.isVisible) scope.launch { state.show() }
+    }
 }
 
 /** A click that comes this soon after a touch ends belongs to that touch. */

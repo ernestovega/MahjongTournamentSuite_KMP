@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -139,6 +140,8 @@ fun TournamentColorField(
     onPreviewClick: () -> Unit,
     fieldModifier: Modifier = Modifier,
     errorMessage: String? = null,
+    /** What the color is for, in the info icon of the title. */
+    info: String? = null,
 ) {
     val previewColor = value.toTournamentColorOrNull() ?: DefaultTournamentColor
     val chooseColorDescription = stringResource(Res.string.choose_tournament_color)
@@ -173,6 +176,7 @@ fun TournamentColorField(
             singleLine = true,
             isError = isError,
             supportingText = errorMessage?.let { message -> { Text(message) } },
+            info = info,
         )
     }
 }
@@ -880,9 +884,9 @@ private val DefaultTournamentColor = Color(red = 2 / 255f, green = 177 / 255f, b
 private val DefaultTournamentHsv = RgbColor(2, 177, 107).toHsvColor()
 
 /**
- * Switch for a tournament option, with its label and a short description of what it does. Inside [FieldTitlesAbove]
- * the label is a title above, and the description goes beside the switch; elsewhere the description goes under the
- * label. A tap on the description changes the switch too.
+ * Switch for a tournament option, with its label and a short description of what it does in the tooltip of an info
+ * icon. Inside [FieldTitlesAbove] the label is a title above and the icon goes beside the switch; elsewhere the icon
+ * follows the label.
  */
 @Composable
 fun TournamentOptionSwitch(
@@ -894,36 +898,31 @@ fun TournamentOptionSwitch(
 ) {
     val titleAbove = LocalFieldTitlesAbove.current
     val interactionSource = remember { MutableInteractionSource() }
+    // What the option does is in the tooltip of an info icon (Ernesto, 14-dic-2026: no explanatory text on screen):
+    // after the title above, or beside the line of the switch, which is one control.
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (titleAbove) FieldTitle(label)
-        FocusHighlightContainer(
-            modifier = Modifier.fillMaxWidth(),
-            interactionSource = interactionSource,
-        ) {
-            MtsSwitchRow(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                enabled = enabled,
-                switchFirst = true,
-                gap = 12.dp,
+        if (titleAbove) FieldTitle(label, info = description)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            FocusHighlightContainer(
+                modifier = Modifier.weight(1f),
                 interactionSource = interactionSource,
-                // The title above is only drawn: the switch carries it for screen readers and tests.
-                modifier = Modifier.fillMaxWidth().then(
-                    if (titleAbove) Modifier.semantics { text = AnnotatedString(label) } else Modifier,
-                ),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f).padding(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                MtsSwitchRow(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    enabled = enabled,
+                    switchFirst = true,
+                    gap = 12.dp,
+                    interactionSource = interactionSource,
+                    // The title above is only drawn: the switch carries it for screen readers and tests.
+                    modifier = Modifier.fillMaxWidth().then(
+                        if (titleAbove) Modifier.semantics { text = AnnotatedString(label) } else Modifier,
+                    ),
                 ) {
-                    if (!titleAbove) Text(text = label)
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (titleAbove) Spacer(Modifier.weight(1f)) else Text(text = label, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
                 }
             }
+            if (!titleAbove) InfoTip(description, Modifier.padding(start = 4.dp))
         }
     }
 }
@@ -959,7 +958,8 @@ fun VenueTimeZoneField(
         onValueChange = onTimeZoneChange,
         required = true,
         isError = timeZoneError != null,
-        supportingText = timeZoneError ?: stringResource(Res.string.time_zone_hint),
+        supportingText = timeZoneError,
+        info = stringResource(Res.string.time_zone_hint),
         enabled = enabled,
         modifier = modifier,
     )
@@ -991,9 +991,12 @@ fun MatchTimeFields(
             title = stringResource(Res.string.match_duration_minutes),
             required = true,
             isError = durationError != null,
-            supportingText = {
-                Text(durationError ?: stringResource(Res.string.match_duration_hint))
+            supportingText = if (durationError != null) {
+                { Text(durationError) }
+            } else {
+                null
             },
+            info = stringResource(Res.string.match_duration_hint),
             modifier = Modifier.fillMaxWidth().let { base ->
                 if (durationFocusRequester != null) base.focusRequester(durationFocusRequester) else base
             },
@@ -1015,9 +1018,12 @@ fun MatchTimeFields(
                 title = stringResource(Res.string.extra_time_minutes),
                 required = true,
                 isError = extraMinutesError != null,
-                supportingText = {
-                    Text(extraMinutesError ?: stringResource(Res.string.extra_time_hint))
+                supportingText = if (extraMinutesError != null) {
+                    { Text(extraMinutesError) }
+                } else {
+                    null
                 },
+                info = stringResource(Res.string.extra_time_hint),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 enabled = enabled,

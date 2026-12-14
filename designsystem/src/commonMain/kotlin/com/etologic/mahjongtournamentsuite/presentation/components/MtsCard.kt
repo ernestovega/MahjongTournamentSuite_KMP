@@ -18,7 +18,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -27,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -63,6 +66,20 @@ enum class MtsCardStyle {
      * error report. It is see-through, so it looks the same on a white card and on a grey page.
      */
     Tile,
+}
+
+/**
+ * The color of the card around, [Color.Unspecified] on the page. A raised card inside another card takes the color of the page instead of the one of the card
+ * around it: with the same color, its face merged with the card around it and only the bottom of its tile showed
+ * (Ernesto, 2026-12-14, Clock and What the players can do in Round control). [MtsCard] and the statistics card set it
+ * for their content, so every nested card of both apps follows it.
+ */
+val LocalMtsCardColor = staticCompositionLocalOf { Color.Unspecified }
+
+/** Marks [content] as drawn inside a card of [color], for a card that is not an [MtsCard]. See [LocalMtsCardColor]. */
+@Composable
+fun InsideMtsCard(color: Color, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalMtsCardColor provides color, content = content)
 }
 
 /** The values of the cards, in one place. */
@@ -104,11 +121,24 @@ object MtsCardDefaults {
     @Composable
     @ReadOnlyComposable
     fun containerColor(style: MtsCardStyle): Color = when (style) {
-        MtsCardStyle.Raised, MtsCardStyle.Flat -> MaterialTheme.colorScheme.surfaceContainerHigh
+        MtsCardStyle.Raised -> raisedColor()
+        MtsCardStyle.Flat -> MaterialTheme.colorScheme.surfaceContainerHigh
         MtsCardStyle.Inset -> MaterialTheme.colorScheme.surfaceContainerLow
         MtsCardStyle.Outlined -> MaterialTheme.colorScheme.surfaceContainerLowest
         MtsCardStyle.Plain -> MaterialTheme.colorScheme.surface
         MtsCardStyle.Tile -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    }
+
+    /**
+     * The face of a raised card (a tile): the card color on the page, and the page color inside another card, so its
+     * edges always show against what is around it ([LocalMtsCardColor]).
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun raisedColor(): Color = if (LocalMtsCardColor.current.isSpecified) {
+        MaterialTheme.colorScheme.background
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
     }
 }
 
@@ -190,6 +220,12 @@ fun MtsCard(
         modifier
     }
     val stroke = border ?: if (style == MtsCardStyle.Outlined) MtsCardDefaults.outlinedBorder() else null
+    // A raised card inside this one takes another color (LocalMtsCardColor). A plain row is on the page itself.
+    val inner: @Composable ColumnScope.() -> Unit = if (style == MtsCardStyle.Plain) {
+        content
+    } else {
+        { CompositionLocalProvider(LocalMtsCardColor provides containerColor) { content() } }
+    }
     if (onClick != null) {
         Card(
             onClick = onClick,
@@ -200,10 +236,10 @@ fun MtsCard(
             elevation = elevation,
             border = stroke,
             interactionSource = interactionSource,
-            content = content,
+            content = inner,
         )
     } else {
-        Card(modifier = cardModifier, shape = shape, colors = colors, elevation = elevation, border = stroke, content = content)
+        Card(modifier = cardModifier, shape = shape, colors = colors, elevation = elevation, border = stroke, content = inner)
     }
 }
 

@@ -59,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackgroundExports
@@ -166,7 +167,14 @@ internal fun TablesIdsDialogContent(
     TrackedDialog("CreateTablesIds") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.table_qr_top_bar)) },
+            // What the PDF has goes in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
+            title = {
+                if (tableCount > 0) {
+                    MtsDialogTitleWithInfo(stringResource(Res.string.table_qr_top_bar), stringResource(Res.string.table_qr_print_info, tableCount))
+                } else {
+                    MtsDialogTitle(stringResource(Res.string.table_qr_top_bar))
+                }
+            },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),
@@ -175,7 +183,6 @@ internal fun TablesIdsDialogContent(
                     if (tableCount == 0) {
                         Text(stringResource(Res.string.table_qr_no_tables), style = MaterialTheme.typography.bodyMedium)
                     } else {
-                        Text(stringResource(Res.string.table_qr_print_info, tableCount), style = MaterialTheme.typography.bodyMedium)
                         Text(
                             stringResource(Res.string.table_qr_per_sheet),
                             style = MaterialTheme.typography.labelLarge,

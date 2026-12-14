@@ -173,7 +173,7 @@ class PlayersScreenAccountsUiTest {
         openMenu(0)
         onNodeWithText("Edit email").performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Email").fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithText("The app does not show saved emails to editors. The saved email stays until you save a new one.").assertExists()
+        assertInfoTip("The app does not show saved emails to editors. The saved email stays until you save a new one.")
         onNode(hasSetTextAction() and hasText("Email")).performTextInput("new@example.test")
         onNodeWithText("Save").performClick()
         waitForIdle()

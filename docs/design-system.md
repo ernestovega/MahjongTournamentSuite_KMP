@@ -96,7 +96,11 @@ Now:
   corners and border:
   - `Raised` (default): a card on the screen background (white in light mode): a section, a tournament, a player of a
     list, a side panel. It has no shadow: it stands on the edge of a mahjong tile (`tileEdge`, Ernesto 2026-12-06),
-    which takes 18 dp under the card. `SectionCard` (ui) is a `Raised` card with a title.
+    which takes 18 dp under the card. `SectionCard` (ui) is a `Raised` card with a title. A `Raised` card inside another
+    card (an `MtsCard` of any style but `Plain`, or a `StatCard`) takes the color of the page instead (Ernesto,
+    2026-12-14): with the color of the card around, its face merged with it and only the bottom of its tile showed.
+    `LocalMtsCardColor` holds the color of the card around (a card of its own that is not an `MtsCard` sets it with
+    `InsideMtsCard`); `NestedCardColorUiTest` (ui) checks it.
   - `Flat`: the same without the shadow, inside a dialog or another card.
   - `Inset`: a lighter box inside a card, to group a few lines.
   - `Outlined`: a box with a thin border on the color around it: a list inside a dialog.
@@ -117,6 +121,14 @@ Now:
   `fontWeight` or a literal `.sp` outside the design system. Its short `allowed` list holds the screens projected in
   the room or drawn into a shared image, the charts, the toasts and the fitted texts, each with its reason. There is no
   list of files "to do later". A text never shrinks below the size the user chose (Ernesto, 2026-12-06): a number uses `FitNumber` (one line, never cut), a name `NameText` (two lines, «…» at the end of the second). An icon, a wind or a flag beside a text takes its size with `Dp.withTextScale()`. The number, the wind and the flag of a player go as tags on the top edge of its card with `EdgeTagged`/`EdgeTag` (ui), so the name keeps the whole width.
+- **Explanations**: a text that explains a control, a section or a dialog lives in a tooltip behind an info icon,
+  never in plain view (Ernesto, 2026-12-14: they add noise). Use `InfoTip(text)` (ui, `InfoTip.kt`) beside the thing,
+  `TextWithInfo(text, info)` for a title or label with its icon (the icon drops under the text when a word would break),
+  `MtsDialogTitleWithInfo` for a dialog title, `info =` of `MtsOutlinedTextField`, `SelectField`, `DateField` and
+  `FieldTitle`, `titleAction` of `SectionCard`, and `info` of `StatCard`. The icon opens with a touch, the mouse and the
+  keyboard (focus or Enter). What stays visible: errors, warnings, states, the consequences in a confirmation and the
+  steps of a guide. `ExplanatoryTextConventionTest` (ui, jvmTest) fails on a `Text` of a `*_help`, `*_info`, `*_hint`,
+  `*_explanation`, `*_note`, `*_description` or `*_intro` string outside its short allowed list.
 - **Dividers**: `MtsDivider` between items of a list, `MtsSectionDivider` (with the diamond) between sections; never the Material `HorizontalDivider` (`DesignSystemConventionTest`, no exceptions).
 - **Search**: `MtsSearchBox` (or `AdminSearchField` in the admin app), never an `OutlinedTextField` with a magnifier.
   Its X empties it; it folds into a button only when it does not fit, and then the buttons beside it show only their

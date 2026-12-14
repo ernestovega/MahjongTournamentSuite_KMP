@@ -1431,4 +1431,10 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ema_player_has_place">Already Player %1$d of this tournament</string>
     <string name="ema_player_is_disabled">Disabled in EMA players</string>
     <string name="reg_already_in_list">Already in the list</string>
+    <string name="organization_section_admins">Club admins</string>
+    <string name="organization_section_editors">Editors of its tournaments</string>
+    <string name="organization_section_tournaments">Tournaments</string>
+    <string name="organization_no_admins">No club admins yet.</string>
+    <string name="organization_no_editors">No editors in its tournaments.</string>
+    <string name="organization_no_tournaments">No tournaments yet.</string>
 </resources>

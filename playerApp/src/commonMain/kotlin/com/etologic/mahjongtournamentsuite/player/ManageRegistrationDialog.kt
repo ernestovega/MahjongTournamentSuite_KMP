@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.MAX_REGISTRATION_TEAM_NAME_LENGTH
@@ -49,12 +50,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasSummary
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationFieldTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -177,9 +180,14 @@ internal fun ManageRegistrationDialog(
                         MtsSectionDivider()
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Default.Groups, contentDescription = null)
-                            Text(stringResource(Res.string.preg_team), style = MaterialTheme.typography.titleSmall)
+                            // How the teams work is in the info icon (Ernesto, 14-dic-2026: no explanatory text on screen).
+                            TextWithInfo(
+                                stringResource(Res.string.preg_team),
+                                stringResource(Res.string.preg_team_info, REGISTRATION_TEAM_SIZE),
+                                style = MaterialTheme.typography.titleSmall,
+                                textAlign = TextAlign.Start,
+                            )
                         }
-                        Text(stringResource(Res.string.preg_team_info, REGISTRATION_TEAM_SIZE), style = MaterialTheme.typography.bodySmall)
                         OutlinedTextField(
                             value = teamName,
                             onValueChange = { teamName = it.take(MAX_REGISTRATION_TEAM_NAME_LENGTH) },
@@ -211,11 +219,11 @@ internal fun ManageRegistrationDialog(
                                 }
                             }
                             if (isCaptain && team.members.size < REGISTRATION_TEAM_SIZE) {
-                                OutlinedTextField(
+                                MtsOutlinedTextField(
                                     value = member,
                                     onValueChange = { member = it.filter(Char::isDigit).take(8) },
                                     label = { Text(stringResource(Res.string.preg_add_member)) },
-                                    supportingText = { Text(stringResource(Res.string.preg_add_member_hint)) },
+                                    info = stringResource(Res.string.preg_add_member_hint),
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -429,8 +437,7 @@ internal fun OwnEmaNumberDialog(loadRegistry: suspend () -> List<Player>, onSave
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    MtsDialogText(stringResource(Res.string.preg_ema_number_info))
-                    RegistrationFieldTitle(stringResource(Res.string.preg_ema_number_field))
+                    RegistrationFieldTitle(stringResource(Res.string.preg_ema_number_field), info = stringResource(Res.string.preg_ema_number_info))
                     val chosen = picked
                     if (chosen == null) {
                         EmaPlayerSearchField(

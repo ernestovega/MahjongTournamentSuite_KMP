@@ -1,8 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.input.pointer.pointerInput
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
@@ -43,7 +45,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.focusRing
-import com.etologic.mahjongtournamentsuite.presentation.components.HelpText
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.player_n
 
@@ -57,28 +58,30 @@ internal fun LabeledSwitch(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    FocusHighlightContainer(
-        modifier = Modifier,
-        interactionSource = interactionSource,
-    ) {
-        // What the switch does is written under its name, always visible (Ernesto, 2026-12-02: no more info icons).
-        MtsSwitchRow(
-            checked = checked,
-            enabled = enabled,
-            onCheckedChange = onCheckedChange,
-            gap = 8.dp,
+    // What the switch does is in the tooltip of an info icon beside the line (Ernesto, 14-dic-2026), outside the line
+    // of the switch, which is one control.
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        FocusHighlightContainer(
+            modifier = Modifier.weight(1f, fill = false),
             interactionSource = interactionSource,
-            modifier = Modifier.widthIn(max = LABELED_SWITCH_MAX_WIDTH),
         ) {
-            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            MtsSwitchRow(
+                checked = checked,
+                enabled = enabled,
+                onCheckedChange = onCheckedChange,
+                gap = 8.dp,
+                interactionSource = interactionSource,
+                modifier = Modifier.widthIn(max = LABELED_SWITCH_MAX_WIDTH),
+            ) {
                 Text(
                     text = label,
+                    modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                HelpText(description)
             }
         }
+        InfoTip(description, Modifier.padding(start = 4.dp))
     }
 }
 

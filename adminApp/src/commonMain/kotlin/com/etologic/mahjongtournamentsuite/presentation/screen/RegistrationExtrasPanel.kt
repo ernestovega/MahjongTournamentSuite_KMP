@@ -454,11 +454,13 @@ internal fun RegistrationExtraDialog(
                                 }
                             }
                         }
+                        // What a price does, in the info icon of each price (Ernesto, 14-dic-2026: no explanatory text on screen).
+                        val priceHint = if (feeCents != null) stringResource(Res.string.regx_price_hint, money(feeCents, currency)) else stringResource(Res.string.regx_price_hint_no_fee)
                         when (type) {
                             // The fields line up at the bottom when one title takes two lines.
                             RegistrationExtraType.YES_NO -> Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                PriceField(stringResource(Res.string.regx_price_yes), yesPrice, { yesPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-yes")
-                                PriceField(stringResource(Res.string.regx_price_no), noPrice, { noPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-no")
+                                PriceField(stringResource(Res.string.regx_price_yes), yesPrice, { yesPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-yes", priceHint)
+                                PriceField(stringResource(Res.string.regx_price_no), noPrice, { noPrice = it }, currency, Modifier.weight(1f), "registration-extra-price-no", priceHint)
                             }
                             RegistrationExtraType.ONE, RegistrationExtraType.MANY -> {
                                 options.forEachIndexed { index, option ->
@@ -471,7 +473,7 @@ internal fun RegistrationExtraDialog(
                                             modifier = Modifier.weight(1.4f),
                                             fieldModifier = Modifier.testTag("registration-extra-option-$index"),
                                         )
-                                        PriceField(stringResource(Res.string.regx_option_price), option.price, { option.price = it }, currency, Modifier.weight(1f), "registration-extra-option-price-$index")
+                                        PriceField(stringResource(Res.string.regx_option_price), option.price, { option.price = it }, currency, Modifier.weight(1f), "registration-extra-option-price-$index", priceHint)
                                         FocusedIconButton(onClick = { options.removeAt(index) }, enabled = options.size > 2) {
                                             Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.regx_remove_option))
                                         }
@@ -485,13 +487,6 @@ internal fun RegistrationExtraDialog(
                                 }
                             }
                             RegistrationExtraType.TEXT -> Unit
-                        }
-                        if (type != RegistrationExtraType.TEXT) {
-                            Text(
-                                if (feeCents != null) stringResource(Res.string.regx_price_hint, money(feeCents, currency)) else stringResource(Res.string.regx_price_hint_no_fee),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
                         if (type == RegistrationExtraType.YES_NO || type == RegistrationExtraType.ONE) {
                             val choices = listOf("") + if (type == RegistrationExtraType.YES_NO) listOf(RegistrationExtra.YES, RegistrationExtra.NO) else options.map { it.id }.filter(String::isNotEmpty)
@@ -511,8 +506,8 @@ internal fun RegistrationExtraDialog(
                             value = changeUntil,
                             onChange = { changeUntil = it },
                             modifier = Modifier.fillMaxWidth(),
+                            info = stringResource(Res.string.regx_until_hint),
                         )
-                        Text(stringResource(Res.string.regx_until_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (parents.isNotEmpty()) {
                             val always = stringResource(Res.string.regx_depends_always)
                             val labels = listOf("" to always) + parents.map { it.id to stringResource(Res.string.regx_depends_on, it.title) }
@@ -547,8 +542,9 @@ internal fun RegistrationExtraDialog(
 }
 
 @Composable
-private fun PriceField(label: String, value: String, onChange: (String) -> Unit, currency: String, modifier: Modifier, tag: String) {
+private fun PriceField(label: String, value: String, onChange: (String) -> Unit, currency: String, modifier: Modifier, tag: String, info: String? = null) {
     MtsOutlinedTextField(
+        info = info,
         value = value,
         onValueChange = { typed -> onChange(typed.filter { it.isDigit() || it == ',' || it == '.' || it == '-' }.take(10)) },
         title = label,

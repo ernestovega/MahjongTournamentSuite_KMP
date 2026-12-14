@@ -49,12 +49,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighligh
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
@@ -238,10 +240,12 @@ internal fun PermissionChecklist(
                 PermissionRow(
                     label = permission.label(),
                     hint = when {
-                        locked -> stringResource(Res.string.perm_required_hint)
+                        locked -> null
                         reference != null && (permission in checked) != (permission in reference) -> stringResource(Res.string.perm_changed_marker)
                         else -> null
                     },
+                    // Why it cannot be unticked, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+                    info = if (locked) stringResource(Res.string.perm_required_hint) else null,
                     checked = permission in checked || locked,
                     enabled = enabled && !locked,
                     onToggle = { onToggle(permission) },
@@ -252,27 +256,31 @@ internal fun PermissionChecklist(
 }
 
 @Composable
-private fun PermissionRow(label: String, hint: String?, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+private fun PermissionRow(label: String, hint: String?, info: String?, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
-    FocusHighlightContainer(modifier = Modifier.fillMaxWidth(), interactionSource = interactionSource, lightsUpContent = true) {
-        MtsCheckboxRow(
-            checked = checked,
-            onCheckedChange = { onToggle() },
-            modifier = Modifier.fillMaxWidth().activateOnEnter(enabled, onToggle),
-            enabled = enabled,
-            gap = 8.dp,
-            interactionSource = interactionSource,
-            indication = null,
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
-            controlPadding = 0.dp,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(label)
-                if (hint != null) {
-                    Text(hint, style = MaterialTheme.typography.bodySmall, color = MtsTheme.colors.link)
+    // The info icon goes beside the line, which is one control.
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FocusHighlightContainer(modifier = Modifier.weight(1f), interactionSource = interactionSource, lightsUpContent = true) {
+            MtsCheckboxRow(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.fillMaxWidth().activateOnEnter(enabled, onToggle),
+                enabled = enabled,
+                gap = 8.dp,
+                interactionSource = interactionSource,
+                indication = null,
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
+                controlPadding = 0.dp,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(label)
+                    if (hint != null) {
+                        Text(hint, style = MaterialTheme.typography.bodySmall, color = MtsTheme.colors.link)
+                    }
                 }
             }
         }
+        if (info != null) InfoTip(info, Modifier.padding(start = 4.dp))
     }
 }
 
@@ -371,7 +379,7 @@ fun RolesScreen(navController: NavHostController) {
         ) {
             error?.let { AppErrorDialog(message = it, onDismiss = { error = null }) }
             val roles = catalog
-            SectionCard(title = stringResource(Res.string.roles_standard), subtitle = stringResource(Res.string.roles_standard_info)) {
+            SectionCard(title = stringResource(Res.string.roles_standard), titleAction = { InfoTip(stringResource(Res.string.roles_standard_info)) }) {
                 listOf(GlobalUserRole.EDITOR, GlobalUserRole.CLUB_ADMIN, GlobalUserRole.SUPER_ADMIN).forEach { role ->
                     val permissions = roles?.standard?.get(role) ?: Permission.defaultsOf(role)
                     RoleRow(
@@ -477,14 +485,12 @@ internal fun RoleEditorDialog(
                 onDismissRequest = { if (!saving) onDismiss() },
                 modifier = Modifier.appFocusGroup(),
                 title = {
-                    MtsDialogTitle(
-                        when {
-                            draft.readOnly -> draft.base.label()
-                            draft.id == null -> stringResource(Res.string.role_new)
-                            else -> stringResource(Res.string.role_edit)
-                        },
-                        subtitle = if (draft.readOnly) stringResource(Res.string.roles_standard_info) else null,
-                    )
+                    val title = when {
+                        draft.readOnly -> draft.base.label()
+                        draft.id == null -> stringResource(Res.string.role_new)
+                        else -> stringResource(Res.string.role_edit)
+                    }
+                    if (draft.readOnly) MtsDialogTitleWithInfo(title, stringResource(Res.string.roles_standard_info)) else MtsDialogTitle(title)
                 },
                 text = {
                     ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.heightIn(max = 560.dp), inDialog = true) {
@@ -513,8 +519,8 @@ internal fun RoleEditorDialog(
                                     },
                                     enabled = draft.id == null && !saving,
                                     modifier = Modifier.fillMaxWidth(),
+                                    info = stringResource(Res.string.role_base_info),
                                 )
-                                Text(stringResource(Res.string.role_base_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             PermissionChecklist(
                                 shown = if (draft.readOnly) draft.permissions else grantable,
@@ -610,15 +616,17 @@ internal fun AccountPermissionsDialog(
         AlertDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.account_permissions), subtitle = user.alias.ifBlank { user.email }) },
+            // How the permissions work is in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
+            title = {
+                MtsDialogTitleWithInfo(
+                    stringResource(Res.string.account_permissions),
+                    stringResource(if (managesPermissions) Res.string.account_permissions_info else Res.string.account_permissions_only_super_admin),
+                    subtitle = user.alias.ifBlank { user.email },
+                )
+            },
             text = {
                 ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.heightIn(max = 560.dp), inDialog = true) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            stringResource(if (managesPermissions) Res.string.account_permissions_info else Res.string.account_permissions_only_super_admin),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                         if (!choosesRole) {
                             Text(stringResource(Res.string.account_permissions_outside), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }

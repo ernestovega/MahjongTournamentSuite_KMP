@@ -39,7 +39,7 @@ class AdminOrganizationsFieldUiTest {
 
         assertEquals(1, onAllNodes(hasContentDescription("Remove Madrid Club"), useUnmergedTree = true).fetchSemanticsNodes().size)
         assertEquals(0, onAllNodes(hasContentDescription("Remove Paris Club"), useUnmergedTree = true).fetchSemanticsNodes().size)
-        assertEquals(1, count("The organizations without ✕ are not yours."))
+        assertInfoTip("The organizations without ✕ are not yours.", substring = true)
     }
 
     @Test

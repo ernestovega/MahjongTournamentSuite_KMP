@@ -83,7 +83,7 @@ class CreateTournamentDialogUiTest {
         onAllNodesWithText(" *").assertCountEquals(
             GeneralRequiredFieldCount + OrganizersRequiredFieldCount + VenueRequiredFieldCount + ScheduleRequiredFieldCount,
         )
-        onNodeWithText("Fields marked with * are required.").assertExists()
+        assertInfoTip("Fields marked with * are required.", substring = true)
     }
 
     /** With registrations open there is no draw now, so "How does the draw work?" is not shown until the switch is off again. */
@@ -273,8 +273,8 @@ class CreateTournamentDialogUiTest {
         java.util.Locale.setDefault(java.util.Locale.forLanguageTag("es"))
         showForm()
 
-        awaitText("Los campos marcados con * son obligatorios.")
-        onNodeWithText("Crea las rondas, las mesas y los jugadores automáticamente.").assertExists()
+        awaitText("Fechas y horario")
+        assertInfoTip("Crea las rondas, las mesas y los jugadores automáticamente.", substring = true, iconDescription = "Más información")
         onAllNodesWithText("Torneo").onFirst().assertExists()
         onAllNodesWithText("Sede").onFirst().assertExists()
         onAllNodesWithText("Organización").onFirst().assertExists()
@@ -288,7 +288,7 @@ class CreateTournamentDialogUiTest {
     fun theValidationMessagesAreInSpanish() = runComposeUiTest {
         java.util.Locale.setDefault(java.util.Locale.forLanguageTag("es"))
         showForm()
-        awaitText("Los campos marcados con * son obligatorios.")
+        awaitText("Fechas y horario")
         onNode(hasSetTextAction() and hasText("Jugadores")).performTextInput("16")
         awaitText("Crear")
 

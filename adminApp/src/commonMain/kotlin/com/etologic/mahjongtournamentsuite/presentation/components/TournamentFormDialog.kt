@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -83,6 +84,8 @@ class TournamentFormSection(
     val title: String,
     val icon: ImageVector,
     val status: TournamentFormSectionStatus? = null,
+    /** What the section is for, in the info icon of its title (Ernesto, 14-dic-2026: no explanatory text on screen). */
+    val info: String? = null,
     val content: @Composable ColumnScope.() -> Unit,
 )
 
@@ -134,7 +137,7 @@ fun TournamentFormDialog(
     saveLabel: String,
     /** Checks the form and saves it. A wrong field keeps the form open. */
     onSave: () -> Unit,
-    /** Small texts above the first section, such as the note on the required fields. */
+    /** Content above the first section, such as the info icon with the note on the required fields. */
     header: (@Composable ColumnScope.() -> Unit)? = null,
     /** Content at the end of the form, under the last section, such as the explanation of the draw. */
     footer: (@Composable ColumnScope.() -> Unit)? = null,
@@ -154,7 +157,7 @@ fun TournamentFormDialog(
             properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
         ) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                // Each field shows its title above it, with its help under it (Ernesto, 30-nov).
+                // Each field shows its title above it, with its help in an info icon (Ernesto, 30-nov and 14-dic).
                 FieldTitlesAbove {
                     AppScaffold(
                         title = title,
@@ -283,7 +286,7 @@ private fun FormSections(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text(section.title, style = MaterialTheme.typography.titleMedium)
+                    TextWithInfo(section.title, section.info, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Start)
                 }
                 SectionCard(verticalSpacing = MtsTheme.spacing.sm, content = section.content)
             }

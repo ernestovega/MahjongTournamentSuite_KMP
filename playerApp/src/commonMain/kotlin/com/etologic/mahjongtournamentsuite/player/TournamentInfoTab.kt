@@ -19,9 +19,9 @@ import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Place
@@ -54,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
+import com.etologic.mahjongtournamentsuite.domain.model.websiteLabel
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
@@ -404,10 +405,6 @@ private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
         }
     }
 }
-
-/** A web site as people write it: "mahjongmadrid.com" for "https://www.mahjongmadrid.com/". */
-internal fun websiteLabel(url: String): String =
-    url.trim().replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").removePrefix("www.").trimEnd('/')
 
 @Composable
 private fun ContactCard(email: String) {

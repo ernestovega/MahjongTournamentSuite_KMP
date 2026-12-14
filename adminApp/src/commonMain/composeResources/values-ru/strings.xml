@@ -1489,4 +1489,10 @@
     <string name="ema_player_has_place">Уже игрок %1$d этого турнира</string>
     <string name="ema_player_is_disabled">Отключён в игроках EMA</string>
     <string name="reg_already_in_list">Уже в списке</string>
+    <string name="organization_section_admins">Администраторы клуба</string>
+    <string name="organization_section_editors">Редакторы его турниров</string>
+    <string name="organization_section_tournaments">Турниры</string>
+    <string name="organization_no_admins">Пока нет администраторов клуба.</string>
+    <string name="organization_no_editors">У его турниров нет редакторов.</string>
+    <string name="organization_no_tournaments">Пока нет турниров.</string>
 </resources>

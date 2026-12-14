@@ -991,7 +991,7 @@ private fun TournamentTableRow(
 
 /** One tournament on a phone: its color, logo, name, place, dates, players and features, and the edit button. */
 @Composable
-private fun CompactTournamentCard(
+internal fun CompactTournamentCard(
     modifier: Modifier = Modifier,
     tournament: Tournament,
     enabled: Boolean,

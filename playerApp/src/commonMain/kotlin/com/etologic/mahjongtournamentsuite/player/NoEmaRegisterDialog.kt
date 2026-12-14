@@ -43,7 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasTotal
@@ -117,11 +117,11 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
     TrackedDialog("NoEmaRegister") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.preg_no_ema_title), subtitle = tournament.name) },
+            // How the registration without an EMA number works is in the info icon of the title (Ernesto, 14-dic-2026).
+            title = { MtsDialogTitleWithInfo(stringResource(Res.string.preg_no_ema_title), stringResource(Res.string.preg_no_ema_info), subtitle = tournament.name) },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(stringResource(Res.string.preg_no_ema_info), style = MaterialTheme.typography.bodySmall)
                     RegistrationFieldTitle(stringResource(Res.string.preg_name))
                     OutlinedTextField(
                         value = name,
@@ -139,12 +139,14 @@ internal fun NoEmaRegisterDialog(tournament: Tournament, settings: RegistrationS
                     )
                     // With a session the email is the one of the account, already filled in: the server uses it.
                     val ownEmail = accountEmail
-                    RegistrationFieldTitle(stringResource(Res.string.preg_email))
+                    RegistrationFieldTitle(
+                        stringResource(Res.string.preg_email),
+                        info = stringResource(if (ownEmail != null) Res.string.preg_email_account else Res.string.preg_email_hint),
+                    )
                     OutlinedTextField(
                         value = ownEmail ?: email,
                         onValueChange = { if (ownEmail == null) email = it.trim() },
                         readOnly = ownEmail != null,
-                        supportingText = { Text(stringResource(if (ownEmail != null) Res.string.preg_email_account else Res.string.preg_email_hint)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth().testTag("no-ema-email"),

@@ -25,11 +25,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
+import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.presenter.OrganizationsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationsContent
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -114,6 +116,8 @@ fun TournamentOrganizersField(
         searchText = organization.country,
         leadingIcon = { OrganizationLogo(organization, size = 24.dp) },
     )
+    // Where the branding comes from, or who changes the organizers, in an info icon (Ernesto, 14-dic-2026).
+    val info = stringResource(if (editable) Res.string.tournament_organizers_branding else Res.string.tournament_organizers_locked)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (organizations.isEmpty()) {
             Text(
@@ -137,11 +141,12 @@ fun TournamentOrganizersField(
                     required = true,
                     isError = error != null,
                     supportingText = error,
+                    info = info,
                     modifier = Modifier.weight(1f),
                 )
             }
         } else {
-            Text(stringResource(Res.string.tournament_main_organizer), style = MaterialTheme.typography.titleSmall)
+            TextWithInfo(stringResource(Res.string.tournament_main_organizer), info, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Start)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OrganizationLogo(byId[main], size = 56.dp)
                 Text(byId[main]?.name ?: main.orEmpty(), style = MaterialTheme.typography.bodyLarge)
@@ -183,11 +188,6 @@ fun TournamentOrganizersField(
             )
         }
         organizationsButton()
-        Text(
-            stringResource(if (editable) Res.string.tournament_organizers_branding else Res.string.tournament_organizers_locked),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

@@ -846,10 +846,11 @@ class TournamentScreenUiTest {
             loadScreen()
             openMore()
             onNodeWithText("Tables IDs").performClick()
-            waitForText("One card for each table (2 tables)", substring = true)
+            waitForText("Cards per sheet", substring = true)
+            assertInfoTip("One card for each table (2 tables)", substring = true)
             onAllNodesWithText("Cancel").onLast().performClick()
             waitForIdle()
-            onAllNodesWithText("One card for each table", substring = true).assertCountEquals(0)
+            onAllNodesWithText("Cards per sheet", substring = true).assertCountEquals(0)
         }
     }
 
@@ -859,10 +860,12 @@ class TournamentScreenUiTest {
             loadScreen()
             openMore()
             onNodeWithText("Score sheets").performClick()
-            waitForText("Score sheets to print on A4", substring = true)
+            waitForText("Score sheets", substring = true)
+            waitForText("Blank")
+            assertInfoTip("Score sheets to print on A4", substring = true)
             onAllNodesWithText("Cancel").onLast().performClick()
             waitForIdle()
-            onAllNodesWithText("Score sheets to print on A4", substring = true).assertCountEquals(0)
+            onAllNodesWithText("Blank").assertCountEquals(0)
         }
     }
 

@@ -76,7 +76,7 @@ class PermissionsUiTest {
     fun aCountryAdminOnlyChoosesRolesThatDoNotGiveMoreThanItHas() = runComposeUiTest {
         var saved: Map<GlobalUserRole, LevelPermissions>? = null
         show { AccountPermissionsDialog(editor, catalog, clubAdmin, saving = false, onDismiss = {}, onSave = { saved = it }, onSaveAsNewRole = { _, _ -> }) }
-        onNodeWithText("Only a super admin changes single permissions", substring = true).assertExistsCompat()
+        assertInfoTip("Only a super admin changes single permissions", substring = true)
         onNodeWithText("Edit players, tables, hands and results").assertIsNotEnabled()
         onNodeWithText("Editor (standard)").scrollToAndClick()
         // The registry role edits EMA players, which a club admin cannot do.

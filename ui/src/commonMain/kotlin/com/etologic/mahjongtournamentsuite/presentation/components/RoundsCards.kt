@@ -90,6 +90,8 @@ fun roundViewTag(view: RoundView): String = "round-view-" + view.name.lowercase(
 private fun RoundsCardFrame(
     views: List<RoundView>,
     modifier: Modifier,
+    /** The explanation of the card, in the info icon of its title. */
+    info: String? = null,
     content: @Composable (RoundView) -> Unit,
 ) {
     val section = @Composable { view: RoundView ->
@@ -98,7 +100,7 @@ private fun RoundsCardFrame(
             content(view)
         }
     }
-    StatCard(stringResource(Res.string.rounds_title), modifier) {
+    StatCard(stringResource(Res.string.rounds_title), modifier, info = info) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= TwoColumnsWidth) {
                 // On a wide screen the views share the width in columns, so the charts do not stretch.
@@ -143,7 +145,7 @@ private val playerSkills = listOf(
 
 /**
  * One small chart for each skill. The line is the value with every table up to each round, so it moves less. The
- * dots are the value of each round alone. The note under the charts says so.
+ * dots are the value of each round alone. The info icon of the first chart says so.
  */
 @Composable
 private fun SkillCharts(
@@ -153,7 +155,7 @@ private fun SkillCharts(
     formats: List<(Double) -> String>,
     selected: Int,
     onSelect: (Int) -> Unit,
-    /** True writes under the charts that the lines add up the rounds and the dots are each round alone. */
+    /** True explains in an info icon that the lines add up the rounds and the dots are each round alone. */
     note: Boolean = true,
     /** The tooltip of the selected round of each chart, by the index of its line. Null leaves only the values. */
     tooltips: ((Int) -> String?)? = null,
@@ -166,7 +168,11 @@ private fun SkillCharts(
             val top = (total + alone).filterNotNull().maxOrNull() ?: 1.0
             val shown = total.getOrNull(selected)
             Row(Modifier.fillMaxWidth()) {
-                Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // The note goes once, in the info icon of the first chart (Ernesto, 14-dic-2026: no explanatory text on screen).
+                    if (note && index == 0) InfoTip(stringResource(Res.string.rounds_cumulative_note), Modifier.padding(start = 4.dp))
+                }
                 Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont().emphasized())
             }
             RoundLineChart(
@@ -180,15 +186,6 @@ private fun SkillCharts(
                 height = 110.dp,
                 allValues = true,
                 tooltip = tooltips?.invoke(index),
-            )
-        }
-        if (note) {
-            Text(
-                stringResource(Res.string.rounds_cumulative_note),
-                Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
             )
         }
     }
@@ -430,13 +427,15 @@ fun TeamRoundsCard(
     places: Map<Int, Int>?,
     teamCount: Int,
     modifier: Modifier = Modifier,
+    /** The explanation of the card, in the info icon of its title. */
+    info: String? = null,
 ) {
     if (rounds.isEmpty()) return
     val views = listOfNotNull(RoundView.PLACE.takeIf { !places.isNullOrEmpty() }, RoundView.POINTS, RoundView.SKILLS, RoundView.HANDS)
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
     val colors = memberColors()
-    RoundsCardFrame(views, modifier) { view ->
+    RoundsCardFrame(views, modifier, info) { view ->
         when (view) {
             RoundView.PLACE -> {
                 val pointsLines = members.map { (name, memberRounds) ->

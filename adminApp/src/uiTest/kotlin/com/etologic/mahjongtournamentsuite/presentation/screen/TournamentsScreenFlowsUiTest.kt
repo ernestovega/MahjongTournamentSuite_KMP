@@ -281,10 +281,11 @@ class TournamentsScreenFlowsUiTest {
         show(World(listOf(open)))
         awaitText("Open Madrid")
         click("New tournament")
-        onNodeWithText("Fields marked with * are required.").assertExists()
+        // The list has a "Short name" column too: a section title of the form marks that it is open.
+        awaitText("Dates and schedule")
         onAllNodes(hasText("Back") or hasContentDescription("Back")).onLast().performClick()
         waitForIdle()
-        assertEquals(0, count("Fields marked with * are required."))
+        assertEquals(0, count("Dates and schedule"))
     }
 
     @Test

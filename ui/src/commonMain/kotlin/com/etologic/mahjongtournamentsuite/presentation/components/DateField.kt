@@ -31,7 +31,14 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedText
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DateField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    /** What the date is for, in the info icon of the title. */
+    info: String? = null,
+) {
     var open by remember { mutableStateOf(false) }
     MtsOutlinedTextField(
         value = value,
@@ -39,6 +46,7 @@ fun DateField(label: String, value: String, onChange: (String) -> Unit, modifier
         readOnly = true,
         singleLine = true,
         title = label,
+        info = info,
         trailingIcon = {
             Row {
                 if (value.isNotEmpty()) {

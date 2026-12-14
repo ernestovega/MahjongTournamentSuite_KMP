@@ -65,7 +65,7 @@ fun SuiteAppChooserDialog(onChoose: (app: SuiteApp) -> Unit) {
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = { onChoose(SuiteApp.PLAYER) },
-            title = { MtsDialogTitle(stringResource(Res.string.app_chooser_title)) },
+            title = { MtsDialogTitleWithInfo(stringResource(Res.string.app_chooser_title), stringResource(Res.string.app_chooser_hint)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     // With big letters the two names do not fit side by side without breaking their words: one card
@@ -81,13 +81,6 @@ fun SuiteAppChooserDialog(onChoose: (app: SuiteApp) -> Unit) {
                             ChooserCard(SuiteApp.ADMIN, stringResource(Res.string.app_switch_to_admin), Modifier.weight(1f)) { onChoose(SuiteApp.ADMIN) }
                         }
                     }
-                    Text(
-                        text = stringResource(Res.string.app_chooser_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
             },
             confirmButton = {},

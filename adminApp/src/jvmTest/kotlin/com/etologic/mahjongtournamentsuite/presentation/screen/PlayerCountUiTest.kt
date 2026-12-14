@@ -200,7 +200,7 @@ class PlayerCountUiTest {
         var back = false
         showScreen(world) { back = true }
 
-        see("playerCountNow").assertTextEquals("Now: 20 players, 5 tables per round.")
+        onNodeWithText("Now: 20 players, 5 tables per round.").assertExists()
         see("playerCountTarget").assertTextEquals("After the change: 20 players, 5 tables per round.")
         see("playerCountChosen").assertTextEquals("Mark the people who leave, in groups of 4.")
         onNodeWithTag("playerCountContinue").assertIsNotEnabled()

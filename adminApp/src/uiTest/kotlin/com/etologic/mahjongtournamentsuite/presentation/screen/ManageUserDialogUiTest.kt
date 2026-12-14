@@ -388,7 +388,7 @@ class ManageUserDialogUiTest {
     @Test
     fun aClubAdminSeesWhatItDoesNotManageAndSavesWithoutATournamentOfItsOwn() = runComposeUiTest {
         val host = show(original = ed.copy(hasGrantsOutside = true), access = clubAdmin)
-        onNodeWithText("This account also has organizations or tournaments that you do not manage.", substring = true).assertExists()
+        assertInfoTip("This account also has organizations or tournaments that you do not manage.", substring = true)
         // Tournaments outside count for the editor, so it saves without one of the viewer.
         field("Alias").performTextReplacement("Eddie")
         waitForIdle()
@@ -401,7 +401,7 @@ class ManageUserDialogUiTest {
         val player = ManagedUser("u-p", "secret@example.test", "Pat", GlobalUserRole.PLAYER, false, emptyList(), emaId = "07000007", emailHidden = true)
         val host = show(original = player, access = editor)
         onNodeWithText("Hidden").assertExists()
-        onNodeWithText("You see the email of a player only when the player plays in one of your tournaments.").assertExists()
+        assertInfoTip("You see the email of a player only when the player plays in one of your tournaments.")
         assertEquals(0, count("Send password-reset email"))
         // Only a super admin changes the EMA ID of an account: here it is shown, without the search.
         onNodeWithText("07000007").assertExists()
@@ -422,7 +422,7 @@ class ManageUserDialogUiTest {
     @Test
     fun anAccountDisabledWithoutTournamentsSaysWhy() = runComposeUiTest {
         show(original = ed.copy(disabled = true, disabledWithoutRole = true, role = GlobalUserRole.PLAYER, roles = emptySet()), access = clubAdmin)
-        onNodeWithText("This account was disabled when it lost its last tournament.", substring = true).assertExists()
+        assertInfoTip("This account was disabled when it lost its last tournament.", substring = true)
     }
 
     @Test

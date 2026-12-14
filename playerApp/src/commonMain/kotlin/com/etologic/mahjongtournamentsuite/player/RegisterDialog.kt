@@ -53,7 +53,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.PickedEmaPlayerRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RegistrationExtrasForm
@@ -164,7 +164,8 @@ internal fun RegisterDialog(
     TrackedDialog("Register") {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismiss() },
-            title = { MtsDialogTitle(stringResource(Res.string.preg_register_title), subtitle = tournament.name) },
+            // How to register is in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
+            title = { MtsDialogTitleWithInfo(stringResource(Res.string.preg_register_title), stringResource(Res.string.preg_register_info), subtitle = tournament.name) },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     // The first load shows the logo with a progress. A check or a save shows the bar.
@@ -179,7 +180,6 @@ internal fun RegisterDialog(
                         OwnDataCard(signedInPerson, myEmail)
                     } else if (loaded) {
                         val chosen = picked
-                        if (chosen == null) Text(stringResource(Res.string.preg_register_info), style = MaterialTheme.typography.bodySmall)
                         if (chosen != null) {
                             PickedEmaPlayerRow(chosen.emaId, chosen) {
                                 TextButton(onClick = { picked = null }, enabled = !busy, modifier = Modifier.testTag("registration-unpick")) { ButtonText(stringResource(Res.string.action_cancel)) }
@@ -200,11 +200,10 @@ internal fun RegisterDialog(
                         if (chosen != null && signInNeeded) {
                             SignInNeededCard(chosen, tournament.venue.contactEmail)
                         } else {
-                            RegistrationFieldTitle(stringResource(Res.string.preg_email))
+                            RegistrationFieldTitle(stringResource(Res.string.preg_email), info = stringResource(Res.string.preg_email_hint))
                             OutlinedTextField(
                                 value = email,
                                 onValueChange = { email = it.trim() },
-                                supportingText = { Text(stringResource(Res.string.preg_email_hint)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth().testTag("registration-email"),
                             )
@@ -321,11 +320,13 @@ private fun SignInNeededCard(person: Player, contactEmail: String) {
  */
 @Composable
 internal fun FoodFields(food: String, onFood: (String) -> Unit, consent: Boolean, onConsent: (Boolean) -> Unit, toProfile: Boolean = false) {
-    RegistrationFieldTitle(stringResource(Res.string.preg_food))
+    RegistrationFieldTitle(
+        stringResource(Res.string.preg_food),
+        info = stringResource(if (toProfile) Res.string.preg_food_hint_profile else Res.string.preg_food_hint),
+    )
     OutlinedTextField(
         value = food,
         onValueChange = { onFood(it.take(MAX_FOOD_RESTRICTIONS_LENGTH)) },
-        supportingText = { Text(stringResource(if (toProfile) Res.string.preg_food_hint_profile else Res.string.preg_food_hint)) },
         modifier = Modifier.fillMaxWidth().testTag("registration-food").tabMovesFocus(),
     )
     if (food.isNotBlank()) {

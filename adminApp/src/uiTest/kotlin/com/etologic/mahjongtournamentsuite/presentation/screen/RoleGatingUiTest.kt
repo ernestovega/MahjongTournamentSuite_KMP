@@ -355,6 +355,14 @@ class RoleGatingUiTest {
     }
 
     @Test
+    fun theUsersScreenOpensTheDetailsOfTheAccountThatTheOrganizationPageNames() = runComposeUiTest {
+        show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController(), detailUid = "e1") }
+
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(USER_DETAIL_EDIT_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText("Edit account").assertCountEquals(0)
+    }
+
+    @Test
     fun theUsersScreenOpensNoDialogForAnUnknownAccount() = runComposeUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController(), editUid = "nobody") }
 
@@ -541,7 +549,7 @@ class RoleGatingUiTest {
 
         awaitText("former@example.test")
         openForm("former@example.test")
-        onNodeWithText("This account was disabled when it lost its last tournament.", substring = true).assertExists()
+        assertInfoTip("This account was disabled when it lost its last tournament.", substring = true)
         onNodeWithText("Global role").assertIsEnabled()
     }
 

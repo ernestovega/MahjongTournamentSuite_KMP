@@ -235,7 +235,8 @@ Apply these rules to every new or changed dialog:
 ## One Card, One Notice, One Bold
 
 - Every card is an `MtsCard` with an `MtsCardStyle` (`Raised`, `Flat`, `Inset`, `Outlined`, `Plain`, `Tile`); every
-  notice or banner is an `MtsNotice`. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
+  notice or banner is an `MtsNotice`. A `Raised` card inside another card takes the page color by itself
+  (`LocalMtsCardColor`), so its tile edges show: never give it the color of the card around. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
   corners of a card outside `designsystem`.
 - A text that stands out uses `style = <type scale>.emphasized()` (or `emphasizedIf`), never its own `fontWeight`.
   Text sizes come from the type scale, never a literal `.sp`.
@@ -265,6 +266,13 @@ Apply these rules to every new or changed dialog:
   `MtsFilterChip`, `MtsInputChip`, `MtsTab`, `MtsTextTab` and `MtsSegmentedButton` (designsystem `MtsFocusRing.kt`), never
   the raw Material ones.
 - `SingleHighlightUiTest` and `SingleHighlightConventionTest` (ui jvmTest) guard these rules.
+
+## Explanatory Texts
+
+- A text that explains a control, a section or a dialog goes in a tooltip behind an info icon, never in plain view.
+- Use `InfoTip`, `TextWithInfo` or `MtsDialogTitleWithInfo` (ui `InfoTip.kt`), or the `info` parameter of the fields,
+  `SectionCard` (`titleAction`) and `StatCard`. Errors, warnings, states and the consequences in a confirmation stay visible.
+- `ExplanatoryTextConventionTest` (ui jvmTest) guards this. See docs/design-system.md, "Explanations".
 
 ## Checkboxes, Switches And Radio Buttons
 

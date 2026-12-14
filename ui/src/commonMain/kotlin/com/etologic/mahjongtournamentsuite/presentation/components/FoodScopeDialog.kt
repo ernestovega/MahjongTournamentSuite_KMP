@@ -2,8 +2,10 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -93,19 +96,14 @@ fun FoodScopeDialog(
                             onClick = { toProfile = false },
                             modifier = Modifier.fillMaxWidth().testTag(FOOD_SCOPE_ONLY_HERE_TAG),
                         ) { Text(stringResource(Res.string.food_scope_only_here)) }
-                        MtsRadioRow(
-                            selected = toProfile == true,
-                            onClick = { toProfile = true },
-                            modifier = Modifier.fillMaxWidth().testTag(FOOD_SCOPE_PROFILE_TAG),
-                        ) {
-                            Column {
-                                Text(stringResource(Res.string.food_scope_profile))
-                                Text(
-                                    stringResource(Res.string.food_scope_profile_hint),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                        // The info icon goes beside the line of the radio button, which is one control.
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            MtsRadioRow(
+                                selected = toProfile == true,
+                                onClick = { toProfile = true },
+                                modifier = Modifier.weight(1f).testTag(FOOD_SCOPE_PROFILE_TAG),
+                            ) { Text(stringResource(Res.string.food_scope_profile)) }
+                            InfoTip(stringResource(Res.string.food_scope_profile_hint), Modifier.padding(start = 4.dp))
                         }
                     }
                     if (question.others.isNotEmpty()) {

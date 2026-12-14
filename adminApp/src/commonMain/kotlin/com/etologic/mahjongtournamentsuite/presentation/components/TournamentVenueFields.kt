@@ -208,16 +208,23 @@ fun TournamentPlaceFields(
             title = stringResource(Res.string.google_maps_link),
             required = placeRequired,
             placeholder = { Text(stringResource(Res.string.https_maps_app_goo_gl)) },
-            supportingText = {
-                Text(
-                    when (val current = status) {
-                        LinkStatus.Idle -> venueError ?: linkHint ?: stringResource(Res.string.link_hint)
-                        LinkStatus.Reading -> stringResource(Res.string.link_reading)
-                        is LinkStatus.Read -> current.message.asString()
-                        is LinkStatus.Failed -> current.message.asString()
-                    },
-                )
+            // The help of the field is in its info icon; under it go only the state of the link and the errors
+            // (Ernesto, 14-dic-2026: no explanatory text on screen).
+            supportingText = if (status == LinkStatus.Idle && venueError == null) {
+                null
+            } else {
+                {
+                    Text(
+                        when (val current = status) {
+                            LinkStatus.Idle -> venueError.orEmpty()
+                            LinkStatus.Reading -> stringResource(Res.string.link_reading)
+                            is LinkStatus.Read -> current.message.asString()
+                            is LinkStatus.Failed -> current.message.asString()
+                        },
+                    )
+                }
             },
+            info = linkHint ?: stringResource(Res.string.link_hint),
             isError = status is LinkStatus.Failed || venueError != null,
             singleLine = true,
             enabled = enabled,

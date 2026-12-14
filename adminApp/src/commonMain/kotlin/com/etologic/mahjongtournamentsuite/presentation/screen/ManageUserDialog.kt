@@ -338,11 +338,17 @@ internal fun ManageUserDialog(
                     onValueChange = { email = it },
                     title = stringResource(Res.string.email),
                     required = original == null,
-                    supportingText = {
-                        when {
-                            emailOwner != null -> Text(stringResource(Res.string.another_account_already_uses_this_email))
-                            emailHidden -> Text(stringResource(Res.string.email_hidden_info))
-                        }
+                    supportingText = if (emailOwner != null) {
+                        { Text(stringResource(Res.string.another_account_already_uses_this_email)) }
+                    } else {
+                        null
+                    },
+                    // Why the email is hidden, or that a new account gets an email to choose its password, in the info
+                    // icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
+                    info = when {
+                        emailHidden -> stringResource(Res.string.email_hidden_info)
+                        original == null -> stringResource(Res.string.account_new_reset_info)
+                        else -> null
                     },
                     isError = emailOwner != null || (triedSave && !emailHidden && !normalizedEmail.contains("@")),
                     singleLine = true,
@@ -371,15 +377,11 @@ internal fun ManageUserDialog(
                     value = alias,
                     onValueChange = { alias = it },
                     title = stringResource(Res.string.alias),
-                    supportingText = { Text(stringResource(Res.string.optional_display_name)) },
+                    info = stringResource(Res.string.optional_display_name),
                     singleLine = true,
                     enabled = !saving,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (original == null) {
-                    // A new account gets a password-reset email, so the person chooses the password.
-                    FormHelp(stringResource(Res.string.account_new_reset_info))
-                }
             },
             // Without an EMA ID and without the right to set it, there is nothing to show.
             if (!canChangeEmaId && emaId.isBlank()) {
@@ -451,9 +453,12 @@ internal fun ManageUserDialog(
                     options = if (role in options) options else listOf(role) + options,
                     enabled = options.size > 1 && !isSelf && !saving && (original == null || original.canManage || access.isSuperAdmin),
                     onSelect = { role = it },
+                    // Why the role is as it is, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+                    info = listOfNotNull(
+                        stringResource(Res.string.account_disabled_without_tournaments).takeIf { original?.disabledWithoutRole == true },
+                        stringResource(Res.string.account_grants_outside).takeIf { original?.hasGrantsOutside == true && !isSelf },
+                    ).joinToString("\n\n").ifEmpty { null },
                 )
-                if (original?.disabledWithoutRole == true) FormHelp(stringResource(Res.string.account_disabled_without_tournaments))
-                if (original?.hasGrantsOutside == true && !isSelf) FormHelp(stringResource(Res.string.account_grants_outside))
                 if (role == GlobalUserRole.CLUB_ADMIN) {
                     AdminOrganizationsField(
                         organizations = organizations,
@@ -534,18 +539,13 @@ internal fun ManageUserDialog(
     }
 }
 
-/** A short help under the fields of the account form. */
-@Composable
-private fun FormHelp(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
 @Composable
 private fun GlobalRoleDropdown(
     role: GlobalUserRole,
     options: List<GlobalUserRole>,
     enabled: Boolean,
     onSelect: (GlobalUserRole) -> Unit,
+    info: String? = null,
 ) {
     SelectField(
         label = stringResource(Res.string.global_role),
@@ -553,6 +553,7 @@ private fun GlobalRoleDropdown(
         selected = role,
         onSelect = onSelect,
         enabled = enabled,
+        info = info,
     )
 }
 

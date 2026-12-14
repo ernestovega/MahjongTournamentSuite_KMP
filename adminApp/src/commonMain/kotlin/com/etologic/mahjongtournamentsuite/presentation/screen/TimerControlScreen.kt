@@ -32,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryTimerKind
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
@@ -189,8 +190,9 @@ private fun TimerAlertsCard(kinds: List<TimerAlertKind>, modifier: Modifier) {
         titleStyle = MaterialTheme.typography.titleLarge,
         centerTitle = true,
         verticalSpacing = 12.dp,
+        // What the alerts do, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+        titleAction = { InfoTip(stringResource(Res.string.timer_alerts_message)) },
     ) {
-        Text(stringResource(Res.string.timer_alerts_message), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         kinds.forEach { kind ->
             MtsSwitchRow(
                 checked = switches[kind] ?: true,
