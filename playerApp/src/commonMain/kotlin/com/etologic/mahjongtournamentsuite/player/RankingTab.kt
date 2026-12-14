@@ -645,7 +645,7 @@ const val RANKING_PODIUM_TAG = "ranking-podium"
 
 /**
  * The first three players on a podium (Ernesto, 2026-12-14): the second, the first and the third, each with the trophy,
- * the photo, the flag, the name and the score over a step of the color of the medal with the points, like the podium of
+ * the photo, the flag and the name over a step of the color of the medal with the points and the score under them, like the podium of
  * a finished table. A tap on a place opens the player.
  */
 @Composable
@@ -709,9 +709,6 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                 textAlign = TextAlign.Center,
             )
             row.subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center) }
-            row.score?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
-            }
         }
         PodiumStep(place, positionColor(row.position.coerceIn(1, 3)), Modifier.padding(top = MtsTheme.spacing.xs)) {
             // The points are as big as the place is high, never cut nor made smaller.
@@ -725,6 +722,16 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                 }.inTextFont().emphasized(),
                 textAlign = TextAlign.Center,
             )
+            // The score under the points, smaller, on the step too (Ernesto, 2026-12-14).
+            row.score?.let {
+                Text(
+                    it,
+                    Modifier.padding(horizontal = MtsTheme.spacing.xxs),
+                    style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(),
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
     }
 }
