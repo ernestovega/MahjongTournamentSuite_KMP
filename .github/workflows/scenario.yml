@@ -86,7 +86,7 @@ jobs:
     needs: staging
     if: ${{ !cancelled() && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && (needs.staging.result == 'success' || needs.staging.result == 'skipped') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
@@ -114,6 +114,14 @@ jobs:
           service_account: ${{ vars.STAGING_GCP_DEPLOY_SERVICE_ACCOUNT }}
 
       - uses: google-github-actions/setup-gcloud@v3
+
+      # Earlier game days and calibrations (older than 24 h) and the accounts of all but the 3 newest game days go, so
+      # staging does not fill up with test tournaments and the EMA numbers stay free (Ernesto, 14-dic-2026).
+      - name: Remove earlier game days
+        working-directory: firebase/functions
+        run: |
+          export EMA_FIREBASE_STORAGE_BUCKET="$STAGING.firebasestorage.app"
+          node lib/scripts/cleanupTestData.js --target=staging --game-days --apply
 
       # The bot admin is the organizer. The same step of the calibration makes it, with its password and its alias.
       - name: Prepare the bot admin

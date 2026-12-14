@@ -11,17 +11,22 @@ import { refreshTournamentStats } from "../services/statisticsStore";
 import { deleteTournament } from "../services/tournamentsService";
 import { deleteManagedUser } from "../services/usersService";
 import { runScript, type ScriptSummary } from "./scriptRun";
+import { TESTER_EMA_IDS } from "./testers";
 
 /**
  * Removes the test data that game days, rehearsals and seeds left behind (Ernesto, 14-dic-2026).
  *
- * npm run cleanup:test-data -- --target=<staging|prod> [--apply]
+ * npm run cleanup:test-data -- --target=<staging|prod> [--game-days] [--apply]
  *
  * Staging: almost every EMA number had an account, so nobody could link one. It keeps the EMA registry, the accounts of
  * the testers (TESTER_EMA_IDS: the account that owns each number), the staging admin (STAGING_ADMIN_EMAIL with its
  * +mts-botadmin and +mts-botclub accounts), the store testers, KEEP_STAGING_UIDS and the tournaments of
  * KEEP_STAGING_TOURNAMENTS. Every other account and tournament goes, and the statistics are rebuilt from the kept
  * tournaments. A deleted account frees its EMA number; its EMA player stays.
+ *
+ * Staging with --game-days (every game day runs it before its plan, scenario.yml): only the tournaments of earlier game
+ * days and calibrations (by name) created more than GAME_DAY_KEEP_HOURS ago, and the accounts of the game days
+ * (+gd<tag>-sNNN) except those of the newest GAME_DAY_KEEP_TAGS game days, which come back as returning players.
  *
  * Production: only tournaments. It keeps the real past tournaments (legacy-*) and KEEP_PROD_TOURNAMENTS, and deletes the
  * others as the app does (statistics included). Accounts are not touched.
@@ -33,18 +38,6 @@ import { runScript, type ScriptSummary } from "./scriptRun";
 const args = process.argv.slice(2);
 const applyChanges = args.includes("--apply");
 const target = scriptTarget.target;
-
-/** The testers, by their EMA number. Víctor González Fuente joined them on 14-dic-2026. */
-export const TESTER_EMA_IDS = [
-  "10990026", // Edgar
-  "10990020", // Edu
-  "10990018", // Héctor
-  "10990039", // Ernesto
-  "10990043", // Raúl Ríos Navarro
-  "10990051", // Marcos San Antonio Serrano
-  "10990133", // Cintia Horcajo Jerez
-  "10990053", // Víctor González Fuente
-];
 
 /** Other staging accounts to keep, by uid (testers without an EMA number). */
 const KEEP_STAGING_UIDS: string[] = [];
@@ -62,6 +55,11 @@ const KEEP_PROD_TOURNAMENTS: string[] = [
   "yuOvSGF5FhALTZOvPgIv", // 6th MCR Mahjong Madrid Championship: the real upcoming tournament, registrations open.
   "madrid-open-2026", // The tournament in play to test: seed:tournaments --only=madrid-open-2026 writes it again from today.
 ];
+
+const gameDaysOnly = args.includes("--game-days");
+const GAME_DAY_NAME = /^(Game day |Calibración bots )/;
+const GAME_DAY_KEEP_HOURS = 24;
+const GAME_DAY_KEEP_TAGS = 3;
 
 const STATS_COLLECTIONS = ["statsTables", "statsPlayers", "statsTournaments", "statsTournamentSummaries", "statsGlobal"];
 const CONCURRENCY = 8;
@@ -114,9 +112,60 @@ async function documentTree(ref: DocumentReference, data?: unknown): Promise<Rec
   return { data: data ?? (await ref.get()).data() ?? null, collections: children };
 }
 
+/** The tag of a game day account (`local+gd1203bpeb-s162@…` gives `gd1203bpeb`), or null. */
+export function gameDayTag(email: string | undefined): string | null {
+  return /\+(gd[0-9a-z]+)-s\d+@/.exec(email ?? "")?.[1] ?? null;
+}
+
+/** Removes earlier game days, so staging does not fill up again (Ernesto, 14-dic-2026). */
+async function cleanGameDays(): Promise<ScriptSummary> {
+  const limitMs = Date.now() - GAME_DAY_KEEP_HOURS * 3_600_000;
+  const tournaments = await db.collection("tournaments").select("name", "createdAt").get();
+  const old = tournaments.docs.filter((doc) => !KEEP_STAGING_TOURNAMENTS.includes(doc.id) && GAME_DAY_NAME.test(String(doc.get("name") ?? "")) &&
+    (doc.get("createdAt")?.toMillis?.() ?? 0) < limitMs);
+  console.log(`Game day tournaments older than ${GAME_DAY_KEEP_HOURS} h: ${old.length} of ${tournaments.size} tournaments.`);
+  for (const doc of old) console.log(`  ${applyChanges ? "deleting" : "would delete"} ${doc.id} | ${doc.get("name")}`);
+
+  const byTag = new Map<string, UserRecord[]>();
+  for (const user of await allUsers()) {
+    const tag = gameDayTag(user.email);
+    if (tag != null) byTag.set(tag, [...(byTag.get(tag) ?? []), user]);
+  }
+  const firstMs = (users: UserRecord[]) => Math.min(...users.map((user) => Date.parse(user.metadata.creationTime)));
+  const tags = [...byTag.entries()].sort((a, b) => firstMs(b[1]) - firstMs(a[1]));
+  const keptTags = tags.slice(0, GAME_DAY_KEEP_TAGS).map(([tag]) => tag);
+  const doomed = tags.slice(GAME_DAY_KEEP_TAGS).flatMap(([, users]) => users);
+  console.log(`Game day accounts: ${tags.reduce((sum, [, users]) => sum + users.length, 0)} in ${tags.length} game days. ` +
+    `Kept: the ${keptTags.length} newest (${keptTags.join(", ")}). To delete: ${doomed.length}.`);
+  if (!applyChanges) return { tournamentsToDelete: old.length, accountsToDelete: doomed.length };
+
+  for (const doc of old) await deleteTournament(doc.id);
+  const profiles = new Set((await db.collection("users").select().get()).docs.map((doc) => doc.id));
+  let failures = 0;
+  await inBatches(doomed, async (user) => {
+    try {
+      if (profiles.has(user.uid)) {
+        await setAccountEmaId({ uid: user.uid, emaId: null });
+        await deleteManagedUser(user.uid);
+      } else {
+        await auth.deleteUser(user.uid);
+      }
+    } catch (error) {
+      failures += 1;
+      console.log(`  ${user.uid}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
+  console.log(`Deleted ${old.length} tournaments and ${doomed.length - failures} accounts (${failures} failed).`);
+  return { tournamentsDeleted: old.length, accountsDeleted: doomed.length - failures, accountFailures: failures };
+}
+
 runScript("cleanupTestData", async (): Promise<ScriptSummary> => {
   const keepTournaments = target === "prod" ? KEEP_PROD_TOURNAMENTS : KEEP_STAGING_TOURNAMENTS;
   if (target === "emulator") throw new Error("cleanupTestData runs on --target=staging or --target=prod.");
+  if (gameDaysOnly) {
+    if (target !== "staging") throw new Error("--game-days runs only on --target=staging.");
+    return cleanGameDays();
+  }
   if (applyChanges && keepTournaments.length === 0) throw new Error(`Choose the tournaments to keep in ${firebaseProjectId} before --apply.`);
   const backupFolder = `backups/cleanup-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 
