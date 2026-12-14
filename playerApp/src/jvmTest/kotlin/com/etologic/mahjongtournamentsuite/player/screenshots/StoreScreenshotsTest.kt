@@ -233,8 +233,7 @@ class StoreScreenshotsTest {
             ),
             ready = {
                 openStartTab(null)
-                val title = playerText("stats_title")
-                onAllNodesWithText(title).onFirst().performClick()
+                clickTab(playerText("stats_title"))
                 waitForText(uiText("stats_skills"), substring = true)
             },
         ) { nav -> TournamentsScreen(nav) },
@@ -368,9 +367,13 @@ class StoreScreenshotsTest {
     private fun ComposeUiTest.openStartTab(key: String?) {
         waitForText(playerText("tournament_mark_plays").uppercase())
         if (key == null) return
-        val title = playerText(key)
-        waitForText(title)
-        onAllNodesWithText(title).onFirst().performClick()
+        clickTab(playerText(key))
+    }
+
+    /** Clicks the tab [title]: tabs show it in uppercase (UI rule of 2026-11), so the match ignores the case. */
+    private fun ComposeUiTest.clickTab(title: String) {
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(title, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(title, ignoreCase = true).onFirst().performClick()
         waitForIdle()
     }
 
