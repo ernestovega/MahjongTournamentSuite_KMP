@@ -5,6 +5,8 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
 import com.etologic.mahjongtournamentsuite.presentation.platform.BrowserSessionStorage
+import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
+import com.etologic.mahjongtournamentsuite.presentation.platform.handoffFromUrl
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
 import kotlinx.coroutines.async
@@ -113,6 +115,8 @@ private fun accessibilityTreeRequested(): Boolean = runCatching { localStorage.g
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     loadTimeZones()
+    // A switch from the admin app in a tournament opens the same tournament here.
+    handoffFromUrl(SuiteApp.PLAYER)
     val openSignIn = signInFromUrl()
     val openSupport = supportFromUrl()
     val openApps = appsFromUrl()

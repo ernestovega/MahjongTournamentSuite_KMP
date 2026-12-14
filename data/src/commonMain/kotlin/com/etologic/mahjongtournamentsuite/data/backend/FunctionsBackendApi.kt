@@ -323,6 +323,16 @@ class FunctionsBackendApi(
 
     suspend fun deleteOrganization(idToken: String, id: String): OkResponseDto = delete(path = "/admin/organizations/${id.encodeURLParameter()}", idToken = idToken)
 
+    suspend fun setOrganizationDisabled(
+        idToken: String,
+        id: String,
+        disabled: Boolean,
+    ): com.etologic.mahjongtournamentsuite.data.backend.dto.OrganizationDto = put(
+        path = "/admin/organizations/${id.encodeURLParameter()}/disabled",
+        requestBody = com.etologic.mahjongtournamentsuite.data.backend.dto.SetOrganizationDisabledRequestDto(disabled),
+        idToken = idToken,
+    )
+
     suspend fun listRoles(idToken: String): com.etologic.mahjongtournamentsuite.data.backend.dto.RolesResponseDto = get(
         path = "/admin/roles",
         idToken = idToken,

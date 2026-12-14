@@ -1433,6 +1433,11 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ema_player_has_place">Ya es el jugador %1$d de este torneo</string>
     <string name="ema_player_is_disabled">Desactivado en Jugadores EMA</string>
     <string name="reg_already_in_list">Ya está en la lista</string>
+    <string name="organization_deactivate">Desactivar</string>
+    <string name="organization_activate">Activar</string>
+    <string name="organization_deactivated">Desactivada</string>
+    <string name="organization_deactivate_info_tournaments">Tiene torneos, así que no se puede borrar, solo desactivar. Una organización desactivada conserva sus torneos, pero ningún torneo nuevo puede elegirla como organizadora.</string>
+    <string name="organization_deactivate_info">Una organización desactivada conserva sus torneos, pero ningún torneo nuevo puede elegirla como organizadora.</string>
     <string name="organization_section_admins">Administradores de club</string>
     <string name="organization_section_editors">Editores de sus torneos</string>
     <string name="organization_section_tournaments">Torneos</string>

@@ -1,0 +1,98 @@
+# The one recording of the screenshot tests before a release (Ernesto, 2026-12-14): run it by hand on develop before
+# develop is merged into main (Actions > Test · Screenshots · Record > Run workflow). It writes the reference images
+# (*/screenshots/) and the store screenshots (docs/play-store, docs/app-store) again, keeps only the images whose
+# pixels changed, commits them to the branch and lists in its summary the stores that need the new screenshots
+# (Google Play, App Store, and the Microsoft Store by hand with the tablet ones). See docs/screenshot-tests.md.
+name: Test · Screenshots · Record
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STORE_FORMS: phone,tablet,iphone,ipad
+  STORE_DIRS: docs/play-store/phone docs/play-store/tablet docs/app-store/iphone docs/app-store/ipad
+
+jobs:
+  # record: the one recording before a release. Writes the references and the store screenshots again, keeps only
+  # the images whose pixels changed, commits them to the branch it runs on and says which stores need an upload.
+  record:
+    name: Record references and store screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: screenshots-record-${{ github.ref }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: pip install --quiet pillow
+
+      - name: Record the references
+        run: ./gradlew recordRoborazziJvm --continue
+
+      - name: Make the store screenshots
+        env:
+          MTS_STORE_SCREENSHOTS: "1"
+          MTS_STORE_FORMS: ${{ env.STORE_FORMS }}
+        run: ./gradlew :playerApp:jvmTest --tests '*StoreScreenshotsTest*' --rerun --no-configuration-cache
+
+      - name: Keep only the images that changed
+        id: changes
+        run: |
+          {
+            echo "## Reference images"
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/screenshots-changed.py --summary "$GITHUB_STEP_SUMMARY" '*/screenshots/*'
+          echo "## Store screenshots" >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/screenshots-changed.py --summary "$GITHUB_STEP_SUMMARY" $STORE_DIRS | tee store.txt
+          for dir in $STORE_DIRS; do
+            key=$(echo "$dir" | tr '/-' '__')
+            if grep -q " $dir/" store.txt; then echo "$key=yes" >> "$GITHUB_OUTPUT"; fi
+          done
+          rm store.txt
+
+      - name: Commit and push them
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- '*/screenshots/*' $STORE_DIRS
+          if git diff --cached --quiet; then
+            echo "Nothing changed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "Record screenshot references and store screenshots (run ${{ github.run_id }})"
+          # Other work may have reached the branch meanwhile: rebase and try again.
+          for attempt in 1 2 3 4; do
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((attempt * 15))
+            git pull --rebase -q origin "${GITHUB_REF_NAME}"
+          done
+          exit 1
+
+      - name: Which stores need the new screenshots
+        if: steps.changes.outputs.docs_play_store_phone || steps.changes.outputs.docs_play_store_tablet || steps.changes.outputs.docs_app_store_iphone || steps.changes.outputs.docs_app_store_ipad
+        env:
+          PLAY: ${{ steps.changes.outputs.docs_play_store_phone || steps.changes.outputs.docs_play_store_tablet }}
+          APPLE: ${{ steps.changes.outputs.docs_app_store_iphone || steps.changes.outputs.docs_app_store_ipad }}
+          MSSTORE: ${{ steps.changes.outputs.docs_play_store_tablet }}
+        run: |
+          {
+            echo "## Upload the new store screenshots after the release"
+            [ -n "$PLAY" ] && echo "- **Google Play**: Deploy · Production by hand on main with *store_listing* (docs/play-store/README.md)."
+            [ -n "$APPLE" ] && echo "- **App Store**: Publish · App Store listing on main (docs/ios-release.md)."
+            [ -n "$MSSTORE" ] && echo "- **Microsoft Store**: by hand in Partner Center, the tablet images (1920 x 1080) of docs/play-store/tablet/<language>/."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::Store screenshots changed: see the summary for the stores to upload them to."

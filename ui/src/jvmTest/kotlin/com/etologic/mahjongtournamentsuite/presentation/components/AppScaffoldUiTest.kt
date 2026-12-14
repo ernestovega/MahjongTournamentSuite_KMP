@@ -146,6 +146,42 @@ class AppScaffoldUiTest {
         assertEquals(listOf("Edit", "Back"), clicks)
     }
 
+    /** The switch to the other app inside a tournament never goes into a menu (Ernesto, 2026-12-14). */
+    @Test
+    fun onAPhoneThePinnedButtonsStayVisibleAfterTheBackButton() = runDesktopComposeUiTest(width = 400, height = 800) {
+        show {
+            AppScaffold(
+                title = "Madrid Open",
+                onBack = { clicks += "Back" },
+                rootLeadingActions = button("Profile"),
+                pinnedActions = button("Manager app"),
+                actions = { AppTopBarButton(text = "Settings", icon = Icons.Default.Settings, onClick = { clicks += "Settings" }) },
+            ) {}
+        }
+        node("Profile").assertDoesNotExist()
+        val back = node("Back").fetchSemanticsNode().boundsInRoot
+        val pinned = node("Manager app").fetchSemanticsNode().boundsInRoot
+        assertEquals(true, pinned.left >= back.right && pinned.right < 200f, "the pinned button goes at the left, after Back")
+        node("Manager app").performClick()
+        waitForIdle()
+        assertEquals(listOf("Manager app"), clicks)
+    }
+
+    @Test
+    fun onAWideScreenThePinnedButtonsShowAfterTheButtonsLeftOfTheTitle() = runDesktopComposeUiTest(width = 1200, height = 800) {
+        show {
+            AppScaffold(
+                title = "Madrid Open",
+                onBack = {},
+                rootLeadingActions = button("Profile"),
+                pinnedActions = button("Manager app"),
+            ) {}
+        }
+        val profile = node("Profile").fetchSemanticsNode().boundsInRoot
+        val pinned = node("Manager app").fetchSemanticsNode().boundsInRoot
+        assertEquals(true, pinned.left >= profile.right, "the pinned button goes after the profile")
+    }
+
     @Test
     fun aTitleThatDoesNotFitGivesItsPlaceToTheShortTitle() = runDesktopComposeUiTest(width = 360, height = 800) {
         val long = "International Riichi Mahjong Championship of the City of Madrid 2026"

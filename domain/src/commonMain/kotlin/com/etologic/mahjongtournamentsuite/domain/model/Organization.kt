@@ -25,7 +25,14 @@ data class Organization(
     val canDelete: Boolean = false,
     /** Its web site, an http(s) link, or an empty text. */
     val website: String = "",
-)
+    /** A deactivated organization keeps its tournaments, but no new tournament takes it as organizer. */
+    val disabled: Boolean = false,
+    /** How many tournaments it organizes; only a super admin knows it, null for the rest. */
+    val tournamentCount: Int? = null,
+) {
+    /** One with tournaments is never deleted, only deactivated (Ernesto, 2026-12-14). */
+    val hasTournaments: Boolean get() = (tournamentCount ?: 0) > 0
+}
 
 const val DEFAULT_ORGANIZATION_COLOR = "#02B16B"
 

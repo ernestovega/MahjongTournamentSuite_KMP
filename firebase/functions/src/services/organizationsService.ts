@@ -43,6 +43,11 @@ export type Organization = {
   logoUrl: string | null;
   /** SHA-256 of the logo file. */
   logoHash: string | null;
+  /**
+   * True for an organization that a super admin deactivated: one with tournaments cannot be deleted, so it is
+   * deactivated instead (Ernesto, 2026-12-14). Its tournaments keep it, but no tournament takes it as a new organizer.
+   */
+  disabled: boolean;
   createdAt: string | null;
   updatedAt: string | null;
 };
@@ -85,6 +90,7 @@ function mapOrganization(snapshot: FirebaseFirestore.DocumentSnapshot): Organiza
     website: typeof snapshot.get("website") === "string" ? String(snapshot.get("website")).trim() : "",
     logoUrl: typeof snapshot.get("logoUrl") === "string" ? snapshot.get("logoUrl") : null,
     logoHash: typeof snapshot.get("logoHash") === "string" ? snapshot.get("logoHash") : null,
+    disabled: snapshot.get("disabled") === true,
     createdAt: toIsoString(snapshot.get("createdAt")),
     updatedAt: toIsoString(snapshot.get("updatedAt")),
   };
@@ -178,14 +184,18 @@ export function readOrganizerIds(value: unknown): string[] {
 
 /**
  * The organizer ids that a request sends, checked against the stored organizations. The first one is the main
- * organizer. A tournament needs at least one.
+ * organizer. A tournament needs at least one. A deactivated organization is no new organizer: only the tournaments that
+ * already have it ([current]) keep it.
  */
-export async function parseOrganizerIds(value: unknown): Promise<string[]> {
+export async function parseOrganizerIds(value: unknown, current: readonly string[] = []): Promise<string[]> {
   if (!Array.isArray(value)) throw badRequest("organizerIds must be an array of organization ids");
   const ids = readOrganizerIds(value);
   if (ids.length === 0) throw badRequest("A tournament needs at least one organizer");
   if (ids.length !== value.length) throw badRequest("organizerIds must not repeat an organization");
   await assertOrganizationsExist(ids);
+  const known = await organizationsById();
+  const disabled = ids.filter((id) => !current.includes(id) && known.get(id)?.disabled === true);
+  if (disabled.length > 0) throw badRequest(`Deactivated organization (${disabled.join(", ")})`);
   return ids;
 }
 
@@ -349,6 +359,24 @@ export async function updateOrganization(id: string, input: OrganizationInput): 
 export async function countOrganizationTournaments(id: string): Promise<number> {
   const snapshot = await db.collection("tournaments").where("organizerIds", "array-contains", id).count().get();
   return snapshot.data().count;
+}
+
+/** The number of tournaments of each organization, as main organizer or as coorganizer. */
+export async function countTournamentsByOrganization(ids: readonly string[]): Promise<Map<string, number>> {
+  const counts = await Promise.all(ids.map(async (id) => [id, await countOrganizationTournaments(id)] as const));
+  return new Map(counts);
+}
+
+/**
+ * Deactivates an organization, or activates it again. An organization with tournaments cannot be deleted, so a super
+ * admin deactivates it instead: its tournaments keep it, and no other tournament can take it as organizer.
+ */
+export async function setOrganizationDisabled(id: string, disabled: boolean): Promise<Organization> {
+  const ref = db.doc(`${COLLECTION}/${id}`);
+  if (!(await ref.get()).exists) throw notFound("Organization not found");
+  await ref.update({ disabled, updatedAt: FieldValue.serverTimestamp() });
+  await afterChange();
+  return mapOrganization(await ref.get());
 }
 
 /**

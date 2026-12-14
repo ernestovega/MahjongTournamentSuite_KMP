@@ -1,10 +1,11 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,15 +17,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,12 +39,14 @@ import com.etologic.mahjongtournamentsuite.domain.model.websiteLabel
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
+import com.etologic.mahjongtournamentsuite.presentation.components.activateOnEnter
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -57,6 +60,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.organization_no_tourn
 import mahjongtournamentsuite.adminapp.generated.resources.organization_section_admins
 import mahjongtournamentsuite.adminapp.generated.resources.organization_section_editors
 import mahjongtournamentsuite.adminapp.generated.resources.organization_section_tournaments
+import mahjongtournamentsuite.adminapp.generated.resources.organization_website
 import org.jetbrains.compose.resources.stringResource
 
 /** The test tag of the EDIT button of the page of an organization. */
@@ -206,17 +210,34 @@ private fun OrganizationHeader(organization: Organization, details: String) {
 @Composable
 internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier, small: Boolean = false) {
     val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
+    // A long address breaks after a dot or a slash, not in the middle of a word.
+    val label = websiteLabel(url).replace(".", ".\u200B").replace("/", "/\u200B")
+    if (small) {
+        // In the cards and the rows it is one line of text, in the color of the links, not a button with its own height,
+        // and it says only "Website", the same in every organization (Ernesto, 2026-12-14). The page shows the address.
+        val interactionSource = remember { MutableInteractionSource() }
+        FocusHighlightContainer(modifier = modifier, interactionSource = interactionSource, lightsUpContent = true) {
+            Row(
+                Modifier
+                    .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = { openWebsite(url) })
+                    .activateOnEnter(true) { openWebsite(url) },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Default.Language, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp.withTextScale()))
+                Text(stringResource(Res.string.organization_website), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        return
+    }
     FocusedTextButton(
         onClick = { openWebsite(url) },
         modifier = modifier,
-        contentPadding = if (small) PaddingValues(horizontal = 6.dp, vertical = 2.dp) else ButtonDefaults.TextButtonContentPadding,
     ) {
-        Icon(Icons.Default.Language, contentDescription = null, Modifier.size((if (small) 16.dp else 18.dp).withTextScale()))
-        Spacer(Modifier.width(if (small) 6.dp else 8.dp))
-        // A long address breaks after a dot or a slash, not in the middle of a word.
+        Icon(Icons.Default.Language, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+        Spacer(Modifier.width(8.dp))
         ButtonText(
-            websiteLabel(url).replace(".", ".\u200B").replace("/", "/\u200B"),
-            style = if (small) MaterialTheme.typography.labelMedium else LocalTextStyle.current,
+            label,
             fontFamily = FontFamily.Default,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

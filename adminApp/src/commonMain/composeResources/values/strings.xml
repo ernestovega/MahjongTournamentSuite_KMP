@@ -1433,6 +1433,11 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ema_player_has_place">Already Player %1$d of this tournament</string>
     <string name="ema_player_is_disabled">Disabled in EMA players</string>
     <string name="reg_already_in_list">Already in the list</string>
+    <string name="organization_deactivate">Deactivate</string>
+    <string name="organization_activate">Activate</string>
+    <string name="organization_deactivated">Deactivated</string>
+    <string name="organization_deactivate_info_tournaments">It has tournaments, so it cannot be deleted, only deactivated. A deactivated organization keeps its tournaments, but no new tournament can choose it as organizer.</string>
+    <string name="organization_deactivate_info">A deactivated organization keeps its tournaments, but no new tournament can choose it as organizer.</string>
     <string name="organization_section_admins">Club admins</string>
     <string name="organization_section_editors">Editors of its tournaments</string>
     <string name="organization_section_tournaments">Tournaments</string>

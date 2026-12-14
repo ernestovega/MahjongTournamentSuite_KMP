@@ -51,6 +51,7 @@ import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
@@ -60,7 +61,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarMore
 import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
 import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.CreditsTopBarButton
-import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
 import com.etologic.mahjongtournamentsuite.presentation.components.HandStatOptions
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
@@ -69,6 +69,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalHandStat
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
+import com.etologic.mahjongtournamentsuite.presentation.components.SuiteAppSwitchButton
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentEditDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentEditTitleAction
 import com.etologic.mahjongtournamentsuite.presentation.components.UnsavedChangesDialog
@@ -76,6 +77,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberBackgroundExports
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentOptionalInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
+import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
 import com.etologic.mahjongtournamentsuite.presentation.presenter.RankingPresenter
@@ -96,7 +98,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.dataStatus
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import com.etologic.mahjongtournamentsuite.presentation.util.tournamentDataRevision
-import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -123,6 +124,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.table_qr_show
 import mahjongtournamentsuite.adminapp.generated.resources.timer_control_button
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.time.Clock
 
 private sealed class RoundEditorAction {
     data object Back : RoundEditorAction()
@@ -640,6 +642,9 @@ fun TournamentScreen(
             leadingActions = {
                 ProfileInfo(profile, roleLabel, navController)
             },
+            // The button to the player app stays in sight, also on a phone, and opens this tournament there (Ernesto,
+            // 2026-12-14).
+            pinnedActions = { SuiteAppSwitchButton(SuiteApp.PLAYER, tournamentId) },
             actions = {
                 // Timer, Ranking and QR at the right, before the More menu (Ernesto, 2026-11-29). Round control is no longer
                 // here: it folds in the card of the rounds (Ernesto, 2026-11-30).

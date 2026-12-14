@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -155,8 +154,13 @@ import mahjongtournamentsuite.adminapp.generated.resources.logo_choose
 import mahjongtournamentsuite.adminapp.generated.resources.logo_must_be_2mb
 import mahjongtournamentsuite.adminapp.generated.resources.logo_must_be_jpeg_png
 import mahjongtournamentsuite.adminapp.generated.resources.no_matches
+import mahjongtournamentsuite.adminapp.generated.resources.organization_activate
 import mahjongtournamentsuite.adminapp.generated.resources.organization_color_info
 import mahjongtournamentsuite.adminapp.generated.resources.organization_country_needed
+import mahjongtournamentsuite.adminapp.generated.resources.organization_deactivate
+import mahjongtournamentsuite.adminapp.generated.resources.organization_deactivate_info
+import mahjongtournamentsuite.adminapp.generated.resources.organization_deactivate_info_tournaments
+import mahjongtournamentsuite.adminapp.generated.resources.organization_deactivated
 import mahjongtournamentsuite.adminapp.generated.resources.organization_delete_text
 import mahjongtournamentsuite.adminapp.generated.resources.organization_delete_title
 import mahjongtournamentsuite.adminapp.generated.resources.organization_edit
@@ -315,6 +319,23 @@ internal fun OrganizationsContent(
         }
     }
 
+    fun setDisabled(organization: Organization, disabled: Boolean) {
+        scope.launch {
+            saving = true
+            when (val result = presenter.setOrganizationDisabled(organization.id, disabled)) {
+                is AppResult.Success -> {
+                    editing = null
+                    when (val list = presenter.loadOrganizations()) {
+                        is AppResult.Success -> organizations = list.value
+                        is AppResult.Failure -> error = list.error.toUiText()
+                    }
+                }
+                is AppResult.Failure -> error = result.error.toUiText()
+            }
+            saving = false
+        }
+    }
+
     fun delete(organization: Organization) {
         scope.launch {
             saving = true
@@ -431,7 +452,8 @@ internal fun OrganizationsContent(
                                 list.forEach { organization ->
                                     OrganizationRow(
                                         organization = organization,
-                                        details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
+                                        // Only the type: the flag says the country (Ernesto, 2026-12-14).
+                                        details = organizationDetails(organization),
                                         enabled = !saving,
                                         onClick = { openId = organization.id },
                                     )
@@ -440,7 +462,7 @@ internal fun OrganizationsContent(
                             else -> OrganizationsGrid(list) { organization ->
                                 OrganizationCard(
                                     organization = organization,
-                                    details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
+                                    details = organizationDetails(organization),
                                     enabled = !saving,
                                     onClick = { openId = organization.id },
                                     modifier = Modifier.fillMaxSize(),
@@ -464,7 +486,7 @@ internal fun OrganizationsContent(
         val seesPeople = access?.isSuperAdmin == true || organization.id in myOrganizations
         OrganizationDetailPage(
             organization = organization,
-            details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
+            details = organizationDetails(organization, countryNameOf(organization.country, organization.country)),
             staff = users?.takeIf { seesPeople }?.let { organizationStaff(organization.id, it) },
             tournaments = tournaments?.let { organizationTournaments(organization.id, it) },
             enabled = !saving,
@@ -481,7 +503,9 @@ internal fun OrganizationsContent(
             saving = saving,
             onDismiss = { editing = null },
             onSave = { draft -> save(current, draft) },
-            onDelete = current.organization?.takeIf { it.canDelete }?.let { organization -> { deleting = organization } },
+            // One with tournaments is never deleted, only deactivated (Ernesto, 14-dic-2026).
+            onDelete = current.organization?.takeIf { it.canDelete && !it.hasTournaments }?.let { organization -> { deleting = organization } },
+            onSetDisabled = current.organization?.takeIf { it.canDelete }?.let { organization -> { disabled -> setDisabled(organization, disabled) } },
             onError = { error = it },
             isSuperAdmin = access?.isSuperAdmin == true,
             resolvePlaceLink = presenter::resolvePlaceLink,
@@ -491,6 +515,17 @@ internal fun OrganizationsContent(
         DeleteOrganizationDialog(organization = organization, saving = saving, onDismiss = { deleting = null }, onConfirm = { delete(organization) })
     }
 }
+
+/**
+ * The type of an organization, its country when given (the cards and rows show the flag instead), and the deactivated
+ * mark (Ernesto, 14-dic-2026).
+ */
+@Composable
+private fun organizationDetails(organization: Organization, country: String? = null): String = listOfNotNull(
+    stringResource(organization.type.labelRes()),
+    country?.takeIf { it.isNotBlank() },
+    stringResource(Res.string.organization_deactivated).takeIf { organization.disabled },
+).joinToString(" · ")
 
 /**
  * The organizations in a grid of cards on a window wider than a phone: as many columns as fit [OrganizationCardMinWidth]. With big
@@ -566,8 +601,8 @@ private fun OrganizationCard(organization: Organization, details: String, enable
 }
 
 /**
- * One organization on a phone, as a row of a list: its color at the start, its logo, its name in up to two lines, its type
- * and country, and its web site, which opens in the browser.
+ * One organization on a phone, as a row of a list: its color at the start, its logo, its name in up to two lines, its flag
+ * and type, and its web site, which opens in the browser.
  */
 @Composable
 private fun OrganizationRow(organization: Organization, details: String, enabled: Boolean, onClick: () -> Unit) {
@@ -579,29 +614,29 @@ private fun OrganizationRow(organization: Organization, details: String, enabled
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             // The color of the organization marks the row, as the color of a tournament marks its card.
             Box(Modifier.width(6.dp).fillMaxHeight().background(organizationColor(organization.primaryColor)))
-            Row(
+            // The logo at the top left with the name and the flag at its right; the web site under both, with the whole
+            // width of the row (Ernesto, 2026-12-14).
+            Column(
                 modifier = Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OrganizationLogo(organization, size = 48.dp)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(organization.name, style = LocalTextStyle.current.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 16.dp)
-                        Text(
-                            details,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (organization.website.isNotBlank()) {
-                        // The link starts at the left edge of the texts: its padding goes outside.
-                        OrganizationWebsiteLink(organization.website, Modifier.offset(x = (-6).dp), small = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                    OrganizationLogo(organization, size = 48.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(organization.name, style = LocalTextStyle.current.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 16.dp)
+                            Text(
+                                details,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
+                if (organization.website.isNotBlank()) OrganizationWebsiteLink(organization.website, small = true)
             }
         }
     }
@@ -630,6 +665,9 @@ internal const val ORGANIZATION_SECTION_ORGANIZATION = "organization"
 internal const val ORGANIZATION_SECTION_PREMISES = "premises"
 internal const val ORGANIZATION_SECTION_DATA = "data"
 
+/** The DEACTIVATE / ACTIVATE button of the organization form. */
+internal const val ORGANIZATION_DISABLE_TAG = "organizationDisable"
+
 /** The size of the logo at the top of the organization form, like the photo of a player. */
 private val OrganizationFormLogoSize = 120.dp
 
@@ -647,9 +685,11 @@ internal fun OrganizationEditorDialog(
     saving: Boolean,
     onDismiss: () -> Unit,
     onSave: (OrganizationDraft) -> Unit,
-    /** Null when the viewer may not delete it. */
+    /** Null when the viewer may not delete it, or when it has tournaments. */
     onDelete: (() -> Unit)?,
     onError: (UiText) -> Unit,
+    /** Deactivates it (true) or activates it again (false); null when the viewer may not. Only a super admin. */
+    onSetDisabled: ((Boolean) -> Unit)? = null,
     /** The data section (the id and the delete) shows only to a super admin (Ernesto, 14-dic-2026). */
     isSuperAdmin: Boolean = false,
     resolvePlaceLink: suspend (String) -> AppResult<ResolvedVenueLink> = { AppResult.Failure(AppError.Unexpected("No place reader")) },
@@ -924,6 +964,27 @@ internal fun OrganizationEditorDialog(
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        // One with tournaments is never deleted, only deactivated (Ernesto, 14-dic-2026).
+                        if (onSetDisabled != null) {
+                            Row(
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                FocusedOutlinedButton(
+                                    onClick = { onSetDisabled(!organization.disabled) },
+                                    enabled = !saving,
+                                    modifier = Modifier.weight(1f, fill = false).testTag(ORGANIZATION_DISABLE_TAG),
+                                ) {
+                                    ButtonText(stringResource(if (organization.disabled) Res.string.organization_activate else Res.string.organization_deactivate))
+                                }
+                                InfoTip(
+                                    stringResource(
+                                        if (organization.hasTournaments) Res.string.organization_deactivate_info_tournaments else Res.string.organization_deactivate_info,
+                                    ),
+                                )
+                            }
+                        }
                         if (onDelete != null) {
                             FocusedOutlinedButton(
                                 onClick = onDelete,

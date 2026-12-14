@@ -20,7 +20,7 @@ export type ActivityAction =
   | "user.removal" | "user.request.approve" | "user.request.reject" | "user.permissions"
   | "role.create" | "role.update" | "role.delete"
   | "registry.create" | "registry.update" | "registry.photo" | "registry.delete"
-  | "organization.create" | "organization.update" | "organization.delete"
+  | "organization.create" | "organization.update" | "organization.delete" | "organization.disable" | "organization.enable"
   | "registration.update" | "registration.draw" | "tournament.playerCount";
 
 export type ActivityEntry = {
