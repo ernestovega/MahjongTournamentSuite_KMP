@@ -605,7 +605,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 row.score?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall.inTextFont(),
+                        style = MaterialTheme.typography.bodyMedium.inTextFont(),
                         color = softInk,
                         maxLines = 1,
                         softWrap = false,
@@ -727,9 +727,10 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                 row.chip,
                 Modifier.padding(horizontal = MtsTheme.spacing.xxs),
                 style = when (place) {
-                    1 -> MaterialTheme.typography.headlineMedium
-                    2 -> MaterialTheme.typography.titleLarge
-                    else -> MaterialTheme.typography.titleMedium
+                    // A little bigger than on a table, with the score under them (Ernesto, 2026-12-14).
+                    1 -> MaterialTheme.typography.headlineLarge
+                    2 -> MaterialTheme.typography.headlineSmall
+                    else -> MaterialTheme.typography.titleLarge
                 }.inTextFont().emphasized(),
                 textAlign = TextAlign.Center,
             )
@@ -738,7 +739,7 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                 Text(
                     it,
                     Modifier.padding(horizontal = MtsTheme.spacing.xxs),
-                    style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(),
+                    style = MaterialTheme.typography.bodyLarge.inTextFont().emphasized(),
                     maxLines = 1,
                     softWrap = false,
                 )
