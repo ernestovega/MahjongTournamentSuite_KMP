@@ -333,7 +333,6 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="summary_share">Compartir</string>
     <string name="summary_share_error">No se pudo compartir la imagen.</string>
     <string name="ranking_now">Ahora</string>
-    <string name="ranking_after_round">Tras la ronda %1$d</string>
     <string name="ranking_share_title">Compartir la clasificación</string>
     <string name="ranking_close">Cerrar</string>
     <string name="ranking_title_now">Clasificación actual</string>

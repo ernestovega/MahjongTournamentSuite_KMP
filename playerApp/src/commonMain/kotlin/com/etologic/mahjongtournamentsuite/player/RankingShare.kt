@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,61 +52,23 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScro
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectMenu
-import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
-import com.etologic.mahjongtournamentsuite.presentation.components.rememberSelectMenuState
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_after_round
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_close
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_now
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_share_title
-import mahjongtournamentsuite.playerapp.generated.resources.round_n
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_error
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** The test tags of the ranking by round and of its sharing. */
-internal const val RANKING_ROUND_BUTTON_TAG = "ranking-round"
 internal const val RANKING_SHARE_BUTTON_TAG = "ranking-share"
 internal const val RANKING_SHARE_DIALOG_TAG = "ranking-share-dialog"
 internal const val RANKING_SHARE_IMAGE_TAG = "ranking-share-image"
-
-/**
- * The button that chooses which ranking the tab shows: the one of now, or the one at the end of a past round, like it
- * was then. [rounds] are the rounds with a ranking, the first one first. Null is now.
- */
-@Composable
-internal fun RankingRoundButton(rounds: List<Int>, selected: Int?, onSelect: (Int?) -> Unit, modifier: Modifier = Modifier) {
-    val menu = rememberSelectMenuState()
-    // The newest round goes first, right under "Now": it is the one people look back to most.
-    val options = listOf(SelectOption<Int>(NOW, stringResource(Res.string.ranking_now))) +
-        rounds.reversed().map { SelectOption(it, stringResource(Res.string.ranking_after_round, it)) }
-    Box(modifier) {
-        OutlinedButton(
-            onClick = menu::open,
-            // As high as the search box and the share button beside it, and growing with the letters (Ernesto, 10-dic-2026).
-            modifier = Modifier.heightIn(min = RankingControlHeight).testTag(RANKING_ROUND_BUTTON_TAG),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
-        ) {
-            ButtonText(
-                if (selected == null) stringResource(Res.string.ranking_now) else stringResource(Res.string.round_n, selected),
-                maxLines = 1,
-            )
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, Modifier.size(24.dp.withTextScale()))
-        }
-        SelectMenu(menu, options, selected ?: NOW, { onSelect(it.takeIf { round -> round != NOW }) })
-    }
-}
-
-/** The key of "Now" in the menu of the rounds. A round is never 0. */
-private const val NOW = 0
 
 /** The Share button of the ranking. On a phone only its icon, else with its text. */
 @Composable

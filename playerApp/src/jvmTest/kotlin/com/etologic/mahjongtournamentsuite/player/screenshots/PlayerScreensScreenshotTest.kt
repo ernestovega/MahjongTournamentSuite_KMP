@@ -55,7 +55,6 @@ import com.etologic.mahjongtournamentsuite.player.PLAYER_ALL_TOURNAMENTS_TAG
 import com.etologic.mahjongtournamentsuite.player.PenaltiesScreen
 import com.etologic.mahjongtournamentsuite.player.RANKING_KIND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
-import com.etologic.mahjongtournamentsuite.player.RANKING_ROUND_BUTTON_TAG
 import com.etologic.mahjongtournamentsuite.player.RankingShareDialog
 import com.etologic.mahjongtournamentsuite.player.RoundMoment
 import com.etologic.mahjongtournamentsuite.player.SEAT_OPTION_TAG
@@ -80,6 +79,7 @@ import com.etologic.mahjongtournamentsuite.player.publishedVersions
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.STATS_ROUND_CHOICE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.StatisticsScope
+import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.screenshots.ScreenSize
 import com.etologic.mahjongtournamentsuite.screenshots.Variant
@@ -408,17 +408,13 @@ class PlayerScreensScreenshotTest {
         ready = { openTab(MainTab.RANKING) },
     ) { nav -> TournamentScreen(nav, ONGOING) }
 
-    /** The ranking as it was at the end of round 1, chosen with the round button next to the search. */
+    /** The ranking as it was at the end of round 1, chosen in the tabs of the rounds (Ernesto, 2026-12-14). */
     @Test
     fun tournamentRankingAfterRound() = playerScreenshots(
         "tournament-ranking-after-round",
         ready = {
             openTab(MainTab.RANKING)
-            onNodeWithTag(RANKING_ROUND_BUTTON_TAG).performClick()
-            waitForIdle()
-            val option = playerText("ranking_after_round").replace("%1\$d", "1")
-            waitForText(option)
-            onAllNodesWithText(option).onFirst().performClick()
+            onNodeWithTag(roundTabTag(1)).performClick()
             waitForIdle()
         },
     ) { nav -> TournamentScreen(nav, ONGOING) }
