@@ -58,7 +58,10 @@ const KEEP_STAGING_TOURNAMENTS: string[] = [
 ];
 
 /** The production tournaments to keep besides legacy-*. Empty: the preview lists them all, to choose. */
-const KEEP_PROD_TOURNAMENTS: string[] = [];
+const KEEP_PROD_TOURNAMENTS: string[] = [
+  "yuOvSGF5FhALTZOvPgIv", // 6th MCR Mahjong Madrid Championship: the real upcoming tournament, registrations open.
+  "madrid-open-2026", // The tournament in play to test: seed:tournaments --only=madrid-open-2026 writes it again from today.
+];
 
 const STATS_COLLECTIONS = ["statsTables", "statsPlayers", "statsTournaments", "statsTournamentSummaries", "statsGlobal"];
 const CONCURRENCY = 8;
