@@ -122,10 +122,10 @@ object AppDownloads {
     val desktop: Boolean = true
 
     /**
-     * The DMG for Intel Macs. False until a `desktop-v*` release has [MAC_INTEL_FILE]: Publish · Desktop builds it since
-     * 29-nov-2026 (desktop 1.0.535 had only Apple silicon).
+     * The DMG for Intel Macs: Publish · Desktop builds it since 29-nov-2026, and every release since desktop 1.0.686
+     * (13-dic-2026) has it (1.0.535 had only Apple silicon).
      */
-    val macIntel: Boolean = false
+    val macIntel: Boolean = true
 
     /** The DMG for Intel Macs, or null while no release has it. */
     val macIntelUrl: String? get() = LATEST_RELEASE.takeIf { desktop && macIntel }?.plus(MAC_INTEL_FILE)
@@ -650,7 +650,9 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
                 ) {
                     CompositionLocalProvider(LocalCompactApps provides true) { AppList(device) }
                     // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
-                    MtsDialogButtons {
+                    // With only Close, the padding of the dialog goes under it, inside the scroll (Ernesto, 14-dic-2026: it
+                    // touched the bottom edge); with "Don't show again", under the text that follows.
+                    MtsDialogButtons(Modifier.padding(bottom = if (requested) MtsDialogPadding else 0.dp)) {
                         DebouncedButton(onClick = { close(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
                         if (!requested) {
                             AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
