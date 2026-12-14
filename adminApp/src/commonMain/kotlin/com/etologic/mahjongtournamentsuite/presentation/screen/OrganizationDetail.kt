@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -191,15 +194,33 @@ private fun OrganizationHeader(organization: Organization, details: String) {
                 )
             }
         }
-        // Its web site, as its address without "https://" and "www.", opens in the browser, as in the Player.
-        if (organization.website.isNotBlank()) {
-            val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
-            FocusedTextButton(onClick = { openWebsite(organization.website) }, modifier = Modifier.testTag(ORGANIZATION_DETAIL_WEBSITE_TAG)) {
-                Icon(Icons.Default.Language, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-                Spacer(Modifier.width(8.dp))
-                ButtonText(websiteLabel(organization.website), fontFamily = FontFamily.Default)
-            }
-        }
+        if (organization.website.isNotBlank()) OrganizationWebsiteLink(organization.website, Modifier.testTag(ORGANIZATION_DETAIL_WEBSITE_TAG))
+    }
+}
+
+/**
+ * The web site of an organization, as its address without "https://" and "www.": a tap opens it in the browser, as in the
+ * Player. The page, the cards and the rows of the organizations show it (Ernesto, 2026-12-14). [small] is the size of the
+ * cards and the rows.
+ */
+@Composable
+internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier, small: Boolean = false) {
+    val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
+    FocusedTextButton(
+        onClick = { openWebsite(url) },
+        modifier = modifier,
+        contentPadding = if (small) PaddingValues(horizontal = 6.dp, vertical = 2.dp) else ButtonDefaults.TextButtonContentPadding,
+    ) {
+        Icon(Icons.Default.Language, contentDescription = null, Modifier.size((if (small) 16.dp else 18.dp).withTextScale()))
+        Spacer(Modifier.width(if (small) 6.dp else 8.dp))
+        // A long address breaks after a dot or a slash, not in the middle of a word.
+        ButtonText(
+            websiteLabel(url).replace(".", ".\u200B").replace("/", "/\u200B"),
+            style = if (small) MaterialTheme.typography.labelMedium else LocalTextStyle.current,
+            fontFamily = FontFamily.Default,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
