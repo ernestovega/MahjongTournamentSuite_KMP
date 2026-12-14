@@ -29,7 +29,6 @@ import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_cancel
 import mahjongtournamentsuite.ui.generated.resources.dropdown_search
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_change
-import mahjongtournamentsuite.ui.generated.resources.profile_ema_change_info
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_current
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_no_matches
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number
@@ -55,7 +54,8 @@ const val PROFILE_EMA_SEARCH_TAG = "profile-ema-search"
 
 /**
  * The dialog that changes the own EMA number: the same EMA search as every other EMA field. A pick saves it at once and
- * closes the dialog. [current] is the number of the account now, which shows greyed out.
+ * closes the dialog. [current] is the number of the account now, which shows greyed out. No text explains it: the
+ * title says it (Ernesto, 2026-12-14: explanations go in an info tooltip, never as text).
  */
 @Composable
 fun ProfileEmaDialog(
@@ -102,7 +102,6 @@ fun ProfileEmaDialog(
             title = { MtsDialogTitle(stringResource(Res.string.profile_ema_change)) },
             text = {
                 Column(Modifier.fillMaxWidth().dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    MtsDialogText(stringResource(Res.string.profile_ema_change_info))
                     val loaded = players
                     if (loaded == null) {
                         AppLoadingCompact()

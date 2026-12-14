@@ -43,7 +43,6 @@
     <string name="profile_ema_number_info">Bara en administratör kan ändra EMA-numret.\nDet görs i användarhanteringen.</string>
     <string name="profile_ema_number_none">Inget EMA-nummer</string>
     <string name="profile_ema_change">Ändra EMA-nummer</string>
-    <string name="profile_ema_change_info">Som superadministratör kan du ändra ditt eget EMA-nummer. Sök efter ditt namn eller nummer och välj det.</string>
     <string name="profile_ema_no_matches">Ingen EMA-spelare matchar</string>
     <string name="profile_ema_used_by">Används av %1$s</string>
     <string name="profile_ema_current">Ditt nuvarande EMA-nummer</string>
