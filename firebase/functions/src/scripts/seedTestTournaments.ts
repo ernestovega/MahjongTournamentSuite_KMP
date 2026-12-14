@@ -1,6 +1,6 @@
 import "./useScriptTarget";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import { FieldValue } from "firebase-admin/firestore";
 
@@ -27,6 +27,10 @@ import {
 } from "../services/handSynthesis";
 import { calculateTableSummary, defaultHand, HANDS_PER_TABLE, handsCopyUpdate } from "../services/tableManagerService";
 import { runScript } from "./scriptRun";
+import { REAL_ORGANIZATIONS, realLogoAsset } from "./realOrganizations";
+
+/** The color of a real association that the seed writes, before seedRealOrganizations takes it from its logo. */
+const REAL_ORGANIZATION_COLOR = "#B71C1C";
 
 /**
  * Creates 10 test tournaments for edge cases and 1 ongoing tournament for the live features.
@@ -230,17 +234,11 @@ const SEED_ORGANIZATIONS: Array<{
 }> = [
   { id: TEST_CLUB_ID, name: "Test Mahjong Club", type: "CLUB", country: "ES", primaryColor: "#02B16B" },
   { id: "seed-org-broken-logo", name: "Test Club With A Broken Logo", type: "CLUB", country: "ES", primaryColor: "#33691E", logoUrl: "https://invalid.example.test/logo.png" },
-  {
-    id: "seed-org-madrid", name: "Madrid Mahjong Club", type: "CLUB", country: "ES", primaryColor: "#B71C1C",
-    place: { mapUrl: "", name: "Club room", address: "Calle de Alcalá 100, 28009 Madrid", city: "Madrid" },
-  },
-  { id: "seed-org-federacion-es", name: "Federación Española de Mahjong", type: "FEDERATION", country: "ES", primaryColor: "#C62828" },
   { id: "seed-org-uppsala", name: "Uppsala Mahjong Club", type: "CLUB", country: "SE", primaryColor: "#0067A5", logoAsset: "uppsala-mahjong.png" },
   {
     id: "seed-org-barcelona", name: "Barcelona Mahjong Club", type: "CLUB", country: "ES", primaryColor: "#6A1B9A",
     place: { mapUrl: "", name: "Club room", address: "Carrer de Provença 300, 08008 Barcelona", city: "Barcelona" },
   },
-  { id: "seed-org-asturias", name: "Asturias Mahjong Club", type: "CLUB", country: "ES", primaryColor: "#1565C0" },
 ];
 
 /**
@@ -249,10 +247,10 @@ const SEED_ORGANIZATIONS: Array<{
  * one. A missing tournament is skipped.
  */
 const PRODUCTION_ORGANIZERS: Record<string, string[]> = {
-  "legacy-madrid-2017": ["seed-org-madrid"],
-  "legacy-madrid-2018": ["seed-org-madrid"],
-  "legacy-madrid-2025": ["seed-org-madrid", "seed-org-federacion-es"],
-  "madrid-spring-open-2027": ["seed-org-asturias"],
+  "legacy-madrid-2017": ["mahjong-madrid"],
+  "legacy-madrid-2018": ["mahjong-madrid"],
+  "legacy-madrid-2025": ["mahjong-madrid", "femj"],
+  "madrid-spring-open-2027": ["mahjong-asturias"],
   "uppsala-mcr-open-2026": ["seed-org-uppsala"],
 };
 
@@ -275,8 +273,32 @@ async function seedProductionOrganizers(): Promise<void> {
   if (applyChanges && changed > 0) await db.collection("_meta").doc("dataVersions").set(globalVersionUpdate("tournaments"), { merge: true });
 }
 
-/** Writes the organizations that the chosen tournaments use. */
+/**
+ * Writes the organizations that the chosen tournaments use. The real associations (realOrganizations.ts) are written
+ * only when they are missing, so the seed never undoes what an admin changed in them; seedRealOrganizations keeps them.
+ */
 async function seedOrganizations(ids: Set<string>): Promise<void> {
+  for (const organization of REAL_ORGANIZATIONS.filter((item) => ids.has(item.id))) {
+    const ref = db.doc(`organizations/${organization.id}`);
+    if ((await ref.get()).exists) continue;
+    console.log(`  organization ${organization.id} (${organization.name}), missing`);
+    if (!applyChanges) continue;
+    const asset = realLogoAsset(organization.id);
+    const logo = existsSync(asset) ? await saveOrganizationLogo(organization.id, "image/png", readFileSync(asset).toString("base64")) : null;
+    await ref.set({
+      name: organization.name,
+      type: organization.type,
+      country: organization.country,
+      primaryColor: organization.primaryColor ?? REAL_ORGANIZATION_COLOR,
+      place: EMPTY_PLACE,
+      website: organization.website,
+      logoUrl: logo?.url ?? null,
+      logoPath: logo?.path ?? null,
+      logoHash: logo?.hash ?? null,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  }
   for (const organization of SEED_ORGANIZATIONS.filter((item) => ids.has(item.id))) {
     console.log(`  organization ${organization.id} (${organization.name})`);
     if (!applyChanges) continue;
@@ -869,7 +891,7 @@ const PRODUCTION_TOURNAMENTS: TournamentSpec[] = [
     id: "madrid-open-2026",
     name: "Madrid Mahjong Open 2026",
     shortName: "MMO 2026",
-    organizerIds: ["seed-org-madrid", "seed-org-federacion-es"],
+    organizerIds: ["mahjong-madrid", "femj"],
     startDate: seriesStart(0), endDate: addDays(seriesStart(0), SERIES_DAYS - 1),
     hostCountry: "ES", hostCity: "Madrid",
     venue: ESKALERRIA, contactEmail: "organizacion@madridmahjongopen.example",
@@ -891,7 +913,7 @@ const PRODUCTION_TOURNAMENTS: TournamentSpec[] = [
     id: "toledo-mcr-challenge-2026",
     name: "Toledo MCR Challenge 2026",
     shortName: "TMC 2026",
-    organizerIds: ["seed-org-federacion-es"],
+    organizerIds: ["femj"],
     startDate: seriesStart(1), endDate: addDays(seriesStart(1), SERIES_DAYS - 1),
     hostCountry: "ES", hostCity: "Toledo",
     venue: {
@@ -917,7 +939,7 @@ const PRODUCTION_TOURNAMENTS: TournamentSpec[] = [
     id: "alcala-team-cup-2026",
     name: "Alcalá Mahjong Team Cup 2026",
     shortName: "AMTC 2026",
-    organizerIds: ["seed-org-madrid"],
+    organizerIds: ["mahjong-madrid"],
     startDate: seriesStart(2), endDate: addDays(seriesStart(2), SERIES_DAYS - 1),
     hostCountry: "ES", hostCity: "Alcalá de Henares",
     venue: {
@@ -976,7 +998,7 @@ const PRODUCTION_TOURNAMENTS: TournamentSpec[] = [
     // Renamed in production on 17-nov-2026. The Asturias club organizes it.
     name: "Asturias Spring Open 2027",
     shortName: "MSO 2027",
-    organizerIds: ["seed-org-asturias"],
+    organizerIds: ["mahjong-asturias"],
     startDate: "2027-03-06", endDate: "2027-03-07",
     hostCountry: "ES", hostCity: "Madrid",
     venue: ESKALERRIA, contactEmail: "organizacion@madridspringopen.example",

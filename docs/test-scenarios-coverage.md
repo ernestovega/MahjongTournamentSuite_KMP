@@ -23,10 +23,10 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | Backend: API routes and middleware | 4,291 | 69 | – | – | 402 | – | – | 93 % | 86 % |
 | Backend: services | 18,726 | 493 | – | – | 320 | – | – | 96 % | 88 % |
 | Backend: models, clients, setup | 320 | 37 | – | – | – | – | – | 96 % | 83 % |
-| Backend: maintenance and seed scripts | 3,364 | 6 | – | – | – | – | – | 53 % | 63 % |
+| Backend: maintenance and seed scripts | 3,603 | 11 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 8,019 | 132 | – | – | – | – | – | – | – |
-| **Total** | **133,727** | **2,423** | **1,521** | **231** | **722** | **2** | **24** | **95 %** | **76 %** |
+| **Total** | **133,966** | **2,428** | **1,521** | **231** | **722** | **2** | **24** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.
