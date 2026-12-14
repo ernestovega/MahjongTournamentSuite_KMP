@@ -71,6 +71,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
@@ -110,6 +111,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSe
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalHideOnScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalMtsCardColor
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
@@ -1538,9 +1540,9 @@ private fun ProfileFact(label: String, value: @Composable () -> Unit) {
     }
 }
 
-/** The color of the cards of the app, for the panels and the rows of the groups. */
+/** The color of the card around (or of the cards of the app on the page), for the panels and the rows of the groups. */
 @Composable
-private fun panelColor(): Color = MtsCardDefaults.containerColor(MtsCardStyle.Raised)
+private fun panelColor(): Color = LocalMtsCardColor.current.takeOrElse { MtsCardDefaults.containerColor(MtsCardStyle.Raised) }
 
 private val ProfileBandHeight = 112.dp
 private val ProfilePhotoSize = 120.dp

@@ -183,7 +183,7 @@ fun StatCard(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (info != null) CardHelp(info)
-                        NoEntrance { content() }
+                        NoEntrance { InsideMtsCard(color) { content() } }
                     }
                 }
             }
@@ -192,7 +192,7 @@ fun StatCard(
                 // A card that does not fold shows its title at the top of the card.
                 if (title != null) CardTitle(title, Modifier.padding(top = 4.dp))
                 if (info != null) CardHelp(info)
-                NoEntrance { content() }
+                NoEntrance { InsideMtsCard(color) { content() } }
             }
         }
     }
