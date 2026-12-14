@@ -344,7 +344,6 @@ private fun RoundControlCard(
     onToggle: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val compact = LocalCompactLayout.current
     MtsCard(
         onClick = onToggle,
         enabled = enabled,
@@ -373,15 +372,12 @@ private fun RoundControlCard(
             Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
         }
         if (expanded) {
-            // The control scrolls inside a fixed height, so the table below keeps room.
-            Box(Modifier.fillMaxWidth().height(if (compact) ROUND_CONTROL_COMPACT_HEIGHT else ROUND_CONTROL_HEIGHT)) { content() }
+            // The control shows whole, with no scroll of its own: the screen scrolls (Ernesto, 2026-12-14: a scroll inside
+            // another one is an anti-pattern). The tables of the round open in a dialog.
+            content()
         }
     }
 }
-
-/** The height of the unfolded Round control, which scrolls inside. */
-private val ROUND_CONTROL_HEIGHT = 460.dp
-private val ROUND_CONTROL_COMPACT_HEIGHT = 420.dp
 
 /** The tables of the round chosen, centered while they fit. */
 @Composable

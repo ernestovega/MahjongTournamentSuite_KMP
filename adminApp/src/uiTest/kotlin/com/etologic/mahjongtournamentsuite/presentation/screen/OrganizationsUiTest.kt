@@ -65,6 +65,7 @@ class OrganizationsUiTest {
         organization: Organization?,
         resolve: suspend (String) -> AppResult<ResolvedVenueLink> = { AppResult.Success(ResolvedVenueLink(it, null)) },
         onDelete: (() -> Unit)? = null,
+        isSuperAdmin: Boolean = true,
         onSave: (OrganizationDraft) -> Unit,
     ) {
         setContent {
@@ -77,6 +78,7 @@ class OrganizationsUiTest {
                         onSave = onSave,
                         onDelete = onDelete,
                         onError = {},
+                        isSuperAdmin = isSuperAdmin,
                         resolvePlaceLink = resolve,
                     )
                 }
@@ -223,6 +225,15 @@ class OrganizationsUiTest {
 
         onNodeWithText("org-es").performScrollTo().assertExists()
         assertEquals(0, onAllNodesWithText("Delete").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun onlyASuperAdminSeesTheDataSection() = runComposeUiTest {
+        showEditor(organization = club, isSuperAdmin = false, onSave = {})
+
+        awaitText("Name")
+        assertEquals(0, onAllNodesWithText("org-es").fetchSemanticsNodes().size, "the id shows only to a super admin")
+        assertEquals(0, onAllNodesWithText("ID").fetchSemanticsNodes().size)
     }
 
     private fun ComposeUiTest.showTournament(status: AdminStatus, organizerIds: List<String>) {

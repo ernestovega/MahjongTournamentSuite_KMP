@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -90,6 +91,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
@@ -424,6 +426,17 @@ internal fun OrganizationsContent(
                             all != null && all.isNotEmpty() && list.isNullOrEmpty() -> AppEmptyState(Icons.Default.Search, stringResource(Res.string.no_matches), stringResource(Res.string.organizations_none_match), compact = true)
                             list == null -> Unit // The logo with a progress covers it while it loads.
                             list.isEmpty() -> AppEmptyState(Icons.Default.Business, stringResource(Res.string.organizations_empty), "", compact = true)
+                            // A phone shows a list of rows; a wider window a grid of cards (Ernesto, 2026-12-14).
+                            LocalCompactLayout.current -> Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                                list.forEach { organization ->
+                                    OrganizationRow(
+                                        organization = organization,
+                                        details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
+                                        enabled = !saving,
+                                        onClick = { openId = organization.id },
+                                    )
+                                }
+                            }
                             else -> OrganizationsGrid(list) { organization ->
                                 OrganizationCard(
                                     organization = organization,
@@ -470,6 +483,7 @@ internal fun OrganizationsContent(
             onSave = { draft -> save(current, draft) },
             onDelete = current.organization?.takeIf { it.canDelete }?.let { organization -> { deleting = organization } },
             onError = { error = it },
+            isSuperAdmin = access?.isSuperAdmin == true,
             resolvePlaceLink = presenter::resolvePlaceLink,
         )
     }
@@ -479,7 +493,7 @@ internal fun OrganizationsContent(
 }
 
 /**
- * The organizations in a grid of cards: as many columns as fit [OrganizationCardMinWidth], and two on a phone. With big
+ * The organizations in a grid of cards on a window wider than a phone: as many columns as fit [OrganizationCardMinWidth]. With big
  * letters one card per line on a phone: two broke "Federación" and "Federation" in the middle (13-dic-2026).
  */
 @Composable
@@ -544,6 +558,49 @@ private fun OrganizationCard(organization: Organization, details: String, enable
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    if (organization.website.isNotBlank()) OrganizationWebsiteLink(organization.website, small = true)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One organization on a phone, as a row of a list: its color at the start, its logo, its name in up to two lines, its type
+ * and country, and its web site, which opens in the browser.
+ */
+@Composable
+private fun OrganizationRow(organization: Organization, details: String, enabled: Boolean, onClick: () -> Unit) {
+    MtsCard(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.entrance().fillMaxWidth().activateOnEnter(enabled, onClick),
+    ) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            // The color of the organization marks the row, as the color of a tournament marks its card.
+            Box(Modifier.width(6.dp).fillMaxHeight().background(organizationColor(organization.primaryColor)))
+            Row(
+                modifier = Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OrganizationLogo(organization, size = 48.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(organization.name, style = LocalTextStyle.current.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 16.dp)
+                        Text(
+                            details,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (organization.website.isNotBlank()) {
+                        // The link starts at the left edge of the texts: its padding goes outside.
+                        OrganizationWebsiteLink(organization.website, Modifier.offset(x = (-6).dp), small = true)
+                    }
                 }
             }
         }
@@ -593,6 +650,8 @@ internal fun OrganizationEditorDialog(
     /** Null when the viewer may not delete it. */
     onDelete: (() -> Unit)?,
     onError: (UiText) -> Unit,
+    /** The data section (the id and the delete) shows only to a super admin (Ernesto, 14-dic-2026). */
+    isSuperAdmin: Boolean = false,
     resolvePlaceLink: suspend (String) -> AppResult<ResolvedVenueLink> = { AppResult.Failure(AppError.Unexpected("No place reader")) },
 ) {
     var name by remember(organization) { mutableStateOf(organization?.name.orEmpty()) }
@@ -849,7 +908,8 @@ internal fun OrganizationEditorDialog(
                 )
             }
             // An organization that exists shows its id, and the delete when the viewer may delete it, as a tournament.
-            if (organization != null) {
+            // Only a super admin sees this section (Ernesto, 14-dic-2026).
+            if (organization != null && isSuperAdmin) {
                 add(
                     TournamentFormSection(
                         key = ORGANIZATION_SECTION_DATA,
