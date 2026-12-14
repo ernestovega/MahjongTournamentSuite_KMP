@@ -96,9 +96,10 @@ Now:
   corners and border:
   - `Raised` (default): a card on the screen background (white in light mode): a section, a tournament, a player of a
     list, a side panel. It has no shadow: it stands on the edge of a mahjong tile (`tileEdge`, Ernesto 2026-12-06),
-    which takes 18 dp under the card. `SectionCard` (ui) is a `Raised` card with a title. A `Raised` card inside another
-    card (an `MtsCard` of any style but `Plain`, or a `StatCard`) takes the color of the page instead (Ernesto,
-    2026-12-14): with the color of the card around, its face merged with it and only the bottom of its tile showed.
+    which takes 18 dp under the card. `SectionCard` (ui) is a `Raised` card with a title. In dark mode a `Raised` card
+    inside another card (an `MtsCard` of any style but `Plain`, or a `StatCard`) takes the color of the page instead
+    (Ernesto, 2026-12-14): with the color of the card around, its face merged with it and only the bottom of its tile
+    showed. In light mode it stays white: the ivory edge of the tile already shows there.
     `LocalMtsCardColor` holds the color of the card around (a card of its own that is not an `MtsCard` sets it with
     `InsideMtsCard`); `NestedCardColorUiTest` (ui) checks it.
   - `Flat`: the same without the shadow, inside a dialog or another card.

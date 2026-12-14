@@ -143,6 +143,21 @@ class AdminScreensScreenshotTest {
         TournamentScreen(nav, ONGOING, roundControlInitiallyExpanded = true)
     }
 
+    /** The tables of the round, in the dialog that Round control opens: the control never scrolls inside the screen (Ernesto, 2026-12-14). */
+    @Test
+    fun tournamentRoundControlTablesDialog() = adminScreenshots(
+        "tournament-round-control-tables-dialog",
+        ready = {
+            waitForText("Madrid Open 2026")
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("round_control_open_tables").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("round_control_open_tables").performScrollTo().performClick()
+            waitForIdle()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("table_row_1").fetchSemanticsNodes().isNotEmpty() }
+        },
+    ) { nav ->
+        TournamentScreen(nav, ONGOING, roundControlInitiallyExpanded = true)
+    }
+
     /** A table of the tournament scrolled to its results and hands (UX review 12-dic-2026: names and numbers at big letters). */
     @Test
     fun tournamentTableHands() = adminScreenshots(

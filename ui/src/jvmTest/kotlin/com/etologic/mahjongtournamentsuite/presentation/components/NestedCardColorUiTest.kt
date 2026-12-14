@@ -15,20 +15,26 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 
 /**
- * A raised card inside another card never has the color of the card around it: its face merged with it and only the
- * bottom of its tile showed (Ernesto, 2026-12-14, Clock and What the players can do in Round control). It takes the
- * color of the page, in light and dark mode, inside an [MtsCard] of any style but [MtsCardStyle.Plain] and inside a
- * [StatCard].
+ * In dark mode a raised card inside another card never has the color of the card around it: its face merged with it
+ * and only the bottom of its tile showed (Ernesto, 2026-12-14, Clock and What the players can do in Round control). It
+ * takes the color of the page inside an [MtsCard] of any style but [MtsCardStyle.Plain] and inside a [StatCard]. In
+ * light mode it stays white, like a card on the page (Ernesto, 2026-12-14: the white tiles were perfect).
  */
 @OptIn(ExperimentalTestApi::class)
 class NestedCardColorUiTest {
-    private class Colors(var outer: Color = Color.Unspecified, var inner: Color = Color.Unspecified, var page: Color = Color.Unspecified)
+    private class Colors(
+        var outer: Color = Color.Unspecified,
+        var inner: Color = Color.Unspecified,
+        var page: Color = Color.Unspecified,
+        var card: Color = Color.Unspecified,
+    )
 
     private fun check(dark: Boolean, outerStyle: MtsCardStyle?, expectPageColor: Boolean) = runComposeUiTest {
         val colors = Colors()
         setContent {
             MtsTheme(useDarkTheme = dark) {
                 colors.page = MaterialTheme.colorScheme.background
+                colors.card = MaterialTheme.colorScheme.surfaceContainerHigh
                 val inner: @Composable () -> Unit = {
                     colors.inner = MtsCardDefaults.containerColor(MtsCardStyle.Raised)
                     MtsCard { Box(Modifier.height(20.dp)) }
@@ -42,22 +48,22 @@ class NestedCardColorUiTest {
             }
         }
         waitForIdle()
-        if (expectPageColor) {
+        if (expectPageColor && dark) {
             assertEquals(colors.page, colors.inner, "dark=$dark outer=$outerStyle")
             if (outerStyle != null) assertNotEquals(colors.outer, colors.inner, "dark=$dark outer=$outerStyle")
         } else {
-            assertNotEquals(colors.page, colors.inner, "dark=$dark outer=$outerStyle")
+            assertEquals(colors.card, colors.inner, "dark=$dark outer=$outerStyle")
         }
     }
 
     @Test
-    fun aRaisedCardInsideARaisedCardTakesThePageColor() {
+    fun aRaisedCardInsideARaisedCardTakesThePageColorInDarkModeOnly() {
         check(dark = false, outerStyle = MtsCardStyle.Raised, expectPageColor = true)
         check(dark = true, outerStyle = MtsCardStyle.Raised, expectPageColor = true)
     }
 
     @Test
-    fun aRaisedCardInsideTheOtherBoxesTakesThePageColor() {
+    fun aRaisedCardInsideTheOtherBoxesTakesThePageColorInDarkModeOnly() {
         listOf(MtsCardStyle.Flat, MtsCardStyle.Inset, MtsCardStyle.Outlined, MtsCardStyle.Tile).forEach { style ->
             check(dark = false, outerStyle = style, expectPageColor = true)
             check(dark = true, outerStyle = style, expectPageColor = true)
@@ -65,7 +71,7 @@ class NestedCardColorUiTest {
     }
 
     @Test
-    fun aRaisedCardInsideAStatisticsCardTakesThePageColor() {
+    fun aRaisedCardInsideAStatisticsCardTakesThePageColorInDarkModeOnly() {
         check(dark = false, outerStyle = null, expectPageColor = true)
         check(dark = true, outerStyle = null, expectPageColor = true)
     }
