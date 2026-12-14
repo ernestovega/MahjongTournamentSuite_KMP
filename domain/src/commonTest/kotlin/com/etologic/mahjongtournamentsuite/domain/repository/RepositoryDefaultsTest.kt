@@ -159,11 +159,9 @@ class RepositoryDefaultsTest {
                 adminOrganizations: Set<String>,
             ): AppResult<ManagedUser> = record("create", "$emaId $adminOrganizations")
 
-            override suspend fun loadErrorGroups(sinceMillis: Long?, cursor: ErrorLogCursor?): AppResult<ErrorGroupsPage> =
-                record("errors", "$sinceMillis $cursor")
+            override suspend fun loadErrorGroups(sinceMillis: Long?, cursor: ErrorLogCursor?): AppResult<ErrorGroupsPage> = record("errors", "$sinceMillis $cursor")
 
-            override suspend fun loadErrorGroup(id: String, reportCursor: ErrorLogCursor?): AppResult<ErrorGroupDetail> =
-                record("error", reportCursor)
+            override suspend fun loadErrorGroup(id: String, reportCursor: ErrorLogCursor?): AppResult<ErrorGroupDetail> = record("error", reportCursor)
 
             override suspend fun loadActivity(filter: ActivityFilter, cursor: String?): AppResult<ActivityPage> = record("activity", cursor)
         }
