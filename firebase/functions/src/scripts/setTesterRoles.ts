@@ -13,7 +13,8 @@ import { TESTERS, type TesterClub } from "./testers";
  *
  *   npm run set:tester-roles -- --target=<staging|prod> [--madrid=<organization id>] [--valencia=<organization id>] [--apply]
  *
- * The association of each club is the only organization whose name has "madrid" or "valencia"; with several, pass its id.
+ * The association of each club is mahjong-madrid or mahjong-valencia (realOrganizations.ts); without it, the only
+ * organization whose name has "madrid" or "valencia"; with several, pass its id.
  */
 const args = process.argv.slice(2);
 const applyChanges = args.includes("--apply");
@@ -28,6 +29,8 @@ runScript("setTesterRoles", async (): Promise<ScriptSummary> => {
   const clubOf = (club: TesterClub): string | null => {
     const given = option(club);
     if (given !== "") return organizations.docs.some((doc) => doc.id === given) ? given : null;
+    const association = `mahjong-${club}`;
+    if (organizations.docs.some((doc) => doc.id === association)) return association;
     const matches = organizations.docs.filter((doc) => String(doc.get("name") ?? "").toLowerCase().includes(club));
     return matches.length === 1 ? matches[0].id : null;
   };
