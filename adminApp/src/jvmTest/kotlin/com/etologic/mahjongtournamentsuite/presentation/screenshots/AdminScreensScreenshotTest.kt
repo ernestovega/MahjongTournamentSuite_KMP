@@ -127,9 +127,34 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournament() = adminScreenshots("tournament", ready = { waitForText("Madrid Open 2026") }) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** Where the platform can switch apps: the button to the player app stays in the top bar, also on a phone (Ernesto, 2026-12-14). */
+    @Test
+    fun tournamentPlayerSwitch() = adminScreenshots(
+        "tournament-player-switch",
+        variants = listOf(Variant(ScreenSize.Desktop, false), Variant(ScreenSize.Phone, false), Variant(ScreenSize.Phone, true)) + phoneWithLargeText,
+        ready = { waitForText("Madrid Open 2026") },
+    ) { nav ->
+        CompositionLocalProvider(LocalSuiteAppSwitcher provides {}) { TournamentScreen(nav, ONGOING) }
+    }
+
     /** Round control unfolded between the round picker and the tables (Ernesto, 2026-11-30). */
     @Test
     fun tournamentRoundControl() = adminScreenshots("tournament-round-control", ready = { waitForText("Madrid Open 2026") }) { nav ->
+        TournamentScreen(nav, ONGOING, roundControlInitiallyExpanded = true)
+    }
+
+    /** The tables of the round, in the dialog that Round control opens: the control never scrolls inside the screen (Ernesto, 2026-12-14). */
+    @Test
+    fun tournamentRoundControlTablesDialog() = adminScreenshots(
+        "tournament-round-control-tables-dialog",
+        ready = {
+            waitForText("Madrid Open 2026")
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("round_control_open_tables").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("round_control_open_tables").performScrollTo().performClick()
+            waitForIdle()
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag("table_row_1").fetchSemanticsNodes().isNotEmpty() }
+        },
+    ) { nav ->
         TournamentScreen(nav, ONGOING, roundControlInitiallyExpanded = true)
     }
 

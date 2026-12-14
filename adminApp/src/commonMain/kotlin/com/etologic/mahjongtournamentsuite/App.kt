@@ -6,23 +6,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.etologic.mahjongtournamentsuite.data.network.PublicSite
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.FeatureFlags
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.myTableQrLink
-import com.etologic.mahjongtournamentsuite.data.network.PublicSite
-import com.etologic.mahjongtournamentsuite.presentation.components.ScreenTransitions
-import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
-import com.etologic.mahjongtournamentsuite.domain.model.FeatureFlags
 import com.etologic.mahjongtournamentsuite.domain.repository.FeatureFlagsRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.SupportRepository
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
@@ -35,8 +33,6 @@ import com.etologic.mahjongtournamentsuite.presentation.PlayerBaseRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayerCountRoute
 import com.etologic.mahjongtournamentsuite.presentation.PlayersRoute
 import com.etologic.mahjongtournamentsuite.presentation.RankingControlRoute
-import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
-import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.RegistrationsRoute
 import com.etologic.mahjongtournamentsuite.presentation.RolesRoute
 import com.etologic.mahjongtournamentsuite.presentation.RoundControlRoute
@@ -45,7 +41,9 @@ import com.etologic.mahjongtournamentsuite.presentation.SignInRoute
 import com.etologic.mahjongtournamentsuite.presentation.SplashRoute
 import com.etologic.mahjongtournamentsuite.presentation.StatisticsRoute
 import com.etologic.mahjongtournamentsuite.presentation.SupportRoute
+import com.etologic.mahjongtournamentsuite.presentation.TableQrControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TeamsRoute
+import com.etologic.mahjongtournamentsuite.presentation.TimerControlRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
 import com.etologic.mahjongtournamentsuite.presentation.TournamentsRoute
 import com.etologic.mahjongtournamentsuite.presentation.UsersRoute
@@ -58,16 +56,22 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppVersi
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalBackgroundExports
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFeatureFlags
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvideCompactLayout
+import com.etologic.mahjongtournamentsuite.presentation.components.ScreenTransitions
 import com.etologic.mahjongtournamentsuite.presentation.components.SupportForm
 import com.etologic.mahjongtournamentsuite.presentation.di.AppKoin
 import com.etologic.mahjongtournamentsuite.presentation.di.adminAppModules
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.ProvideAppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.navigation.BrowserHistory
+import com.etologic.mahjongtournamentsuite.presentation.navigation.SuiteAppHandoffEffect
+import com.etologic.mahjongtournamentsuite.presentation.navigation.holdsList
+import com.etologic.mahjongtournamentsuite.presentation.navigation.showTournamentOverList
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
+import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.openRankings
+import com.etologic.mahjongtournamentsuite.presentation.platform.openTableQrWindow
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
 import com.etologic.mahjongtournamentsuite.presentation.screen
@@ -82,20 +86,20 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.PlayersScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.Projection
 import com.etologic.mahjongtournamentsuite.presentation.screen.ProvideProjectionLanguage
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingControlScreen
-import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
-import com.etologic.mahjongtournamentsuite.presentation.screen.mainOrganizerName
 import com.etologic.mahjongtournamentsuite.presentation.screen.RankingStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RegistrationsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.RolesScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.SignInScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.SplashScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.StatisticsScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TableQrProjectionScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerControlScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TimerStandaloneScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentScreen
 import com.etologic.mahjongtournamentsuite.presentation.screen.TournamentsScreen
+import com.etologic.mahjongtournamentsuite.presentation.screen.mainOrganizerName
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.ConsentGate
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackPreferenceChanges
@@ -350,6 +354,10 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                 }
                 // On the web the back and forward of the browser move through the screens like the back of the app.
                 BrowserHistory(navController)
+                // The button of a tournament in the player app opens the same tournament here (Ernesto, 2026-12-14).
+                SuiteAppHandoffEffect(SuiteApp.ADMIN, navController, ready = { it.holdsList<TournamentsRoute>() }) { id ->
+                    navController.showTournamentOverList<TournamentsRoute, TournamentRoute>(TournamentRoute(id)) { it.tournamentId }
+                }
                 // One time, when the app shows a language that was translated with AI.
                 AiTranslationNotice(onContact = { navController.navigate(SupportRoute()) })
             }
