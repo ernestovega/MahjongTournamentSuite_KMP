@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -48,10 +48,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
-import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
@@ -66,9 +65,7 @@ import mahjongtournamentsuite.adminapp.generated.resources.players_send_need_ema
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_reminders
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_skipped
 import mahjongtournamentsuite.adminapp.generated.resources.players_send_title
-import mahjongtournamentsuite.adminapp.generated.resources.round
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_in_play
-import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.send_invitation
 import mahjongtournamentsuite.adminapp.generated.resources.send_reminder
 import org.jetbrains.compose.resources.stringResource
@@ -212,8 +209,8 @@ internal fun PlayersGroupHeader(
 }
 
 /**
- * The round whose tables the groups by table show: the title and one item per round side by side, the chosen one
- * filled. The round in play has a dot. With many rounds the items scroll sideways.
+ * The round whose tables the groups by table show, as tabs like the rounds of the tournament (Ernesto, 2026-12-14). The
+ * round in play has the play icon. With many rounds the tabs scroll sideways.
  */
 @Composable
 internal fun TablesRoundSelector(
@@ -223,39 +220,21 @@ internal fun TablesRoundSelector(
     onRoundChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollState = rememberScrollState()
-    Row(modifier.testTag(TablesRoundStepperTag), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(Res.string.round),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
-        Row(Modifier.horizontalScrollWithIndicators(scrollState), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            rounds.forEach { item ->
-                val selected = item == round
-                val description = stringResource(Res.string.round_n, item) +
-                    if (item == inPlayRound) " · " + stringResource(Res.string.round_control_table_in_play) else ""
-                MtsFilterChip(
-                    selected = selected,
-                    onClick = { onRoundChange(item) },
-                    label = { Text(item.toString(), style = LocalTextStyle.current.emphasized()) },
-                    leadingIcon = if (item == inPlayRound) {
-                        {
-                            Box(
-                                Modifier
-                                    .size(8.dp)
-                                    .background(if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary, CircleShape),
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                    modifier = Modifier.semantics { contentDescription = description },
+    MtsRoundTabs(
+        rounds = rounds,
+        selected = round,
+        onSelect = { it?.let(onRoundChange) },
+        modifier = modifier.testTag(TablesRoundStepperTag),
+        leading = { item ->
+            if (item == inPlayRound) {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    contentDescription = stringResource(Res.string.round_control_table_in_play),
+                    modifier = Modifier.size(18.dp.withTextScale()),
                 )
             }
-        }
-    }
+        },
+    )
 }
 
 internal const val TablesRoundStepperTag = "tablesRoundStepper"

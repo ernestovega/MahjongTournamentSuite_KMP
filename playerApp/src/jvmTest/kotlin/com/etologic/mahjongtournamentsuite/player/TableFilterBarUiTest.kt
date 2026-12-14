@@ -4,16 +4,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import org.junit.Rule
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The round and the status of the table list are two buttons that open their list (Ernesto, 10-dic-2026). */
+/** The rounds of the table list are tabs (Ernesto, 14-dic-2026); the status is a button that opens its list (10-dic-2026). */
 class TableFilterBarUiTest {
     @get:Rule
     val rule = createComposeRule()
@@ -27,21 +29,26 @@ class TableFilterBarUiTest {
     }
 
     @Test
-    fun eachButtonSaysWhatItChoosesAndChoosesFromItsList() {
+    fun theRoundsAreTabsAndTheStatusChoosesFromItsList() {
         show()
         rule.onNodeWithText("All rounds").assertIsDisplayed()
         rule.onNodeWithText("All statuses").assertIsDisplayed()
 
-        rule.onNodeWithTag(TABLE_ROUND_FILTER_TAG).performClick()
-        rule.onNodeWithText("Round 2").performClick()
+        rule.onNodeWithTag(roundTabTag(2)).performClick()
         rule.waitForIdle()
         assertEquals(2, filter.round)
-        rule.onNodeWithText("Round 2").assertIsDisplayed()
+        rule.onNodeWithTag(roundTabTag(2)).assertIsSelected()
 
         Thread.sleep(600)
         rule.onNodeWithTag(TABLE_STATUS_FILTER_TAG).performClick()
         rule.onNodeWithText("Playing").performClick()
         rule.waitForIdle()
+        assertEquals(TableStatus.PLAYING, filter.status)
+
+        Thread.sleep(600)
+        rule.onNodeWithTag(roundTabTag(null)).performClick()
+        rule.waitForIdle()
+        assertEquals(null, filter.round)
         assertEquals(TableStatus.PLAYING, filter.status)
     }
 }

@@ -317,7 +317,6 @@ internal fun TableList(
                     filter = filter,
                     onChange = { filterText = it.encode() },
                     rounds = tables.map { it.roundId }.distinct().sorted(),
-                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
                 )
             }
         }
