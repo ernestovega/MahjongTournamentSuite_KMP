@@ -18,13 +18,16 @@ import { runScript, type ScriptSummary } from "./scriptRun";
  * 14-dic-2026): its tournaments keep their other organizers, or get the federation when none is left, and its club
  * admins lose it. The game days create their clubs again when they need them.
  *
- *   npm run seed:real-organizations -- --target=<staging|prod> [--apply]
+ *   npm run seed:real-organizations -- --target=<staging|prod> [--replace-logos=<id>,<id>] [--apply]
  *
+ * --replace-logos puts the logo of the assets again in those associations, after the asset changed.
  * An organization that already exists keeps what an admin changed: only an empty web site or a missing logo is filled.
  * A logo that is not in assets/organizations yet is downloaded from its source, made small and saved there, to commit it.
  */
 const args = process.argv.slice(2);
 const applyChanges = args.includes("--apply");
+const replacedLogos = new Set((args.find((arg) => arg.startsWith("--replace-logos="))?.slice("--replace-logos=".length) ?? "")
+  .split(",").map((id) => id.trim()).filter((id) => id !== ""));
 const LOGO_SIZE = 256;
 const FALLBACK_COLOR = "#B71C1C";
 
@@ -83,7 +86,7 @@ runScript("seedRealOrganizations", async (): Promise<ScriptSummary> => {
     }
     const update: Record<string, unknown> = {};
     if (String(stored.get("website") ?? "") === "") update.website = website;
-    const hasLogo = String(stored.get("logoPath") ?? "") !== "";
+    const hasLogo = String(stored.get("logoPath") ?? "") !== "" && !replacedLogos.has(organization.id);
     console.log(`  ${organization.id} | ${String(stored.get("name"))}: exists${
       Object.keys(update).length > 0 ? ", fill the web site" : ""}${!hasLogo && png ? ", add the logo" : ""}`);
     if (Object.keys(update).length === 0 && (hasLogo || png == null)) continue;
@@ -92,6 +95,8 @@ runScript("seedRealOrganizations", async (): Promise<ScriptSummary> => {
     if (!hasLogo && png) {
       const logo = await saveOrganizationLogo(organization.id, "image/png", png.toString("base64"));
       Object.assign(update, { logoUrl: logo.url, logoPath: logo.path, logoHash: logo.hash });
+      const oldPath = String(stored.get("logoPath") ?? "").trim();
+      if (oldPath !== "" && oldPath !== logo.path) await storage.file(oldPath).delete({ ignoreNotFound: true }).catch(() => undefined);
     }
     await ref.update({ ...update, updatedAt: FieldValue.serverTimestamp() });
   }
