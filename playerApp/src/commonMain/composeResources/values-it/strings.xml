@@ -333,7 +333,6 @@ Ma un'email può avere un solo account nell'app: chi vuole un proprio account ha
     <string name="summary_share">Condividi</string>
     <string name="summary_share_error">Impossibile condividere l'immagine.</string>
     <string name="ranking_now">Ora</string>
-    <string name="ranking_after_round">Dopo il turno %1$d</string>
     <string name="ranking_share_title">Condividi la classifica</string>
     <string name="ranking_close">Chiudi</string>
     <string name="ranking_title_now">Classifica attuale</string>

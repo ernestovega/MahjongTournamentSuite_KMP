@@ -333,7 +333,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="summary_share">Dela</string>
     <string name="summary_share_error">Bilden kunde inte delas.</string>
     <string name="ranking_now">Nu</string>
-    <string name="ranking_after_round">Efter omgång %1$d</string>
     <string name="ranking_share_title">Dela rankingen</string>
     <string name="ranking_close">Stäng</string>
     <string name="ranking_title_now">Aktuell ranking</string>

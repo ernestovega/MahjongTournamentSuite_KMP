@@ -78,6 +78,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaul
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -120,6 +121,7 @@ import mahjongtournamentsuite.playerapp.generated.resources.ranking_frozen_notic
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_hand_score_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_message
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_hidden_title
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_now
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_points_score
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_table_score_short
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_teams
@@ -325,16 +327,28 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         onTeamClick = onTeamClick,
         // A swipe on the list goes to the previous or the next ranking, as the arrows do.
         onSwipe = if (kinds.size > 1) ({ step -> chosen = kinds[(kinds.indexOf(kind) + step + kinds.size) % kinds.size] }) else null,
-        // The choice of the round shows once a round has a ranking. Share needs lines to share.
-        roundButton = if (playedRounds.isEmpty()) null else ({ RankingRoundButton(playedRounds, round, { afterRound = it }) }),
         onShare = { sharing = true },
         // The first three players stand on a podium (Ernesto, 2026-12-14): only the players have photos, and only while
         // the ranking shows; while the results are hidden the top three is the secret of the prize giving.
         podium = kind == RankingKind.PLAYERS && hiddenFrom == null,
         tabs = {
-            if (kinds.size > 1) {
+            // The rounds as tabs, joined to the tabs of the tournament as in Tables (Ernesto, 2026-12-14): Now, or the
+            // ranking at the end of a past round. They show once a round has a ranking.
+            if (playedRounds.isNotEmpty() || kinds.size > 1) {
                 HideOnScrollTabs(kinds.size) {
-                    RankingKindStepper(kinds, kind, { chosen = it }, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+                    Column {
+                        if (playedRounds.isNotEmpty()) {
+                            MtsRoundTabs(
+                                rounds = playedRounds,
+                                selected = round,
+                                onSelect = { afterRound = it },
+                                allLabel = stringResource(Res.string.ranking_now),
+                            )
+                        }
+                        if (kinds.size > 1) {
+                            RankingKindStepper(kinds, kind, { chosen = it }, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+                        }
+                    }
                 }
             }
             // Under the tabs (Ernesto, 2026-11-27): it is about the list below them.
@@ -367,8 +381,6 @@ private fun RankingRows(
     /** Moves to the ranking [step] away (-1 or 1) after a sideways swipe on the list. Null when there is one ranking. */
     onSwipe: ((step: Int) -> Unit)?,
     tabs: @Composable () -> Unit,
-    /** The button that chooses the ranking of now or of a past round. Null before any round has a ranking. */
-    roundButton: (@Composable () -> Unit)? = null,
     onShare: (() -> Unit)? = null,
     /** The first three lines stand on a podium above the others, unless a search filters the lines. */
     podium: Boolean = false,
@@ -439,7 +451,6 @@ private fun RankingRows(
                             modifier = Modifier.weight(1f),
                             tag = RANKING_SEARCH_TAG,
                         ) {
-                            roundButton?.invoke()
                             onShare?.let { RankingShareButton(showLabel = !narrow, onClick = it) }
                         }
                     }
@@ -594,7 +605,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                 row.score?.let {
                     Text(
                         it,
-                        style = MaterialTheme.typography.bodySmall.inTextFont(),
+                        style = MaterialTheme.typography.bodyMedium.inTextFont(),
                         color = softInk,
                         maxLines = 1,
                         softWrap = false,
@@ -716,9 +727,10 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                 row.chip,
                 Modifier.padding(horizontal = MtsTheme.spacing.xxs),
                 style = when (place) {
-                    1 -> MaterialTheme.typography.headlineMedium
-                    2 -> MaterialTheme.typography.titleLarge
-                    else -> MaterialTheme.typography.titleMedium
+                    // A little bigger than on a table, with the score under them (Ernesto, 2026-12-14).
+                    1 -> MaterialTheme.typography.headlineLarge
+                    2 -> MaterialTheme.typography.headlineSmall
+                    else -> MaterialTheme.typography.titleLarge
                 }.inTextFont().emphasized(),
                 textAlign = TextAlign.Center,
             )
@@ -727,7 +739,7 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                 Text(
                     it,
                     Modifier.padding(horizontal = MtsTheme.spacing.xxs),
-                    style = MaterialTheme.typography.bodyMedium.inTextFont().emphasized(),
+                    style = MaterialTheme.typography.bodyLarge.inTextFont().emphasized(),
                     maxLines = 1,
                     softWrap = false,
                 )
