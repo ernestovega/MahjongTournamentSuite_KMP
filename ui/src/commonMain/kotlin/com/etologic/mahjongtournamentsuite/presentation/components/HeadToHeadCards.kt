@@ -17,11 +17,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
 import com.etologic.mahjongtournamentsuite.domain.usecase.HeadToHead
@@ -200,18 +202,34 @@ private fun PlayerName(profile: PlayerProfile?, modifier: Modifier) {
 private fun CompareRow(label: String, left: Double?, right: Double?, text: (Double) -> String, colored: Boolean = true) {
     // 1 when the left value is the better one, -1 when the right one is, 0 when they are equal or one is not known.
     val compare = if (colored && left != null && right != null) left.compareTo(right).coerceIn(-1, 1) else 0
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CompareValue(left?.let(text) ?: EMPTY, compare, Modifier.weight(1f))
-        Text(
-            label,
-            Modifier.weight(1.6f),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        CompareValue(right?.let(text) ?: EMPTY, -compare, Modifier.weight(1f))
+    val labelStyle = MaterialTheme.typography.bodyMedium
+    // The label is never narrower than its widest word: at big letters "Tournaments" broke in two (UX review, 14-dic-2026).
+    val labelWordWidth = dataTableWordsWidth(label, style = labelStyle)
+    Layout(
+        content = {
+            CompareValue(left?.let(text) ?: EMPTY, compare, Modifier)
+            Text(label, style = labelStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            CompareValue(right?.let(text) ?: EMPTY, -compare, Modifier)
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val total = constraints.maxWidth
+        val labelWidth = maxOf(labelWordWidth.roundToPx(), (total * LABEL_SHARE).roundToInt()).coerceAtMost(total)
+        val valueWidth = (total - labelWidth) / 2
+        val leftValue = measurables[0].measure(Constraints.fixedWidth(valueWidth))
+        val labelText = measurables[1].measure(Constraints.fixedWidth(labelWidth))
+        val rightValue = measurables[2].measure(Constraints.fixedWidth(valueWidth))
+        val height = maxOf(leftValue.height, labelText.height, rightValue.height)
+        layout(total, height) {
+            leftValue.place(0, (height - leftValue.height) / 2)
+            labelText.place(valueWidth, (height - labelText.height) / 2)
+            rightValue.place(valueWidth + labelWidth, (height - rightValue.height) / 2)
+        }
     }
 }
+
+/** The share of a row of the comparison that its label takes, when its words fit: 1.6 of 3.6 parts. */
+private const val LABEL_SHARE = 1.6f / 3.6f
 
 @Composable
 /** A value of a row: in bold green when [compare] is 1, the better one, and in red when it is -1, the worse one. */
