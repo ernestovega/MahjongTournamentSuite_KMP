@@ -45,6 +45,9 @@ class TournamentsPresenter(
 
     suspend fun removePhoto(): AppResult<UserProfile> = authRepository.removePhoto().profileUpdated(TelemetryProfileAction.PHOTO_REMOVED)
 
+    /** Only a super admin may change the own EMA number (the server checks). */
+    suspend fun updateOwnEmaId(emaId: String): AppResult<UserProfile> = authRepository.updateOwnEmaId(emaId).profileUpdated(TelemetryProfileAction.EMA_ID)
+
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = authRepository.setPublicPhoto(visible)
         .profileUpdated(if (visible) TelemetryProfileAction.PHOTO_SHOWN else TelemetryProfileAction.PHOTO_HIDDEN)
 

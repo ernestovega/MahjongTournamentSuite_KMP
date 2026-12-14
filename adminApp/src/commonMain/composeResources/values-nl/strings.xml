@@ -971,6 +971,8 @@ Geef het een toernooi als editor en het wordt weer ingeschakeld bij het opslaan.
     <string name="organization_place">Clublokaal</string>
     <string name="organization_place_info">Optioneel. Sommige clubs hebben een eigen lokaal, dat niet altijd de locatie van hun toernooien is.\nPlak een Google Maps-link en het formulier vult de rest in.</string>
     <string name="organization_place_name">Naam van het lokaal</string>
+    <string name="organization_website">Website</string>
+    <string name="organization_website_invalid">Schrijf een link zoals mahjongmadrid.com</string>
     <string name="organization_place_needed">Voeg een Google Maps-link of een adres toe, of laat het clublokaal leeg.</string>
     <string name="organization_place_link_hint">Voeg een link toe, of typ het adres van het lokaal.\nHet formulier leest de plek uit de link.</string>
     <string name="registration_open_switch">Inschrijving openen</string>
@@ -1429,4 +1431,10 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="ema_player_has_place">Al speler %1$d van dit toernooi</string>
     <string name="ema_player_is_disabled">Uitgeschakeld in EMA-spelers</string>
     <string name="reg_already_in_list">Al in de lijst</string>
+    <string name="organization_section_admins">Clubbeheerders</string>
+    <string name="organization_section_editors">Redacteurs van zijn toernooien</string>
+    <string name="organization_section_tournaments">Toernooien</string>
+    <string name="organization_no_admins">Nog geen clubbeheerders.</string>
+    <string name="organization_no_editors">Zijn toernooien hebben geen redacteurs.</string>
+    <string name="organization_no_tournaments">Nog geen toernooien.</string>
 </resources>

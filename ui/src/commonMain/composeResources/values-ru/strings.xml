@@ -42,6 +42,10 @@
     <string name="profile_ema_number">Номер EMA</string>
     <string name="profile_ema_number_info">Изменить номер EMA может только администратор.\nОн делает это на экране управления пользователями.</string>
     <string name="profile_ema_number_none">Нет номера EMA</string>
+    <string name="profile_ema_change">Изменить номер EMA</string>
+    <string name="profile_ema_no_matches">Нет подходящих игроков EMA</string>
+    <string name="profile_ema_used_by">Используется: %1$s</string>
+    <string name="profile_ema_current">Ваш текущий номер EMA</string>
     <string name="profile_alias_info">Ваш псевдоним виден только вам и организаторам.\nОн помогает различать людей с одинаковыми именами.\nОн никогда не показывается в рейтингах, статистике и других публичных местах.</string>
     <string name="profile_food">Ограничения в питании</string>
     <string name="profile_food_info">Это видите только вы.\nКаждая регистрация начинается с них, и там их можно изменить: вы решаете, сохранять ли изменение и здесь.\nОрганизаторы видят только то, что указано в каждой вашей регистрации.</string>

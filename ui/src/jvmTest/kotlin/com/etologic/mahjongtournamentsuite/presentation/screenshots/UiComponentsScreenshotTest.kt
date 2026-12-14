@@ -89,6 +89,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PhotoPublicNo
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ProfileEmaEditor
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvideCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
@@ -597,6 +598,23 @@ class UiComponentsScreenshotTest {
                 onDeleteAccount = { AppResult.Success(Unit) },
                 // With the switch that hides the photo from the public.
                 onSetPublicPhoto = { error("unused") },
+            )
+        }
+    }
+
+    @Test
+    fun profileDialogOfASuperAdmin() = component("dialog-profile-super-admin", variants = dialogVariants) {
+        // A super admin without EMA number: the field shows anyway, with a pencil that changes it (Ernesto, 2026-12-14).
+        CompositionLocalProvider(LocalAppVersion provides "1.0.300") {
+            ProfileDialog(
+                profile = UserProfile(uid = "admin-1", email = "admin@example.test", alias = "Ernesto", emaId = null),
+                onSaveAlias = { error("unused") },
+                onSavePhoto = { _, _ -> error("unused") },
+                onRemovePhoto = { error("unused") },
+                onSaved = {},
+                onDismiss = {},
+                onSignOut = {},
+                emaEditor = ProfileEmaEditor(loadPlayers = { emptyList() }, save = { error("unused") }),
             )
         }
     }

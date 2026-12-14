@@ -131,6 +131,8 @@ data class TournamentOrganizer(
     val country: String = "",
     val primaryColor: String = "#02B16B",
     val logoUrl: String? = null,
+    /** Its web site, an http(s) link, or an empty text. */
+    val website: String = "",
 )
 
 const val DEFAULT_MATCH_DURATION_MINUTES = 120

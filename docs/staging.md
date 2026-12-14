@@ -51,6 +51,16 @@ production data.
   registry, the testers (by EMA number), the staging admin and its bot accounts, the store testers and the tournaments
   listed in the script. `cleanup` exports Firestore to `gs://<project>-backups` (EU) first. The same
   script with `--target=prod` cleans only tournaments of production (legacy-* always stay); it runs on the Mac.
+- Every game day (and the action `cleanup-game-days`) first removes the game days and calibrations older than 24 h and
+  the accounts of all but the 3 newest game days (`cleanup:test-data -- --game-days`), so staging does not fill up again.
+- `npm run copy:testers-to-staging -- --target=staging [--apply]` (as an owner of both projects) gives each tester of
+  `scripts/testers.ts` its production account in staging, with its EMA number. It sends no email.
+- `npm run set:tester-roles -- --target=<staging|prod> [--apply]` gives each tester the role of `scripts/testers.ts`
+  (Ernesto is the only super admin; the others are club admins of Mahjong Madrid or Mahjong Valencia).
+- `npm run seed:real-organizations -- --target=<staging|prod> [--apply]` writes the real Spanish associations of
+  `scripts/realOrganizations.ts` (the FEMJ and its clubs) with their logo (`assets/organizations/<id>.png`) and web site,
+  and moves the tournaments and club admins of the old test organizations of Madrid, the federation and Asturias to
+  them. An association that exists keeps what an admin changed.
 
 ## The Android app
 

@@ -38,6 +38,9 @@ interface AuthRepository {
     /** Shows or hides the photo of the signed-in person in rankings, statistics and registrations. */
     suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile>
 
+    /** Changes the EMA number of the signed-in account. Only a super admin may (the server checks). */
+    suspend fun updateOwnEmaId(emaId: String): AppResult<UserProfile>
+
     /**
      * The food restrictions of the profile of the signed-in account, and of each of its registrations in a tournament
      * that has not ended: when the person changes them, it picks where.
