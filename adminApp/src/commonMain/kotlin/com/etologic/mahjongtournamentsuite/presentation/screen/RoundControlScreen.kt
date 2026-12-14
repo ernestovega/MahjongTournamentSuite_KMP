@@ -1,6 +1,5 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,9 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectableGroup
@@ -95,13 +91,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitles
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
-import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -153,7 +149,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_s
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables_help
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
-import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.set_time
 import mahjongtournamentsuite.adminapp.generated.resources.table
 import mahjongtournamentsuite.adminapp.generated.resources.timer_gong_resume
@@ -174,7 +169,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.timer_stop_confirm_ti
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip as FilterChip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSegmentedButton as SegmentedButton
 
 /** How often the screen reads the clocks and the tables, to follow the other admins and the players. */
@@ -413,22 +407,13 @@ internal fun RoundControlContent(
     // go in one column: with so few, a grid does not pay.
     val clockColumn: @Composable () -> Unit = {
         Column(Modifier.fillMaxSize()) {
-            ControlRoundTabs(
+            RoundStrip(
                 numRounds = state.numRounds,
                 selected = state.roundId,
+                runningRound = runningRound,
+                allTables = allTables,
+                openTablesByRound = emptyMap(),
                 onSelect = controller::selectRound,
-                leading = { roundId ->
-                    if (roundId == runningRound) {
-                        Icon(
-                            Icons.Default.PlayArrow,
-                            contentDescription = stringResource(Res.string.round_control_round_in_play),
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                },
-                trailing = { roundId ->
-                    allTables?.let { tables -> StatusIconWithTooltip(roundCompletionStatus(tables.filter { it.roundId == roundId })) }
-                },
             )
             ScreenColumn(
                 modifier = Modifier.weight(1f),
@@ -448,10 +433,22 @@ internal fun RoundControlContent(
     val roundBody: @Composable () -> Unit = {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val gutter = MtsTheme.layout.screenGutter
-            // The notice and the round strip line up with the cards. The strip scrolls up to the edges of the screen.
+            // The notices line up with the cards.
             val side = ((maxWidth - ROUND_CONTROL_MAX_WIDTH) / 2).coerceAtLeast(0.dp) + gutter
             Column(Modifier.fillMaxSize()) {
-                // Above the rounds: it is about the whole tournament, not the selected round.
+                // The rounds are tabs joined to the top bar, as in Timer control and Ranking control (Ernesto,
+                // 2026-12-14: one way to choose the round in every control screen). They stay while the rest scrolls.
+                if (!embedded) {
+                    RoundStrip(
+                        numRounds = state.numRounds,
+                        selected = state.roundId,
+                        runningRound = runningRound,
+                        allTables = allTables,
+                        openTablesByRound = if (showTables) finishedOpenTables.groupingBy { it.roundId }.eachCount() else emptyMap(),
+                        onSelect = controller::selectRound,
+                    )
+                }
+                // Under the rounds: it is about the whole tournament, not the selected round.
                 if (showTables && finishedOpenTables.isNotEmpty()) {
                     Box(Modifier.padding(start = side, end = side, top = MtsTheme.spacing.md)) {
                         FinishedRoundsNotice(
@@ -474,22 +471,6 @@ internal fun RoundControlContent(
                             )
                         }
                     }
-                }
-                // The rounds stay on top while the rest scrolls.
-                val noticeAboveRounds = showTables && (finishedOpenTables.isNotEmpty() || state.tournament?.hideResultsFromRound != null)
-                if (!embedded) {
-                    RoundStrip(
-                        numRounds = state.numRounds,
-                        selected = state.roundId,
-                        runningRound = runningRound,
-                        allTables = allTables,
-                        openTablesByRound = if (showTables) finishedOpenTables.groupingBy { it.roundId }.eachCount() else emptyMap(),
-                        contentPadding = PaddingValues(horizontal = side),
-                        // Right under the top bar the 48dp touch line of the chips is enough air (Ernesto,
-                        // 2026-12-12: too much space between the top bar and the rounds). Under a notice, the usual gap.
-                        modifier = Modifier.padding(top = if (noticeAboveRounds) MtsTheme.spacing.md else 0.dp),
-                        onSelect = controller::selectRound,
-                    )
                 }
                 ScreenColumn(
                     modifier = Modifier.weight(1f),
@@ -598,7 +579,10 @@ internal enum class RoundControlParts {
     TABLES,
 }
 
-/** One chip per round, with the status of its tables and a play mark on the round whose clock runs. */
+/**
+ * The rounds as the tabs of the control screens ([ControlRoundTabs]): the play mark on the round whose clock runs, the
+ * status of its tables and, on a finished round with open tables, a badge with their count.
+ */
 @Composable
 internal fun RoundStrip(
     numRounds: Int,
@@ -607,63 +591,33 @@ internal fun RoundStrip(
     allTables: List<TournamentTable>?,
     /** Open tables of each finished round. A round with any gets a badge with the count. */
     openTablesByRound: Map<Int, Int>,
-    /** The side space of the screen: the first chip lines up with the cards and the chips scroll up to the edges. */
-    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    /** Whether the chip of a round can be pressed: Ranking control has only the rounds with results (Ernesto, 2026-11-30). */
-    enabled: (Int) -> Boolean = { true },
     onSelect: (Int) -> Unit,
 ) {
-    val listState = rememberLazyListState()
-    // Keyed on numRounds too: it is 1 until the tournament loads, so the first scroll had no chip to reach.
-    var scrolledOnce by remember { mutableStateOf(false) }
-    LaunchedEffect(selected, numRounds) {
-        if (selected > numRounds) return@LaunchedEffect
-        val target = (selected - 2).coerceAtLeast(0)
-        if (scrolledOnce) listState.animateScrollToItem(target) else listState.scrollToItem(target)
-        scrolledOnce = true
-    }
-    LazyRow(
-        state = listState,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = contentPadding,
-        modifier = modifier.fillMaxWidth().scrollIndicators(listState, Orientation.Horizontal),
-    ) {
-        items((1..numRounds.coerceAtLeast(1)).toList()) { round ->
-            FilterChip(
-                selected = round == selected,
-                onClick = { onSelect(round) },
-                enabled = enabled(round),
-                label = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(Res.string.round_n, round))
-                        openTablesByRound[round]?.takeIf { it > 0 }?.let { count ->
-                            val description = stringResource(Res.string.round_control_finished_badge, count)
-                            Badge(
-                                modifier = Modifier.testTag("round_chip_${round}_open_tables").semantics { contentDescription = description },
-                            ) { Text(count.toString()) }
-                        }
-                    }
-                },
-                leadingIcon = if (round == runningRound) {
-                    {
-                        Icon(
-                            Icons.Default.PlayArrow,
-                            contentDescription = stringResource(Res.string.round_control_round_in_play),
-                            tint = MtsTheme.colors.link,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                } else {
-                    null
-                },
-                trailingIcon = allTables?.let { tables ->
-                    { StatusIconWithTooltip(roundCompletionStatus(tables.filter { it.roundId == round })) }
-                },
-                modifier = Modifier.testTag("round_chip_$round"),
-            )
-        }
-    }
+    ControlRoundTabs(
+        numRounds = numRounds.coerceAtLeast(1),
+        selected = selected,
+        onSelect = onSelect,
+        modifier = modifier,
+        leading = { round ->
+            if (round == runningRound) {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    contentDescription = stringResource(Res.string.round_control_round_in_play),
+                    modifier = Modifier.size(18.dp.withTextScale()),
+                )
+            }
+        },
+        trailing = { round ->
+            allTables?.let { tables -> StatusIconWithTooltip(roundCompletionStatus(tables.filter { it.roundId == round })) }
+            openTablesByRound[round]?.takeIf { it > 0 }?.let { count ->
+                val description = stringResource(Res.string.round_control_finished_badge, count)
+                Badge(
+                    modifier = Modifier.testTag("round_tab_${round}_open_tables").semantics { contentDescription = description },
+                ) { Text(count.toString()) }
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

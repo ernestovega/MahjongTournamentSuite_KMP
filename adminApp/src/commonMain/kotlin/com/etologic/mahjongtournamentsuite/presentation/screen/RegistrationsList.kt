@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_food
 import mahjongtournamentsuite.adminapp.generated.resources.reg_col_player
@@ -149,7 +150,7 @@ internal fun RegistrationFilters(
                         selected = problemsOnly,
                         onClick = { onProblemsOnly(!problemsOnly) },
                         label = { Text(stringResource(Res.string.reg_filter_problems, withProblems), maxLines = 1) },
-                        leadingIcon = { Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp)) },
+                        leadingIcon = { Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp.withTextScale())) },
                         modifier = Modifier.testTag("registrations-filter-problems"),
                     )
                 }
@@ -352,7 +353,7 @@ internal fun emaLabel(registration: AdminRegistration): String = if (registratio
 internal fun ProblemLines(problems: List<String>) {
     problems.forEach { problem ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp.withTextScale()))
             Text(problemText(problem), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
         }
     }
@@ -371,7 +372,7 @@ private fun RowNotes(registration: AdminRegistration, showFood: Boolean) {
         if (food) FoodIcon(registration.foodRestrictions, size = 18.dp)
         if (registration.sharedEmail) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-                Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp.withTextScale()))
                 Text(stringResource(Res.string.reg_shared_email), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
             }
         }

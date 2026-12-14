@@ -43,6 +43,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.dialogVertica
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.delete_players_count
@@ -111,7 +112,7 @@ internal fun PlayerSelectionBar(
             onClick = onDelete,
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
         ) {
-            Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp))
+            Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp.withTextScale()))
             ButtonText(stringResource(Res.string.delete_players_count, selectedCount), Modifier.padding(start = 8.dp))
         }
     }

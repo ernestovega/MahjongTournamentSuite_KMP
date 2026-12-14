@@ -70,6 +70,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicat
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
@@ -139,7 +140,7 @@ internal fun TournamentContent(
                     colors = MtsButtons.destructiveOutlinedColors(),
                     border = MtsButtons.destructiveBorder(enabled),
                 ) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = null, Modifier.size(18.dp))
+                    Icon(Icons.Default.DeleteSweep, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                     ButtonText(stringResource(Res.string.reset_table), Modifier.padding(start = 8.dp))
                 }
             }
@@ -210,10 +211,13 @@ internal fun TournamentContent(
                                 .filterNot { it.roundId == selectedEditor.roundId && it.tableId == tableId }
                                 .flatMap { it.bestHandScores },
                             title = stringResource(Res.string.table_header, tableId),
+                            // On a phone the button to empty the table goes at the end of the line of its title; at the
+                            // end of the row of tables it was squeezed out (Ernesto, 14-dic-2026).
+                            titleEnd = if (compact) ({ resetButton(selectedEditor) }) else null,
                             header = {
                                 Row(Modifier.fillMaxWidth().appFocusGroup(), verticalAlignment = Alignment.CenterVertically) {
                                     tableChips(Modifier.weight(1f))
-                                    resetButton(selectedEditor)
+                                    if (!compact) resetButton(selectedEditor)
                                 }
                                 MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             },
@@ -323,7 +327,7 @@ private fun RoundTabs(
                 Icon(
                     Icons.Default.PlayArrow,
                     contentDescription = stringResource(Res.string.round_control_round_in_play),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(18.dp.withTextScale()),
                 )
             }
         },

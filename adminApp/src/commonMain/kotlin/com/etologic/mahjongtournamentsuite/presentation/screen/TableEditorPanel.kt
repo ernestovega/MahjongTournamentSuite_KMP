@@ -29,6 +29,8 @@ internal fun TableEditorPanel(
     title: String? = null,
     /** Content above the title of the results card, inside it. */
     header: @Composable (ColumnScope.() -> Unit)? = null,
+    /** On a phone, at the far end of the line of the title of the results card. */
+    titleEnd: @Composable (() -> Unit)? = null,
 ) {
     val dependentSectionsEnabled = enabled && editor.hasCompleteSeatPositions
     Column(
@@ -43,6 +45,7 @@ internal fun TableEditorPanel(
             scoreFocusRequester = scoreFocusRequester,
             otherTablesBestHandScores = otherTablesBestHandScores,
             title = title,
+            titleEnd = titleEnd,
             header = header,
         )
         TableHandsCard(

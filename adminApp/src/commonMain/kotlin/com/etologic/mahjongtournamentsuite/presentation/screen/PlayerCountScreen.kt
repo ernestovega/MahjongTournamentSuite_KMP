@@ -52,7 +52,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -74,6 +78,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanati
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
@@ -89,6 +94,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
+import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -104,8 +110,10 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountWai
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.matchesSearch
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -550,37 +558,47 @@ private fun StepIndicator(current: Int, withTeams: Boolean, during: Boolean) {
     )
     // On a phone only the current step has its name; the others keep their number.
     val compact = LocalCompactLayout.current
-    Row(
-        modifier = Modifier.fillMaxWidth().testTag("playerCountSteps"),
-        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        labels.forEachIndexed { index, label ->
-            // A short line between the steps, not a divider.
-            if (index > 0) Box(Modifier.width(24.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
-            val active = index == current
-            val colors = MaterialTheme.colorScheme
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("playerCountStep-$index")) {
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .background(if (index <= current) colors.primary else colors.surfaceVariant, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "${index + 1}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (index <= current) colors.onPrimary else colors.onSurfaceVariant,
-                    )
+    // With big letters the circles grow with the numbers, and the name of the current step goes under them, centered,
+    // so the line of steps does not squeeze it (Ernesto, 14-dic-2026).
+    val nameBelow = compact && bigLetters()
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(
+            modifier = Modifier.fillMaxWidth().testTag("playerCountSteps"),
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            labels.forEachIndexed { index, label ->
+                // A short line between the steps, not a divider.
+                if (index > 0) Box(Modifier.width(24.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                val active = index == current
+                val colors = MaterialTheme.colorScheme
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("playerCountStep-$index")) {
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp.withTextScale())
+                            .background(if (index <= current) colors.primary else colors.surfaceVariant, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "${index + 1}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (index <= current) colors.onPrimary else colors.onSurfaceVariant,
+                        )
+                    }
+                    if (!compact || (active && !nameBelow)) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge.emphasizedIf(active),
+                            color = if (active) colors.onSurface else colors.onSurfaceVariant,
+                        )
+                    }
                 }
-                if (!compact || active) {
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        label,
-                        style = MaterialTheme.typography.labelLarge.emphasizedIf(active),
-                        color = if (active) colors.onSurface else colors.onSurfaceVariant,
-                    )
-                }
+            }
+        }
+        if (nameBelow) {
+            labels.getOrNull(current)?.let { label ->
+                Text(label, style = MaterialTheme.typography.labelLarge.emphasized(), textAlign = TextAlign.Center, modifier = Modifier.padding(top = MtsTheme.spacing.xs))
             }
         }
     }
@@ -746,7 +764,8 @@ private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium.emphasized())
+    // Titles centered (Ernesto, 14-dic-2026).
+    Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium.emphasized(), textAlign = TextAlign.Center)
 }
 
 @Composable
@@ -881,6 +900,7 @@ internal fun ColumnScope.TeamsContent(
     val after = PlayerCountRules.teamsAfter(players, form.chosen, form.teamMoves).filterKeys { it in involved }
     val open = PlayerCountRules.incompleteTeams(players, form.chosen, form.teamMoves)
     val slotsById = data.slots.associateBy { it.id }
+    val bigLetters = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
     // Drag and drop (Ernesto, 24-nov): a person is dragged by the handle on the left and dropped on a team that has
     // room. The button on the right does the same with the keyboard.
     val teamBounds = remember { mutableStateMapOf<Int, Rect>() }
@@ -902,12 +922,14 @@ internal fun ColumnScope.TeamsContent(
             if (open.isEmpty()) stringResource(Res.string.pc_teams_complete) else stringResource(Res.string.pc_teams_incomplete, open.size),
             style = MaterialTheme.typography.bodyMedium.emphasized(),
             color = if (open.isEmpty()) MtsTheme.colors.link else MaterialTheme.colorScheme.error,
-            modifier = Modifier.testTag("playerCountTeamsStatus"),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().testTag("playerCountTeamsStatus"),
         )
         // With large text the two buttons do not fit side by side: Undo goes below instead of being squeezed into a
         // column of single letters that stretches the row above and below "Complete the teams".
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
@@ -950,6 +972,8 @@ internal fun ColumnScope.TeamsContent(
                     stringResource(Res.string.pc_team_count, nameOf(team), members.size),
                     style = MaterialTheme.typography.titleSmall.emphasized(),
                     color = if (members.size < PlayerCountRules.STEP) MaterialTheme.colorScheme.error else MtsTheme.colors.link,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 members.forEach { id ->
                     key(id) {
@@ -1006,18 +1030,26 @@ internal fun ColumnScope.TeamsContent(
                                         )
                                     },
                             )
-                            Text(
-                                if (slot.emaId == null) stringResource(Res.string.pc_empty_slot, slot.id) else slot.label(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f),
-                            )
-                            TeamPicker(
-                                slotId = id,
-                                current = team,
-                                options = involved.map { it to (after[it]?.size ?: 0) },
-                                nameOf = ::nameOf,
-                                onPick = { onFormChange(form.movedTo(slot, it)) },
-                            )
+                            val picker = @Composable {
+                                TeamPicker(
+                                    slotId = id,
+                                    current = team,
+                                    options = involved.map { it to (after[it]?.size ?: 0) },
+                                    nameOf = ::nameOf,
+                                    onPick = { onFormChange(form.movedTo(slot, it)) },
+                                )
+                            }
+                            // With big letters "#1 ·" and the name went down word by word beside the team: the name
+                            // takes the whole width and the team goes under it (Ernesto, 14-dic-2026).
+                            if (bigLetters) {
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                                    TeamSlotName(slot, Modifier.fillMaxWidth())
+                                    picker()
+                                }
+                            } else {
+                                TeamSlotName(slot, Modifier.weight(1f))
+                                picker()
+                            }
                         }
                     }
                 }
@@ -1032,6 +1064,27 @@ internal fun ColumnScope.TeamsContent(
             buttonModifier = Modifier.testTag("playerCountTeamsContinue"),
         ) { ButtonText(stringResource(Res.string.pc_continue)) }
         TextButton(onClick = onBack, modifier = Modifier.testTag("playerCountTeamsBack")) { ButtonText(stringResource(Res.string.pc_back)) }
+    }
+}
+
+/**
+ * A person in the step Teams: the id on the left, apart from the name, like in the tables (Ernesto, 14-dic-2026); the
+ * name in up to two lines without breaking words. Tests and screen readers read it as "#1 · Name".
+ */
+@Composable
+private fun TeamSlotName(slot: PlayerCountSlot, modifier: Modifier = Modifier) {
+    val whole = if (slot.emaId == null) stringResource(Res.string.pc_empty_slot, slot.id) else slot.label()
+    Row(
+        modifier.clearAndSetSemantics { text = AnnotatedString(whole) },
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("#${slot.id}", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        if (slot.emaId == null) {
+            Text(whole.substringAfter(" · "), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            NameText(slot.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, emphasized = false)
+        }
     }
 }
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -763,7 +764,9 @@ internal fun OrganizationEditorDialog(
                     )
                     Column {
                         FieldTitle(stringResource(Res.string.organization_type), required = true)
-                        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        // When both do not fit in one line, the whole option (circle and name) goes to the next one,
+                        // never a single letter of its name (Ernesto, 14-dic-2026).
+                        FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             OrganizationType.entries.forEach { option ->
                                 MtsRadioRow(
                                     selected = type == option,

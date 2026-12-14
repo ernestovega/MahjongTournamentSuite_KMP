@@ -215,7 +215,7 @@ internal fun PlayerDetailContent(
                             )
                             actions.onEditEmail?.let {
                                 IconButton(onClick = it, enabled = enabled) {
-                                    Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit_email), modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.edit_email), modifier = Modifier.size(18.dp.withTextScale()))
                                 }
                             }
                         }
@@ -503,7 +503,7 @@ private fun DetailValue(text: String) {
 @Composable
 internal fun AccountPill(state: SlotAccountState) {
     Pill(
-        icon = { Icon(state.icon(), contentDescription = null, tint = state.tint(), modifier = Modifier.size(16.dp)) },
+        icon = { Icon(state.icon(), contentDescription = null, tint = state.tint(), modifier = Modifier.size(16.dp.withTextScale())) },
         text = stringResource(if (state == SlotAccountState.READY) Res.string.account_has else state.label()),
     )
 }

@@ -39,6 +39,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsFilterChip
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account
@@ -144,7 +145,7 @@ internal fun PlayersFilterPanel(
                 checked = state in filters.accounts,
                 onCheckedChange = { onFiltersChange(filters.copy(accounts = filters.accounts.toggle(state, it))) },
                 count = count,
-                leading = { Icon(state.icon(), contentDescription = null, tint = state.tint(), modifier = Modifier.size(18.dp)) },
+                leading = { Icon(state.icon(), contentDescription = null, tint = state.tint(), modifier = Modifier.size(18.dp.withTextScale())) },
                 text = stringResource(state.label()),
             )
         }
@@ -173,7 +174,7 @@ internal fun PlayersFilterPanel(
                 checked = filters.withSubstitute,
                 onCheckedChange = { onFiltersChange(filters.copy(withSubstitute = it)) },
                 count = counts.withSubstitute,
-                leading = { Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = MtsTheme.colors.warning, modifier = Modifier.size(18.dp)) },
+                leading = { Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = MtsTheme.colors.warning, modifier = Modifier.size(18.dp.withTextScale())) },
                 text = stringResource(Res.string.players_with_substitute),
             )
         }

@@ -140,7 +140,7 @@ fun PhotoEditor(
                         Icons.Outlined.Info,
                         contentDescription = stringResource(info),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(24.dp.withTextScale()),
                     )
                 }
             }

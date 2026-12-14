@@ -108,6 +108,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.icon
 import com.etologic.mahjongtournamentsuite.presentation.theme.rememberScreenThemeController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.decrease_round
@@ -616,7 +617,7 @@ internal fun TimerContent(
                             Icon(
                                 imageVector = Icons.Default.Remove,
                                 contentDescription = stringResource(Res.string.decrease_round),
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(18.dp.withTextScale()),
                             )
                         }
                     }
@@ -646,7 +647,7 @@ internal fun TimerContent(
                             Icon(
                                 imageVector = Icons.Default.Add,
                                 contentDescription = stringResource(Res.string.increase_round),
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(18.dp.withTextScale()),
                             )
                         }
                     }

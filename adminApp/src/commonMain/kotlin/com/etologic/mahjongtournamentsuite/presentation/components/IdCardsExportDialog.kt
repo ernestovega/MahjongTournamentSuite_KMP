@@ -66,6 +66,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.add_a_sheet
@@ -130,6 +131,7 @@ private fun ProportionLinkIcon(originalWidthMm: Double, originalHeightMm: Double
         Icon(
             Icons.Default.Link,
             contentDescription = stringResource(Res.string.the_width_and_the_height_keep),
+            // Between two fields, not beside a text: it keeps its size, so the titles of the fields keep their room.
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -353,7 +355,7 @@ fun IdCardsExportDialog(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { sizeFields() }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Icon(Icons.Default.Straighten, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.Straighten, contentDescription = null, modifier = Modifier.size(20.dp.withTextScale()))
                             sizeFields()
                         }
                     }
@@ -413,7 +415,7 @@ fun IdCardsExportDialog(
                         }
 
                         FocusedOutlinedButton(onClick = restore) {
-                            Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                             ButtonText(stringResource(Res.string.restore_settings), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
                         }
                         FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
@@ -577,7 +579,7 @@ private fun StaffNames(
             },
             enabled = names.size < IdCardSheetLayout.MAX_STAFF_NAMES,
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
             ButtonText(stringResource(Res.string.add_person), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
         }
         if (printedSheets > chosenSheets) {
@@ -600,10 +602,12 @@ private fun SheetCounter(
     value: Int,
     onValueChange: (Int) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+    val title: @Composable RowScope.() -> Unit = {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp.withTextScale()))
         // The explanation is in the info icon after the label.
         TextWithInfo(label, help, Modifier.padding(start = 8.dp).weight(1f), textAlign = TextAlign.Start)
+    }
+    val counter: @Composable RowScope.() -> Unit = {
         val removeLabel = stringResource(Res.string.remove_a_sheet)
         AppTooltipBox(removeLabel) {
             FocusedIconButton(onClick = { onValueChange(value - 1) }, enabled = value > 0) {
@@ -621,6 +625,18 @@ private fun SheetCounter(
             FocusedIconButton(onClick = { onValueChange(value + 1) }, enabled = value < IdCardSheetLayout.MAX_EXTRA_SHEETS) {
                 Icon(Icons.Default.Add, contentDescription = addLabel)
             }
+        }
+    }
+    if (bigLetters()) {
+        // With big letters the buttons go under the name, so its words are never broken.
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) { title() }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { counter() }
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            title()
+            counter()
         }
     }
 }

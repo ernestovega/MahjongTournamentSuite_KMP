@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -129,8 +130,8 @@ class RoundControlScreenUiTest {
     fun openingOnALateRoundScrollsTheRoundStripToIt() = runComposeUiTest {
         show(server(numRounds = 30), round = 28)
 
-        onNodeWithTag("round_chip_28").assertIsDisplayed().assertIsSelected()
-        onNodeWithTag("round_chip_1").assertDoesNotExist()
+        onNodeWithTag("round_tab_28").assertIsDisplayed().assertIsSelected()
+        onNodeWithTag("round_tab_1").assertIsNotDisplayed()
     }
 
     @Test
@@ -222,13 +223,13 @@ class RoundControlScreenUiTest {
     fun anEndedRoundAndTheRoundInPlayAreShown() = runComposeUiTest {
         val controller = show(server(RoundClock(roundId = 1, startedAtMs = now - 130 * min), RoundClock(roundId = 2, startedAtMs = now - 10 * min)))
         // The screen opens at the round in play.
-        onNodeWithTag("round_chip_2").assertIsSelected()
+        onNodeWithTag("round_tab_2").assertIsSelected()
         onNodeWithContentDescription("This is the round in play.", useUnmergedTree = true).assertExists()
         controller.selectRound(1)
         settle()
 
         onNodeWithText("Time is over").assertExists()
-        onNodeWithTag("round_chip_1").assertIsSelected()
+        onNodeWithTag("round_tab_1").assertIsSelected()
     }
 
     @Test
@@ -237,10 +238,10 @@ class RoundControlScreenUiTest {
         show(server)
 
         onNodeWithText("This round is in manual mode", substring = true).assertExists()
-        onNodeWithTag("round_chip_2").performClick()
+        onNodeWithTag("round_tab_2").performClick()
         settle()
 
-        onNodeWithTag("round_chip_2").assertIsSelected()
+        onNodeWithTag("round_tab_2").assertIsSelected()
         onNodeWithText("This round is in manual mode", substring = true).assertDoesNotExist()
         onNodeWithTag("seats_auto").assertIsSelected()
     }
@@ -377,7 +378,7 @@ class RoundControlScreenUiTest {
         // Round 1 is over: its time ran out. Table 1 stayed open, table 2 is completed.
         show(server(RoundClock(roundId = 1, startedAtMs = now - 200 * min)))
 
-        onNodeWithTag("round_chip_1_open_tables", useUnmergedTree = true).assertExists()
+        onNodeWithTag("round_tab_1_open_tables", useUnmergedTree = true).assertExists()
         onNodeWithContentDescription("Open tables: 1").assertExists()
         onNodeWithText("There is 1 open table in ended rounds").assertExists()
     }
@@ -388,12 +389,12 @@ class RoundControlScreenUiTest {
         val server = serverWithThreeOpenTables()
         show(server, round = 2)
 
-        onNodeWithTag("round_chip_2").assertIsSelected()
+        onNodeWithTag("round_tab_2").assertIsSelected()
         pressClock += 1.seconds
         onNodeWithText("Review").performClick()
         settle()
 
-        onNodeWithTag("round_chip_1").assertIsSelected()
+        onNodeWithTag("round_tab_1").assertIsSelected()
         onNodeWithTag("table_row_1").assertIsDisplayed()
         onNodeWithText("Open tables in ended rounds").assertDoesNotExist()
         assertTrue(server.completedTableRequests.isEmpty())
@@ -427,7 +428,7 @@ class RoundControlScreenUiTest {
         // No open table is left in the round: the selection bar goes, and so do the notice and the badge.
         onNodeWithTag("tables_select_open").assertDoesNotExist()
         onNodeWithTag("finished_rounds_open_tables").assertDoesNotExist()
-        onNodeWithTag("round_chip_1_open_tables", useUnmergedTree = true).assertDoesNotExist()
+        onNodeWithTag("round_tab_1_open_tables", useUnmergedTree = true).assertDoesNotExist()
         assertEquals(
             listOf(TelemetryRoundTablesAction.ALL_SELECTED),
             telemetry.events.filter { it.first == TelemetryEvent.ROUND_CONTROL_TABLES }.map { it.second[TelemetryParam.ACTION] },
@@ -471,9 +472,9 @@ class RoundControlScreenUiTest {
         show(serverWithRoundOneOver(), round = 1)
 
         onNodeWithTag("table_1_select").performScrollTo().performClick()
-        onNodeWithTag("round_chip_2").performClick()
+        onNodeWithTag("round_tab_2").performClick()
         settle()
-        onNodeWithTag("round_chip_1").performClick()
+        onNodeWithTag("round_tab_1").performClick()
         settle()
 
         onNodeWithTag("table_1_select").assertIsOff()
@@ -516,7 +517,7 @@ class RoundControlScreenUiTest {
     fun aRoundInPlayKeepsItsOpenTablesWithoutWarning() = runComposeUiTest {
         show(server(RoundClock(roundId = 1, startedAtMs = now - 30 * min)))
 
-        onNodeWithTag("round_chip_1_open_tables", useUnmergedTree = true).assertDoesNotExist()
+        onNodeWithTag("round_tab_1_open_tables", useUnmergedTree = true).assertDoesNotExist()
         onNodeWithTag("finished_rounds_open_tables").assertDoesNotExist()
     }
 

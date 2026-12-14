@@ -43,7 +43,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SC
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
-import com.etologic.mahjongtournamentsuite.presentation.components.WordFitText
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableWordsWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -82,6 +81,8 @@ internal fun TableResultsCard(
     title: String? = null,
     /** Content above the title, inside the card. */
     header: @Composable (ColumnScope.() -> Unit)? = null,
+    /** On a phone, at the far end of the line of the title: the button to empty the table. */
+    titleEnd: @Composable (() -> Unit)? = null,
 ) {
     var editingSeats by remember(editor.roundId, editor.tableId) { mutableStateOf(false) }
     val showSeatSelectors = !editor.hasCompleteSeatPositions || editingSeats
@@ -111,6 +112,7 @@ internal fun TableResultsCard(
         modifier = Modifier.testTag("table-results"),
         title = title ?: stringResource(Res.string.players_results),
         header = header,
+        titleEnd = titleEnd,
         titleStyle = MaterialTheme.typography.headlineSmall.emphasized(),
         subtitle = if (!editor.hasCompleteSeatPositions) stringResource(Res.string.seat_positions_first) else null,
         verticalSpacing = MtsTheme.spacing.md,
@@ -199,37 +201,35 @@ internal fun TableResultsCard(
                     showPlayerId = true,
                     optionSuffixById = marks,
                 )
-            } else if (compact) {
-                // The name and the number go on two lines, so the name has the full width of the cell.
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    NameText(
-                        name = playerNameOrNull(id, playerNamesById)?.asString() ?: "-",
-                        style = bigNumberStyle,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = "#${id.trim()}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             } else {
+                // The number goes on the left of the name, as in the player app, so the name does not need a line
+                // more for it (Ernesto, 2026-12-14). On a phone the name can take two lines.
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = playerNameOrNull(id, playerNamesById)?.asString() ?: "-",
-                        style = bigNumberStyle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Text(
                         text = "#${id.trim()}",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
                     )
+                    if (compact) {
+                        NameText(
+                            name = playerNameOrNull(id, playerNamesById)?.asString() ?: "-",
+                            style = bigNumberStyle,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    } else {
+                        Text(
+                            text = playerNameOrNull(id, playerNamesById)?.asString() ?: "-",
+                            style = bigNumberStyle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
                 }
             }
         }
@@ -286,29 +286,32 @@ internal fun TableResultsCard(
             val scoreWidth = maxOf(CompactScoreColumnWidth, dataTableWordsWidth(totalScoresTitle, style = headerStyle) + GridCellPadding)
             val pointsWidth = maxOf(CompactPointsColumnWidth, dataTableWordsWidth(tablePointsTitle, style = headerStyle) + GridCellPadding)
             val stackedTable: @Composable () -> Unit = {
-                // With big letters four columns cut the names and the numbers ("-2" for -266, UX review 12-dic-2026): each
-                // seat is a row with the player on top and the total and the table points under it, each with its name.
-                val totalScoresLabel = stringResource(Res.string.total_scores)
-                val tablePointsLabel = stringResource(Res.string.table_points)
+                // With big letters four columns cut the names and the numbers ("-2" for -266, UX review 12-dic-2026).
+                // The titles of the two numbers go once on top, as in a table (Ernesto, 14-dic-2026: never a label
+                // repeated on every player), and each seat is a block: the wind and the player across the whole width,
+                // its two numbers under the two titles.
                 GridTable {
+                    GridRow(height = GridHeaderHeight, topDivider = false) {
+                        GridHeaderCell(text = totalScoresTitle, modifier = Modifier.weight(1f))
+                        GridHeaderCell(text = tablePointsTitle, modifier = Modifier.weight(1f), last = true)
+                    }
                     (0..3).forEach { seat ->
-                        GridRow(height = CompactSeatRowHeight, topDivider = seat > 0) {
+                        GridRow(height = GridHeaderHeight) {
                             GridCell(modifier = Modifier.weight(1f), last = true) {
-                                Column(
-                                    modifier = Modifier.padding(vertical = MtsTheme.spacing.sm),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+                                Row(
+                                    modifier = Modifier.padding(top = MtsTheme.spacing.sm),
+                                    horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    // The wind goes over the player, without its word (UI rules): a narrow column beside
-                                    // the player cut "South" to "S…".
-                                    SeatWindIcon(seat, Modifier.size(18.dp.withTextScale()))
-                                    playerCell(seat)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                        LabeledSeatValue(totalScoresLabel, Modifier.weight(1f)) { scoreCell(seat) }
-                                        LabeledSeatValue(tablePointsLabel, Modifier.weight(1f)) { pointsCell(seat) }
-                                    }
+                                    // The wind without its word (UI rules), as big as the letters.
+                                    SeatWindIcon(seat, Modifier.size(22.dp.withTextScale()))
+                                    Box(Modifier.weight(1f, fill = false)) { playerCell(seat) }
                                 }
                             }
+                        }
+                        GridRow(height = GridHeaderHeight, topDivider = false) {
+                            GridCell(modifier = Modifier.weight(1f)) { scoreCell(seat) }
+                            GridCell(modifier = Modifier.weight(1f), last = true) { pointsCell(seat) }
                         }
                     }
                 }
@@ -373,20 +376,6 @@ internal fun TableResultsCard(
                 HandSummaryTitleAction(editor, otherTablesBestHandScores)
             }
         }
-    }
-}
-
-/** A value of a seat with its name over it, for the seat rows of a phone with big letters. */
-@Composable
-private fun LabeledSeatValue(label: String, modifier: Modifier, value: @Composable () -> Unit) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        WordFitText(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        value()
     }
 }
 
@@ -486,7 +475,7 @@ private fun ScoreCheckMark(check: ScoreCheck) {
                 Icons.Default.Check,
                 contentDescription = check.hint.asString(),
                 tint = MtsTheme.colors.scoreOk,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(22.dp.withTextScale()),
             )
         }
         is ScoreCheck.Penalty -> HintTooltip(check.hint.asString()) {
@@ -502,7 +491,7 @@ private fun ScoreCheckMark(check: ScoreCheck) {
                 Icons.Default.Warning,
                 contentDescription = check.hint.asString(),
                 tint = MtsTheme.colors.scoreWarning,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(22.dp.withTextScale()),
             )
         }
     }

@@ -62,6 +62,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.add_penalty_to_hand
@@ -468,7 +469,7 @@ private fun ColumnScope.HandEditor(
     // Add a penalty on the left; on a phone the score and the chicken hand go on its right.
     Row(sidePadding.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         DebouncedTextButton(onClick = { penaltyRowToFocus = hand.addPenaltyRow() }, enabled = rowEnabled) {
-            Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.add_penalty_to_hand, number), modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.add_penalty_to_hand, number), modifier = Modifier.size(18.dp.withTextScale()))
             Spacer(Modifier.width(4.dp))
             ButtonText(stringResource(Res.string.penalty))
         }
@@ -569,7 +570,7 @@ private fun PenaltyEditorRow(
             )
             (0..3).forEach { seat ->
                 Row(Modifier.weight(1f).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SeatWindIcon(seat, Modifier.size(14.dp))
+                    SeatWindIcon(seat, Modifier.size(14.dp.withTextScale()))
                     field(seat, Modifier.weight(1f))
                 }
             }

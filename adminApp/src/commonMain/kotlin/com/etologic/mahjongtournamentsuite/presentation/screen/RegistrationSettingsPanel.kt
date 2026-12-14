@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.money
 import com.etologic.mahjongtournamentsuite.presentation.components.moneyDecimalSeparator
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -151,7 +152,7 @@ internal fun RegistrationSettingsPanel(
                     SettingDetail(stringResource(if (settings.isOpen) Res.string.reg_draw_needs_close else Res.string.reg_status_closed_detail))
                     if (canConfigure && !settings.isOpen) {
                         OutlinedButton(onClick = onDraw, enabled = !busy, modifier = Modifier.padding(top = MtsTheme.spacing.xs)) {
-                            Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                             ButtonText(stringResource(Res.string.reg_draw), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
                         }
                     }
@@ -342,11 +343,11 @@ private fun InlineEditor(onCancel: () -> Unit, onSave: () -> Unit, saveEnabled: 
         field()
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
             FocusedTextButton(onClick = onCancel) {
-                Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                 ButtonText(stringResource(Res.string.cancel), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
             }
             FocusedButton(onClick = onSave, enabled = saveEnabled, modifier = Modifier.testTag("registrations-save-setting")) {
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                 ButtonText(stringResource(Res.string.reg_save), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
             }
         }
