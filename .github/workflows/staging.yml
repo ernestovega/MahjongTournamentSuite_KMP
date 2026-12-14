@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "deploy: publish the branch (develop or main) on staging. seed: admin account, countries and the EMA players of the rehearsal. tournaments: the tournaments of the production seed (seed:tournaments --set=production) and the statistics. android: build the staging APK."
+        description: "deploy: publish the branch (develop or main) on staging. seed: admin account, countries and the EMA players of the rehearsal. tournaments: the tournaments of the production seed (seed:tournaments --set=production) and the statistics. android: build the staging APK. cleanup-preview / cleanup: lists / deletes the test accounts and tournaments (cleanup:test-data, Firestore exported first)."
         type: choice
-        options: [deploy, seed, tournaments, android]
+        options: [deploy, seed, tournaments, android, cleanup-preview, cleanup]
         default: deploy
   # The Game day deploys its branch here before it plays, so the app and the backend of the test are the same commit.
   workflow_call:
@@ -285,6 +285,58 @@ jobs:
           npm run seed:tournaments -- --target=staging --set=production --apply
           # Only the tournaments of the seed: all of staging (game days included) takes longer than the job.
           npm run backfill:statistics:apply -- --only=madrid-open-2026,toledo-mcr-challenge-2026,alcala-team-cup-2026,barcelona-mahjong-open-2027,madrid-spring-open-2027,uppsala-mcr-open-2026
+
+  # Removes the accounts and tournaments that game days and tests left, so the EMA numbers are free again (Ernesto,
+  # 14-dic-2026): `cleanup:test-data -- --target=staging`, which keeps what the script lists. cleanup-preview only lists.
+  # cleanup exports the whole Firestore database to the staging bucket first, and deletes nothing if the export fails.
+  cleanup:
+    name: Clean the test data of staging
+    if: (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && (inputs.action == 'cleanup-preview' || inputs.action == 'cleanup')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STAGING: ${{ vars.STAGING_FIREBASE_PROJECT }}
+    steps:
+      - name: Check the staging project
+        run: |
+          if [ "$STAGING" != "mts---staging" ]; then
+            echo "STAGING_FIREBASE_PROJECT does not name mts---staging." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/functions/package-lock.json
+
+      - run: npm ci --no-audit --no-fund --prefix firebase/functions
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.STAGING_GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.STAGING_GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Export Firestore to the staging bucket
+        if: inputs.action == 'cleanup'
+        run: |
+          gcloud firestore export "gs://$STAGING.firebasestorage.app/backups/firestore-$(date -u +%Y%m%dT%H%M%SZ)" --project="$STAGING"
+
+      - name: Clean the test data
+        working-directory: firebase/functions
+        env:
+          STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+        run: |
+          export EMA_FIREBASE_STORAGE_BUCKET="$STAGING.firebasestorage.app"
+          if [ "${{ inputs.action }}" = "cleanup" ]; then apply=--apply; else apply=; fi
+          npm run cleanup:test-data -- --target=staging $apply
 
   # The staging Android app (build type `staging`), as a downloadable APK, on every push to develop and by hand. It may
   # run on any branch: it touches no project.

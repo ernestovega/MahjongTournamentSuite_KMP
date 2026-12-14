@@ -46,6 +46,12 @@ production data.
   It writes only those tournament ids and their organizations, and no accounts: the testers' accounts are linked only
   in production. The real past tournaments of production (`legacy-*`) are not part of the seed.
 
+- Action `cleanup-preview` / `cleanup`: lists / deletes the accounts and tournaments that game days and tests left, so
+  the EMA numbers are free to link again (`firebase/functions/src/scripts/cleanupTestData.ts`). It keeps the EMA
+  registry, the testers (by EMA number), the staging admin and its bot accounts, the store testers and the tournaments
+  listed in the script. `cleanup` exports Firestore to `gs://<project>.firebasestorage.app/backups/` first. The same
+  script with `--target=prod` cleans only tournaments of production (legacy-* always stay); it runs on the Mac.
+
 ## The Android app
 
 `./gradlew :androidApp:assembleStaging` builds the staging app, signed with the debug key. It installs next to the real
