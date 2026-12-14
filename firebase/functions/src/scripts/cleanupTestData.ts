@@ -50,7 +50,12 @@ export const TESTER_EMA_IDS = [
 const KEEP_STAGING_UIDS: string[] = [];
 
 /** The staging tournaments to keep for testing. Empty: the preview lists them all, to choose. */
-const KEEP_STAGING_TOURNAMENTS: string[] = [];
+const KEEP_STAGING_TOURNAMENTS: string[] = [
+  // The tournaments of the production seed: Action `tournaments` writes them again with dates from the day it runs.
+  "madrid-open-2026", "toledo-mcr-challenge-2026", "alcala-team-cup-2026", "barcelona-mahjong-open-2027",
+  "madrid-spring-open-2027", "uppsala-mcr-open-2026",
+  "SXAzJHVusDMsud6220Xo", // Calibración bots 2026-12-03 17:54: a short tournament already completed.
+];
 
 /** The production tournaments to keep besides legacy-*. Empty: the preview lists them all, to choose. */
 const KEEP_PROD_TOURNAMENTS: string[] = [];
@@ -154,9 +159,11 @@ runScript("cleanupTestData", async (): Promise<ScriptSummary> => {
     const profileOf = new Map(profiles.docs.map((doc) => [doc.id, doc]));
     profileIds = new Set(profileOf.keys());
     const emaOf = (uid: string): string => String(profileOf.get(uid)?.get("emaId") ?? "");
+    const gameDay = (user: UserRecord) => /\+(gd|mts-)/.test(user.email ?? "");
     const why = (user: UserRecord): string | null => {
       if (keptEmails.has((user.email ?? "").toLowerCase())) return "admin/store";
-      if (TESTER_EMA_IDS.includes(emaOf(user.uid))) return "tester";
+      // Game days seat the testers' EMA numbers too, with accounts of the test mailbox: those go.
+      if (TESTER_EMA_IDS.includes(emaOf(user.uid)) && !gameDay(user)) return "tester";
       if (KEEP_STAGING_UIDS.includes(user.uid)) return "kept uid";
       return null;
     };
@@ -172,13 +179,23 @@ runScript("cleanupTestData", async (): Promise<ScriptSummary> => {
       console.log(`  ${doc.id} | ${doc.exists ? `${doc.get("firstName")} ${doc.get("lastName")}` : "(not in the registry)"} | ${
         owner ? `${owner.uid} ${maskEmail(owner.email)}` : "no account"}`);
     }
-    const gameDay = (user: UserRecord) => /\+(gd|mts-)/.test(user.email ?? "");
     console.log(`\n== Accounts: ${users.length}. Kept: ${kept.length}. To delete: ${doomed.length} (${doomed.filter(gameDay).length} of game days and rehearsals).`);
     for (const user of kept) console.log(`  KEEP | ${user.uid} | ${maskEmail(user.email)} | EMA ${emaOf(user.uid) || "-"} | ${why(user)}`);
     console.log("  To delete, other than game days and rehearsals (uid | email | EMA | alias | last sign-in):");
     for (const user of doomed.filter((candidate) => !gameDay(candidate))) {
       console.log(`  del  | ${user.uid} | ${maskEmail(user.email)} | EMA ${emaOf(user.uid) || "-"} | ${
         String(profileOf.get(user.uid)?.get("alias") ?? "")} | ${user.metadata.lastSignInTime ?? "never"}`);
+    }
+  }
+
+  if (target === "prod") {
+    // Read only: the accounts of the testers, for TESTER_ACCOUNTS of seedTestTournaments.ts.
+    console.log("\n== Testers (EMA number | account | email)");
+    const index = await db.getAll(...TESTER_EMA_IDS.map((id) => db.doc(`emaIdIndex/${id}`)));
+    for (const doc of index) {
+      const uid = doc.exists ? String(doc.get("uid") ?? "") : "";
+      const user = uid ? await auth.getUser(uid).catch(() => null) : null;
+      console.log(`  ${doc.id} | ${uid || "no account"} | ${user ? maskEmail(user.email) : "-"}`);
     }
   }
 
