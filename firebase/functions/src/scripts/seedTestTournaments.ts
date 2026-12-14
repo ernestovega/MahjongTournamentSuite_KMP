@@ -616,6 +616,7 @@ const TESTER_ACCOUNTS: Record<string, string> = {
   "10990051": "BUfTR8yc5PUtsb4cBseN91oOfg83", // Marcos San Antonio Serrano
   "10990133": "X4g8yg5moHVD21w1BtwlIFeE7E93", // Cintia Horcajo Jerez
   "10990053": "UsopfF4XXdMhhbr8hupygWKalRz2", // Víctor González Fuente (14-dic-2026)
+  "10990056": "3WQimX0keGSdvnpYl8dcKJw6GsA2", // Virginia Polonio Baeyens, Player only (14-dic-2026)
 };
 const TESTER_EMA_IDS = Object.keys(TESTER_ACCOUNTS);
 

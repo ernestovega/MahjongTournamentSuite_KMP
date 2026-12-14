@@ -12,6 +12,7 @@
     "seed:countries": "npm run build && node lib/scripts/seedCountries.js",
     "seed:staging": "npm run build && node lib/scripts/seedStaging.js",
     "copy:testers-to-staging": "npm run build && node lib/scripts/copyTestersToStaging.js",
+    "set:tester-roles": "npm run build && node lib/scripts/setTesterRoles.js",
     "cleanup:test-data": "npm run build && node lib/scripts/cleanupTestData.js",
     "seed:google-play-tester": "npm run build && node lib/scripts/seedGooglePlayTester.js",
     "seed:google-play-tester:apply": "npm run build && node lib/scripts/seedGooglePlayTester.js --apply",
