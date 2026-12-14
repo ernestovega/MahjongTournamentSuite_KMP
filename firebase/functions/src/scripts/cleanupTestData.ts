@@ -101,9 +101,14 @@ async function allUsers(): Promise<UserRecord[]> {
 async function documentTree(ref: DocumentReference, data?: unknown): Promise<Record<string, unknown>> {
   const children: Record<string, Record<string, unknown>> = {};
   for (const collection of await ref.listCollections()) {
-    children[collection.id] = {};
-    for (const child of (await collection.get()).docs) {
-      children[collection.id][child.id] = await documentTree(child.ref, child.data());
+    const entries: Record<string, unknown> = {};
+    children[collection.id] = entries;
+    const docs = (await collection.get()).docs;
+    // Many documents have no subcollections: up to 25 at a time, so one tournament takes seconds, not minutes.
+    for (let start = 0; start < docs.length; start += 25) {
+      await Promise.all(docs.slice(start, start + 25).map(async (child) => {
+        entries[child.id] = await documentTree(child.ref, child.data());
+      }));
     }
   }
   return { data: data ?? (await ref.get()).data() ?? null, collections: children };
@@ -207,16 +212,20 @@ runScript("cleanupTestData", async (): Promise<ScriptSummary> => {
     return { target, tournaments: tournaments.size, tournamentsToDelete: doomedTournaments.length, accounts: users.length, accountsToDelete: doomed.length };
   }
 
+  console.log(`\nBackup in gs://${storage.name}/${backupFolder}/ …`);
   // -- Backup. Production: every tournament that goes, as JSON. Staging: the accounts; the workflow exports the whole
   // Firestore database before this step (hundreds of game days are too many documents to read one by one).
   if (target === "prod") {
     for (const doc of doomedTournaments) {
-      await storage.file(`${backupFolder}/tournaments/${doc.id}.json`)
-        .save(JSON.stringify(await documentTree(doc.ref)), { contentType: "application/json" });
+      console.log(`  backup of ${doc.id}: reading…`);
+      const json = JSON.stringify(await documentTree(doc.ref));
+      console.log(`  backup of ${doc.id}: ${Math.round(json.length / 1024)} KB, saving…`);
+      // A plain upload: the resumable one can wait forever with the credentials of a person.
+      await storage.file(`${backupFolder}/tournaments/${doc.id}.json`).save(json, { contentType: "application/json", resumable: false });
     }
   } else {
     await storage.file(`${backupFolder}/auth-users.json`)
-      .save(JSON.stringify(users.map((user) => user.toJSON())), { contentType: "application/json" });
+      .save(JSON.stringify(users.map((user) => user.toJSON())), { contentType: "application/json", resumable: false });
   }
   console.log(`\nBackup in gs://${storage.name}/${backupFolder}/.`);
 
