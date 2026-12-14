@@ -6,7 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +15,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.usecase.CalculateTournamentRankingsUseCase
+import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import org.junit.Rule
 import kotlin.test.Test
@@ -70,7 +71,7 @@ class HiddenResultsUiTest {
         show(view(hiddenFrom = 2))
         rule.onNodeWithTag("ranking_frozen_notice").assertIsDisplayed()
         rule.onNodeWithText("Ranking frozen after round 1", substring = true).assertIsDisplayed()
-        rule.onNodeWithTag(RANKING_ROUND_BUTTON_TAG).assertTextContains("Round 1")
+        rule.onNodeWithTag(roundTabTag(1)).assertIsSelected()
         // The own table of round 2 would put player 8 first. It does not count yet.
         assertTrue(top("Player 1") < top("Player 8"), "Player 1 still leads")
     }
