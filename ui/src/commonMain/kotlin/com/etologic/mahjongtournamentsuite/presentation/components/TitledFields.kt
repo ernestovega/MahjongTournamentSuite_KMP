@@ -116,11 +116,18 @@ fun MtsOutlinedTextField(
     info: String? = null,
 ) {
     val trailingIcon = if (info != null && !(title != null && LocalFieldTitlesAbove.current)) {
-        trailingIcon?.let { icon -> { Row(verticalAlignment = Alignment.CenterVertically) { icon(); InfoTip(info, Modifier.padding(end = MtsTheme.spacing.sm)) } } }
-            ?: { InfoTip(info) }
+        trailingIcon?.let { icon ->
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    icon()
+                    InfoTip(info, Modifier.padding(end = MtsTheme.spacing.sm))
+                }
+            }
+        } ?: { InfoTip(info) }
     } else {
         trailingIcon
     }
+
     @Composable
     fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,
@@ -198,11 +205,18 @@ fun MtsOutlinedTextField(
     info: String? = null,
 ) {
     val trailingIcon = if (info != null && !(title != null && LocalFieldTitlesAbove.current)) {
-        trailingIcon?.let { icon -> { Row(verticalAlignment = Alignment.CenterVertically) { icon(); InfoTip(info, Modifier.padding(end = MtsTheme.spacing.sm)) } } }
-            ?: { InfoTip(info) }
+        trailingIcon?.let { icon ->
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    icon()
+                    InfoTip(info, Modifier.padding(end = MtsTheme.spacing.sm))
+                }
+            }
+        } ?: { InfoTip(info) }
     } else {
         trailingIcon
     }
+
     @Composable
     fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,

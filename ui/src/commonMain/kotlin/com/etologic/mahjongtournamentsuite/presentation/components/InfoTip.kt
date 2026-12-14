@@ -42,12 +42,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
-import kotlin.math.ceil
-import kotlin.math.floor
-import kotlin.math.max
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.more_information
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
 
 /*
  * Explanatory texts of both apps live in a tooltip behind an info icon, never as text on the screen (Ernesto,

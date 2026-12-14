@@ -144,7 +144,11 @@ internal fun ScoreSheetsDialogContent(
         AlertDialog(
             onDismissRequest = onDismiss,
             // Explanations go in tooltips (Ernesto, 14-dic-2026: no explanatory text on screen).
-            title = { MtsDialogTitleWithInfo(stringResource(Res.string.score_sheets_title), stringResource(Res.string.score_sheets_info)) },
+            title = {
+                // What the sheets are and whether they have the chicken column, in the info icon (Ernesto, 14-dic-2026).
+                val chicken = stringResource(if (tournament.countChickenHands) Res.string.score_sheets_chicken_on else Res.string.score_sheets_chicken_off)
+                MtsDialogTitleWithInfo(stringResource(Res.string.score_sheets_title), stringResource(Res.string.score_sheets_info) + "\n\n" + chicken)
+            },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),
@@ -173,12 +177,6 @@ internal fun ScoreSheetsDialogContent(
                         checked = emaLogo,
                         onCheckedChange = { emaLogo = it },
                         modifier = Modifier.testTag("score_sheets_ema"),
-                    )
-                    Text(
-                        stringResource(if (tournament.countChickenHands) Res.string.score_sheets_chicken_on else Res.string.score_sheets_chicken_off),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("score_sheets_chicken"),
                     )
                     ScoreSheetPreview(
                         tournament = tournament,

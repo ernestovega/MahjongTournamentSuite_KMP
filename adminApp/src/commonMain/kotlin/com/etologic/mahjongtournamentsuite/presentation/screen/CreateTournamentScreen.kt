@@ -1,37 +1,19 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
-import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
-import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_DATES
-import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_FORMAT
-import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_ORGANIZERS
-import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_SCORING
-import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_TOURNAMENT
-import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_VENUE
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
-import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
-import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_dates
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_format
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_organizers
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_scoring
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_tournament
-import mahjongtournamentsuite.adminapp.generated.resources.form_section_venue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +55,17 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanati
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_DURATION_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MAX_MATCH_EXTRA_MINUTES
 import com.etologic.mahjongtournamentsuite.presentation.components.MatchTimeFields
+import com.etologic.mahjongtournamentsuite.presentation.components.RoundScheduleEditorRow
+import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_DATES
+import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_FORMAT
+import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_ORGANIZERS
+import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_SCORING
+import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_TOURNAMENT
+import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_VENUE
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDateRangePickerDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSection
+import com.etologic.mahjongtournamentsuite.presentation.components.TournamentFormSectionStatus
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentIdCardPreview
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOptionSwitch
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentOrganizersField
@@ -87,8 +79,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.deviceTimeZon
 import com.etologic.mahjongtournamentsuite.presentation.components.isTimeZoneIdShape
 import com.etologic.mahjongtournamentsuite.presentation.components.matchDurationOrNull
 import com.etologic.mahjongtournamentsuite.presentation.components.matchExtraMinutesOrNull
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberTournamentFormState
 import com.etologic.mahjongtournamentsuite.presentation.components.synchronizeRoundScheduleRows
-import com.etologic.mahjongtournamentsuite.presentation.components.RoundScheduleEditorRow
 import com.etologic.mahjongtournamentsuite.presentation.components.toDateInput
 import com.etologic.mahjongtournamentsuite.presentation.components.toDigitsInput
 import com.etologic.mahjongtournamentsuite.presentation.components.toDisplayTournamentDate
@@ -103,24 +95,21 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
-import kotlin.time.Clock
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import mahjongtournamentsuite.adminapp.generated.resources.Res
-import mahjongtournamentsuite.adminapp.generated.resources.best_hands
 import mahjongtournamentsuite.adminapp.generated.resources.best_hand_scores
+import mahjongtournamentsuite.adminapp.generated.resources.best_hands
 import mahjongtournamentsuite.adminapp.generated.resources.best_table_scores
-import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_hand_scores_and_show
-import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_table_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.chicken_hands
 import mahjongtournamentsuite.adminapp.generated.resources.choose_end_date
 import mahjongtournamentsuite.adminapp.generated.resources.choose_start_date
+import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_hand_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_hands_and_show
+import mahjongtournamentsuite.adminapp.generated.resources.count_the_best_table_scores_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.count_the_chicken_hands_and_show
 import mahjongtournamentsuite.adminapp.generated.resources.create
 import mahjongtournamentsuite.adminapp.generated.resources.create_heavy_info
@@ -143,6 +132,12 @@ import mahjongtournamentsuite.adminapp.generated.resources.field_error_players
 import mahjongtournamentsuite.adminapp.generated.resources.field_error_rounds
 import mahjongtournamentsuite.adminapp.generated.resources.field_error_short_name
 import mahjongtournamentsuite.adminapp.generated.resources.field_error_time_zone
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_dates
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_format
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_organizers
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_scoring
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_tournament
+import mahjongtournamentsuite.adminapp.generated.resources.form_section_venue
 import mahjongtournamentsuite.adminapp.generated.resources.from
 import mahjongtournamentsuite.adminapp.generated.resources.heavy_computing
 import mahjongtournamentsuite.adminapp.generated.resources.max_10_characters
@@ -153,8 +148,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.registration_closes_o
 import mahjongtournamentsuite.adminapp.generated.resources.registration_open_switch
 import mahjongtournamentsuite.adminapp.generated.resources.registration_open_switch_info
 import mahjongtournamentsuite.adminapp.generated.resources.registration_places_error
-import mahjongtournamentsuite.adminapp.generated.resources.registration_places_optional
 import mahjongtournamentsuite.adminapp.generated.resources.registration_places_hint
+import mahjongtournamentsuite.adminapp.generated.resources.registration_places_optional
 import mahjongtournamentsuite.adminapp.generated.resources.registration_places_placeholder
 import mahjongtournamentsuite.adminapp.generated.resources.rounds
 import mahjongtournamentsuite.adminapp.generated.resources.rounds_hint
@@ -164,6 +159,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.tournament_main_organ
 import mahjongtournamentsuite.adminapp.generated.resources.tournament_organizers_need_yours
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.time.Clock
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField as OutlinedTextField
 
@@ -548,19 +546,15 @@ fun CreateTournamentDialog(
         },
         isLoading = isLoading,
         state = formState,
-        header = {
-            // What the form does, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
-            InfoTip(
-                stringResource(Res.string.create_intro) + "\n" + stringResource(Res.string.create_required_note),
-                Modifier.padding(horizontal = MtsTheme.spacing.xs),
-            )
-        },
         sections = listOf(
             TournamentFormSection(
                 key = SECTION_TOURNAMENT,
                 title = stringResource(Res.string.form_section_tournament),
                 icon = Icons.Default.EmojiEvents,
                 status = status(SECTION_TOURNAMENT, name.isNotBlank() && shortName.isNotBlank()),
+                // What the form does, in the info icon of the first section (Ernesto, 14-dic-2026: no explanatory
+                // text on screen, and no loose icon above the form).
+                info = stringResource(Res.string.create_intro) + "\n" + stringResource(Res.string.create_required_note),
             ) {
                 OutlinedTextField(
                     value = name,

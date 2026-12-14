@@ -277,7 +277,8 @@ class OrganizationsUiTest {
     fun aClubAdminOfACoOrganizerOnlySeesTheOrganizers() = runComposeUiTest {
         showTournament(AdminStatus("me", GlobalUserRole.CLUB_ADMIN, adminOrganizations = setOf("org-es")), listOf("org-fr", "org-es"))
 
-        awaitText(locked)
+        awaitText("Main organizer")
+        assertInfoTip(locked, substring = true)
         assertEquals(0, onAllNodesWithText("Add a co-organizer").fetchSemanticsNodes().size)
     }
 
