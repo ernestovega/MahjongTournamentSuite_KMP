@@ -116,6 +116,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactL
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ProfileEmaEditor
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.SignOutConfirmDialog
@@ -136,6 +137,7 @@ import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.leaveAdminForPlayerApp
 import com.etologic.mahjongtournamentsuite.presentation.platform.openTimer
 import com.etologic.mahjongtournamentsuite.presentation.presenter.TournamentsPresenter
+import com.etologic.mahjongtournamentsuite.presentation.presenter.UsersPresenter
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.sync.TournamentListPoll
 import com.etologic.mahjongtournamentsuite.presentation.sync.waitOrUntilHidden
@@ -762,6 +764,23 @@ fun ProfileInfo(
                     null
                 },
                 loadFoodPlaces = { (presenter.foodRestrictionsPlaces() as? AppResult.Success)?.value },
+                // A super admin changes the own EMA number here too (Ernesto, 2026-12-14).
+                emaEditor = if (GlobalUserRole.SUPER_ADMIN in user.roles) {
+                    val users = koinInject<UsersPresenter>()
+                    remember(users, presenter) {
+                        ProfileEmaEditor(
+                            loadPlayers = { (users.loadEmaPlayers() as? AppResult.Success)?.value.orEmpty() },
+                            loadOwners = {
+                                (users.loadUsers() as? AppResult.Success)?.value.orEmpty()
+                                    .filter { it.uid != user.uid && it.emaId != null }
+                                    .associate { it.emaId!! to it.alias.ifBlank { it.email } }
+                            },
+                            save = presenter::updateOwnEmaId,
+                        )
+                    }
+                } else {
+                    null
+                },
                 onSaved = { store.profile.value = it },
                 onDismiss = { showProfile = false },
                 onSignOut = {

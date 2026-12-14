@@ -51,6 +51,7 @@ class CacheCoverageTest {
         "updateOwnPhoto" to Write(via = "profilePhotoRequest"),
         "removeOwnPhoto" to Write(via = "profilePhotoRequest"),
         "updateOwnPhotoVisibility" to Write(via = "profilePhotoRequest"),
+        "updateOwnEmaId" to Write(via = "profilePhotoRequest"),
         "updateOwnFoodRestrictions" to Write(via = "profilePhotoRequest"),
         "ownFoodRestrictionsPlaces" to Live("Read when the person changes its food restrictions, to ask where."),
         "deleteOwnAccount" to Write(via = "signOut"),

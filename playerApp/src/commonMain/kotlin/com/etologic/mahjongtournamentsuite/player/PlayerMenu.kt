@@ -13,11 +13,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalTopBarLabels
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ProfileEmaEditor
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.SignOutConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.SuiteAppSwitchButton
@@ -144,6 +146,19 @@ class AccountActions(
                 onSaveFood = { food, consent, tournaments -> session.setFoodRestrictions(food, consent, tournaments = tournaments) },
                 loadFoodPlaces = { (session.foodRestrictionsPlaces() as? AppResult.Success)?.value },
                 alwaysShowEmaNumber = true,
+                // A super admin changes the own EMA number here too (Ernesto, 2026-12-14). The server refuses a number
+                // of another account: the player app does not list the accounts.
+                emaEditor = if (GlobalUserRole.SUPER_ADMIN in current.roles) {
+                    val registration = koinInject<PlayerRegistrationPresenter>()
+                    remember(registration, session) {
+                        ProfileEmaEditor(
+                            loadPlayers = { (registration.loadRegistry() as? AppResult.Success)?.value.orEmpty() },
+                            save = session::updateOwnEmaId,
+                        )
+                    }
+                } else {
+                    null
+                },
                 onSaved = {
                     profile = it
                     me = it

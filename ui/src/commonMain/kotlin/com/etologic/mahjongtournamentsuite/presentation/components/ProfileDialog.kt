@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -70,6 +71,7 @@ import mahjongtournamentsuite.ui.generated.resources.profile_delete_account
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_confirm
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_message
 import mahjongtournamentsuite.ui.generated.resources.profile_delete_account_title
+import mahjongtournamentsuite.ui.generated.resources.profile_ema_change
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number_info
 import mahjongtournamentsuite.ui.generated.resources.profile_ema_number_none
@@ -87,7 +89,8 @@ const val MAX_ALIAS_LENGTH = 60
 
 /**
  * The profile of the signed-in user. The user can change the alias and the photo.
- * The email and the EMA number are shown only. Admins set them.
+ * The email and the EMA number are shown only. Admins set them. A super admin changes the own EMA number here too, with
+ * [emaEditor] (Ernesto, 2026-12-14): a pencil beside it opens [ProfileEmaDialog].
  * [onSaveAlias] saves the new alias. After a save, [onSaved] gets the new profile and the dialog closes.
  * The alias is private and the photo is public: an info icon on each says so. [onSetPublicPhoto] hides the photo.
  * [onSavePhoto] and [onRemovePhoto] save the own photo. After a save, [onSaved] gets the new profile and the dialog stays open.
@@ -131,6 +134,8 @@ fun ProfileDialog(
      * change asks which ones change too ([FoodScopeDialog]). Null, or a failure to read them, asks nothing.
      */
     loadFoodPlaces: (suspend () -> FoodRestrictionsPlaces?)? = null,
+    /** Only for a super admin: lets the person change the own EMA number. The field then shows also without one. */
+    emaEditor: ProfileEmaEditor? = null,
 ) {
     val scope = rememberCoroutineScope()
     var alias by remember(profile.uid) { mutableStateOf(profile.alias) }
@@ -258,6 +263,20 @@ fun ProfileDialog(
         return
     }
 
+    var changingEma by remember { mutableStateOf(false) }
+    if (changingEma && emaEditor != null) {
+        ProfileEmaDialog(
+            editor = emaEditor,
+            current = profile.emaId?.trim()?.takeIf { it.isNotEmpty() },
+            onSaved = {
+                photoProfile = it
+                onSaved(it)
+            },
+            onDismiss = { changingEma = false },
+        )
+        return
+    }
+
     foodQuestion?.let { question ->
         FoodScopeDialog(
             question = question,
@@ -337,8 +356,9 @@ fun ProfileDialog(
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             // Read only: an admin sets the EMA number. Without one, the player app says so faintly.
+                            // A super admin gets a pencil that changes it.
                             val emaId = profile.emaId?.trim()?.takeIf { it.isNotEmpty() }
-                            if (emaId != null || alwaysShowEmaNumber) {
+                            if (emaId != null || alwaysShowEmaNumber || emaEditor != null) {
                                 // A tap copies the EMA number (Ernesto, 2026-12-01). Nothing to copy without one.
                                 val emaInteraction = remember { MutableInteractionSource() }
                                 if (emaId != null) {
@@ -351,9 +371,21 @@ fun ProfileDialog(
                                     value = emaId ?: stringResource(Res.string.profile_ema_number_none),
                                     onValueChange = {},
                                     label = { Text(stringResource(Res.string.profile_ema_number)) },
-                                    trailingIcon = { InfoIcon(stringResource(Res.string.profile_ema_number_info)) },
+                                    trailingIcon = {
+                                        if (emaEditor != null) {
+                                            FocusedIconButton(
+                                                onClick = { changingEma = true },
+                                                enabled = !saving,
+                                                buttonModifier = Modifier.testTag(PROFILE_EMA_CHANGE_TAG),
+                                            ) {
+                                                Icon(Icons.Default.Edit, contentDescription = stringResource(Res.string.profile_ema_change))
+                                            }
+                                        } else {
+                                            InfoIcon(stringResource(Res.string.profile_ema_number_info))
+                                        }
+                                    },
                                     readOnly = true,
-                                    singleLine = true,
+                                    // Not one line: «No EMA number» did not fit beside the photo with the icon.
                                     textStyle = if (emaId == null) {
                                         LocalTextStyle.current.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     } else {
