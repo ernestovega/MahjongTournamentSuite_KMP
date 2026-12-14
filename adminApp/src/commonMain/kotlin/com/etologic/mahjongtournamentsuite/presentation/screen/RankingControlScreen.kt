@@ -338,7 +338,7 @@ private fun PlaybackCard(
             // it (Ernesto, 2026-12-14: at 200 % "Paused" went down letter by letter).
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
@@ -352,10 +352,19 @@ private fun PlaybackCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                status.dataStatus?.let {
-                    // A tap copies "r123" (Ernesto, 2026-12-01).
-                    CopyOnClick(value = dataRevisionIn(it), kind = CopiedValue.DATA_REVISION) {
-                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.End)
+                status.dataStatus?.let { data ->
+                    // Each part of the data is an item of its own, on the right: what does not fit next to the state
+                    // goes to the next line with its separator in front, "· loaded 10:00:00" (Ernesto, 2026-12-14).
+                    // A tap on any part copies "r123" (Ernesto, 2026-12-01).
+                    data.split(DATA_STATUS_SEPARATOR).forEachIndexed { index, part ->
+                        CopyOnClick(value = dataRevisionIn(data), kind = CopiedValue.DATA_REVISION) {
+                            Text(
+                                if (index == 0) part else "· $part",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.End,
+                            )
+                        }
                     }
                 }
             }
@@ -1061,3 +1070,6 @@ private fun ExplainedSwitch(
         InfoTip(explanation, Modifier.padding(start = 4.dp))
     }
 }
+
+/** How [dataStatus] joins its parts: "Results r123 · loaded 15:30:12". */
+private const val DATA_STATUS_SEPARATOR = " · "

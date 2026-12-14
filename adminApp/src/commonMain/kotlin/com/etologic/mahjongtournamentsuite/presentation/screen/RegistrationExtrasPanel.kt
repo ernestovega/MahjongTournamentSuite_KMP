@@ -49,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraType
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtras
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
+import com.etologic.mahjongtournamentsuite.domain.model.currencySymbol
 import com.etologic.mahjongtournamentsuite.domain.model.moneyInput
 import com.etologic.mahjongtournamentsuite.domain.model.parseMoneyCents
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
@@ -549,7 +550,8 @@ private fun PriceField(label: String, value: String, onChange: (String) -> Unit,
         value = value,
         onValueChange = { typed -> onChange(typed.filter { it.isDigit() || it == ',' || it == '.' || it == '-' }.take(10)) },
         title = label,
-        suffix = { Text(currency) },
+        // The symbol of the currency, never its code (Ernesto, 14-dic-2026).
+        suffix = { Text(currencySymbol(currency)) },
         isError = value.isNotBlank() && parseMoneyCents(value) == null,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),

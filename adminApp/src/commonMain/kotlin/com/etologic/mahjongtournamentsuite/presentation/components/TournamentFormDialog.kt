@@ -289,7 +289,8 @@ private fun FormSections(
                     Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp.withTextScale()))
                     TextWithInfo(section.title, section.info, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Start)
                 }
-                SectionCard(verticalSpacing = MtsTheme.spacing.sm, content = section.content)
+                // Every field of a section parted from the next by a plain line, no diamond (Ernesto, 14-dic-2026).
+                SectionCard(verticalSpacing = MtsTheme.spacing.sm) { MtsDividedColumn { section.content(this) } }
             }
         }
         if (footer != null) {

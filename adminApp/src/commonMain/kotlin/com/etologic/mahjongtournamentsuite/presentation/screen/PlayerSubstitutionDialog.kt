@@ -27,10 +27,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDividedColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
-import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.a_disqualified_player_gets_0_table
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -78,9 +78,10 @@ fun PlayerSubstitutionDialog(
             // A short title fits one line on a phone. The player goes under it.
             // What a substitution means is in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
             title = { MtsDialogTitleWithInfo(stringResource(Res.string.substitution), stringResource(Res.string.substitution_explanation), subtitle = playerName) },
-            // The same gap between the sections, and the same height for every radio and checkbox line.
+            // The same gap between the sections, parted by a plain line with no diamond (Ernesto, 14-dic-2026), and the
+            // same height for every radio and checkbox line.
             text = {
-                Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg)) {
+                MtsDividedColumn(Modifier.dialogVerticalScroll()) {
                     SubstitutionSection(stringResource(Res.string.reason)) {
                         SubstitutionReason.entries.forEach { option ->
                             MtsRadioRow(

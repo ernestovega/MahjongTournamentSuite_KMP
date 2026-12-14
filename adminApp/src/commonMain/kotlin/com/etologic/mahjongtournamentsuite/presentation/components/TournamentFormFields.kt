@@ -972,7 +972,8 @@ fun MatchTimeFields(
     durationError: String? = null,
     extraMinutesError: String? = null,
 ) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Each field parted from the next by a plain line, like the rest of the form (Ernesto, 14-dic-2026).
+    MtsDividedColumn(modifier = modifier) {
         OutlinedTextField(
             value = durationText,
             onValueChange = { onDurationChange(it.toDigitsInput(3)) },
