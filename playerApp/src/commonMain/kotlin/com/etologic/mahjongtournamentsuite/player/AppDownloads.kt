@@ -391,7 +391,8 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         return
     }
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.md),
+        // Bottom sm like the compact one and the tiles: the line under it has the same space above and below.
+        modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
@@ -561,7 +562,9 @@ internal fun AppList(
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
             // The others follow under the line, with no heading (Ernesto, 1-dec-2026).
-            MtsSectionDivider(Modifier.padding(bottom = MtsTheme.spacing.sm))
+            // The same space above and below the line (Ernesto, 14-dic-2026): sm of the app above + lg, and lg + sm of the
+            // tiles below.
+            MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
         AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)
