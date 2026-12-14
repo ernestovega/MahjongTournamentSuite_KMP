@@ -24,6 +24,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -233,8 +234,7 @@ class StoreScreenshotsTest {
             ),
             ready = {
                 openStartTab(null)
-                val title = playerText("stats_title")
-                onAllNodesWithText(title).onFirst().performClick()
+                clickTab(playerText("stats_title"))
                 waitForText(uiText("stats_skills"), substring = true)
             },
         ) { nav -> TournamentsScreen(nav) },
@@ -366,11 +366,17 @@ class StoreScreenshotsTest {
 
     /** Waits for the start screen with the marks of the own tournaments, then opens the tab [key] (none when null). */
     private fun ComposeUiTest.openStartTab(key: String?) {
-        waitForText(playerText("tournament_mark_plays").uppercase())
+        // The mark is a corner ribbon now: it draws its text and says it only as a content description.
+        val mark = playerText("tournament_mark_plays")
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithContentDescription(mark, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
         if (key == null) return
-        val title = playerText(key)
-        waitForText(title)
-        onAllNodesWithText(title).onFirst().performClick()
+        clickTab(playerText(key))
+    }
+
+    /** Clicks the tab [title]: tabs show it in uppercase (UI rule of 2026-11), so the match ignores the case. */
+    private fun ComposeUiTest.clickTab(title: String) {
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(title, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(title, ignoreCase = true).onFirst().performClick()
         waitForIdle()
     }
 
