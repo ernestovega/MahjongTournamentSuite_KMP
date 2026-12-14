@@ -73,12 +73,14 @@ data class RankingDisplayControl(
     fun hidesTopThree(pageKey: String, podiumSecret: Boolean): Boolean = hiddenTopThree[pageKey] ?: podiumSecret
 
     /**
-     * How [pageKey] shows its top three, by the choice of the organizer or, by default: in the last round ([podiumSecret])
-     * the players have their podium on a screen of its own and the other lists beside their rows; before it every list
-     * has its podium beside its rows (Ernesto, 2026-11-30).
+     * How [pageKey] shows its top three. Only the players have a podium, as only they have photos (Ernesto, 2026-12-14):
+     * every other list shows its top three as rows. The players show it by the choice of the organizer or, by default, on
+     * a screen of its own in the last round ([podiumSecret]) and beside their rows before it (Ernesto, 2026-11-30).
      */
-    fun podiumMode(pageKey: String, podiumSecret: Boolean): RankingPodiumMode = podiumModes[pageKey]
-        ?: if (podiumSecret && pageKey == RANKING_PLAYERS_PAGE) RankingPodiumMode.FULL_SCREEN else RankingPodiumMode.WITH_LIST
+    fun podiumMode(pageKey: String, podiumSecret: Boolean): RankingPodiumMode = when {
+        pageKey != RANKING_PLAYERS_PAGE -> RankingPodiumMode.NONE
+        else -> podiumModes[pageKey] ?: if (podiumSecret) RankingPodiumMode.FULL_SCREEN else RankingPodiumMode.WITH_LIST
+    }
 
     /** The place (3, 2 or 1) that the next reveal of [page] shows, or null when its top three shows. */
     fun nextReveal(page: RankingDisplayPage, podiumSecret: Boolean): Int? {

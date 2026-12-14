@@ -670,11 +670,14 @@ private fun ListSettings(
     page: RankingDisplayPage,
     change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
 ) {
-    PodiumModeButtons(
-        pageKey = page.key,
-        selected = control.podiumMode(page.key, status.podiumSecret),
-        onSelect = { mode -> change { it.withPodiumMode(page.key, mode) } },
-    )
+    // Only the players have a podium, as only they have photos (Ernesto, 2026-12-14).
+    if (page.key == RANKING_PLAYERS_PAGE) {
+        PodiumModeButtons(
+            pageKey = page.key,
+            selected = control.podiumMode(page.key, status.podiumSecret),
+            onSelect = { mode -> change { it.withPodiumMode(page.key, mode) } },
+        )
+    }
     val hidden = control.hidesTopThree(page.key, status.podiumSecret)
     MtsSwitchRow(
         checked = hidden,
