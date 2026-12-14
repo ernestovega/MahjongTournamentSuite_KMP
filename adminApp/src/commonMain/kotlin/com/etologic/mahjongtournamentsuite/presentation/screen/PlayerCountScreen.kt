@@ -72,8 +72,8 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DrawBackupRun
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DrawExplanationDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedIconButton
-import com.etologic.mahjongtournamentsuite.presentation.components.HelpText
 import com.etologic.mahjongtournamentsuite.presentation.components.InfoNotice
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LoadMissingSession
@@ -92,6 +92,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSwitchRow
 import com.etologic.mahjongtournamentsuite.presentation.components.PlatformBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
@@ -717,14 +718,17 @@ internal fun ColumnScope.ChooseContent(
     }
 }
 
-/** "Now" and "After the change", with what a change does written under them. */
+/** "Now" and "After the change", with what a change does in the info icon of "Now". */
 @Composable
 private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
+            // What a change does is in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+            TextWithInfo(
                 stringResource(Res.string.pc_now, current, current / PlayerCountRules.STEP),
+                stringResource(if (during) Res.string.pc_info_during else Res.string.pc_info),
                 style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Start,
                 modifier = Modifier.testTag("playerCountNow"),
             )
             // A number that does not fit in tables of 4 is not a tournament: the line waits until it fits.
@@ -736,8 +740,6 @@ private fun NowAndAfter(current: Int, target: Int, during: Boolean = false) {
                     modifier = Modifier.testTag("playerCountTarget"),
                 )
             }
-            // The explanation is always visible, not in the tooltip of an info icon (Ernesto, 2026-12-02).
-            HelpText(stringResource(if (during) Res.string.pc_info_during else Res.string.pc_info), Modifier.padding(top = 4.dp))
         }
     }
 }
@@ -919,17 +921,18 @@ internal fun ColumnScope.TeamsContent(
                 enabled = form.teamMoves.isNotEmpty(),
                 modifier = Modifier.testTag("playerCountTeamsReset"),
             ) { ButtonText(stringResource(Res.string.pc_teams_reset)) }
+            InfoTip(stringResource(Res.string.pc_teams_propose_info))
         }
-        HelpText(stringResource(Res.string.pc_teams_propose_info))
-        MtsSwitchRow(
-            checked = allTeams,
-            onCheckedChange = { allTeams = it },
-            modifier = Modifier.fillMaxWidth().testTag("playerCountTeamsAll"),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(Res.string.pc_teams_all), style = MaterialTheme.typography.bodyMedium)
-                HelpText(stringResource(Res.string.pc_teams_all_info))
+        // The info icon goes beside the line of the switch, which is one control.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            MtsSwitchRow(
+                checked = allTeams,
+                onCheckedChange = { allTeams = it },
+                modifier = Modifier.weight(1f).testTag("playerCountTeamsAll"),
+            ) {
+                Text(stringResource(Res.string.pc_teams_all), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             }
+            InfoTip(stringResource(Res.string.pc_teams_all_info), Modifier.padding(start = 4.dp))
         }
         after.forEach { (team, members) ->
             val from = dragged?.let { id -> after.entries.first { id in it.value }.key }

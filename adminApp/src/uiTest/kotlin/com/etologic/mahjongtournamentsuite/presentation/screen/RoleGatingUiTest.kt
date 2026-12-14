@@ -541,7 +541,7 @@ class RoleGatingUiTest {
 
         awaitText("former@example.test")
         openForm("former@example.test")
-        onNodeWithText("This account was disabled when it lost its last tournament.", substring = true).assertExists()
+        assertInfoTip("This account was disabled when it lost its last tournament.", substring = true)
         onNodeWithText("Global role").assertIsEnabled()
     }
 

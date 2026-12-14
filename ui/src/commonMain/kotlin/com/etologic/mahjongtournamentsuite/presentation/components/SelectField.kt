@@ -212,6 +212,8 @@ fun <K> SelectField(
     /** Runs when the menu closes, with or without a choice. */
     onClosed: () -> Unit = {},
     state: SelectMenuState = rememberSelectMenuState(),
+    /** What the field is for, in the tooltip of an info icon after its title (Ernesto, 14-dic-2026). */
+    info: String? = null,
 ) {
     val selectedOption = options.firstOrNull { it.key == selected }
     val text = valueText ?: selectedOption?.label.orEmpty()
@@ -223,8 +225,13 @@ fun <K> SelectField(
     val titleAbove = LocalFieldTitlesAbove.current && !compact && label != null
     if (titleAbove) {
         Column(modifier) {
-            FieldTitle(label.orEmpty(), required)
+            FieldTitle(label.orEmpty(), required, info = info)
             SelectFieldMenu(options, selected, onSelect, Modifier.fillMaxWidth(), enabled, isError, supportingText, false, compact, text, icon, textStyle, fontFamily, searchable, maxShown, fieldModifier, colors, canOpen, expanded, scroll, onClosed, state, label, titleAbove = true)
+        }
+    } else if (info != null) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            SelectFieldMenu(options, selected, onSelect, Modifier.weight(1f), enabled, isError, supportingText, required, compact, text, icon, textStyle, fontFamily, searchable, maxShown, fieldModifier, colors, canOpen, expanded, scroll, onClosed, state, label, titleAbove = false)
+            InfoTip(info, Modifier.padding(start = 4.dp))
         }
     } else {
         SelectFieldMenu(options, selected, onSelect, modifier, enabled, isError, supportingText, required, compact, text, icon, textStyle, fontFamily, searchable, maxShown, fieldModifier, colors, canOpen, expanded, scroll, onClosed, state, label, titleAbove = false)

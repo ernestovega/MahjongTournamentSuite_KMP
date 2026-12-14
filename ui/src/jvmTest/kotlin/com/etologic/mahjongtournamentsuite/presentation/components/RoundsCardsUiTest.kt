@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -88,7 +89,9 @@ class RoundsCardsUiTest {
         listOf(RoundView.PLACE, RoundView.POINTS, RoundView.SKILLS, RoundView.HANDS).forEach { onNodeWithTag(roundViewTag(it)).assertExists() }
         onNodeWithContentDescription("Round 3 · Place 1 of 4 · 4 table points").assertExists()
         onNodeWithContentDescription("Round 3 · Table 1 · Place 1 · 4 points · Score 30").assertExists()
-        onNodeWithText("Lines: everything up to each round. Dots: that round alone.").assertExists()
+        // The note on the lines and the dots is in the info icon of the first chart (Ernesto, 14-dic-2026).
+        onNodeWithText("Lines: everything up to each round. Dots: that round alone.").assertDoesNotExist()
+        onAllNodesWithContentDescription("More information").onFirst().assertExists()
         onNodeWithText("By discard (deal-in)").assertExists()
         onNodeWithText("Round 3 · 9 hands").assertExists()
         snapshot("rounds-player", onRoot().captureToImage())

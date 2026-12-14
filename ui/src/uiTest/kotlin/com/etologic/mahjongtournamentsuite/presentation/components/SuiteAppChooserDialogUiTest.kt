@@ -1,8 +1,10 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -26,7 +28,13 @@ class SuiteAppChooserDialogUiTest {
         onNodeWithText("What do you want to open?").assertExists()
         onNodeWithText("Player app").assertExists()
         onNodeWithText("Manager app").assertExists()
+        // The explanation is in the tooltip of the info icon of the title (Ernesto, 14-dic-2026).
+        onNodeWithText("You can switch between the apps at any time with the button in the top bar.").assertDoesNotExist()
+        onNodeWithContentDescription("More information").performTouchInput { down(center) }
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
         onNodeWithText("You can switch between the apps at any time with the button in the top bar.").assertExists()
+        onNodeWithContentDescription("More information").performTouchInput { up() }
     }
 
     @Test

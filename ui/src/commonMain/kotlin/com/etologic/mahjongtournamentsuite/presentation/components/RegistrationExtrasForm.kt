@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
@@ -65,8 +66,9 @@ fun extraAnswerText(field: RegistrationExtra, answer: RegistrationExtraAnswer?):
  * text fields, which then have no label inside (Ernesto, 29-nov).
  */
 @Composable
-fun RegistrationFieldTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleSmall.emphasized(), modifier = modifier)
+fun RegistrationFieldTitle(text: String, modifier: Modifier = Modifier, info: String? = null) {
+    // The explanation of the field goes in the tooltip of an info icon (Ernesto, 14-dic-2026).
+    TextWithInfo(text, info, modifier, style = MaterialTheme.typography.titleSmall.emphasized(), textAlign = TextAlign.Start)
 }
 
 /**

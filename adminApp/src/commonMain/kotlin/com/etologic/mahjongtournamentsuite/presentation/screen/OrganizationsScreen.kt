@@ -81,6 +81,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
@@ -648,6 +649,8 @@ internal fun OrganizationEditorDialog(
                     FocusedTextButton(onClick = logoPicker::launch, enabled = !saving) {
                         ButtonText(stringResource(if (logoUrl == null) Res.string.logo_choose else Res.string.logo_change))
                     }
+                    // The formats and the size of the logo, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+                    InfoTip(stringResource(Res.string.organization_logo_hint))
                     if (logoUrl != null) {
                         FocusedTextButton(
                             onClick = {
@@ -658,12 +661,6 @@ internal fun OrganizationEditorDialog(
                         ) { ButtonText(stringResource(Res.string.remove)) }
                     }
                 }
-                Text(
-                    stringResource(Res.string.organization_logo_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
             }
         },
         sections = buildList {
@@ -724,8 +721,8 @@ internal fun OrganizationEditorDialog(
                         errorMessage = if (triedSave && colorError) stringResource(Res.string.field_error_color) else null,
                         onValueChange = { color = it },
                         onPreviewClick = { showColorPicker = true },
+                        info = stringResource(Res.string.organization_color_info),
                     )
-                    FormHelpText(stringResource(Res.string.organization_color_info))
                 },
             )
             if (type == OrganizationType.CLUB) {
@@ -734,13 +731,13 @@ internal fun OrganizationEditorDialog(
                         key = ORGANIZATION_SECTION_PREMISES,
                         title = stringResource(Res.string.organization_place),
                         icon = Icons.Default.Place,
+                        info = stringResource(Res.string.organization_place_info),
                         status = when {
                             triedSave && placeError -> TournamentFormSectionStatus.ERROR
                             !place.isEmpty && !placeError -> TournamentFormSectionStatus.DONE
                             else -> null
                         },
                     ) {
-                        FormHelpText(stringResource(Res.string.organization_place_info))
                         TournamentPlaceFields(
                             venue = placeVenue,
                             onVenueChange = { placeVenue = it },
@@ -821,17 +818,6 @@ internal fun OrganizationEditorDialog(
             onError = { message -> onError(UiText.of(Res.string.error_star_prefix, message)) },
         )
     }
-}
-
-/** A short help text inside a section of the organization form. */
-@Composable
-private fun FormHelpText(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs),
-    )
 }
 
 /** Asks before an organization is deleted for good. The server refuses it while it still organizes tournaments. */

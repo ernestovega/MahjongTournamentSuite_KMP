@@ -27,7 +27,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInCont
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
@@ -78,17 +78,11 @@ fun PlayerSubstitutionDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             // A short title fits one line on a phone. The player goes under it.
-            title = { MtsDialogTitle(stringResource(Res.string.substitution), subtitle = playerName) },
+            // What a substitution means is in the info icon of the title (Ernesto, 14-dic-2026: no explanatory text on screen).
+            title = { MtsDialogTitleWithInfo(stringResource(Res.string.substitution), stringResource(Res.string.substitution_explanation), subtitle = playerName) },
             // The same gap between the sections, and the same height for every radio and checkbox line.
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg)) {
-                    Text(
-                        stringResource(Res.string.substitution_explanation),
-                        Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
                     SubstitutionSection(stringResource(Res.string.reason)) {
                         SubstitutionReason.entries.forEach { option ->
                             MtsRadioRow(

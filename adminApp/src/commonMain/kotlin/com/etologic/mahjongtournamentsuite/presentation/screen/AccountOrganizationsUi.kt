@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AccountRequest
 import com.etologic.mahjongtournamentsuite.domain.model.AccountRequestKind
@@ -40,6 +41,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationL
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectField
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
+import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
@@ -90,7 +92,13 @@ internal fun AdminOrganizationsField(
     val canAdd = (editable ?: allIds).intersect(allIds) - selected
     val notYours = editable?.let { selected - it }.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(Res.string.admin_organizations), style = MaterialTheme.typography.titleSmall)
+        // Why some organizations have no ✕, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+        TextWithInfo(
+            stringResource(Res.string.admin_organizations),
+            if (notYours.isNotEmpty()) stringResource(Res.string.admin_organizations_not_yours) else null,
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Start,
+        )
         if (selected.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 selected.sortedBy { byId[it]?.name?.lowercase() ?: it }.forEach { id ->
@@ -135,13 +143,6 @@ internal fun AdminOrganizationsField(
                 stringResource(Res.string.admin_organizations_needed),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
-            )
-        }
-        if (notYours.isNotEmpty()) {
-            Text(
-                stringResource(Res.string.admin_organizations_not_yours),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

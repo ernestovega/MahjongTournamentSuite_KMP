@@ -135,7 +135,7 @@ class TeamStatisticsTabUiTest {
             .mapNotNull { node -> node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } }
             .filter { "Win rate" in it }
         assertEquals(listOf("Player 2, Points, 4, Score, 48, Win rate, 100%", "Player 1, Points, 1, Score, -16, Win rate, 0%"), members)
-        onNodeWithText("The statistics add up the tables of every player of the team.").performScrollTo().assertExists()
+        assertInfoTip("The statistics add up the tables of every player of the team.")
 
         onNode(hasText("Player 2") and hasText("Win rate", substring = true)).performScrollTo().performClick()
         assertEquals(listOf(2), opened)

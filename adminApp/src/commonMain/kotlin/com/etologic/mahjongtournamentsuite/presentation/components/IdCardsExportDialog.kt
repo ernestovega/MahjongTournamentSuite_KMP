@@ -374,8 +374,9 @@ fun IdCardsExportDialog(
                             selected = layout.backChoice(),
                             onSelect = { layout = layout.withBackChoice(it) },
                             modifier = Modifier.fillMaxWidth(),
+                            // Explanations go in tooltips (Ernesto, 14-dic-2026: no explanatory text on screen).
+                            info = stringResource(Res.string.card_back_help),
                         )
-                        HelpText(stringResource(Res.string.card_back_help), Modifier.padding(horizontal = 4.dp))
                     }
                     // The checkboxes use a smaller touch target, so the lines stay close to each other.
                     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 32.dp) {
@@ -438,14 +439,14 @@ private fun IdCardSheetLayout.withBackChoice(choice: BackChoice): IdCardSheetLay
     backSameAsFront = choice == BackChoice.SAME_AS_FRONT,
 )
 
-/** A checkbox with a short label and its explanation always visible under the label. */
+/** A checkbox with a short label, and its explanation in an info icon beside the line, which is one control. */
 @Composable
 private fun CheckboxLine(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String, help: String) {
-    MtsCheckboxRow(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label)
-            HelpText(help)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        MtsCheckboxRow(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.weight(1f)) {
+            Text(label, Modifier.weight(1f).padding(vertical = 4.dp))
         }
+        InfoTip(help, Modifier.padding(start = 4.dp))
     }
 }
 
@@ -510,8 +511,12 @@ private fun StaffNames(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(Res.string.staff_names), style = MaterialTheme.typography.labelLarge)
-        HelpText(stringResource(Res.string.staff_names_help))
+        TextWithInfo(
+            stringResource(Res.string.staff_names),
+            stringResource(Res.string.staff_names_help),
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Start,
+        )
         val removeLabel = stringResource(Res.string.remove_person)
         names.forEachIndexed { index, name ->
             val tooLong = name.trim().length > IdCardSheetLayout.MAX_STAFF_NAME_LENGTH
@@ -597,11 +602,8 @@ private fun SheetCounter(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-        // The explanation is always visible under the label.
-        Column(modifier = Modifier.padding(start = 8.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label)
-            HelpText(help)
-        }
+        // The explanation is in the info icon after the label.
+        TextWithInfo(label, help, Modifier.padding(start = 8.dp).weight(1f), textAlign = TextAlign.Start)
         val removeLabel = stringResource(Res.string.remove_a_sheet)
         AppTooltipBox(removeLabel) {
             FocusedIconButton(onClick = { onValueChange(value - 1) }, enabled = value > 0) {

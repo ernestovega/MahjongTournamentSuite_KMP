@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsOutlinedTextField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogListPadding
@@ -35,7 +36,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
@@ -84,8 +84,7 @@ internal fun SlotEmailDialog(
             title = { MtsDialogTitle(stringResource(Res.string.email), subtitle = playerName) },
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (currentEmail == null && hasEmail) MtsDialogText(stringResource(Res.string.email_dialog_hidden_hint))
-                    OutlinedTextField(
+                    MtsOutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
                         modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -94,6 +93,8 @@ internal fun SlotEmailDialog(
                         isError = email.isNotBlank() && !valid,
                         supportingText = { if (email.isNotBlank() && !valid) Text(stringResource(Res.string.email_invalid)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        // Why a saved email does not show, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+                        info = if (currentEmail == null && hasEmail) stringResource(Res.string.email_dialog_hidden_hint) else null,
                     )
                 }
             },

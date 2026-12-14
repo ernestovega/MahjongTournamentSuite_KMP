@@ -400,7 +400,7 @@ class RegistrationActionsUiTest {
         startWithoutEma("Dani Sol", "france", "France")
         waitFor("when the registrations close, the organization will decide")
         onNodeWithTag("no-ema-email").assertTextContains("dani@x.es", substring = true)
-        waitFor("The email of your account")
+        assertInfoTip("The email of your account", substring = true)
         onNodeWithTag("no-ema-submit").scrollToAndClick()
         waitFor("with place 4")
         assertEquals(listOf("no-ema:Dani Sol:FRA:dani@x.es"), repository.calls)
@@ -419,7 +419,7 @@ class RegistrationActionsUiTest {
         onNode(hasTestTag("registration-food") and hasSetTextAction()).assertTextContains("Lactose free")
         // The consent came with the profile, and the field says that the profile keeps a change.
         onNodeWithTag("registration-consent").assertIsOn()
-        waitFor("if you change it, you choose where it is saved")
+        assertInfoTip("if you change it, you choose where it is saved", substring = true)
     }
 
     @Test

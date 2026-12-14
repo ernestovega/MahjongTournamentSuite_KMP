@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +76,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.CopyOnClick
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
@@ -588,17 +588,12 @@ private fun ListsCard(
     status: RankingDisplayStatus,
     change: ((RankingDisplayControl) -> RankingDisplayControl) -> Unit,
 ) {
-    SectionCard(title = stringResource(Res.string.ranking_control_lists)) {
-        // What the last round does by itself, so nothing surprises the organizer (Ernesto, 2026-11-30).
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-            Text(
-                stringResource(Res.string.ranking_control_last_round_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("ranking_control_last_round_note"),
-            )
-        }
+    // What the last round does by itself, so nothing surprises the organizer (Ernesto, 2026-11-30), in the info icon of
+    // the title (Ernesto, 14-dic-2026: no explanatory text on screen).
+    SectionCard(
+        title = stringResource(Res.string.ranking_control_lists),
+        titleAction = { InfoTip(stringResource(Res.string.ranking_control_last_round_note), Modifier.testTag("ranking_control_last_round_note")) },
+    ) {
         // Each list in a card of its own (Ernesto, 2026-11-30): how it shows its podium, whether it hides its top three,
         // and the reveal of its places.
         status.pages.forEachIndexed { index, page ->
@@ -1031,7 +1026,7 @@ internal fun rankingControlActions(before: RankingDisplayControl, after: Ranking
     return actions
 }
 
-/** A switch with its name and, under it, what it does (Ernesto, 2026-11-30). */
+/** A switch with its name and what it does in the info icon after the name (Ernesto, 2026-11-30 and 14-dic-2026). */
 @Composable
 private fun ExplainedSwitch(
     text: String,
@@ -1041,10 +1036,11 @@ private fun ExplainedSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    MtsSwitchRow(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs)) {
-            Text(text, style = LocalTextStyle.current.emphasized())
-            Text(explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // The info icon goes beside the line of the switch, which is one control.
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        MtsSwitchRow(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier.weight(1f), enabled = enabled) {
+            Text(text, Modifier.weight(1f), style = LocalTextStyle.current.emphasized())
         }
+        InfoTip(explanation, Modifier.padding(start = 4.dp))
     }
 }

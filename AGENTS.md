@@ -266,6 +266,13 @@ Apply these rules to every new or changed dialog:
   the raw Material ones.
 - `SingleHighlightUiTest` and `SingleHighlightConventionTest` (ui jvmTest) guard these rules.
 
+## Explanatory Texts
+
+- A text that explains a control, a section or a dialog goes in a tooltip behind an info icon, never in plain view.
+- Use `InfoTip`, `TextWithInfo` or `MtsDialogTitleWithInfo` (ui `InfoTip.kt`), or the `info` parameter of the fields,
+  `SectionCard` (`titleAction`) and `StatCard`. Errors, warnings, states and the consequences in a confirmation stay visible.
+- `ExplanatoryTextConventionTest` (ui jvmTest) guards this. See docs/design-system.md, "Explanations".
+
 ## Checkboxes, Switches And Radio Buttons
 
 - A tap on the text of a checkbox, switch or radio button changes it, like a tap on the box.

@@ -17,6 +17,7 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,15 +52,18 @@ fun FieldTitlesAbove(centered: Boolean = false, content: @Composable () -> Unit)
  * drawn; the star stays readable, as the star of a label inside a field.
  */
 @Composable
-fun FieldTitle(text: String, required: Boolean = false, modifier: Modifier = Modifier) {
+fun FieldTitle(text: String, required: Boolean = false, modifier: Modifier = Modifier, info: String? = null) {
     val centered = LocalFieldTitlesCentered.current
     Row(
         modifier = (if (centered) modifier.fillMaxWidth() else modifier)
             .padding(start = MtsTheme.spacing.xs, top = MtsTheme.spacing.xs, bottom = MtsTheme.spacing.sm),
         horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.clearAndSetSemantics { })
         if (required) Text(" *", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
+        // The explanation of the field, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+        if (info != null) InfoTip(info, Modifier.padding(start = MtsTheme.spacing.xs))
     }
 }
 
@@ -105,7 +109,18 @@ fun MtsOutlinedTextField(
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
     /** Modifiers of the field itself, such as a focus requester or a test tag, also when its title is above it. */
     fieldModifier: Modifier = Modifier,
+    /**
+     * What the field is for, in the tooltip of an info icon: after the title above, or at the end of the field when the
+     * title is inside the border. Never write it under the field (Ernesto, 14-dic-2026).
+     */
+    info: String? = null,
 ) {
+    val trailingIcon = if (info != null && !(title != null && LocalFieldTitlesAbove.current)) {
+        trailingIcon?.let { icon -> { Row(verticalAlignment = Alignment.CenterVertically) { icon(); InfoTip(info, Modifier.padding(end = MtsTheme.spacing.sm)) } } }
+            ?: { InfoTip(info) }
+    } else {
+        trailingIcon
+    }
     @Composable
     fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,
@@ -136,7 +151,7 @@ fun MtsOutlinedTextField(
     when {
         title == null -> Field(modifier.then(fieldModifier), label)
         LocalFieldTitlesAbove.current -> Column(modifier) {
-            FieldTitle(title, required)
+            FieldTitle(title, required, info = info)
             Field(Modifier.fillMaxWidth().semantics { text = AnnotatedString(title) }.then(fieldModifier), null)
         }
         else -> Field(modifier.then(fieldModifier)) { InsideLabel(title, required) }
@@ -176,7 +191,18 @@ fun MtsOutlinedTextField(
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
     /** Modifiers of the field itself, such as a focus requester or a test tag, also when its title is above it. */
     fieldModifier: Modifier = Modifier,
+    /**
+     * What the field is for, in the tooltip of an info icon: after the title above, or at the end of the field when the
+     * title is inside the border. Never write it under the field (Ernesto, 14-dic-2026).
+     */
+    info: String? = null,
 ) {
+    val trailingIcon = if (info != null && !(title != null && LocalFieldTitlesAbove.current)) {
+        trailingIcon?.let { icon -> { Row(verticalAlignment = Alignment.CenterVertically) { icon(); InfoTip(info, Modifier.padding(end = MtsTheme.spacing.sm)) } } }
+            ?: { InfoTip(info) }
+    } else {
+        trailingIcon
+    }
     @Composable
     fun Field(fieldLayout: Modifier, fieldLabel: (@Composable () -> Unit)?) = OutlinedTextField(
         value = value,
@@ -207,7 +233,7 @@ fun MtsOutlinedTextField(
     when {
         title == null -> Field(modifier.then(fieldModifier), label)
         LocalFieldTitlesAbove.current -> Column(modifier) {
-            FieldTitle(title, required)
+            FieldTitle(title, required, info = info)
             Field(Modifier.fillMaxWidth().semantics { text = AnnotatedString(title) }.then(fieldModifier), null)
         }
         else -> Field(modifier.then(fieldModifier)) { InsideLabel(title, required) }

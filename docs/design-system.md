@@ -117,6 +117,14 @@ Now:
   `fontWeight` or a literal `.sp` outside the design system. Its short `allowed` list holds the screens projected in
   the room or drawn into a shared image, the charts, the toasts and the fitted texts, each with its reason. There is no
   list of files "to do later". A text never shrinks below the size the user chose (Ernesto, 2026-12-06): a number uses `FitNumber` (one line, never cut), a name `NameText` (two lines, «…» at the end of the second). An icon, a wind or a flag beside a text takes its size with `Dp.withTextScale()`. The number, the wind and the flag of a player go as tags on the top edge of its card with `EdgeTagged`/`EdgeTag` (ui), so the name keeps the whole width.
+- **Explanations**: a text that explains a control, a section or a dialog lives in a tooltip behind an info icon,
+  never in plain view (Ernesto, 2026-12-14: they add noise). Use `InfoTip(text)` (ui, `InfoTip.kt`) beside the thing,
+  `TextWithInfo(text, info)` for a title or label with its icon (the icon drops under the text when a word would break),
+  `MtsDialogTitleWithInfo` for a dialog title, `info =` of `MtsOutlinedTextField`, `SelectField`, `DateField` and
+  `FieldTitle`, `titleAction` of `SectionCard`, and `info` of `StatCard`. The icon opens with a touch, the mouse and the
+  keyboard (focus or Enter). What stays visible: errors, warnings, states, the consequences in a confirmation and the
+  steps of a guide. `ExplanatoryTextConventionTest` (ui, jvmTest) fails on a `Text` of a `*_help`, `*_info`, `*_hint`,
+  `*_explanation`, `*_note`, `*_description` or `*_intro` string outside its short allowed list.
 - **Dividers**: `MtsDivider` between items of a list, `MtsSectionDivider` (with the diamond) between sections; never the Material `HorizontalDivider` (`DesignSystemConventionTest`, no exceptions).
 - **Search**: `MtsSearchBox` (or `AdminSearchField` in the admin app), never an `OutlinedTextField` with a magnifier.
   Its X empties it; it folds into a button only when it does not fit, and then the buttons beside it show only their

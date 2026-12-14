@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_DATES
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_FORMAT
 import com.etologic.mahjongtournamentsuite.presentation.components.SECTION_ORGANIZERS
@@ -548,14 +549,11 @@ fun CreateTournamentDialog(
         isLoading = isLoading,
         state = formState,
         header = {
-            listOf(Res.string.create_intro, Res.string.create_required_note).forEach { note ->
-                Text(
-                    stringResource(note),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = MtsTheme.spacing.xs),
-                )
-            }
+            // What the form does, in a tooltip (Ernesto, 14-dic-2026: no explanatory text on screen).
+            InfoTip(
+                stringResource(Res.string.create_intro) + "\n" + stringResource(Res.string.create_required_note),
+                Modifier.padding(horizontal = MtsTheme.spacing.xs),
+            )
         },
         sections = listOf(
             TournamentFormSection(
@@ -614,7 +612,7 @@ fun CreateTournamentDialog(
                         clearError(CreateField.PLAYERS)
                     },
                 )
-                // One field per line, each with its own help text under it (Ernesto, 30-nov).
+                // One field per line, each with its help in the info icon of its title (Ernesto, 30-nov and 14-dic).
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -632,9 +630,8 @@ fun CreateTournamentDialog(
                             singleLine = true,
                             enabled = !isLoading,
                             isError = CreateField.PLAYERS in fieldErrors,
-                            supportingText = {
-                                Text(fieldErrors[CreateField.PLAYERS] ?: stringResource(Res.string.registration_places_hint))
-                            },
+                            supportingText = fieldErrors[CreateField.PLAYERS]?.let { error -> @Composable { Text(error) } },
+                            info = stringResource(Res.string.registration_places_hint),
                         )
                     } else {
                         OutlinedTextField(
@@ -649,12 +646,8 @@ fun CreateTournamentDialog(
                             singleLine = true,
                             enabled = !isLoading,
                             isError = CreateField.PLAYERS in fieldErrors,
-                            supportingText = {
-                                Text(
-                                    fieldErrors[CreateField.PLAYERS]
-                                        ?: stringResource(Res.string.create_players_hint, TournamentPlayerCountValidator.MIN_PLAYERS),
-                                )
-                            },
+                            supportingText = fieldErrors[CreateField.PLAYERS]?.let { error -> @Composable { Text(error) } },
+                            info = stringResource(Res.string.create_players_hint, TournamentPlayerCountValidator.MIN_PLAYERS),
                         )
                     }
                     OutlinedTextField(
@@ -674,7 +667,8 @@ fun CreateTournamentDialog(
                         singleLine = true,
                         enabled = !isLoading,
                         isError = CreateField.ROUNDS in fieldErrors,
-                        supportingText = { Text(fieldErrors[CreateField.ROUNDS] ?: stringResource(Res.string.rounds_hint)) },
+                        supportingText = fieldErrors[CreateField.ROUNDS]?.let { error -> @Composable { Text(error) } },
+                        info = stringResource(Res.string.rounds_hint),
                     )
                 }
 

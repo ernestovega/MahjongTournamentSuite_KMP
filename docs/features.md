@@ -132,7 +132,7 @@ One page, no tabs (2026-12-09), in this order:
   - **Places**: ring, average place and a chart of the last 10/20/50/all tables, colored by tournament.
   - **Totals**, with a ring of hands won, lost and drawn.
   - **Records**: best table, best hand, streaks, tables without dealing in, chicken hands, highest penalty.
-  - **Best rivals**: the 3 toughest rivals, with a line under the title that explains the criteria (the help of every statistics card is in plain view, not in a tooltip).
+  - **Best rivals**: the 3 toughest rivals, with the criteria in the tooltip of the info icon beside the title (the help of every statistics card is in a tooltip, Ernesto 14-dic-2026).
   - **By round**: place, score, skills and hands of each round.
   - **By tournament**: one card per tournament, with search and a date range.
   - With one tournament chosen, the **Standing** card shows a small chart of the place after each round.

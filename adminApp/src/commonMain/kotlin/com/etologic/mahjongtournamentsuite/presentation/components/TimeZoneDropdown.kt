@@ -69,6 +69,7 @@ fun TimeZoneDropdown(
     required: Boolean = false,
     isError: Boolean = false,
     supportingText: String? = null,
+    info: String? = null,
 ) {
     // A zone name that is not in the list (for example from an old tournament) stays in the menu, so the user can see it.
     val options = remember(value) {
@@ -86,6 +87,7 @@ fun TimeZoneDropdown(
         required = required,
         isError = isError,
         supportingText = supportingText,
+        info = info,
         // Without a selected zone, the menu opens at "UTC". If the list has no "UTC", it opens at the first zone with UTC +0.
         defaultIndex = options.indexOfFirst { it.key == "UTC" }.takeIf { it >= 0 }
             ?: options.indexOfFirst { offsetSeconds(it.key) == 0 }.coerceAtLeast(0),

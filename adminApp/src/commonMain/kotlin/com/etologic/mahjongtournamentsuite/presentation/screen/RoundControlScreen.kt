@@ -78,7 +78,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
-import com.etologic.mahjongtournamentsuite.presentation.components.HelpText
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
@@ -91,6 +91,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
+import com.etologic.mahjongtournamentsuite.presentation.components.TextWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.boldHelpTitles
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullToRefresh
@@ -682,7 +683,11 @@ private fun ClockLinkCard(
     modifier: Modifier,
     onOpen: () -> Unit,
 ) {
-    RoundControlSection(title = stringResource(Res.string.round_control_clock), info = null, modifier = modifier) {
+    RoundControlSection(
+        title = stringResource(Res.string.round_control_clock),
+        info = stringResource(Res.string.round_control_clock_elsewhere, buttonLabel),
+        modifier = modifier,
+    ) {
         ClockTimeRow(state, remaining, finished)
         if (!state.isStarted && startBlockedBy != null) {
             Text(
@@ -700,7 +705,6 @@ private fun ClockLinkCard(
                 textAlign = TextAlign.Center,
             )
         }
-        HelpText(stringResource(Res.string.round_control_clock_elsewhere, buttonLabel), Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             FocusedButton(onClick = onOpen, buttonModifier = Modifier.testTag("round_control_open_clock")) { ButtonText(buttonLabel) }
         }
@@ -886,7 +890,7 @@ private fun TablesCard(
     scrollTo: Int? = null,
     onScrolled: () -> Unit = {},
 ) {
-    RoundControlSection(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth(), infoFirst = true) {
+    RoundControlSection(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth()) {
         when {
             tables == null -> AppLoadingCompact()
             tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables))
@@ -1146,15 +1150,14 @@ private fun SegmentLabel(text: String, minHeight: Int, onHeight: (Int) -> Unit) 
 private const val SEGMENT_MAX_LINES = 3
 
 /**
- * A centered label above its options, and what the options do written under them, always visible (Ernesto,
- * 2026-12-02: no more info icons). The titles of [info] go in bold.
+ * A centered label above its options, with an info icon that explains what the options do (Ernesto, 14-dic-2026:
+ * explanatory texts go in tooltips). The titles of [info] go in bold.
  */
 @Composable
 private fun LabeledModes(label: String, info: String, modifier: Modifier = Modifier, options: @Composable () -> Unit) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.titleSmall)
+        TextWithInfo(label, boldHelpTitles(info), style = MaterialTheme.typography.titleSmall)
         options()
-        HelpText(boldHelpTitles(info), Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
 
@@ -1188,22 +1191,20 @@ private fun ModeRadios(
 }
 
 /**
- * A white card with a centred title. [info], always visible, explains the card at its end, or under the title when
- * [infoFirst]. Its titles go in bold.
+ * A white card with a centred title. [info] explains the card in the tooltip of an info icon right after the title
+ * (Ernesto, 14-dic-2026: explanatory texts go in tooltips). Its titles go in bold.
  */
 @Composable
-private fun RoundControlSection(title: String, info: String?, modifier: Modifier, infoFirst: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+private fun RoundControlSection(title: String, info: String?, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     SectionCard(
         modifier = modifier,
         title = title,
         titleStyle = MaterialTheme.typography.titleLarge,
         centerTitle = true,
         verticalSpacing = 12.dp,
-    ) {
-        if (info != null && infoFirst) HelpText(boldHelpTitles(info), Modifier.fillMaxWidth())
-        content()
-        if (info != null && !infoFirst) HelpText(boldHelpTitles(info), Modifier.fillMaxWidth())
-    }
+        titleAction = info?.let { { InfoTip(boldHelpTitles(it)) } },
+        content = content,
+    )
 }
 
 /** The open tables of the rounds that are over, with the button that opens their review. About the whole tournament. */

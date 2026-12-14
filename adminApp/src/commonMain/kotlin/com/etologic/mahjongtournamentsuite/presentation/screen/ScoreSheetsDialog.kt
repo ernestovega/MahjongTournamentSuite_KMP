@@ -52,10 +52,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ExportFile
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.GongIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.InfoTip
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRow
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
@@ -142,13 +143,13 @@ internal fun ScoreSheetsDialogContent(
     TrackedDialog("CreateScoreSheets") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.score_sheets_title)) },
+            // Explanations go in tooltips (Ernesto, 14-dic-2026: no explanatory text on screen).
+            title = { MtsDialogTitleWithInfo(stringResource(Res.string.score_sheets_title), stringResource(Res.string.score_sheets_info)) },
             text = {
                 Column(
                     modifier = Modifier.dialogVerticalScroll(),
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                 ) {
-                    Text(stringResource(Res.string.score_sheets_info), style = MaterialTheme.typography.bodyMedium)
                     ScoreSheetsOption(
                         title = stringResource(Res.string.score_sheets_blank),
                         info = stringResource(Res.string.score_sheets_blank_info),
@@ -159,11 +160,9 @@ internal fun ScoreSheetsDialogContent(
                     )
                     ScoreSheetsOption(
                         title = stringResource(Res.string.score_sheets_tables),
-                        info = if (sheetCount > 0) {
-                            stringResource(Res.string.score_sheets_tables_info, sheetCount)
-                        } else {
-                            stringResource(Res.string.score_sheets_no_tables)
-                        },
+                        info = if (sheetCount > 0) stringResource(Res.string.score_sheets_tables_info, sheetCount) else null,
+                        // Why the option is off stays in sight: it is a state, not an explanation.
+                        note = if (sheetCount > 0) null else stringResource(Res.string.score_sheets_no_tables),
                         selected = perTable,
                         enabled = sheetCount > 0,
                         onClick = { perTable = true },
@@ -203,18 +202,33 @@ internal fun ScoreSheetsDialogContent(
     }
 }
 
-/** One choice of the sheets: a radio button with its title and, under it, what the PDF has. */
+/**
+ * One choice of the sheets: a radio button with its title and what the PDF has in the info icon. A [note] under the
+ * title says why the choice is off.
+ */
 @Composable
-private fun ScoreSheetsOption(title: String, info: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit, tag: String) {
-    MtsRadioRow(selected = selected, onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) {
-        Column {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun ScoreSheetsOption(
+    title: String,
+    info: String?,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    tag: String,
+    note: String? = null,
+) {
+    // The info icon goes beside the line of the radio button, which is one control.
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        MtsRadioRow(selected = selected, onClick = onClick, enabled = enabled, modifier = Modifier.weight(1f, fill = false).testTag(tag)) {
+            Column {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
+        if (info != null) InfoTip(info, Modifier.padding(start = 4.dp))
     }
 }
 

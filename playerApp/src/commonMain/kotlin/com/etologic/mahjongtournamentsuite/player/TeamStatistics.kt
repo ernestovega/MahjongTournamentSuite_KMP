@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -18,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerStatistics
@@ -125,15 +122,9 @@ internal fun TeamStatisticsTab(
             val memberRounds = members.mapNotNull { slot ->
                 loaded.statistics.players.firstOrNull { it.playerId == slot }?.let { (loaded.names[slot] ?: "-") to it.byRound(roundIds) }
             }
-            TeamRoundsCard(it.byRound(roundIds), memberRounds, places, teamCount, Modifier.fillMaxWidth())
+            // The note on how the team adds up goes in the info icon of the card (Ernesto, 14-dic-2026).
+            TeamRoundsCard(it.byRound(roundIds), memberRounds, places, teamCount, Modifier.fillMaxWidth(), info = stringResource(Res.string.team_statistics_note))
         }
-        Text(
-            stringResource(Res.string.team_statistics_note),
-            Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
         if (combined == null) {
             AppEmptyState(StatisticsIcon, stringResource(Res.string.stats_empty_title), stringResource(Res.string.team_statistics_empty))
         } else {

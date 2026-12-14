@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
@@ -112,11 +113,11 @@ fun TournamentScheduleEditor(
             .appFocusGroup(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(Res.string.tournament_schedule), style = MaterialTheme.typography.titleSmall)
-        Text(
+        TextWithInfo(
+            stringResource(Res.string.tournament_schedule),
             stringResource(Res.string.schedule_format_note),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Start,
         )
 
         if (roundRows.isEmpty()) {
