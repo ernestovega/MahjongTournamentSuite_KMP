@@ -1,22 +1,22 @@
 # Screenshot tests (Roborazzi on the JVM): every screen in phone, tablet and desktop width, light and dark, compared
 # with the reference images in <module>/screenshots/. See docs/screenshot-tests.md.
-# Paused until the release (Ernesto, 2026-11-13): it only runs by hand (Actions > Test · Screenshots > Run workflow).
-# To run it on the pull requests to main, uncomment the trigger below.
+# Since 2026-12-14 (Ernesto) they are out of the daily work: nobody records the references in each task. They run
+# only at night (compare: lists what changed, fails only on errors) and in the gate before production (verify:
+# strict). Before each release to main the references are recorded once, on develop, with Test · Screenshots · Record
+# (screenshots-record.yml), which also makes the store screenshots again and commits the ones whose screens changed.
 name: Test · Screenshots
 
 on:
-  # Every night at 02:52 UTC it compares (Ernesto, 2026-11-24).
+  # Every night at 02:52 UTC it compares (Ernesto, 2026-11-24) and lists the changes; it does not fail on them.
   schedule:
     - cron: "52 2 * * *"
-  # pull_request:
-  #   branches: [main]
   workflow_dispatch:
     inputs:
       mode:
-        description: verify compares with the reference images; record writes new ones (download them from the artifact)
+        description: "compare lists the differences; verify fails on any difference. To record, run Test · Screenshots · Record."
         type: choice
-        options: [verify, record]
-        default: verify
+        options: [compare, verify]
+        default: compare
   # Part of the gate before production (firebase.yml), always verify.
   workflow_call:
     inputs:
@@ -27,11 +27,17 @@ on:
 permissions:
   contents: read
 
+env:
+  MODE: ${{ inputs.mode || 'compare' }}
+  STORE_FORMS: phone,tablet,iphone,ipad
+  STORE_DIRS: docs/play-store/phone docs/play-store/tablet docs/app-store/iphone docs/app-store/ipad
+
 jobs:
+  # verify and compare: the screenshot tests against the committed references.
   screenshots:
-    name: Screenshot tests (${{ inputs.mode || 'verify' }})
+    name: Screenshot tests (${{ inputs.mode || 'compare' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,17 +51,70 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: ${{ inputs.mode == 'record' && 'Record' || 'Verify' }} the screenshots
-        # --continue runs every module even when one fails, so the artifact has all the differences.
-        run: ./gradlew ${{ inputs.mode == 'record' && 'recordRoborazziJvm' || 'verifyRoborazziJvm' }} --continue
+      - name: ${{ env.MODE == 'verify' && 'Verify' || 'Compare' }} the screenshots
+        # --continue runs every module even when one fails, so the artifact has all the differences. compare writes
+        # the differences and fails only when a test fails for another reason (a crash, the UX audit).
+        run: ./gradlew ${{ env.MODE == 'verify' && 'verifyRoborazziJvm' || 'compareRoborazziJvm' }} --continue
+
+      - name: List the screens that changed
+        if: always()
+        run: |
+          changed=$(find . -path '*/build/outputs/roborazzi/*' -name '*_compare.png' -not -path './.git/*' | sort)
+          {
+            echo "## Screens that differ from their reference"
+            if [ -z "$changed" ]; then
+              echo "None."
+            else
+              echo "$(echo "$changed" | wc -l) images. They are recorded again once before each release (Test · Screenshots · Record on develop)."
+              echo
+              echo "$changed" | sed 's|^\./||; s|_compare\.png$||; s|^|- |' | head -300
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the images
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: screenshots-${{ inputs.mode || 'verify' }}
-          # The reference images (new ones in record mode) and, when a verify fails, the actual image and the comparison.
+          name: screenshots-${{ env.MODE }}
+          # The actual image and the comparison of each difference.
           path: |
-            */screenshots/**/*.png
             */build/outputs/roborazzi/**
           if-no-files-found: ignore
+
+  # verify and compare: are the store screenshots of docs/play-store and docs/app-store those of the current screens?
+  # In the gate (verify) a stale one fails: record before the release.
+  store-screenshots:
+    name: Store screenshots up to date
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Make the store screenshots
+        env:
+          MTS_STORE_SCREENSHOTS: "1"
+          MTS_STORE_FORMS: ${{ env.STORE_FORMS }}
+        run: ./gradlew :playerApp:jvmTest --tests '*StoreScreenshotsTest*' --rerun --no-configuration-cache
+
+      - name: Compare them with the committed ones
+        run: |
+          pip install --quiet pillow
+          echo "## Store screenshots" >> "$GITHUB_STEP_SUMMARY"
+          if python3 scripts/screenshots-changed.py --check --summary "$GITHUB_STEP_SUMMARY" $STORE_DIRS; then
+            exit 0
+          fi
+          echo "They are made again by Test · Screenshots · Record on develop, before the release." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$MODE" = verify ]; then
+            echo "::error::The store screenshots are stale: run Test · Screenshots · Record on develop before the release."
+            exit 1
+          fi
+          echo "::warning::Some store screenshots are stale (recorded again before the release)."

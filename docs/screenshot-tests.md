@@ -81,19 +81,42 @@ workflow). On a Mac, `recordRoborazziJvm` is fine to look at the screens, but do
 ## Commands
 
 ```bash
-./gradlew verifyRoborazziJvm   # compare with the reference images (every module)
-./gradlew recordRoborazziJvm   # write the reference images again
+./gradlew verifyRoborazziJvm   # compare with the reference images (every module), fail on a difference
+./gradlew compareRoborazziJvm  # compare and write the differences, without failing on them
+./gradlew recordRoborazziJvm   # write the reference images again (only the release recording does it, see above)
 ./gradlew :adminApp:recordRoborazziJvm --tests '*TournamentsScreenshotTest'   # one test
 ```
 
 A plain `jvmTest` draws the screens but compares nothing. When a verify fails, `build/outputs/roborazzi/` of the module
 has the actual image (`*_actual.png`) and the comparison (`*_compare.png`).
 
+## When they run and when to record (Ernesto, 2026-12-14)
+
+The screenshot tests are out of the daily work: they compared every task with references that nobody reviewed, and a
+wanted change made them fail. So:
+
+- **In a task, never record the references** and never fix a screenshot difference. A plain `jvmTest` draws the screens
+  and still runs the UX audit, which does fail on new findings. Keep sending the owner before/after pictures of a visual
+  change: that is how the owner reviews it.
+- **Every night** `screenshots.yml` compares (`compareRoborazziJvm`): its summary lists the screens that differ from
+  their reference and whether the store screenshots are stale. Differences do not make it red; a crash or the UX audit does.
+- **Before each release to main, once**: run Actions > **Test · Screenshots · Record** > Run workflow on `develop`
+  (`screenshots-record.yml`). It records every reference and makes the store screenshots again (`StoreScreenshotsTest`:
+  Google Play phone and tablet, App Store iPhone and iPad), keeps only the images whose pixels changed
+  (`scripts/screenshots-changed.py`), commits them to `develop` and lists in its summary the stores that need an upload:
+  Google Play (Deploy · Production by hand on main with *store_listing*), the App Store (Publish · App Store listing) and
+  the Microsoft Store (by hand in Partner Center, the tablet images of `docs/play-store/tablet/`). Look at the changed
+  screens in its summary or in the gallery, then merge `develop` into `main`.
+- **The gate before production** (`firebase.yml`) runs `screenshots.yml` in `verify`: a reference or a store screenshot
+  that does not match the current screens stops the release. If it fails, the record above was skipped or something
+  changed after it: record again on `develop` and merge again.
+
 ## GitHub Actions
 
-`.github/workflows/screenshots.yml` runs by hand (Actions > Test · Screenshots > Run workflow), with `verify` or
-`record`. It uploads the images as an artifact. The trigger on the pull requests to main is commented out until the
-release.
+- `.github/workflows/screenshots.yml` (Test · Screenshots): every night in `compare`, in the gate in `verify`, and by hand
+  with either. Job **Screenshot tests** compares the references and uploads the differences as an artifact; job
+  **Store screenshots up to date** makes the store screenshots and compares them with the committed ones.
+- `.github/workflows/screenshots-record.yml` (Test · Screenshots · Record): the recording before a release, above.
 
 The images of main, their history and comparisons are on a web page: docs/screenshot-gallery.md.
 

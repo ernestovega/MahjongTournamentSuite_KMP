@@ -50,7 +50,7 @@ schedules that most repositories put there hours late (in December 2026 about 14
 | Time | Workflow | What |
 |---|---|---|
 | 02:37 | Deploy · Production | The five checks of **Build and test**, and **Test coverage**: it measures the coverage again and shows the table of tests per part of the code in the summary of the run (`scripts/test-coverage.py --measure`). Nothing is deployed. |
-| 02:52 | Test · Screenshots | Compares every screen with its reference image. |
+| 02:52 | Test · Screenshots | Compares every screen with its reference image and the store screenshots with the current screens, and lists the differences in the summary. Differences do not fail it (the references are recorded once before each release, see [screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)); a crash or the UX audit does. |
 | 03:07 | Test · UI (emulators) | The instrumented UI tests of both parts on the GitHub emulators. |
 | 03:22 (Sundays only) | Test · Game day · Auto | Weekly, because it costs money. Deploys `develop` to staging and plays a tournament: `small` on even weeks of the year, `corners` on odd weeks. |
 | 03:37 | Test · Web E2E | The Player web app in Chromium (Playwright) against the local test backend. See [e2e/web/README.md](../e2e/web/README.md). |
@@ -72,6 +72,11 @@ push to `main`, and each run started by hand on `main`:
 2. deploys `main` to staging (**Deploy to staging first**, the deploy job of `staging.yml`);
 3. plays a small game day on that staging (**Game day in staging**, `scenario.yml` with `small`, about an hour);
 4. deploys to production, and on a run by hand publishes to Google Play, only when all of that passed.
+
+Before merging `develop` into `main`, run **Test · Screenshots · Record** on `develop` once: it records the references
+of the screenshot tests and the store screenshots that changed, and commits them (see
+[screenshot-tests.md](screenshot-tests.md#when-they-run-and-when-to-record-ernesto-2026-12-14)). Without it the
+screenshots of the gate fail.
 
 Anything that fails stops the run, and production keeps the version it had. A run takes about three hours. After a
 deploy that passed, **Check · Production benchmark** runs against production by itself.
