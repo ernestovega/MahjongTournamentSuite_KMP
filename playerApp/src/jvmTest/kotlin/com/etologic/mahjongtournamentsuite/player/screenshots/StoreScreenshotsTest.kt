@@ -24,6 +24,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -365,7 +366,9 @@ class StoreScreenshotsTest {
 
     /** Waits for the start screen with the marks of the own tournaments, then opens the tab [key] (none when null). */
     private fun ComposeUiTest.openStartTab(key: String?) {
-        waitForText(playerText("tournament_mark_plays").uppercase())
+        // The mark is a corner ribbon now: it draws its text and says it only as a content description.
+        val mark = playerText("tournament_mark_plays")
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithContentDescription(mark, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
         if (key == null) return
         clickTab(playerText(key))
     }
