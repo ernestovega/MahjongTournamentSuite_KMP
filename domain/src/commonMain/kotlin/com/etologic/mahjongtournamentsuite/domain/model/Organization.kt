@@ -58,3 +58,6 @@ data class OrganizationDraft(
     /** Its web site; an empty text removes it. */
     val website: String = "",
 )
+
+/** A web site as people write it: "mahjongmadrid.com" for "https://www.mahjongmadrid.com/". */
+fun websiteLabel(url: String): String = url.trim().replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").removePrefix("www.").trimEnd('/')

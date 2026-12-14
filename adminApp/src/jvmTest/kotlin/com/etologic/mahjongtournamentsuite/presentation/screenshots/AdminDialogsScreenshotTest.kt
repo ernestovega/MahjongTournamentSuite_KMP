@@ -96,11 +96,11 @@ import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.screenshots.dialogVariants
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData
 import com.etologic.mahjongtournamentsuite.screenshots.fake.ScreenshotData.ONGOING
-import kotlin.test.Test
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.reg_draw_calculating
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import kotlin.test.Test
 
 /** Every dialog of the admin app, on a phone and on a desktop, light and dark. */
 private const val QR_SITE = "https://mts.mahjongmadrid.com"
@@ -586,14 +586,17 @@ class AdminDialogsScreenshotTest {
         val madrid = ScreenshotData.organizations.first()
         val countryNameOf = rememberCountryNames()
         val inMadrid = listOf(madrid.id)
-        val admin = ManagedUser(
-            "club-admin-1", "maria@example.test", "María del Carmen Fernández-Villaverde de la Torre", GlobalUserRole.CLUB_ADMIN, false,
-            emptyList(), roles = setOf(GlobalUserRole.CLUB_ADMIN), adminOrganizations = setOf(madrid.id),
+        fun clubAdmin(uid: String, email: String, alias: String) = ManagedUser(
+            uid = uid,
+            email = email,
+            alias = alias,
+            role = GlobalUserRole.CLUB_ADMIN,
+            disabled = false,
+            tournamentAssignments = emptyList(),
+            adminOrganizations = setOf(madrid.id),
         )
-        val secondAdmin = ManagedUser(
-            "club-admin-2", "victor@example.test", "Víctor", GlobalUserRole.CLUB_ADMIN, false, emptyList(),
-            roles = setOf(GlobalUserRole.CLUB_ADMIN), adminOrganizations = setOf(madrid.id),
-        )
+        val admin = clubAdmin("club-admin-1", "maria@example.test", "María del Carmen Fernández-Villaverde de la Torre")
+        val secondAdmin = clubAdmin("club-admin-2", "victor@example.test", "Víctor")
         val editor = ScreenshotData.users[1].copy(tournamentAssignments = listOf(TournamentAssignment(ONGOING, "Madrid Open 2026", inMadrid)))
         OrganizationDetailPage(
             organization = madrid,

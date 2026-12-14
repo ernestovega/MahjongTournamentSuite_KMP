@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -27,14 +31,18 @@ import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
+import com.etologic.mahjongtournamentsuite.domain.model.websiteLabel
+import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.OrganizationLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfilePhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -50,6 +58,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The test tag of the EDIT button of the page of an organization. */
 internal const val ORGANIZATION_DETAIL_EDIT_TAG = "organizationDetailEdit"
+
+/** The test tag of the web site of the page of an organization. */
+internal const val ORGANIZATION_DETAIL_WEBSITE_TAG = "organizationDetailWebsite"
 
 /** An editor of the tournaments of an organization, with those tournaments. */
 internal data class OrganizationEditor(val user: ManagedUser, val tournaments: List<TournamentAssignment>)
@@ -178,6 +189,15 @@ private fun OrganizationHeader(organization: Organization, details: String) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+            }
+        }
+        // Its web site, as its address without "https://" and "www.", opens in the browser, as in the Player.
+        if (organization.website.isNotBlank()) {
+            val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
+            FocusedTextButton(onClick = { openWebsite(organization.website) }, modifier = Modifier.testTag(ORGANIZATION_DETAIL_WEBSITE_TAG)) {
+                Icon(Icons.Default.Language, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+                Spacer(Modifier.width(6.dp))
+                ButtonText(websiteLabel(organization.website), fontFamily = FontFamily.Default)
             }
         }
     }

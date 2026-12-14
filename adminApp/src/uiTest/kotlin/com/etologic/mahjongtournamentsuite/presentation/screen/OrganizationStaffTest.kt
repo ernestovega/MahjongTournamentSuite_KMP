@@ -9,8 +9,14 @@ import kotlin.test.assertEquals
 
 /** Who and what the page of an organization lists. */
 class OrganizationStaffTest {
-    private fun user(uid: String, alias: String, role: GlobalUserRole, orgs: Set<String> = emptySet(), assignments: List<TournamentAssignment> = emptyList(), email: String = "$uid@test", emailHidden: Boolean = false) =
-        ManagedUser(uid, email, alias, role, false, assignments, roles = setOf(role), adminOrganizations = orgs, emailHidden = emailHidden)
+    private fun user(
+        uid: String,
+        alias: String,
+        role: GlobalUserRole,
+        orgs: Set<String> = emptySet(),
+        assignments: List<TournamentAssignment> = emptyList(),
+        emailHidden: Boolean = false,
+    ) = ManagedUser(uid, "$uid@test", alias, role, false, assignments, roles = setOf(role), adminOrganizations = orgs, emailHidden = emailHidden)
 
     @Test
     fun adminsAndEditorsAreSortedByNameAndAnAdminIsNotAlsoAnEditor() {

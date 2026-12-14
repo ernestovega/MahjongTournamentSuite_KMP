@@ -262,8 +262,12 @@ class OrganizationsScreenUiTest {
         val users = listOf(
             ManagedUser("u-ana", "ana@test", "Ana Admin", GlobalUserRole.CLUB_ADMIN, false, emptyList(), adminOrganizations = setOf("club")),
             ManagedUser(
-                "u-eva", "eva@test", "Eva Editor", GlobalUserRole.EDITOR, false,
-                listOf(TournamentAssignment("t-open", "Paris Open", listOf("club")), TournamentAssignment("t-other", "Other Cup", listOf("fed"))),
+                uid = "u-eva",
+                email = "eva@test",
+                alias = "Eva Editor",
+                role = GlobalUserRole.EDITOR,
+                disabled = false,
+                tournamentAssignments = listOf(TournamentAssignment("t-open", "Paris Open", listOf("club")), TournamentAssignment("t-other", "Other Cup", listOf("fed"))),
             ),
             ManagedUser("u-fed", "fed@test", "Fede Admin", GlobalUserRole.CLUB_ADMIN, false, emptyList(), adminOrganizations = setOf("fed")),
         )
