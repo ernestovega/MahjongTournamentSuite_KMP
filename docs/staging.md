@@ -49,7 +49,7 @@ production data.
 - Action `cleanup-preview` / `cleanup`: lists / deletes the accounts and tournaments that game days and tests left, so
   the EMA numbers are free to link again (`firebase/functions/src/scripts/cleanupTestData.ts`). It keeps the EMA
   registry, the testers (by EMA number), the staging admin and its bot accounts, the store testers and the tournaments
-  listed in the script. `cleanup` exports Firestore to `gs://<project>.firebasestorage.app/backups/` first. The same
+  listed in the script. `cleanup` exports Firestore to `gs://<project>-backups` (EU) first. The same
   script with `--target=prod` cleans only tournaments of production (legacy-* always stay); it runs on the Mac.
 
 ## The Android app
