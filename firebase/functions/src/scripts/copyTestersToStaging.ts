@@ -9,7 +9,7 @@ import { bumpGlobalDataVersion } from "../services/dataVersionsService";
 import { setAccountEmaId } from "../services/playerAccountsService";
 import { createUserProfile, setGlobalUserRole } from "../services/usersService";
 import { SCRIPT_TARGETS } from "./scriptTarget";
-import { runScript } from "./scriptRun";
+import { runScript, type ScriptSummary } from "./scriptRun";
 import { TESTER_EMA_IDS } from "./testers";
 
 /**
@@ -22,16 +22,39 @@ import { TESTER_EMA_IDS } from "./testers";
  * Run it as an owner of both projects, from firebase/functions:
  *   npm run build && node lib/scripts/copyTestersToStaging.js --target=staging           (preview)
  *   npm run build && node lib/scripts/copyTestersToStaging.js --target=staging --apply   (write)
+ * --find="first last" only looks for a person in the EMA registry of production, with the account of each match, to
+ * add a new tester to testers.ts and to TESTER_ACCOUNTS of seedTestTournaments.ts.
  */
 const applyChanges = process.argv.includes("--apply");
+const find = process.argv.find((arg) => arg.startsWith("--find="))?.slice("--find=".length).trim() ?? "";
 
-runScript("copyTestersToStaging", async () => {
+/** Lower case and without accents, to compare names. */
+function plain(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+runScript("copyTestersToStaging", async (): Promise<ScriptSummary> => {
   if (scriptTarget.target !== "staging") throw new Error("copyTestersToStaging writes only to --target=staging.");
   const prod = initializeApp({ projectId: SCRIPT_TARGETS.prod }, "production");
   const prodAuth = getAuth(prod);
   const prodDb = getFirestore(prod);
   const mode = applyChanges ? "" : " (preview)";
   let changed = 0;
+
+  if (find !== "") {
+    const words = plain(find).split(/\s+/).filter((word) => word !== "");
+    const registry = await prodDb.collection("emaPlayerRegistry").select("firstName", "lastName", "country").get();
+    const matches = registry.docs.filter((doc) => {
+      const name = plain(`${doc.get("firstName") ?? ""} ${doc.get("lastName") ?? ""}`);
+      return words.every((word) => name.includes(word));
+    });
+    console.log(`Players of production that match "${find}": ${matches.length}.`);
+    for (const doc of matches) {
+      const uid = String((await prodDb.doc(`emaIdIndex/${doc.id}`).get()).get("uid") ?? "");
+      console.log(`  ${doc.id} | ${doc.get("firstName")} ${doc.get("lastName")} | ${doc.get("country")} | account ${uid || "none"}`);
+    }
+    return { matches: matches.length };
+  }
 
   for (const emaId of TESTER_EMA_IDS) {
     const prodUid = String((await prodDb.doc(`emaIdIndex/${emaId}`).get()).get("uid") ?? "");
