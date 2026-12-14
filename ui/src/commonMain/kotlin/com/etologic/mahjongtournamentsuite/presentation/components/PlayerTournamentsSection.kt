@@ -211,7 +211,8 @@ fun PlayerTournamentsSection(
                     val columns = ((maxWidth + gap) / (TOURNAMENT_BLOCK_MIN_WIDTH + gap)).toInt().coerceIn(1, minOf(2, blocks.size))
                     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                         blocks.chunked(columns).forEachIndexed { index, row ->
-                            if (index > 0) MtsDivider()
+                            // The rows of charts are sections of the card: the line with the diamond (Ernesto, 2026-12-14).
+                            if (index > 0) MtsSectionDivider()
                             Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Top) {
                                 // A row with a single block, as the last row, uses the full width.
                                 row.forEach { block -> block(Modifier.weight(1f)) }

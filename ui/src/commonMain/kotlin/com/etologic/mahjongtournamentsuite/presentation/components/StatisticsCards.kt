@@ -178,7 +178,8 @@ fun StatCard(
                 }
                 AnimatedVisibility(expanded) {
                     Column(
-                        Modifier.padding(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, bottom = MtsTheme.spacing.lg),
+                        // The same room above the first row as between the rows, so it does not stick to the title (Ernesto, 2026-12-14).
+                        Modifier.padding(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, top = 12.dp, bottom = MtsTheme.spacing.lg),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (info != null) CardHelp(info)
