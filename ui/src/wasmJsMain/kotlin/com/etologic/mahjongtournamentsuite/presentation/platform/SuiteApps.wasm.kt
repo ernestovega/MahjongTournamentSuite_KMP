@@ -4,15 +4,40 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import kotlinx.browser.window
 
-/** Where each application lives on the site. */
-private fun SuiteApp.path(): String = when (this) {
-    SuiteApp.PLAYER -> "/"
-    SuiteApp.ADMIN -> "/admin/"
+private external fun encodeURIComponent(value: String): String
+
+/**
+ * Where each application lives on the site. With a [tournamentId] the address carries `?open=<id>`, which the other
+ * app reads when it starts ([handoffFromUrl]) to open that tournament over the screens it had.
+ */
+private fun SuiteApp.path(tournamentId: String?): String {
+    val base = when (this) {
+        SuiteApp.PLAYER -> "/"
+        SuiteApp.ADMIN -> "/admin/"
+    }
+    return if (tournamentId == null) base else base + "?$OPEN_PARAMETER=" + encodeURIComponent(tournamentId)
+}
+
+private const val OPEN_PARAMETER = "open"
+
+private external fun decodeURIComponent(value: String): String
+
+/**
+ * Reads the `?open=<id>` of a switch from the other app into [SuiteAppHandoff] for [app], and takes it out of the
+ * address, so a refresh does not open the tournament again. Each web entry point calls it before it shows its app.
+ */
+fun handoffFromUrl(app: SuiteApp) {
+    val parameters = window.location.search.removePrefix("?").split('&').filter { it.isNotBlank() }
+    val open = parameters.firstOrNull { it.startsWith("$OPEN_PARAMETER=") } ?: return
+    val rest = parameters - open
+    val search = if (rest.isEmpty()) "" else rest.joinToString("&", prefix = "?")
+    window.history.replaceState(null, "", window.location.pathname + search + window.location.hash)
+    decodeURIComponent(open.substringAfter('=')).takeIf { it.isNotBlank() }?.let { SuiteAppHandoff.request(app, it) }
 }
 
 @Composable
 actual fun rememberAppSwitcher(): ((SuiteApp) -> Unit)? = remember {
-    { app -> window.location.assign(app.path()) }
+    { app -> window.location.assign(app.path(SuiteAppHandoff.take(app))) }
 }
 
 actual fun leaveAdminForPlayerApp(signIn: Boolean): Boolean {

@@ -37,9 +37,13 @@ import com.etologic.mahjongtournamentsuite.presentation.di.AppKoin
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.ProvideAppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.navigation.BrowserHistory
+import com.etologic.mahjongtournamentsuite.presentation.navigation.SuiteAppHandoffEffect
+import com.etologic.mahjongtournamentsuite.presentation.navigation.holdsList
+import com.etologic.mahjongtournamentsuite.presentation.navigation.showTournamentOverList
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.ScrollPositionStore
 import com.etologic.mahjongtournamentsuite.presentation.platform.SessionStateStorage
+import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.ConsentGate
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackPreferenceChanges
@@ -217,6 +221,10 @@ private fun PlayerNavigation(
         }
         // On the web the back and forward of the browser move through the screens like the back of the app.
         BrowserHistory(navController)
+        // The button of a tournament in the admin app opens the same tournament here (Ernesto, 2026-12-14).
+        SuiteAppHandoffEffect(SuiteApp.PLAYER, navController, ready = { it.holdsList<TournamentsRoute>() }) { id ->
+            navController.showTournamentOverList<TournamentsRoute, TournamentRoute>(TournamentRoute(id)) { it.tournamentId }
+        }
         // Over every screen: the table of the player when a round of the player starts soon or is in play.
         MyTableReminder(navController, sessionStorage)
         // One time, when the app shows a language that was translated with AI.

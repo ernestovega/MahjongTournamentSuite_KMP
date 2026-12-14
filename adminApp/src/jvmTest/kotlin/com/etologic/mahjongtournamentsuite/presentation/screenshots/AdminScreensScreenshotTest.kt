@@ -127,6 +127,16 @@ class AdminScreensScreenshotTest {
     @Test
     fun tournament() = adminScreenshots("tournament", ready = { waitForText("Madrid Open 2026") }) { nav -> TournamentScreen(nav, ONGOING) }
 
+    /** Where the platform can switch apps: the button to the player app stays in the top bar, also on a phone (Ernesto, 2026-12-14). */
+    @Test
+    fun tournamentPlayerSwitch() = adminScreenshots(
+        "tournament-player-switch",
+        variants = listOf(Variant(ScreenSize.Desktop, false), Variant(ScreenSize.Phone, false), Variant(ScreenSize.Phone, true)) + phoneWithLargeText,
+        ready = { waitForText("Madrid Open 2026") },
+    ) { nav ->
+        CompositionLocalProvider(LocalSuiteAppSwitcher provides {}) { TournamentScreen(nav, ONGOING) }
+    }
+
     /** Round control unfolded between the round picker and the tables (Ernesto, 2026-11-30). */
     @Test
     fun tournamentRoundControl() = adminScreenshots("tournament-round-control", ready = { waitForText("Madrid Open 2026") }) { nav ->

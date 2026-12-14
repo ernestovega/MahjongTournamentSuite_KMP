@@ -122,6 +122,12 @@ fun AppScaffold(
      */
     rootLeadingActions: @Composable (() -> Unit)? = null,
     /**
+     * Buttons that never go into a menu, such as the switch to the other app inside a tournament (Ernesto,
+     * 2026-12-14): left of the title after the other buttons, and on a narrow screen as icons right of the title,
+     * before the three-dots menu.
+     */
+    pinnedActions: @Composable (() -> Unit)? = null,
+    /**
      * Right of the title. On a narrow screen they go into the three-dots menu. Pass null, never an empty lambda,
      * when the screen or the role of the user has no buttons here: an empty lambda shows a menu that opens nothing.
      */
@@ -202,6 +208,11 @@ fun AppScaffold(
                                         rootLeadingActions()
                                     }
                                 }
+                                if (pinnedActions != null) {
+                                    CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {
+                                        pinnedActions()
+                                    }
+                                }
                             }
                         }
 
@@ -275,6 +286,11 @@ fun AppScaffold(
                                             }
                                         },
                                         actions = {
+                                            if (pinnedActions != null) {
+                                                CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {
+                                                    pinnedActions()
+                                                }
+                                            }
                                             if (hasMenuButtons || titleActionInMenu) {
                                                 TopBarOverflowMenu(isLoading) {
                                                     if (hasBack) leftButtons?.invoke()

@@ -82,8 +82,19 @@ class AccountActions(
         me = if (signedIn == true) session.cachedProfile() else null
     }
 
+    /**
+     * The button to the admin app, for admins and editors, apart from [Buttons] so that a tournament keeps it in sight
+     * also on a phone (Ernesto, 2026-12-14). With a [tournamentId] the admin app opens that tournament.
+     */
     @Composable
-    fun Buttons() {
+    fun AppSwitchButton(tournamentId: String? = null) {
+        LaunchedEffect(Unit) { loadSession() }
+        if (canManage) SuiteAppSwitchButton(SuiteApp.ADMIN, tournamentId)
+    }
+
+    /** The profile, or Sign in without an account, and the button to the admin app unless [withAppSwitch] is false. */
+    @Composable
+    fun Buttons(withAppSwitch: Boolean = true) {
         LaunchedEffect(Unit) { loadSession() }
         when (signedIn) {
             null -> Unit
@@ -103,7 +114,7 @@ class AccountActions(
                         labeledInMenus = false,
                     )
                 }
-                if (canManage) SuiteAppSwitchButton(SuiteApp.ADMIN)
+                if (withAppSwitch && canManage) SuiteAppSwitchButton(SuiteApp.ADMIN)
             }
             false -> {
                 // From a tablet up the guest reads «Sign in», not only an arrow; on a phone the bar has room for the icon
