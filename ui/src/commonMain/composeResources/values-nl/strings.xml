@@ -43,7 +43,6 @@
     <string name="profile_ema_number_info">Alleen een beheerder kan het EMA-nummer wijzigen.\nDat gebeurt in het scherm voor gebruikersbeheer.</string>
     <string name="profile_ema_number_none">Geen EMA-nummer</string>
     <string name="profile_ema_change">EMA-nummer wijzigen</string>
-    <string name="profile_ema_change_info">Als superbeheerder kun je je eigen EMA-nummer wijzigen. Zoek je naam of je nummer en kies het.</string>
     <string name="profile_ema_no_matches">Geen EMA-speler gevonden</string>
     <string name="profile_ema_used_by">Gebruikt door %1$s</string>
     <string name="profile_ema_current">Je huidige EMA-nummer</string>

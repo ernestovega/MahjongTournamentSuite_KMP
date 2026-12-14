@@ -44,7 +44,6 @@
     <string name="profile_ema_number_info">Solo un amministratore può cambiare il numero EMA.\nLo fa nella schermata di gestione degli utenti.</string>
     <string name="profile_ema_number_none">Nessun numero EMA</string>
     <string name="profile_ema_change">Cambia numero EMA</string>
-    <string name="profile_ema_change_info">Come super amministratore puoi cambiare il tuo numero EMA. Cerca il tuo nome o il tuo numero e sceglilo.</string>
     <string name="profile_ema_no_matches">Nessun giocatore EMA corrisponde</string>
     <string name="profile_ema_used_by">Usato da %1$s</string>
     <string name="profile_ema_current">Il tuo numero EMA attuale</string>

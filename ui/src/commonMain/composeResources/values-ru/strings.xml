@@ -43,7 +43,6 @@
     <string name="profile_ema_number_info">Изменить номер EMA может только администратор.\nОн делает это на экране управления пользователями.</string>
     <string name="profile_ema_number_none">Нет номера EMA</string>
     <string name="profile_ema_change">Изменить номер EMA</string>
-    <string name="profile_ema_change_info">Как суперадминистратор вы можете изменить свой номер EMA. Найдите своё имя или номер и выберите его.</string>
     <string name="profile_ema_no_matches">Нет подходящих игроков EMA</string>
     <string name="profile_ema_used_by">Используется: %1$s</string>
     <string name="profile_ema_current">Ваш текущий номер EMA</string>

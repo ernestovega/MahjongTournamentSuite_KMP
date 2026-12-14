@@ -43,7 +43,6 @@
     <string name="profile_ema_number_info">Nur ein Administrator kann die EMA-Nummer ändern.\nEr macht das in der Benutzerverwaltung.</string>
     <string name="profile_ema_number_none">Keine EMA-Nummer</string>
     <string name="profile_ema_change">EMA-Nummer ändern</string>
-    <string name="profile_ema_change_info">Als Super-Admin kannst du deine eigene EMA-Nummer ändern. Suche deinen Namen oder deine Nummer und wähle sie aus.</string>
     <string name="profile_ema_no_matches">Kein EMA-Spieler passt</string>
     <string name="profile_ema_used_by">Verwendet von %1$s</string>
     <string name="profile_ema_current">Deine aktuelle EMA-Nummer</string>
