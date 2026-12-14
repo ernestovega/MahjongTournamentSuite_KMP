@@ -51,6 +51,10 @@ production data.
   registry, the testers (by EMA number), the staging admin and its bot accounts, the store testers and the tournaments
   listed in the script. `cleanup` exports Firestore to `gs://<project>-backups` (EU) first. The same
   script with `--target=prod` cleans only tournaments of production (legacy-* always stay); it runs on the Mac.
+- Every game day (and the action `cleanup-game-days`) first removes the game days and calibrations older than 24 h and
+  the accounts of all but the 3 newest game days (`cleanup:test-data -- --game-days`), so staging does not fill up again.
+- `npm run copy:testers-to-staging -- --target=staging [--apply]` (as an owner of both projects) gives each tester of
+  `scripts/testers.ts` its production account in staging, with its EMA number. It sends no email.
 
 ## The Android app
 

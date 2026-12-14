@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "deploy: publish the branch (develop or main) on staging. seed: admin account, countries and the EMA players of the rehearsal. tournaments: the tournaments of the production seed (seed:tournaments --set=production) and the statistics. android: build the staging APK. cleanup-preview / cleanup: lists / deletes the test accounts and tournaments (cleanup:test-data, Firestore exported first)."
+        description: "deploy: publish the branch (develop or main) on staging. seed: admin account, countries and the EMA players of the rehearsal. tournaments: the tournaments of the production seed (seed:tournaments --set=production) and the statistics. android: build the staging APK. cleanup-preview / cleanup: lists / deletes the test accounts and tournaments (cleanup:test-data, Firestore exported first). cleanup-game-days: what every game day removes before it plans (earlier game days)."
         type: choice
-        options: [deploy, seed, tournaments, android, cleanup-preview, cleanup]
+        options: [deploy, seed, tournaments, android, cleanup-preview, cleanup, cleanup-game-days]
         default: deploy
   # The Game day deploys its branch here before it plays, so the app and the backend of the test are the same commit.
   workflow_call:
@@ -291,7 +291,7 @@ jobs:
   # cleanup exports the whole Firestore database to the bucket <project>-backups (EU) first, and deletes nothing if the export fails.
   cleanup:
     name: Clean the test data of staging
-    if: (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && (inputs.action == 'cleanup-preview' || inputs.action == 'cleanup')
+    if: (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && (inputs.action == 'cleanup-preview' || inputs.action == 'cleanup' || inputs.action == 'cleanup-game-days')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -338,8 +338,12 @@ jobs:
           STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
         run: |
           export EMA_FIREBASE_STORAGE_BUCKET="$STAGING.firebasestorage.app"
-          if [ "${{ inputs.action }}" = "cleanup" ]; then apply=--apply; else apply=; fi
-          npm run cleanup:test-data -- --target=staging $apply
+          case "${{ inputs.action }}" in
+            cleanup) mode=--apply ;;
+            cleanup-game-days) mode="--game-days --apply" ;;
+            *) mode= ;;
+          esac
+          npm run cleanup:test-data -- --target=staging $mode
 
   # The staging Android app (build type `staging`), as a downloadable APK, on every push to develop and by hand. It may
   # run on any branch: it touches no project.
