@@ -205,7 +205,7 @@ internal fun TableResultsCard(
                 // The number goes on the left of the name, as in the player app, so the name does not need a line
                 // more for it (Ernesto, 2026-12-14). On a phone the name can take two lines.
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) MtsTheme.spacing.xs else MtsTheme.spacing.sm, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
