@@ -235,8 +235,10 @@ Apply these rules to every new or changed dialog:
 ## One Card, One Notice, One Bold
 
 - Every card is an `MtsCard` with an `MtsCardStyle` (`Raised`, `Flat`, `Inset`, `Outlined`, `Plain`, `Tile`); every
-  notice or banner is an `MtsNotice`. A `Raised` card inside another card takes the page color by itself
-  (`LocalMtsCardColor`), so its tile edges show: never give it the color of the card around. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
+  notice or banner is an `MtsNotice`. In dark mode a `Raised` card inside another card takes the page color by
+  itself (`LocalMtsCardColor`), so its tile edges show: never give it the color of the card around. In light mode it
+  stays white. Never put a scroll inside another scroll in the same direction: show the content whole, or move a long
+  list to a dialog behind a button. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
   corners of a card outside `designsystem`.
 - A text that stands out uses `style = <type scale>.emphasized()` (or `emphasizedIf`), never its own `fontWeight`.
   Text sizes come from the type scale, never a literal `.sp`.
