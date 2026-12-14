@@ -469,6 +469,7 @@ internal fun OrganizationsContent(
             onSave = { draft -> save(current, draft) },
             onDelete = current.organization?.takeIf { it.canDelete }?.let { organization -> { deleting = organization } },
             onError = { error = it },
+            isSuperAdmin = access?.isSuperAdmin == true,
             resolvePlaceLink = presenter::resolvePlaceLink,
         )
     }
@@ -592,6 +593,8 @@ internal fun OrganizationEditorDialog(
     /** Null when the viewer may not delete it. */
     onDelete: (() -> Unit)?,
     onError: (UiText) -> Unit,
+    /** The data section (the id and the delete) shows only to a super admin (Ernesto, 14-dic-2026). */
+    isSuperAdmin: Boolean = false,
     resolvePlaceLink: suspend (String) -> AppResult<ResolvedVenueLink> = { AppResult.Failure(AppError.Unexpected("No place reader")) },
 ) {
     var name by remember(organization) { mutableStateOf(organization?.name.orEmpty()) }
@@ -846,7 +849,8 @@ internal fun OrganizationEditorDialog(
                 )
             }
             // An organization that exists shows its id, and the delete when the viewer may delete it, as a tournament.
-            if (organization != null) {
+            // Only a super admin sees this section (Ernesto, 14-dic-2026).
+            if (organization != null && isSuperAdmin) {
                 add(
                     TournamentFormSection(
                         key = ORGANIZATION_SECTION_DATA,

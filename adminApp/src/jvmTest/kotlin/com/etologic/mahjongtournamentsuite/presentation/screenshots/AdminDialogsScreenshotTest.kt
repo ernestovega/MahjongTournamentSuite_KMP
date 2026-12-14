@@ -578,7 +578,7 @@ class AdminDialogsScreenshotTest {
 
     @Test
     fun organizationEdit() = dialog("organization-edit") {
-        OrganizationEditorDialog(organization = ScreenshotData.organizations.first(), saving = false, onDismiss = {}, onSave = {}, onDelete = {}, onError = {})
+        OrganizationEditorDialog(organization = ScreenshotData.organizations.first(), saving = false, onDismiss = {}, onSave = {}, onDelete = {}, onError = {}, isSuperAdmin = true)
     }
 
     @Test
