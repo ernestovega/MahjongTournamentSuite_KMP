@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +42,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
@@ -208,10 +210,19 @@ private fun OrganizationHeader(organization: Organization, details: String) {
  * cards and the rows.
  */
 @Composable
-internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier, small: Boolean = false) {
+internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier, small: Boolean = false, outlined: Boolean = false) {
     val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
     // A long address breaks after a dot or a slash, not in the middle of a word.
     val label = websiteLabel(url).replace(".", ".\u200B").replace("/", "/\u200B")
+    if (outlined) {
+        // In the rows of a phone, a small outlined WEBSITE button beside the flag and the type (Ernesto, 2026-12-14).
+        FocusedOutlinedButton(onClick = { openWebsite(url) }, modifier = modifier, contentPadding = WebsiteButtonPadding) {
+            Icon(Icons.Default.Language, contentDescription = null, Modifier.size(16.dp.withTextScale()))
+            Spacer(Modifier.width(6.dp))
+            ButtonText(stringResource(Res.string.organization_website), maxLines = 1)
+        }
+        return
+    }
     if (small) {
         // In the cards and the rows it is one line of text, in the color of the links, not a button with its own height,
         // and it says only "Website", the same in every organization (Ernesto, 2026-12-14). The page shows the address.
@@ -244,6 +255,8 @@ internal fun OrganizationWebsiteLink(url: String, modifier: Modifier = Modifier,
         )
     }
 }
+
+private val WebsiteButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
 
 /** A section of the page: the diamond divider, its title with how many it holds, and its rows or [empty]. */
 @Composable

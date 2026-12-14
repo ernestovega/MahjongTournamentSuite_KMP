@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -603,6 +605,7 @@ private fun OrganizationCard(organization: Organization, details: String, enable
  * One organization on a phone, as a row of a list: its color at the start, its logo, its name in up to two lines, its flag
  * and type, and its web site, which opens in the browser.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OrganizationRow(organization: Organization, details: String, enabled: Boolean, onClick: () -> Unit) {
     MtsCard(
@@ -613,8 +616,7 @@ private fun OrganizationRow(organization: Organization, details: String, enabled
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             // The color of the organization marks the row, as the color of a tournament marks its card.
             Box(Modifier.width(6.dp).fillMaxHeight().background(organizationColor(organization.primaryColor)))
-            // The logo at the top left with the name and the flag at its right; the web site under both, with the whole
-            // width of the row (Ernesto, 2026-12-14).
+            // The logo at the top left with the name, the flag, the type and the web site at its right (Ernesto, 2026-12-14).
             Column(
                 modifier = Modifier.weight(1f).padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -623,19 +625,28 @@ private fun OrganizationRow(organization: Organization, details: String, enabled
                     OrganizationLogo(organization, size = 48.dp)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(organization.name, style = LocalTextStyle.current.emphasized(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 16.dp)
-                            Text(
-                                details,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        // The flag and the type, and the web site as a small outlined button at their right (Ernesto, 2026-12-14).
+                        // With big letters the button goes to the next line, so no word breaks.
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 16.dp)
+                                Text(
+                                    details,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (organization.website.isNotBlank()) OrganizationWebsiteLink(organization.website, outlined = true)
                         }
                     }
                 }
-                if (organization.website.isNotBlank()) OrganizationWebsiteLink(organization.website, small = true)
             }
         }
     }
