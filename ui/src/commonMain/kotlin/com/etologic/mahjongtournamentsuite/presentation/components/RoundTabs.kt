@@ -46,11 +46,11 @@ fun roundTabTag(round: Int?): String = if (round == null) "round_tab_all" else "
 
 /**
  * The rounds as tabs in the color of the top bar, joined to what is above them, as in the tournament of the admin app
- * and in the control screens (Ernesto, 2026-11-30; 2026-12-14 also in the tables of the player app and the groups by
- * table of the players of the admin app). They stay centered while they fit and scroll sideways when they do not.
- * With [allLabel] the first tab chooses every round (null). [enabled] tells which rounds can be chosen; [leading] and
- * [trailing] add icons before and after the name of a round, such as the play of the round in play. [focusRequester]
- * goes to the selected tab.
+ * and in the control screens (Ernesto, 2026-11-30; 2026-12-14 also in the tables and the ranking of the player app and
+ * the groups by table of the players of the admin app). They stay centered while they fit and scroll sideways when
+ * they do not. With [allLabel] the first tab, or the last one with [allLast], chooses every round (null). [enabled]
+ * tells which rounds can be chosen; [leading] and [trailing] add icons before and after the name of a round, such as
+ * the play of the round in play. [focusRequester] goes to the selected tab.
  */
 @Composable
 fun MtsRoundTabs(
@@ -59,6 +59,8 @@ fun MtsRoundTabs(
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
     allLabel: String? = null,
+    /** True puts the tab of [allLabel] after the rounds, such as Now after the past rounds of the ranking. */
+    allLast: Boolean = false,
     enabled: (Int) -> Boolean = { true },
     focusRequester: FocusRequester? = null,
     leading: @Composable (Int) -> Unit = {},
@@ -66,7 +68,8 @@ fun MtsRoundTabs(
 ) {
     val content = mtsTabContentColor()
     val scroll = rememberScrollState()
-    val tabs: List<Int?> = (if (allLabel != null) listOf(null) else emptyList()) + rounds
+    val all: List<Int?> = if (allLabel != null) listOf(null) else emptyList()
+    val tabs: List<Int?> = if (allLast) rounds + all else all + rounds
     // The chosen round comes into view, also a late one of a long tournament when the screen opens.
     val selectedInView = remember { BringIntoViewRequester() }
     LaunchedEffect(selected, rounds) {
