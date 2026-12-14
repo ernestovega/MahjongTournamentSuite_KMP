@@ -631,7 +631,12 @@ private fun OrganizationRow(organization: Organization, details: String, enabled
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             itemVerticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            // At the top, close to the name; the button stays where it is (Ernesto, 2026-12-14).
+                            Row(
+                                modifier = Modifier.align(Alignment.Top),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 16.dp)
                                 Text(
                                     details,
