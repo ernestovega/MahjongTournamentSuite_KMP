@@ -1015,9 +1015,10 @@ private val RANKING_PARTS_LINE_HEIGHT = 4.dp
 /** The same countdown on a phone: a thin bar under the title. */
 @Composable
 internal fun RankingCountdownBar(remaining: Int, total: Int, modifier: Modifier = Modifier) {
-    val progress = rememberSmoothCountdown(remaining, total)
+    // It fills from left to right as the next screen comes near (Ernesto, 2026-12-14), like the line of the projection.
+    val left = rememberSmoothCountdown(remaining, total)
     LinearProgressIndicator(
-        progress = progress,
+        progress = { 1f - left() },
         modifier = modifier.fillMaxWidth().height(4.dp),
         color = MaterialTheme.colorScheme.primary,
         trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),

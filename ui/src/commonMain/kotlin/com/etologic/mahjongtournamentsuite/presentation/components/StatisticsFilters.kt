@@ -323,7 +323,7 @@ private fun FilterChip(chip: Chip, onRemove: () -> Unit) {
         label = { ChipLabel(chip.label) },
         modifier = Modifier.semantics { contentDescription = description },
         leadingIcon = chip.icon,
-        trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, Modifier.size(InputChipDefaults.IconSize)) },
+        trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, Modifier.size(InputChipDefaults.IconSize.withTextScale())) },
     )
 }
 

@@ -3,11 +3,10 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,7 +29,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScro
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
-import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -108,9 +106,11 @@ fun PlayerSubstitutionDialog(
                         }
                     }
                     SubstitutionSection(stringResource(Res.string.first_round_of_the_substitute)) {
-                        Row(
-                            Modifier.align(Alignment.CenterHorizontally).horizontalScrollWithIndicators(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        // Every round in sight: with many rounds they go on in more lines, centered (Ernesto, 14-dic-2026:
+                        // a row that scrolled sideways hid the rounds after the fourth).
+                        FlowRow(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         ) {
                             rounds.forEach { round ->
                                 FilterChip(selected = fromRound == round, onClick = { fromRound = round }, label = { Text("$round") })

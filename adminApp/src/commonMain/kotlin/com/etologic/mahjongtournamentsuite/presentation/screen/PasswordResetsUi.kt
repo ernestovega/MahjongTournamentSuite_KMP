@@ -33,6 +33,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.delete_selected_count
@@ -110,13 +111,13 @@ internal fun PasswordResetBar(
                 onClick = onDelete,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp))
+                Icon(Icons.Filled.Delete, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                 ButtonText(stringResource(Res.string.delete_selected_count, deleteCount), Modifier.padding(start = 8.dp))
             }
         }
         if (showSend) {
             Button(enabled = selectedCount > 0 && !busy, onClick = onSend) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                 ButtonText(stringResource(Res.string.send_password_reset_count, selectedCount), Modifier.padding(start = 8.dp))
             }
         }

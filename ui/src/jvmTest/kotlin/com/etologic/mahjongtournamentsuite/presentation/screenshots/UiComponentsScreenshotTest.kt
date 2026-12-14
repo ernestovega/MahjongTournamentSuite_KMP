@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.Player
@@ -321,9 +322,9 @@ class UiComponentsScreenshotTest {
             DataTableDivider()
             listOf(Triple(1, "Lucía Martín", "12"), Triple(2, "Hugo García", "9"), Triple(3, "Claire Dubois", "7")).forEachIndexed { index, (id, name, points) ->
                 DataTableRow(onClick = {}, highlighted = index == 0) {
-                    Text("$id", Modifier.width(idWidth))
-                    Text(name, Modifier.weight(1f))
-                    Text(points, Modifier.width(pointsWidth))
+                    Text("$id", Modifier.width(idWidth), textAlign = TextAlign.Center)
+                    Text(name, Modifier.weight(1f), textAlign = TextAlign.Center)
+                    Text(points, Modifier.width(pointsWidth), textAlign = TextAlign.Center)
                 }
                 DataTableDivider()
             }

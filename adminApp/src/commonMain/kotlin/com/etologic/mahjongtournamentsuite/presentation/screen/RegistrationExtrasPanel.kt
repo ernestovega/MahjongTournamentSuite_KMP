@@ -80,6 +80,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.priceChange
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -233,7 +234,7 @@ private fun ExtraRow(
             Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(iconOf(field.type), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp))
+            Icon(iconOf(field.type), contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(18.dp.withTextScale()))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(field.title, style = MaterialTheme.typography.bodyLarge.emphasized())
@@ -481,7 +482,7 @@ internal fun RegistrationExtraDialog(
                                 }
                                 if (options.size < RegistrationExtra.MAX_OPTIONS) {
                                     FocusedTextButton(onClick = { options.add(OptionDraft(newOptionId(), "", "")) }, modifier = Modifier.testTag("registration-extra-add-option")) {
-                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                                         ButtonText(stringResource(Res.string.regx_add_option), modifier = Modifier.padding(start = MtsTheme.spacing.sm))
                                     }
                                 }

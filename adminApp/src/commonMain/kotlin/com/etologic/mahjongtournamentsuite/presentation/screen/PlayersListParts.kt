@@ -103,11 +103,11 @@ internal fun PlayersBulkActions(
             TextButton(onClick = it, enabled = !busy && unpaidCount > 0) { ButtonText(stringResource(Res.string.players_mark_paid)) }
         }
         Button(onClick = onInvite, enabled = !busy && plan.invitationCount > 0) {
-            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
             ButtonText("${stringResource(Res.string.send_invitation)} (${plan.invitationCount})", Modifier.padding(start = 8.dp))
         }
         Button(onClick = onRemind, enabled = !busy && plan.reminders.isNotEmpty()) {
-            Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.Email, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
             ButtonText("${stringResource(Res.string.send_reminder)} (${plan.reminders.size})", Modifier.padding(start = 8.dp))
         }
     }
@@ -157,7 +157,7 @@ internal fun PlayersSendConfirmDialog(
 private fun SendLine(icon: ImageVector, text: String, count: Int, error: Boolean = false) {
     val color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp.withTextScale()))
         Text(text, color = color, modifier = Modifier.weight(1f))
         Text(count.toString(), color = color, style = LocalTextStyle.current.emphasized())
     }
@@ -201,7 +201,7 @@ internal fun PlayersGroupHeader(
             }
             if (onEditTeam != null && group.teamId != null) {
                 IconButton(onClick = onEditTeam) {
-                    Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.edit_team_n, group.teamId), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.edit_team_n, group.teamId), modifier = Modifier.size(20.dp.withTextScale()))
                 }
             }
         }

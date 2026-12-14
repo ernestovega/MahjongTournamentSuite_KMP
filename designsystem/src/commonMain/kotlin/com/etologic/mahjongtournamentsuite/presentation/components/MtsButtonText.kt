@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.isSpecified
  *
  * A button never splits a word ("PENALIZACIÓ" / "N"): the text goes to several lines between words, and when one word
  * alone does not fit the width, the letters get smaller until it does (down to [MinButtonTextScale]).
+ *
+ * The text is centred, also when it takes more lines (Ernesto, 14-dic-2026: button texts always centred, everywhere).
  */
 
 @Composable
@@ -43,7 +45,7 @@ fun ButtonText(
     fontSize: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight? = FontWeight.Bold,
     fontFamily: FontFamily? = null,
-    textAlign: TextAlign? = null,
+    textAlign: TextAlign? = TextAlign.Center,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
@@ -73,7 +75,7 @@ fun ButtonText(
     fontSize: TextUnit = TextUnit.Unspecified,
     fontWeight: FontWeight? = FontWeight.Bold,
     fontFamily: FontFamily? = null,
-    textAlign: TextAlign? = null,
+    textAlign: TextAlign? = TextAlign.Center,
     overflow: TextOverflow = TextOverflow.Clip,
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,

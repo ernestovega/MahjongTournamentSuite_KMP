@@ -31,12 +31,14 @@ class RankingDisplayControlTest {
     }
 
     @Test
-    fun inTheLastRoundThePlayersHaveTheirPodiumAloneAndEachListCanChoose() {
+    fun inTheLastRoundThePlayersHaveTheirPodiumAloneAndOnlyThePlayersHaveAPodium() {
         val control = RankingDisplayControl()
         assertEquals(RankingPodiumMode.WITH_LIST, control.podiumMode("players", podiumSecret = false))
         assertEquals(RankingPodiumMode.FULL_SCREEN, control.podiumMode("players", podiumSecret = true))
-        assertEquals(RankingPodiumMode.WITH_LIST, control.podiumMode("teams", podiumSecret = true))
-        val chosen = control.withPodiumMode("teams", RankingPodiumMode.NONE).withPodiumMode("players", RankingPodiumMode.WITH_LIST)
+        // The other lists have no photos, so no podium (Ernesto, 2026-12-14), not even if an old control asks for one.
+        assertEquals(RankingPodiumMode.NONE, control.podiumMode("teams", podiumSecret = true))
+        assertEquals(RankingPodiumMode.NONE, control.podiumMode("best-hands", podiumSecret = false))
+        val chosen = control.withPodiumMode("teams", RankingPodiumMode.WITH_LIST).withPodiumMode("players", RankingPodiumMode.WITH_LIST)
         assertEquals(RankingPodiumMode.NONE, chosen.podiumMode("teams", podiumSecret = false))
         assertEquals(RankingPodiumMode.WITH_LIST, chosen.podiumMode("players", podiumSecret = true))
     }

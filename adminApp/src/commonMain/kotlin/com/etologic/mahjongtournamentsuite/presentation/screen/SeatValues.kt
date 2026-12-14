@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import org.jetbrains.compose.resources.painterResource
 
 /** The width of the column with the Σ sign, left of the running totals of the hands. The headers leave it free. */
@@ -43,7 +44,7 @@ internal fun SeatValuesRow(
         (0..3).forEach { seat ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (showWinds) SeatWindIcon(seat, Modifier.size(16.dp))
+                    if (showWinds) SeatWindIcon(seat, Modifier.size(16.dp.withTextScale()))
                     FitNumber(
                         text = values.bySeat(seat).ifBlank { "-" },
                         style = MaterialTheme.typography.bodyLarge,

@@ -420,7 +420,6 @@ fun ProfileDialog(
                                 checked = photoProfile.publicPhoto,
                                 onCheckedChange = { setPublicPhoto(it) },
                                 enabled = !saving && !savingVisibility,
-                                switchFirst = true,
                                 gap = 12.dp,
                                 modifier = Modifier.weight(1f, fill = false),
                             ) {

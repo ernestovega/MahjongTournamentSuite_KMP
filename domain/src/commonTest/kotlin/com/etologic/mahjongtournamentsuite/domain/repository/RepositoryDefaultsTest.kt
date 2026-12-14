@@ -133,6 +133,7 @@ class RepositoryDefaultsTest {
         assertIs<AppResult.Failure>(repository.createOrganization(draft))
         assertIs<AppResult.Failure>(repository.updateOrganization("o1", draft))
         assertIs<AppResult.Failure>(repository.deleteOrganization("o1"))
+        assertIs<AppResult.Failure>(repository.setOrganizationDisabled("o1", disabled = true))
         assertIs<AppResult.Failure>(repository.listRoles())
         assertIs<AppResult.Failure>(repository.createRole("Helper", GlobalUserRole.EDITOR, emptySet()))
         assertIs<AppResult.Failure>(repository.updateRole("r1", "Helper", emptySet()))
@@ -158,11 +159,9 @@ class RepositoryDefaultsTest {
                 adminOrganizations: Set<String>,
             ): AppResult<ManagedUser> = record("create", "$emaId $adminOrganizations")
 
-            override suspend fun loadErrorGroups(sinceMillis: Long?, cursor: ErrorLogCursor?): AppResult<ErrorGroupsPage> =
-                record("errors", "$sinceMillis $cursor")
+            override suspend fun loadErrorGroups(sinceMillis: Long?, cursor: ErrorLogCursor?): AppResult<ErrorGroupsPage> = record("errors", "$sinceMillis $cursor")
 
-            override suspend fun loadErrorGroup(id: String, reportCursor: ErrorLogCursor?): AppResult<ErrorGroupDetail> =
-                record("error", reportCursor)
+            override suspend fun loadErrorGroup(id: String, reportCursor: ErrorLogCursor?): AppResult<ErrorGroupDetail> = record("error", reportCursor)
 
             override suspend fun loadActivity(filter: ActivityFilter, cursor: String?): AppResult<ActivityPage> = record("activity", cursor)
         }

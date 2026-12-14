@@ -107,6 +107,9 @@ interface AdminRepository {
     /** Only a super admin deletes an organization, and only one that organizes no tournament. */
     suspend fun deleteOrganization(id: String): AppResult<Unit> = AppResult.Failure(AppError.Unexpected("Not supported"))
 
+    /** Only a super admin deactivates an organization, or activates it again; one with tournaments is never deleted. */
+    suspend fun setOrganizationDisabled(id: String, disabled: Boolean): AppResult<Unit> = AppResult.Failure(AppError.Unexpected("Not supported"))
+
     /** The standard roles and the custom ones. Every editor and admin loads them, to show the role of an account. */
     suspend fun listRoles(): AppResult<RolesCatalog> = AppResult.Failure(AppError.Unexpected("Not supported"))
 
