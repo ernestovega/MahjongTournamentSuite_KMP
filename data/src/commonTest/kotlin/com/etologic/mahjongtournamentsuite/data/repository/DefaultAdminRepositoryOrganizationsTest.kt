@@ -61,7 +61,7 @@ class DefaultAdminRepositoryOrganizationsTest {
 
     private val savedClub = """{"id":"org-1","name":"Madrid Club","type":"CLUB","country":"ES","primaryColor":"#123456",
         "place":{"mapUrl":"https://maps.app.goo.gl/abc","name":"Club room","address":"Calle Mayor 1","city":"Madrid"},
-        "logoUrl":"","canEdit":true}"""
+        "website":"https://www.mahjongmadrid.com/","logoUrl":"","canEdit":true}"""
 
     @Test
     fun readsTheOrganizationsWithThePlaceOfAClub() = runTest {
@@ -74,11 +74,13 @@ class DefaultAdminRepositoryOrganizationsTest {
 
         assertEquals("/functions/admin/organizations", requests.single().url.encodedPath)
         assertEquals(OrganizationPlace("https://maps.app.goo.gl/abc", "Club room", "Calle Mayor 1", "Madrid"), list[0].place)
+        assertEquals("https://www.mahjongmadrid.com/", list[0].website)
         assertEquals(null, list[0].logoUrl, "an empty logo is no logo")
         assertTrue(list[0].canEdit)
         // An answer without a place, from an older server, is an organization without a place.
         assertEquals(OrganizationType.FEDERATION, list[1].type)
         assertTrue(list[1].place.isEmpty)
+        assertEquals("", list[1].website)
         assertFalse(list[1].canEdit)
     }
 
@@ -103,10 +105,13 @@ class DefaultAdminRepositoryOrganizationsTest {
         assertEquals("Calle Mayor 1", place.getValue("address").jsonPrimitive.content)
         assertEquals("Madrid", place.getValue("city").jsonPrimitive.content)
         assertEquals("ES", sent.json.getValue("country").jsonPrimitive.content)
+        // Without a web site it sends an empty text, so the server removes the one it had.
+        assertEquals("", sent.json.getValue("website").jsonPrimitive.content)
 
         requests.clear()
-        repository.createOrganization(draft.copy(place = OrganizationPlace()))
+        repository.createOrganization(draft.copy(place = OrganizationPlace(), website = " mahjongmadrid.com "))
         val created = requests.single()
+        assertEquals("mahjongmadrid.com", created.json.getValue("website").jsonPrimitive.content)
         assertEquals(HttpMethod.Post, created.method)
         val emptyPlace = created.json["place"]
         assertTrue(emptyPlace == null || emptyPlace == JsonNull, "an empty place is sent as no place")

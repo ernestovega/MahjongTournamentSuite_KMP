@@ -189,6 +189,8 @@ fun EmaPlayerSearchField(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         CountryFlag(code = player.country, width = 20.dp)
+                        // With big letters the number goes under the name: beside it, the name broke inside its words.
+                        val stacked = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
                         Column(Modifier.weight(1f)) {
                             Text(
                                 player.displayName.ifBlank { player.emaId },
@@ -207,8 +209,9 @@ fun EmaPlayerSearchField(
                                     Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                             }
+                            if (stacked) Text(player.emaId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(player.emaId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (!stacked) Text(player.emaId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     MtsDivider()
                 }

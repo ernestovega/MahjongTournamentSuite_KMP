@@ -10,6 +10,7 @@ data class TournamentOrganizerDto(
     val type: String = "CLUB",
     val country: String = "",
     val primaryColor: String = "#02B16B",
+    val website: String = "",
     val logoUrl: String? = null,
 )
 

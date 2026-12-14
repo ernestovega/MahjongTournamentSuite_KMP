@@ -7,14 +7,15 @@ import { getFirestore } from "firebase-admin/firestore";
 import { auth, db, firebaseProjectId } from "../firebase";
 import { bumpGlobalDataVersion } from "../services/dataVersionsService";
 import { setAccountEmaId } from "../services/playerAccountsService";
-import { createUserProfile, setGlobalUserRole } from "../services/usersService";
+import { createUserProfile } from "../services/usersService";
 import { SCRIPT_TARGETS } from "./scriptTarget";
 import { runScript, type ScriptSummary } from "./scriptRun";
 import { TESTER_EMA_IDS } from "./testers";
 
 /**
  * Gives every tester (testers.ts) an account in staging with their EMA number, like in production (Ernesto,
- * 14-dic-2026). It reads the account of each number in production (email, alias, super admin) and only reads there.
+ * 14-dic-2026). It reads the account of each number in production (email, alias) and only reads there. The roles are
+ * set by setTesterRoles.ts.
  * In staging it uses the account with that email, or makes one with the uid of production and no password (the
  * tester chooses one with "Forgot password"). It sends no email. An account of staging that holds the number
  * already is set free first.
@@ -69,7 +70,6 @@ runScript("copyTestersToStaging", async (): Promise<ScriptSummary> => {
       continue;
     }
     const alias = String(prodProfile.get("alias") ?? "");
-    const superAdmin = (prodUser.customClaims ?? {}).superAdmin === true;
 
     const byEmail = await auth.getUserByEmail(email).catch(() => null);
     const holderUid = String((await db.doc(`emaIdIndex/${emaId}`).get()).get("uid") ?? "");
@@ -79,7 +79,6 @@ runScript("copyTestersToStaging", async (): Promise<ScriptSummary> => {
       byEmail == null ? "create account" : null,
       holderUid !== "" && holderUid !== uid ? `free the number from ${holderUid}` : null,
       linked ? null : "link the EMA number",
-      superAdmin && (byEmail?.customClaims ?? {}).superAdmin !== true ? "make super admin" : null,
     ].filter((step): step is string => step != null);
     console.log(`${emaId} (${alias || "no alias"}): ${steps.length === 0 ? "OK" : steps.join(", ")}${steps.length > 0 ? mode : ""}`);
     if (steps.length === 0 || !applyChanges) continue;
@@ -95,7 +94,6 @@ runScript("copyTestersToStaging", async (): Promise<ScriptSummary> => {
       else await db.doc(`emaIdIndex/${emaId}`).delete();
     }
     if (!linked) await setAccountEmaId({ uid, emaId });
-    if (superAdmin && (byEmail?.customClaims ?? {}).superAdmin !== true) await setGlobalUserRole(uid, "SUPER_ADMIN");
   }
   if (changed > 0) await bumpGlobalDataVersion("users");
   console.log(`${changed} testers changed in ${firebaseProjectId}${mode}.`);

@@ -18,13 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Place
@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -57,15 +59,21 @@ import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.DEFAULT_ORGANIZATION_COLOR
+import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationDraft
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationPlace
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
 import com.etologic.mahjongtournamentsuite.domain.repository.isCacheFirst
 import com.etologic.mahjongtournamentsuite.domain.repository.noteCachedRead
 import com.etologic.mahjongtournamentsuite.domain.repository.showCachedThenCheck
+import com.etologic.mahjongtournamentsuite.presentation.RegistrationsRoute
+import com.etologic.mahjongtournamentsuite.presentation.TournamentRoute
+import com.etologic.mahjongtournamentsuite.presentation.UsersRoute
 import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppEmptyState
@@ -125,6 +133,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
@@ -156,6 +165,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.organization_place_in
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_link_hint
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_name
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_needed
+import mahjongtournamentsuite.adminapp.generated.resources.organization_website
+import mahjongtournamentsuite.adminapp.generated.resources.organization_website_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_club
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_federation
@@ -172,6 +183,20 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 
 /** The longest name of an organization that the server keeps. */
 private const val MAX_ORGANIZATION_NAME_LENGTH = 80
+private const val MAX_ORGANIZATION_WEBSITE_LENGTH = 300
+
+/**
+ * Whether [text] can be the web site of an organization, as the server checks it: empty, or an http(s) link to a host
+ * with a dot ("mahjongmadrid.com" is enough; the server adds https).
+ */
+internal fun isOrganizationWebsite(text: String): Boolean {
+    val value = text.trim()
+    if (value.isEmpty()) return true
+    val hasScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(value)
+    if (hasScheme && !Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(value)) return false
+    val host = value.replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").substringBefore('/').substringBefore('?').substringBefore('#')
+    return !host.contains('@') && !host.contains(' ') && Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$").matches(host)
+}
 
 /** The largest logo that the server takes. */
 private const val MAX_LOGO_BYTES = 2 * 1024 * 1024
@@ -190,12 +215,27 @@ internal fun OrganizationType.labelRes(): StringResource = when (this) {
  */
 @Composable
 fun OrganizationsScreen(navController: NavHostController) {
-    OrganizationsContent(onBack = { navController.popBackStack() })
+    OrganizationsContent(
+        onBack = { navController.popBackStack() },
+        // A person opens its details in the accounts screen; a tournament opens as from the tournament list: before its
+        // draw a tournament with registrations opens on its registrations.
+        onOpenUser = { uid -> navController.navigate(UsersRoute(openUid = uid)) },
+        onOpenTournament = { tournament ->
+            navController.navigate(if (tournament.drawPending) RegistrationsRoute(tournament.id) else TournamentRoute(tournament.id))
+        },
+    )
 }
 
-/** The content of [OrganizationsScreen]; [onBack] leaves it. The tournament form also opens it over itself. */
+/**
+ * The content of [OrganizationsScreen]; [onBack] leaves it. The tournament form also opens it over itself, without
+ * [onOpenUser] and [onOpenTournament]: the page of an organization then shows its people and tournaments without links.
+ */
 @Composable
-internal fun OrganizationsContent(onBack: () -> Unit) {
+internal fun OrganizationsContent(
+    onBack: () -> Unit,
+    onOpenUser: ((uid: String) -> Unit)? = null,
+    onOpenTournament: ((Tournament) -> Unit)? = null,
+) {
     val presenter = koinInject<OrganizationsPresenter>()
     val store = koinInject<AppMemoryStore>()
     val scope = rememberCoroutineScope()
@@ -207,6 +247,11 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
     var error by remember { mutableStateOf<UiText?>(null) }
     var editing by remember { mutableStateOf<OrganizationEditing?>(null) }
     var deleting by remember { mutableStateOf<Organization?>(null) }
+    // The organization whose page is open. It survives a visit to an account or a tournament opened from it.
+    var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The accounts and the tournaments, read when the first page opens, for the people and the tournaments of the page.
+    var users by remember { mutableStateOf<List<ManagedUser>?>(null) }
+    var tournaments by remember { mutableStateOf<List<Tournament>?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedCountryCodes by remember { mutableStateOf(emptySet<String>()) }
     val searchFocusRequester = remember { FocusRequester() }
@@ -233,6 +278,18 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
         loading = false
     }
     LaunchedEffect(presenter) { reload(first = true) }
+    LaunchedEffect(openId != null) {
+        if (openId == null) return@LaunchedEffect
+        coroutineScope {
+            launch { (presenter.loadUsers() as? AppResult.Success)?.let { users = it.value } }
+            launch {
+                when (val result = presenter.loadTournaments()) {
+                    is AppResult.Success -> tournaments = result.value
+                    is AppResult.Failure -> if (error == null) error = result.error.toUiText()
+                }
+            }
+        }
+    }
     // Every change of the list is kept for the next visit, also the ones of a save or a delete.
     LaunchedEffect(organizations) { organizations?.let { store.organizations.value = it } }
 
@@ -261,6 +318,7 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                 is AppResult.Success -> {
                     deleting = null
                     editing = null
+                    openId = null
                     organizations = organizations?.filterNot { it.id == organization.id }
                 }
                 is AppResult.Failure -> {
@@ -368,8 +426,8 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                                 OrganizationCard(
                                     organization = organization,
                                     details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
-                                    enabled = !saving && organization.canEdit,
-                                    onClick = { editing = OrganizationEditing(organization.id, organization) },
+                                    enabled = !saving,
+                                    onClick = { openId = organization.id },
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
@@ -378,6 +436,28 @@ internal fun OrganizationsContent(onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    organizations?.firstOrNull { it.id == openId }?.let { organization ->
+        val countryNameOf = rememberCountryNames()
+        // The people show only to who sees them all: a super admin, or a member of the organization (its club admins and
+        // the editors of its tournaments). The accounts of another club are not sent to the others, so its lists would
+        // be empty.
+        val me = users?.firstOrNull { it.uid == access?.uid }
+        val myOrganizations = me?.let { it.adminOrganizations + it.tournamentAssignments.flatMap(TournamentAssignment::organizerIds) }.orEmpty() +
+            access?.adminOrganizations.orEmpty()
+        val seesPeople = access?.isSuperAdmin == true || organization.id in myOrganizations
+        OrganizationDetailPage(
+            organization = organization,
+            details = stringResource(organization.type.labelRes()) + " · " + countryNameOf(organization.country, organization.country),
+            staff = users?.takeIf { seesPeople }?.let { organizationStaff(organization.id, it) },
+            tournaments = tournaments?.let { organizationTournaments(organization.id, it) },
+            enabled = !saving,
+            onEdit = if (organization.canEdit) ({ editing = OrganizationEditing(organization.id, organization) }) else null,
+            onOpenUser = onOpenUser?.let { open -> { user -> open(user.uid) } },
+            onOpenTournament = onOpenTournament,
+            onClose = { openId = null },
+        )
     }
 
     editing?.let { current ->
@@ -463,16 +543,6 @@ private fun OrganizationCard(organization: Organization, details: String, enable
                         )
                     }
                 }
-                if (enabled) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.TopEnd)
-                            .padding(8.dp)
-                            .size(20.dp),
-                    )
-                }
             }
         }
     }
@@ -532,6 +602,7 @@ internal fun OrganizationEditorDialog(
     var type by remember(organization) { mutableStateOf(organization?.type ?: OrganizationType.CLUB) }
     var country by remember(organization) { mutableStateOf(organization?.country.orEmpty()) }
     var color by remember(organization) { mutableStateOf(organization?.primaryColor ?: DEFAULT_ORGANIZATION_COLOR) }
+    var website by remember(organization) { mutableStateOf(organization?.website.orEmpty()) }
     var newLogo by remember(organization) { mutableStateOf<SelectedImage?>(null) }
     var removeLogo by remember(organization) { mutableStateOf(false) }
     var logoToCrop by remember { mutableStateOf<SelectedImage?>(null) }
@@ -566,7 +637,8 @@ internal fun OrganizationEditorDialog(
         OrganizationPlace()
     }
     fun currentPlaceError() = !currentPlace().isComplete
-    fun currentOrganizationError() = currentNameError() || currentCountryError() || currentColorError()
+    fun currentWebsiteError() = !isOrganizationWebsite(website)
+    fun currentOrganizationError() = currentNameError() || currentCountryError() || currentColorError() || currentWebsiteError()
 
     fun save() {
         triedSave = true
@@ -580,6 +652,7 @@ internal fun OrganizationEditorDialog(
                     country = country,
                     primaryColor = currentNormalizedColor(),
                     place = currentPlace(),
+                    website = website.trim(),
                     logoContentType = newLogo?.contentType,
                     logoBytes = newLogo?.bytes,
                     removeLogo = removeLogo && newLogo == null,
@@ -593,13 +666,14 @@ internal fun OrganizationEditorDialog(
     val nameError = currentNameError()
     val countryError = currentCountryError()
     val colorError = currentColorError()
+    val websiteError = currentWebsiteError()
     val place = currentPlace()
     val placeError = currentPlaceError()
     val organizationError = currentOrganizationError()
     val logoUrl: String? = newLogo?.dataUrl ?: organization?.logoUrl?.takeUnless { removeLogo }
 
     // What the form shows, to tell whether something changed since it opened.
-    fun formSnapshot(): List<Any?> = listOf(name, placeVenue, placeCity, type, country, color, newLogo, removeLogo)
+    fun formSnapshot(): List<Any?> = listOf(name, placeVenue, placeCity, type, country, color, website, newLogo, removeLogo)
     val openedWith = remember(organization) { formSnapshot() }
     val hasChanges = formSnapshot() != openedWith
 
@@ -716,6 +790,17 @@ internal fun OrganizationEditorDialog(
                         isError = triedSave && countryError,
                         errorMessage = if (triedSave && countryError) stringResource(Res.string.organization_country_needed) else null,
                         modifier = Modifier.fillMaxWidth(),
+                    )
+                    MtsOutlinedTextField(
+                        value = website,
+                        onValueChange = { website = it.take(MAX_ORGANIZATION_WEBSITE_LENGTH) },
+                        title = stringResource(Res.string.organization_website),
+                        isError = triedSave && websiteError,
+                        supportingText = if (triedSave && websiteError) ({ Text(stringResource(Res.string.organization_website_invalid)) }) else null,
+                        singleLine = true,
+                        enabled = !saving,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        modifier = Modifier.fillMaxWidth().testTag("organizationWebsite"),
                     )
                     TournamentColorField(
                         value = color,

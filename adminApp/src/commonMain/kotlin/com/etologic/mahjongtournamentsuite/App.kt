@@ -271,7 +271,8 @@ private fun MahjongTournamentSuiteApp(sessionStorage: SessionStateStorage?) {
                         PlayerCountScreen(tournamentId = args.tournamentId, started = args.started, onBack = { navController.popBackStack() })
                     }
                     screen<UsersRoute> { backStackEntry ->
-                        GlobalUsersScreen(navController = navController, editUid = backStackEntry.toRoute<UsersRoute>().editUid)
+                        val args = backStackEntry.toRoute<UsersRoute>()
+                        GlobalUsersScreen(navController = navController, editUid = args.editUid, detailUid = args.openUid)
                     }
                     screen<RolesRoute> { RolesScreen(navController) }
                     screen<PlayersRoute> { backStackEntry ->

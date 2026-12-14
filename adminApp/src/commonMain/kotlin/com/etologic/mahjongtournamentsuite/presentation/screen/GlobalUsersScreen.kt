@@ -101,7 +101,7 @@ import org.koin.compose.koinInject
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
 
 @Composable
-fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null) {
+fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null, detailUid: String? = null) {
     val presenter = koinInject<UsersPresenter>()
     val scope = rememberCoroutineScope()
     var access by remember { mutableStateOf<AdminStatus?>(null) }
@@ -176,13 +176,15 @@ fun GlobalUsersScreen(navController: NavHostController, editUid: String? = null)
                 )
     }
 
-    // The players screen opens this screen with the account to edit. The dialog opens once the accounts are loaded.
-    LaunchedEffect(users, editUid) {
-        if (editUid != null && !editUidHandled && users.isNotEmpty()) {
+    // The players screen opens this screen with the account to edit, and the page of an organization with the account
+    // to show. The form or the details open once the accounts are loaded.
+    LaunchedEffect(users, editUid, detailUid) {
+        if ((editUid != null || detailUid != null) && !editUidHandled && users.isNotEmpty()) {
             users.firstOrNull { it.uid == editUid }?.let {
                 openUid = it.uid
                 editingUser = it
             }
+            if (editUid == null) users.firstOrNull { it.uid == detailUid }?.let { openUid = it.uid }
             editUidHandled = true
         }
     }

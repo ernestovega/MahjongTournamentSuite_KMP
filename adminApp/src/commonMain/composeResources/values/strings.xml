@@ -971,6 +971,8 @@ Give it a tournament as an editor and it is enabled again when you save.</string
     <string name="organization_place">Club premises</string>
     <string name="organization_place_info">Optional. Some clubs have their own premises, which are not always the venue of their tournaments.\nPaste a Google Maps link and the form fills in the rest.</string>
     <string name="organization_place_name">Name of the premises</string>
+    <string name="organization_website">Website</string>
+    <string name="organization_website_invalid">Write a link such as mahjongmadrid.com</string>
     <string name="organization_place_needed">Add a Google Maps link or an address, or leave the premises empty.</string>
     <string name="organization_place_link_hint">Add a link, or type the address of the premises.\nThe form reads the place from the link.</string>
     <string name="registration_open_switch">Open registrations</string>
@@ -1429,4 +1431,10 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ema_player_has_place">Already Player %1$d of this tournament</string>
     <string name="ema_player_is_disabled">Disabled in EMA players</string>
     <string name="reg_already_in_list">Already in the list</string>
+    <string name="organization_section_admins">Club admins</string>
+    <string name="organization_section_editors">Editors of its tournaments</string>
+    <string name="organization_section_tournaments">Tournaments</string>
+    <string name="organization_no_admins">No club admins yet.</string>
+    <string name="organization_no_editors">No editors in its tournaments.</string>
+    <string name="organization_no_tournaments">No tournaments yet.</string>
 </resources>

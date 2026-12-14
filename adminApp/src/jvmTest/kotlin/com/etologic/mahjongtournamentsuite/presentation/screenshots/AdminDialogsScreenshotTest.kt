@@ -24,6 +24,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.PlayerSubstitution
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationSettings
 import com.etologic.mahjongtournamentsuite.domain.model.SubstitutionReason
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentTeam
 import com.etologic.mahjongtournamentsuite.domain.model.displayName
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
@@ -36,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDat
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentDateRangePickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.TournamentTimePickerDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.UnsavedChangesDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.rememberCountryNames
 import com.etologic.mahjongtournamentsuite.presentation.presenter.CreateTournamentPresenter
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountData
 import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayerCountSlot
@@ -57,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.MakeDrawDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.ManageUserDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.MissingEmailsDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.NewRoleNameDialog
+import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationDetailPage
 import com.etologic.mahjongtournamentsuite.presentation.screen.OrganizationEditorDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PasswordResetsConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.PasswordResetsResultDialog
@@ -85,6 +88,9 @@ import com.etologic.mahjongtournamentsuite.presentation.screen.TeamsContent
 import com.etologic.mahjongtournamentsuite.presentation.screen.UserDeletesConfirmDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.UserDeletesResultDialog
 import com.etologic.mahjongtournamentsuite.presentation.screen.WorkingContent
+import com.etologic.mahjongtournamentsuite.presentation.screen.labelRes
+import com.etologic.mahjongtournamentsuite.presentation.screen.organizationStaff
+import com.etologic.mahjongtournamentsuite.presentation.screen.organizationTournaments
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.screenshots.dialogVariants
@@ -573,6 +579,36 @@ class AdminDialogsScreenshotTest {
     @Test
     fun organizationEdit() = dialog("organization-edit") {
         OrganizationEditorDialog(organization = ScreenshotData.organizations.first(), saving = false, onDismiss = {}, onSave = {}, onDelete = {}, onError = {})
+    }
+
+    @Test
+    fun organizationDetail() = dialog("organization-detail") {
+        val madrid = ScreenshotData.organizations.first()
+        val countryNameOf = rememberCountryNames()
+        val inMadrid = listOf(madrid.id)
+        fun clubAdmin(uid: String, email: String, alias: String) = ManagedUser(
+            uid = uid,
+            email = email,
+            alias = alias,
+            role = GlobalUserRole.CLUB_ADMIN,
+            disabled = false,
+            tournamentAssignments = emptyList(),
+            adminOrganizations = setOf(madrid.id),
+        )
+        val admin = clubAdmin("club-admin-1", "maria@example.test", "María del Carmen Fernández-Villaverde de la Torre")
+        val secondAdmin = clubAdmin("club-admin-2", "victor@example.test", "Víctor")
+        val editor = ScreenshotData.users[1].copy(tournamentAssignments = listOf(TournamentAssignment(ONGOING, "Madrid Open 2026", inMadrid)))
+        OrganizationDetailPage(
+            organization = madrid,
+            details = stringResource(madrid.type.labelRes()) + " · " + countryNameOf(madrid.country, madrid.country),
+            staff = organizationStaff(madrid.id, listOf(admin, secondAdmin, editor)),
+            tournaments = organizationTournaments(madrid.id, ScreenshotData.tournaments),
+            enabled = true,
+            onEdit = {},
+            onOpenUser = {},
+            onOpenTournament = {},
+            onClose = {},
+        )
     }
 
     @Test

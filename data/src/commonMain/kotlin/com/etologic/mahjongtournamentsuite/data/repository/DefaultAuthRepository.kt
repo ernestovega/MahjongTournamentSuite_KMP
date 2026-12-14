@@ -6,6 +6,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.PasswordResetRequest
 import com.etologic.mahjongtournamentsuite.data.backend.dto.RefreshRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.SignInRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnAliasRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnEmaIdRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnFoodRestrictionsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePhotoVisibilityRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdatePlayerPhotoRequestDto
@@ -192,6 +193,10 @@ class DefaultAuthRepository(
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = profilePhotoRequest("Changing the photo visibility") { idToken ->
         backendApi.updateOwnPhotoVisibility(idToken, UpdatePhotoVisibilityRequestDto(publicPhoto = visible))
     }
+
+    override suspend fun updateOwnEmaId(emaId: String): AppResult<UserProfile> = profilePhotoRequest("Changing the own EMA number") { idToken ->
+        backendApi.updateOwnEmaId(idToken, UpdateOwnEmaIdRequestDto(emaId = emaId.trim()))
+    }.also { if (it is AppResult.Success) cache.markStale("global:emaPlayers") }
 
     override suspend fun foodRestrictionsPlaces(): AppResult<FoodRestrictionsPlaces> = runCatching {
         ensureLoadedFromStore()

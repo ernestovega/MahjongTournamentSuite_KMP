@@ -355,6 +355,14 @@ class RoleGatingUiTest {
     }
 
     @Test
+    fun theUsersScreenOpensTheDetailsOfTheAccountThatTheOrganizationPageNames() = runComposeUiTest {
+        show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController(), detailUid = "e1") }
+
+        waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(USER_DETAIL_EDIT_TAG).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText("Edit account").assertCountEquals(0)
+    }
+
+    @Test
     fun theUsersScreenOpensNoDialogForAnUnknownAccount() = runComposeUiTest {
         show(World(GlobalUserRole.SUPER_ADMIN, listOf(boss, ed))) { GlobalUsersScreen(rememberNavController(), editUid = "nobody") }
 

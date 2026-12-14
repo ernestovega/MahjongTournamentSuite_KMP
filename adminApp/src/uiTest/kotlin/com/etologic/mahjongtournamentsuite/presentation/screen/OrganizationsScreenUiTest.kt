@@ -22,9 +22,12 @@ import co.touchlab.kermit.Logger
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
+import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationDraft
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationType
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
 import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
@@ -55,11 +58,14 @@ class OrganizationsScreenUiTest {
         val failStatus: Boolean = false,
         val failWrites: Boolean = false,
         val failReload: Boolean = false,
+        val users: List<ManagedUser> = emptyList(),
     ) : AdminRepository by FakeAdminRepository(GlobalUserRole.SUPER_ADMIN) {
         val calls = mutableListOf<String>()
         private val base = FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)
         private var reads = 0
         private val failure = AppResult.Failure(AppError.Network)
+
+        override suspend fun listUsers(refreshMode: RefreshMode) = AppResult.Success(users)
 
         override suspend fun whoAmI(refreshMode: RefreshMode) = if (failStatus) failure else base.whoAmI(refreshMode)
 
@@ -117,6 +123,13 @@ class OrganizationsScreenUiTest {
         waitForIdle()
     }
 
+    /** The card opens the page of the organization; its EDIT opens the form. */
+    private fun ComposeUiTest.openEditor() {
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Edit") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        tap("Edit")
+        waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+    }
+
     @Test
     fun anOrganizationIsSavedWithoutItsLogoAndThenDeleted() = runComposeUiTest {
         val server = Server()
@@ -124,7 +137,7 @@ class OrganizationsScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { shown("Spanish Federation") }
 
         tap("Spanish Federation", last = false)
-        waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        openEditor()
         tap("Remove")
         tap("Save")
         waitUntil(timeoutMillis = 5_000) { server.calls.isNotEmpty() }
@@ -132,7 +145,7 @@ class OrganizationsScreenUiTest {
 
         waitUntil(timeoutMillis = 5_000) { !shown("Edit organization") }
         tap("Spanish Federation", last = false)
-        waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        openEditor()
         tap("Delete")
         waitUntil(timeoutMillis = 5_000) { shown("Delete the organization?") }
         tap("Delete")
@@ -181,7 +194,7 @@ class OrganizationsScreenUiTest {
         tap("OK")
 
         tap("Spanish Federation", last = false)
-        waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        openEditor()
         // Save shows once the form changed: a space after the name, which the save trims.
         onAllNodes(hasSetTextAction() and hasText("Name")).onLast().performTextInput(" ")
         waitForIdle()
@@ -201,7 +214,7 @@ class OrganizationsScreenUiTest {
         waitUntil(timeoutMillis = 5_000) { shown("Spanish Federation") }
 
         tap("Spanish Federation", last = false)
-        waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        openEditor()
         // Save shows once the form changed: a space after the name, which the save trims.
         onAllNodes(hasSetTextAction() and hasText("Name")).onLast().performTextInput(" ")
         waitForIdle()
@@ -214,7 +227,7 @@ class OrganizationsScreenUiTest {
         show(Server())
         waitUntil(timeoutMillis = 5_000) { shown("Paris Club") }
         tap("Paris Club", last = false)
-        waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        openEditor()
 
         tap("Choose logo")
         waitUntil(timeoutMillis = 5_000) { shown("Logo must be a JPEG or PNG image.") }
@@ -235,12 +248,70 @@ class OrganizationsScreenUiTest {
         show(Server())
         waitUntil(timeoutMillis = 5_000) { shown("Paris Club") }
         tap("Paris Club", last = false)
-        waitUntil(timeoutMillis = 5_000) { shown("Edit organization") }
+        openEditor()
 
         clock += 1.seconds
         onAllNodes(hasContentDescription("Choose the color") and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("OK") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         tap("OK")
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("OK") and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun thePageShowsTheClubAdminsTheEditorsAndTheTournamentsWithTheirLinks() = runComposeUiTest {
+        val users = listOf(
+            ManagedUser("u-ana", "ana@test", "Ana Admin", GlobalUserRole.CLUB_ADMIN, false, emptyList(), adminOrganizations = setOf("club")),
+            ManagedUser(
+                uid = "u-eva",
+                email = "eva@test",
+                alias = "Eva Editor",
+                role = GlobalUserRole.EDITOR,
+                disabled = false,
+                tournamentAssignments = listOf(TournamentAssignment("t-open", "Paris Open", listOf("club")), TournamentAssignment("t-other", "Other Cup", listOf("fed"))),
+            ),
+            ManagedUser("u-fed", "fed@test", "Fede Admin", GlobalUserRole.CLUB_ADMIN, false, emptyList(), adminOrganizations = setOf("fed")),
+        )
+        val tournaments = FakeTournamentRepository().apply {
+            this.tournaments = listOf(
+                Tournament("t-open", "Paris Open", false, 16, 4, organizerIds = listOf("club"), eventStartDate = "2026-05-01"),
+                Tournament("t-other", "Other Cup", false, 16, 4, organizerIds = listOf("fed")),
+            )
+        }
+        val openedUsers = mutableListOf<String>()
+        val openedTournaments = mutableListOf<String>()
+        setContent {
+            val koin = remember {
+                koinApplication {
+                    modules(
+                        module {
+                            single { Logger.withTag("ui-test") }
+                            single<AdminRepository> { Server(users = users) }
+                            single { AppMemoryStore() }
+                            factory { OrganizationsPresenter(get(), tournamentRepository = tournaments) }
+                        },
+                    )
+                }.koin
+            }
+            KoinContext(koin) {
+                CompositionLocalProvider(LocalThemeController provides ThemeController(ThemePreference.Light, false, {}), LocalPressTimeSource provides clock) {
+                    MtsTheme(useDarkTheme = false) {
+                        OrganizationsContent(onBack = {}, onOpenUser = { openedUsers += it }, onOpenTournament = { openedTournaments += it.id })
+                    }
+                }
+            }
+        }
+        waitUntil(timeoutMillis = 5_000) { shown("Paris Club") }
+        tap("Paris Club", last = false)
+
+        waitUntil(timeoutMillis = 5_000) { shown("Club admins (1)") && shown("Editors of its tournaments (1)") && shown("Tournaments (1)") }
+        assertTrue(shown("Ana Admin"))
+        assertTrue(!shown("Fede Admin"))
+        assertTrue(!shown("Other Cup"))
+
+        tap("Ana Admin")
+        tap("Eva Editor")
+        tap("Paris Open")
+        assertEquals(listOf("u-ana", "u-eva"), openedUsers)
+        assertEquals(listOf("t-open"), openedTournaments)
     }
 }

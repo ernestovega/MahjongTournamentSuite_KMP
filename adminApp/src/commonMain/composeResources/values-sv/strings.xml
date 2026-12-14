@@ -971,6 +971,8 @@ Ge det en turnering som redaktör så aktiveras det igen när du sparar.</string
     <string name="organization_place">Klubblokal</string>
     <string name="organization_place_info">Valfritt. Vissa klubbar har en egen lokal, som inte alltid är platsen för deras turneringar.\nKlistra in en Google Maps-länk så fyller formuläret i resten.</string>
     <string name="organization_place_name">Lokalens namn</string>
+    <string name="organization_website">Webbplats</string>
+    <string name="organization_website_invalid">Skriv en länk som mahjongmadrid.com</string>
     <string name="organization_place_needed">Lägg till en Google Maps-länk eller en adress, eller lämna klubblokalen tom.</string>
     <string name="organization_place_link_hint">Lägg till en länk, eller skriv lokalens adress.\nFormuläret läser platsen från länken.</string>
     <string name="registration_open_switch">Öppna anmälan</string>
@@ -1429,4 +1431,10 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ema_player_has_place">Redan spelare %1$d i den här turneringen</string>
     <string name="ema_player_is_disabled">Inaktiverad i EMA-spelare</string>
     <string name="reg_already_in_list">Redan i listan</string>
+    <string name="organization_section_admins">Klubbadministratörer</string>
+    <string name="organization_section_editors">Redaktörer för dess turneringar</string>
+    <string name="organization_section_tournaments">Turneringar</string>
+    <string name="organization_no_admins">Inga klubbadministratörer ännu.</string>
+    <string name="organization_no_editors">Dess turneringar har inga redaktörer.</string>
+    <string name="organization_no_tournaments">Inga turneringar ännu.</string>
 </resources>

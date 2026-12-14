@@ -3,9 +3,11 @@ package com.etologic.mahjongtournamentsuite.presentation.presenter
 import com.etologic.mahjongtournamentsuite.domain.model.AdminStatus
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.ManagedUser
 import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.OrganizationDraft
 import com.etologic.mahjongtournamentsuite.domain.model.ResolvedVenueLink
+import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
@@ -26,6 +28,13 @@ class OrganizationsPresenter(
     suspend fun loadAdminStatus(): AppResult<AdminStatus> = adminRepository.whoAmI(RefreshMode.IF_CHANGED)
 
     suspend fun loadOrganizations(): AppResult<List<Organization>> = adminRepository.listOrganizations()
+
+    /** The accounts that the signed-in account sees, for the club admins and the editors of an organization. */
+    suspend fun loadUsers(force: Boolean = false): AppResult<List<ManagedUser>> = adminRepository.listUsers(if (force) RefreshMode.FORCE else RefreshMode.IF_CHANGED)
+
+    /** The tournaments that the signed-in account sees, for the tournaments of an organization. */
+    suspend fun loadTournaments(force: Boolean = false): AppResult<List<Tournament>> = tournamentRepository?.listTournaments(if (force) RefreshMode.FORCE else RefreshMode.IF_CHANGED)
+        ?: AppResult.Success(emptyList())
 
     suspend fun createOrganization(draft: OrganizationDraft): AppResult<Organization> = adminRepository.createOrganization(draft)
         .trackAction(telemetry, TelemetryAction.ORGANIZATION_CREATED)
