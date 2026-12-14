@@ -64,6 +64,7 @@ class PlayerSessionPresenterTest {
         override suspend fun removePhoto(): AppResult<UserProfile> = answer
 
         override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = answer
+        override suspend fun updateOwnEmaId(emaId: String): AppResult<UserProfile> = answer
         override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
         override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = answer
         override suspend fun deleteAccount(): AppResult<Unit> = unitAnswer
@@ -117,6 +118,7 @@ class PlayerSessionPresenterTest {
         assertIs<AppResult.Success<UserProfile>>(presenter.removePhoto())
         assertIs<AppResult.Success<UserProfile>>(presenter.setPublicPhoto(visible = true))
         assertIs<AppResult.Success<UserProfile>>(presenter.setPublicPhoto(visible = false))
+        assertIs<AppResult.Success<UserProfile>>(presenter.updateOwnEmaId("10990053"))
         assertTrue(telemetry.properties.isNotEmpty())
     }
 

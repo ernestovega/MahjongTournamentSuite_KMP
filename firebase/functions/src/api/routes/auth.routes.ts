@@ -3,12 +3,14 @@ import { Router } from "express";
 import { badRequest, forbidden, HttpError, unauthenticated } from "../httpError";
 import { rateLimit } from "../middleware/rateLimit";
 import { requireAuth } from "../middleware/requireAuth";
+import { accessOf, requirePermission } from "../middleware/requirePermission";
 import { refreshIdToken, sendPasswordResetEmail, signInWithEmailPassword } from "../../services/firebaseAuthRest";
 import { auth } from "../../firebase";
 import { getGlobalUserRole, getGlobalUserRoles } from "../../models/globalRole";
 import { recordActivity } from "../../services/activityLog";
 import { actorFromToken } from "../../services/changeLog";
 import { setAccountEmaId } from "../../services/playerAccountsService";
+import { bumpGlobalDataVersion } from "../../services/dataVersionsService";
 import { foodPlacesOf, setProfileFood } from "../../services/registrationsService";
 import { clearUserPhoto, countEnabledSuperAdmins, deleteManagedUser, getOwnProfile, setOwnPublicPhoto, setUserPhoto, updateOwnAlias } from "../../services/usersService";
 
@@ -100,12 +102,36 @@ export function authRouter(): Router {
     }
   });
 
-  // Every signed-in user can change the own alias and the own photo. The EMA id stays as the admins set it.
+  // Every signed-in user can change the own alias and the own photo. The EMA id stays as the admins set it, except for a
+  // super admin (below).
   router.put("/me", requireAuth, async (req, res, next) => {
     try {
       const decoded = res.locals.auth as { uid: string };
       await updateOwnAlias(decoded.uid, req.body?.alias);
       const [profile, user] = await Promise.all([getOwnProfile(decoded.uid), auth.getUser(decoded.uid)]);
+      res.status(200).json({ ...profile, roles: getGlobalUserRoles(user) });
+    } catch (e) {
+      next(e);
+    }
+  });
+
+  // A super admin changes the own EMA id from the profile, as in the account editor (Ernesto, 2026-12-14). Only super
+  // admins have the permission (SUPER_ADMIN_ONLY). Everybody else sees it only: an admin sets it.
+  router.put("/me/ema-id", requireAuth, requirePermission("accounts.changeEmaId"), async (req, res, next) => {
+    try {
+      const access = accessOf(res);
+      const emaId = typeof req.body?.emaId === "string" ? req.body.emaId.trim() : "";
+      if (emaId === "") throw badRequest("emaId is required");
+      const before = (await getOwnProfile(access.uid)).emaId ?? null;
+      if (before !== emaId) {
+        await setAccountEmaId({ uid: access.uid, emaId });
+        await bumpGlobalDataVersion("users");
+        await recordActivity({
+          action: "user.update", actor: actorFromToken(res.locals.auth), target: `user ${access.uid}`,
+          details: { emaIdFrom: before, emaId },
+        });
+      }
+      const [profile, user] = await Promise.all([getOwnProfile(access.uid), auth.getUser(access.uid)]);
       res.status(200).json({ ...profile, roles: getGlobalUserRoles(user) });
     } catch (e) {
       next(e);

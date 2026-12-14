@@ -43,6 +43,11 @@
     <string name="profile_ema_number">Número EMA</string>
     <string name="profile_ema_number_info">Solo un administrador puede cambiar el número EMA.\nLo hace en la pantalla de gestión de usuarios.</string>
     <string name="profile_ema_number_none">Sin número EMA</string>
+    <string name="profile_ema_change">Cambiar número EMA</string>
+    <string name="profile_ema_change_info">Como superadministrador puedes cambiar tu propio número EMA. Busca tu nombre o tu número y elígelo.</string>
+    <string name="profile_ema_no_matches">Ningún jugador EMA coincide</string>
+    <string name="profile_ema_used_by">Usado por %1$s</string>
+    <string name="profile_ema_current">Tu número EMA actual</string>
     <string name="profile_alias_info">Tu alias es privado: solo lo ves tú y los organizadores.\nSirve para distinguir a personas con el mismo nombre.\nNunca se muestra en rankings, estadísticas ni otros lugares públicos.</string>
     <string name="profile_food">Restricciones alimentarias</string>
     <string name="profile_food_info">Privado: aquí solo las ves tú.\nCada inscripción empieza con ellas y puedes cambiarlas allí: tú eliges si el cambio se guarda también aquí.\nLa organización solo ve lo que dice cada una de tus inscripciones.</string>
