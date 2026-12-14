@@ -42,6 +42,11 @@ fun SectionCard(
     container: Boolean = true,
     /** Content above the title, inside the card: the tables of the round above the table open, for example. */
     header: @Composable (ColumnScope.() -> Unit)? = null,
+    /**
+     * On a phone, with [centerTitle]: content at the far end of the line of the title, which stays centered. The
+     * button to empty a table goes there (Ernesto, 14-dic-2026: at the end of the row of tables it did not work).
+     */
+    titleEnd: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val compact = LocalCompactLayout.current
@@ -53,7 +58,7 @@ fun SectionCard(
             header?.invoke(this)
             if (compact && centerTitle && (title != null || subtitle != null || titleAction != null || actions != null || startContent != null)) {
                 // A phone has no room for the side controls next to a centred title. They go in a row under it.
-                CompactCenteredHeader(title, subtitle, titleStyle, titleAction, titleActionAtStart, startContent, actions)
+                CompactCenteredHeader(title, subtitle, titleStyle, titleAction, titleActionAtStart, startContent, actions, titleEnd)
             } else if (centerTitle && (title != null || subtitle != null || titleAction != null || actions != null || startContent != null)) {
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Column(
@@ -145,15 +150,28 @@ private fun CompactCenteredHeader(
     titleActionAtStart: Boolean,
     startContent: @Composable (() -> Unit)?,
     actions: @Composable (() -> Unit)?,
+    titleEnd: @Composable (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs), verticalAlignment = Alignment.CenterVertically) {
-            if (!title.isNullOrBlank()) Text(text = title, style = titleStyle, textAlign = TextAlign.Center)
-            if (!titleActionAtStart) titleAction?.invoke()
+        val titleRow: @Composable () -> Unit = {
+            Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs), verticalAlignment = Alignment.CenterVertically) {
+                if (!title.isNullOrBlank()) Text(text = title, style = titleStyle, textAlign = TextAlign.Center)
+                if (!titleActionAtStart) titleAction?.invoke()
+            }
+        }
+        if (titleEnd == null) {
+            titleRow()
+        } else {
+            // The same room on both sides, so the title stays in the middle of the card.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.weight(1f))
+                titleRow()
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { titleEnd() }
+            }
         }
         if (!subtitle.isNullOrBlank()) {
             Text(

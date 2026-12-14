@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -649,6 +652,9 @@ internal fun AccountPermissionsDialog(
                                     permissions[level] = catalog.permissionsOf(level, next)
                                 },
                                 enabled = choosesRole && !saving,
+                                // The name of the role grows up to 150 %, so "Head referee" fits in one line at 200 %
+                                // (Ernesto, 14-dic-2026).
+                                textStyle = MaterialTheme.typography.bodyLarge.grownAtMost(ROLE_VALUE_MAX_SCALE),
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             PermissionChecklist(
@@ -810,4 +816,17 @@ internal fun AccountPermissionsFlow(
         onSave = ::save,
         onSaveAsNewRole = { level, permissions -> newRole = level to permissions },
     )
+}
+
+/** How much the name of the role in the field grows at most with the letters of the user. */
+private const val ROLE_VALUE_MAX_SCALE = 1.5f
+
+/** This style grown with the user's letters up to [maxScale] times its size, never more. */
+@Composable
+@ReadOnlyComposable
+private fun TextStyle.grownAtMost(maxScale: Float): TextStyle {
+    val scale = LocalDensity.current.fontScale
+    if (scale <= maxScale || !fontSize.isSp) return this
+    val factor = maxScale / scale
+    return copy(fontSize = fontSize * factor, lineHeight = if (lineHeight.isSp) lineHeight * factor else lineHeight)
 }

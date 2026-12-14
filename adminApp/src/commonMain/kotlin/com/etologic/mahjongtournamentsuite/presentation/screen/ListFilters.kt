@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.filters_show
 import mahjongtournamentsuite.adminapp.generated.resources.filters_show_n
@@ -32,7 +33,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 @Composable
 internal fun FiltersButton(activeCount: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedButton(onClick = onClick, modifier = modifier, buttonModifier = Modifier.testTag(FILTERS_BUTTON_TAG)) {
-        Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
         ButtonText(
             if (activeCount == 0) stringResource(Res.string.players_filters) else stringResource(Res.string.players_filters_count, activeCount),
             Modifier.padding(start = 8.dp),

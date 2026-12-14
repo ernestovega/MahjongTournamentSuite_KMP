@@ -167,7 +167,7 @@
     <string name="score">Score</string>
     <string name="penalty">Penalty</string>
     <string name="done">Done</string>
-    <string name="total_scores">Total Scores</string>
+    <string name="total_scores">Total score</string>
     <string name="calculated_from_hands_trophies_show_the">Calculated from hands.\nThe gold, silver and bronze hands show the highest hands of the tournament that this table holds.</string>
     <string name="save_and_next_table">Save and next table</string>
     <string name="preview_tournament">Preview Tournament</string>
@@ -779,6 +779,8 @@
     <string name="round_control_manual_warning">This round is in manual mode: the clock no longer decides what the players can do.\nIt stays like this until you set everything back to Follow the clock.</string>
     <string name="round_control_tables">Tables</string>
     <string name="round_control_tables_completed">%1$d of %2$d tables completed</string>
+    <string name="round_control_tables_open">Manage tables</string>
+    <string name="round_control_tables_dialog_title">Tables of round %1$d</string>
     <string name="round_control_tables_help">Status (In play / Completed)\nThe same mark as the Completed switch of the table editor. A completed table takes no hands.\n\nHand entry\n• Like the round: uses the mode of the round.\n• Open or Closed: wins over the round.</string>
     <string name="round_control_table_completed">Completed</string>
     <string name="round_control_table_all_hands_done">This table has every hand done, so it stays completed.\n\nTo open it again, change one of its hands in the table editor.</string>
@@ -1431,6 +1433,11 @@ Reveal the results at the prize giving from Round control.</string>
     <string name="ema_player_has_place">Already Player %1$d of this tournament</string>
     <string name="ema_player_is_disabled">Disabled in EMA players</string>
     <string name="reg_already_in_list">Already in the list</string>
+    <string name="organization_deactivate">Deactivate</string>
+    <string name="organization_activate">Activate</string>
+    <string name="organization_deactivated">Deactivated</string>
+    <string name="organization_deactivate_info_tournaments">It has tournaments, so it cannot be deleted, only deactivated. A deactivated organization keeps its tournaments, but no new tournament can choose it as organizer.</string>
+    <string name="organization_deactivate_info">A deactivated organization keeps its tournaments, but no new tournament can choose it as organizer.</string>
     <string name="organization_section_admins">Club admins</string>
     <string name="organization_section_editors">Editors of its tournaments</string>
     <string name="organization_section_tournaments">Tournaments</string>

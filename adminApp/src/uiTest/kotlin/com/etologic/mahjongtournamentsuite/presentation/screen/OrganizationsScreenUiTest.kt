@@ -59,11 +59,13 @@ class OrganizationsScreenUiTest {
         val failWrites: Boolean = false,
         val failReload: Boolean = false,
         val users: List<ManagedUser> = emptyList(),
+        val fedTournaments: Int? = null,
     ) : AdminRepository by FakeAdminRepository(GlobalUserRole.SUPER_ADMIN) {
         val calls = mutableListOf<String>()
         private val base = FakeAdminRepository(GlobalUserRole.SUPER_ADMIN)
         private var reads = 0
         private val failure = AppResult.Failure(AppError.Network)
+        private var fedDisabled = false
 
         override suspend fun listUsers(refreshMode: RefreshMode) = AppResult.Success(users)
 
@@ -74,7 +76,17 @@ class OrganizationsScreenUiTest {
             if (failReload && reads > 1) return failure
             return AppResult.Success(
                 listOf(
-                    Organization("fed", "Spanish Federation", OrganizationType.FEDERATION, "ES", logoUrl = "https://logo.test/fed.png", canEdit = true, canDelete = true),
+                    Organization(
+                        "fed",
+                        "Spanish Federation",
+                        OrganizationType.FEDERATION,
+                        "ES",
+                        logoUrl = "https://logo.test/fed.png",
+                        canEdit = true,
+                        canDelete = true,
+                        disabled = fedDisabled,
+                        tournamentCount = fedTournaments,
+                    ),
                     Organization("club", "Paris Club", OrganizationType.CLUB, "FR", canEdit = true),
                 ),
             )
@@ -88,6 +100,13 @@ class OrganizationsScreenUiTest {
         override suspend fun deleteOrganization(id: String): AppResult<Unit> {
             calls += "delete $id"
             return if (failWrites) failure else AppResult.Success(Unit)
+        }
+
+        override suspend fun setOrganizationDisabled(id: String, disabled: Boolean): AppResult<Unit> {
+            calls += "disabled $id $disabled"
+            if (failWrites) return failure
+            fedDisabled = disabled
+            return AppResult.Success(Unit)
         }
     }
 
@@ -151,6 +170,27 @@ class OrganizationsScreenUiTest {
         tap("Delete")
         waitUntil(timeoutMillis = 5_000) { !shown("Spanish Federation") }
         assertEquals("delete fed", server.calls.last())
+    }
+
+    @Test
+    fun anOrganizationWithTournamentsIsDeactivatedInsteadOfDeleted() = runComposeUiTest {
+        val server = Server(fedTournaments = 2)
+        show(server)
+        waitUntil(timeoutMillis = 5_000) { shown("Spanish Federation") }
+
+        tap("Spanish Federation", last = false)
+        openEditor()
+        assertTrue(onAllNodes(hasText("Delete") and hasClickAction()).fetchSemanticsNodes().isEmpty(), "no delete with tournaments")
+        tap("Deactivate")
+        waitUntil(timeoutMillis = 5_000) { server.calls.isNotEmpty() }
+        assertEquals("disabled fed true", server.calls.single())
+        waitUntil(timeoutMillis = 5_000) { !shown("Edit organization") && shown("Deactivated") }
+
+        openEditor()
+        tap("Activate")
+        waitUntil(timeoutMillis = 5_000) { server.calls.size == 2 }
+        assertEquals("disabled fed false", server.calls.last())
+        waitUntil(timeoutMillis = 5_000) { !shown("Edit organization") && !shown("Deactivated") }
     }
 
     @Test

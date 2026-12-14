@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -47,6 +49,23 @@ private fun touchTargetPadding(size: Dp): Dp = ((LocalMinimumInteractiveComponen
 
 /** The size of the box of a Checkbox and of the circle of a RadioButton, with their own padding. */
 private val SmallControlSize = 24.dp
+
+/** How much a checkbox or a radio button grows at most with the letters of the user. */
+private const val CONTROL_MAX_TEXT_SCALE = 1.5f
+
+/**
+ * A checkbox or a radio button grows a little with the letters, up to [CONTROL_MAX_TEXT_SCALE], so it does not look
+ * tiny beside a text at 200 % (Ernesto, 14-dic-2026). The room around it grows too, so it never covers its text.
+ */
+@Composable
+private fun Modifier.grownWithText(): Modifier {
+    val scale = LocalDensity.current.fontScale.coerceIn(1f, CONTROL_MAX_TEXT_SCALE)
+    if (scale == 1f) return this
+    return padding(SmallControlSize * (scale - 1f) / 2).graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
 
 /** The height of a Switch. */
 private val SwitchHeight = 32.dp
@@ -99,7 +118,7 @@ fun MtsCheckboxRow(
                 onCheckedChange = null,
                 enabled = enabled,
                 colors = colors,
-                modifier = checkboxModifier.padding(controlPadding),
+                modifier = checkboxModifier.padding(controlPadding).grownWithText(),
             )
         }
         if (!boxLast) box()
@@ -124,8 +143,8 @@ fun MtsCheckboxRow(
 }
 
 /**
- * A switch with its text. A tap anywhere on the line changes the value. [switchFirst] puts the switch before the text;
- * by default the text goes first and the switch at the end.
+ * A switch with its text. A tap anywhere on the line changes the value. The switch always goes before its text, on the
+ * same line; when the text does not fit, the text wraps, never the switch (Ernesto, 14-dic-2026).
  */
 @Composable
 fun MtsSwitchRow(
@@ -133,7 +152,6 @@ fun MtsSwitchRow(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    switchFirst: Boolean = false,
     gap: Dp = MtsTheme.spacing.sm,
     interactionSource: MutableInteractionSource? = null,
     indication: Indication? = LocalIndication.current,
@@ -162,9 +180,8 @@ fun MtsSwitchRow(
         horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
         val switchModifier = Modifier.padding(vertical = touchTargetPadding(SwitchHeight))
-        if (switchFirst) Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = switchModifier)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = switchModifier)
         content()
-        if (!switchFirst) Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = switchModifier)
     }
 }
 
@@ -188,7 +205,7 @@ fun MtsRadioRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        RadioButton(selected = selected, onClick = null, enabled = enabled, modifier = Modifier.padding(controlPadding))
+        RadioButton(selected = selected, onClick = null, enabled = enabled, modifier = Modifier.padding(controlPadding).grownWithText())
         content()
     }
 }

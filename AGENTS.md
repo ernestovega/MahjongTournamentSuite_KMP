@@ -162,6 +162,11 @@ The web, the admin app (Android and desktop) and the backend (`firebase/`) have 
 - If adding tests, prefer focused common tests before platform-specific ones.
 - Hand scoring and table points exist on the server (`handScoring.ts`), in the admin table editor and in the player hand details. `testdata/scoring-cases.json` holds shared cases with their correct results; `scoringCases.test.ts` and the `ScoringCasesTest` of `adminApp` and `playerApp` check them. When a scoring rule changes, change the cases first, then make every side pass.
 - Work goes to `develop` (the default branch): a push to `develop` deploys staging, never production. Never push to `main` unless the owner asks for a release in so many words: a push to `main` runs every test, deploys staging and then production (the gate of `.github/workflows/firebase.yml`, see `docs/ci-deploy.md`). Google Play, TestFlight, the App Store and the desktop app are published only by hand from `main`. Run the Kotlin, integration and script tests locally before pushing. See `docs/ci-deploy.md`.
+- Screenshot tests (Roborazzi, `docs/screenshot-tests.md`) are out of the daily work (owner, 2026-12-14): in a task never
+  record their references (`recordRoborazziJvm`) nor fix a screenshot difference, and never regenerate the store
+  screenshots. Keep sending the owner before/after pictures of every visual change. They run only at night and in the
+  gate to `main`; the references and the store screenshots are recorded once before each release, on `develop`, with
+  Actions > Test · Screenshots · Record. The UX audit of `jvmTest` still applies to every task.
 - `docs/test-scenarios-coverage.md` starts with a table of the tests of each part of the code, by kind, with the
   coverage. `scripts/test-coverage.py` writes it. When you add or remove tests, run `python3 scripts/test-coverage.py`
   and commit the table with them. Measure the coverage again (`--measure`, about 15 minutes, Java 21) after a large
@@ -235,8 +240,10 @@ Apply these rules to every new or changed dialog:
 ## One Card, One Notice, One Bold
 
 - Every card is an `MtsCard` with an `MtsCardStyle` (`Raised`, `Flat`, `Inset`, `Outlined`, `Plain`, `Tile`); every
-  notice or banner is an `MtsNotice`. A `Raised` card inside another card takes the page color by itself
-  (`LocalMtsCardColor`), so its tile edges show: never give it the color of the card around. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
+  notice or banner is an `MtsNotice`. In dark mode a `Raised` card inside another card takes the page color by
+  itself (`LocalMtsCardColor`), so its tile edges show: never give it the color of the card around. In light mode it
+  stays white. Never put a scroll inside another scroll in the same direction: show the content whole, or move a long
+  list to a dialog behind a button. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
   corners of a card outside `designsystem`.
 - A text that stands out uses `style = <type scale>.emphasized()` (or `emphasizedIf`), never its own `fontWeight`.
   Text sizes come from the type scale, never a literal `.sp`.

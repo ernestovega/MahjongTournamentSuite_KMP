@@ -57,6 +57,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.presentation.screen.FabClearance
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.form_section_check
@@ -285,7 +286,7 @@ private fun FormSections(
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp.withTextScale()))
                     TextWithInfo(section.title, section.info, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Start)
                 }
                 SectionCard(verticalSpacing = MtsTheme.spacing.sm, content = section.content)
@@ -358,7 +359,7 @@ private fun FormIndexItem(section: TournamentFormSection, selected: Boolean, onC
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(section.icon, contentDescription = null, modifier = Modifier.size(20.dp.withTextScale()))
             Text(
                 section.title,
                 style = MaterialTheme.typography.bodyLarge,
@@ -371,7 +372,7 @@ private fun FormIndexItem(section: TournamentFormSection, selected: Boolean, onC
                     Icons.Default.Check,
                     contentDescription = null,
                     tint = MtsTheme.colors.scoreOk,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(18.dp.withTextScale()),
                 )
                 TournamentFormSectionStatus.MISSING -> Text(
                     stringResource(Res.string.form_section_missing),
@@ -382,7 +383,7 @@ private fun FormIndexItem(section: TournamentFormSection, selected: Boolean, onC
                     Icons.Default.ErrorOutline,
                     contentDescription = stringResource(Res.string.form_section_check),
                     tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(18.dp.withTextScale()),
                 )
                 null -> Unit
             }

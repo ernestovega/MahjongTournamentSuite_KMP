@@ -277,6 +277,12 @@ class DefaultAdminRepository(
         Unit
     }
 
+    override suspend fun setOrganizationDisabled(id: String, disabled: Boolean): AppResult<Unit> = managedUserRequest("Deactivating an organization") { idToken ->
+        backendApi.setOrganizationDisabled(idToken, id, disabled)
+        cache.markStale(TOURNAMENTS_CACHE_KEY)
+        Unit
+    }
+
     override suspend fun listRoles(): AppResult<RolesCatalog> = managedUserRequest("Listing roles") { idToken ->
         val dto = backendApi.listRoles(idToken)
         RolesCatalog(
@@ -400,6 +406,8 @@ private fun OrganizationDto.toDomain(): Organization = Organization(
     logoUrl = logoUrl?.ifBlank { null },
     canEdit = canEdit,
     canDelete = canDelete,
+    disabled = disabled,
+    tournamentCount = tournamentCount,
 )
 
 private fun OrganizationDraft.toDto(): SaveOrganizationRequestDto = SaveOrganizationRequestDto(

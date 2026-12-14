@@ -779,6 +779,8 @@
     <string name="round_control_manual_warning">Den här omgången är i manuellt läge: klockan bestämmer inte längre vad spelarna kan göra.\nDet gäller tills du ställer tillbaka allt på Följ klockan.</string>
     <string name="round_control_tables">Bord</string>
     <string name="round_control_tables_completed">%1$d av %2$d bord klara</string>
+    <string name="round_control_tables_open">Hantera bord</string>
+    <string name="round_control_tables_dialog_title">Bord i omgång %1$d</string>
     <string name="round_control_tables_help">Status (Spelas / Klar)\nSamma markering som brytaren Klar i bordsredigeraren. Ett klart bord tar inte emot händer.\n\nInmatning av händer\n• Som omgången: använder omgångens läge.\n• Öppet eller Stängt: gäller före omgången.</string>
     <string name="round_control_table_completed">Klar</string>
     <string name="round_control_table_all_hands_done">Alla händer vid det här bordet är klara, så det förblir klart.\n\nFör att öppna det igen, ändra en av dess händer i bordsredigeraren.</string>
@@ -1431,6 +1433,11 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ema_player_has_place">Redan spelare %1$d i den här turneringen</string>
     <string name="ema_player_is_disabled">Inaktiverad i EMA-spelare</string>
     <string name="reg_already_in_list">Redan i listan</string>
+    <string name="organization_deactivate">Inaktivera</string>
+    <string name="organization_activate">Aktivera</string>
+    <string name="organization_deactivated">Inaktiverad</string>
+    <string name="organization_deactivate_info_tournaments">Den har turneringar och kan därför inte tas bort, bara inaktiveras. En inaktiverad organisation behåller sina turneringar, men ingen ny turnering kan välja den som arrangör.</string>
+    <string name="organization_deactivate_info">En inaktiverad organisation behåller sina turneringar, men ingen ny turnering kan välja den som arrangör.</string>
     <string name="organization_section_admins">Klubbadministratörer</string>
     <string name="organization_section_editors">Redaktörer för dess turneringar</string>
     <string name="organization_section_tournaments">Turneringar</string>

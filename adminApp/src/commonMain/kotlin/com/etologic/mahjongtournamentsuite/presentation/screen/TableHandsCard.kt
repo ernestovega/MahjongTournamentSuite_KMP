@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -51,6 +50,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.at_least_one_hand_is_invalid
@@ -274,7 +274,7 @@ private fun HandsHeader(seatNames: List<String>, wide: Boolean, modifier: Modifi
         Spacer(Modifier.width(SigmaColumnWidth))
         seatNames.forEachIndexed { seat, name ->
             Column(Modifier.weight(1f).padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                SeatWindIcon(seat, Modifier.size(18.dp))
+                SeatWindIcon(seat, Modifier.size(18.dp.withTextScale()))
                 NameText(name = name, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
             }
         }

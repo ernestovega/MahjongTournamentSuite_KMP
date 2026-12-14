@@ -1,5 +1,8 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
@@ -19,6 +22,7 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** GO TO ORGANIZATIONS of the tournament form: Organizations opens over the form, and on return the list is loaded again. */
 @OptIn(ExperimentalTestApi::class)
@@ -85,6 +89,27 @@ class TournamentOrganizersFieldUiTest {
         onNode(hasText("Back") or hasContentDescription("Back")).performClick()
         waitUntil(timeoutMillis = 5_000) { changed != null }
         assertEquals(listOf("org-fr"), changed)
+    }
+
+    @Test
+    fun aDeactivatedOrganizationIsNotOfferedButATournamentThatHasItKeepsIt() = runComposeUiTest {
+        val organizations = listOf(
+            Organization("org-es", "Madrid Club", country = "ES"),
+            Organization("org-off", "Closed Club", country = "ES", disabled = true),
+        )
+        var selected by mutableStateOf(listOf("org-es"))
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                TournamentOrganizersField(organizations = organizations, selected = selected, onChange = { selected = it }, enabled = true)
+            }
+        }
+        // The only other organization is deactivated: there is no co-organizer to add.
+        onNodeWithTag("addCoOrganizer").assertDoesNotExist()
+
+        // A tournament that already has it keeps it.
+        selected = listOf("org-es", "org-off")
+        waitForIdle()
+        onAllNodes(hasText("Closed Club", substring = true)).fetchSemanticsNodes().isNotEmpty().let(::assertTrue)
     }
 
     @Test

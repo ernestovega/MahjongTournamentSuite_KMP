@@ -1,5 +1,6 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
@@ -42,7 +43,7 @@ internal fun StatusIconWithTooltip(status: CompletionStatus) {
         Image(
             painter = painterResource(status.image),
             contentDescription = stringResource(status.label),
-            modifier = Modifier.size(StatusIconSize),
+            modifier = Modifier.size(StatusIconSize.withTextScale()),
         )
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
+import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteAppHandoff
 import com.etologic.mahjongtournamentsuite.presentation.platform.currentAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -39,10 +40,11 @@ private val SuiteApp.icon: ImageVector
 
 /**
  * The top bar button that opens the other application of the suite, [target]. It shows nothing where the platform
- * cannot open it. The caller shows it only to admins and editors.
+ * cannot open it. The caller shows it only to admins and editors. With a [tournamentId] the other app opens that
+ * tournament, so the button of a tournament lands on the same tournament (Ernesto, 2026-12-14).
  */
 @Composable
-fun SuiteAppSwitchButton(target: SuiteApp) {
+fun SuiteAppSwitchButton(target: SuiteApp, tournamentId: String? = null) {
     val switcher = currentAppSwitcher() ?: return
     val label = when (target) {
         SuiteApp.PLAYER -> stringResource(Res.string.app_switch_to_player)
@@ -51,7 +53,10 @@ fun SuiteAppSwitchButton(target: SuiteApp) {
     AppTopBarButton(
         text = label,
         icon = target.icon,
-        onClick = { switcher(target) },
+        onClick = {
+            tournamentId?.let { SuiteAppHandoff.request(target, it) }
+            switcher(target)
+        },
     )
 }
 

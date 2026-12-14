@@ -161,7 +161,10 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
     val infoDialogs = rememberInfoDialogsState()
     infoDialogs.Dialog()
     AppScaffold(
-        rootLeadingActions = { account.Buttons() },
+        rootLeadingActions = { account.Buttons(withAppSwitch = false) },
+        // Admins and editors keep the button to the admin app in sight, also on a phone, and it opens this tournament
+        // there (Ernesto, 2026-12-14).
+        pinnedActions = { account.AppSwitchButton(tournamentId) },
         title = view?.tournament?.name ?: stringResource(Res.string.scope_tournament),
         // The short name of the tournament when the long one does not fit.
         shortTitle = view?.tournament?.shortName,

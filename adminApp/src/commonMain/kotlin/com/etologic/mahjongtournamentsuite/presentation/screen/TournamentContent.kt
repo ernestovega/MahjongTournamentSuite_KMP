@@ -69,7 +69,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.screenLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
 import mahjongtournamentsuite.adminapp.generated.resources.reset_table
@@ -139,7 +141,7 @@ internal fun TournamentContent(
                     colors = MtsButtons.destructiveOutlinedColors(),
                     border = MtsButtons.destructiveBorder(enabled),
                 ) {
-                    Icon(Icons.Default.DeleteSweep, contentDescription = null, Modifier.size(18.dp))
+                    Icon(Icons.Default.DeleteSweep, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                     ButtonText(stringResource(Res.string.reset_table), Modifier.padding(start = 8.dp))
                 }
             }
@@ -210,10 +212,13 @@ internal fun TournamentContent(
                                 .filterNot { it.roundId == selectedEditor.roundId && it.tableId == tableId }
                                 .flatMap { it.bestHandScores },
                             title = stringResource(Res.string.table_header, tableId),
+                            // On a phone the button to empty the table goes at the end of the line of its title; at the
+                            // end of the row of tables it was squeezed out (Ernesto, 14-dic-2026).
+                            titleEnd = if (compact) ({ resetButton(selectedEditor) }) else null,
                             header = {
                                 Row(Modifier.fillMaxWidth().appFocusGroup(), verticalAlignment = Alignment.CenterVertically) {
                                     tableChips(Modifier.weight(1f))
-                                    resetButton(selectedEditor)
+                                    if (!compact) resetButton(selectedEditor)
                                 }
                                 MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             },
@@ -323,7 +328,7 @@ private fun RoundTabs(
                 Icon(
                     Icons.Default.PlayArrow,
                     contentDescription = stringResource(Res.string.round_control_round_in_play),
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(18.dp.withTextScale()),
                 )
             }
         },
@@ -340,44 +345,69 @@ private fun RoundControlCard(
     onToggle: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val compact = LocalCompactLayout.current
     MtsCard(
         onClick = onToggle,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().appFocusGroup().testTag("round_control_fold"),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-        ) {
-            Icon(Icons.Default.Tune, contentDescription = null)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(Res.string.round_control_title),
-                    style = MaterialTheme.typography.titleMedium.emphasized(),
-                )
-                if (!expanded && summary != null) {
+        val tune: @Composable () -> Unit = { Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(24.dp.withTextScale())) }
+        val arrow: @Composable () -> Unit = {
+            Icon(
+                if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp.withTextScale()),
+            )
+        }
+        val title: @Composable (Modifier) -> Unit = { modifier ->
+            Text(stringResource(Res.string.round_control_title), modifier, style = MaterialTheme.typography.titleMedium.emphasized())
+        }
+        val shownSummary = summary?.takeIf { !expanded }
+        if (bigLetters()) {
+            // With big letters the icons stay on the line of the title and the summary takes the whole width under it,
+            // one part per line (Ernesto, 14-dic-2026: at 200 % it was a narrow block of words between the icons).
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    tune()
+                    title(Modifier.weight(1f))
+                    arrow()
+                }
+                shownSummary?.let { text ->
                     Text(
-                        summary,
+                        text.split(" · ").joinToString("\n"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("round_control_summary"),
                     )
                 }
             }
-            Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            ) {
+                tune()
+                Column(Modifier.weight(1f)) {
+                    title(Modifier)
+                    shownSummary?.let { text ->
+                        Text(
+                            text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("round_control_summary"),
+                        )
+                    }
+                }
+                arrow()
+            }
         }
         if (expanded) {
-            // The control scrolls inside a fixed height, so the table below keeps room.
-            Box(Modifier.fillMaxWidth().height(if (compact) ROUND_CONTROL_COMPACT_HEIGHT else ROUND_CONTROL_HEIGHT)) { content() }
+            // The control shows whole, with no scroll of its own: the screen scrolls (Ernesto, 2026-12-14: a scroll inside
+            // another one is an anti-pattern). The tables of the round open in a dialog.
+            content()
         }
     }
 }
-
-/** The height of the unfolded Round control, which scrolls inside. */
-private val ROUND_CONTROL_HEIGHT = 460.dp
-private val ROUND_CONTROL_COMPACT_HEIGHT = 420.dp
 
 /** The tables of the round chosen, centered while they fit. */
 @Composable
