@@ -390,6 +390,13 @@ data class OrganizationDto(
     val logoUrl: String? = null,
     val canEdit: Boolean = false,
     val canDelete: Boolean = false,
+    val disabled: Boolean = false,
+    val tournamentCount: Int? = null,
+)
+
+@Serializable
+data class SetOrganizationDisabledRequestDto(
+    val disabled: Boolean,
 )
 
 @Serializable

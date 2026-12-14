@@ -27,7 +27,7 @@ class TournamentScreenTest : AdminE2eTest() {
         c.waitForText("Round 1")
         c.waitForText("Round 5")
         c.waitForText("Hands")
-        c.waitForText("Total Scores")
+        c.waitForText("Total score")
     }
 
     @Test

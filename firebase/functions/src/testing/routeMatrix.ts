@@ -99,6 +99,7 @@ export const MATRIX: Array<[string, string, Access]> = [
   ["GET", "/admin/organizations", "tournament.view"],
   ["POST", "/admin/organizations", "organizations.create"],
   ["PUT", "/admin/organizations/:organizationId", "organizations.edit"],
+  ["PUT", "/admin/organizations/:organizationId/disabled", "organizations.delete"],
   ["DELETE", "/admin/organizations/:organizationId", "organizations.delete"],
   ["POST", "/admin/account-requests/:requestId", "accounts.reviewRequests"],
   ["DELETE", "/admin/users/:uid/photo", "accounts.photo"],

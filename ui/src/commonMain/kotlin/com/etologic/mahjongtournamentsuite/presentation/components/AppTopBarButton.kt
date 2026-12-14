@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 
 /** False on a narrow screen. [AppScaffold] sets it for its top bar, and the top bar buttons then show only their icons. */
 val LocalTopBarLabels = staticCompositionLocalOf { true }
@@ -72,7 +73,7 @@ fun AppTopBarButton(
                         modifier = Modifier.size(MenuIconFillSize).background(containerColor, MaterialTheme.shapes.small),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(imageVector = icon, contentDescription = null, tint = textColor, modifier = Modifier.size(MenuIconSize))
+                        Icon(imageVector = icon, contentDescription = null, tint = textColor, modifier = Modifier.size(MenuIconSize.withTextScale()))
                     }
                     else -> Icon(imageVector = icon, contentDescription = null)
                 }

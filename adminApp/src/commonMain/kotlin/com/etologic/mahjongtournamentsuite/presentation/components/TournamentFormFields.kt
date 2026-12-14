@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,7 +70,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -884,9 +882,9 @@ private val DefaultTournamentColor = Color(red = 2 / 255f, green = 177 / 255f, b
 private val DefaultTournamentHsv = RgbColor(2, 177, 107).toHsvColor()
 
 /**
- * Switch for a tournament option, with its label and a short description of what it does in the tooltip of an info
- * icon. Inside [FieldTitlesAbove] the label is a title above and the icon goes beside the switch; elsewhere the icon
- * follows the label.
+ * Switch for a tournament option: the switch before its label, on the same line, and what it does in the tooltip of an
+ * info icon after the line (Ernesto, 14-dic-2026: a switch alone under its title lost its context; when the label does
+ * not fit, the label wraps).
  */
 @Composable
 fun TournamentOptionSwitch(
@@ -896,34 +894,24 @@ fun TournamentOptionSwitch(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    val titleAbove = LocalFieldTitlesAbove.current
     val interactionSource = remember { MutableInteractionSource() }
-    // What the option does is in the tooltip of an info icon (Ernesto, 14-dic-2026: no explanatory text on screen):
-    // after the title above, or beside the line of the switch, which is one control.
-    Column(modifier = Modifier.fillMaxWidth()) {
-        if (titleAbove) FieldTitle(label, info = description)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            FocusHighlightContainer(
-                modifier = Modifier.weight(1f),
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FocusHighlightContainer(
+            modifier = Modifier.weight(1f),
+            interactionSource = interactionSource,
+        ) {
+            MtsSwitchRow(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = enabled,
+                gap = 12.dp,
                 interactionSource = interactionSource,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                MtsSwitchRow(
-                    checked = checked,
-                    onCheckedChange = onCheckedChange,
-                    enabled = enabled,
-                    switchFirst = true,
-                    gap = 12.dp,
-                    interactionSource = interactionSource,
-                    // The title above is only drawn: the switch carries it for screen readers and tests.
-                    modifier = Modifier.fillMaxWidth().then(
-                        if (titleAbove) Modifier.semantics { text = AnnotatedString(label) } else Modifier,
-                    ),
-                ) {
-                    if (titleAbove) Spacer(Modifier.weight(1f)) else Text(text = label, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
-                }
+                Text(text = label, modifier = Modifier.weight(1f).padding(vertical = 4.dp))
             }
-            if (!titleAbove) InfoTip(description, Modifier.padding(start = 4.dp))
         }
+        InfoTip(description, Modifier.padding(start = 4.dp))
     }
 }
 

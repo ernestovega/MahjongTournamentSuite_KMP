@@ -1433,6 +1433,11 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ema_player_has_place">Bereits Spieler %1$d dieses Turniers</string>
     <string name="ema_player_is_disabled">In EMA-Spieler deaktiviert</string>
     <string name="reg_already_in_list">Bereits in der Liste</string>
+    <string name="organization_deactivate">Deaktivieren</string>
+    <string name="organization_activate">Aktivieren</string>
+    <string name="organization_deactivated">Deaktiviert</string>
+    <string name="organization_deactivate_info_tournaments">Sie hat Turniere und kann daher nicht gelöscht, nur deaktiviert werden. Eine deaktivierte Organisation behält ihre Turniere, aber kein neues Turnier kann sie als Veranstalter wählen.</string>
+    <string name="organization_deactivate_info">Eine deaktivierte Organisation behält ihre Turniere, aber kein neues Turnier kann sie als Veranstalter wählen.</string>
     <string name="organization_section_admins">Club-Administratoren</string>
     <string name="organization_section_editors">Editoren seiner Turniere</string>
     <string name="organization_section_tournaments">Turniere</string>

@@ -86,6 +86,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.RegistrationsP
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
@@ -703,7 +704,7 @@ internal fun LabeledIconButton(text: String, icon: androidx.compose.ui.graphics.
         }
     } else {
         FocusedTextButton(onClick = onClick, enabled = enabled, modifier = modifier) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
             ButtonText(text, modifier = Modifier.padding(start = MtsTheme.spacing.sm))
         }
     }

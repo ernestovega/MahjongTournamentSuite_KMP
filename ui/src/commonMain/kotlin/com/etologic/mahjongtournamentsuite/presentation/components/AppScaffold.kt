@@ -122,6 +122,11 @@ fun AppScaffold(
      */
     rootLeadingActions: @Composable (() -> Unit)? = null,
     /**
+     * Buttons that never go into a menu, such as the switch to the other app inside a tournament (Ernesto,
+     * 2026-12-14): always left of the title, after the other buttons, and on a narrow screen after the back button.
+     */
+    pinnedActions: @Composable (() -> Unit)? = null,
+    /**
      * Right of the title. On a narrow screen they go into the three-dots menu. Pass null, never an empty lambda,
      * when the screen or the role of the user has no buttons here: an empty lambda shows a menu that opens nothing.
      */
@@ -202,6 +207,11 @@ fun AppScaffold(
                                         rootLeadingActions()
                                     }
                                 }
+                                if (pinnedActions != null) {
+                                    CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {
+                                        pinnedActions()
+                                    }
+                                }
                             }
                         }
 
@@ -259,7 +269,7 @@ fun AppScaffold(
                                             titleContent
                                         },
                                         navigationIcon = {
-                                            Box(modifier = Modifier.padding(start = sidePadding)) {
+                                            Row(modifier = Modifier.padding(start = sidePadding), verticalAlignment = Alignment.CenterVertically) {
                                                 when {
                                                     hasBack -> AppBackButton(onClick = onBack, showLabel = false)
                                                     // The root buttons of the player stay visible while they fit. More buttons share one menu.
@@ -270,6 +280,12 @@ fun AppScaffold(
                                                     leftButtons != null -> {
                                                         // Its icon is not the three dots, so it does not look like the menu at the right.
                                                         TopBarOverflowMenu(isLoading, icon = Icons.Default.Menu, content = leftButtons)
+                                                    }
+                                                }
+                                                // Always at the left, after the back button (Ernesto, 2026-12-14).
+                                                if (pinnedActions != null) {
+                                                    CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {
+                                                        pinnedActions()
                                                     }
                                                 }
                                             }

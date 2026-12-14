@@ -7,12 +7,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -63,6 +68,15 @@ internal fun ControlRoundTabs(
 ) {
     val content = mtsTabContentColor()
     val scroll = rememberScrollState()
+    // The chosen round comes into view, also a late one of a long tournament when the screen opens.
+    val selectedInView = remember { BringIntoViewRequester() }
+    LaunchedEffect(selected, numRounds) {
+        if (selected != null && selected in 1..numRounds) {
+            // After the first frame, once the tab is laid out: before it there is nothing to bring into view.
+            withFrameNanos { }
+            selectedInView.bringIntoView()
+        }
+    }
     BoxWithConstraints(modifier.fillMaxWidth().background(mtsTabRowColor()).testTag("round_tabs")) {
         Row(
             modifier = Modifier
@@ -84,6 +98,7 @@ internal fun ControlRoundTabs(
                         modifier = Modifier
                             .testTag("round_tab_$round")
                             .then(if (isSelected && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                            .then(if (isSelected) Modifier.bringIntoViewRequester(selectedInView) else Modifier)
                             .drawBehind {
                                 if (isSelected) {
                                     val height = 3.dp.toPx()

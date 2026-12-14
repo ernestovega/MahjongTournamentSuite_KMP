@@ -29,6 +29,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 
 /** One line in a [PlayerLinesCard]: a name (a player or an account) and the lines under it. */
 internal class PlayerLine(val name: String, val details: List<String>)
@@ -77,7 +78,7 @@ internal fun PlayerLinesSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp.withTextScale()))
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = color)
             Surface(shape = CircleShape, color = color.copy(alpha = 0.12f)) {
                 Text(

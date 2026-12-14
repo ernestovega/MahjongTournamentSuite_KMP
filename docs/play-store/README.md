@@ -37,6 +37,11 @@ MTS_STORE_SCREENSHOTS=1 MTS_STORE_LANGUAGES=en,es MTS_STORE_FORMS=phone ./gradle
 
 Without a Linux machine at hand, run Actions > Store · Screenshots > Run workflow and take the images from its artifact.
 
+They are kept up to date once before each release (owner, 2026-12-14): **Test · Screenshots · Record** on `develop` makes
+them again with the references of the screenshot tests, commits only those whose pixels changed and says which stores
+need an upload (the Microsoft Store takes the tablet ones by hand). The gate before production fails when one is stale.
+Tasks do not regenerate them. See docs/screenshot-tests.md.
+
 The captions of each language are in the test (`Shot.captions`). To change a shot, its caption or the frame, edit the test
 and run it again; then upload the listing (below).
 

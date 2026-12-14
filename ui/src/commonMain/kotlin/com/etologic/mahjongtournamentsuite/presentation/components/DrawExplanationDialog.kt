@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.close
 import mahjongtournamentsuite.ui.generated.resources.draw_backup_how
@@ -167,7 +168,7 @@ private fun HelpSection(title: String, body: String) {
 @Composable
 fun DrawExplanationButton(onClick: () -> Unit) {
     FocusedTextButton(onClick = onClick, modifier = Modifier.testTag("drawExplanationButton")) {
-        Icon(Icons.Default.School, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Icon(Icons.Default.School, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize.withTextScale()))
         Spacer(Modifier.width(8.dp))
         ButtonText(stringResource(Res.string.draw_help_button))
     }

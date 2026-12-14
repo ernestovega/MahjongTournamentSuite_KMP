@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -94,6 +96,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemePreference
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeSelector
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.dataRevisionIn
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -312,6 +315,7 @@ fun RankingControlScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlaybackCard(
     control: RankingDisplayControl,
@@ -330,7 +334,14 @@ private fun PlaybackCard(
         PlaybackButtons(control, status, running, change)
         Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
             RankingCountdownBar(remaining = status.remainingSeconds, total = control.intervalSeconds)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+            // The state on the left and the data on the right; when both do not fit in one line, the data goes under
+            // it (Ernesto, 2026-12-14: at 200 % "Paused" went down letter by letter).
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     if (running) {
                         stringResource(Res.string.ranking_control_next_in, status.remainingSeconds)
@@ -582,6 +593,7 @@ private fun PlayersAppCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ListsCard(
     control: RankingDisplayControl,
@@ -599,18 +611,17 @@ private fun ListsCard(
         status.pages.forEachIndexed { index, page ->
             val onScreen = index == status.pageIndex
             ListSubCard(onScreen = onScreen, modifier = Modifier.testTag("ranking_control_list_${page.key}")) {
-                Row(
+                // When the name and the badge do not fit, the badge goes under: the name is never cut (14-dic-2026).
+                FlowRow(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     ListKindIcon(page.key)
                     Text(
                         page.title,
                         style = MaterialTheme.typography.titleSmall.emphasized(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                     // The list that the room sees now (Ernesto, 2026-11-30).
                     if (onScreen) OnScreenBadge(Modifier.testTag("ranking_control_on_screen_${page.key}"))
@@ -636,15 +647,18 @@ private fun ListSubCard(onScreen: Boolean, modifier: Modifier = Modifier, conten
 /** The icon of a list, as in the rankings of the player app. */
 @Composable
 private fun ListKindIcon(pageKey: String) {
-    val size = 20.dp
+    // The drawings of the awards fill their box, the Material icons and the chicken leave a margin inside it: these get
+    // a bigger box so all of them look the same size (Ernesto, 2026-12-14). All grow with the letters.
+    val size = 22.dp.withTextScale()
+    val padded = 28.dp.withTextScale()
     when (pageKey) {
-        "players" -> Icon(Icons.Default.People, contentDescription = null, modifier = Modifier.size(size))
-        "teams" -> Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(size))
-        "chicken-hands" -> Icon(painterResource(Res.drawable.icon_chicken_mono), contentDescription = null, modifier = Modifier.size(size))
+        "players" -> Icon(Icons.Default.People, contentDescription = null, modifier = Modifier.size(padded))
+        "teams" -> Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(padded))
+        "chicken-hands" -> Icon(painterResource(Res.drawable.icon_chicken_mono), contentDescription = null, modifier = Modifier.size(padded))
         "best-hands" -> BestHandIcon(size = size, contentDescription = null)
         "best-table-scores" -> BestTableScoreIcon(size = size, contentDescription = null)
         "best-hand-scores" -> BestHandScoreIcon(size = size, contentDescription = null)
-        else -> Icon(Icons.Default.FormatListNumbered, contentDescription = null, modifier = Modifier.size(size))
+        else -> Icon(Icons.Default.FormatListNumbered, contentDescription = null, modifier = Modifier.size(padded))
     }
 }
 
@@ -657,7 +671,7 @@ private fun OnScreenBadge(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
         ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp.withTextScale()))
             Text(stringResource(Res.string.on_screen_badge).uppercase(), style = MaterialTheme.typography.labelMedium.emphasized(), maxLines = 1)
         }
     }
@@ -777,7 +791,7 @@ private fun PodiumPlaceButton(
                     horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
                     modifier = Modifier.padding(padding),
                 ) {
-                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                     // In capitals, like the buttons beside it.
                     Text(label.uppercase(), style = MaterialTheme.typography.labelLarge.emphasized(), maxLines = 1)
                 }
