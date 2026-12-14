@@ -15,18 +15,18 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `domain`: business rules, use cases | 6,741 | 306 | – | – | – | – | – | 100 % | 95 % |
 | `data`: repositories, network, telemetry | 8,468 | 548 | – | – | – | – | – | 99 % | 90 % |
-| `designsystem`: theme, base components | 3,133 | 6 | 40 | 4 | – | – | – | 94 % | 61 % |
-| `ui`: shared Compose components | 22,860 | 138 | 474 | 31 | – | – | – | 97 % | 72 % |
-| `adminApp`: admin screens | 44,663 | 462 | 750 | 133 | – | 1 | 9 | 93 % | 72 % |
-| `playerApp`: player screens | 13,953 | 229 | 278 | 67 | – | 1 | 15 | 95 % | 69 % |
+| `designsystem`: theme, base components | 3,148 | 6 | 40 | 4 | – | – | – | 94 % | 61 % |
+| `ui`: shared Compose components | 22,890 | 138 | 474 | 31 | – | – | – | 97 % | 72 % |
+| `adminApp`: admin screens | 44,774 | 462 | 750 | 133 | – | 1 | 9 | 93 % | 72 % |
+| `playerApp`: player screens | 14,072 | 229 | 282 | 67 | – | 1 | 15 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,318 | 69 | – | – | 403 | – | – | 93 % | 86 % |
 | Backend: services | 18,752 | 493 | – | – | 320 | – | – | 96 % | 88 % |
 | Backend: models, clients, setup | 320 | 37 | – | – | – | – | – | 96 % | 83 % |
 | Backend: maintenance and seed scripts | 3,635 | 11 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
-| Repository scripts (Game day, smoke, versions) | 8,019 | 132 | – | – | – | – | – | – | – |
-| **Total** | **135,064** | **2,434** | **1,542** | **235** | **723** | **2** | **24** | **95 %** | **76 %** |
+| Repository scripts (Game day, smoke, versions) | 8,088 | 132 | – | – | – | – | – | – | – |
+| **Total** | **135,408** | **2,434** | **1,546** | **235** | **723** | **2** | **24** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.
