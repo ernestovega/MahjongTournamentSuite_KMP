@@ -96,6 +96,7 @@ import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentTablesResp
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentTeamsResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.TournamentsResponseDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnAliasRequestDto
+import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnEmaIdRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnFoodRestrictionsRequestDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.FoodRestrictionsPlacesDto
 import com.etologic.mahjongtournamentsuite.data.backend.dto.UpdateOwnRegistrationRequestDto
@@ -180,6 +181,8 @@ class FunctionsBackendApi(
     suspend fun updateOwnPhoto(idToken: String, request: UpdatePlayerPhotoRequestDto): UserProfileDto = put(path = "/auth/me/photo", requestBody = request, idToken = idToken)
 
     suspend fun removeOwnPhoto(idToken: String): UserProfileDto = delete(path = "/auth/me/photo", idToken = idToken)
+
+    suspend fun updateOwnEmaId(idToken: String, request: UpdateOwnEmaIdRequestDto): UserProfileDto = put(path = "/auth/me/ema-id", requestBody = request, idToken = idToken)
 
     suspend fun updateOwnPhotoVisibility(idToken: String, request: UpdatePhotoVisibilityRequestDto): UserProfileDto = put(path = "/auth/me/photo-visibility", requestBody = request, idToken = idToken)
 

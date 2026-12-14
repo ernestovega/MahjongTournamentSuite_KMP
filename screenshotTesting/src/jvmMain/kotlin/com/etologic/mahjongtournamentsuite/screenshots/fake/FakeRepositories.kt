@@ -211,6 +211,7 @@ open class ScreenshotAuthRepository(private val profile: UserProfile? = Screensh
     override suspend fun removePhoto(): AppResult<UserProfile> = noWrite()
 
     override suspend fun setPublicPhoto(visible: Boolean): AppResult<UserProfile> = noWrite()
+    override suspend fun updateOwnEmaId(emaId: String): AppResult<UserProfile> = noWrite()
     override suspend fun foodRestrictionsPlaces(): AppResult<com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces> = AppResult.Success(com.etologic.mahjongtournamentsuite.domain.model.FoodRestrictionsPlaces("", emptyList()))
     override suspend fun setFoodRestrictions(foodRestrictions: String, consent: Boolean, profile: Boolean, tournaments: List<String>): AppResult<UserProfile> = noWrite()
     override suspend fun deleteAccount(): AppResult<Unit> = noWrite()
