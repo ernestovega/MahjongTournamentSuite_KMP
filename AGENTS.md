@@ -235,7 +235,8 @@ Apply these rules to every new or changed dialog:
 ## One Card, One Notice, One Bold
 
 - Every card is an `MtsCard` with an `MtsCardStyle` (`Raised`, `Flat`, `Inset`, `Outlined`, `Plain`, `Tile`); every
-  notice or banner is an `MtsNotice`. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
+  notice or banner is an `MtsNotice`. A `Raised` card inside another card takes the page color by itself
+  (`LocalMtsCardColor`), so its tile edges show: never give it the color of the card around. Never a Material `Card`/`OutlinedCard`/`ElevatedCard` or a `Surface` with the
   corners of a card outside `designsystem`.
 - A text that stands out uses `style = <type scale>.emphasized()` (or `emphasizedIf`), never its own `fontWeight`.
   Text sizes come from the type scale, never a literal `.sp`.

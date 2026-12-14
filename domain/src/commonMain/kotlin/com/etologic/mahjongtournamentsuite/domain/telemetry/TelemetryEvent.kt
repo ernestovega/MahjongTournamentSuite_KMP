@@ -697,6 +697,9 @@ object TelemetryLink {
     /** An email to the organizer of a tournament. */
     const val ORGANIZER_EMAIL = "organizer_email"
 
+    /** The web site of an organizer of a tournament (a club or a federation). */
+    const val ORGANIZER_WEBSITE = "organizer_website"
+
     /** The source of the list of combinations (the site of Martin Persson). */
     const val COMBINATIONS_SOURCE = "combinations_source"
 
@@ -718,6 +721,7 @@ object TelemetryLink {
         VENUE_MAP,
         VENUE_DIRECTIONS,
         ORGANIZER_EMAIL,
+        ORGANIZER_WEBSITE,
         COMBINATIONS_SOURCE,
         CREDITS_SOURCE,
     )
@@ -740,8 +744,11 @@ object TelemetryProfileAction {
     /** The person copied its food restrictions to other registrations of its own (it picked them in the dialog). */
     const val FOOD_COPIED = "food_copied"
 
+    /** A super admin changed the own EMA number in the profile. */
+    const val EMA_ID = "ema_id"
+
     /** Every value of this object. A test checks it against the rules of GA4. */
-    val all: List<String> = listOf(ALIAS, PHOTO_UPDATED, PHOTO_REMOVED, PHOTO_SHOWN, PHOTO_HIDDEN, ACCOUNT_DELETED, FOOD_UPDATED, FOOD_COPIED)
+    val all: List<String> = listOf(ALIAS, PHOTO_UPDATED, PHOTO_REMOVED, PHOTO_SHOWN, PHOTO_HIDDEN, ACCOUNT_DELETED, FOOD_UPDATED, FOOD_COPIED, EMA_ID)
 }
 
 /** The values of [TelemetryParam.KIND] in `preference_changed`. */

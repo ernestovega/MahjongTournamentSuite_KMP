@@ -386,6 +386,7 @@ data class OrganizationDto(
     val country: String = "",
     val primaryColor: String = "#02B16B",
     val place: OrganizationPlaceDto = OrganizationPlaceDto(),
+    val website: String = "",
     val logoUrl: String? = null,
     val canEdit: Boolean = false,
     val canDelete: Boolean = false,
@@ -412,6 +413,8 @@ data class SaveOrganizationRequestDto(
     val primaryColor: String,
     /** Null: no place. */
     val place: OrganizationPlaceDto? = null,
+    /** Always sent (no default, so it is encoded): an empty text removes it. */
+    val website: String,
     val logoContentType: String? = null,
     val logoDataBase64: String? = null,
     val removeLogo: Boolean = false,

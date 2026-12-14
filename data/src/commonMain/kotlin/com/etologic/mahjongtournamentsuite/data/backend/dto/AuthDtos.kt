@@ -74,6 +74,11 @@ data class UpdateOwnAliasRequestDto(
 )
 
 @Serializable
+data class UpdateOwnEmaIdRequestDto(
+    val emaId: String,
+)
+
+@Serializable
 data class UpdatePhotoVisibilityRequestDto(
     val publicPhoto: Boolean,
 )

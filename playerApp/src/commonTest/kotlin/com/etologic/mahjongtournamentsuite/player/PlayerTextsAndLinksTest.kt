@@ -4,6 +4,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAgendaItem
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentRoundSchedule
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentVenue
+import com.etologic.mahjongtournamentsuite.domain.model.websiteLabel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -79,5 +80,12 @@ class PlayerTextsAndLinksTest {
         assertEquals(TournamentStatus.FINISHED, statusOf(tournament.copy(eventStartDate = "2001-01-01")))
         // A date that does not parse is no date.
         assertNull(statusOf(tournament.copy(eventStartDate = "soon")))
+    }
+
+    @Test
+    fun aWebSiteShowsAsPeopleWriteIt() {
+        assertEquals("mahjongmadrid.com", websiteLabel("https://www.mahjongmadrid.com/"))
+        assertEquals("los3dragones.boards.net", websiteLabel("http://los3dragones.boards.net/"))
+        assertEquals("femj.es/clubes.php", websiteLabel("https://www.femj.es/clubes.php"))
     }
 }

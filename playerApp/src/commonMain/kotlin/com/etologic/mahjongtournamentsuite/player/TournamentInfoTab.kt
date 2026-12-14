@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.Place
@@ -53,6 +54,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.OwnRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationStatus
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentOrganizer
+import com.etologic.mahjongtournamentsuite.domain.model.websiteLabel
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.BigNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
@@ -366,6 +368,7 @@ private fun VenueButton(icon: ImageVector, label: String, description: String, o
 /** The clubs and federations that organize the tournament, with their logo. The main organizer comes first. */
 @Composable
 private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
+    val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
     InfoCard(stringResource(Res.string.info_organizers), Icons.Default.Groups) {
         organizers.forEachIndexed { index, organizer ->
             if (index > 0) MtsSectionDivider() // The diamond reads well between the organizers (Ernesto, 2026-12-12).
@@ -384,6 +387,18 @@ private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
                         )
                         val role = stringResource(if (index == 0) Res.string.info_main_organizer else Res.string.info_co_organizer)
                         Text("$type · $role", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    // Its web site, as its address without "https://" and "www.", opens in the browser.
+                    if (organizer.website.isNotBlank()) {
+                        TextButton(
+                            onClick = { openWebsite(organizer.website) },
+                            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                            modifier = Modifier.testTag("organizerWebsite"),
+                        ) {
+                            Icon(Icons.Default.Language, contentDescription = null, Modifier.size(16.dp.withTextScale()))
+                            Spacer(Modifier.width(6.dp))
+                            ButtonText(websiteLabel(organizer.website), style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Default)
+                        }
                     }
                 }
             }

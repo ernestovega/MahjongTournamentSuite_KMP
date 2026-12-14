@@ -1,7 +1,6 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,11 +13,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhoneIphone
-import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryAppsSpot
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
@@ -59,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -66,11 +67,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
-import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
-import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_iphone
-import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_linux
-import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_windows
 import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
 import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
@@ -84,9 +80,14 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
-import mahjongtournamentsuite.playerapp.generated.resources.apps_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
+import mahjongtournamentsuite.playerapp.generated.resources.apps_version
 import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_iphone
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_linux
+import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_windows
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -519,7 +520,10 @@ private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, St
     ) {
         platforms.forEach { platform ->
             val options = platform.options(versions[platform], macIntelUrl)
-            if (options.size > 1) {
+            if (options.size > 1 && bigLetters()) {
+                // With big letters half a row breaks "Silicon" in two: the Macs go one under the other (UX review, 14-dic-2026).
+                options.forEach { option -> AppTile(platform, option, onOpen) }
+            } else if (options.size > 1) {
                 // The buttons at the same height, also when only one of them has a version over it.
                 Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalAlignment = Alignment.Bottom) {
                     options.forEach { option -> AppTile(platform, option, onOpen, Modifier.weight(1f), narrow = true) }

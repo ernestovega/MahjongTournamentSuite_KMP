@@ -71,4 +71,37 @@ describe("the own account", () => {
     assert.equal(activity.docs[0].get("action"), "user.delete");
     assert.deepEqual(activity.docs[0].get("details"), { own: true });
   });
+
+  it("lets a super admin change the own EMA id from the profile, and nobody else", async () => {
+    const admin = await createAccount({ role: "SUPER_ADMIN" });
+    const first = String(30_000_000 + Math.floor(Math.random() * 9_000_000));
+    const second = String(40_000_000 + Math.floor(Math.random() * 9_000_000));
+    const taken = String(50_000_000 + Math.floor(Math.random() * 9_000_000));
+    for (const emaId of [first, second, taken]) {
+      await db.doc(`emaPlayerRegistry/${emaId}`).set({ firstName: "Own", lastName: `Ema ${emaId}`, country: "ES" });
+    }
+    const other = await createAccount({ role: "PLAYER" });
+    await giveEmaIdToAccount(other.uid, taken);
+
+    const set = await server.request("PUT", "/auth/me/ema-id", { token: admin.token, body: { emaId: first } });
+    assert.equal(set.status, 200, JSON.stringify(set.body));
+    assert.equal((set.body as { emaId: string }).emaId, first);
+    const changed = await server.request("PUT", "/auth/me/ema-id", { token: admin.token, body: { emaId: ` ${second} ` } });
+    assert.equal((changed.body as { emaId: string }).emaId, second);
+    // The same number again changes nothing and writes no activity.
+    assert.equal((await server.request("PUT", "/auth/me/ema-id", { token: admin.token, body: { emaId: second } })).status, 200);
+    const activity = await db.collection(ACTIVITY_COLLECTION).where("target", "==", `user ${admin.uid}`).get();
+    assert.equal(activity.size, 2);
+
+    // A number of another account, an unknown one or none is refused, and the account keeps its number.
+    assert.equal((await server.request("PUT", "/auth/me/ema-id", { token: admin.token, body: { emaId: taken } })).status, 409);
+    assert.equal((await server.request("PUT", "/auth/me/ema-id", { token: admin.token, body: { emaId: "99999998" } })).status, 404);
+    assert.equal((await server.request("PUT", "/auth/me/ema-id", { token: admin.token, body: {} })).status, 400);
+    assert.equal((await db.doc(`users/${admin.uid}`).get()).get("emaId"), second);
+
+    // A player or an editor sees the number only.
+    const editor = await createAccount({ role: "EDITOR" });
+    assert.equal((await server.request("PUT", "/auth/me/ema-id", { token: editor.token, body: { emaId: first } })).status, 403);
+    assert.equal((await server.request("PUT", "/auth/me/ema-id", { token: other.token, body: { emaId: first } })).status, 403);
+  });
 });

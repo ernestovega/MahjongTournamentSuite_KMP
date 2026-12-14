@@ -167,7 +167,7 @@ fun StatCard(
                         Modifier.padding(start = MtsTheme.spacing.lg, end = MtsTheme.spacing.lg, top = 12.dp, bottom = MtsTheme.spacing.lg),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        NoEntrance { content() }
+                        NoEntrance { InsideMtsCard(color) { content() } }
                     }
                 }
             }
@@ -176,7 +176,7 @@ fun StatCard(
                 // A card that does not fold shows its title at the top of the card.
                 if (title != null) CardTitle(title, Modifier.padding(top = 4.dp), info = info)
                 if (title == null && info != null) InfoTip(info, Modifier.align(Alignment.End))
-                NoEntrance { content() }
+                NoEntrance { InsideMtsCard(color) { content() } }
             }
         }
     }

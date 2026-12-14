@@ -89,6 +89,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PhotoPublicNo
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.ProfileDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ProfileEmaEditor
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvideCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatDisplay
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
@@ -111,6 +112,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsVie
 import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.dataTableColumnWidth
+import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHeaderStyle
 import com.etologic.mahjongtournamentsuite.presentation.language.AiTranslationNotice
 import com.etologic.mahjongtournamentsuite.presentation.language.AppLanguage
 import com.etologic.mahjongtournamentsuite.presentation.language.LanguageController
@@ -310,10 +312,11 @@ class UiComponentsScreenshotTest {
             // The short columns take the width of their widest word, as the screens do; the name takes the rest.
             val idWidth = dataTableColumnWidth("ID", "1", "2", "3")
             val pointsWidth = dataTableColumnWidth("Points", "12", "9", "7")
+            // Column titles bold and centred, as every table draws them (the widths are measured in that style).
             DataTableHeaderRow {
-                Text("ID", Modifier.width(idWidth))
-                Text("Name", Modifier.weight(1f))
-                Text("Points", Modifier.width(pointsWidth))
+                Text("ID", Modifier.width(idWidth), style = dataTableHeaderStyle())
+                Text("Name", Modifier.weight(1f), style = dataTableHeaderStyle())
+                Text("Points", Modifier.width(pointsWidth), style = dataTableHeaderStyle())
             }
             DataTableDivider()
             listOf(Triple(1, "Lucía Martín", "12"), Triple(2, "Hugo García", "9"), Triple(3, "Claire Dubois", "7")).forEachIndexed { index, (id, name, points) ->
@@ -595,6 +598,23 @@ class UiComponentsScreenshotTest {
                 onDeleteAccount = { AppResult.Success(Unit) },
                 // With the switch that hides the photo from the public.
                 onSetPublicPhoto = { error("unused") },
+            )
+        }
+    }
+
+    @Test
+    fun profileDialogOfASuperAdmin() = component("dialog-profile-super-admin", variants = dialogVariants) {
+        // A super admin without EMA number: the field shows anyway, with a pencil that changes it (Ernesto, 2026-12-14).
+        CompositionLocalProvider(LocalAppVersion provides "1.0.300") {
+            ProfileDialog(
+                profile = UserProfile(uid = "admin-1", email = "admin@example.test", alias = "Ernesto", emaId = null),
+                onSaveAlias = { error("unused") },
+                onSavePhoto = { _, _ -> error("unused") },
+                onRemovePhoto = { error("unused") },
+                onSaved = {},
+                onDismiss = {},
+                onSignOut = {},
+                emaEditor = ProfileEmaEditor(loadPlayers = { emptyList() }, save = { error("unused") }),
             )
         }
     }

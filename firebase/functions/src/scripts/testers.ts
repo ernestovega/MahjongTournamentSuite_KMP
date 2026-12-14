@@ -1,15 +1,22 @@
 /**
- * The people who test the apps, by their EMA number (Ernesto). Víctor González Fuente joined them on 14-dic-2026.
- * Their production accounts are TESTER_ACCOUNTS of seedTestTournaments.ts; copyTestersToStaging.ts gives them the
- * same accounts in staging.
+ * The people who test the apps (Ernesto) and their role, the same in production and in staging. Ernesto is the only
+ * super admin; the other admins are club admins of their association (14-dic-2026). `keep` leaves the role as it is.
+ * Their production accounts are TESTER_ACCOUNTS of seedTestTournaments.ts; copyTestersToStaging.ts gives them the same
+ * accounts in staging and setTesterRoles.ts sets the roles.
  */
-export const TESTER_EMA_IDS = [
-  "10990026", // Edgar
-  "10990020", // Edu
-  "10990018", // Héctor
-  "10990039", // Ernesto
-  "10990043", // Raúl Ríos Navarro
-  "10990051", // Marcos San Antonio Serrano
-  "10990133", // Cintia Horcajo Jerez
-  "10990053", // Víctor González Fuente
+export type TesterClub = "madrid" | "valencia";
+export type Tester = { emaId: string; name: string; role: "SUPER_ADMIN" | "CLUB_ADMIN" | "keep"; club?: TesterClub };
+
+export const TESTERS: readonly Tester[] = [
+  { emaId: "10990039", name: "Ernesto", role: "SUPER_ADMIN" },
+  { emaId: "10990018", name: "Héctor", role: "CLUB_ADMIN", club: "madrid" },
+  { emaId: "10990053", name: "Víctor González Fuente", role: "CLUB_ADMIN", club: "madrid" },
+  { emaId: "10990026", name: "Edgar", role: "CLUB_ADMIN", club: "valencia" },
+  { emaId: "10990051", name: "Marcos San Antonio Serrano", role: "CLUB_ADMIN", club: "valencia" },
+  { emaId: "10990020", name: "Edu", role: "CLUB_ADMIN", club: "madrid" },
+  { emaId: "10990043", name: "Raúl Ríos Navarro", role: "keep" },
+  { emaId: "10990133", name: "Cintia Horcajo Jerez", role: "CLUB_ADMIN", club: "madrid" },
+  { emaId: "10990056", name: "Virginia Polonio Baeyens", role: "keep" }, // Only the Player app (14-dic-2026).
 ];
+
+export const TESTER_EMA_IDS = TESTERS.map((tester) => tester.emaId);

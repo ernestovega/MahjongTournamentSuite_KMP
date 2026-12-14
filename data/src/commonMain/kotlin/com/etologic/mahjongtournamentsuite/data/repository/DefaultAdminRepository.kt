@@ -396,6 +396,7 @@ private fun OrganizationDto.toDomain(): Organization = Organization(
     country = country,
     primaryColor = primaryColor,
     place = OrganizationPlace(mapUrl = place.mapUrl, name = place.name, address = place.address, city = place.city),
+    website = website.trim(),
     logoUrl = logoUrl?.ifBlank { null },
     canEdit = canEdit,
     canDelete = canDelete,
@@ -409,6 +410,7 @@ private fun OrganizationDraft.toDto(): SaveOrganizationRequestDto = SaveOrganiza
     place = place.takeUnless { it.isEmpty }?.let {
         OrganizationPlaceDto(mapUrl = it.mapUrl.trim(), name = it.name.trim(), address = it.address.trim(), city = it.city.trim())
     },
+    website = website.trim(),
     logoContentType = logoBytes?.let { logoContentType },
     logoDataBase64 = logoBytes?.let(Base64.Default::encode),
     removeLogo = removeLogo,

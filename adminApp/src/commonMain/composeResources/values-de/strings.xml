@@ -971,6 +971,8 @@ Weise ihm ein Turnier als Editor zu, dann wird es beim Speichern wieder aktivier
     <string name="organization_place">Clubräume</string>
     <string name="organization_place_info">Optional. Manche Clubs haben eigene Räume, die nicht immer der Austragungsort ihrer Turniere sind.\nFüge einen Google-Maps-Link ein, und das Formular füllt den Rest aus.</string>
     <string name="organization_place_name">Name der Räume</string>
+    <string name="organization_website">Website</string>
+    <string name="organization_website_invalid">Gib einen Link wie mahjongmadrid.com ein</string>
     <string name="organization_place_needed">Füge einen Google-Maps-Link oder eine Adresse hinzu, oder lass die Clubräume leer.</string>
     <string name="organization_place_link_hint">Füge einen Link hinzu, oder gib die Adresse der Räume ein.\nDas Formular liest den Ort aus dem Link.</string>
     <string name="registration_open_switch">Anmeldung öffnen</string>
@@ -1429,4 +1431,10 @@ Die Ergebnisse werden bei der Siegerehrung in der Rundensteuerung aufgedeckt.</s
     <string name="ema_player_has_place">Bereits Spieler %1$d dieses Turniers</string>
     <string name="ema_player_is_disabled">In EMA-Spieler deaktiviert</string>
     <string name="reg_already_in_list">Bereits in der Liste</string>
+    <string name="organization_section_admins">Club-Administratoren</string>
+    <string name="organization_section_editors">Editoren seiner Turniere</string>
+    <string name="organization_section_tournaments">Turniere</string>
+    <string name="organization_no_admins">Noch keine Club-Administratoren.</string>
+    <string name="organization_no_editors">Seine Turniere haben keine Editoren.</string>
+    <string name="organization_no_tournaments">Noch keine Turniere.</string>
 </resources>
