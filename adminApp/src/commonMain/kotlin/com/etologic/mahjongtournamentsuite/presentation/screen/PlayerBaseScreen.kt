@@ -145,6 +145,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -874,7 +875,7 @@ fun PlayerBaseScreen(navController: NavHostController) {
                     selected = disabledOnly,
                     onClick = { disabledOnly = !disabledOnly },
                     label = { Text(stringResource(Res.string.filter_deactivated) + " ($disabledCount)") },
-                    leadingIcon = { Icon(Icons.Default.Block, contentDescription = null, Modifier.size(18.dp)) },
+                    leadingIcon = { Icon(Icons.Default.Block, contentDescription = null, Modifier.size(18.dp.withTextScale())) },
                 )
             }
         }
@@ -1221,7 +1222,7 @@ private fun CountryFilterRow(code: String?, name: String, count: Int, selected: 
     ) {
         Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
             if (code == null) {
-                Icon(Icons.Default.Public, contentDescription = null, Modifier.size(20.dp))
+                Icon(Icons.Default.Public, contentDescription = null, Modifier.size(20.dp.withTextScale()))
             } else {
                 CountryFlag(code = code, tooltip = false)
             }
@@ -1250,7 +1251,7 @@ private fun FiltersButton(countries: List<String>, otherFilters: Int, onClick: (
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(20.dp.withTextScale()), tint = MaterialTheme.colorScheme.primary)
             Text(
                 countriesText,
                 modifier = Modifier.weight(1f).padding(start = 12.dp),
@@ -1401,7 +1402,7 @@ private fun StatusTag(icon: ImageVector, text: String, iconOnly: Boolean, contai
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(16.dp.withTextScale()))
         if (!iconOnly) Text(text, style = MaterialTheme.typography.labelMedium, color = content)
     }
 }
@@ -1443,7 +1444,7 @@ private fun EmaPlayerProfile(
                         modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                         colors = ButtonDefaults.textButtonColors(contentColor = MtsTheme.colors.onHeader),
                     ) {
-                        Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp))
+                        Icon(Icons.Default.Edit, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                         ButtonText(stringResource(Res.string.edit), Modifier.padding(start = 8.dp))
                     }
                 }
@@ -1472,7 +1473,7 @@ private fun EmaPlayerProfile(
                             Icons.Default.PhotoCamera,
                             contentDescription = stringResource(if (player.photoUrl.isNullOrBlank()) Res.string.photo_choose else Res.string.photo_choose_new),
                             tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(20.dp.withTextScale()),
                         )
                     }
                 }
@@ -1509,7 +1510,7 @@ private fun EmaPlayerProfile(
                     ) {
                         if (player.disabled && canReactivate) {
                             OutlinedButton(onClick = onReactivate, enabled = !busy) {
-                                Icon(Icons.Default.Restore, contentDescription = null, Modifier.size(18.dp))
+                                Icon(Icons.Default.Restore, contentDescription = null, Modifier.size(18.dp.withTextScale()))
                                 ButtonText(stringResource(Res.string.reactivate_player), Modifier.padding(start = 8.dp))
                             }
                         }

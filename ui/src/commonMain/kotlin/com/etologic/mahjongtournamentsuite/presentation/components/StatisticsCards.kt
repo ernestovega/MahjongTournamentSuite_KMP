@@ -136,7 +136,8 @@ fun StatCard(
     // The color is opaque, so the edge of the tile does not show through the card.
     val color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface)
     Surface(
-        border = border,
+        // Inside another card a thin border shows its face (MtsCardDefaults.tileBorder).
+        border = border ?: MtsCardDefaults.tileBorder(),
         // Like every raised card of the suite, a statistics card stands on the edge of a mahjong tile, without a shadow
         // (Ernesto, 2026-12-13: the statistics still had the old shadow).
         // The card enters as a whole, so the rows inside it do not enter again on their own.

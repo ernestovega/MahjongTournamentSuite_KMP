@@ -143,6 +143,7 @@ import com.etologic.mahjongtournamentsuite.presentation.sync.TournamentListPoll
 import com.etologic.mahjongtournamentsuite.presentation.sync.waitOrUntilHidden
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -1060,7 +1061,7 @@ internal fun CompactTournamentCard(
                     }
                     // Only the number of players. The team, best hand and chicken icons said nothing useful (Ernesto, 17-nov).
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.People, contentDescription = stringResource(Res.string.players), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(Icons.Default.People, contentDescription = stringResource(Res.string.players), modifier = Modifier.size(16.dp.withTextScale()), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(tournament.playersLabel(), style = MaterialTheme.typography.labelLarge)
                         TournamentStatusLabel(tournament, Modifier.padding(start = 8.dp))
                     }
