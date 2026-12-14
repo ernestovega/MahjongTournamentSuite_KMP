@@ -28,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.platform.LocalSuiteAppSwitcher
 import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
+import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteAppHandoff
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.ThemeController
@@ -46,6 +47,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private class AccountAuthRepository(
     var session: AuthSession?,
@@ -108,7 +110,8 @@ class PlayerAccountActionsUiTest {
         stopKoin()
     }
 
-    private fun ComposeUiTest.show(auth: AccountAuthRepository) = setContent {
+    /** With a [tournamentId], the buttons of the top bar of that tournament: the switch to the admin app apart. */
+    private fun ComposeUiTest.show(auth: AccountAuthRepository, tournamentId: String? = null) = setContent {
         MtsTheme(useDarkTheme = false) {
             KoinApplication(application = {
                 modules(module { single { PlayerSessionPresenter(auth, Logger.withTag("ui-test")) } })
@@ -123,7 +126,12 @@ class PlayerAccountActionsUiTest {
                         composable<TournamentsRoute> {
                             val account = rememberAccountActions(navController)
                             Column {
-                                account.Buttons()
+                                if (tournamentId == null) {
+                                    account.Buttons()
+                                } else {
+                                    account.Buttons(withAppSwitch = false)
+                                    account.AppSwitchButton(tournamentId)
+                                }
                                 account.Dialogs()
                             }
                         }
@@ -191,6 +199,27 @@ class PlayerAccountActionsUiTest {
         click("Delete")
         waitFor("Sign in")
         assertNull(auth.session)
+    }
+
+    /** In a tournament the button to the admin app asks it to open the same tournament (Ernesto, 2026-12-14). */
+    @Test
+    fun inATournamentTheAdminAppOpensTheSameTournament() = runComposeUiTest {
+        val auth = AccountAuthRepository(AuthSession("u1", "id", "r"), AppResult.Success(AccountAuthRepository.profile), roles = setOf(GlobalUserRole.CLUB_ADMIN))
+        show(auth, tournamentId = "t-7")
+        waitFor("Manager app")
+        click("Manager app")
+        assertEquals(listOf(SuiteApp.ADMIN), opened)
+        assertEquals("t-7", SuiteAppHandoff.take(SuiteApp.ADMIN))
+        assertNull(SuiteAppHandoff.take(SuiteApp.ADMIN))
+    }
+
+    /** A player without rights sees no button to the admin app in a tournament. */
+    @Test
+    fun inATournamentAPlayerSeesNoButtonOfTheAdminApp() = runComposeUiTest {
+        val auth = AccountAuthRepository(AuthSession("u1", "id", "r"), AppResult.Success(AccountAuthRepository.profile))
+        show(auth, tournamentId = "t-7")
+        waitFor("Ana")
+        assertTrue(onAllNodes(hasText("Manager app") or hasContentDescription("Manager app")).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

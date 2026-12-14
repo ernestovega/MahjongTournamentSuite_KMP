@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.ControlMode
@@ -84,6 +85,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
@@ -107,6 +109,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
+import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.enter_remaining_time_in_minutes
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
@@ -151,7 +154,10 @@ import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_i
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_round
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_table_status
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables_completed
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables_dialog_title
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables_help
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_tables_open
 import mahjongtournamentsuite.adminapp.generated.resources.round_control_title
 import mahjongtournamentsuite.adminapp.generated.resources.round_n
 import mahjongtournamentsuite.adminapp.generated.resources.set_time
@@ -238,6 +244,9 @@ internal fun RoundControlContent(
     var selectedTables by remember(state.roundId) { mutableStateOf(emptySet<Int>()) }
     // Bumped after a table changes its completed mark, so the tables load again at once.
     var tablesRevision by remember { mutableStateOf(0) }
+    // Inside another screen the tables of the round open in a dialog, so the control never scrolls inside the screen
+    // (Ernesto, 2026-12-14: a scroll inside another one is an anti-pattern).
+    var tablesDialogOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(controller) {
         while (true) {
@@ -394,6 +403,7 @@ internal fun RoundControlContent(
         controller.selectRound(first.roundId)
         onSelectRound?.invoke(first.roundId)
         scrollToTable = first
+        if (embedded) tablesDialogOpen = true
     }
     PreviousRoundDialogs(state, controller)
     if (state.confirmReset) {
@@ -445,12 +455,32 @@ internal fun RoundControlContent(
             }
         }
     }
+    val roundTables = allTables?.filter { it.roundId == state.roundId }?.sortedBy { it.tableId }
+    val tablesList: @Composable () -> Unit = {
+        TablesList(
+            tables = roundTables,
+            control = state.control,
+            enabled = !busy,
+            onChange = ::change,
+            selected = selectedTables,
+            onSelectedChange = { selectedTables = it },
+            onSelectAll = {
+                telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.ALL_SELECTED))
+            },
+            onCompleteSelected = { ids -> closeTables(ids.map { TableKey(state.roundId, it) }) },
+            scrollTo = scrollToTable?.takeIf { it.roundId == state.roundId }?.tableId,
+            onScrolled = { scrollToTable = null },
+        )
+    }
+    if (embedded && showTables && tablesDialogOpen) {
+        TablesDialog(roundId = state.roundId, onDismiss = { tablesDialogOpen = false }, content = tablesList)
+    }
     val roundBody: @Composable () -> Unit = {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
             val gutter = MtsTheme.layout.screenGutter
             // The notice and the round strip line up with the cards. The strip scrolls up to the edges of the screen.
             val side = ((maxWidth - ROUND_CONTROL_MAX_WIDTH) / 2).coerceAtLeast(0.dp) + gutter
-            Column(Modifier.fillMaxSize()) {
+            Column(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize()) {
                 // Above the rounds: it is about the whole tournament, not the selected round.
                 if (showTables && finishedOpenTables.isNotEmpty()) {
                     Box(Modifier.padding(start = side, end = side, top = MtsTheme.spacing.md)) {
@@ -491,13 +521,7 @@ internal fun RoundControlContent(
                         onSelect = controller::selectRound,
                     )
                 }
-                ScreenColumn(
-                    modifier = Modifier.weight(1f),
-                    maxWidth = ROUND_CONTROL_MAX_WIDTH,
-                    contentPadding = PaddingValues(start = gutter, end = gutter, top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.lg),
-                    verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
-                    scrollable = true,
-                ) {
+                val controls: @Composable ColumnScope.() -> Unit = {
                     topContent()
                     if (state.tournamentCompleted) Notice(stringResource(Res.string.round_control_completed_notice), warning = false)
                     if (state.control.isManual) Notice(stringResource(Res.string.round_control_manual_warning), warning = true)
@@ -540,21 +564,36 @@ internal fun RoundControlContent(
                         }
                     }
                     if (showTables) {
-                        TablesCard(
-                            tables = allTables?.filter { it.roundId == state.roundId }?.sortedBy { it.tableId },
-                            control = state.control,
-                            enabled = !busy,
-                            onChange = ::change,
-                            selected = selectedTables,
-                            onSelectedChange = { selectedTables = it },
-                            onSelectAll = {
-                                telemetry.event(TelemetryEvent.ROUND_CONTROL_TABLES, mapOf(TelemetryParam.ACTION to TelemetryRoundTablesAction.ALL_SELECTED))
-                            },
-                            onCompleteSelected = { ids -> closeTables(ids.map { TableKey(state.roundId, it) }) },
-                            scrollTo = scrollToTable?.takeIf { it.roundId == state.roundId }?.tableId,
-                            onScrolled = { scrollToTable = null },
+                        if (embedded) {
+                            TablesLinkCard(tables = roundTables, onOpen = { tablesDialogOpen = true })
+                        } else {
+                            RoundControlSection(
+                                title = stringResource(Res.string.round_control_tables),
+                                info = stringResource(Res.string.round_control_tables_help),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { tablesList() }
+                        }
+                    }
+                }
+                if (embedded) {
+                    // Inside another screen the control has no scroll of its own: it shows whole and the screen scrolls.
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                        Column(
+                            Modifier.widthIn(max = ROUND_CONTROL_MAX_WIDTH).fillMaxWidth()
+                                .padding(start = gutter, end = gutter, top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.lg),
+                            verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
+                            content = controls,
                         )
                     }
+                } else {
+                    ScreenColumn(
+                        modifier = Modifier.weight(1f),
+                        maxWidth = ROUND_CONTROL_MAX_WIDTH,
+                        contentPadding = PaddingValues(start = gutter, end = gutter, top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
+                        scrollable = true,
+                        content = controls,
+                    )
                 }
             }
         }
@@ -697,18 +736,25 @@ private fun ClockLinkCard(
                 textAlign = TextAlign.Center,
             )
         }
-        state.latePlannedStart(now)?.let {
-            Text(
-                stringResource(Res.string.timer_late_start, it),
-                Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-            )
-        }
+        state.latePlannedStart(now)?.let { LateStartNotice(it) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             FocusedButton(onClick = onOpen, buttonModifier = Modifier.testTag("round_control_open_clock")) { ButtonText(buttonLabel) }
         }
     }
+}
+
+/**
+ * The round should have started: a warning card, not a plain red text (Ernesto, 2026-12-14). It is a warning, not an
+ * error: nothing failed, the organizer has to press Start.
+ */
+@Composable
+private fun LateStartNotice(plannedStart: String) {
+    MtsNotice(
+        text = stringResource(Res.string.timer_late_start, plannedStart),
+        tone = MtsNoticeTone.Warning,
+        icon = Icons.Outlined.WarningAmber,
+        modifier = Modifier.testTag("round_control_late_start"),
+    )
 }
 
 /** The time left and the state of the round, centered, in red once the time is over, like the Timer. */
@@ -763,14 +809,7 @@ private fun ClockCard(
         if (state.isOffline) {
             Text(stringResource(Res.string.timer_offline), Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         }
-        state.latePlannedStart(now)?.let {
-            Text(
-                stringResource(Res.string.timer_late_start, it),
-                Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-            )
-        }
+        state.latePlannedStart(now)?.let { LateStartNotice(it) }
         // Centered rows of buttons: the main action first and the others under it. They go one under the other when they
         // do not fit whole (big text, long languages). Not a FlowRow: the two column layout measures with intrinsics.
         val buttonRow: @Composable (@Composable () -> Unit) -> Unit = { buttons ->
@@ -873,9 +912,59 @@ private fun PlayersCard(
     }
 }
 
+/**
+ * The tables of the round inside another screen: how many are completed and a button that opens them in a dialog
+ * ([TablesDialog]), so the control never scrolls inside the screen (Ernesto, 2026-12-14).
+ */
+@Composable
+private fun TablesLinkCard(tables: List<TournamentTable>?, onOpen: () -> Unit) {
+    RoundControlSection(
+        title = stringResource(Res.string.round_control_tables),
+        info = stringResource(Res.string.round_control_tables_help),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        when {
+            tables == null -> AppLoadingCompact()
+            tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            else -> Text(
+                stringResource(Res.string.round_control_tables_completed, tables.count { it.isCompleted }, tables.size),
+                Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            FocusedButton(onClick = onOpen, enabled = !tables.isNullOrEmpty(), buttonModifier = Modifier.testTag("round_control_open_tables")) {
+                ButtonText(stringResource(Res.string.round_control_tables_open))
+            }
+        }
+    }
+}
+
+/** The tables of the round, from [TablesLinkCard]. The list scrolls in the dialog, with its help in the title. */
+@Composable
+private fun TablesDialog(roundId: Int, onDismiss: () -> Unit, content: @Composable () -> Unit) = TrackedDialog("RoundControlTables") {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            MtsDialogTitleWithInfo(
+                stringResource(Res.string.round_control_tables_dialog_title, roundId),
+                stringResource(Res.string.round_control_tables_help),
+            )
+        },
+        text = content,
+        // A table of controls: on a phone the dialog takes the width of the screen less a small margin, so the
+        // segments of each table keep their words whole (the platform width broke "Geschlossen"). Material caps it at 560 dp.
+        modifier = Modifier.padding(horizontal = MtsTheme.spacing.md).testTag("round_control_tables_dialog"),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        confirmButton = {
+            FocusedButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.close)) }
+        },
+    )
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TablesCard(
+private fun TablesList(
     tables: List<TournamentTable>?,
     control: RoundControl,
     enabled: Boolean,
@@ -890,7 +979,7 @@ private fun TablesCard(
     scrollTo: Int? = null,
     onScrolled: () -> Unit = {},
 ) {
-    RoundControlSection(title = stringResource(Res.string.round_control_tables), info = stringResource(Res.string.round_control_tables_help), modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         when {
             tables == null -> AppLoadingCompact()
             tables.isEmpty() -> Text(stringResource(Res.string.round_control_no_tables))

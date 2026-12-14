@@ -2,6 +2,9 @@ package com.etologic.mahjongtournamentsuite.presentation.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** The two applications of the suite. Everyone uses the player app. Admins and editors also use the admin app. */
 enum class SuiteApp {
@@ -36,3 +39,29 @@ expect fun leaveAdminForPlayerApp(signIn: Boolean): Boolean
  * screens after the switch, because a back in the browser history stops the load of the other page.
  */
 expect val appSwitchLeavesPage: Boolean
+
+/**
+ * The tournament that the other application opens after a switch, so a button in a tournament lands on the same
+ * tournament in the other app (Ernesto, 2026-12-14). The app that leaves sets it with [request]; the app that comes
+ * takes it with [take] once its list of tournaments is open, and opens the tournament over it. On the web the switch
+ * puts it in the address of the other page instead (see rememberAppSwitcher), which sets it again when it starts.
+ */
+object SuiteAppHandoff {
+    /** A tournament that [app] opens next. */
+    data class Request(val app: SuiteApp, val tournamentId: String)
+
+    private val pending = MutableStateFlow<Request?>(null)
+
+    /** The request that waits for its app, or null. */
+    val requests: StateFlow<Request?> = pending.asStateFlow()
+
+    fun request(app: SuiteApp, tournamentId: String) {
+        pending.value = Request(app, tournamentId)
+    }
+
+    /** The tournament that waits for [app], which leaves the queue, or null when there is none for it. */
+    fun take(app: SuiteApp): String? {
+        val request = pending.value?.takeIf { it.app == app } ?: return null
+        return if (pending.compareAndSet(request, null)) request.tournamentId else null
+    }
+}
