@@ -15,18 +15,18 @@ untested, in order of priority. The last part lists the test tournaments of the 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `domain`: business rules, use cases | 6,732 | 306 | – | – | – | – | – | 100 % | 95 % |
 | `data`: repositories, network, telemetry | 8,446 | 548 | – | – | – | – | – | 99 % | 90 % |
-| `designsystem`: theme, base components | 3,131 | 6 | 40 | 4 | – | – | – | 94 % | 61 % |
-| `ui`: shared Compose components | 22,746 | 136 | 472 | 31 | – | – | – | 97 % | 72 % |
-| `adminApp`: admin screens | 44,400 | 462 | 746 | 131 | – | 1 | 9 | 93 % | 72 % |
+| `designsystem`: theme, base components | 3,133 | 6 | 40 | 4 | – | – | – | 94 % | 61 % |
+| `ui`: shared Compose components | 22,745 | 136 | 471 | 31 | – | – | – | 97 % | 72 % |
+| `adminApp`: admin screens | 44,479 | 462 | 748 | 131 | – | 1 | 9 | 93 % | 72 % |
 | `playerApp`: player screens | 13,928 | 229 | 273 | 66 | – | 1 | 15 | 95 % | 69 % |
 | `androidApp`: Android entry point | 186 | – | – | – | – | – | – | – | – |
 | Backend: API routes and middleware | 4,291 | 69 | – | – | 402 | – | – | 93 % | 86 % |
 | Backend: services | 18,726 | 493 | – | – | 320 | – | – | 96 % | 88 % |
 | Backend: models, clients, setup | 320 | 37 | – | – | – | – | – | 96 % | 83 % |
-| Backend: maintenance and seed scripts | 3,603 | 11 | – | – | – | – | – | 53 % | 63 % |
+| Backend: maintenance and seed scripts | 3,630 | 11 | – | – | – | – | – | 53 % | 63 % |
 | Firestore and Storage rules (deny all) | 16 | 3 | – | – | – | – | – | – | – |
 | Repository scripts (Game day, smoke, versions) | 8,019 | 132 | – | – | – | – | – | – | – |
-| **Total** | **134,544** | **2,432** | **1,531** | **232** | **722** | **2** | **24** | **95 %** | **76 %** |
+| **Total** | **134,651** | **2,432** | **1,532** | **232** | **722** | **2** | **24** | **95 %** | **76 %** |
 
 - **Counts** are the tests in the sources of each kind. A screenshot test can record several images, and an
   Android or Web E2E test of the admin or player part counts in `adminApp` or `playerApp`.
