@@ -13,7 +13,7 @@ export const TESTERS: readonly Tester[] = [
   { emaId: "10990053", name: "Víctor González Fuente", role: "CLUB_ADMIN", club: "madrid" },
   { emaId: "10990026", name: "Edgar", role: "CLUB_ADMIN", club: "valencia" },
   { emaId: "10990051", name: "Marcos San Antonio Serrano", role: "CLUB_ADMIN", club: "valencia" },
-  { emaId: "10990020", name: "Edu", role: "keep" },
+  { emaId: "10990020", name: "Edu", role: "CLUB_ADMIN", club: "madrid" },
   { emaId: "10990043", name: "Raúl Ríos Navarro", role: "keep" },
   { emaId: "10990133", name: "Cintia Horcajo Jerez", role: "CLUB_ADMIN", club: "madrid" },
   { emaId: "10990056", name: "Virginia Polonio Baeyens", role: "keep" }, // Only the Player app (14-dic-2026).
