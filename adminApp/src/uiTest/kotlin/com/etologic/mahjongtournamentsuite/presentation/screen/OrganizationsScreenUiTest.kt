@@ -187,11 +187,19 @@ class OrganizationsScreenUiTest {
     }
 
     @Test
-    fun failedReadsAndWritesShowTheError() = runComposeUiTest {
-        val server = Server(failStatus = true, failWrites = true)
-        show(server)
+    fun aFailedReadOfTheAccountShowsTheError() = runComposeUiTest {
+        show(Server(failStatus = true))
         waitUntil(timeoutMillis = 5_000) { shown("OK") }
         tap("OK")
+        waitUntil(timeoutMillis = 5_000) { shown("Spanish Federation") }
+    }
+
+    @Test
+    fun failedWritesShowTheError() = runComposeUiTest {
+        // The account reads well: only a super admin sees the delete of an organization.
+        val server = Server(failWrites = true)
+        show(server)
+        waitUntil(timeoutMillis = 5_000) { shown("Spanish Federation") }
 
         tap("Spanish Federation", last = false)
         openEditor()
