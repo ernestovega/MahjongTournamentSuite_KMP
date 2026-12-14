@@ -64,6 +64,9 @@ export const REPLACED_SEED_ORGANIZATIONS: Record<string, string> = {
   "seed-org-asturias": "mahjong-asturias",
 };
 
+/** The organizer that a tournament gets when it loses all of its organizers. */
+export const FALLBACK_ORGANIZER = "femj";
+
 export const realLogoAsset = (id: string) => `assets/organizations/${id}.png`;
 
 /**

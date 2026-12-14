@@ -4,17 +4,19 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { FieldValue } from "firebase-admin/firestore";
 
-import { db, firebaseProjectId } from "../firebase";
+import { db, firebaseProjectId, storage } from "../firebase";
 import { bumpGlobalDataVersion } from "../services/dataVersionsService";
 import { forgetOrganizations, parseWebsite, saveOrganizationLogo } from "../services/organizationsService";
 import { sharp } from "../services/lazyModules";
-import { mainColorOf, REAL_ORGANIZATIONS, REPLACED_SEED_ORGANIZATIONS, realLogoAsset, type RealOrganization } from "./realOrganizations";
+import { FALLBACK_ORGANIZER, mainColorOf, REAL_ORGANIZATIONS, REPLACED_SEED_ORGANIZATIONS, realLogoAsset, type RealOrganization } from "./realOrganizations";
 import { runScript, type ScriptSummary } from "./scriptRun";
 
 /**
  * Writes the real Spanish associations of realOrganizations.ts (Ernesto, 14-dic-2026), and moves to them the tournaments
  * and the club admins of the test organizations that stood for them (Madrid, the federation, Asturias). Those test
- * organizations are deleted when nothing uses them any more.
+ * organizations are deleted when nothing uses them any more. Every other organization is deleted too (Ernesto,
+ * 14-dic-2026): its tournaments keep their other organizers, or get the federation when none is left, and its club
+ * admins lose it. The game days create their clubs again when they need them.
  *
  *   npm run seed:real-organizations -- --target=<staging|prod> [--apply]
  *
@@ -122,10 +124,39 @@ runScript("seedRealOrganizations", async (): Promise<ScriptSummary> => {
     }
   }
 
+  console.log("\n== Other organizations: deleted");
+  const kept = new Set([...REAL_ORGANIZATIONS.map((item) => item.id), ...Object.keys(REPLACED_SEED_ORGANIZATIONS)]);
+  const others = (await db.collection("organizations").get()).docs.filter((doc) => !kept.has(doc.id));
+  if (others.length === 0) console.log("  none");
+  for (const other of others) {
+    const tournaments = await db.collection("tournaments").where("organizerIds", "array-contains", other.id).get();
+    const admins = await db.collection("users").where("adminOrganizations", "array-contains", other.id).get();
+    console.log(`  ${other.id} | ${String(other.get("name") ?? "")}: ${tournaments.size} tournaments, ${admins.size} club admins`);
+    const organizersAfter = (ids: unknown): string[] => {
+      const left = (Array.isArray(ids) ? ids.map(String) : []).filter((id) => id !== other.id);
+      return left.length > 0 ? left : [FALLBACK_ORGANIZER];
+    };
+    tournaments.docs.forEach((doc) => console.log(`    tournament ${doc.id} | ${String(doc.get("name") ?? "")} -> [${
+      organizersAfter(doc.get("organizerIds")).join(", ")}]`));
+    admins.docs.forEach((doc) => console.log(`    club admin ${doc.id} loses it`));
+    deleted += 1;
+    moved += tournaments.size + admins.size;
+    if (!applyChanges) continue;
+    for (const doc of tournaments.docs) {
+      await doc.ref.update({ organizerIds: organizersAfter(doc.get("organizerIds")), updatedAt: FieldValue.serverTimestamp() });
+    }
+    for (const doc of admins.docs) {
+      await doc.ref.update({ adminOrganizations: FieldValue.arrayRemove(other.id), updatedAt: FieldValue.serverTimestamp() });
+    }
+    await other.ref.delete();
+    const logoPath = String(other.get("logoPath") ?? "").trim();
+    if (logoPath !== "") await storage.file(logoPath).delete({ ignoreNotFound: true }).catch(() => undefined);
+  }
+
   if (applyChanges) {
     forgetOrganizations();
     await bumpGlobalDataVersion("tournaments");
   }
-  console.log(`\n${applyChanges ? "Done" : "Preview"}: ${created} created, ${filled} filled, ${moved} references moved, ${deleted} test organizations deleted.`);
+  console.log(`\n${applyChanges ? "Done" : "Preview"}: ${created} created, ${filled} filled, ${moved} references moved, ${deleted} organizations deleted.`);
   return { project: firebaseProjectId, created, filled, moved, deleted };
 }, applyChanges);

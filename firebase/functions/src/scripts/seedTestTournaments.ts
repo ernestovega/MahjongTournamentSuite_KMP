@@ -234,11 +234,6 @@ const SEED_ORGANIZATIONS: Array<{
 }> = [
   { id: TEST_CLUB_ID, name: "Test Mahjong Club", type: "CLUB", country: "ES", primaryColor: "#02B16B" },
   { id: "seed-org-broken-logo", name: "Test Club With A Broken Logo", type: "CLUB", country: "ES", primaryColor: "#33691E", logoUrl: "https://invalid.example.test/logo.png" },
-  { id: "seed-org-uppsala", name: "Uppsala Mahjong Club", type: "CLUB", country: "SE", primaryColor: "#0067A5", logoAsset: "uppsala-mahjong.png" },
-  {
-    id: "seed-org-barcelona", name: "Barcelona Mahjong Club", type: "CLUB", country: "ES", primaryColor: "#6A1B9A",
-    place: { mapUrl: "", name: "Club room", address: "Carrer de Provença 300, 08008 Barcelona", city: "Barcelona" },
-  },
 ];
 
 /**
@@ -251,7 +246,7 @@ const PRODUCTION_ORGANIZERS: Record<string, string[]> = {
   "legacy-madrid-2018": ["mahjong-madrid"],
   "legacy-madrid-2025": ["mahjong-madrid", "femj"],
   "madrid-spring-open-2027": ["mahjong-asturias"],
-  "uppsala-mcr-open-2026": ["seed-org-uppsala"],
+  "uppsala-mcr-open-2026": ["femj"],
 };
 
 /** Gives the stored tournaments of [PRODUCTION_ORGANIZERS] their organizers. */
@@ -967,7 +962,7 @@ const PRODUCTION_TOURNAMENTS: TournamentSpec[] = [
     id: "barcelona-mahjong-open-2027",
     name: "Barcelona Mahjong Open 2027",
     shortName: "BMO 2027",
-    organizerIds: ["seed-org-barcelona"],
+    organizerIds: ["femj"],
     startDate: "2027-01-23", endDate: "2027-01-24",
     hostCountry: "ES", hostCity: "Barcelona",
     venue: {
@@ -1024,7 +1019,7 @@ const PRODUCTION_TOURNAMENTS: TournamentSpec[] = [
     startDate: UPPSALA_START, endDate: addDays(UPPSALA_START, UPPSALA_ROUNDS - 1),
     hostCountry: "SE", hostCity: "Uppsala",
     venue: NORRLANDS_NATION, contactEmail: "info@uppsalamcropen.example",
-    organizerIds: ["seed-org-uppsala"],
+    organizerIds: ["femj"],
     isTeams: false, numRounds: UPPSALA_ROUNDS,
     // 64 players: Nordic first, then other countries.
     players: playersFrom([["SWE", 32], ["DEN", 8], ["FIN", 8], ["NOR", 4], ["GER", 4], ["NED", 4], ["POL", 4]]),
