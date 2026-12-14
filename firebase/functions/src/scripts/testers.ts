@@ -5,7 +5,7 @@
  * accounts in staging and setTesterRoles.ts sets the roles.
  */
 export type TesterClub = "madrid" | "valencia";
-export type Tester = { emaId: string; name: string; role: "SUPER_ADMIN" | "CLUB_ADMIN" | "keep"; club?: TesterClub };
+export type Tester = { emaId: string; name: string; role: "SUPER_ADMIN" | "CLUB_ADMIN" | "PLAYER" | "keep"; club?: TesterClub };
 
 export const TESTERS: readonly Tester[] = [
   { emaId: "10990039", name: "Ernesto", role: "SUPER_ADMIN" },
@@ -16,7 +16,7 @@ export const TESTERS: readonly Tester[] = [
   { emaId: "10990020", name: "Edu", role: "CLUB_ADMIN", club: "madrid" },
   { emaId: "10990043", name: "Raúl Ríos Navarro", role: "keep" },
   { emaId: "10990133", name: "Cintia Horcajo Jerez", role: "CLUB_ADMIN", club: "madrid" },
-  { emaId: "10990056", name: "Virginia Polonio Baeyens", role: "keep" }, // Only the Player app (14-dic-2026).
+  { emaId: "10990056", name: "Virginia Polonio Baeyens", role: "PLAYER" }, // Only the Player app (14-dic-2026).
 ];
 
 export const TESTER_EMA_IDS = TESTERS.map((tester) => tester.emaId);

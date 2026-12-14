@@ -5,6 +5,8 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.etologic.mahjongtournamentsuite.domain.AppVersion
 import com.etologic.mahjongtournamentsuite.presentation.platform.BrowserSessionStorage
+import com.etologic.mahjongtournamentsuite.presentation.platform.SuiteApp
+import com.etologic.mahjongtournamentsuite.presentation.platform.handoffFromUrl
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
 
@@ -27,6 +29,8 @@ fun main() {
             parts.firstOrNull()?.takeIf { it.isNotBlank() }?.let { it to parts.getOrElse(1) { "" } }
         }
         .toMap()
+    // A switch from the player app in a tournament opens the same tournament here.
+    if (parameters["standalone"] == null) handoffFromUrl(SuiteApp.ADMIN)
     ComposeViewport(configure = { isA11YEnabled = accessibilityTreeRequested() }) {
         when (parameters["standalone"]) {
             "timer" -> TimerApp(parameters["tournamentId"]?.ifEmpty { null }, parameters["initialRound"]?.toIntOrNull() ?: 1)

@@ -779,6 +779,8 @@
     <string name="round_control_manual_warning">Diese Runde ist im manuellen Modus: Die Uhr entscheidet nicht mehr, was die Spieler tun können.\nDas bleibt so, bis du alles wieder auf Der Uhr folgen stellst.</string>
     <string name="round_control_tables">Tische</string>
     <string name="round_control_tables_completed">%1$d von %2$d Tischen abgeschlossen</string>
+    <string name="round_control_tables_open">Tische verwalten</string>
+    <string name="round_control_tables_dialog_title">Tische der Runde %1$d</string>
     <string name="round_control_tables_help">Status (Im Spiel / Abgeschlossen)\nDieselbe Markierung wie der Schalter Abgeschlossen im Tischeditor. Ein abgeschlossener Tisch nimmt keine Hände an.\n\nHandeingabe\n• Wie die Runde: verwendet den Modus der Runde.\n• Offen oder Geschlossen: hat Vorrang vor der Runde.</string>
     <string name="round_control_table_completed">Abgeschlossen</string>
     <string name="round_control_table_all_hands_done">Bei diesem Tisch sind alle Hände eingetragen, deshalb bleibt er abgeschlossen.\n\nUm ihn wieder zu öffnen, ändere eine seiner Hände im Tischeditor.</string>

@@ -336,6 +336,26 @@ class PlayerScreensScreenshotTest {
         },
     ) { nav -> TournamentsScreen(nav) }
 
+    /** An editor in a tournament: the button to the admin app stays in the top bar, also on a phone (Ernesto, 2026-12-14). */
+    @Test
+    fun tournamentAdminSwitch() = playerScreenshots(
+        "tournament-admin-switch",
+        modules = { playerModules(account = ScreenshotData.playerAccount.copy(roles = setOf(GlobalUserRole.PLAYER, GlobalUserRole.EDITOR))) },
+        variants = listOf(Variant(ScreenSize.Desktop, false), Variant(ScreenSize.Phone, false), Variant(ScreenSize.Phone, true)) + phoneWithLargeText,
+        ready = {
+            openTab(MainTab.TABLES)
+            val label = uiText("app_switch_to_admin")
+            // The button shows once the roles of the account load.
+            runCatching {
+                waitUntil(timeoutMillis = 3_000) {
+                    onAllNodes(hasContentDescription(label) or hasText(label)).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+        },
+    ) { nav ->
+        CompositionLocalProvider(LocalSuiteAppSwitcher provides {}) { TournamentScreen(nav, ONGOING) }
+    }
+
     @Test
     fun tournamentTables() = playerScreenshots("tournament-tables", ready = { openTab(MainTab.TABLES) }) { nav -> TournamentScreen(nav, ONGOING) }
 

@@ -288,6 +288,9 @@ class TournamentScreenUiTest {
         with(ScreenHarness(role = GlobalUserRole.SUPER_ADMIN)) {
             loadScreen()
             onNodeWithTag("round_control_fold").performClick()
+            // The tables of the round open in a dialog (Ernesto, 2026-12-14: no scroll inside the screen).
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("round_control_open_tables").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("round_control_open_tables").performScrollTo().performClick()
             waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag("table_1_completed").fetchSemanticsNodes().isNotEmpty() }
 
             // Table 1 is the one open in the editor below. The fold loads the tables again after the change, so the

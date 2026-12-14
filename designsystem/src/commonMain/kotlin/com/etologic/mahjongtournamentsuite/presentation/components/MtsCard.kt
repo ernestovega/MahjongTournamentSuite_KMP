@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
@@ -69,10 +70,11 @@ enum class MtsCardStyle {
 }
 
 /**
- * The color of the card around, [Color.Unspecified] on the page. A raised card inside another card takes the color of the page instead of the one of the card
- * around it: with the same color, its face merged with the card around it and only the bottom of its tile showed
- * (Ernesto, 2026-12-14, Clock and What the players can do in Round control). [MtsCard] and the statistics card set it
- * for their content, so every nested card of both apps follows it.
+ * The color of the card around, [Color.Unspecified] on the page. In dark mode a raised card inside another card takes
+ * the color of the page instead of the one of the card around it: with the same color, its face merged with it and
+ * only the bottom of its tile showed (Ernesto, 2026-12-14, Clock and What the players can do in Round control). In
+ * light mode it stays white, as on the page: there the ivory edge of the tile already shows (Ernesto, 2026-12-14).
+ * [MtsCard] and the statistics card set it for their content, so every nested card of both apps follows it.
  */
 val LocalMtsCardColor = staticCompositionLocalOf { Color.Unspecified }
 
@@ -130,12 +132,12 @@ object MtsCardDefaults {
     }
 
     /**
-     * The face of a raised card (a tile): the card color on the page, and the page color inside another card, so its
+     * The face of a raised card (a tile): the card color, and in dark mode the page color inside another card, so its
      * edges always show against what is around it ([LocalMtsCardColor]).
      */
     @Composable
     @ReadOnlyComposable
-    fun raisedColor(): Color = if (LocalMtsCardColor.current.isSpecified) {
+    fun raisedColor(): Color = if (LocalMtsCardColor.current.isSpecified && MaterialTheme.colorScheme.background.luminance() < 0.5f) {
         MaterialTheme.colorScheme.background
     } else {
         MaterialTheme.colorScheme.surfaceContainerHigh
