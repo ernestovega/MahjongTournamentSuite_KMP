@@ -465,8 +465,8 @@ class AdminScreensScreenshotTest {
     @Test
     fun playersByTable() = adminScreenshots(
         "players-by-table",
-        // The panel with the groups shows on a wide window only; a phone opens it with Filters.
-        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Desktop, dark = true)),
+        // The panel with the groups shows on a wide window only; a phone opens it with Filters. With big letters too.
+        variants = listOf(Variant(ScreenSize.Desktop, dark = false), Variant(ScreenSize.Desktop, dark = true), Variant(ScreenSize.Desktop, dark = false, fontScale = 2f)),
         ready = {
             waitForText("04010001", substring = true)
             onAllNodes(hasClickAction() and hasText(adminText("table"), ignoreCase = true)).onFirst().performClick()

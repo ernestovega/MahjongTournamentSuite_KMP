@@ -1021,6 +1021,16 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                     // Only the tables on a second line fold: beside the name they take no room of their own.
                                     val tablesOnSecondLine = !stripBeside && tableRounds.isNotEmpty() && orderedPlayers.isNotEmpty()
                                     Column(Modifier.fillMaxWidth()) {
+                                        // The groups by table show the tables of one round, chosen in tabs on top of the list, as
+                                        // in the tournament (Ernesto, 2026-12-14).
+                                        if (grouping == PlayersGrouping.TABLE && tablesRound != null) {
+                                            TablesRoundSelector(
+                                                round = tablesRound,
+                                                rounds = tableRounds,
+                                                inPlayRound = currentRound,
+                                                onRoundChange = { chosenTablesRound = it },
+                                            )
+                                        }
                                         if (orderedPlayers.isNotEmpty() || (grouping == PlayersGrouping.TABLE && tablesRound != null)) {
                                             FlowRow(
                                                 Modifier.fillMaxWidth(),
@@ -1042,15 +1052,6 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                     Text(stringResource(Res.string.selected_count, selectedIds.size), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 }
                                                 Spacer(Modifier.weight(1f))
-                                                // The groups by table show the tables of one round, chosen here.
-                                                if (grouping == PlayersGrouping.TABLE && tablesRound != null) {
-                                                    TablesRoundSelector(
-                                                        round = tablesRound,
-                                                        rounds = tableRounds,
-                                                        inPlayRound = currentRound,
-                                                        onRoundChange = { chosenTablesRound = it },
-                                                    )
-                                                }
                                                 if (tablesOnSecondLine) {
                                                     TextButton(
                                                         onClick = { tablesFolded = !tablesFolded },
