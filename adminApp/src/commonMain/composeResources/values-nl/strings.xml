@@ -971,6 +971,8 @@ Geef het een toernooi als editor en het wordt weer ingeschakeld bij het opslaan.
     <string name="organization_place">Clublokaal</string>
     <string name="organization_place_info">Optioneel. Sommige clubs hebben een eigen lokaal, dat niet altijd de locatie van hun toernooien is.\nPlak een Google Maps-link en het formulier vult de rest in.</string>
     <string name="organization_place_name">Naam van het lokaal</string>
+    <string name="organization_website">Website</string>
+    <string name="organization_website_invalid">Schrijf een link zoals mahjongmadrid.com</string>
     <string name="organization_place_needed">Voeg een Google Maps-link of een adres toe, of laat het clublokaal leeg.</string>
     <string name="organization_place_link_hint">Voeg een link toe, of typ het adres van het lokaal.\nHet formulier leest de plek uit de link.</string>
     <string name="registration_open_switch">Inschrijving openen</string>

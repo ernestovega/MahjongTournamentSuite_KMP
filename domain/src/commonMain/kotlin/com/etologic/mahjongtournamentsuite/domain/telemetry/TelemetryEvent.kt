@@ -697,6 +697,9 @@ object TelemetryLink {
     /** An email to the organizer of a tournament. */
     const val ORGANIZER_EMAIL = "organizer_email"
 
+    /** The web site of an organizer of a tournament (a club or a federation). */
+    const val ORGANIZER_WEBSITE = "organizer_website"
+
     /** The source of the list of combinations (the site of Martin Persson). */
     const val COMBINATIONS_SOURCE = "combinations_source"
 
@@ -718,6 +721,7 @@ object TelemetryLink {
         VENUE_MAP,
         VENUE_DIRECTIONS,
         ORGANIZER_EMAIL,
+        ORGANIZER_WEBSITE,
         COMBINATIONS_SOURCE,
         CREDITS_SOURCE,
     )

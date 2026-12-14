@@ -1001,6 +1001,8 @@
     <string name="organization_place">Помещение клуба</string>
     <string name="organization_place_info">Необязательно. У некоторых клубов есть своё помещение, и это не всегда место их турниров.\nВставьте ссылку Google Maps, и форма заполнит остальное.</string>
     <string name="organization_place_name">Название помещения</string>
+    <string name="organization_website">Сайт</string>
+    <string name="organization_website_invalid">Введите ссылку, например mahjongmadrid.com</string>
     <string name="organization_place_needed">Добавьте ссылку Google Maps или адрес либо оставьте помещение пустым.</string>
     <string name="organization_place_link_hint">Добавьте ссылку или введите адрес помещения.\nФорма берёт место из ссылки.</string>
     <string name="registration_open_switch">Открыть регистрацию</string>

@@ -43,6 +43,7 @@ internal fun TournamentDto.toDomain(): Tournament = Tournament(
             type = if (organizer.type == OrganizationType.FEDERATION.name) OrganizationType.FEDERATION else OrganizationType.CLUB,
             country = organizer.country,
             primaryColor = organizer.primaryColor,
+            website = organizer.website.trim(),
             logoUrl = organizer.logoUrl.normalizedOrNull(),
         )
     },

@@ -971,6 +971,8 @@ Assegnagli un torneo come editor e verrà riattivato al salvataggio.</string>
     <string name="organization_place">Sede del club</string>
     <string name="organization_place_info">Facoltativa. Alcuni club hanno una sede propria, che non sempre è il luogo dei loro tornei.\nIncolla un link di Google Maps e il modulo compila il resto.</string>
     <string name="organization_place_name">Nome della sede</string>
+    <string name="organization_website">Sito web</string>
+    <string name="organization_website_invalid">Scrivi un link come mahjongmadrid.com</string>
     <string name="organization_place_needed">Aggiungi un link di Google Maps o un indirizzo, oppure lascia vuota la sede.</string>
     <string name="organization_place_link_hint">Aggiungi un link, oppure scrivi l’indirizzo della sede.\nIl modulo legge il luogo dal link.</string>
     <string name="registration_open_switch">Apri le iscrizioni</string>

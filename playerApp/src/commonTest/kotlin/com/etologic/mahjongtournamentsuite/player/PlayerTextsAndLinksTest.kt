@@ -80,4 +80,11 @@ class PlayerTextsAndLinksTest {
         // A date that does not parse is no date.
         assertNull(statusOf(tournament.copy(eventStartDate = "soon")))
     }
+
+    @Test
+    fun aWebSiteShowsAsPeopleWriteIt() {
+        assertEquals("mahjongmadrid.com", websiteLabel("https://www.mahjongmadrid.com/"))
+        assertEquals("los3dragones.boards.net", websiteLabel("http://los3dragones.boards.net/"))
+        assertEquals("femj.es/clubes.php", websiteLabel("https://www.femj.es/clubes.php"))
+    }
 }

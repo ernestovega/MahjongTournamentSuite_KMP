@@ -23,6 +23,8 @@ data class Organization(
     val canEdit: Boolean = false,
     /** True when the signed-in account may delete it: only a super admin. */
     val canDelete: Boolean = false,
+    /** Its web site, an http(s) link, or an empty text. */
+    val website: String = "",
 )
 
 const val DEFAULT_ORGANIZATION_COLOR = "#02B16B"
@@ -53,4 +55,6 @@ data class OrganizationDraft(
     val logoContentType: String? = null,
     val logoBytes: ByteArray? = null,
     val removeLogo: Boolean = false,
+    /** Its web site; an empty text removes it. */
+    val website: String = "",
 )

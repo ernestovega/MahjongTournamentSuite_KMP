@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.Map
@@ -366,6 +367,7 @@ private fun VenueButton(icon: ImageVector, label: String, description: String, o
 /** The clubs and federations that organize the tournament, with their logo. The main organizer comes first. */
 @Composable
 private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
+    val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
     InfoCard(stringResource(Res.string.info_organizers), Icons.Default.Groups) {
         organizers.forEachIndexed { index, organizer ->
             if (index > 0) MtsSectionDivider() // The diamond reads well between the organizers (Ernesto, 2026-12-12).
@@ -385,11 +387,27 @@ private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
                         val role = stringResource(if (index == 0) Res.string.info_main_organizer else Res.string.info_co_organizer)
                         Text("$type · $role", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    // Its web site, as its address without "https://" and "www.", opens in the browser.
+                    if (organizer.website.isNotBlank()) {
+                        TextButton(
+                            onClick = { openWebsite(organizer.website) },
+                            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                            modifier = Modifier.testTag("organizerWebsite"),
+                        ) {
+                            Icon(Icons.Default.Language, contentDescription = null, Modifier.size(16.dp.withTextScale()))
+                            Spacer(Modifier.width(6.dp))
+                            ButtonText(websiteLabel(organizer.website), style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Default)
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+/** A web site as people write it: "mahjongmadrid.com" for "https://www.mahjongmadrid.com/". */
+internal fun websiteLabel(url: String): String =
+    url.trim().replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").removePrefix("www.").trimEnd('/')
 
 @Composable
 private fun ContactCard(email: String) {
