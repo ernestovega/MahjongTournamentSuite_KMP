@@ -36,4 +36,16 @@ class NameTextUiTest {
         onNodeWithText("KONSTANTINOS LINDQVIST").assertExists()
         onNodeWithText("K. LINDQVIST", useUnmergedTree = true).assertDoesNotExist()
     }
+
+    @Test
+    fun aCompoundFirstNameBreaksAfterItsHyphenInsteadOfShrinkingToItsInitial() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                MtsTheme(useDarkTheme = false) { NameText("ANNE-CHARLOTTE SILVA", Modifier.width(220.dp)) }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("ANNE-CHARLOTTE SILVA").assertExists()
+        onNodeWithText("A. SILVA", useUnmergedTree = true).assertDoesNotExist()
+    }
 }

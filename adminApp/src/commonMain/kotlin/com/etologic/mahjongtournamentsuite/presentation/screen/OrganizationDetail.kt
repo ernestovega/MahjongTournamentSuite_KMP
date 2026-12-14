@@ -167,13 +167,13 @@ internal fun OrganizationDetailPage(
 /** The logo at the top, centered like the photo of a player, the name, the type and the country, and the premises. */
 @Composable
 private fun OrganizationHeader(organization: Organization, details: String) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OrganizationLogo(organization, size = 120.dp)
         Text(
             organization.name,
             style = MaterialTheme.typography.titleLarge.emphasized(),
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp),
+            modifier = Modifier.padding(top = 8.dp),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (organization.country.isNotBlank()) CountryFlag(code = organization.country, width = 20.dp)
@@ -181,7 +181,7 @@ private fun OrganizationHeader(organization: Organization, details: String) {
         }
         val place = organization.place
         if (!place.isEmpty) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Place, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp.withTextScale()))
                 Text(
                     listOf(place.name, place.address, place.city).filter { it.isNotBlank() }.distinct().joinToString(" · "),
@@ -196,7 +196,7 @@ private fun OrganizationHeader(organization: Organization, details: String) {
             val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
             FocusedTextButton(onClick = { openWebsite(organization.website) }, modifier = Modifier.testTag(ORGANIZATION_DETAIL_WEBSITE_TAG)) {
                 Icon(Icons.Default.Language, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 ButtonText(websiteLabel(organization.website), fontFamily = FontFamily.Default)
             }
         }
@@ -225,7 +225,7 @@ private fun PersonRow(user: ManagedUser, lines: List<String>, enabled: Boolean, 
         enabled = enabled,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 8.dp),
+            Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

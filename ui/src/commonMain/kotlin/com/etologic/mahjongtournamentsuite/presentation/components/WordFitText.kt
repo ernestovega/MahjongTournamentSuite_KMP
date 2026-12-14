@@ -91,7 +91,9 @@ fun NameText(
             name
         } else {
             words.mapIndexed { index, word ->
-                val tooWide = measurer.measure(word, textStyle, maxLines = 1, softWrap = false).size.width > room
+                // A compound name may break after its hyphen ("ANNE-" / "CHARLOTTE"): only a part wider than the room counts.
+                val parts = word.split('-').let { pieces -> pieces.mapIndexed { i, piece -> if (i < pieces.lastIndex) "$piece-" else piece } }
+                val tooWide = parts.any { part -> measurer.measure(part, textStyle, maxLines = 1, softWrap = false).size.width > room }
                 if (tooWide && index < words.lastIndex) "${word.first()}." else word
             }.joinToString(" ")
         }
