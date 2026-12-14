@@ -114,9 +114,9 @@ class WebAppsUiTest {
         onNodeWithText("Debian and Ubuntu").assertIsEnabled()
         // The iPhone app is not out yet: no version, its card disabled and "Coming soon" under it.
         onNodeWithText("App Store").assertIsNotEnabled()
-        // The iPhone and, until a release has its DMG, the Intel Mac: only their buttons disabled, no "Coming soon".
+        // The iPhone: only its button disabled, no "Coming soon". The Intel Mac is on since every release has its DMG.
         onAllNodesWithText("Coming soon").assertCountEquals(0)
-        onNodeWithText("Intel").assertIsNotEnabled()
+        onNodeWithText("Intel").assertIsEnabled()
         onAllNodesWithText("version 1.0.1").assertCountEquals(0)
     }
 
