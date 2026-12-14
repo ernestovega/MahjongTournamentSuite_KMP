@@ -31,7 +31,7 @@ jobs:
   screenshots:
     name: Screenshot tests (${{ inputs.mode || 'verify' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
