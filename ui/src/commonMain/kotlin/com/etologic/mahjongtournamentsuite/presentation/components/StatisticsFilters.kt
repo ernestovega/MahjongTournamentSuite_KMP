@@ -3,8 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,17 +16,21 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -205,7 +207,6 @@ private const val NO_COUNTRY_KEY = "-"
  * of [StatisticsFilters.slotId]. [opponents] are the EMA numbers of the players who shared a table with the person of
  * [StatisticsFilters.emaId]: they come first in the list of the players to compare with. See [opponentsOf].
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatisticsFilterBar(
     filters: StatisticsFilters,
@@ -220,24 +221,29 @@ fun StatisticsFilterBar(
     var editing by remember { mutableStateOf(false) }
     val chips = filterChips(filters, players, tournaments, slotName)
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        FlowRow(
-            Modifier.widthIn(max = maxWidth).fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.sm),
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (chips.isEmpty()) {
-                Text(
-                    stringResource(Res.string.stats_filter_everything),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            chips.forEach { chip -> FilterChip(chip) { onChange(chip.remove(filters)) } }
-            DebouncedOutlinedButton(onClick = { editing = true }) {
-                Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-                Spacer(Modifier.width(MtsTheme.spacing.sm))
-                ButtonText(stringResource(Res.string.stats_filters), maxLines = 1)
+        // The chips are all as wide as the widest one, and every gap is the same, across and down. Without the invisible
+        // margin of Material's touch targets, the gaps that show are the gaps given (Ernesto, 14-dic-2026).
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+            SameWidthChipsRow(
+                Modifier.widthIn(max = maxWidth).fillMaxWidth().padding(horizontal = MtsTheme.spacing.lg, vertical = MtsTheme.spacing.sm),
+                gap = MtsTheme.spacing.md,
+                maxChipWidth = CHIP_MAX_WIDTH,
+            ) {
+                if (chips.isEmpty()) {
+                    // Without filters the row says what it keeps, as a selection that opens the filters.
+                    InputChip(
+                        selected = false,
+                        onClick = { editing = true },
+                        label = { ChipLabel(stringResource(Res.string.stats_filter_everything)) },
+                        leadingIcon = { Icon(Icons.Default.Public, contentDescription = null, Modifier.size(18.dp.withTextScale())) },
+                    )
+                }
+                chips.forEach { chip -> FilterChip(chip) { onChange(chip.remove(filters)) } }
+                DebouncedOutlinedButton(onClick = { editing = true }) {
+                    Icon(Icons.Default.FilterList, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+                    Spacer(Modifier.width(MtsTheme.spacing.sm))
+                    ButtonText(stringResource(Res.string.stats_filters), maxLines = 1)
+                }
             }
         }
     }
@@ -314,11 +320,64 @@ private fun FilterChip(chip: Chip, onRemove: () -> Unit) {
     InputChip(
         selected = true,
         onClick = onRemove,
-        label = { Text(chip.label, maxLines = linesForBigText(1), overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) },
-        modifier = Modifier.widthIn(max = 320.dp).semantics { contentDescription = description },
+        label = { ChipLabel(chip.label) },
+        modifier = Modifier.semantics { contentDescription = description },
         leadingIcon = chip.icon,
         trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, Modifier.size(InputChipDefaults.IconSize)) },
     )
+}
+
+/** The widest that a chip of the filters grows. */
+private val CHIP_MAX_WIDTH = 320.dp
+
+/** The text of a chip of the filters, centred in the chip, however wide the row makes it. */
+@Composable
+private fun ChipLabel(text: String) {
+    Text(text, Modifier.fillMaxWidth(), maxLines = linesForBigText(1), overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+}
+
+/**
+ * The chips of the filters in rows that wrap and are centred. Every child but the last is as wide as the widest of
+ * them, up to [maxChipWidth] and the width of the row. The last one, the button, keeps its own width. The gaps
+ * between them are all [gap], across and down.
+ */
+@Composable
+private fun SameWidthChipsRow(modifier: Modifier, gap: Dp, maxChipWidth: Dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val gapPx = gap.roundToPx()
+        val chips = measurables.dropLast(1)
+        val limit = minOf(maxChipWidth.roundToPx(), constraints.maxWidth)
+        val width = chips.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) }?.coerceAtMost(limit) ?: 0
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = chips.map { it.measure(loose.copy(minWidth = width, maxWidth = width)) } +
+            measurables.takeLast(1).map { it.measure(loose) }
+        val rows = mutableListOf<MutableList<Placeable>>()
+        var used = 0
+        placeables.forEach { placeable ->
+            val row = rows.lastOrNull()
+            if (row == null || used + gapPx + placeable.width > constraints.maxWidth) {
+                rows += mutableListOf(placeable)
+                used = placeable.width
+            } else {
+                row += placeable
+                used += gapPx + placeable.width
+            }
+        }
+        val heights = rows.map { row -> row.maxOf { it.height } }
+        val height = (heights.sum() + gapPx * (rows.size - 1).coerceAtLeast(0)).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val layoutWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else rows.maxOfOrNull { row -> row.sumOf { it.width } + gapPx * (row.size - 1) } ?: 0
+        layout(layoutWidth, height) {
+            var y = 0
+            rows.forEachIndexed { index, row ->
+                var x = (layoutWidth - row.sumOf { it.width } - gapPx * (row.size - 1)) / 2
+                row.forEach { placeable ->
+                    placeable.placeRelative(x, y + (heights[index] - placeable.height) / 2)
+                    x += placeable.width + gapPx
+                }
+                y += heights[index] + gapPx
+            }
+        }
+    }
 }
 
 /** The dialog that chooses the filters. Nothing changes until Apply. */

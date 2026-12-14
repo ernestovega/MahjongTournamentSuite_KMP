@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
@@ -199,6 +200,20 @@ class StatisticsFiltersUiTest {
         choose("Italy", "No country")
         choose("No country", "Any country")
         assertEquals(listOf("", null), applied)
+    }
+
+    @Test
+    fun theChipsOfTheFiltersAreAllAsWide() = runComposeUiTest {
+        val filters = StatisticsFilters(emaId = ana.emaId, rivalEmaId = bea.emaId, tournamentCountry = "ES", fromYear = 2025, toYear = 2026)
+        setContent {
+            MtsTheme(useDarkTheme = false) {
+                StatisticsFilterBar(filters = filters, onChange = {}, players = players, tournaments = tournaments)
+            }
+        }
+        waitUntil(timeoutMillis = 15_000) { shows("vs ") }
+        val widths = onAllNodes(hasContentDescription("Remove the filter", substring = true)).fetchSemanticsNodes().map { it.boundsInRoot.width }
+        assertEquals(4, widths.size)
+        assertEquals(1, widths.distinct().size, "widths: $widths")
     }
 
     @Test

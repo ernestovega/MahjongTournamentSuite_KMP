@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,10 +34,16 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
  */
 val LocalFieldTitlesAbove = staticCompositionLocalOf { false }
 
-/** Shows the fields of [content] with their titles above them. */
+/** True when the titles above the fields are centred, as in a dialog whose other titles are centred. */
+val LocalFieldTitlesCentered = staticCompositionLocalOf { false }
+
+/**
+ * Shows the fields of [content] with their titles above them. [centered] centres the titles, for a dialog whose other
+ * titles are centred (Ernesto, 14-dic-2026: the dialog of a team).
+ */
 @Composable
-fun FieldTitlesAbove(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalFieldTitlesAbove provides true, content = content)
+fun FieldTitlesAbove(centered: Boolean = false, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalFieldTitlesAbove provides true, LocalFieldTitlesCentered provides centered, content = content)
 }
 
 /**
@@ -45,7 +52,12 @@ fun FieldTitlesAbove(content: @Composable () -> Unit) {
  */
 @Composable
 fun FieldTitle(text: String, required: Boolean = false, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.padding(start = MtsTheme.spacing.xs, top = MtsTheme.spacing.xs, bottom = MtsTheme.spacing.sm)) {
+    val centered = LocalFieldTitlesCentered.current
+    Row(
+        modifier = (if (centered) modifier.fillMaxWidth() else modifier)
+            .padding(start = MtsTheme.spacing.xs, top = MtsTheme.spacing.xs, bottom = MtsTheme.spacing.sm),
+        horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
+    ) {
         Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.clearAndSetSemantics { })
         if (required) Text(" *", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
     }

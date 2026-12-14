@@ -309,7 +309,7 @@ internal fun TableList(
     val rounds = shown.sortedBy { it.roundId }.groupBy { it.roundId }
     Column {
         if (filterName != null) {
-            HideOnScrollTabs {
+            HideOnScrollTabs(spaceBelow = 8.dp) {
                 TableFilterBar(
                     filter = filter,
                     onChange = { filterText = it.encode() },

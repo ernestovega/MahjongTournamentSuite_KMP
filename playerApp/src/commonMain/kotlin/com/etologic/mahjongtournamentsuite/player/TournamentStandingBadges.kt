@@ -20,13 +20,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTooltipBox
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
-import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.icon_chicken_mono
@@ -115,7 +117,7 @@ internal fun standingColor(rank: Int): Color = MtsTheme.colors.position(rank, Ma
 internal fun StandingBadges(standing: TournamentStanding, modifier: Modifier = Modifier) {
     FlowRow(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.End),
         verticalArrangement = Arrangement.spacedBy(2.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
@@ -134,6 +136,7 @@ internal fun StandingBadges(standing: TournamentStanding, modifier: Modifier = M
                 icon = rememberVectorPainter(Icons.Default.Groups),
                 rank = rank,
                 title = Res.string.standing_title_team,
+                separated = true,
                 details = listOfNotNull(
                     placeLine(rank, standing.teamOf ?: 0, Res.string.standing_place_of_teams),
                     standing.teamPoints?.let { stringResource(Res.string.standing_points, formatPoints(it)) },
@@ -146,6 +149,7 @@ internal fun StandingBadges(standing: TournamentStanding, modifier: Modifier = M
                 icon = rememberVectorPainter(Icons.Default.PanTool),
                 rank = rank,
                 title = Res.string.standing_title_best_hand,
+                separated = true,
                 details = listOfNotNull(
                     placeLine(rank, standing.bestHandOf, Res.string.standing_place_of_best_hands),
                     standing.bestHand.takeIf { it > 0 }?.let { stringResource(Res.string.standing_hand_value, it) },
@@ -157,6 +161,7 @@ internal fun StandingBadges(standing: TournamentStanding, modifier: Modifier = M
                 icon = painterResource(Res.drawable.icon_chicken_mono),
                 rank = rank,
                 title = Res.string.standing_title_chicken,
+                separated = true,
                 details = listOfNotNull(
                     placeLine(rank, standing.chickenOf, Res.string.standing_place_of_chicken),
                     standing.chickenHands.takeIf { it > 0 }?.let { stringResource(Res.string.standing_chicken_hands, it) },
@@ -171,7 +176,16 @@ internal fun StandingBadges(standing: TournamentStanding, modifier: Modifier = M
 private fun placeLine(rank: Int, of: Int, withTotal: StringResource): String = if (of > 0) stringResource(withTotal, rank, of) else stringResource(Res.string.standing_place, rank)
 
 @Composable
-private fun StandingLine(icon: Painter, rank: Int, title: StringResource, details: List<String>) {
+private fun StandingLine(icon: Painter, rank: Int, title: StringResource, details: List<String>, separated: Boolean = false) {
+    // A " · " before every category but the first. It goes with its category, so a wrapped line never ends with it.
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+        if (separated) Text("·", style = MaterialTheme.typography.titleSmall.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        StandingAnchor(icon, rank, title, details)
+    }
+}
+
+@Composable
+private fun StandingAnchor(icon: Painter, rank: Int, title: StringResource, details: List<String>) {
     val name = stringResource(title)
     // The title is the first line of the tooltip. The details are bullets, one on each line.
     val tooltip = (listOf(name) + details).joinToString("\n")
@@ -185,12 +199,19 @@ private fun StandingLine(icon: Painter, rank: Int, title: StringResource, detail
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // The number is at the left, so the icons stay aligned whatever the number of digits.
-            Text(
-                "$rank",
-                style = MaterialTheme.typography.titleSmall.inTextFont().emphasized(),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Icon(icon, contentDescription = name, Modifier.size(20.dp.withTextScale()), tint = standingColor(rank))
+            val style = MaterialTheme.typography.titleSmall.inTextFont().emphasized()
+            Text("$rank", style = style, color = MaterialTheme.colorScheme.onSurface)
+            Icon(icon, contentDescription = name, Modifier.size(standingIconSize(style)), tint = standingColor(rank))
         }
     }
 }
+
+/**
+ * The icon of a category is as tall as the letters of its number: 20 dp at 100 %, and at big letters just above the
+ * size of the font, so the four categories and their separators fit in one line at 200 % (Ernesto, 14-dic-2026).
+ */
+@Composable
+private fun standingIconSize(style: TextStyle): Dp = with(LocalDensity.current) { maxOf(20.dp, style.fontSize.toDp() * STANDING_ICON_TO_FONT) }
+
+/** How much taller than the size of its font the icon of a category is. */
+private const val STANDING_ICON_TO_FONT = 1.15f
