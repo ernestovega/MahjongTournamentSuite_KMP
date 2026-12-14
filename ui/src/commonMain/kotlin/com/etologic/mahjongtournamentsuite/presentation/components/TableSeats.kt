@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +32,7 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -633,23 +635,7 @@ private fun PodiumPlace(
             SeatScore(seat.score, item.score, big = first)
             SeatExtras(seat)
         }
-        // The step: as wide as the place, of the color of the medal, higher for a better place.
-        Column(
-            Modifier
-                .padding(top = MtsTheme.spacing.xs)
-                .fillMaxWidth()
-                // A minimum height, so big text (the font size of the system) makes the step higher instead of cutting it.
-                .heightIn(
-                    min = when (place) {
-                        1 -> 96.dp
-                        2 -> 72.dp
-                        else -> 56.dp
-                    },
-                )
-                .background(color, MaterialTheme.shapes.medium.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp))),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
+        PodiumStep(place, color, Modifier.padding(top = MtsTheme.spacing.xs)) {
             if (seat.points.isNotBlank()) {
                 // The number and its unit on one line when they fit; on a narrow step with a big text the unit goes under
                 // the number, which is never cut nor made smaller (Ernesto, 2026-12-06).
@@ -667,6 +653,32 @@ private fun PodiumPlace(
                 )
             }
         }
+    }
+}
+
+/**
+ * The step of a place on a podium: as wide as the place, of the [color] of its medal, higher for a better [place]. Its
+ * content is centered and written in white. The podium of a finished table and the top three of the ranking of the
+ * players share it.
+ */
+@Composable
+fun PodiumStep(place: Int, color: Color, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            // A minimum height, so big text (the font size of the system) makes the step higher instead of cutting it.
+            .heightIn(
+                min = when (place) {
+                    1 -> 96.dp
+                    2 -> 72.dp
+                    else -> 56.dp
+                },
+            )
+            .background(color, MaterialTheme.shapes.medium.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp))),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides MedalInk) { content() }
     }
 }
 

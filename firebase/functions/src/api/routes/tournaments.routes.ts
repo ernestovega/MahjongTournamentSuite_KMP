@@ -307,7 +307,7 @@ export function tournamentsRouter(): Router {
       // The organizers decide who manages the tournament. See canChangeOrganizers.
       const tournamentId = pathParam(req, "tournamentId");
       const currentOrganizerIds = (await tournamentOrganizers(tournamentId)) ?? [];
-      const organizerIds = body.organizerIds === undefined ? undefined : await parseOrganizerIds(body.organizerIds);
+      const organizerIds = body.organizerIds === undefined ? undefined : await parseOrganizerIds(body.organizerIds, currentOrganizerIds);
       const organizersChange = organizerIds !== undefined && organizerIds.join(",") !== currentOrganizerIds.join(",");
       if (organizersChange && !canChangeOrganizers(accessOf(res), currentOrganizerIds, organizerIds)) {
         throw forbidden("Only a super admin or a club admin of the main organizer changes the organizers, and the new ones must hold one of your organizations");

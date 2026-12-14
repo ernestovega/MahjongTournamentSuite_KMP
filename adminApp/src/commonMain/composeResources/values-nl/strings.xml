@@ -1433,6 +1433,11 @@ De uitslagen worden bij de prijsuitreiking onthuld via Rondebeheer.</string>
     <string name="ema_player_has_place">Al speler %1$d van dit toernooi</string>
     <string name="ema_player_is_disabled">Uitgeschakeld in EMA-spelers</string>
     <string name="reg_already_in_list">Al in de lijst</string>
+    <string name="organization_deactivate">Deactiveren</string>
+    <string name="organization_activate">Activeren</string>
+    <string name="organization_deactivated">Gedeactiveerd</string>
+    <string name="organization_deactivate_info_tournaments">Ze heeft toernooien, dus ze kan niet worden verwijderd, alleen gedeactiveerd. Een gedeactiveerde organisatie houdt haar toernooien, maar geen nieuw toernooi kan haar als organisator kiezen.</string>
+    <string name="organization_deactivate_info">Een gedeactiveerde organisatie houdt haar toernooien, maar geen nieuw toernooi kan haar als organisator kiezen.</string>
     <string name="organization_section_admins">Clubbeheerders</string>
     <string name="organization_section_editors">Redacteurs van zijn toernooien</string>
     <string name="organization_section_tournaments">Toernooien</string>

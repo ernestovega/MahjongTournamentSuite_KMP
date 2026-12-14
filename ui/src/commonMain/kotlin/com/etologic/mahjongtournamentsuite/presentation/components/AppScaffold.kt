@@ -123,8 +123,7 @@ fun AppScaffold(
     rootLeadingActions: @Composable (() -> Unit)? = null,
     /**
      * Buttons that never go into a menu, such as the switch to the other app inside a tournament (Ernesto,
-     * 2026-12-14): left of the title after the other buttons, and on a narrow screen as icons right of the title,
-     * before the three-dots menu.
+     * 2026-12-14): always left of the title, after the other buttons, and on a narrow screen after the back button.
      */
     pinnedActions: @Composable (() -> Unit)? = null,
     /**
@@ -270,7 +269,7 @@ fun AppScaffold(
                                             titleContent
                                         },
                                         navigationIcon = {
-                                            Box(modifier = Modifier.padding(start = sidePadding)) {
+                                            Row(modifier = Modifier.padding(start = sidePadding), verticalAlignment = Alignment.CenterVertically) {
                                                 when {
                                                     hasBack -> AppBackButton(onClick = onBack, showLabel = false)
                                                     // The root buttons of the player stay visible while they fit. More buttons share one menu.
@@ -283,14 +282,15 @@ fun AppScaffold(
                                                         TopBarOverflowMenu(isLoading, icon = Icons.Default.Menu, content = leftButtons)
                                                     }
                                                 }
+                                                // Always at the left, after the back button (Ernesto, 2026-12-14).
+                                                if (pinnedActions != null) {
+                                                    CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {
+                                                        pinnedActions()
+                                                    }
+                                                }
                                             }
                                         },
                                         actions = {
-                                            if (pinnedActions != null) {
-                                                CompositionLocalProvider(LocalAppButtonsEnabled provides !isLoading) {
-                                                    pinnedActions()
-                                                }
-                                            }
                                             if (hasMenuButtons || titleActionInMenu) {
                                                 TopBarOverflowMenu(isLoading) {
                                                     if (hasBack) leftButtons?.invoke()

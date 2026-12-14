@@ -148,7 +148,7 @@ class AppScaffoldUiTest {
 
     /** The switch to the other app inside a tournament never goes into a menu (Ernesto, 2026-12-14). */
     @Test
-    fun onAPhoneThePinnedButtonsStayVisibleNextToTheThreeDots() = runDesktopComposeUiTest(width = 400, height = 800) {
+    fun onAPhoneThePinnedButtonsStayVisibleAfterTheBackButton() = runDesktopComposeUiTest(width = 400, height = 800) {
         show {
             AppScaffold(
                 title = "Madrid Open",
@@ -159,6 +159,9 @@ class AppScaffoldUiTest {
             ) {}
         }
         node("Profile").assertDoesNotExist()
+        val back = node("Back").fetchSemanticsNode().boundsInRoot
+        val pinned = node("Manager app").fetchSemanticsNode().boundsInRoot
+        assertEquals(true, pinned.left >= back.right && pinned.right < 200f, "the pinned button goes at the left, after Back")
         node("Manager app").performClick()
         waitForIdle()
         assertEquals(listOf("Manager app"), clicks)

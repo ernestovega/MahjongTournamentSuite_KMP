@@ -50,10 +50,12 @@ import {
 } from "../../services/accessService";
 import {
   assertOrganizationsExist,
+  countTournamentsByOrganization,
   createOrganization,
   deleteOrganization,
   listOrganizations,
   parseOrganizationInput,
+  setOrganizationDisabled,
   updateOrganization,
   type OrganizationPlace,
 } from "../../services/organizationsService";
@@ -759,11 +761,14 @@ export function adminRouter(): Router {
     try {
       const access = accessOf(res);
       const organizations = await listOrganizations();
+      // A super admin sees how many tournaments each one has: one with tournaments is deactivated, never deleted.
+      const counts = access.superAdmin ? await countTournamentsByOrganization(organizations.map((organization) => organization.id)) : null;
       res.status(200).json({
         organizations: organizations.map((organization) => ({
           ...organization,
           canEdit: canInOrganization(access, "organizations.edit", organization.id),
           canDelete: access.superAdmin,
+          tournamentCount: counts?.get(organization.id) ?? null,
         })),
       });
     } catch (error) {
@@ -803,6 +808,29 @@ export function adminRouter(): Router {
           logo: input.removeLogo ? "removed" : input.logo != null ? "changed" : undefined,
           place: placeSummary(input.place),
         },
+      });
+      res.status(200).json(organization);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /**
+   * Only a super admin deactivates an organization, or activates it again: one with tournaments cannot be deleted
+   * (Ernesto, 2026-12-14). Its tournaments keep it; no other tournament takes it as organizer.
+   */
+  router.put("/organizations/:organizationId/disabled", requireAuth, requirePermission("organizations.delete"), async (req, res, next) => {
+    try {
+      const organizationId = pathParam(req, "organizationId");
+      assertSafeDocumentId(organizationId, "organization id");
+      const disabled = (req.body as Record<string, unknown> | undefined)?.disabled;
+      if (typeof disabled !== "boolean") throw badRequest("disabled must be true or false");
+      const organization = await setOrganizationDisabled(organizationId, disabled);
+      await recordActivity({
+        action: disabled ? "organization.disable" : "organization.enable",
+        actor: actorFromToken(res.locals.auth),
+        target: `organization ${organizationId}`,
+        details: { name: organization.name },
       });
       res.status(200).json(organization);
     } catch (error) {

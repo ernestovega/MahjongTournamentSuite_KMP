@@ -148,6 +148,54 @@ class RankingTabsUiTest {
         rule.onNodeWithText("Round 3 - Table 4").assertIsDisplayed()
     }
 
+    /** The first three players stand on a podium, and only in the ranking of the players (Ernesto, 2026-12-14). */
+    @Test
+    fun theFirstThreePlayersStandOnAPodium() {
+        show(view(teams = true, chicken = false, best = false))
+        rule.onNodeWithTag(RANKING_PODIUM_TAG).assertIsDisplayed()
+        for (place in 1..3) rule.onNodeWithTag("$RANKING_PODIUM_TAG-$place").assertIsDisplayed()
+        rule.onNodeWithText("Player 2").assertIsDisplayed()
+        // The places on the podium are not lines again.
+        rule.onNodeWithText("#1").assertDoesNotExist()
+        rule.onNodeWithText("#4").assertIsDisplayed()
+        // The teams have no photos: no podium. With two rankings both arrows open the teams.
+        arrow("Teams").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(RANKING_PODIUM_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aSearchShowsTheFirstThreeAsLines() {
+        show(view(teams = false, chicken = false, best = false))
+        rule.onNodeWithTag(RANKING_SEARCH_TAG).performTextInput("player 1")
+        rule.waitForIdle()
+        rule.onNodeWithTag(RANKING_PODIUM_TAG).assertDoesNotExist()
+        rule.onNodeWithText("#1").assertIsDisplayed()
+    }
+
+    /** While the results are hidden the top three is the secret of the prize giving: no podium. */
+    @Test
+    fun noPodiumWhileTheResultsAreHidden() {
+        val shown = view(teams = false, chicken = false, best = false)
+        show(shown.copy(tournament = shown.tournament.copy(resultsHiddenFromRound = 1)))
+        rule.onNodeWithTag(RANKING_PODIUM_TAG).assertDoesNotExist()
+    }
+
+    /** On a phone with big letters the three columns are too narrow: the first three stay lines. */
+    @Test
+    fun withBigLettersOnAPhoneTheFirstThreeAreLines() {
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                MtsTheme(useDarkTheme = false) {
+                    Column(Modifier.width(412.dp)) { RankingTab(view(teams = false, chicken = false, best = false)) {} }
+                }
+            }
+        }
+        rule.onNodeWithTag(RANKING_PODIUM_TAG).assertDoesNotExist()
+        rule.onNodeWithText("#1").assertIsDisplayed()
+    }
+
     @Test
     fun theSearchFiltersTheLines() {
         show(view(teams = false, chicken = false, best = false))
@@ -175,8 +223,9 @@ class RankingTabsUiTest {
     @Test
     fun theScoreGoesSmallBesideThePoints() {
         show(view(teams = false, chicken = false, best = false))
-        val points = rule.onNodeWithText("99", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        val score = rule.onNodeWithText("999", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        // The fourth, the first line under the podium.
+        val points = rule.onNodeWithText("96", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val score = rule.onNodeWithText("996", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assert(score.right <= points.left + 1) { "points $points, score $score" }
         assert(score.top < points.bottom && score.bottom > points.top) { "points $points, score $score" }
         assert(score.height < points.height) { "points $points, score $score" }
@@ -191,9 +240,9 @@ class RankingTabsUiTest {
                 MtsTheme(useDarkTheme = false) { Column(Modifier.fillMaxWidth()) { RankingTab(view(teams = false, chicken = false, best = false)) {} } }
             }
         }
-        val name = rule.onNodeWithText("Player 1", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        val points = rule.onNodeWithText("99", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-        val score = rule.onNodeWithText("999", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val name = rule.onNodeWithText("Player 4", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val points = rule.onNodeWithText("96", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val score = rule.onNodeWithText("996", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assert(points.left >= name.right) { "name $name, points $points" }
         assert(score.top >= points.bottom - 1) { "points $points, score $score" }
         assert(score.height < points.height) { "points $points, score $score" }

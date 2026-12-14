@@ -1491,6 +1491,11 @@
     <string name="ema_player_has_place">Уже игрок %1$d этого турнира</string>
     <string name="ema_player_is_disabled">Отключён в игроках EMA</string>
     <string name="reg_already_in_list">Уже в списке</string>
+    <string name="organization_deactivate">Деактивировать</string>
+    <string name="organization_activate">Активировать</string>
+    <string name="organization_deactivated">Деактивирована</string>
+    <string name="organization_deactivate_info_tournaments">У неё есть турниры, поэтому её нельзя удалить, только деактивировать. Деактивированная организация сохраняет свои турниры, но ни один новый турнир не может выбрать её организатором.</string>
+    <string name="organization_deactivate_info">Деактивированная организация сохраняет свои турниры, но ни один новый турнир не может выбрать её организатором.</string>
     <string name="organization_section_admins">Администраторы клуба</string>
     <string name="organization_section_editors">Редакторы его турниров</string>
     <string name="organization_section_tournaments">Турниры</string>

@@ -88,7 +88,9 @@ fun TournamentOrganizersField(
         )
     }
     var addingCoOrganizer by remember { mutableStateOf(false) }
-    val addable = organizations.filter { it.id !in selected }
+    // A deactivated organization is never offered; a tournament that already has it keeps it (Ernesto, 14-dic-2026).
+    val offered = organizations.filter { !it.disabled || it.id in selected }
+    val addable = offered.filter { it.id !in selected }
     val canAddCoOrganizer = editable && selected.isNotEmpty() && addable.isNotEmpty()
     // The co-organizers are rare: a button shows the field to add one, instead of a field always there (Ernesto, 30-nov).
     val organizationsButton: @Composable () -> Unit = {
@@ -134,7 +136,7 @@ fun TournamentOrganizersField(
                 OrganizationLogo(byId[main], size = MainOrganizerLogoSize)
                 SelectField(
                     label = stringResource(Res.string.tournament_main_organizer),
-                    options = organizations.filter { mainChoices == null || it.id in mainChoices || it.id == main }.map(::option),
+                    options = offered.filter { mainChoices == null || it.id in mainChoices || it.id == main }.map(::option),
                     selected = main,
                     onSelect = { id -> onChange(listOf(id) + coOrganizers.filter { it != id }) },
                     enabled = enabled,

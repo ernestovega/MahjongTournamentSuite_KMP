@@ -86,6 +86,7 @@ import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
@@ -517,7 +518,7 @@ private fun ImportRemovedLine(removed: ImportRemovedPlayer, showTeam: Boolean, p
 @Composable
 private fun ImportNote(icon: ImageVector, text: String, color: Color) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp.withTextScale()))
         Text(text, style = MaterialTheme.typography.bodySmall, color = color)
     }
 }
@@ -537,7 +538,7 @@ private fun ImportResultContent(result: PlayerImportResult) {
 @Composable
 private fun ImportResultLine(icon: ImageVector, text: String, color: Color) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp.withTextScale()))
         Text(text)
     }
 }

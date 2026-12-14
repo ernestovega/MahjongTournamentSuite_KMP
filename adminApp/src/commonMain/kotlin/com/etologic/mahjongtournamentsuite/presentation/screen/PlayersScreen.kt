@@ -131,6 +131,7 @@ import com.etologic.mahjongtournamentsuite.presentation.presenter.PlayersPresent
 import com.etologic.mahjongtournamentsuite.presentation.store.AppMemoryStore
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import com.etologic.mahjongtournamentsuite.presentation.util.generatedFileName
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
@@ -982,7 +983,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                             )
                                             // Without the panel, the groups and the filters open over the whole screen.
                                             OutlinedButton(onClick = { filtersOpen = true }) {
-                                                Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
+                                                Icon(Icons.Default.FilterList, contentDescription = null, modifier = Modifier.size(18.dp.withTextScale()))
                                                 ButtonText(
                                                     if (filters.isEmpty) stringResource(Res.string.players_filters) else stringResource(Res.string.players_filters_count, filters.activeCount),
                                                     Modifier.padding(start = 8.dp),
@@ -1059,7 +1060,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                         Icon(
                                                             if (tablesFolded) Icons.Default.ExpandMore else Icons.Default.ExpandLess,
                                                             contentDescription = null,
-                                                            modifier = Modifier.size(18.dp),
+                                                            modifier = Modifier.size(18.dp.withTextScale()),
                                                         )
                                                         Spacer(Modifier.width(4.dp))
                                                         ButtonText(stringResource(if (tablesFolded) Res.string.players_show_tables else Res.string.players_hide_tables))
@@ -1283,7 +1284,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                         state.icon(),
                                                                         contentDescription = stringResource(state.label()),
                                                                         tint = state.tint(),
-                                                                        modifier = Modifier.size(20.dp),
+                                                                        modifier = Modifier.size(20.dp.withTextScale()),
                                                                     )
                                                                 }
                                                             }

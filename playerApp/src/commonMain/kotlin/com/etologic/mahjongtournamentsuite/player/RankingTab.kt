@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -63,9 +66,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.BestHandIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestHandScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.BestTableScoreIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenIcon
+import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.EdgeTagged
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
+import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
@@ -78,6 +83,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
+import com.etologic.mahjongtournamentsuite.presentation.components.PodiumStep
 import com.etologic.mahjongtournamentsuite.presentation.components.PositionTrophy
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectMenu
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
@@ -322,6 +328,9 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
         // The choice of the round shows once a round has a ranking. Share needs lines to share.
         roundButton = if (playedRounds.isEmpty()) null else ({ RankingRoundButton(playedRounds, round, { afterRound = it }) }),
         onShare = { sharing = true },
+        // The first three players stand on a podium (Ernesto, 2026-12-14): only the players have photos, and only while
+        // the ranking shows; while the results are hidden the top three is the secret of the prize giving.
+        podium = kind == RankingKind.PLAYERS && hiddenFrom == null,
         tabs = {
             if (kinds.size > 1) {
                 HideOnScrollTabs(kinds.size) {
@@ -361,6 +370,8 @@ private fun RankingRows(
     /** The button that chooses the ranking of now or of a past round. Null before any round has a ranking. */
     roundButton: (@Composable () -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    /** The first three lines stand on a podium above the others, unless a search filters the lines. */
+    podium: Boolean = false,
 ) {
     if (rows.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -375,13 +386,24 @@ private fun RankingRows(
     ShowTabsAtTop(listState)
     val scope = rememberCoroutineScope()
     val myIndex = visible.indexOfFirst { it.mine }
-    // The lines start after the controls.
-    val firstLine = 1
+    val bigText = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
     Column {
         tabs()
         // On a phone the lines are narrow: less space around the position and the points, so the names keep more width.
         BoxWithConstraints {
             val narrow = maxWidth < 600.dp
+            // On a phone with big letters the three columns of a podium are too narrow: the first three stay lines, as the
+            // podium of a table does (Ernesto, 2026-12-09).
+            val onPodium = if (podium && query.isBlank() && !(bigText && maxWidth < RANKING_PODIUM_ROWS_MAX_WIDTH)) minOf(RANKING_PODIUM_PLACES, visible.size) else 0
+            val podiumRows = visible.take(onPodium)
+            val lines = visible.drop(onPodium)
+            // The lines start after the controls and the podium.
+            val firstLine = if (onPodium > 0) 2 else 1
+            val myItem = when {
+                myIndex < 0 -> -1
+                myIndex < onPodium -> 1
+                else -> myIndex - onPodium + firstLine
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.scrollIndicators(listState, scrollbar = MtsScrollbar.Overlay).rankingSwipe(onSwipe),
@@ -392,12 +414,12 @@ private fun RankingRows(
                     // One row that scrolls with the list: "Jump to me", then the search.
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         val jumpToMe = stringResource(Res.string.jump_to_me)
-                        if (myIndex >= 0) {
+                        if (myItem >= 0) {
                             // No outline and no fill, so nothing rounds or cuts its text: it grows with the letters
                             // (Ernesto, 10-dic-2026).
                             Column(
                                 Modifier.widthIn(min = 44.dp).heightIn(min = 44.dp)
-                                    .clickable { scope.launch { listState.animateScrollToItem(myIndex + firstLine) } }
+                                    .clickable { scope.launch { listState.animateScrollToItem(myItem) } }
                                     .semantics { contentDescription = jumpToMe }
                                     .padding(horizontal = MtsTheme.spacing.xs),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -433,7 +455,14 @@ private fun RankingRows(
                         )
                     }
                 }
-                items(visible, key = { it.key }) { row ->
+                if (podiumRows.isNotEmpty()) {
+                    item(key = "podium") {
+                        ListItemMotion {
+                            RankingPodium(podiumRows, onPlayerClick)
+                        }
+                    }
+                }
+                items(lines, key = { it.key }) { row ->
                     ListItemMotion {
                         RankingCard(row, onPlayerClick, onTeamClick, narrow)
                     }
@@ -601,6 +630,101 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                     textAlign = TextAlign.Center,
                 )
             }
+        }
+    }
+}
+
+/** The places on the podium of the ranking of the players. */
+private const val RANKING_PODIUM_PLACES = 3
+
+/** Narrower than this, with big letters, the first three of the ranking are lines instead of a podium. */
+private val RANKING_PODIUM_ROWS_MAX_WIDTH = 600.dp
+
+/** The test tag of the podium of the ranking of the players. */
+const val RANKING_PODIUM_TAG = "ranking-podium"
+
+/**
+ * The first three players on a podium (Ernesto, 2026-12-14): the second, the first and the third, each with the trophy,
+ * the photo, the flag, the name and the score over a step of the color of the medal with the points, like the podium of
+ * a finished table. A tap on a place opens the player.
+ */
+@Composable
+private fun RankingPodium(top: List<RankingRow>, onPlayerClick: (Int) -> Unit) {
+    MtsCard(Modifier.fillMaxWidth().entrance().testTag(RANKING_PODIUM_TAG)) {
+        Row(
+            Modifier.fillMaxWidth().padding(MtsTheme.spacing.md),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
+        ) {
+            // Second on the left, first in the middle and third on the right, as on a podium.
+            listOf(2, 1, 3).forEach { place ->
+                val weight = Modifier.weight(if (place == 1) 1.15f else 1f)
+                val row = top.getOrNull(place - 1)
+                if (row == null) Spacer(weight) else RankingPodiumPlace(row, place, onPlayerClick, weight)
+            }
+        }
+    }
+}
+
+/** A player on the podium of the ranking and the step under them. A tie keeps the trophy and the color of its place. */
+@Composable
+private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int) -> Unit, modifier: Modifier) {
+    val first = place == 1
+    val medal = if (row.position == 1) MtsTheme.colors.firstPlaceHighlight else positionColor(row.position.coerceIn(1, 3))
+    val photo = (if (first) 72.dp else 56.dp) * (1f + (LocalDensity.current.fontScale.coerceAtLeast(1f) - 1f) / 2f)
+    val playerId = row.playerId
+    Column(
+        modifier
+            .clip(MaterialTheme.shapes.medium)
+            .then(if (playerId != null) Modifier.clickable { onPlayerClick(playerId) } else Modifier)
+            .testTag("$RANKING_PODIUM_TAG-$place"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                // The own place has the green border of the own seat.
+                .then(if (row.mine) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier)
+                .padding(horizontal = MtsTheme.spacing.xs, vertical = MtsTheme.spacing.sm),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
+        ) {
+            PositionTrophy(row.position.coerceIn(1, 3), size = if (first) 36.dp else 28.dp)
+            // The photo in a ring of the color of the medal, with the flag as a badge on its lower right.
+            Box(Modifier.size(photo)) {
+                Box(Modifier.fillMaxSize().border(3.dp, medal, CircleShape).padding(5.dp), contentAlignment = Alignment.Center) {
+                    PlayerPhoto(row.photoUrl, row.title, size = photo - 10.dp)
+                }
+                row.country?.let { country ->
+                    Box(Modifier.align(Alignment.BottomEnd)) {
+                        CountryFlag(country, width = 20.dp.withTextScale(), modifier = Modifier.clip(MaterialTheme.shapes.extraSmall))
+                    }
+                }
+            }
+            // A long name takes two lines on the narrow places of a phone, and never breaks inside a word.
+            NameText(
+                row.title,
+                style = (if (first) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium).inTextFont()
+                    .copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
+                textAlign = TextAlign.Center,
+            )
+            row.subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center) }
+            row.score?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+            }
+        }
+        PodiumStep(place, positionColor(row.position.coerceIn(1, 3)), Modifier.padding(top = MtsTheme.spacing.xs)) {
+            // The points are as big as the place is high, never cut nor made smaller.
+            Text(
+                row.chip,
+                Modifier.padding(horizontal = MtsTheme.spacing.xxs),
+                style = when (place) {
+                    1 -> MaterialTheme.typography.headlineMedium
+                    2 -> MaterialTheme.typography.titleLarge
+                    else -> MaterialTheme.typography.titleMedium
+                }.inTextFont().emphasized(),
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

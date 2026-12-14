@@ -167,7 +167,7 @@
     <string name="score">Punteggio</string>
     <string name="penalty">Penalità</string>
     <string name="done">Fatto</string>
-    <string name="total_scores">Punteggi totali</string>
+    <string name="total_scores">Punteggio totale</string>
     <string name="calculated_from_hands_trophies_show_the">Calcolati dalle mani.\nLe mani d'oro, d'argento e di bronzo mostrano le mani migliori del torneo che questo tavolo detiene.</string>
     <string name="save_and_next_table">Salva e tavolo successivo</string>
     <string name="preview_tournament">Anteprima del torneo</string>
@@ -1433,6 +1433,11 @@ I risultati si rivelano alla premiazione da Controllo del turno.</string>
     <string name="ema_player_has_place">Già giocatore %1$d di questo torneo</string>
     <string name="ema_player_is_disabled">Disattivato in Giocatori EMA</string>
     <string name="reg_already_in_list">Già nella lista</string>
+    <string name="organization_deactivate">Disattiva</string>
+    <string name="organization_activate">Attiva</string>
+    <string name="organization_deactivated">Disattivata</string>
+    <string name="organization_deactivate_info_tournaments">Ha dei tornei, quindi non si può eliminare, solo disattivare. Un'organizzazione disattivata conserva i suoi tornei, ma nessun nuovo torneo può sceglierla come organizzatrice.</string>
+    <string name="organization_deactivate_info">Un'organizzazione disattivata conserva i suoi tornei, ma nessun nuovo torneo può sceglierla come organizzatrice.</string>
     <string name="organization_section_admins">Amministratori di club</string>
     <string name="organization_section_editors">Editor dei suoi tornei</string>
     <string name="organization_section_tournaments">Tornei</string>

@@ -240,6 +240,7 @@ class DefaultAdminRepositoryUsersTest {
                         """{"id":"r2","kind":"SOMETHING_NEW","targetUid":"u3"}]}"""
                 "POST /admin/account-requests/r1" -> """{"outcome":"APPROVED"}"""
                 "DELETE /admin/organizations/c%201" -> """{"ok":true}"""
+                "PUT /admin/organizations/c%201/disabled" -> """{"id":"c 1","name":"Club","disabled":true}"""
                 else -> """{"user":$user}"""
             }
         }
@@ -256,6 +257,8 @@ class DefaultAdminRepositoryUsersTest {
         assertTrue(""""kind"""" !in requests.last().text || """"kind":null""" in requests.last().text)
 
         assertIs<AppResult.Success<Unit>>(repository.deleteOrganization("c 1"))
+        assertIs<AppResult.Success<Unit>>(repository.setOrganizationDisabled("c 1", disabled = true))
+        assertTrue(""""disabled":true""" in requests.last().text, requests.last().text)
     }
 
     @Test
@@ -272,5 +275,6 @@ class DefaultAdminRepositoryUsersTest {
         assertIs<AppResult.Failure>(refused.listAccountRequests())
         assertIs<AppResult.Failure>(refused.resolveAccountRequest("r1", false))
         assertIs<AppResult.Failure>(refused.deleteOrganization("c1"))
+        assertIs<AppResult.Failure>(refused.setOrganizationDisabled("c1", disabled = false))
     }
 }
