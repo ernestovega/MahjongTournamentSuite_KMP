@@ -68,7 +68,7 @@ class DefaultAdminRepositoryOrganizationsTest {
         val list = assertIs<AppResult.Success<List<Organization>>>(
             repository {
                 """{"organizations":[$savedClub,
-                    {"id":"org-2","name":"Federation","type":"FEDERATION","country":"FR"}]}"""
+                    {"id":"org-2","name":"Federation","type":"FEDERATION","country":"FR","disabled":true,"tournamentCount":3}]}"""
             }.listOrganizations(),
         ).value
 
@@ -82,6 +82,13 @@ class DefaultAdminRepositoryOrganizationsTest {
         assertTrue(list[1].place.isEmpty)
         assertEquals("", list[1].website)
         assertFalse(list[1].canEdit)
+        // A deactivated organization with tournaments: a super admin sees how many it has.
+        assertFalse(list[0].disabled)
+        assertEquals(null, list[0].tournamentCount)
+        assertFalse(list[0].hasTournaments)
+        assertTrue(list[1].disabled)
+        assertEquals(3, list[1].tournamentCount)
+        assertTrue(list[1].hasTournaments)
     }
 
     @Test

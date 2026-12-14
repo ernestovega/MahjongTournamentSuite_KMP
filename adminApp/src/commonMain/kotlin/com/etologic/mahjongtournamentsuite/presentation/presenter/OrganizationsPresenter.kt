@@ -44,4 +44,8 @@ class OrganizationsPresenter(
 
     suspend fun deleteOrganization(id: String): AppResult<Unit> = adminRepository.deleteOrganization(id)
         .trackAction(telemetry, TelemetryAction.ORGANIZATION_DELETED)
+
+    /** Deactivates an organization, or activates it again: one with tournaments is never deleted (Ernesto, 14-dic-2026). */
+    suspend fun setOrganizationDisabled(id: String, disabled: Boolean): AppResult<Unit> = adminRepository.setOrganizationDisabled(id, disabled)
+        .trackAction(telemetry, TelemetryAction.ORGANIZATION_UPDATED)
 }

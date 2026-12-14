@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 
 import { auth, db } from "../firebase";
 import { PASSWORD_RESETS_PER_EMAIL_PER_HOUR } from "./routes/auth.routes";
+import { setRateLimitsOffForTests } from "./middleware/rateLimit";
 import { seedOrganization, seedTournament } from "../testing/firestoreFixtures";
 import { getGlobalDataVersions } from "../services/dataVersionsService";
 import { setGlobalUserRole } from "../services/usersService";
@@ -45,8 +46,14 @@ describe("who may call which route", () => {
     outsider = await createAccount({ role: "EDITOR", memberOf: [t2] });
     player = await createAccount({ role: "PLAYER" });
     registeredPlayer = await createAccount({ role: "PLAYER", playerOf: [t1] });
+    // Hundreds of requests from one address in a minute: the write limit answered 429 before the guard of the last
+    // routes did (14-dic-2026). This checks the guards; the limits have their own tests.
+    setRateLimitsOffForTests(true);
   });
-  after(async () => { await server.close(); });
+  after(async () => {
+    setRateLimitsOffForTests(false);
+    await server.close();
+  });
 
   it("lists every route of the app with its intended access", () => {
     const actual = actualGuards();
@@ -509,6 +516,32 @@ describe("club admin rules", () => {
     assert.equal((await server.request("DELETE", "/admin/organizations/org-es", { token: superAdmin.token })).status, 400, "it still organizes tournaments");
     assert.equal((await server.request("DELETE", `/admin/organizations/${newId}`, { token: spanishAdmin.token })).status, 403);
     assert.equal((await server.request("DELETE", `/admin/organizations/${newId}`, { token: superAdmin.token })).status, 200);
+  });
+
+  it("deactivates an organization with tournaments instead of deleting it, and no new tournament takes it", async () => {
+    const setDisabled = (token: string, disabled: unknown) => server.request("PUT", "/admin/organizations/org-es/disabled", { token, body: { disabled } });
+    const created = await server.request("POST", "/tournaments", { token: superAdmin.token, body: tournamentBody(["org-es"]) });
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    const own = (created.body as { id: string }).id;
+    assert.equal((await setDisabled(spanishAdmin.token, true)).status, 403, "only a super admin");
+    assert.equal((await setDisabled(superAdmin.token, "yes")).status, 400);
+    const disabled = await setDisabled(superAdmin.token, true);
+    assert.equal(disabled.status, 200, JSON.stringify(disabled.body));
+    assert.equal((disabled.body as { disabled: boolean }).disabled, true);
+    try {
+      const listed = (await server.request("GET", "/admin/organizations", { token: superAdmin.token })).body as { organizations: Array<{ id: string; disabled: boolean; tournamentCount: number | null }> };
+      const spanish = listed.organizations.find((organization) => organization.id === "org-es");
+      assert.equal(spanish?.disabled, true);
+      assert.ok((spanish?.tournamentCount ?? 0) > 0, "a super admin sees that it has tournaments");
+      const asClubAdmin = (await server.request("GET", "/admin/organizations", { token: spanishAdmin.token })).body as { organizations: Array<{ id: string; tournamentCount: number | null }> };
+      assert.equal(asClubAdmin.organizations.find((organization) => organization.id === "org-es")?.tournamentCount, null);
+
+      assert.equal((await server.request("POST", "/tournaments", { token: superAdmin.token, body: tournamentBody(["org-es"]) })).status, 400, "no new tournament takes it");
+      const kept = await server.request("PUT", `/tournaments/${own}/settings`, { token: superAdmin.token, body: tournamentBody(["org-es"]) });
+      assert.equal(kept.status, 200, `its tournaments keep it: ${JSON.stringify(kept.body)}`);
+    } finally {
+      assert.equal((await setDisabled(superAdmin.token, false)).status, 200);
+    }
   });
 
   it("deletes its tournaments, but a finished one with results only a super admin", async () => {

@@ -133,6 +133,7 @@ class RepositoryDefaultsTest {
         assertIs<AppResult.Failure>(repository.createOrganization(draft))
         assertIs<AppResult.Failure>(repository.updateOrganization("o1", draft))
         assertIs<AppResult.Failure>(repository.deleteOrganization("o1"))
+        assertIs<AppResult.Failure>(repository.setOrganizationDisabled("o1", disabled = true))
         assertIs<AppResult.Failure>(repository.listRoles())
         assertIs<AppResult.Failure>(repository.createRole("Helper", GlobalUserRole.EDITOR, emptySet()))
         assertIs<AppResult.Failure>(repository.updateRole("r1", "Helper", emptySet()))
