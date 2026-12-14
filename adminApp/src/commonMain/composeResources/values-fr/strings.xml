@@ -1429,4 +1429,10 @@ Les résultats se révèlent à la remise des prix depuis le Contrôle du tour.<
     <string name="ema_player_has_place">Déjà joueur %1$d de ce tournoi</string>
     <string name="ema_player_is_disabled">Désactivé dans Joueurs EMA</string>
     <string name="reg_already_in_list">Déjà dans la liste</string>
+    <string name="organization_section_admins">Administrateurs de club</string>
+    <string name="organization_section_editors">Éditeurs de ses tournois</string>
+    <string name="organization_section_tournaments">Tournois</string>
+    <string name="organization_no_admins">Pas encore d'administrateurs de club.</string>
+    <string name="organization_no_editors">Ses tournois n'ont pas d'éditeurs.</string>
+    <string name="organization_no_tournaments">Pas encore de tournois.</string>
 </resources>

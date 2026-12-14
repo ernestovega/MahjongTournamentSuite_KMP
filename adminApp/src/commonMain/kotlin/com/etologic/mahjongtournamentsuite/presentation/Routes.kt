@@ -33,7 +33,6 @@ data class TournamentRoute(
     val openPlayers: Boolean = false,
 )
 
-/** [editUid] opens the edit dialog of that account at once. The players screen uses it. */
 /** The registrations of a tournament before its draw. See docs/registrations.md. */
 @Serializable
 data class RegistrationsRoute(
@@ -51,9 +50,14 @@ data class PlayerCountRoute(
     val started: Boolean = false,
 )
 
+/**
+ * [editUid] opens the edit form of that account at once (the players screen). [openUid] opens only its details (the
+ * page of an organization).
+ */
 @Serializable
 data class UsersRoute(
     val editUid: String? = null,
+    val openUid: String? = null,
 )
 
 /** The standard roles and the custom ones. Only super admins open it, from the accounts screen. */

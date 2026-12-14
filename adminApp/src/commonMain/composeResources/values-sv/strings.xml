@@ -1429,4 +1429,10 @@ Resultaten visas vid prisutdelningen från Omgångskontroll.</string>
     <string name="ema_player_has_place">Redan spelare %1$d i den här turneringen</string>
     <string name="ema_player_is_disabled">Inaktiverad i EMA-spelare</string>
     <string name="reg_already_in_list">Redan i listan</string>
+    <string name="organization_section_admins">Klubbadministratörer</string>
+    <string name="organization_section_editors">Redaktörer för dess turneringar</string>
+    <string name="organization_section_tournaments">Turneringar</string>
+    <string name="organization_no_admins">Inga klubbadministratörer ännu.</string>
+    <string name="organization_no_editors">Dess turneringar har inga redaktörer.</string>
+    <string name="organization_no_tournaments">Inga turneringar ännu.</string>
 </resources>

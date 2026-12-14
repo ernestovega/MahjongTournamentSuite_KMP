@@ -1429,4 +1429,10 @@ Los resultados se revelan en la entrega de premios desde Control de ronda.</stri
     <string name="ema_player_has_place">Ya es el jugador %1$d de este torneo</string>
     <string name="ema_player_is_disabled">Desactivado en Jugadores EMA</string>
     <string name="reg_already_in_list">Ya está en la lista</string>
+    <string name="organization_section_admins">Administradores de club</string>
+    <string name="organization_section_editors">Editores de sus torneos</string>
+    <string name="organization_section_tournaments">Torneos</string>
+    <string name="organization_no_admins">Aún no tiene administradores de club.</string>
+    <string name="organization_no_editors">Sus torneos no tienen editores.</string>
+    <string name="organization_no_tournaments">Aún no tiene torneos.</string>
 </resources>
