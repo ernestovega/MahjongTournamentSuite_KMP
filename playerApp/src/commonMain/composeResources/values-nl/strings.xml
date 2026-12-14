@@ -333,7 +333,6 @@ Maar één e-mailadres kan maar één account in de app hebben: wie een eigen ac
     <string name="summary_share">Delen</string>
     <string name="summary_share_error">De afbeelding kon niet worden gedeeld.</string>
     <string name="ranking_now">Nu</string>
-    <string name="ranking_after_round">Na ronde %1$d</string>
     <string name="ranking_share_title">Klassement delen</string>
     <string name="ranking_close">Sluiten</string>
     <string name="ranking_title_now">Huidig klassement</string>

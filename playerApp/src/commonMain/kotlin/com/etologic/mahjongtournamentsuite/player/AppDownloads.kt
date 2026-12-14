@@ -123,10 +123,10 @@ object AppDownloads {
     val desktop: Boolean = true
 
     /**
-     * The DMG for Intel Macs. False until a `desktop-v*` release has [MAC_INTEL_FILE]: Publish · Desktop builds it since
-     * 29-nov-2026 (desktop 1.0.535 had only Apple silicon).
+     * The DMG for Intel Macs: Publish · Desktop builds it since 29-nov-2026, and every release since desktop 1.0.686
+     * (13-dic-2026) has it (1.0.535 had only Apple silicon).
      */
-    val macIntel: Boolean = false
+    val macIntel: Boolean = true
 
     /** The DMG for Intel Macs, or null while no release has it. */
     val macIntelUrl: String? get() = LATEST_RELEASE.takeIf { desktop && macIntel }?.plus(MAC_INTEL_FILE)
@@ -392,7 +392,8 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         return
     }
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.md),
+        // Bottom sm like the compact one and the tiles: the line under it has the same space above and below.
+        modifier = Modifier.fillMaxWidth().padding(top = MtsTheme.spacing.md, bottom = MtsTheme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
@@ -565,7 +566,9 @@ internal fun AppList(
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
             // The others follow under the line, with no heading (Ernesto, 1-dec-2026).
-            MtsSectionDivider(Modifier.padding(bottom = MtsTheme.spacing.sm))
+            // The same space above and below the line (Ernesto, 14-dic-2026): sm of the app above + lg, and lg + sm of the
+            // tiles below.
+            MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.lg))
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
         AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)
@@ -654,7 +657,9 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
                 ) {
                     CompositionLocalProvider(LocalCompactApps provides true) { AppList(device) }
                     // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
-                    MtsDialogButtons {
+                    // With only Close, the padding of the dialog goes under it, inside the scroll (Ernesto, 14-dic-2026: it
+                    // touched the bottom edge); with "Don't show again", under the text that follows.
+                    MtsDialogButtons(Modifier.padding(bottom = if (requested) MtsDialogPadding else 0.dp)) {
                         DebouncedButton(onClick = { close(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
                         if (!requested) {
                             AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }

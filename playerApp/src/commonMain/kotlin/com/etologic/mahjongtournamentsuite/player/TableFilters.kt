@@ -2,8 +2,8 @@ package com.etologic.mahjongtournamentsuite.player
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.MenuChoiceButton
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.SelectOption
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
@@ -18,7 +19,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.filter_clear
 import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
-import mahjongtournamentsuite.playerapp.generated.resources.round_n
 import mahjongtournamentsuite.playerapp.generated.resources.status_finished
 import mahjongtournamentsuite.playerapp.generated.resources.table_filter_all_rounds
 import mahjongtournamentsuite.playerapp.generated.resources.table_filter_all_statuses
@@ -95,7 +95,10 @@ internal fun TableFilter.apply(view: PlayerTournamentView, tables: List<PlayerTa
     return tables.filter { table -> accepts(table, table.playerSlots().map(view::nameOf)) }
 }
 
-/** The search field and the round and status dropdowns above a long table list. */
+/**
+ * The rounds as tabs, joined to the tabs of the tournament, and under them the search field and the status dropdown,
+ * above a long table list. The tabs are as wide as the list; the search and the status keep the margins of the list.
+ */
 @Composable
 internal fun TableFilterBar(
     filter: TableFilter,
@@ -103,27 +106,30 @@ internal fun TableFilterBar(
     rounds: List<Int>,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MtsSearchBox(
-            value = filter.query,
-            onValueChange = { onChange(filter.copy(query = it)) },
-            searchDescription = stringResource(Res.string.filter_search_label),
-            clearDescription = stringResource(Res.string.filter_clear),
-            tag = TABLE_SEARCH_TAG,
-            onClear = { onChange(TableFilter()) },
+    Column(modifier.fillMaxWidth()) {
+        // The rounds as tabs, as in the tournament of the admin app and in Timer control (Ernesto, 2026-12-14), in place
+        // of the "All rounds" button: one tap to change the round.
+        MtsRoundTabs(
+            rounds = rounds,
+            selected = filter.round,
+            onSelect = { onChange(filter.copy(round = it)) },
+            allLabel = stringResource(Res.string.table_filter_all_rounds),
         )
-        // Two buttons that open their list, as the round of the ranking: no field boxes with titles above them, which
-        // looked heavy (Ernesto, 10-dic-2026). Each button says what it chooses: "All rounds", "Round 4", "Playing"…
-        // Centered under the search (Ernesto, 10-dic-2026).
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val roundOptions = listOf(SelectOption(0, stringResource(Res.string.table_filter_all_rounds))) +
-                rounds.map { SelectOption(it, stringResource(Res.string.round_n, it)) }
-            MenuChoiceButton(
-                options = roundOptions,
-                selected = filter.round ?: 0,
-                onSelect = { onChange(filter.copy(round = it.takeIf { round -> round > 0 })) },
-                tag = TABLE_ROUND_FILTER_TAG,
+        Column(
+            Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            MtsSearchBox(
+                value = filter.query,
+                onValueChange = { onChange(filter.copy(query = it)) },
+                searchDescription = stringResource(Res.string.filter_search_label),
+                clearDescription = stringResource(Res.string.filter_clear),
+                tag = TABLE_SEARCH_TAG,
+                onClear = { onChange(filter.copy(query = "", status = null)) },
             )
+            // A button that opens its list, as the round of the ranking: no field box with a title above it, which looked
+            // heavy (Ernesto, 10-dic-2026). It says what it chooses: "All statuses", "Playing"… Centered under the search.
             // Each status has the color of the header of its table cards, in the menu.
             val statusOptions = listOf(SelectOption("", stringResource(Res.string.table_filter_all_statuses))) +
                 TableStatus.entries.map { SelectOption(it.name, stringResource(it.label), color = it.color()) }
@@ -136,9 +142,6 @@ internal fun TableFilterBar(
         }
     }
 }
-
-/** The test tag of the button that chooses the round of the table list. */
-internal const val TABLE_ROUND_FILTER_TAG = "table-round-filter"
 
 /** The test tag of the button that chooses the status of the tables of the list. */
 internal const val TABLE_STATUS_FILTER_TAG = "table-status-filter"
