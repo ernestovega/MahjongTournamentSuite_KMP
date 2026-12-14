@@ -69,6 +69,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.screenLayout
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
@@ -349,27 +350,56 @@ private fun RoundControlCard(
         enabled = enabled,
         modifier = Modifier.fillMaxWidth().appFocusGroup().testTag("round_control_fold"),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
-        ) {
-            Icon(Icons.Default.Tune, contentDescription = null)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(Res.string.round_control_title),
-                    style = MaterialTheme.typography.titleMedium.emphasized(),
-                )
-                if (!expanded && summary != null) {
+        val tune: @Composable () -> Unit = { Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(24.dp.withTextScale())) }
+        val arrow: @Composable () -> Unit = {
+            Icon(
+                if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp.withTextScale()),
+            )
+        }
+        val title: @Composable (Modifier) -> Unit = { modifier ->
+            Text(stringResource(Res.string.round_control_title), modifier, style = MaterialTheme.typography.titleMedium.emphasized())
+        }
+        val shownSummary = summary?.takeIf { !expanded }
+        if (bigLetters()) {
+            // With big letters the icons stay on the line of the title and the summary takes the whole width under it,
+            // one part per line (Ernesto, 14-dic-2026: at 200 % it was a narrow block of words between the icons).
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                    tune()
+                    title(Modifier.weight(1f))
+                    arrow()
+                }
+                shownSummary?.let { text ->
                     Text(
-                        summary,
+                        text.split(" · ").joinToString("\n"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("round_control_summary"),
                     )
                 }
             }
-            Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = null)
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            ) {
+                tune()
+                Column(Modifier.weight(1f)) {
+                    title(Modifier)
+                    shownSummary?.let { text ->
+                        Text(
+                            text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("round_control_summary"),
+                        )
+                    }
+                }
+                arrow()
+            }
         }
         if (expanded) {
             // The control shows whole, with no scroll of its own: the screen scrolls (Ernesto, 2026-12-14: a scroll inside
