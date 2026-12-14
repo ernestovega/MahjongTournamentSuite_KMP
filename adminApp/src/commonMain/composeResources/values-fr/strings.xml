@@ -971,6 +971,8 @@ Attribuez-lui un tournoi comme éditeur et il sera réactivé à l'enregistremen
     <string name="organization_place">Local du club</string>
     <string name="organization_place_info">Facultatif. Certains clubs ont leur propre local, qui n’est pas toujours le lieu de leurs tournois.\nColle un lien Google Maps et le formulaire remplit le reste.</string>
     <string name="organization_place_name">Nom du local</string>
+    <string name="organization_website">Site web</string>
+    <string name="organization_website_invalid">Écris un lien comme mahjongmadrid.com</string>
     <string name="organization_place_needed">Ajoute un lien Google Maps ou une adresse, ou laisse le local vide.</string>
     <string name="organization_place_link_hint">Ajoute un lien, ou écris l’adresse du local.\nLe formulaire lit le lieu depuis le lien.</string>
     <string name="registration_open_switch">Ouvrir les inscriptions</string>

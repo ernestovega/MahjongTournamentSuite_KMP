@@ -249,6 +249,7 @@ object ScreenshotData {
             place = OrganizationPlace("https://maps.app.goo.gl/madridclub", "Club room", "Calle de Alcalá 100, 28009 Madrid", "Madrid"),
             canEdit = true,
             canDelete = true,
+            website = "https://www.madridmahjongclub.example/",
         ),
         Organization("org-fed-es", "Federación Española de Mahjong", OrganizationType.FEDERATION, "ES", "#C62828", canEdit = true, canDelete = true),
         Organization("org-lisbon", "Lisboa Riichi Club", OrganizationType.CLUB, "PT", "#1565C0", canEdit = true, canDelete = true),
@@ -257,7 +258,7 @@ object ScreenshotData {
     )
 
     private fun organizersOf(vararg ids: String): List<TournamentOrganizer> = ids.map { id ->
-        organizations.first { it.id == id }.let { TournamentOrganizer(it.id, it.name, it.type, it.country, it.primaryColor, it.logoUrl) }
+        organizations.first { it.id == id }.let { TournamentOrganizer(it.id, it.name, it.type, it.country, it.primaryColor, it.logoUrl, website = it.website) }
     }
 
     val tournaments: List<Tournament> = listOf(

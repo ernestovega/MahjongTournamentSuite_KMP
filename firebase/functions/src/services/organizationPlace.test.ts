@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { EMPTY_PLACE, parseOrganizationInput, parsePlace, readOrganizerIds, readPlace } from "./organizationsService";
+import { EMPTY_PLACE, parseOrganizationInput, parsePlace, parseWebsite, readOrganizerIds, readPlace } from "./organizationsService";
 
 const link = "https://maps.app.goo.gl/abc123";
 
@@ -60,4 +60,22 @@ test("reads organizer ids without blanks or repeats, and refuses an organization
   assert.throws(() => parseOrganizationInput({ name: "Club", country: "ES" }), /type must be CLUB or FEDERATION/);
   assert.throws(() => parseOrganizationInput({ name: "Club", type: "CLUB" }), /country must be the two-letter code/);
   assert.equal(parseOrganizationInput({ name: "Club", type: "CLUB", country: "es" }).type, "CLUB");
+});
+
+test("a web site is an http or https link, with https added when it has no scheme", () => {
+  assert.equal(parseWebsite(undefined), "");
+  assert.equal(parseWebsite("  "), "");
+  assert.equal(parseWebsite(" https://www.mahjongmadrid.com/ "), "https://www.mahjongmadrid.com/");
+  assert.equal(parseWebsite("mahjong-valencia.es"), "https://mahjong-valencia.es/");
+  assert.equal(parseWebsite("http://los3dragones.boards.net/"), "http://los3dragones.boards.net/");
+  for (const bad of ["javascript:alert(1)", "ftp://club.es", "https://localhost", "https://user:pw@club.es", "not a link", `https://${"a".repeat(300)}.es`]) {
+    assert.throws(() => parseWebsite(bad), /website/);
+  }
+});
+
+test("an organization keeps its web site when the request does not send one", () => {
+  const base = { name: "Club", type: "CLUB", country: "ES" };
+  assert.equal(parseOrganizationInput(base).website, null);
+  assert.equal(parseOrganizationInput({ ...base, website: "" }).website, "");
+  assert.equal(parseOrganizationInput({ ...base, website: "club.es" }).website, "https://club.es/");
 });

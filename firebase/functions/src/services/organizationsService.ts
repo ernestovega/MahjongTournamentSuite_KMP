@@ -38,6 +38,8 @@ export type Organization = {
   country: string;
   primaryColor: string;
   place: OrganizationPlace;
+  /** The web site of the organization, an http(s) link, or an empty text. */
+  website: string;
   logoUrl: string | null;
   /** SHA-256 of the logo file. */
   logoHash: string | null;
@@ -46,12 +48,13 @@ export type Organization = {
 };
 
 /** What a tournament shows of each organizer. */
-export type OrganizerView = Pick<Organization, "id" | "name" | "type" | "country" | "primaryColor" | "logoUrl" | "logoHash">;
+export type OrganizerView = Pick<Organization, "id" | "name" | "type" | "country" | "primaryColor" | "website" | "logoUrl" | "logoHash">;
 
 export const DEFAULT_PRIMARY_COLOR = "#02B16B";
 const COLLECTION = "organizations";
 const CACHE_TTL_MS = 30_000;
 const MAX_NAME_LENGTH = 80;
+const MAX_WEBSITE_LENGTH = 300;
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const logoExtensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png" };
 
@@ -79,6 +82,7 @@ function mapOrganization(snapshot: FirebaseFirestore.DocumentSnapshot): Organiza
     country: String(snapshot.get("country") ?? "").trim().toUpperCase(),
     primaryColor: readPrimaryColor(snapshot.get("primaryColor")),
     place: readPlace(snapshot.get("place")),
+    website: typeof snapshot.get("website") === "string" ? String(snapshot.get("website")).trim() : "",
     logoUrl: typeof snapshot.get("logoUrl") === "string" ? snapshot.get("logoUrl") : null,
     logoHash: typeof snapshot.get("logoHash") === "string" ? snapshot.get("logoHash") : null,
     createdAt: toIsoString(snapshot.get("createdAt")),
@@ -127,6 +131,27 @@ export function parsePlace(value: unknown): OrganizationPlace {
   return place;
 }
 
+/**
+ * Reads the web site of a request: an http or https link to a host with a dot, such as "mahjongmadrid.com" (https is
+ * added when the link has no scheme). An empty text is no web site.
+ */
+export function parseWebsite(value: unknown): string {
+  const text = String(value ?? "").trim();
+  if (text === "") return "";
+  if (text.length > MAX_WEBSITE_LENGTH) throw badRequest(`website must contain at most ${MAX_WEBSITE_LENGTH} characters`);
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`;
+  let url: URL;
+  try {
+    url = new URL(withScheme);
+  } catch (_error) {
+    throw badRequest("website must be an http or https link");
+  }
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || !url.hostname.includes(".") || url.username !== "" || url.password !== "") {
+    throw badRequest("website must be an http or https link");
+  }
+  return url.toString();
+}
+
 /** Every organization by id. The list is short, so each server instance keeps it for a short time. */
 export async function organizationsById(): Promise<Map<string, Organization>> {
   if (cache && cache.until > Date.now()) return cache.byId;
@@ -141,8 +166,8 @@ export async function listOrganizations(): Promise<Organization[]> {
 }
 
 export function organizerView(organization: Organization): OrganizerView {
-  const { id, name, type, country, primaryColor, logoUrl, logoHash } = organization;
-  return { id, name, type, country, primaryColor, logoUrl, logoHash };
+  const { id, name, type, country, primaryColor, website, logoUrl, logoHash } = organization;
+  return { id, name, type, country, primaryColor, website, logoUrl, logoHash };
 }
 
 /** The organizer ids of a stored tournament, in order and without repeats. */
@@ -223,6 +248,8 @@ export type OrganizationInput = {
   country: string;
   primaryColor: string;
   place: OrganizationPlace;
+  /** The web site. Null (an app that does not send it) keeps the current one. */
+  website: string | null;
   /** A new logo. Null keeps the current one. */
   logo: { contentType: string; dataBase64: string } | null;
   removeLogo: boolean;
@@ -249,6 +276,7 @@ export function parseOrganizationInput(body: unknown): OrganizationInput {
     country,
     primaryColor,
     place: parsePlace(record.place),
+    website: record.website === undefined ? null : parseWebsite(record.website),
     logo: contentType != null && dataBase64 != null ? { contentType, dataBase64 } : null,
     removeLogo: record.removeLogo === true,
   };
@@ -276,6 +304,7 @@ export async function createOrganization(input: OrganizationInput, createdByUid:
     country: input.country,
     primaryColor: input.primaryColor,
     place: input.place,
+    website: input.website ?? "",
     logoUrl: logo?.url ?? null,
     logoPath: logo?.path ?? null,
     logoHash: logo?.hash ?? null,
@@ -302,6 +331,7 @@ export async function updateOrganization(id: string, input: OrganizationInput): 
     place: input.place,
     updatedAt: FieldValue.serverTimestamp(),
   };
+  if (input.website != null) update.website = input.website;
   if (logo !== undefined || input.removeLogo) {
     update.logoUrl = logo?.url ?? null;
     update.logoPath = logo?.path ?? null;

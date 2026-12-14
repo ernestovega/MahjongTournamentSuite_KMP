@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
@@ -48,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -163,6 +165,8 @@ import mahjongtournamentsuite.adminapp.generated.resources.organization_place_in
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_link_hint
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_name
 import mahjongtournamentsuite.adminapp.generated.resources.organization_place_needed
+import mahjongtournamentsuite.adminapp.generated.resources.organization_website
+import mahjongtournamentsuite.adminapp.generated.resources.organization_website_invalid
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_club
 import mahjongtournamentsuite.adminapp.generated.resources.organization_type_federation
@@ -179,6 +183,20 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextBu
 
 /** The longest name of an organization that the server keeps. */
 private const val MAX_ORGANIZATION_NAME_LENGTH = 80
+private const val MAX_ORGANIZATION_WEBSITE_LENGTH = 300
+
+/**
+ * Whether [text] can be the web site of an organization, as the server checks it: empty, or an http(s) link to a host
+ * with a dot ("mahjongmadrid.com" is enough; the server adds https).
+ */
+internal fun isOrganizationWebsite(text: String): Boolean {
+    val value = text.trim()
+    if (value.isEmpty()) return true
+    val hasScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(value)
+    if (hasScheme && !Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(value)) return false
+    val host = value.replace(Regex("^https?://", RegexOption.IGNORE_CASE), "").substringBefore('/').substringBefore('?').substringBefore('#')
+    return !host.contains('@') && !host.contains(' ') && Regex("^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$").matches(host)
+}
 
 /** The largest logo that the server takes. */
 private const val MAX_LOGO_BYTES = 2 * 1024 * 1024
@@ -584,6 +602,7 @@ internal fun OrganizationEditorDialog(
     var type by remember(organization) { mutableStateOf(organization?.type ?: OrganizationType.CLUB) }
     var country by remember(organization) { mutableStateOf(organization?.country.orEmpty()) }
     var color by remember(organization) { mutableStateOf(organization?.primaryColor ?: DEFAULT_ORGANIZATION_COLOR) }
+    var website by remember(organization) { mutableStateOf(organization?.website.orEmpty()) }
     var newLogo by remember(organization) { mutableStateOf<SelectedImage?>(null) }
     var removeLogo by remember(organization) { mutableStateOf(false) }
     var logoToCrop by remember { mutableStateOf<SelectedImage?>(null) }
@@ -618,7 +637,8 @@ internal fun OrganizationEditorDialog(
         OrganizationPlace()
     }
     fun currentPlaceError() = !currentPlace().isComplete
-    fun currentOrganizationError() = currentNameError() || currentCountryError() || currentColorError()
+    fun currentWebsiteError() = !isOrganizationWebsite(website)
+    fun currentOrganizationError() = currentNameError() || currentCountryError() || currentColorError() || currentWebsiteError()
 
     fun save() {
         triedSave = true
@@ -632,6 +652,7 @@ internal fun OrganizationEditorDialog(
                     country = country,
                     primaryColor = currentNormalizedColor(),
                     place = currentPlace(),
+                    website = website.trim(),
                     logoContentType = newLogo?.contentType,
                     logoBytes = newLogo?.bytes,
                     removeLogo = removeLogo && newLogo == null,
@@ -645,13 +666,14 @@ internal fun OrganizationEditorDialog(
     val nameError = currentNameError()
     val countryError = currentCountryError()
     val colorError = currentColorError()
+    val websiteError = currentWebsiteError()
     val place = currentPlace()
     val placeError = currentPlaceError()
     val organizationError = currentOrganizationError()
     val logoUrl: String? = newLogo?.dataUrl ?: organization?.logoUrl?.takeUnless { removeLogo }
 
     // What the form shows, to tell whether something changed since it opened.
-    fun formSnapshot(): List<Any?> = listOf(name, placeVenue, placeCity, type, country, color, newLogo, removeLogo)
+    fun formSnapshot(): List<Any?> = listOf(name, placeVenue, placeCity, type, country, color, website, newLogo, removeLogo)
     val openedWith = remember(organization) { formSnapshot() }
     val hasChanges = formSnapshot() != openedWith
 
@@ -768,6 +790,17 @@ internal fun OrganizationEditorDialog(
                         isError = triedSave && countryError,
                         errorMessage = if (triedSave && countryError) stringResource(Res.string.organization_country_needed) else null,
                         modifier = Modifier.fillMaxWidth(),
+                    )
+                    MtsOutlinedTextField(
+                        value = website,
+                        onValueChange = { website = it.take(MAX_ORGANIZATION_WEBSITE_LENGTH) },
+                        title = stringResource(Res.string.organization_website),
+                        isError = triedSave && websiteError,
+                        supportingText = if (triedSave && websiteError) ({ Text(stringResource(Res.string.organization_website_invalid)) }) else null,
+                        singleLine = true,
+                        enabled = !saving,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        modifier = Modifier.fillMaxWidth().testTag("organizationWebsite"),
                     )
                     TournamentColorField(
                         value = color,

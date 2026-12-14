@@ -778,7 +778,7 @@ export function adminRouter(): Router {
       const organization = await createOrganization(input, accessOf(res).uid);
       await recordActivity({
         action: "organization.create", actor: actorFromToken(res.locals.auth), target: `organization ${organization.id}`,
-        details: { name: input.name, type: input.type, country: input.country, logo: input.logo != null, place: placeSummary(input.place) },
+        details: { name: input.name, type: input.type, country: input.country, logo: input.logo != null, place: placeSummary(input.place), website: input.website || undefined },
       });
       res.status(201).json(organization);
     } catch (error) {
