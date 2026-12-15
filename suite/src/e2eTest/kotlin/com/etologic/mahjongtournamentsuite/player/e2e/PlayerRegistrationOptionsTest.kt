@@ -70,7 +70,7 @@ class PlayerRegistrationOptionsTest : PlayerE2eTest() {
         }
         val setUp = c.onAllNodes(hasText("Set up my team") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         c.clickButton(if (setUp) "Set up my team" else "My registration")
-        c.waitForText("A team has 4 people.", substring = true)
+        c.waitForInfoTip("A team has 4 people.", substring = true)
         c.field("Team name").performTextInputText("Zz Captains")
         c.clickButton("Create the team")
         c.waitForText("(captain)", substring = true)

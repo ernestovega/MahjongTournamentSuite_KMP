@@ -60,10 +60,10 @@ describe("Admin web: every screen", () => {
     });
   }
 
-  /** Each option of More of a tournament that opens a dialog, with a text of the dialog. */
+  /** Each option of More of a tournament that opens a dialog, with a text of the dialog (explanations are in tooltips). */
   const dialogs = [
-    ["Tables IDs", "One card for each table (10 tables)", "Create PDF"],
-    ["Score sheets", "Score sheets to print on A4", "Create PDF"],
+    ["Tables IDs", "Cards per sheet", "Create PDF"],
+    ["Score sheets", "With round and table", "Create PDF"],
     ["EMA report", "Official results cannot be exported.", "OK"],
     ["Credits", "By Martin Persson.", "Close"],
   ];

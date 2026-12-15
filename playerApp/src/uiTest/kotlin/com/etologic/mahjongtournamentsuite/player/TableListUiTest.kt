@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
@@ -81,7 +84,7 @@ class TableListUiTest {
             up()
         }
         letTheClockRun()
-        onNodeWithText("Round 6").assertIsDisplayed()
+        roundHeader(6).assertIsDisplayed()
         onNodeWithText("Table 10").assertIsDisplayed()
     }
 
@@ -91,7 +94,7 @@ class TableListUiTest {
         onNodeWithTag(TABLE_SEARCH_TAG).performTextInput("virginia")
         waitForIdle()
         // One table in each round, from table 2 in round 1 to table 7 in round 6. Table 1 never has her.
-        onNodeWithText("Round 1").assertIsDisplayed()
+        roundHeader(1).assertIsDisplayed()
         onNodeWithText("Table 2").assertIsDisplayed()
         onNodeWithText("Table 1").assertDoesNotExist()
         onAllNodesWithText("VIRGINIA", substring = true).onFirst().assertIsDisplayed()
@@ -107,6 +110,10 @@ class TableListUiTest {
         onNodeWithText("Table 1").assertDoesNotExist()
         onNodeWithText("Table 6").assertDoesNotExist()
     }
+
+    /** The header of round [round] in the list, not its tab on top (the rounds are tabs since 14-dic-2026). */
+    private fun ComposeUiTest.roundHeader(round: Int) =
+        onNode(hasText("Round $round") and !SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
 
     /** A short swipe on the list, so its scrollbar shows. The clock then waits for the test, so it does not hide again. */
     private fun ComposeUiTest.showTheScrollbar() {

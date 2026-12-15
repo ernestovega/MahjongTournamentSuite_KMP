@@ -17,7 +17,7 @@ class SelectFieldsTest : AdminE2eTest() {
     private fun openForm() {
         start(E2eAccounts.ADMIN, ready = "New tournament")
         c.clickButton("New tournament")
-        c.waitForText("Creates rounds, tables, and players automatically.")
+        c.waitForText("Short name")
         c.waitUntil(timeoutMillis = 5_000) { !keyboardShown() }
     }
 

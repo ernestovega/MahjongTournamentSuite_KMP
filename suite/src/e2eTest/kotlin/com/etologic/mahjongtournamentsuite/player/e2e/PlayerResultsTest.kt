@@ -70,7 +70,7 @@ class PlayerResultsTest : PlayerE2eTest() {
             c.scrollListTo(it)
             c.waitForText(it)
         }
-        c.waitForText("The statistics add up the tables of every player of the team.", substring = true)
+        c.waitForInfoTip("The statistics add up the tables of every player of the team.", substring = true)
         c.waitForText("Members")
         listOf("Win rate", "Points", "Score").forEach { c.waitForText(it) }
     }

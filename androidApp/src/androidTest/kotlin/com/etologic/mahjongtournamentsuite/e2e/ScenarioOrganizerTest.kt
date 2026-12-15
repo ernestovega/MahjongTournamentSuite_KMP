@@ -321,7 +321,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
     /** The club admin creates the tournament of its club with registrations: 16 places, a co-organizer, 3 rounds. */
     private fun createTheRegistrationTournament() {
         c.clickButton("New tournament")
-        c.waitForText("Creates rounds, tables, and players automatically.")
+        c.waitForText("Short name")
         c.field("Name").performTextInput(byHand.getString("name"))
         c.field("Short name").performTextInput(byHand.getString("shortName"))
         setSwitch("Open registrations", true)
@@ -744,7 +744,7 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         if (c.isOnScreen("New user")) c.clickButton("Back")
         c.waitForText("New tournament", timeoutMs = 60_000)
         c.clickButton("New tournament")
-        c.waitForText("Creates rounds, tables, and players automatically.")
+        c.waitForText("Short name")
         c.field("Name").performTextInput(plan.getString("name"))
         c.field("Short name").performTextInput(plan.getString("shortName"))
         // Corners: the tournament starts with a table more, and the organizer takes it out before the first hand.
@@ -1572,11 +1572,11 @@ class ScenarioOrganizerTest : AdminE2eTest() {
         }
         c.waitForText("Substitute")
         c.clickLastButton("Substitute")
-        c.waitForText("A substitute plays for this player from the chosen round.", substring = true)
+        c.waitForText("First round of the substitute")
         c.onAllNodes(hasText("The player came late.")).onLast().tap()
         c.onAllNodes(hasText("$round") and hasClickAction()).onLast().tap()
         c.clickLastButton("Substitute")
-        c.waitForNoText("A substitute plays for this player from the chosen round.", substring = true, timeoutMs = 60_000)
+        c.waitForNoText("First round of the substitute", timeoutMs = 60_000)
         val saved = E2eApi.call("GET", "/public/tournaments/$tournamentId/players").json().getJSONArray("players")
         val substitution = (0 until saved.length()).map { saved.getJSONObject(it) }.first { it.getInt("id") == slotId }.optJSONObject("substitution")
         check(substitution?.optString("reason") == item.getString("reason") && substitution.optInt("fromRound") == round) {
