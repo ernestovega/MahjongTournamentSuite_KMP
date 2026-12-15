@@ -777,7 +777,7 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
             Modifier
                 .fillMaxWidth()
                 // The own place has the green border of the own seat.
-                .then(if (row.mine) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier)
+                .then(if (row.mine) Modifier.border(MtsCardDefaults.ownBorder(), MaterialTheme.shapes.medium) else Modifier)
                 .padding(horizontal = MtsTheme.spacing.xs, vertical = MtsTheme.spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
