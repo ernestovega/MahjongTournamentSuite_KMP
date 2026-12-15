@@ -149,6 +149,39 @@ class TimerScreenUiTest {
     }
 
     @Test
+    fun aRoundWhoseRoundBeforeHasOpenTablesShowsTheRestrictionBeforeTheGong() = runComposeUiTest {
+        val server = server(RoundClock(roundId = 1, startedAtMs = now - 200 * min))
+        server.seed(syncTable(roundId = 1, tableId = 3))
+        show(server, round = 2)
+
+        // No gong for the room while the round cannot start: the organizer sees why, and closes the tables.
+        onNodeWithContentDescription("Start timer").assertDoesNotExist()
+        onNodeWithTag(START_BLOCK_TAG).assertExists()
+        onNodeWithText("Round 1 still has open tables: 3.", substring = true).assertExists()
+        onNodeWithText("Close them").performClick()
+        mainClock.advanceTimeBy(2_000)
+        waitForIdle()
+
+        onNodeWithTag(START_BLOCK_TAG).assertDoesNotExist()
+        onNodeWithContentDescription("Start timer").assertExists()
+        assertEquals(emptyList(), server.clockActions.toList())
+    }
+
+    @Test
+    fun aRoundWhoseRoundBeforeIsInPlayShowsNoGong() = runComposeUiTest {
+        val server = server(RoundClock(roundId = 1, startedAtMs = now - 30 * min))
+        server.seed(syncTable(roundId = 1, tableId = 1))
+        val controller = show(server, round = 2)
+        controller.selectRound(2)
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+
+        onNodeWithContentDescription("Start timer").assertDoesNotExist()
+        onNodeWithText("Round 1 is in play.", substring = true).assertExists()
+        onNodeWithText("Close them").assertDoesNotExist()
+    }
+
+    @Test
     fun aPlayWhoseRoundBeforeIsStillInPlaySaysToStopItFirst() = runComposeUiTest {
         val server = server(RoundClock(roundId = 1, startedAtMs = now - 30 * min))
         server.startRefusal = { _, _ -> AppError.Conflict("in play", code = ConflictCode.PREVIOUS_ROUND_IN_PLAY, args = listOf("1", "2", "true")) }

@@ -254,6 +254,7 @@ internal fun RoundControlContent(
             delay(ROUND_CONTROL_POLL_MS)
         }
     }
+    LaunchedEffect(controller, state.roundId) { controller.refreshPreviousTables() }
     LaunchedEffect(state.tournament != null, tablesRevision) {
         if (state.tournament == null) return@LaunchedEffect
         var mode = if (tablesRevision > 0) RefreshMode.FORCE else RefreshMode.IF_CHANGED
@@ -796,14 +797,27 @@ private fun ClockCard(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
                 !state.isStarted -> {
-                    val canStart = canClock && startBlockedBy == null
-                    startBlockedBy?.let {
-                        Text(
-                            stringResource(Res.string.round_control_start_blocked, it),
-                            Modifier.fillMaxWidth().testTag("start_blocked"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                    // The restriction of the round before shows before the start, as on the Timer, whose gong waits
+                    // for it (Ernesto, 15-dic-2026).
+                    val block = state.startBlock(now)
+                    val canStart = canClock && startBlockedBy == null && block == null && state.startChecked
+                    if (block != null) {
+                        StartBlockNotice(
+                            block = block,
+                            closing = state.closingPreviousTables,
+                            failure = state.closePreviousTablesFailure,
+                            onClose = { scope.launch { controller.closePreviousTables() } },
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                    } else {
+                        startBlockedBy?.let {
+                            Text(
+                                stringResource(Res.string.round_control_start_blocked, it),
+                                Modifier.fillMaxWidth().testTag("start_blocked"),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                     buttonRow {
                         FocusedButton(enabled = canStart, onClick = { scope.launch { controller.play() } }) {

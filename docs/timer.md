@@ -56,6 +56,14 @@ A round starts only once the round before it is closed (Ernesto, 2026-11-25). Th
   `PREVIOUS_ROUND_OPEN_TABLES` (`details.roundId`, `details.tables`, `details.started`). The screen asks "Start round
   N?" with the tables and "Close them and start" (red), which sends the Play again with `"closePrevious": true`: the
   server completes those tables, as "Close selected" of Round control does, and starts the round.
+- The apps do not wait for those refusals (Ernesto, 2026-12-15: the gong is for the room, so a restriction shows
+  before it). The Timer reads the tables of the round before (`RoundTimerController.refreshPreviousTables`,
+  `RoundTimerState.startBlock`) and, while one of the two cases above holds, shows no gong (the projection neither):
+  the organizer sees a warning with the reason (`StartBlockNotice`) on the Timer and on Timer control, where Start is
+  off. Open tables come with "Close them" (red, spinner while it works), which completes them; then the gong shows.
+  The dialog of the refusal stays as a safety net for a change made elsewhere in between.
+- Slow confirmations of the clock ("Close them and start", Stop, a confirmed Reset, Reveal/Hide results) keep their
+  dialog open with a spinner in the button until the server answers (`BusyButtonText`), and show the error inside.
 - A table with a pending problem is closed like the others and corrected later in the table editor, which edits
   completed tables. A Play of a round that already started is never refused.
 
