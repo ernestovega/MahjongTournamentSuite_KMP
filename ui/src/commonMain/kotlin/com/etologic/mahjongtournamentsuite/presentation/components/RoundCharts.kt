@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeight
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** One part of a stacked bar. */
 data class BarPart(val value: Double, val color: Color)
@@ -56,7 +58,9 @@ private val AxisSpace = 24.dp
 
 /**
  * A frame for the round charts: a canvas as wide as the card, or wider when the rounds do not fit, then it scrolls
- * sideways from the first round. The pointer selects the round under it: a hover with a mouse, a press with a finger.
+ * sideways and opens with the round [endAt] as the last one in view, so the rounds with data show and the empty ones
+ * after it wait on the right (Ernesto, 15-dic-2026). The pointer selects the round under it: a hover with a mouse, a
+ * press with a finger.
  * The draw gets `active` while the pointer is over the chart or pressed on it, so the tooltip shows only then.
  */
 @Composable
@@ -66,11 +70,15 @@ private fun RoundCanvas(
     onSelect: (Int) -> Unit,
     modifier: Modifier,
     description: String?,
+    endAt: Int,
     draw: DrawScope.(slot: Float, active: Boolean) -> Unit,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val width = if (RoundSlotWidth * rounds > maxWidth) RoundSlotWidth * rounds else maxWidth
         val scroll = rememberScrollState()
+        val widthPx = with(LocalDensity.current) { width.toPx() }
+        val last = endAt.coerceIn(0, (rounds - 1).coerceAtLeast(0))
+        ScrollEndAt(scroll, last to rounds) { (widthPx / rounds.coerceAtLeast(1) * (last + 1)).roundToInt() }
         var active by remember { mutableStateOf(false) }
         val select by rememberUpdatedState(onSelect)
         Canvas(
@@ -167,12 +175,14 @@ fun RoundBarChart(
     height: Dp = 180.dp,
     /** The text of the selected round, in a bubble over its bar. Parts split by " · " show as bullet points. */
     tooltip: String?,
+    /** The round that opens as the last one in view: the current one. By default the last round. */
+    endAt: Int = names.lastIndex,
 ) {
     val measurer = rememberTextMeasurer()
     val colors = MaterialTheme.colorScheme
     // The negative parts, like a negative score, go down from the zero line. Without them the zero line is the bottom.
     val minValue = bars.minOfOrNull { bar -> bar.filter { it.value < 0 }.sumOf { it.value } }?.coerceAtMost(0.0) ?: 0.0
-    RoundCanvas(names.size, height, onSelect, modifier, tooltip) { slot, active ->
+    RoundCanvas(names.size, height, onSelect, modifier, tooltip, endAt) { slot, active ->
         // The tooltip shows only while the pointer is on the chart.
         val tip = tooltip.takeIf { active }
         selection(selected, slot, colors.primary.copy(alpha = 0.08f))
@@ -232,10 +242,12 @@ fun RoundLineChart(
     allValues: Boolean = false,
     /** True writes the value of each guide line at its left end, with [format]. */
     axisValues: Boolean = false,
+    /** The round that opens as the last one in view: the current one. By default the last round. */
+    endAt: Int = names.lastIndex,
 ) {
     val measurer = rememberTextMeasurer()
     val colors = MaterialTheme.colorScheme
-    RoundCanvas(names.size, height, onSelect, modifier, tooltip) { slot, active ->
+    RoundCanvas(names.size, height, onSelect, modifier, tooltip, endAt) { slot, active ->
         // The tooltip shows only while the pointer is on the chart.
         val tip = tooltip.takeIf { active }
         selection(selected, slot, colors.primary.copy(alpha = 0.08f))
