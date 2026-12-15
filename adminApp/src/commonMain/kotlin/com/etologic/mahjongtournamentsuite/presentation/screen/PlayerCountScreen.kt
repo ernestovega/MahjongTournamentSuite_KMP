@@ -643,9 +643,9 @@ internal fun ColumnScope.ChooseContent(
         if (!during) {
             item(key = "come") {
                 Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    // The item above ends close to its letters, the title under the line keeps room over its own: sm more
+                    // The item above ends close to its letters, the title under the line keeps room over its own: xs more
                     // above keeps the line in the middle (Ernesto, 14-dic-2026: always symmetric).
-                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm))
+                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.xs))
                     SectionTitle(stringResource(Res.string.pc_come_title))
                     AddTables(
                         added = form.addedTables,

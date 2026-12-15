@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtra
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraAnswer
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationExtraOption
@@ -88,10 +89,24 @@ fun RegistrationExtrasForm(
     showChangeUntil: Boolean = true,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
-        RegistrationExtras.visible(fields, answers).forEachIndexed { index, field ->
+        val visibleFields = RegistrationExtras.visible(fields, answers)
+        visibleFields.forEachIndexed { index, field ->
             // Each question apart from the one before, with a plain line: no diamond, which is for sections
-            // (Ernesto, 14-dic-2026).
-            if (index > 0) MtsDivider()
+            // (Ernesto, 14-dic-2026). The line keeps the same room above and below (always symmetric): a question that
+            // ends in options ends in the empty band of their touch area, so the line takes that band below too; one
+            // that ends in a text or a field ends at its letters, under the title line of the next one.
+            if (index > 0) {
+                val previous = visibleFields[index - 1]
+                val endsInOptions = previous.type != RegistrationExtraType.TEXT &&
+                    previous.id !in lockedIds &&
+                    !(showChangeUntil && previous.changeUntil != null)
+                MtsDivider(
+                    Modifier.padding(
+                        top = if (endsInOptions) 0.dp else MtsTheme.spacing.xxs,
+                        bottom = if (endsInOptions) MtsTheme.spacing.sm + MtsTheme.spacing.xxs else 0.dp,
+                    ),
+                )
+            }
             val locked = field.id in lockedIds
             val canChange = enabled && !locked
             val answer = answers[field.id] ?: RegistrationExtraAnswer()

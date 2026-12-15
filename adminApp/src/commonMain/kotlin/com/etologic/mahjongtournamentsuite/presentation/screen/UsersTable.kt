@@ -5,10 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -59,6 +60,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.screenListPadding
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.alias
 import mahjongtournamentsuite.adminapp.generated.resources.all_tournaments
@@ -153,7 +155,9 @@ internal fun UsersTable(
                     DataTableHeaderText(stringResource(Res.string.ema_id), modifier = Modifier.width(emaColumnWidth), maxLines = 1)
                     DataTableHeaderText(stringResource(Res.string.status), modifier = Modifier.width(statusColumnWidth), maxLines = 1)
                 }
-                DataTableDivider()
+                // The checkbox of the titles keeps an empty band around its box: sm more under the line keeps it in
+                // the middle (Ernesto, 14-dic-2026: always symmetric).
+                DataTableDivider(Modifier.padding(bottom = MtsTheme.spacing.sm))
             }
         }
         itemsIndexed(users, key = { _, user -> user.uid }) { _, user ->
@@ -167,6 +171,13 @@ internal fun UsersTable(
                     onClick = { if (canEdit) onEdit(user) },
                     clickFocusable = canEdit,
                     highlighted = user.uid == openUid,
+                    // On a phone the letters make the height of the row, and the small line at its end has little room
+                    // under its letters: more room below than above keeps the lines between the rows in the middle.
+                    contentPadding = if (compact) {
+                        PaddingValues(start = 12.dp, end = 12.dp, top = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.md)
+                    } else {
+                        PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+                    },
                 ) {
                     if (selectable) {
                         Checkbox(

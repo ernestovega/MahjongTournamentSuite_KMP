@@ -1114,7 +1114,13 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                         DataTableDivider(
                                             Modifier.padding(
                                                 top = if (titlesShown) MtsTheme.spacing.sm else 0.dp,
-                                                bottom = if (titlesShown) 0.dp else MtsTheme.spacing.xs,
+                                                // A group starts with its header band, which sits right under the line: the
+                                                // button above ends in its touch area, so lg + xs keeps the line in the middle.
+                                                bottom = when {
+                                                    titlesShown -> 0.dp
+                                                    showGroupHeaders -> MtsTheme.spacing.lg + MtsTheme.spacing.xs
+                                                    else -> MtsTheme.spacing.xs
+                                                },
                                             ),
                                         )
                                         // No bottom margin on the screen: the list reaches the bottom of the window.
@@ -1175,7 +1181,9 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                                 {
                                                                     val stripStart = if (compact) PlayersStripStartCompact else PlayersStripStart
                                                                     Row(
-                                                                        Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.sm),
+                                                                        // The next row starts with the empty band of its checkbox and photo: lg under the tables keeps
+                                                                        // the line between the rows in the middle (Ernesto, 14-dic-2026: always symmetric).
+                                                                        Modifier.fillMaxWidth().padding(end = 8.dp, bottom = MtsTheme.spacing.lg),
                                                                         verticalAlignment = Alignment.CenterVertically,
                                                                     ) {
                                                                         Text(

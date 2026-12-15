@@ -486,7 +486,12 @@ private fun DetailCard(
 @Composable
 private fun DetailLine(name: String, value: @Composable () -> Unit) {
     Column {
-        MtsDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        // The gap of the card and the row above sit over the line: xs + xxs more under it keeps it in the middle
+        // (Ernesto, 14-dic-2026: always symmetric).
+        MtsDivider(
+            Modifier.padding(bottom = MtsTheme.spacing.xs + MtsTheme.spacing.xxs),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        )
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(DetailNameWeight).padding(end = 12.dp))
             Box(Modifier.weight(DetailValueWeight, fill = false), contentAlignment = Alignment.CenterEnd) { value() }

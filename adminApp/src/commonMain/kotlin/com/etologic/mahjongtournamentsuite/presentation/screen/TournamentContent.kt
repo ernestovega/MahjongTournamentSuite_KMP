@@ -220,7 +220,12 @@ internal fun TournamentContent(
                                     tableChips(Modifier.weight(1f))
                                     if (!compact) resetButton(selectedEditor)
                                 }
-                                MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                // The tables above end in the empty band of their touch area, the title below in the one
+                                // of its buttons: the room over the line matches the room under it (Ernesto, 14-dic-2026).
+                                MtsDivider(
+                                    Modifier.padding(top = if (compact) MtsTheme.spacing.md else MtsTheme.spacing.xs),
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                )
                             },
                         )
                     }

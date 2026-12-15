@@ -958,7 +958,12 @@ private fun TablesList(
                     }
                     if (wide) TableRowsHeader()
                     tables.forEachIndexed { index, table ->
-                        if (index > 0 || wide || openIds.isNotEmpty()) MtsDivider()
+                        if (index > 0 || wide || openIds.isNotEmpty()) {
+                            // Under the bar of the open tables on a narrow card, the first row starts with the empty band
+                            // of its box: sm more over the line keeps it in the middle (Ernesto, 14-dic-2026: always symmetric).
+                            val underTheBar = index == 0 && !wide && openIds.isNotEmpty()
+                            MtsDivider(Modifier.padding(top = if (underTheBar) MtsTheme.spacing.sm else 0.dp))
+                        }
                         val requester = remember { BringIntoViewRequester() }
                         if (scrollTo == table.tableId) {
                             LaunchedEffect(scrollTo) {
