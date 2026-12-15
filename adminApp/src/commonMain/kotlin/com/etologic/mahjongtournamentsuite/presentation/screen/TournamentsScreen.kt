@@ -845,7 +845,9 @@ private fun TournamentTableHeader(
     cellMinWidth: Dp,
     actionCellMinWidth: Dp,
 ) {
-    DataTableHeaderRow {
+    // The rows are as high as their logo and buttons, with their text in the middle: the titles get as much room under
+    // them, so the line under the header has the same space on both sides.
+    DataTableHeaderRow(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.md)) {
         HeaderCell(text = stringResource(Res.string.logo), minWidth = 0.dp, weight = 0f, width = widths.logo)
         HeaderCell(text = stringResource(Res.string.country), minWidth = cellMinWidth, weight = 0f, width = CountryColumnWidth)
         HeaderCell(text = stringResource(Res.string.city), minWidth = 0.dp, weight = 0f, width = widths.city)

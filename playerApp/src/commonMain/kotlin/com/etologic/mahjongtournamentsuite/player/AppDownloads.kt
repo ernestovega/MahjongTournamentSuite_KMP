@@ -349,14 +349,19 @@ private fun AppPlatform.options(version: String?, macIntelUrl: String?): List<Ap
 
 /** The big button of an app at the top: filled, or a disabled "Coming soon". */
 @Composable
-private fun FeaturedButton(option: AppOption, onOpen: (String) -> Unit, modifier: Modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp)) {
+private fun FeaturedButton(
+    option: AppOption,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier.widthIn(min = 220.dp).heightIn(min = 52.dp),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+) {
     val url = option.url
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         AppVersion(option)
         if (url == null) {
             ComingSoon()
         } else {
-            DebouncedButton(onClick = { onOpen(url) }, modifier = modifier) { ButtonText(option.buttonText) }
+            DebouncedButton(onClick = { onOpen(url) }, modifier = modifier, contentPadding = contentPadding) { ButtonText(option.buttonText) }
         }
     }
 }
@@ -447,7 +452,13 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
                 options.forEach { option ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         OptionDetail(option, Modifier.padding(bottom = MtsTheme.spacing.sm))
-                        FeaturedButton(option, onOpen, Modifier.fillMaxWidth())
+                        // Less padding at the sides than a lone button, so "Download" fits side by side on a phone.
+                        FeaturedButton(
+                            option,
+                            onOpen,
+                            Modifier.fillMaxWidth(),
+                            PaddingValues(horizontal = MtsTheme.spacing.sm, vertical = ButtonDefaults.ContentPadding.calculateTopPadding()),
+                        )
                     }
                 }
             }
@@ -647,7 +658,7 @@ internal fun <T> appTileRows(apps: List<List<T>>): List<List<T>> {
             downloads.size > 1 -> downloads.chunked(2).forEach { rows += it }
             waiting == null -> waiting = downloads.firstOrNull()
             else -> {
-                rows += listOf(waiting!!, downloads.first())
+                rows += listOf(waiting, downloads.first())
                 waiting = null
             }
         }
@@ -681,7 +692,8 @@ internal fun AppList(
     }
     val apps = LocalWebApps.current
     LaunchedEffect(apps) { apps?.loadVersionsOnce() }
-    val versions = apps?.versions.orEmpty()
+    // In the notice the versions go once under its title ([AppVersionsUnderTitle]), not over every button (Ernesto, 15-dic-2026).
+    val versions = if (LocalCompactApps.current) emptyMap() else apps?.versions.orEmpty()
     Column {
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
@@ -775,6 +787,36 @@ fun AppsNotice() {
 }
 
 /**
+ * The published versions under the title of the notice of the apps, once and not over every button (Ernesto,
+ * 15-dic-2026): one line when every app has the same, else one line per version with the apps that have it, such as
+ * "Android 1.0.725" and "Mac, Windows, Linux 1.0.692". A tap copies the version. Nothing while they are not known.
+ */
+@Composable
+private fun AppVersionsUnderTitle(versions: Map<AppPlatform, String>) {
+    val groups = versionGroups(versions)
+    if (groups.isEmpty()) return
+    Column(Modifier.padding(top = MtsTheme.spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
+        groups.forEach { (version, platforms) ->
+            val text = if (groups.size == 1) {
+                stringResource(Res.string.apps_version, version)
+            } else {
+                platforms.map { it.title() }.joinToString(", ") + " " + version
+            }
+            CopyableText(
+                text = text,
+                value = version,
+                kind = CopiedValue.APP_VERSION,
+                style = MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.Center),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The versions of [AppVersionsUnderTitle], each with its apps in the order of [AppPlatform]. */
+internal fun versionGroups(versions: Map<AppPlatform, String>): List<Pair<String, List<AppPlatform>>> = AppPlatform.entries.filter { versions[it] != null }.groupBy { versions.getValue(it) }.map { (version, platforms) -> version to platforms }
+
+/**
  * The dialog of [AppsNotice] and of [AppsDialog]. [onClose] gets true for "Don't show again". [requested] is true when
  * "Get the app" opened it: then it has only Close, without "Don't show again" or where to find the apps later.
  */
@@ -791,7 +833,12 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
     TrackedDialog(if (requested) "Apps" else "AppsNotice") {
         AlertDialog(
             onDismissRequest = { close(false) },
-            title = { MtsDialogTitle(stringResource(Res.string.apps_notice_title)) },
+            title = {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
+                    AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                }
+            },
             text = {
                 ScrollableColumnWithScrollbar(
                     inDialog = true,

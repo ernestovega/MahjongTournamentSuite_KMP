@@ -101,4 +101,18 @@ class SeparatorAuditUiTest {
             }
         assertEquals(emptyList(), found)
     }
+
+    @Test
+    fun lettersWithoutDescendersAboveTheLinePass() {
+        // "Mo" has no descender and "Ý" has an accent: the line boxes are 8 dp away on both sides, the ink is not.
+        val found =
+            findings {
+                Text("Mo", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(8.dp))
+                MtsDivider()
+                Spacer(Modifier.height(8.dp))
+                Text("Ýy", style = MaterialTheme.typography.bodySmall)
+            }
+        assertEquals(emptyList(), found)
+    }
 }

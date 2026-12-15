@@ -379,5 +379,5 @@ internal fun UserFilterControls(
     }
 }
 
-/** From this size of the letters (twice the normal) the rows of the users get more room under their last line. */
-private const val HUGE_LETTERS = 1.75f
+/** From this size of the letters (twice the normal) the rows of the users and the players get more room under their last line. */
+internal const val HUGE_LETTERS = 1.75f

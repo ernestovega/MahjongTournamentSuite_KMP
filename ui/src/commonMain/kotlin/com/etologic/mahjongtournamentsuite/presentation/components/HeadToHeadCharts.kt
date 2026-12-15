@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -282,7 +283,8 @@ fun CompareTournamentsCard(
         )
         Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             rows.forEachIndexed { index, (label, pair) ->
-                if (index > 0) MtsDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                // The places end in a line of flag and name, without the room of a text line under it.
+                if (index > 0) MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
                 Text(
                     label,
                     Modifier.fillMaxWidth(),
