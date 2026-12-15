@@ -962,7 +962,18 @@ private fun TablesList(
                             // Under the bar of the open tables on a narrow card, the first row starts with the empty band
                             // of its box: sm more over the line keeps it in the middle (Ernesto, 14-dic-2026: always symmetric).
                             val underTheBar = index == 0 && !wide && openIds.isNotEmpty()
-                            MtsDivider(Modifier.padding(top = if (underTheBar) MtsTheme.spacing.sm else 0.dp))
+                            // Between narrow rows the buttons above end at their border and the box below keeps an empty
+                            // band around it: xs more over the line. With big letters the buttons keep a band too.
+                            val afterButtons = index > 0 && !wide && !bigLetters()
+                            MtsDivider(
+                                Modifier.padding(
+                                    top = when {
+                                        underTheBar -> MtsTheme.spacing.sm
+                                        afterButtons -> MtsTheme.spacing.xs
+                                        else -> 0.dp
+                                    },
+                                ),
+                            )
                         }
                         val requester = remember { BringIntoViewRequester() }
                         if (scrollTo == table.tableId) {

@@ -260,7 +260,13 @@ internal fun RegistrationRow(
     DataTableRow(
         modifier = Modifier.testTag("registration-${registration.emaId}"),
         onClick = if (enabled && !valuesLocked) onEdit else null,
-        contentPadding = PaddingValues(horizontal = if (compact) 0.dp else 12.dp, vertical = 8.dp),
+        // On a phone the small last line ends close to its letters and the name of the next row keeps room over its
+        // own: a little more room below than above keeps the line between the rows in the middle (Ernesto, 14-dic-2026).
+        contentPadding = if (compact) {
+            PaddingValues(top = MtsTheme.spacing.xs + MtsTheme.spacing.xxs, bottom = MtsTheme.spacing.sm + MtsTheme.spacing.xxs)
+        } else {
+            PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+        },
         horizontalArrangement = Arrangement.spacedBy(if (compact) MtsTheme.spacing.sm else MtsTheme.spacing.md),
     ) {
         Text(
