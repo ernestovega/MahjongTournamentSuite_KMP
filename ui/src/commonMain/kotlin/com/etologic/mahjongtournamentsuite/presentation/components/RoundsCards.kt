@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +55,7 @@ import mahjongtournamentsuite.ui.generated.resources.rounds_points_detail
 import mahjongtournamentsuite.ui.generated.resources.rounds_round_n
 import mahjongtournamentsuite.ui.generated.resources.rounds_team_score_detail
 import mahjongtournamentsuite.ui.generated.resources.rounds_title
+import mahjongtournamentsuite.ui.generated.resources.rounds_value_avg
 import mahjongtournamentsuite.ui.generated.resources.rounds_view_place
 import mahjongtournamentsuite.ui.generated.resources.skill_deal_in_rate
 import mahjongtournamentsuite.ui.generated.resources.skill_self_draw
@@ -90,12 +93,17 @@ private fun RoundsCardFrame(
     modifier: Modifier,
     /** The explanation of the card, in the info icon of its title. */
     info: String? = null,
+    /**
+     * The views that end with a chart. A chart ends right at its last label, while a text keeps the room of its line
+     * under it, so the chart gets that room too: the line between two views has the same space above and below it.
+     */
+    endsWithChart: Set<RoundView> = emptySet(),
     content: @Composable (RoundView) -> Unit,
 ) {
     val section = @Composable { view: RoundView ->
         Column(Modifier.fillMaxWidth().testTag(roundViewTag(view)), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall.emphasized(), color = MtsTheme.colors.link)
-            content(view)
+            Box(Modifier.padding(bottom = if (view in endsWithChart) MtsTheme.spacing.xs else 0.dp)) { content(view) }
         }
     }
     StatCard(stringResource(Res.string.rounds_title), modifier, info = info) {
@@ -157,34 +165,51 @@ private fun SkillCharts(
     note: Boolean = true,
     /** The tooltip of the selected round of each chart, by the index of its line. Null leaves only the values. */
     tooltips: ((Int) -> String?)? = null,
+    /** The round that opens as the last one in view: the last one played. */
+    endAt: Int = names.lastIndex,
 ) {
     val color = MaterialTheme.colorScheme.primary
-    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+    // Each chart with its title goes in its own box, so the charts do not run into each other and a title reads with
+    // its own chart (Ernesto, 15-dic-2026).
+    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
         lines.forEachIndexed { index, (title, cumulative, single) ->
             val total = names.indices.map(cumulative)
             val alone = names.indices.map(single)
             val top = (total + alone).filterNotNull().maxOrNull() ?: 1.0
             val shown = total.getOrNull(selected)
-            Row(Modifier.fillMaxWidth()) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    // The note goes once, in the info icon of the first chart (Ernesto, 14-dic-2026: no explanatory text on screen).
-                    if (note && index == 0) InfoTip(stringResource(Res.string.rounds_cumulative_note), Modifier.padding(start = 4.dp))
+            MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Tile) {
+                Row(Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.md, end = MtsTheme.spacing.md, top = MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        // With big letters the title takes two lines rather than being cut.
+                        Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        // The note goes once, in the info icon of the first chart (Ernesto, 14-dic-2026: no explanatory text on screen).
+                        if (note && index == 0) InfoTip(stringResource(Res.string.rounds_cumulative_note), Modifier.padding(start = 4.dp))
+                    }
+                    // «Avg.» before the value, so the number says what it is (Ernesto, 15-dic-2026).
+                    Text(
+                        stringResource(Res.string.rounds_value_avg),
+                        Modifier.padding(start = MtsTheme.spacing.sm, end = MtsTheme.spacing.xs),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont().emphasized())
                 }
-                Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont().emphasized())
+                RoundLineChart(
+                    names = names,
+                    series = listOf(LineSeries(total, color), LineSeries(alone, color.copy(alpha = 0.4f), dotsOnly = true)),
+                    minValue = minValues[index],
+                    maxValue = max(top * 1.15, minValues[index] + 0.01),
+                    selected = selected,
+                    onSelect = onSelect,
+                    format = formats[index],
+                    height = 110.dp,
+                    allValues = true,
+                    // The chart reaches the sides of the box, so its scroll and fading edges go to the edges.
+                    modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
+                    tooltip = tooltips?.invoke(index),
+                    endAt = endAt,
+                )
             }
-            RoundLineChart(
-                names = names,
-                series = listOf(LineSeries(total, color), LineSeries(alone, color.copy(alpha = 0.4f), dotsOnly = true)),
-                minValue = minValues[index],
-                maxValue = max(top * 1.15, minValues[index] + 0.01),
-                selected = selected,
-                onSelect = onSelect,
-                format = formats[index],
-                height = 110.dp,
-                allValues = true,
-                tooltip = tooltips?.invoke(index),
-            )
         }
     }
 }
@@ -199,6 +224,7 @@ private fun PlayerSkillCharts(names: List<String>, rounds: List<PlayerRound>, se
     formats = playerSkills.map { it.format },
     selected = selected,
     onSelect = onSelect,
+    endAt = lastPlayed(rounds),
 )
 
 /**
@@ -223,6 +249,7 @@ private fun TeamSkillCharts(
         formats = playerSkills.map { it.format },
         selected = selected,
         onSelect = onSelect,
+        endAt = lastPlayed(rounds),
         tooltips = { line ->
             val skill = playerSkills[line]
             if (rounds[selected].isEmpty) {
@@ -269,6 +296,7 @@ private fun PlaceView(
         format = { "#${it.roundToInt()}" },
         tooltip = tip,
         height = height,
+        endAt = points.indexOfLast { it != null }.coerceAtLeast(0),
     )
 }
 
@@ -287,7 +315,7 @@ fun PlayerRoundsCard(
     val views = listOfNotNull(RoundView.PLACE.takeIf { !places.isNullOrEmpty() }, RoundView.POINTS, RoundView.SKILLS, RoundView.HANDS)
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
-    RoundsCardFrame(views, modifier) { view ->
+    RoundsCardFrame(views, modifier, endsWithChart = setOf(RoundView.PLACE, RoundView.POINTS, RoundView.SKILLS)) { view ->
         when (view) {
             RoundView.PLACE -> PlaceView(names, rounds.map { it.roundId }, places.orEmpty(), playerCount, rounds.map { round -> round.round.totalPoints.takeIf { !round.isEmpty } }, selected) { selected = it }
             RoundView.POINTS -> {
@@ -305,6 +333,7 @@ fun PlayerRoundsCard(
                     selected = selected,
                     onSelect = { selected = it },
                     tooltip = tip,
+                    endAt = lastPlayed(rounds),
                 )
             }
             RoundView.SKILLS -> PlayerSkillCharts(names, rounds, selected) { selected = it }
@@ -337,13 +366,18 @@ private fun PlayerHandsView(
         Triple(Res.string.outcome_hands_drawn, s.drawnHands, c.neutralDrawn),
     )
     val scroll = rememberScrollState()
-    // Like the charts, the row starts at the end, where the last rounds are.
-    LaunchedEffect(rounds.size, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
+    // Like the charts, the last round played is the last one in view: the rounds with data show, the empty ones wait
+    // on the right (Ernesto, 15-dic-2026).
+    val current = lastPlayed(rounds)
+    var currentEnd by remember { mutableStateOf<Int?>(null) }
+    ScrollEndAt(scroll, current to rounds.size) { currentEnd }
     Row(Modifier.fillMaxWidth().horizontalScrollWithIndicators(scroll), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
         rounds.forEachIndexed { index, round ->
             val highlight = if (index == selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
             Column(
-                Modifier.clip(MaterialTheme.shapes.medium).background(highlight).clickable { onSelect(index) }.padding(MtsTheme.spacing.xs),
+                Modifier
+                    .then(if (index == current) Modifier.onPlaced { currentEnd = (it.positionInParent().x + it.size.width).roundToInt() } else Modifier)
+                    .clip(MaterialTheme.shapes.medium).background(highlight).clickable { onSelect(index) }.padding(MtsTheme.spacing.xs),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs),
             ) {
@@ -418,7 +452,7 @@ fun TeamRoundsCard(
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
     val colors = MtsTheme.colors.teamMembers
-    RoundsCardFrame(views, modifier, info) { view ->
+    RoundsCardFrame(views, modifier, info, endsWithChart = setOf(RoundView.SKILLS)) { view ->
         when (view) {
             RoundView.PLACE -> {
                 val pointsLines = members.map { (name, memberRounds) ->
@@ -464,6 +498,7 @@ fun TeamRoundsCard(
                     onSelect = { selected = it },
                     tooltip = tip,
                     height = TeamChartHeight,
+                    endAt = lastPlayed(rounds),
                 )
                 members.forEachIndexed { m, (name, memberRounds) ->
                     LegendRow(colors[m % colors.size], name, memberRounds.getOrNull(selected)?.round?.takeIf { it.results.isNotEmpty() }?.totalScore?.toString() ?: "—")

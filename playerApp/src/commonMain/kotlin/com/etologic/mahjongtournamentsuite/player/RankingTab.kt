@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -151,6 +152,8 @@ private data class RankingRow(
     val position: Int,
     val title: String,
     val subtitle: String?,
+    /** The team of the player, in a tournament with teams. The line shows it under the name, smaller and softer. */
+    val team: String? = null,
     /** The country code of the player. The line shows its flag next to the name. */
     val country: String? = null,
     /** The photo of the player. A team line has none and shows no photo. */
@@ -211,6 +214,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
                 subtitle = row.withdrawal?.label() ?: row.substitution?.label(),
                 country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
                 photoUrl = view.players[row.playerId]?.photoUrl,
+                team = view.rankingTeamOf(row.playerId),
                 chip = formatPoints(row.points),
                 score = "${row.score}",
                 mine = row.playerId == view.mySlotId,
@@ -240,6 +244,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
                 subtitle = stringResource(Res.string.ranking_points_score, formatPoints(row.points), row.score),
                 country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
                 photoUrl = view.players[row.playerId]?.photoUrl,
+                team = view.rankingTeamOf(row.playerId),
                 chip = "${row.chickenHands}",
                 chipChicken = true,
                 mine = row.playerId == view.mySlotId,
@@ -254,6 +259,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
                 subtitle = stringResource(Res.string.ranking_points_score, formatPoints(row.points), row.score),
                 country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
                 photoUrl = view.players[row.playerId]?.photoUrl,
+                team = view.rankingTeamOf(row.playerId),
                 chip = "${row.handScore}",
                 bestHand = true,
                 mine = row.playerId == view.mySlotId,
@@ -269,6 +275,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
                 subtitle = stringResource(Res.string.stats_round_table, row.roundId, row.tableId),
                 country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
                 photoUrl = view.players[row.playerId]?.photoUrl,
+                team = view.rankingTeamOf(row.playerId),
                 chip = "${row.tableScore}",
                 bestTableScore = true,
                 mine = row.playerId == view.mySlotId,
@@ -284,6 +291,7 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
                 subtitle = stringResource(Res.string.stats_round_table, row.roundId, row.tableId),
                 country = view.players[row.playerId]?.country?.takeIf { it.isNotBlank() },
                 photoUrl = view.players[row.playerId]?.photoUrl,
+                team = view.rankingTeamOf(row.playerId),
                 chip = "${row.handScore}",
                 bestHandScore = true,
                 mine = row.playerId == view.mySlotId,
@@ -359,6 +367,12 @@ internal fun RankingTab(view: PlayerTournamentView, onTeamClick: (Int) -> Unit =
     )
 }
 
+/**
+ * The name of the team of a player, for the lines of the rankings of the players (Ernesto, 15-dic-2026). Null in a
+ * tournament without teams.
+ */
+private fun PlayerTournamentView.rankingTeamOf(playerId: Int): String? = if (tournament.isTeams) players[playerId]?.team?.takeIf { it > 0 }?.let { teamNames[it] } else null
+
 /** The ranking stays as it was after [round]: the tournament hides the later results until the prize giving. */
 @Composable
 private fun RankingFrozenNotice(round: Int) {
@@ -395,7 +409,7 @@ private fun RankingRows(
         return
     }
     var query by rememberSaveable { mutableStateOf("") }
-    val visible = remember(rows, query) { if (query.isBlank()) rows else rows.filter { it.title.matchesSearch(query) } }
+    val visible = remember(rows, query) { if (query.isBlank()) rows else rows.filter { it.title.matchesSearch(query) || it.team?.matchesSearch(query) == true } }
     val listState = rememberPersistentLazyListState("ranking")
     ShowTabsAtTop(listState)
     val scope = rememberCoroutineScope()
@@ -495,11 +509,15 @@ private fun RankingCard(row: RankingRow, onPlayerClick: (Int) -> Unit, onTeamCli
         playerId != null -> ({ onPlayerClick(playerId) })
         else -> null
     }
-    // The place and the flag go as tags on the top edge of the card, so the name has the room (Ernesto, 2026-12-06).
+    // The place and the flag go as tags on the top edge of the card, so the name has the room (Ernesto, 2026-12-06). The
+    // flag is a tag of its own next to the place, on the left (Ernesto, 15-dic-2026).
+    val country = row.country?.takeIf { row.playerId != null }
     EdgeTagged(
         modifier = Modifier.entrance().fillMaxWidth(),
-        startTags = { RankingPlaceTag(row) },
-        endTags = row.country?.takeIf { row.playerId != null }?.let { country -> { NumberAndFlagEdgeTag(number = null, country = country) } },
+        startTags = {
+            RankingPlaceTag(row)
+            country?.let { NumberAndFlagEdgeTag(number = null, country = it) }
+        },
     ) { topInset ->
         MtsCard(
             // The ripple and the hover follow the round corners of the card.
@@ -585,6 +603,10 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false, topInset: Dp =
                     style = LocalTextStyle.current.copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
                     color = ink,
                 )
+                // The team under the name, smaller and softer (Ernesto, 15-dic-2026), as in the list of the players.
+                row.team?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = softInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 if (!subtitleBelow) {
                     row.subtitle?.let {
                         Text(it, style = MaterialTheme.typography.labelMedium, color = softInk)
@@ -721,6 +743,16 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                     .copy(textDecoration = if (row.excluded) TextDecoration.LineThrough else null),
                 textAlign = TextAlign.Center,
             )
+            row.team?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             row.subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center) }
         }
         PodiumStep(place, positionColor(row.position.coerceIn(1, 3)), Modifier.padding(top = MtsTheme.spacing.xs)) {

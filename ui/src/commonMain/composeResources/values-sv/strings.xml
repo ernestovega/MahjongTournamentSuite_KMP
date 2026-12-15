@@ -308,6 +308,7 @@
     <string name="rounds_points_detail">Omgång %1$d · Bord %2$d · Plats %3$d · %4$s poäng · Resultat %5$d</string>
     <string name="rounds_empty_detail">Omgång %1$d · Inget avslutat bord än</string>
     <string name="rounds_avg_hand_value">Snittvärde per hand</string>
+    <string name="rounds_value_avg">Snitt</string>
     <string name="rounds_place_points_detail">Omgång %1$d · Plats %2$d av %3$d · %4$s bordspoäng</string>
     <string name="rounds_hands_of_round">Omgång %1$d · %2$d händer</string>
     <string name="rounds_member_points">%1$s: %2$s poäng</string>

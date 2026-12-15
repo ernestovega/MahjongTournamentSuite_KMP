@@ -308,6 +308,7 @@
     <string name="rounds_points_detail">Runde %1$d · Tisch %2$d · Platz %3$d · %4$s Punkte · Score %5$d</string>
     <string name="rounds_empty_detail">Runde %1$d · Noch kein beendeter Tisch</string>
     <string name="rounds_avg_hand_value">Ø Handwert</string>
+    <string name="rounds_value_avg">Ø</string>
     <string name="rounds_place_points_detail">Runde %1$d · Platz %2$d von %3$d · %4$s Tischpunkte</string>
     <string name="rounds_hands_of_round">Runde %1$d · %2$d Hände</string>
     <string name="rounds_member_points">%1$s: %2$s Punkte</string>

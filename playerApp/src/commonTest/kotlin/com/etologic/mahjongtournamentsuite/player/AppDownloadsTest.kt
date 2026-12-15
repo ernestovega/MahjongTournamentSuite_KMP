@@ -165,4 +165,16 @@ class AppDownloadsTest {
         assertTrue(!firstTilesHaveVersion(AppPlatform.MACOS, emptyMap(), "intel", twoPerRow = true))
         assertTrue(firstTilesHaveVersion(AppPlatform.MACOS, all, "intel", twoPerRow = true))
     }
+
+    /** The notice shows each version once, with the apps that have it. */
+    @Test
+    fun theVersionsGoOnceWithTheirApps() {
+        val desktop = listOf(AppPlatform.MACOS, AppPlatform.WINDOWS, AppPlatform.LINUX)
+        assertEquals(
+            listOf("1.0.725" to listOf(AppPlatform.ANDROID), "1.0.692" to desktop),
+            versionGroups(desktop.associateWith { "1.0.692" } + (AppPlatform.ANDROID to "1.0.725")),
+        )
+        assertEquals(listOf("1.0.7" to listOf(AppPlatform.ANDROID) + desktop), versionGroups((desktop + AppPlatform.ANDROID).associateWith { "1.0.7" }))
+        assertEquals(emptyList(), versionGroups(emptyMap()))
+    }
 }

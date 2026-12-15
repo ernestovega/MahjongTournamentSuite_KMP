@@ -330,6 +330,8 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="tab_results">Resultados</string>
     <string name="tab_my_results">Mis resultados</string>
     <string name="summary_share">Compartir</string>
+    <string name="summary_share_mine">Compartir mis resultados</string>
+    <string name="summary_share_results">Compartir resultados</string>
     <string name="summary_share_error">No se pudo compartir la imagen.</string>
     <string name="ranking_now">Ahora</string>
     <string name="ranking_share_title">Compartir la clasificación</string>
@@ -383,8 +385,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="me_table_now">Tu mesa ahora</string>
     <string name="me_table_next">Tu próxima mesa</string>
     <string name="me_team">Tu equipo</string>
-    <string name="me_see_ranking">Ver ranking</string>
-    <string name="me_tables_and_stats">Tus mesas y estadísticas</string>
+    <string name="me_tables_and_stats">Ver todas tus estadísticas</string>
     <string name="me_not_drawn">Aquí verás tu mesa cuando se sorteen las mesas de la ronda.</string>
     <string name="ranking_kind_label">Ranking</string>
     <string name="ranking_search">Buscar jugador</string>

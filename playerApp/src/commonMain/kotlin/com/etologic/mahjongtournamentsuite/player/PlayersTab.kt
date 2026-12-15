@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotio
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
@@ -56,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.StatCard
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
@@ -245,53 +249,93 @@ internal fun TournamentPlayerScreen(navController: NavHostController, route: Tou
                 MessageDialog(message)
                 return@ScreenColumn
             }
-            Column(Modifier.weight(1f).align(Alignment.CenterHorizontally).widthIn(max = TournamentColumnWidth).fillMaxWidth()) {
-                MessageDialog(message)
-                if (slotId !in view.players) {
-                    // A saved screen of a player that the tournament no longer has.
-                    Box(Modifier.padding(16.dp)) {
-                        AppEmptyState(Icons.Default.People, stringResource(Res.string.tables_empty_title), stringResource(Res.string.tables_player_empty_message))
-                    }
-                    return@Column
-                }
-                val emaId = profile?.emaId?.takeIf { it.isNotBlank() }
-                if (allTournaments == 1 && emaId != null) {
-                    PersonStatisticsTab(emaId, onLoadingChange = { statisticsLoading = it }, top = {
-                        OutlinedButton(onClick = { allTournaments = 0 }, modifier = Modifier.fillMaxWidth().testTag(PLAYER_ALL_TOURNAMENTS_TAG)) {
-                            ButtonText(stringResource(Res.string.player_this_tournament_button))
+            val emaId = profile?.emaId?.takeIf { it.isNotBlank() }
+            // The rounds of the player in one table, to share, from a floating button (Ernesto, 15-dic-2026).
+            val withFab = allTournaments != 1 && slotId in view.players && view.hasResultsOf(slotId)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                ShareResultsFabClearance(withFab) {
+                    Column(Modifier.fillMaxHeight().align(Alignment.TopCenter).widthIn(max = PlayerStatisticsWidth).fillMaxWidth()) {
+                        MessageDialog(message)
+                        if (slotId !in view.players) {
+                            // A saved screen of a player that the tournament no longer has.
+                            Box(Modifier.padding(16.dp)) {
+                                AppEmptyState(Icons.Default.People, stringResource(Res.string.tables_empty_title), stringResource(Res.string.tables_player_empty_message))
+                            }
+                            return@Column
                         }
-                    })
-                    return@Column
-                }
-                val ranking = view.rankings.players.firstOrNull { it.playerId == slotId }
-                val tables = view.tables.filter { slotId in it.playerSlots() }.sortedBy { it.roundId }
-                val places = remember(view, slotId) { view.rankingsByRound().placesOfPlayer(slotId) }
-                PlayerSlotStatisticsTab(
-                    view.tournament.id,
-                    slotId,
-                    ranking = ranking,
-                    places = places,
-                    playerCount = view.players.size,
-                    onLoadingChange = { statisticsLoading = it },
-                    // All the rounds in one table, right under the place.
-                    middle = if (tables.any { it.doneHands > 0 || it.isComplete }) ({ PlayerSummaryCard(view, slotId, emaId) }) else null,
-                    bottom = {
-                        if (tables.isNotEmpty()) {
-                            Text(stringResource(Res.string.player_tables_title), style = MaterialTheme.typography.titleMedium)
-                            tables.forEach { table ->
-                                TableSummaryCard(view, table, highlightSlot = slotId, showRound = true) {
-                                    navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
+                        if (allTournaments == 1 && emaId != null) {
+                            PersonStatisticsTab(emaId, onLoadingChange = { statisticsLoading = it }, top = {
+                                OutlinedButton(onClick = { allTournaments = 0 }, modifier = Modifier.fillMaxWidth().testTag(PLAYER_ALL_TOURNAMENTS_TAG)) {
+                                    ButtonText(stringResource(Res.string.player_this_tournament_button))
                                 }
-                            }
+                            })
+                            return@Column
                         }
-                        if (emaId != null) {
-                            OutlinedButton(onClick = { allTournaments = 1 }, modifier = Modifier.fillMaxWidth().testTag(PLAYER_ALL_TOURNAMENTS_TAG)) {
-                                ButtonText(stringResource(Res.string.player_all_tournaments_button))
-                            }
-                        }
-                    },
-                )
+                        val ranking = view.rankings.players.firstOrNull { it.playerId == slotId }
+                        val tables = view.tables.filter { slotId in it.playerSlots() }.sortedBy { it.roundId }
+                        val places = remember(view, slotId) { view.rankingsByRound().placesOfPlayer(slotId) }
+                        PlayerSlotStatisticsTab(
+                            view.tournament.id,
+                            slotId,
+                            ranking = ranking,
+                            places = places,
+                            playerCount = view.players.size,
+                            onLoadingChange = { statisticsLoading = it },
+                            // One table at a time, chosen by its round (Ernesto, 15-dic-2026: not all of them in the scroll).
+                            trailing = tables.takeIf { it.isNotEmpty() }?.let {
+                                { modifier ->
+                                    TablesByRoundCard(view, tables, key = "player-$slotId", highlight = { slotId }, modifier = modifier) { table ->
+                                        navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
+                                    }
+                                }
+                            },
+                            bottom = {
+                                if (emaId != null) {
+                                    OutlinedButton(onClick = { allTournaments = 1 }, modifier = Modifier.fillMaxWidth().testTag(PLAYER_ALL_TOURNAMENTS_TAG)) {
+                                        ButtonText(stringResource(Res.string.player_all_tournaments_button))
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+                if (withFab) ShareResultsFab(view, slotId, emaId, Modifier.align(Alignment.BottomEnd))
             }
+        }
+    }
+}
+
+/**
+ * The statistics of a player go in columns on a wide screen (Ernesto, 15-dic-2026): up to three columns of cards, not
+ * the single column of the tournament screen.
+ */
+private val PlayerStatisticsWidth = 1520.dp
+
+/** The test tag of the card of the tables of a player or of a team. */
+internal const val TABLES_CARD_TAG = "tables-card"
+
+/**
+ * The tables of a player or of a team, one round at a time: the round tabs choose which (Ernesto, 15-dic-2026: not all
+ * of them in the scroll). It opens on the round in play, or the next one, and on the last one when all are played.
+ * [highlight] gives the seat to mark in each table.
+ */
+@Composable
+private fun TablesByRoundCard(
+    view: PlayerTournamentView,
+    tables: List<PlayerTable>,
+    key: String,
+    highlight: (PlayerTable) -> Int?,
+    modifier: Modifier = Modifier,
+    onOpen: (PlayerTable) -> Unit,
+) {
+    val rounds = tables.map { it.roundId }.distinct().sorted()
+    val start = (tables.filter { !it.isComplete }.minOfOrNull { it.roundId } ?: rounds.last())
+    var chosen by rememberSaveable(key) { mutableStateOf(start) }
+    val round = chosen.takeIf { it in rounds } ?: start
+    StatCard(stringResource(Res.string.player_tables_title), modifier.testTag(TABLES_CARD_TAG)) {
+        MtsRoundTabs(rounds = rounds, selected = round, onSelect = { it?.let { r -> chosen = r } })
+        tables.filter { it.roundId == round }.sortedBy { it.tableId }.forEach { table ->
+            TableSummaryCard(view, table, highlightSlot = highlight(table), showRound = true) { onOpen(table) }
         }
     }
 }
@@ -340,12 +384,15 @@ internal fun TournamentTeamScreen(navController: NavHostController, route: Tourn
                     onLoadingChange = { statisticsLoading = it },
                     bottom = {
                         if (tables.isNotEmpty()) {
-                            Text(stringResource(Res.string.player_tables_title), style = MaterialTheme.typography.titleMedium)
                             val members = members.toSet()
-                            tables.forEach { table ->
-                                TableSummaryCard(view, table, highlightSlot = table.playerSlots().firstOrNull { it in members }, showRound = true) {
-                                    navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
-                                }
+                            TablesByRoundCard(
+                                view,
+                                tables,
+                                key = "team-$teamId",
+                                highlight = { table -> table.playerSlots().firstOrNull { it in members } },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { table ->
+                                navController.navigate(TableRoute(route.tournamentId, table.roundId, table.tableId))
                             }
                         }
                     },

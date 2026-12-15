@@ -37,6 +37,8 @@ fun PlayerStatisticsPanel(
     leading: (@Composable (Modifier) -> Unit)? = null,
     /** A card after the places, for example the rounds of the player in the tournament. */
     afterPlaces: (@Composable (Modifier) -> Unit)? = null,
+    /** A card after all other cards, for example the tables of the player in the tournament. */
+    trailing: (@Composable (Modifier) -> Unit)? = null,
     /** The tournaments of the results. They give the date and time of each table in the place history. */
     tournaments: List<Tournament> = emptyList(),
     /** Display name of every rival key. See `RivalTally.opponent`. */
@@ -55,6 +57,7 @@ fun PlayerStatisticsPanel(
                 title = stringResource(Res.string.stats_empty_title),
                 message = stringResource(Res.string.stats_empty_message),
             )
+            trailing?.invoke(Modifier.fillMaxWidth())
         }
         return
     }
@@ -71,6 +74,7 @@ fun PlayerStatisticsPanel(
                     afterPlaces?.invoke(Modifier.fillMaxWidth())
                     RecordsCard(statistics, Modifier.fillMaxWidth())
                     if (showRivals) RivalsCard(statistics, rivalNames, Modifier.fillMaxWidth(), onCompareRival)
+                    trailing?.invoke(Modifier.fillMaxWidth())
                 }
             } else {
                 header?.invoke()
@@ -81,6 +85,7 @@ fun PlayerStatisticsPanel(
                 afterPlaces?.invoke(Modifier.fillMaxWidth())
                 RecordsCard(statistics, Modifier.fillMaxWidth())
                 if (showRivals) RivalsCard(statistics, rivalNames, Modifier.fillMaxWidth(), onCompareRival)
+                trailing?.invoke(Modifier.fillMaxWidth())
             }
             if (statistics.tablesWithHands < statistics.tablesPlayed) {
                 Text(

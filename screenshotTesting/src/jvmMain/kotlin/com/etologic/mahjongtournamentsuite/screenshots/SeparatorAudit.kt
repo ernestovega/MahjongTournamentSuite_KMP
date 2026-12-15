@@ -62,6 +62,13 @@ fun ComposeUiTest.findUnevenSeparators(): List<UnevenSeparator> {
             val reach = SEPARATOR_REACH_DP * density
             val textAbove = texts.nearest(window, up = true)?.takeIf { window.top - it.second.bottom <= reach } ?: return@mapNotNull null
             val textBelow = texts.nearest(window, up = false)?.takeIf { it.second.top - window.bottom <= reach } ?: return@mapNotNull null
+            // The shape of the letters: a line of text without descenders (or with accents) leaves more (or less) room
+            // on the picture than its line box. When the boxes of the closest texts are as far from the line on both
+            // sides, a small difference on the picture comes from the letters, not from the layout.
+            val boxAbove = window.top - textAbove.second.bottom
+            val boxBelow = textBelow.second.top - window.bottom
+            val glyphsOnly = abs(boxAbove - boxBelow) <= SEPARATOR_TOLERANCE_DP * density && abs(above - below) <= SEPARATOR_GLYPH_SLACK_DP * density
+            if (glyphsOnly) return@mapNotNull null
             UnevenSeparator(textAbove.first, textBelow.first, above / density, below / density)
         }
     }.distinctBy { it.key }
@@ -151,6 +158,12 @@ private const val COLOR_STEP = 12
  * difference over the line of the apps dialog (14-dic-2026), so the eye is that fine.
  */
 private const val SEPARATOR_TOLERANCE_DP = 3f
+
+/**
+ * The most that the shape of the letters moves the space seen on the picture (descenders, accents, the cap height of a
+ * big number), when the line boxes of the texts are as far on both sides.
+ */
+private const val SEPARATOR_GLYPH_SLACK_DP = 8f
 
 /** A row of pixels drawn over this share of the line is a filled area (the boxes of statistics leave gaps). */
 private const val FILLED_SHARE = 0.95

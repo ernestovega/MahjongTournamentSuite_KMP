@@ -330,6 +330,8 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="tab_results">Ergebnisse</string>
     <string name="tab_my_results">Meine Ergebnisse</string>
     <string name="summary_share">Teilen</string>
+    <string name="summary_share_mine">Meine Ergebnisse teilen</string>
+    <string name="summary_share_results">Ergebnisse teilen</string>
     <string name="summary_share_error">Das Bild konnte nicht geteilt werden.</string>
     <string name="ranking_now">Jetzt</string>
     <string name="ranking_share_title">Rangliste teilen</string>
@@ -383,8 +385,7 @@ Aber eine E-Mail kann nur ein Konto in der App haben: Wer ein eigenes Konto möc
     <string name="me_table_now">Dein Tisch jetzt</string>
     <string name="me_table_next">Dein nächster Tisch</string>
     <string name="me_team">Dein Team</string>
-    <string name="me_see_ranking">Ranking ansehen</string>
-    <string name="me_tables_and_stats">Deine Tische und Statistiken</string>
+    <string name="me_tables_and_stats">Alle deine Statistiken ansehen</string>
     <string name="me_not_drawn">Hier siehst du deinen Tisch, sobald die Tische der Runde ausgelost sind.</string>
     <string name="ranking_kind_label">Ranking</string>
     <string name="ranking_search">Spieler suchen</string>
