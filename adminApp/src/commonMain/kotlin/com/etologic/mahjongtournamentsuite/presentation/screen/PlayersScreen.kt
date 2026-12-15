@@ -1089,7 +1089,7 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                         if (!compact && orderedPlayers.isNotEmpty()) {
                                             // The checkbox above keeps an empty band around its box: sm more over the line
                                             // keeps it in the middle (Ernesto, 14-dic-2026: always symmetric).
-                                            DataTableDivider(Modifier.padding(top = MtsTheme.spacing.sm))
+                                            DataTableDivider(Modifier.padding(top = if (LocalDensity.current.fontScale >= HUGE_LETTERS) MtsTheme.spacing.lg else MtsTheme.spacing.sm))
                                             Row(
                                                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1180,7 +1180,14 @@ fun PlayersScreen(navController: NavHostController, tournamentId: String) {
                                                             highlighted = detailSlotId == slot.id || selected,
                                                             // A phone keeps the room for the name.
                                                             horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 12.dp),
-                                                            contentPadding = PaddingValues(horizontal = if (compact) 4.dp else 12.dp, vertical = 8.dp),
+                                                            // At huge letters the name on top keeps a tall empty band over its letters, while the last line ends right
+                                                            // on its own: xs + xxs more under it keeps the line between the rows in the middle.
+                                                            contentPadding = PaddingValues(
+                                                                start = if (compact) 4.dp else 12.dp,
+                                                                end = if (compact) 4.dp else 12.dp,
+                                                                top = 8.dp,
+                                                                bottom = if (!compact && LocalDensity.current.fontScale >= HUGE_LETTERS) 8.dp + MtsTheme.spacing.xs + MtsTheme.spacing.xxs else 8.dp,
+                                                            ),
                                                             // Without room beside the name, the tables of every round go on a second line, under the name,
                                                             // inside the row: its hover, its highlight and its click cover them too (Ernesto, 30-nov-2026).
                                                             // The word Tables before them says what the numbers are.
