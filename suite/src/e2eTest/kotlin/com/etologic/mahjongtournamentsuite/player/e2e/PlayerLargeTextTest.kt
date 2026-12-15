@@ -70,7 +70,7 @@ class PlayerLargeTextTest : PlayerE2eTest() {
         c.scrollListTo("Table 6", substring = true)
         // With big letters the card can sit under the floating "Go to my table": its click action, not a touch.
         c.onAllNodes(hasText("Table 6", substring = true) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
-        c.waitForText("Hands")
+        c.waitForText("HANDS")
         c.waitUntil(timeoutMillis = 30_000) { c.onAllNodes(hasTestTag(PODIUM_ROWS_TAG)).fetchSemanticsNodes().isNotEmpty() }
     }
 

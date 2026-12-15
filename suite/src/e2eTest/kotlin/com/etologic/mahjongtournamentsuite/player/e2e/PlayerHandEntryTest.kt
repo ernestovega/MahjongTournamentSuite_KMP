@@ -41,7 +41,7 @@ class PlayerHandEntryTest : PlayerE2eTest() {
         openActivePlayerTable()
         c.waitForText("Round 4 - Table 5")
         c.waitForText("12/16", substring = true)
-        listOf("East", "South", "West", "North", "Add draw", "Add win", "Add penalty", "Hands").forEach { c.waitForText(it) }
+        listOf("East", "South", "West", "North", "Add draw", "Add win", "Add penalty", "HANDS").forEach { c.waitForText(it) }
     }
 
     @Test
