@@ -59,6 +59,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -874,11 +875,25 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
             onDismissRequest = { close(false) },
             // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
             title = {
-                ClosableDialogTitle(onClose = { close(false) }) {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
-                        AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                Column(Modifier.fillMaxWidth()) {
+                    ClosableDialogTitle(onClose = { close(false) }) {
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
+                            AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                        }
                     }
+                    // A line under the title (Ernesto, 15-dic-2026). The space under it is the gap of the dialog and the top of the
+                    // app of the device, whose name sits lower without its version under it, and over it the title ends with
+                    // its letters or with the version under it: as SeparatorAudit measures it, these even it out.
+                    val published = LocalWebApps.current?.versions.orEmpty()
+                    val groups = versionGroups(published).size
+                    val nameWithVersion = device != null && groups > 1 && published[device] != null && AppDownloads.url(device) != null
+                    val extra = when {
+                        groups == 1 -> 0.dp
+                        nameWithVersion -> MtsTheme.spacing.xs
+                        else -> MtsTheme.spacing.sm
+                    }
+                    MtsDivider(Modifier.padding(top = MtsTheme.spacing.lg + extra))
                 }
             },
             text = {
