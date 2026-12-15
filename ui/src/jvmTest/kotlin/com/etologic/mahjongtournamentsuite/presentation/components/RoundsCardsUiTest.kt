@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
@@ -43,7 +45,7 @@ class RoundsCardsUiTest {
     /** Three played rounds of five, one table each. */
     private val rounds = (1..5).toList()
 
-    private fun tables(): List<RankingTable> = (1..3).map { round ->
+    private fun tables(played: Int = 3): List<RankingTable> = (1..played).map { round ->
         val table = TableState(
             roundId = round,
             tableId = 1,
@@ -197,5 +199,20 @@ class RoundsCardsUiTest {
         // The place and the score are side by side, not one under the other.
         assertEquals(place.top, score.top)
         snapshot(name, onRoot().captureToImage())
+    }
+
+    /**
+     * A long tournament on a phone: the last round played is the last ring in view, with the rounds before it on its
+     * left, and the empty rounds after it wait on the right (Ernesto, 15-dic-2026).
+     */
+    @Test
+    fun theLastPlayedRoundIsTheLastRingInView() = runDesktopComposeUiTest(width = 360, height = 2000) {
+        val player = CalculateStatisticsUseCase()(players, tables(played = 6)).players.first { it.playerId == 1 }
+        show(dark = true, width = 360) { PlayerRoundsCard(player.byRound((1..14).toList()), places = null, playerCount = 4) }
+        waitForIdle()
+        snapshot("rounds-last-played-at-end", onRoot().captureToImage())
+        onNodeWithText("R6").assertIsDisplayed()
+        onNodeWithText("R1").assertIsNotDisplayed()
+        onNodeWithText("R8").assertIsNotDisplayed()
     }
 }

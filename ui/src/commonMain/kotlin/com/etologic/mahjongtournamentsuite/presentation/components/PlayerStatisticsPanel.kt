@@ -43,6 +43,8 @@ fun PlayerStatisticsPanel(
     rivalNames: Map<String, String> = emptyMap(),
     /** Compares the person with a rival. The key is the EMA number of the rival. Without it the rivals have no button. */
     onCompareRival: ((String) -> Unit)? = null,
+    /** False for a team: its rivals say nothing, because each player of the team has its own (Ernesto, 2026-12-15). */
+    showRivals: Boolean = true,
 ) {
     if (statistics.tablesPlayed == 0) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -68,7 +70,7 @@ fun PlayerStatisticsPanel(
                     PlacesCard(statistics, tournaments, Modifier.fillMaxWidth())
                     afterPlaces?.invoke(Modifier.fillMaxWidth())
                     RecordsCard(statistics, Modifier.fillMaxWidth())
-                    RivalsCard(statistics, rivalNames, Modifier.fillMaxWidth(), onCompareRival)
+                    if (showRivals) RivalsCard(statistics, rivalNames, Modifier.fillMaxWidth(), onCompareRival)
                 }
             } else {
                 header?.invoke()
@@ -78,7 +80,7 @@ fun PlayerStatisticsPanel(
                 PlacesCard(statistics, tournaments, Modifier.fillMaxWidth())
                 afterPlaces?.invoke(Modifier.fillMaxWidth())
                 RecordsCard(statistics, Modifier.fillMaxWidth())
-                RivalsCard(statistics, rivalNames, Modifier.fillMaxWidth(), onCompareRival)
+                if (showRivals) RivalsCard(statistics, rivalNames, Modifier.fillMaxWidth(), onCompareRival)
             }
             if (statistics.tablesWithHands < statistics.tablesPlayed) {
                 Text(
