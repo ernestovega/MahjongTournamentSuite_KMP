@@ -60,11 +60,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.StatCard
+import com.etologic.mahjongtournamentsuite.presentation.components.bleedHorizontally
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentInt
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentText
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
+import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.util.normalizeSearchText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -333,7 +335,13 @@ private fun TablesByRoundCard(
     var chosen by rememberSaveable(key) { mutableStateOf(start) }
     val round = chosen.takeIf { it in rounds } ?: start
     StatCard(stringResource(Res.string.player_tables_title), modifier.testTag(TABLES_CARD_TAG)) {
-        MtsRoundTabs(rounds = rounds, selected = round, onSelect = { it?.let { r -> chosen = r } })
+        // The tabs reach both sides of the card, over its margins (Ernesto, 15-dic-2026).
+        MtsRoundTabs(
+            rounds = rounds,
+            selected = round,
+            onSelect = { it?.let { r -> chosen = r } },
+            modifier = Modifier.bleedHorizontally(MtsTheme.spacing.lg),
+        )
         tables.filter { it.roundId == round }.sortedBy { it.tableId }.forEach { table ->
             TableSummaryCard(view, table, highlightSlot = highlight(table), showRound = true) { onOpen(table) }
         }

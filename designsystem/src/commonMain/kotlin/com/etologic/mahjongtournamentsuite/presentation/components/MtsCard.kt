@@ -107,10 +107,16 @@ object MtsCardDefaults {
     internal val SmallTileBodyDepth: Dp = 5.dp
     internal val SmallTileBackDepth: Dp = 10.dp
 
-    /** The border of the own card (the player, the team, the seat of the user): 2 dp of the primary green. */
+    /** How thick the green border of the own card is: thick enough to find the user at a glance (Ernesto, 15-dic-2026). */
+    val OwnBorderWidth: Dp = 3.dp
+
+    /**
+     * The border of the own card (the player, the team, the seat of the user): [OwnBorderWidth] of the primary green.
+     * Every mark of the user uses it, also a plain box with `Modifier.border(ownBorder(), shape)`.
+     */
     @Composable
     @ReadOnlyComposable
-    fun ownBorder(): BorderStroke = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+    fun ownBorder(): BorderStroke = BorderStroke(OwnBorderWidth, MaterialTheme.colorScheme.primary)
 
     /** A thin border of [color], for a card that carries the color of its state (a registration, a sign-in notice). */
     fun accentBorder(color: Color): BorderStroke = BorderStroke(1.dp, color)

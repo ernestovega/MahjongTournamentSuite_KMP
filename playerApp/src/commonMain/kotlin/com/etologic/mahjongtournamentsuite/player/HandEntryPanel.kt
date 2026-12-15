@@ -43,13 +43,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -99,6 +101,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.dataTableHead
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.label
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusOnOpen
 import com.etologic.mahjongtournamentsuite.presentation.components.signedColor
 import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.components.windOfChair
@@ -190,6 +193,12 @@ private enum class EntryMode { WIN, DRAW, PENALTY }
 private enum class WinStep { WINNER, LOSER, SCORE }
 
 /**
+ * The steps of a penalty, like the steps of a win: who is penalized, then the points and whether the others share them
+ * (Ernesto, 2026-12-15). The check comes after the points.
+ */
+private enum class PenaltyStep { PLAYER, POINTS }
+
+/**
  * Entry for the player who writes the scores down. It has three buttons: add a win, add a draw and add a penalty.
  * A win or a draw ends the hand in play. A penalty does not end it.
  * The player enters the data, reviews it with everyone at the table and then confirms.
@@ -261,6 +270,7 @@ fun HandEntryPanel(
     var message by remember { mutableStateOf<UiText?>(null) }
     var modeName by rememberSaveable { mutableStateOf("") }
     var winStep by remember { mutableStateOf(WinStep.WINNER) }
+    var penaltyStep by remember { mutableStateOf(PenaltyStep.PLAYER) }
     val mode = EntryMode.entries.firstOrNull { it.name == modeName }
     val isDraw = mode == EntryMode.DRAW
     // What the table shows when the server accepted the data. The dialog stays open until the table shows something new.
@@ -308,6 +318,7 @@ fun HandEntryPanel(
         message = null
         modeName = ""
         winStep = WinStep.WINNER
+        penaltyStep = PenaltyStep.PLAYER
     }
 
     // The table is not what the player saw, for example because a staff member saved a hand.
@@ -537,6 +548,9 @@ fun HandEntryPanel(
                                 // On a phone or a tablet app the numpad below types the score, so the system keyboard never
                                 // opens: the field cannot take the focus.
                                 val numpad = LocalNumpadEntry.current
+                                // Elsewhere the field takes the focus as the step opens, so the keyboard is up at once
+                                // (Ernesto, 2026-12-15).
+                                val scoreFocus = rememberOpenFocus(enabled = !numpad)
                                 // The title above the field, never inside its border, and the score big (UX review for older
                                 // players, 5-dic-2026).
                                 FieldTitlesAbove {
@@ -556,7 +570,7 @@ fun HandEntryPanel(
                                         // A short field in the middle: a score has a few digits (Ernesto, 2026-11-25).
                                         textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized().holdingTitle(),
                                         modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
-                                        fieldModifier = if (numpad) Modifier.focusProperties { canFocus = false } else Modifier,
+                                        fieldModifier = if (numpad) Modifier.focusProperties { canFocus = false } else Modifier.focusRequester(scoreFocus),
                                     )
                                 }
                                 // A self-drawn hand is never a chicken hand.
@@ -675,7 +689,12 @@ fun HandEntryPanel(
         }
     }
     if (showEntry && mode == EntryMode.PENALTY && !penaltyReview) {
-        TrackedDialog("EntryAddPenalty") {
+        TrackedDialog(
+            when (penaltyStep) {
+                PenaltyStep.PLAYER -> "EntryAddPenalty"
+                PenaltyStep.POINTS -> "EntryPenaltyPoints"
+            },
+        ) {
             AlertDialog(
                 onDismissRequest = { finishEntry() },
                 title = { MtsDialogTitle(stringResource(Res.string.entry_add_penalty)) },
@@ -683,14 +702,28 @@ fun HandEntryPanel(
                     Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         // One penalty per entry: for another one, the player adds it again (Ernesto, 2026-11-25).
                         penaltyDrafts.firstOrNull()?.let { draft ->
-                            PenaltyForm(draft = draft, seats = seats, view = view, onChange = { penaltyDrafts[0] = it })
+                            when (penaltyStep) {
+                                // A tap on the player goes on to the points, with no OK button, as in a win.
+                                PenaltyStep.PLAYER -> PenaltyPlayerStep(draft, seats, view) { seat ->
+                                    penaltyDrafts[0] = draft.copy(seat = seat)
+                                    penaltyStep = PenaltyStep.POINTS
+                                }
+                                PenaltyStep.POINTS -> PenaltyPointsStep(draft, seats, view) { penaltyDrafts[0] = it }
+                            }
                         }
                         MtsDialogScrollButtons {
-                            Button(
-                                enabled = penaltyEntries.isNotEmpty() && penaltyEntries.all { it.isValid },
-                                onClick = { penaltyReview = true },
-                            ) { ButtonText(stringResource(Res.string.entry_review)) }
-                            TextButton(onClick = { finishEntry() }) { ButtonText(stringResource(Res.string.action_cancel)) }
+                            when (penaltyStep) {
+                                PenaltyStep.PLAYER -> cancelButton()
+                                // Back goes one step back, and Cancel below it ends the whole entry, as in a win.
+                                PenaltyStep.POINTS -> {
+                                    Button(
+                                        enabled = penaltyEntries.isNotEmpty() && penaltyEntries.all { it.isValid },
+                                        onClick = { penaltyReview = true },
+                                    ) { ButtonText(stringResource(Res.string.entry_review)) }
+                                    OutlinedButton(onClick = { penaltyStep = PenaltyStep.PLAYER }) { ButtonText(stringResource(Res.string.entry_back)) }
+                                    cancelButton()
+                                }
+                            }
                         }
                     }
                 },
@@ -760,11 +793,6 @@ private fun SavingRow(waitingForTable: Boolean, text: String) {
     }
 }
 
-@Composable
-private fun SectionLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
 /** True where the score of a hand is typed on [ScoreNumpad]: the phone and tablet apps, not the web. */
 val LocalNumpadEntry = staticCompositionLocalOf { false }
 
@@ -776,7 +804,7 @@ private const val NUMPAD_MAX_DIGITS = 4
  * so fast typing keeps every digit.
  */
 @Composable
-private fun ScoreNumpad(value: String, onChange: (String) -> Unit) {
+private fun ScoreNumpad(value: String, maxDigits: Int = NUMPAD_MAX_DIGITS, onChange: (String) -> Unit) {
     val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", NUMPAD_CLEAR, "0", NUMPAD_DELETE)
     Column(Modifier.fillMaxWidth().testTag(SCORE_NUMPAD_TAG), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         keys.chunked(3).forEach { row ->
@@ -790,7 +818,7 @@ private fun ScoreNumpad(value: String, onChange: (String) -> Unit) {
                                     NUMPAD_CLEAR -> ""
                                     NUMPAD_DELETE -> value.dropLast(1)
                                     // No leading zero, and no more digits than a score has.
-                                    else -> if (value.length >= NUMPAD_MAX_DIGITS || (value.isEmpty() && key == "0")) value else value + key
+                                    else -> if (value.length >= maxDigits || (value.isEmpty() && key == "0")) value else value + key
                                 },
                             )
                         },
@@ -897,12 +925,29 @@ private fun PlayerChoices(
     }
 }
 
+/** The first step of a penalty: who is penalized. A tap on a player goes on to the points. */
+@Composable
+private fun PenaltyPlayerStep(
+    draft: PenaltyDraft,
+    seats: List<Int?>,
+    view: PlayerTournamentView,
+    onSeat: (Int) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        StepQuestion(stringResource(Res.string.entry_penalized_player))
+        // One player per row, so the flag and the number leave the whole name visible.
+        PlayerChoices(seats.filterNotNull(), draft.seat?.let { seats.getOrNull(it) }, view) { slot -> onSeat(seats.indexOf(slot)) }
+    }
+}
+
 /**
- * The penalty. The player chooses who is penalized and the amount. The amount is positive and the app shows the minus
- * sign. A shared penalty gives a third of the amount to each of the other players.
+ * The second step of a penalty: the red box of the penalized player, the points and whether the other three share them.
+ * The amount is positive and the app shows the minus sign. A shared penalty gives a third of the amount to each of the
+ * other players. On a phone or a tablet app the numpad types the points, as the score of a win; elsewhere the field
+ * takes the focus as the step opens (Ernesto, 2026-12-15).
  */
 @Composable
-private fun PenaltyForm(
+private fun PenaltyPointsStep(
     draft: PenaltyDraft,
     seats: List<Int?>,
     view: PlayerTournamentView,
@@ -910,21 +955,24 @@ private fun PenaltyForm(
 ) {
     val amount = draft.amount.toIntOrNull()
     val notSplittable = draft.shared && amount != null && amount % 3 != 0
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionLabel(stringResource(Res.string.entry_penalized_player))
-        val slots = seats.filterNotNull()
-        // One player per row, so the flag and the number leave the whole name visible.
-        PlayerChoices(slots, draft.seat?.let { seats.getOrNull(it) }, view) { slot ->
-            onChange(draft.copy(seat = seats.indexOf(slot)))
+    val numpad = LocalNumpadEntry.current
+    val pointsFocus = rememberOpenFocus(enabled = !numpad)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        draft.seat?.let { seats.getOrNull(it) }?.let { slot ->
+            ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MaterialTheme.colorScheme.error, word = stringResource(Res.string.entry_penalized_short)) {
+                SmallFlagAndNumber(view.players[slot]?.country, slot, large = true)
+                ReviewSideName(view.nameOf(slot))
+            }
         }
         FieldTitlesAbove {
             MtsOutlinedTextField(
                 value = draft.amount,
-                onValueChange = { onChange(draft.copy(amount = it.filter(Char::isDigit).take(3))) },
+                onValueChange = { onChange(draft.copy(amount = it.filter(Char::isDigit).take(PENALTY_MAX_DIGITS))) },
                 title = stringResource(Res.string.entry_points),
                 // The minus goes with the number, in the middle of the field.
                 visualTransformation = MinusPrefix,
                 singleLine = true,
+                readOnly = numpad,
                 isError = notSplittable,
                 // Only the error goes under the field, no explanation (Ernesto, 2026-11-25).
                 supportingText = if (notSplittable) {
@@ -936,6 +984,7 @@ private fun PenaltyForm(
                 // A short field in the middle, and the box on the right with its short label (Ernesto, 2026-11-25).
                 textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized().holdingTitle(),
                 modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
+                fieldModifier = if (numpad) Modifier.focusProperties { canFocus = false } else Modifier.focusRequester(pointsFocus),
             )
         }
         // The short line goes in the middle, under the field (Ernesto, 2026-11-25).
@@ -943,16 +992,30 @@ private fun PenaltyForm(
             stringResource(Res.string.entry_share_short),
             draft.shared,
             boxLast = true,
-            // The touch target of the line keeps room below the box; without it, the space down to the first button
-            // is the same as the space up to the field (Ernesto, 2026-11-25).
-            modifier = Modifier.align(Alignment.CenterHorizontally).layout { measurable, constraints ->
-                val placeable = measurable.measure(constraints)
-                val trim = PenaltyShareTrim.roundToPx().coerceAtMost(placeable.height)
-                layout(placeable.width, placeable.height - trim) { placeable.place(0, 0) }
-            },
+            modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = ChoiceMinHeight),
             fillWidth = false,
         ) { onChange(draft.copy(shared = it)) }
+        if (numpad) ScoreNumpad(draft.amount, maxDigits = PENALTY_MAX_DIGITS) { onChange(draft.copy(amount = it)) }
     }
+}
+
+/** The longest penalty: three digits. */
+private const val PENALTY_MAX_DIGITS = 3
+
+/**
+ * A focus requester that the field of the points of a step takes as the step opens, so the keyboard comes up at once.
+ * Off where the numpad types the points: there the field never takes the focus.
+ */
+@Composable
+private fun rememberOpenFocus(enabled: Boolean): FocusRequester {
+    val requester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(enabled) {
+        if (!enabled) return@LaunchedEffect
+        requester.requestFocusOnOpen()
+        keyboard?.show()
+    }
+    return requester
 }
 
 @Composable
@@ -1124,10 +1187,17 @@ private fun HandScoreLine(score: Int, chicken: Boolean) {
 
 /** The flag and the number of a player, small and not bold: they help but are not the message (Ernesto, 2026-11-25). */
 @Composable
-private fun SmallFlagAndNumber(country: String?, slot: Int) {
+private fun SmallFlagAndNumber(country: String?, slot: Int, large: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
-        PlayerFlag(country, width = 16.dp)
-        Text(playerNumber(slot), style = MaterialTheme.typography.labelMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false, maxLines = 1)
+        // [large]: as big as on the tags of the players to choose, in the boxes as wide as the dialog (Ernesto, 2026-12-15).
+        PlayerFlag(country, width = if (large) 22.dp else 16.dp)
+        Text(
+            playerNumber(slot),
+            style = (if (large) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium).inTextFont(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            softWrap = false,
+            maxLines = 1,
+        )
     }
 }
 
@@ -1298,7 +1368,7 @@ private fun ReviewPenalty(penalties: List<PenaltyEntry>, view: PlayerTournamentV
     // One box as wide as the dialog: the whole name, and the points under it, whole. A shared penalty says so under the
     // points; the table below shows what each of the others gets (UX review for older players, 5-dic-2026).
     ReviewSideBox(Modifier.fillMaxWidth().height(IntrinsicSize.Min), color = MaterialTheme.colorScheme.error, word = stringResource(Res.string.entry_penalized_short)) {
-        SmallFlagAndNumber(view.players[slot]?.country, slot)
+        SmallFlagAndNumber(view.players[slot]?.country, slot, large = true)
         ReviewSideName(view.nameOf(slot))
         FitNumber(
             "-${penalty.amount} ${stringResource(Res.string.entry_points_abbr)}",
@@ -1322,7 +1392,6 @@ private fun ReviewPenalty(penalties: List<PenaltyEntry>, view: PlayerTournamentV
 
 /** The size of [ScoreCircle], and the room each box leaves for it on its inner side. */
 private val ScoreFieldWidth = 180.dp
-private val PenaltyShareTrim = 16.dp
 private val CircleSize = 60.dp
 private val CircleRoom = 22.dp
 

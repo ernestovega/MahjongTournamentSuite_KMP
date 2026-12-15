@@ -135,31 +135,13 @@ class AppDownloadsTest {
         assertEquals(emptyMap(), WebApps(null, { false }, {}).also { it.loadVersionsOnce() }.versions, "no loader, no versions")
     }
 
-    /** The notice puts the other apps two per row: the Macs keep theirs, the others pair up, the last alone. */
-    @Test
-    fun theTilesOfTheNoticeGoTwoPerRow() {
-        // A Mac browser: Android, iPhone, Windows, Linux.
-        assertEquals(listOf(listOf("a", "i"), listOf("w", "l")), appTileRows(listOf(listOf("a"), listOf("i"), listOf("w"), listOf("l"))))
-        // A Windows browser: Android, iPhone, the two Macs, Linux alone.
-        assertEquals(
-            listOf(listOf("a", "i"), listOf("m1", "m2"), listOf("l")),
-            appTileRows(listOf(listOf("a"), listOf("i"), listOf("m1", "m2"), listOf("l"))),
-        )
-        // An Android browser: the Macs keep their row and iPhone waits for Windows.
-        assertEquals(
-            listOf(listOf("m1", "m2"), listOf("i", "w"), listOf("l")),
-            appTileRows(listOf(listOf("i"), listOf("m1", "m2"), listOf("w"), listOf("l"))),
-        )
-        assertEquals(emptyList(), appTileRows(emptyList<List<String>>()))
-    }
-
     /** The line over the other apps knows if their first row starts with a version or with the border of a tile. */
     @Test
     fun theFirstRowUnderTheLineStartsWithAVersionWhenItHasOne() {
         val all = mapOf(AppPlatform.ANDROID to "1", AppPlatform.MACOS to "2", AppPlatform.WINDOWS to "2", AppPlatform.LINUX to "2")
-        // An Android browser, two per row: the Macs come first (iPhone waits for Windows) and have their version.
+        // An Android browser, two per row: iOS, not out, and the Mac with its version.
         assertTrue(firstTilesHaveVersion(AppPlatform.ANDROID, all, "intel", twoPerRow = true))
-        // One per row: iPhone first, which is not out and has no version.
+        // One per row: iOS first, which is not out and has no version.
         assertEquals(AppDownloads.ios == null, !firstTilesHaveVersion(AppPlatform.ANDROID, all, "intel", twoPerRow = false))
         // Without the versions every row starts with a border.
         assertTrue(!firstTilesHaveVersion(AppPlatform.MACOS, emptyMap(), "intel", twoPerRow = true))

@@ -430,8 +430,9 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                 }
                 if (settings != null) {
                     // A small detail ends the row above and a big text starts the next one, which keeps more room over its
-                    // letters: xs more above keeps the line in the middle (Ernesto, 14-dic-2026).
-                    MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
+                    // letters: xxs more above keeps the line in the middle (Ernesto, 14-dic-2026), with or without letters
+                    // that go under the line of the detail (xs was right in English and 4 dp off in German).
+                    MtsDivider(Modifier.padding(top = MtsTheme.spacing.xxs))
                     SummaryRow(stringResource(Res.string.preg_places_label), compact) {
                         val max = settings.maxPlayers
                         Text(
@@ -447,7 +448,7 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                         )
                     }
                     settings.closesOn?.let { closesOn ->
-                        MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
+                        MtsDivider(Modifier.padding(top = MtsTheme.spacing.xxs))
                         SummaryRow(stringResource(Res.string.preg_closes_label), compact) {
                             Text(stringResource(Res.string.preg_closes_until, formatLocalizedDate(closesOn)), style = MaterialTheme.typography.bodyLarge)
                         }

@@ -70,6 +70,7 @@ In `designsystem/.../presentation/components`:
 | `Modifier.scrollIndicators`, `verticalScrollWithIndicators`, `horizontalScrollWithIndicators` | The fading edges and the scrollbar of every list (shown while scrolling) (see below). |
 | `MtsCheckboxRow`, `MtsSwitchRow`, `MtsRadioRow` | A checkbox, switch or radio button with its text, where the whole line is the control (see the rules). |
 | `ButtonText` | The text of a button, drawn in capitals. Screen readers and tests get the text as written. |
+| `BusyButtonText` | The text of a button whose action waits for the server: while busy, a spinner in the middle and the text kept invisible, so the button keeps its size. The dialog stays open until the answer, its other buttons off, and shows the error inside if it fails (Ernesto, 2026-12-15). |
 | `MtsCard`, `MtsCardStyle`, `MtsCardDefaults` | The one card of the suite (see "One card, one notice, one bold"). |
 | `MtsNotice`, `MtsNoticeTone` | A notice in a colored box: icon, text and an optional button (info, neutral, warning, error). |
 | `MtsDivider` | The divider of lists, table rows, menus and the lines of a card: one continuous fine line that fades only at its ends. |
@@ -107,7 +108,7 @@ Now:
   - `Outlined`: a box with a thin border on the color around it: a list inside a dialog.
   - `Plain`: the rows of a reference list on the page color (combinations, penalties).
   - `Tile`: a small see-through grey box inside a card, for one figure or one record.
-  - `border` only takes `MtsCardDefaults.ownBorder()` (the own player, team or seat) or `accentBorder(color)` (a state).
+  - `border` only takes `MtsCardDefaults.ownBorder()` (the own player, team or seat: 3 dp of green, `OwnBorderWidth`; a plain box marks the user with `Modifier.border(MtsCardDefaults.ownBorder(), shape)`) or `accentBorder(color)` (a state).
     `containerColor` only takes a color of the theme that shows a state (medals, the own registration). `onClick` makes
     the whole card the button; a busy card keeps its look.
 - **Notices**: `MtsNotice(text, tone, icon, action)`: every banner or warning box. `InfoNotice` (ui) is the neutral one

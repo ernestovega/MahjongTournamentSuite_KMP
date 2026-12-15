@@ -659,7 +659,7 @@ class PlayerScreensScreenshotTest {
         TableScreen(nav, ONGOING, roundId = 4, tableId = 1)
     }
 
-    // The seats dialog with two seats picked: the picked players on the left with the icon of their wind, and Cancel
+    // The seats dialog with two seats picked: the seated players as quiet cards with their wind under the line, and Cancel
     // under Start again.
     @Test
     fun seatsDialog() = playerScreenshots(
@@ -667,7 +667,7 @@ class PlayerScreensScreenshotTest {
         modules = { playerModules(tournaments = SeatsOpenTournamentRepository()) },
         ready = {
             waitForText("PIERRE MOREAU", substring = true)
-            onAllNodesWithText(playerText("seats_change")).onFirst().performClick()
+            onAllNodesWithText(playerText("seats_change")).onFirst().performScrollTo().performClick()
             repeat(2) {
                 waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(SEAT_OPTION_TAG).fetchSemanticsNodes().isNotEmpty() }
                 // The last option, so no other card moves under the tap of the test and shows its press in the capture

@@ -67,6 +67,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ChickenHandMark
 import com.etologic.mahjongtournamentsuite.presentation.components.FitNumber
 import com.etologic.mahjongtournamentsuite.presentation.components.LARGE_TEXT_SCALE
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
@@ -83,6 +84,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.SelfDrawIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.TableSeatsView
 import com.etologic.mahjongtournamentsuite.presentation.components.playerNumber
+import com.etologic.mahjongtournamentsuite.presentation.components.prevalentWind
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberReduceMotion
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
@@ -180,7 +182,7 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
         ) {
             ScreenColumn(
                 maxWidth = 720.dp,
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp + LocalFabClearance.current),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 scrollable = true,
             ) {
@@ -208,6 +210,8 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
                             else -> stringResource(Res.string.table_hand_progress, handNumber, table.hands.size)
                         },
                         showPoints = complete,
+                        // The prevalent wind of the hand in play, under its number in the circle (Ernesto, 2026-12-15).
+                        centerWind = prevalentWind(handNumber),
                         windsKnown = table.seatsAssigned,
                         // The switch shows only while the table is in play: not before the gong, and not on a finished table
                         // (Ernesto, 2026-11-25).

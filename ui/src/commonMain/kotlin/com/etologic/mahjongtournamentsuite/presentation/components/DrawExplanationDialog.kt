@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -91,8 +92,11 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_help_how))
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))
                         HelpSection(stringResource(Res.string.draw_help_random_title), stringResource(Res.string.draw_help_random))
-                        // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov).
-                        MtsSectionDivider(Modifier.padding(top = 12.dp))
+                        // At twice the letters the text above ends farther from its own last line box: more above.
+                        val sectionLineTop = if (LocalDensity.current.fontScale >= 1.75f) MtsTheme.spacing.sm + MtsTheme.spacing.xxs else MtsTheme.spacing.xs
+                        // The second way, after all of the first, so the two cases never mix (Ernesto, 22-nov). The title
+                        // under the line keeps an empty band over its letters: only 4 dp more above keeps the line in the middle.
+                        MtsSectionDivider(Modifier.padding(top = sectionLineTop))
                         MethodTitle(stringResource(Res.string.draw_backup_title), Modifier.testTag("drawBackupTitle"))
                         Text(
                             stringResource(Res.string.draw_backup_intro),
@@ -104,7 +108,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_backup_how))
                         HelpSection(stringResource(Res.string.draw_backup_time_title), stringResource(Res.string.draw_backup_time))
                         // The third case, more rounds than fit without repeats: the blocks (Ernesto, 22-nov and 23-nov).
-                        MtsSectionDivider(Modifier.padding(top = 12.dp))
+                        MtsSectionDivider(Modifier.padding(top = sectionLineTop))
                         MethodTitle(stringResource(Res.string.draw_blocks_title), Modifier.testTag("drawBlocksTitle"))
                         Text(
                             stringResource(Res.string.draw_blocks_intro),

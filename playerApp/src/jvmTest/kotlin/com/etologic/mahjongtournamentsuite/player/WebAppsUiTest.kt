@@ -118,6 +118,7 @@ class WebAppsUiTest {
         onNodeWithText("iOS").assertIsNotEnabled()
         // The iPhone: only its button disabled, no "Coming soon". The Intel Mac is on since every release has its DMG.
         onAllNodesWithText("Coming soon").assertCountEquals(0)
+        onNodeWithText("Mac").performClick()
         onNodeWithText("Intel").assertIsEnabled()
         onAllNodesWithText("version 1.0.1").assertCountEquals(0)
     }
@@ -136,9 +137,11 @@ class WebAppsUiTest {
         onNodeWithText("Apple Silicon").assertExists()
         onNodeWithText("Intel").assertExists()
         onAllNodesWithText("Download").assertCountEquals(2)
-        // The Mac as one of the other systems also offers it: a card for each.
+        // The Mac as one of the other systems is one card that opens the choice of both (Ernesto, 15-dic-2026).
         device = AppPlatform.WINDOWS
         waitForIdle()
+        onAllNodesWithText("Apple Silicon").assertCountEquals(0)
+        onNodeWithText("Mac").performClick()
         onNodeWithText("Apple Silicon").assertIsEnabled()
         onNodeWithText("Intel").assertIsEnabled()
     }
@@ -177,6 +180,7 @@ class WebAppsUiTest {
         }
         onAllNodesWithText("Download")[0].performClick()
         onNodeWithText("Android").performClick()
+        onNodeWithText("Mac").performClick()
         onNodeWithText("Intel").performClick()
         waitForIdle()
         assertEquals(
