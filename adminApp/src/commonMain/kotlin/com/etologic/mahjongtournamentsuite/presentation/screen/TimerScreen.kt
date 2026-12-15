@@ -461,7 +461,11 @@ internal fun TimerContent(
     // A round that waits for its start shows the big gong over its time: striking it starts the round (Ernesto,
     // 2026-12-01). It waits for the clocks of the server, so it never shows for a round that already runs.
     val reduceMotion = rememberReduceMotion()
-    val waitingForGong = state.clocksLoaded && !isStarted && state.canControl
+    // The gong is for the room: a round that cannot start yet (open tables or a round in play before it) shows the
+    // restriction to the organizer first, and no gong at all until it is solved (Ernesto, 15-dic-2026).
+    val startBlock = state.startBlock(now)
+    LaunchedEffect(controller, roundNum) { controller.refreshPreviousTables() }
+    val waitingForGong = state.clocksLoaded && !isStarted && state.canControl && state.startChecked && startBlock == null
     val gong = rememberGongStageState(key = roundNum, waiting = waitingForGong)
     GongStageSync(
         gong = gong,
@@ -770,7 +774,15 @@ internal fun TimerContent(
                             !isStarted && !state.independent && !separateControls -> stringResource(Res.string.timer_waiting_gong)
                             else -> null
                         }
-                        if (status != null) {
+                        if (startBlock != null && !separateControls) {
+                            StartBlockNotice(
+                                block = startBlock,
+                                closing = state.closingPreviousTables,
+                                failure = state.closePreviousTablesFailure,
+                                onClose = { scope.launch { controller.closePreviousTables() } },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else if (status != null) {
                             Text(
                                 text = status,
                                 style = MaterialTheme.typography.bodyMedium,

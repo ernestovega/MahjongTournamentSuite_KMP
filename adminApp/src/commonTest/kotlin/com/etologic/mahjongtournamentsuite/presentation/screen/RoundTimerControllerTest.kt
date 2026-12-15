@@ -10,6 +10,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundClock
 import com.etologic.mahjongtournamentsuite.domain.model.RoundClockAction
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControl
 import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
+import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
@@ -220,6 +221,72 @@ class RoundTimerControllerTest {
         press.join()
         assertFalse(controller.state.value.confirmReset)
         assertNull(controller.state.value.clock)
+    }
+
+    @Test
+    fun openTablesOfTheRoundBeforeBlockTheStartUntilTheyAreClosed() = runTest {
+        val (repository, controller) = setup(initialRound = 2)
+        repository.roundClocks = listOf(RoundClock(roundId = 1, startedAtMs = repository.serverNowMs - 200 * minute))
+        repository.seed(syncTable(roundId = 1, tableId = 1, isCompleted = true))
+        repository.seed(syncTable(roundId = 1, tableId = 3))
+        repository.seed(syncTable(roundId = 1, tableId = 5))
+        // Before the tables are read, the start is not known yet: the gong waits.
+        assertFalse(controller.state.value.startChecked)
+        controller.refresh()
+        controller.selectRound(2)
+
+        assertTrue(controller.state.value.startChecked)
+        assertEquals(StartBlock.OpenTables(1, listOf(3, 5), started = true), controller.state.value.startBlock(deviceNow))
+
+        controller.closePreviousTables()
+        assertEquals(listOf(listOf(TableKey(1, 3), TableKey(1, 5))), repository.completedTableRequests.toList())
+        assertNull(controller.state.value.startBlock(deviceNow))
+        assertFalse(controller.state.value.closingPreviousTables)
+    }
+
+    @Test
+    fun aRoundBeforeStillInPlayBlocksTheStart() = runTest {
+        val (repository, controller) = setup(initialRound = 3)
+        repository.roundClocks = listOf(
+            RoundClock(roundId = 1, startedAtMs = repository.serverNowMs - 300 * minute),
+            RoundClock(roundId = 2, startedAtMs = repository.serverNowMs - 30 * minute),
+        )
+        repository.seed(syncTable(roundId = 2, tableId = 1))
+        controller.refresh()
+        controller.selectRound(3)
+        controller.refreshPreviousTables()
+
+        assertEquals(StartBlock.InPlay(2), controller.state.value.startBlock(deviceNow))
+        // Nothing to close: Stop ends the round before.
+        controller.closePreviousTables()
+        assertEquals(emptyList(), repository.completedTableRequests.toList())
+    }
+
+    @Test
+    fun aRoundBeforeNeverStartedBlocksTooAndAFailedCloseKeepsItsError() = runTest {
+        val (repository, controller) = setup(initialRound = 2)
+        repository.seed(syncTable(roundId = 1, tableId = 2))
+        controller.refresh()
+        controller.selectRound(2)
+        controller.refreshPreviousTables()
+        assertEquals(StartBlock.OpenTables(1, listOf(2), started = false), controller.state.value.startBlock(deviceNow))
+
+        repository.clockError = AppError.Network
+        controller.closePreviousTables()
+        assertEquals(AppError.Network, controller.state.value.closePreviousTablesFailure)
+        assertEquals(StartBlock.OpenTables(1, listOf(2), started = false), controller.state.value.startBlock(deviceNow))
+        // Another round forgets the error.
+        controller.selectRound(1)
+        assertNull(controller.state.value.closePreviousTablesFailure)
+    }
+
+    @Test
+    fun roundOneAndATimerWithoutTournamentNeverWait() = runTest {
+        val (_, controller) = setup()
+        assertTrue(controller.state.value.startChecked)
+        assertNull(controller.state.value.startBlock(deviceNow))
+        val independent = RoundTimerController(FakeTournamentRepository(), null, 4) { deviceNow }
+        assertTrue(independent.state.value.startChecked)
     }
 
     @Test

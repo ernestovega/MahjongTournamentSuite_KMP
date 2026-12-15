@@ -2,6 +2,14 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
+import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import androidx.compose.ui.platform.testTag
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
@@ -28,7 +36,9 @@ import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_confirm
 import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_message
 import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_never_started
+import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_tables
 import mahjongtournamentsuite.adminapp.generated.resources.round_close_previous_title
+import mahjongtournamentsuite.adminapp.generated.resources.round_control_start_blocked
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton as Button
 
@@ -90,3 +100,53 @@ internal fun PreviousRoundDialogs(state: RoundTimerState, controller: RoundTimer
 
 /** The error of a failed "Close them and start", inside its dialog. */
 internal const val CLOSE_PREVIOUS_ERROR_TAG = "close_previous_error"
+
+/**
+ * What keeps the selected round from starting, in place of the gong: the gong is for the room, so a restriction shows
+ * before it (Ernesto, 15-dic-2026). Open tables of the round before come with "Close them", which completes them; then
+ * the gong shows. A round before still in play says to stop it first.
+ */
+@Composable
+internal fun StartBlockNotice(
+    block: StartBlock,
+    closing: Boolean,
+    failure: AppError?,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MtsNotice(tone = MtsNoticeTone.Warning, icon = Icons.Outlined.WarningAmber, modifier = modifier.testTag(START_BLOCK_TAG)) {
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val text = when (block) {
+                is StartBlock.InPlay -> stringResource(Res.string.round_control_start_blocked, block.roundId)
+                is StartBlock.OpenTables -> stringResource(
+                    if (block.started) Res.string.round_close_previous_message else Res.string.round_close_previous_never_started,
+                    block.roundId,
+                    block.tables.joinToString(", "),
+                )
+            }
+            Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            if (block is StartBlock.OpenTables) {
+                failure?.let {
+                    Text(
+                        it.toUiText().asString(),
+                        Modifier.fillMaxWidth().testTag(CLOSE_PREVIOUS_ERROR_TAG),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                // It closes tables of the players: a destructive action, in red. The controller ignores a second press.
+                Button(onClick = onClose, colors = MtsButtons.destructiveColors()) {
+                    BusyButtonText(stringResource(Res.string.round_close_previous_tables), busy = closing)
+                }
+            }
+        }
+    }
+}
+
+/** The notice of [StartBlockNotice]. */
+internal const val START_BLOCK_TAG = "start_block"

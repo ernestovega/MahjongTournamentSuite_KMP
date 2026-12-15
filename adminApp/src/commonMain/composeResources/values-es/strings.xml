@@ -733,6 +733,7 @@
     <string name="round_close_previous_message">La ronda %1$s aún tiene mesas abiertas: %2$s.\nSe cerrarán con las manos que tengan. Podrás corregirlas después en el editor de mesas.</string>
     <string name="round_close_previous_never_started">La ronda %1$s nunca empezó. Sus mesas %2$s se cerrarán sin resultados.</string>
     <string name="round_close_previous_confirm">Cerrarlas y empezar</string>
+    <string name="round_close_previous_tables">Cerrarlas</string>
     <string name="timer_tournament_completed">El torneo está completado. Sus relojes no se pueden cambiar.</string>
     <string name="timer_late_start">La ronda debía empezar a las %1$s.\nPulsa Iniciar cuando suene el gong. Hasta entonces, los jugadores no pueden añadir manos.</string>
     <string name="timer_stop">Terminar la ronda</string>

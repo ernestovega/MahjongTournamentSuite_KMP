@@ -14,6 +14,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.RoundControlChange
 import com.etologic.mahjongtournamentsuite.domain.model.of
 import com.etologic.mahjongtournamentsuite.domain.model.TableKey
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
+import com.etologic.mahjongtournamentsuite.domain.model.TournamentTable
 import com.etologic.mahjongtournamentsuite.domain.repository.RefreshMode
 import com.etologic.mahjongtournamentsuite.domain.repository.TournamentRepository
 import com.etologic.mahjongtournamentsuite.domain.telemetry.NoTelemetry
@@ -53,6 +54,15 @@ data class RoundTimerState(
     val closePrevious: PreviousRoundOpen? = null,
     /** The server refused a Play because the round before is still in play. The screen says so. */
     val refusal: AppError? = null,
+    /**
+     * The tables of the round before the selected one, as last read. They say before the gong shows whether the round
+     * can start ([startBlock]): the gong is for the room, so a restriction comes first (Ernesto, 15-dic-2026).
+     */
+    val previousTables: PreviousRoundTables? = null,
+    /** "Close them" of a [StartBlock.OpenTables] is on its way to the server. */
+    val closingPreviousTables: Boolean = false,
+    /** Why the last "Close them" failed, or null. */
+    val closePreviousTablesFailure: AppError? = null,
     val loadFailed: Boolean = false,
     /** A Timer opened without a tournament. Its clock lives only on this device and touches no data. */
     val independent: Boolean = false,
@@ -78,6 +88,27 @@ data class RoundTimerState(
     /** The manual control of the selected round. Automatic when an admin did not change it. */
     val control: RoundControl get() = controls.of(roundId)
     val isStarted: Boolean get() = clock != null
+
+    /**
+     * True once the Timer knows whether the selected round can start: the tables of the round before are read. Until
+     * then the gong waits, so it never shows and then goes away. A round that started, round 1 and a Timer without a
+     * tournament need nothing.
+     */
+    val startChecked: Boolean get() = independent || isStarted || roundId <= 1 || previousTables?.roundId == roundId - 1
+
+    /**
+     * What keeps the selected round from starting, as the server would refuse its Play: the round before still in
+     * play with open tables, or over (or never started) with open tables. Null when it can start, or before it is known.
+     */
+    fun startBlock(deviceNowMs: Long): StartBlock? {
+        if (independent || isStarted || roundId <= 1 || tournamentCompleted) return null
+        val previous = previousTables?.takeIf { it.roundId == roundId - 1 } ?: return null
+        val open = previous.tables.filter { !it.isCompleted }.map { it.tableId }.sorted()
+        if (open.isEmpty()) return null
+        val clock = clocks.firstOrNull { it.roundId == previous.roundId }
+        val over = clock == null || clock.elapsedMs(serverNow(deviceNowMs)) >= clock.durationMs(durationMinutes) + extraMs
+        return if (!over) StartBlock.InPlay(previous.roundId) else StartBlock.OpenTables(previous.roundId, open, started = clock != null)
+    }
     val isRunning: Boolean get() = clock?.isPaused == false
     val isOffline: Boolean get() = pending != null
 
@@ -192,6 +223,40 @@ class RoundTimerController(
             // Without network the Timer works with the clocks that it has.
             mutableState.update { if (it.tournament != null) it.copy(clocksLoaded = true) else it }
         }
+        refreshPreviousTables()
+    }
+
+    /**
+     * Reads the tables of the round before the selected one, so the Timer knows whether the round can start before it
+     * shows the gong. The screens call it on a change of round too. A failed read lets the gong show: the server still
+     * refuses a Play that cannot go, with its dialog.
+     */
+    suspend fun refreshPreviousTables(refreshMode: RefreshMode = RefreshMode.IF_CHANGED) {
+        val tournamentId = tournamentId ?: return
+        val state = mutableState.value
+        val round = state.roundId
+        if (round <= 1 || state.isStarted) return
+        val tables = when (val result = repository.listTournamentTables(tournamentId, round - 1, refreshMode)) {
+            is AppResult.Success -> result.value
+            is AppResult.Failure -> if (state.previousTables?.roundId == round - 1) return else emptyList()
+        }
+        mutableState.update { if (it.roundId == round) it.copy(previousTables = PreviousRoundTables(round - 1, tables)) else it }
+    }
+
+    /**
+     * "Close them": completes the open tables of the round before, so the selected round can start and its gong shows.
+     * A second press while busy does nothing. The error stays on screen until the next press.
+     */
+    suspend fun closePreviousTables() {
+        val tournamentId = tournamentId ?: return
+        val state = mutableState.value
+        if (state.closingPreviousTables) return
+        val block = state.startBlock(deviceNowMs()) as? StartBlock.OpenTables ?: return
+        mutableState.update { it.copy(closingPreviousTables = true, closePreviousTablesFailure = null) }
+        val keys = block.tables.map { TableKey(block.roundId, it) }
+        val result = repository.completeTables(tournamentId, keys).trackAction(telemetry, TelemetryAction.TABLES_COMPLETED)
+        if (result is AppResult.Success) refreshPreviousTables(RefreshMode.FORCE)
+        mutableState.update { it.copy(closingPreviousTables = false, closePreviousTablesFailure = (result as? AppResult.Failure)?.error) }
     }
 
     /**
@@ -219,7 +284,7 @@ class RoundTimerController(
             // round over at once, and round 4 must not become round 1.
             val loaded = state.independent || state.tournament != null
             val round = if (loaded) roundId.coerceIn(1, state.numRounds.coerceAtLeast(1)) else roundId.coerceAtLeast(1)
-            state.copy(roundId = round, confirmReset = false)
+            state.copy(roundId = round, confirmReset = false, closePreviousTablesFailure = null)
         }
     }
 
@@ -450,3 +515,18 @@ data class PreviousRoundOpen(
     /** Why the last "Close them and start" failed, shown in the dialog, or null. */
     val failure: AppError? = null,
 )
+
+/** The tables of [roundId], read to know whether the round after it can start. */
+data class PreviousRoundTables(val roundId: Int, val tables: List<TournamentTable>)
+
+/** What keeps a round from starting. The gong does not show while there is one (Ernesto, 15-dic-2026). */
+sealed interface StartBlock {
+    /** The round before. */
+    val roundId: Int
+
+    /** The round before still runs (or is paused) and has open tables: Stop ends it. */
+    data class InPlay(override val roundId: Int) : StartBlock
+
+    /** The round before is over, or never started ([started] false), and these tables of it are still open. */
+    data class OpenTables(override val roundId: Int, val tables: List<Int>, val started: Boolean) : StartBlock
+}
