@@ -59,7 +59,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButt
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -882,7 +881,7 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
                             AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
                         }
                     }
-                    // A line under the title (Ernesto, 15-dic-2026). The space under it is the gap of the dialog and the top of the
+                    // A line with its diamond under the title (Ernesto, 15-dic-2026). The space under it is the gap of the dialog and the top of the
                     // app of the device, whose name sits lower without its version under it, and over it the title ends with
                     // its letters or with the version under it: as SeparatorAudit measures it, these even it out.
                     val published = LocalWebApps.current?.versions.orEmpty()
@@ -893,7 +892,7 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
                         nameWithVersion -> MtsTheme.spacing.xs
                         else -> MtsTheme.spacing.sm
                     }
-                    MtsDivider(Modifier.padding(top = MtsTheme.spacing.lg + extra))
+                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg + extra))
                 }
             },
             text = {
