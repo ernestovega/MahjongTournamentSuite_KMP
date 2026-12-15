@@ -207,8 +207,10 @@ fun TableScreen(navController: NavHostController, tournamentId: String, roundId:
                         centerLabel = when {
                             complete -> ""
                             view.matchPhaseOf(roundId, now) == MatchPhase.NOT_STARTED -> ""
-                            else -> stringResource(Res.string.table_hand_progress, handNumber, table.hands.size)
+                            // Only the numbers: the word "Hand" is for the screen reader (Ernesto, 2026-12-15).
+                            else -> "$handNumber/${table.hands.size}"
                         },
+                        centerDescription = stringResource(Res.string.table_hand_progress, handNumber, table.hands.size),
                         showPoints = complete,
                         // The prevalent wind of the hand in play, under its number in the circle (Ernesto, 2026-12-15).
                         centerWind = prevalentWind(handNumber),

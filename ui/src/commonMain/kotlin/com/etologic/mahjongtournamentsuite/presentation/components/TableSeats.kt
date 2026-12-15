@@ -22,21 +22,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -54,9 +58,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -68,12 +75,14 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.domain.model.PlayerLevel
 import com.etologic.mahjongtournamentsuite.domain.model.SeatDiffs
 import com.etologic.mahjongtournamentsuite.domain.model.calculateTableDiffs
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.chicken_hand
@@ -106,8 +115,6 @@ import mahjongtournamentsuite.ui.generated.resources.wind_west
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 
 enum class SeatWind {
     EAST,
@@ -300,6 +307,8 @@ fun TableSeatsView(
     modifier: Modifier = Modifier,
     /** The prevalent wind of the hand in play, under the [centerLabel] in the circle in the middle (Ernesto, 2026-12-15). */
     centerWind: SeatWind? = null,
+    /** What a screen reader says for the circle in the middle, such as "Hand 9/16": the circle shows only the numbers. */
+    centerDescription: String? = null,
     windsKnown: Boolean = true,
     /** The Diffs switch needs a table in play. Without it, the switch is hidden and the differences are off. */
     diffsAvailable: Boolean = true,
@@ -352,7 +361,7 @@ fun TableSeatsView(
         } else if (asList) {
             SeatsList(placed, onPlayerClick)
         } else {
-            SeatsCross(placed, diffs, centerLabel, centerWind, showDiffs && diffsAvailable, animateScoreChanges, onPlayerClick)
+            SeatsCross(placed, handNumber, diffs, centerLabel, centerWind, centerDescription, showDiffs && diffsAvailable, animateScoreChanges, onPlayerClick)
         }
     }
 }
@@ -382,108 +391,187 @@ private fun DiffsInfo() {
 @Composable
 private fun SeatsCross(
     placed: List<PlacedSeat>,
+    handNumber: Int,
     diffs: List<SeatDiffs>,
     centerLabel: String,
     centerWind: SeatWind?,
+    centerDescription: String?,
     showDiffs: Boolean,
     animateChanges: Boolean,
     onPlayerClick: (Int) -> Unit,
 ) {
     val viewerChair = placed.firstOrNull { it.seat.isMine }?.chair ?: 0
 
-    // Bottom, right, top and left follow the order of the chairs.
+    // Bottom (0), right (1), top (2) and left (3) follow the order of the chairs.
     fun at(position: Int): PlacedSeat = placed.first { it.chair == (viewerChair + position) % 4 }
 
-    @Composable
-    fun card(position: Int, modifier: Modifier) {
-        val item = at(position)
-        val index = placed.indexOf(item)
-        SeatCard(item, diffs[index], showDiffs, modifier, onPlayerClick)
-    }
+    // The hand and the prevalent wind go on a tag on the card of East, on the right of East as East looks at the middle
+    // of the table, so the tag turns around the table with East (Ernesto, 2026-12-15): on the right edge of the bottom
+    // card, on the top edge of the right card, on the left edge of the top card and on the bottom edge of the left card.
+    val eastPosition = ((handNumber - 1).coerceIn(0, 15) % 4 - viewerChair + 4) % 4
+    val showTag = centerLabel.isNotBlank()
+    // A tag on a top or bottom edge lies flat, half on the card and half in the gap between the rows. The gap is always
+    // the same, so nothing moves when East changes.
+    val flatTagHeight = maxOf(
+        with(LocalDensity.current) { MaterialTheme.typography.titleMedium.lineHeight.toDp() },
+        HandTagWindSize.withTextScale(),
+    ) + HandTagFlatPadding * 2 + 2.dp
+    var standingTagWidth by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
 
     @Composable
-    fun centerCircle(modifier: Modifier) {
-        // The circle grows with its text, so a big font never shrinks or cuts it (Ernesto, 2026-12-15).
-        Surface(
-            modifier = modifier,
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-        ) {
-            // A new hand slides the new number in from below, slowly, like the totals.
-            AnimatedContent(
-                targetState = centerLabel to centerWind,
-                modifier = Modifier.circleAroundContent(CenterCircleMinSize),
-                contentAlignment = Alignment.Center,
-                transitionSpec = {
-                    if (animateChanges) {
-                        (slideInVertically(tween(CENTER_LABEL_MILLIS)) { it } + fadeIn(tween(CENTER_LABEL_MILLIS)))
-                            .togetherWith(slideOutVertically(tween(CENTER_LABEL_MILLIS)) { -it } + fadeOut(tween(CENTER_LABEL_MILLIS)))
-                    } else {
-                        EnterTransition.None togetherWith ExitTransition.None
-                    }
-                },
-            ) { (label, wind) ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        label,
-                        // The number of the hand in the text font, like every number of the table (Ernesto, 2026-11-25).
-                        style = MaterialTheme.typography.titleSmall.inTextFont(),
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+    fun seat(position: Int, modifier: Modifier) {
+        val item = at(position)
+        val index = placed.indexOf(item)
+        val tagHere = showTag && position == eastPosition
+        // The content of the card leaves room for the part of the tag on it.
+        val inset = when {
+            !tagHere -> PaddingValues(0.dp)
+            position == 0 -> PaddingValues(end = HandTagOverlap)
+            position == 2 -> PaddingValues(start = HandTagOverlap)
+            position == 1 -> PaddingValues(top = flatTagHeight / 2 - 4.dp)
+            else -> PaddingValues(bottom = flatTagHeight / 2 - 4.dp)
+        }
+        Box(modifier) {
+            SeatCard(item, diffs[index], showDiffs, if (position % 2 == 1) Modifier.fillMaxSize() else Modifier.fillMaxWidth(), onPlayerClick, inset)
+            if (tagHere) {
+                val outside = standingTagWidth - HandTagOverlap
+                val tagModifier = when (position) {
+                    0 -> Modifier.align(Alignment.CenterEnd).offset(x = outside)
+                    2 -> Modifier.align(Alignment.CenterStart).offset(x = -outside)
+                    1 -> Modifier.align(Alignment.TopCenter).offset(y = -flatTagHeight / 2)
+                    else -> Modifier.align(Alignment.BottomCenter).offset(y = flatTagHeight / 2)
+                }
+                Box(tagModifier.wrapContentSize(unbounded = true)) {
+                    HandTag(
+                        label = centerLabel,
+                        wind = centerWind,
+                        description = centerDescription,
+                        standing = position % 2 == 0,
+                        animateChanges = animateChanges,
+                        modifier = Modifier.onSizeChanged { if (position % 2 == 0) standingTagWidth = with(density) { it.width.toDp() } },
                     )
-                    // The prevalent wind under the number, the glyph alone, growing with the font (Ernesto, 2026-12-15).
-                    wind?.let { WindIcon(it, size = 20.dp, tint = MaterialTheme.colorScheme.onSecondaryContainer) }
                 }
             }
         }
     }
 
-    // With a big font the circle and the two side seats do not fit in one row: the circle goes on its own row, between the
-    // top seat and the side seats, so the names keep their width (Ernesto, 2026-12-15).
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val circleInRow = maxWidth >= CenterRowMinWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                card(2, Modifier.fillMaxWidth(0.5f))
-            }
-            if (!circleInRow && centerLabel.isNotBlank()) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { centerCircle(Modifier) }
-            }
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(if (circleInRow) 0.dp else MtsTheme.spacing.sm),
-            ) {
-                card(3, Modifier.weight(1f))
-                if (circleInRow) {
-                    // A blank label hides the circle and keeps its place, so the seats do not move.
-                    if (centerLabel.isBlank()) {
-                        Box(Modifier.padding(horizontal = MtsTheme.spacing.sm).size(CenterCircleMinSize))
-                    } else {
-                        centerCircle(Modifier.padding(horizontal = MtsTheme.spacing.sm))
-                    }
+    // The same gap between the rows and between the two side seats, so the cross stays symmetric (Ernesto, 2026-12-15).
+    val gap = 8.dp + flatTagHeight / 2
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { seat(2, Modifier.fillMaxWidth(0.5f)) }
+        // The two side seats are always as high as each other (Ernesto, 2026-12-15).
+        EqualHeightPair(
+            gap = gap,
+            start = { height -> seat(3, sizedForPair(height)) },
+            end = { height -> seat(1, sizedForPair(height)) },
+        )
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { seat(0, Modifier.fillMaxWidth(0.5f)) }
+    }
+}
+
+/**
+ * The hand in play ("9/16") and its prevalent wind, on a bright green pill that is the same in light and dark (Ernesto,
+ * 2026-12-15). [standing] puts the wind under the number, for a tag on the side edge of a card. A new hand slides in from
+ * below, slowly, like the totals.
+ */
+@Composable
+private fun HandTag(
+    label: String,
+    wind: SeatWind?,
+    description: String?,
+    standing: Boolean,
+    animateChanges: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val windName = wind?.label()
+    val spoken = listOfNotNull(description?.replace('\n', ' '), windName).joinToString(" · ")
+    val shape = RoundedCornerShape(percent = 50)
+    val fill = MaterialTheme.colorScheme.primary
+    val ink = MaterialTheme.colorScheme.onPrimary
+    Box(
+        modifier
+            .then(if (description != null) Modifier.clearAndSetSemantics { contentDescription = spoken } else Modifier)
+            .clip(shape)
+            .background(fill)
+            .border(1.dp, fill, shape),
+    ) {
+        AnimatedContent(
+            targetState = label to wind,
+            contentAlignment = Alignment.Center,
+            transitionSpec = {
+                if (animateChanges) {
+                    (slideInVertically(tween(CENTER_LABEL_MILLIS)) { it } + fadeIn(tween(CENTER_LABEL_MILLIS)))
+                        .togetherWith(slideOutVertically(tween(CENTER_LABEL_MILLIS)) { -it } + fadeOut(tween(CENTER_LABEL_MILLIS)))
+                } else {
+                    EnterTransition.None togetherWith ExitTransition.None
                 }
-                card(1, Modifier.weight(1f))
+            },
+        ) { (text, shownWind) ->
+            // The number of the hand in the text font, like every number of the table (Ernesto, 2026-11-25).
+            val number: @Composable () -> Unit = {
+                Text(text, style = MaterialTheme.typography.titleMedium.inTextFont(), color = ink, maxLines = 1, softWrap = false)
             }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                card(0, Modifier.fillMaxWidth(0.5f))
+            // The wind alone, without its word, growing with the font.
+            val windIcon: @Composable () -> Unit = { shownWind?.let { WindIcon(it, size = HandTagWindSize, tint = ink) } }
+            if (standing) {
+                Column(
+                    Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    number()
+                    windIcon()
+                }
+            } else {
+                Row(
+                    Modifier.padding(horizontal = 12.dp, vertical = HandTagFlatPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    number()
+                    windIcon()
+                }
             }
         }
     }
 }
 
-/** The width that two side seats and the circle between them need at 100 % font; it grows with the font. */
-private val CenterRowMinWidth = 320.dp
+/**
+ * A seat of [EqualHeightPair]: without [height] it is only measured, never placed, so screen readers and tests do not
+ * see it; with it, it is the seat on screen.
+ */
+private fun sizedForPair(height: Dp?): Modifier = if (height == null) Modifier.fillMaxWidth().clearAndSetSemantics {} else Modifier.fillMaxWidth().height(height)
 
-/** The smallest circle in the middle of the seats, as it was before it grew with its text. */
-private val CenterCircleMinSize = 64.dp
+/** How much of a standing [HandTag] lies on its card. */
+private val HandTagOverlap = 12.dp
 
-/** A square, at least [minSize], whose inscribed circle holds the whole content, which stays in its middle. */
-private fun Modifier.circleAroundContent(minSize: Dp): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
-    val diagonal = kotlin.math.hypot(placeable.width.toFloat(), placeable.height.toFloat())
-    val side = maxOf(minSize.roundToPx(), kotlin.math.ceil(diagonal).toInt() + 4.dp.roundToPx())
-    layout(side, side) { placeable.place((side - placeable.width) / 2, (side - placeable.height) / 2) }
+/** The space above and below the content of a [HandTag] that lies flat. */
+private val HandTagFlatPadding = 2.dp
+
+/** The prevalent wind on the [HandTag]: bigger than the winds of the seats (Ernesto, 2026-12-15). */
+private val HandTagWindSize = 30.dp
+
+/**
+ * Two items side by side, each with half the width less [gap], as high as the higher of them: each one is measured
+ * first with its own height ([start] and [end] get null), then again with the common height.
+ */
+@Composable
+private fun EqualHeightPair(gap: Dp, start: @Composable (Dp?) -> Unit, end: @Composable (Dp?) -> Unit) {
+    SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
+        val gapPx = gap.roundToPx()
+        val half = ((constraints.maxWidth - gapPx) / 2).coerceAtLeast(0)
+        val loose = Constraints(minWidth = half, maxWidth = half)
+        val height = (subcompose("start-own") { start(null) } + subcompose("end-own") { end(null) })
+            .maxOfOrNull { it.measure(loose).height } ?: 0
+        val heightDp = height.toDp()
+        val fixed = Constraints.fixed(half, height)
+        val startPlaced = subcompose("start") { start(heightDp) }.map { it.measure(fixed) }
+        val endPlaced = subcompose("end") { end(heightDp) }.map { it.measure(fixed) }
+        layout(constraints.maxWidth, height) {
+            startPlaced.forEach { it.place(0, 0) }
+            endPlaced.forEach { it.place(half + gapPx, 0) }
+        }
+    }
 }
 
 @Composable
@@ -493,11 +581,13 @@ private fun SeatCard(
     showDiffs: Boolean,
     modifier: Modifier,
     onPlayerClick: (Int) -> Unit,
+    /** Room inside the card for a [HandTag] on its edge. */
+    inset: PaddingValues = PaddingValues(0.dp),
 ) {
     val seat = item.seat
     SeatCardFrame(seat, modifier, onPlayerClick) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = MtsTheme.spacing.sm),
+            modifier = Modifier.fillMaxWidth().padding(inset).padding(horizontal = 8.dp, vertical = MtsTheme.spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
