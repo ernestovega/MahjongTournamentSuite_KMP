@@ -54,6 +54,7 @@ import mahjongtournamentsuite.ui.generated.resources.rounds_points_detail
 import mahjongtournamentsuite.ui.generated.resources.rounds_round_n
 import mahjongtournamentsuite.ui.generated.resources.rounds_team_score_detail
 import mahjongtournamentsuite.ui.generated.resources.rounds_title
+import mahjongtournamentsuite.ui.generated.resources.rounds_value_avg
 import mahjongtournamentsuite.ui.generated.resources.rounds_view_place
 import mahjongtournamentsuite.ui.generated.resources.skill_deal_in_rate
 import mahjongtournamentsuite.ui.generated.resources.skill_self_draw
@@ -171,12 +172,20 @@ private fun SkillCharts(
             val top = (total + alone).filterNotNull().maxOrNull() ?: 1.0
             val shown = total.getOrNull(selected)
             Column {
-                Row(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // With big letters the title takes two lines rather than being cut.
+                        Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         // The note goes once, in the info icon of the first chart (Ernesto, 14-dic-2026: no explanatory text on screen).
                         if (note && index == 0) InfoTip(stringResource(Res.string.rounds_cumulative_note), Modifier.padding(start = 4.dp))
                     }
+                    // «Avg.» before the value, so the number says what it is (Ernesto, 15-dic-2026).
+                    Text(
+                        stringResource(Res.string.rounds_value_avg),
+                        Modifier.padding(start = MtsTheme.spacing.sm, end = MtsTheme.spacing.xs),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Text(shown?.let(formats[index]) ?: "—", style = MaterialTheme.typography.labelLarge.inTextFont().emphasized())
                 }
                 RoundLineChart(
