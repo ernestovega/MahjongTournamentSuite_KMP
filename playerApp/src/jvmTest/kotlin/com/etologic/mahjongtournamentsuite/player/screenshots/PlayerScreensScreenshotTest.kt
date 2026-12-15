@@ -58,6 +58,7 @@ import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
 import com.etologic.mahjongtournamentsuite.player.RankingShareDialog
 import com.etologic.mahjongtournamentsuite.player.RoundMoment
 import com.etologic.mahjongtournamentsuite.player.SEAT_OPTION_TAG
+import com.etologic.mahjongtournamentsuite.player.SHARE_RESULTS_FAB_TAG
 import com.etologic.mahjongtournamentsuite.player.SharedRankingLine
 import com.etologic.mahjongtournamentsuite.player.SignInScreen
 import com.etologic.mahjongtournamentsuite.player.StatisticsRoute
@@ -460,6 +461,14 @@ class PlayerScreensScreenshotTest {
         waitForIdle()
     }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 2)) }
 
+    /** The preview of all the rounds of the player, from the floating button "Share my results", with its Share button. */
+    @Test
+    fun tournamentPlayerShareResults() = playerScreenshots("tournament-player-share-results", ready = {
+        waitForText(uiText("stats_totals"))
+        onNodeWithTag(SHARE_RESULTS_FAB_TAG).performClick()
+        waitForText(uiText("summary_place_chart"))
+    }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
+
     @Test
     fun tournamentPlayerAllTournaments() = playerScreenshots(
         "tournament-player-all-tournaments",
@@ -481,6 +490,15 @@ class PlayerScreensScreenshotTest {
     fun tournamentTeamMembers() = playerScreenshots("tournament-team-members", ready = {
         waitForText(playerText("team_members"))
         onAllNodesWithText(playerText("team_member_win_rate"))[3].performScrollTo()
+        waitForIdle()
+    }) { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1)) }
+
+    /** The end of the page of a team: its tables, one round at a time. */
+    @Test
+    fun tournamentTeamTables() = playerScreenshots("tournament-team-tables", ready = {
+        waitForText(playerText("team_members"))
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(playerText("player_tables_title")).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(playerText("player_tables_title")).onFirst().performScrollTo()
         waitForIdle()
     }) { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1)) }
 

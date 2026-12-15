@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,12 +93,17 @@ private fun RoundsCardFrame(
     modifier: Modifier,
     /** The explanation of the card, in the info icon of its title. */
     info: String? = null,
+    /**
+     * The views that end with a chart. A chart ends right at its last label, while a text keeps the room of its line
+     * under it, so the chart gets that room too: the line between two views has the same space above and below it.
+     */
+    endsWithChart: Set<RoundView> = emptySet(),
     content: @Composable (RoundView) -> Unit,
 ) {
     val section = @Composable { view: RoundView ->
         Column(Modifier.fillMaxWidth().testTag(roundViewTag(view)), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall.emphasized(), color = MtsTheme.colors.link)
-            content(view)
+            Box(Modifier.padding(bottom = if (view in endsWithChart) MtsTheme.spacing.xs else 0.dp)) { content(view) }
         }
     }
     StatCard(stringResource(Res.string.rounds_title), modifier, info = info) {
@@ -309,7 +315,7 @@ fun PlayerRoundsCard(
     val views = listOfNotNull(RoundView.PLACE.takeIf { !places.isNullOrEmpty() }, RoundView.POINTS, RoundView.SKILLS, RoundView.HANDS)
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
-    RoundsCardFrame(views, modifier) { view ->
+    RoundsCardFrame(views, modifier, endsWithChart = setOf(RoundView.PLACE, RoundView.POINTS, RoundView.SKILLS)) { view ->
         when (view) {
             RoundView.PLACE -> PlaceView(names, rounds.map { it.roundId }, places.orEmpty(), playerCount, rounds.map { round -> round.round.totalPoints.takeIf { !round.isEmpty } }, selected) { selected = it }
             RoundView.POINTS -> {
@@ -446,7 +452,7 @@ fun TeamRoundsCard(
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
     val colors = MtsTheme.colors.teamMembers
-    RoundsCardFrame(views, modifier, info) { view ->
+    RoundsCardFrame(views, modifier, info, endsWithChart = setOf(RoundView.SKILLS)) { view ->
         when (view) {
             RoundView.PLACE -> {
                 val pointsLines = members.map { (name, memberRounds) ->

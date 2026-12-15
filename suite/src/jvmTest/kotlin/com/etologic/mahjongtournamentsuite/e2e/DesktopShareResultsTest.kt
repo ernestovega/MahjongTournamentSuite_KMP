@@ -36,7 +36,7 @@ class DesktopShareResultsTest : PlayerE2eTest() {
         start(E2eAccounts.SEATED, ready = "Mine")
         c.openTournament("Test - Live ongoing tournament")
         c.clickButton("Me")
-        c.clickButton("My results")
+        c.clickButton("Share my results")
         c.waitForText("Rank after each round")
         c.onNodeWithTag("share-results").performClick()
         c.waitUntil(timeoutMillis = 30_000) { folder.listFiles().orEmpty().any { it.name.endsWith(".png") } }

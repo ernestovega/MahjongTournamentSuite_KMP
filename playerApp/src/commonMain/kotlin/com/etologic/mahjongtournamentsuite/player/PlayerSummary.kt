@@ -5,19 +5,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,34 +32,47 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.etologic.mahjongtournamentsuite.domain.model.seatPoints
 import com.etologic.mahjongtournamentsuite.domain.model.seatScores
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
+import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
+import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMaxWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMinWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryRow
+import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
+import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
+import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
+import mahjongtournamentsuite.playerapp.generated.resources.ranking_close
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_error
+import mahjongtournamentsuite.playerapp.generated.resources.summary_share_mine
+import mahjongtournamentsuite.playerapp.generated.resources.summary_share_results
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
+import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedExtendedFloatingActionButton as ExtendedFloatingActionButton
 
 /** The test tag of the summary of a player, the part that becomes the shared image. */
 internal const val RESULTS_SUMMARY_TAG = "results-summary"
 
 /** The space around the card in the shared image, so the image has the background of the app around the card. */
-private val ImageMargin = 12.dp
+private val ImageMargin = 8.dp
 
 /**
  * One row for each table of the player in [slotId], by round. The totals and the place come from the ranking after
@@ -82,81 +99,123 @@ internal fun PlayerTournamentView.summaryRows(slotId: Int): List<ResultsSummaryR
     }
 }
 
+/** Whether the player in [slotId] has a hand or a finished table to show in the summary of the results. */
+internal fun PlayerTournamentView.hasResultsOf(slotId: Int): Boolean = tables.any { slotId in it.playerSlots() && (it.doneHands > 0 || it.isComplete) }
+
+/** The test tags of the floating button that shares the results and of its dialog. */
+internal const val SHARE_RESULTS_FAB_TAG = "share-results-fab"
+internal const val RESULTS_SHARE_DIALOG_TAG = "results-share-dialog"
+
 /**
- * All the rounds of a player in one table, as [ResultsSummaryCard] draws it, with a Share button in its top right
- * corner. The image has the card and its margin, without the button. It uses all the width it gets.
+ * The floating button "Share my results" (or "Share results" on the page of another player). It opens a preview of all
+ * the rounds of the player in one table, as the image that is shared, with its Share button. The table is no longer in
+ * the middle of the statistics (Ernesto, 15-dic-2026). It goes above "Go to my table" when that button shows.
  */
 @Composable
-internal fun PlayerSummaryCard(view: PlayerTournamentView, slotId: Int, emaId: String?, modifier: Modifier = Modifier) {
+internal fun ShareResultsFab(view: PlayerTournamentView, slotId: Int, emaId: String?, modifier: Modifier = Modifier) {
+    var open by rememberSaveable(slotId) { mutableStateOf(false) }
+    val label = stringResource(if (slotId == view.mySlotId) Res.string.summary_share_mine else Res.string.summary_share_results)
+    ExtendedFloatingActionButton(
+        onClick = { open = true },
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(bottom = LocalFabClearance.current)
+            .padding(MtsTheme.spacing.lg)
+            .testTag(SHARE_RESULTS_FAB_TAG),
+        // The accent of the brand, as every floating button of the apps.
+        containerColor = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary,
+    ) {
+        Icon(Icons.Default.Share, contentDescription = null, Modifier.size(24.dp.withTextScale()))
+        Spacer(Modifier.width(MtsTheme.spacing.sm))
+        ButtonText(label)
+    }
+    if (open) ResultsShareDialog(view, slotId, emaId, title = label, onDismiss = { open = false })
+}
+
+/**
+ * Leaves room under the content for [ShareResultsFab], over the room that "Go to my table" already takes, when
+ * [withFab] is true.
+ */
+@Composable
+internal fun ShareResultsFabClearance(withFab: Boolean, content: @Composable () -> Unit) {
+    val outer = LocalFabClearance.current
+    CompositionLocalProvider(LocalFabClearance provides if (withFab) outer + FabClearance else outer, content = content)
+}
+
+/**
+ * A preview of all the rounds of the player in one table, as [ResultsSummaryCard] draws it, with a Share button under
+ * it. The image has the card and its margin. On a narrow phone the card keeps its smallest width and scrolls sideways;
+ * the image still has all of it.
+ */
+@Composable
+private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: String?, title: String, onDismiss: () -> Unit) {
     val rows = remember(view, slotId) { view.summaryRows(slotId) }
     // What the card draws, kept so the Share button turns it into an image.
     val layer = rememberGraphicsLayer()
     var shareError by remember { mutableStateOf(false) }
     if (shareError) AppErrorDialog(UiText.of(Res.string.summary_share_error), onDismiss = { shareError = false })
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        // On a narrow phone the card keeps its smallest width and scrolls sideways; the image still has all of it.
-        // The smallest width grows with the letters, so big letters scroll sideways instead of cutting the numbers.
-        val cardWidth = (maxWidth - ImageMargin * 2).coerceIn(ResultsSummaryMinWidth.withTextScale(), ResultsSummaryMaxWidth.withTextScale())
-        Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
-            val background = MaterialTheme.colorScheme.background
-            val labelled = cardWidth >= LabelledShareMinWidth
-            Box {
-                Box(
-                    Modifier
-                        .testTag(RESULTS_SUMMARY_TAG)
-                        .drawWithContent {
-                            layer.record { this@drawWithContent.drawContent() }
-                            drawLayer(layer)
+    val shareTitle = stringResource(Res.string.summary_share)
+    val share = rememberShareLayer(
+        layer = layer,
+        fileName = summaryFileName(view.tournament.name, view.nameOf(slotId)),
+        title = shareTitle,
+        event = TelemetryEvent.RESULTS_SHARED,
+        onError = { shareError = true },
+    )
+    val scroll = rememberScrollState()
+    val background = MaterialTheme.colorScheme.background
+    TrackedDialog("ResultsShare") {
+        AlertDialog(
+            // A custom width: the dialog is a preview of the image, which needs room for its eight columns. A phone keeps
+            // 8 dp on each side, so the card fits whole at its smallest width; with big letters it scrolls sideways.
+            modifier = Modifier.appFocusGroup().padding(horizontal = 8.dp, vertical = 16.dp).widthIn(max = ResultsSummaryMaxWidth.withTextScale() + 72.dp)
+                .fillMaxWidth().testTag(RESULTS_SHARE_DIALOG_TAG),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+            onDismissRequest = onDismiss,
+            title = { MtsDialogTitle(title) },
+            text = {
+                ScrollableColumnWithScrollbar(scroll, Modifier.fillMaxWidth(), inDialog = true) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        // The smallest width grows with the letters, so big letters scroll sideways instead of cutting
+                        // the numbers.
+                        val cardWidth = (maxWidth - ImageMargin * 2)
+                            .coerceIn(ResultsSummaryMinWidth.withTextScale(), ResultsSummaryMaxWidth.withTextScale())
+                        Box(Modifier.fillMaxWidth().horizontalScrollWithIndicators(), contentAlignment = Alignment.TopCenter) {
+                            Box(
+                                Modifier
+                                    .testTag(RESULTS_SUMMARY_TAG)
+                                    .drawWithContent {
+                                        layer.record { this@drawWithContent.drawContent() }
+                                        drawLayer(layer)
+                                    }
+                                    .background(background)
+                                    .padding(ImageMargin),
+                            ) {
+                                ResultsSummaryCard(
+                                    tournament = view.tournament.name,
+                                    player = view.nameOf(slotId),
+                                    country = view.players[slotId]?.country.orEmpty(),
+                                    emaId = emaId,
+                                    rows = rows,
+                                    modifier = Modifier.width(cardWidth),
+                                    playerCount = view.players.size,
+                                )
+                            }
                         }
-                        .background(background)
-                        .padding(ImageMargin),
-                ) {
-                    ResultsSummaryCard(
-                        tournament = view.tournament.name,
-                        player = view.nameOf(slotId),
-                        country = view.players[slotId]?.country.orEmpty(),
-                        emaId = emaId,
-                        rows = rows,
-                        modifier = Modifier.width(cardWidth),
-                        headerEndSpace = if (labelled) 112.dp else 40.dp,
-                        playerCount = view.players.size,
-                    )
+                    }
+                    MtsDialogScrollButtons {
+                        FocusedButton(onClick = share, modifier = Modifier.testTag(SHARE_RESULTS_TAG)) {
+                            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp.withTextScale()))
+                            Spacer(Modifier.width(MtsTheme.spacing.sm))
+                            ButtonText(shareTitle)
+                        }
+                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.ranking_close)) }
+                    }
                 }
-                // Over the card, outside the drawing that becomes the image.
-                ShareSummaryButton(
-                    layer = layer,
-                    fileName = summaryFileName(view.tournament.name, view.nameOf(slotId)),
-                    showLabel = labelled,
-                    onError = { shareError = true },
-                    modifier = Modifier.align(Alignment.TopEnd).padding(top = ImageMargin + MtsTheme.spacing.xs, end = ImageMargin + MtsTheme.spacing.xs),
-                )
-            }
-        }
-    }
-}
-
-/** From this width of the card the Share button shows its text. A narrower card, on a phone, shows only the icon. */
-private val LabelledShareMinWidth = 480.dp
-
-/**
- * The button in the corner of the card that shares it as a PNG image: the share sheet on Android and in a browser
- * that has one, a download in other browsers, and a save dialog on a computer.
- */
-@Composable
-private fun ShareSummaryButton(layer: GraphicsLayer, fileName: String, showLabel: Boolean, onError: () -> Unit, modifier: Modifier = Modifier) {
-    val title = stringResource(Res.string.summary_share)
-    val color = MaterialTheme.colorScheme.onPrimary
-    val onClick = rememberShareLayer(layer, fileName, title, TelemetryEvent.RESULTS_SHARED, onError)
-    if (showLabel) {
-        TextButton(onClick = onClick, modifier = modifier.testTag(SHARE_RESULTS_TAG), colors = ButtonDefaults.textButtonColors(contentColor = color)) {
-            Icon(Icons.Default.Share, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-            Spacer(Modifier.width(MtsTheme.spacing.sm))
-            ButtonText(title)
-        }
-    } else {
-        IconButton(onClick = onClick, modifier = modifier.testTag(SHARE_RESULTS_TAG)) {
-            Icon(Icons.Default.Share, contentDescription = title, tint = color)
-        }
+            },
+            confirmButton = ButtonsInContent,
+        )
     }
 }
 
@@ -189,7 +248,7 @@ internal fun rememberShareLayer(
     }
 }
 
-/** The test tag of the Share button of the card. */
+/** The test tag of the Share button of the dialog of the results. */
 internal const val SHARE_RESULTS_TAG = "share-results"
 
 /** A file name for the image, from the names of the tournament and of the player, with only safe characters. */

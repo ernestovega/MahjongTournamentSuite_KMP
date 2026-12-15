@@ -331,6 +331,8 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="tab_results">Results</string>
     <string name="tab_my_results">My results</string>
     <string name="summary_share">Share</string>
+    <string name="summary_share_mine">Share my results</string>
+    <string name="summary_share_results">Share results</string>
     <string name="summary_share_error">The image could not be shared.</string>
     <string name="ranking_now">Now</string>
     <string name="ranking_share_title">Share the ranking</string>
@@ -381,8 +383,7 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="me_table_now">Your table now</string>
     <string name="me_table_next">Your next table</string>
     <string name="me_team">Your team</string>
-    <string name="me_see_ranking">See ranking</string>
-    <string name="me_tables_and_stats">Your tables and statistics</string>
+    <string name="me_tables_and_stats">See all your stats</string>
     <string name="me_not_drawn">You will see your table here when the tables of the round are drawn.</string>
     <string name="ranking_kind_label">Ranking</string>
     <string name="ranking_search">Find a player</string>
