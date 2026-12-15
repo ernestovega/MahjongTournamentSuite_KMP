@@ -101,7 +101,10 @@ private fun RoundsCardFrame(
 ) {
     val section = @Composable { view: RoundView ->
         Column(Modifier.fillMaxWidth().testTag(roundViewTag(view)), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall.emphasized(), color = MtsTheme.colors.link)
+            // The title in the middle of a line, which also parts the views (Ernesto, 15-dic-2026).
+            MtsTitledDivider(Modifier.padding(vertical = MtsTheme.spacing.sm)) {
+                Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall.emphasized(), color = MtsTheme.colors.link, textAlign = TextAlign.Center)
+            }
             // A Column, not a Box: a view such as Hands is several children one under the other.
             Column(Modifier.padding(bottom = if (view in endsWithChart) MtsTheme.spacing.xs else 0.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
                 content(view)
@@ -116,11 +119,8 @@ private fun RoundsCardFrame(
                     views.forEach { section(it) }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    views.forEachIndexed { index, view ->
-                        if (index > 0) MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
-                        section(view)
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg)) {
+                    views.forEach { section(it) }
                 }
             }
         }
