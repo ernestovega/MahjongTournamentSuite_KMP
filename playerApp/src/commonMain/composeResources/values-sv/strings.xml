@@ -286,7 +286,6 @@
     <string name="preg_title_waiting">Väntelista (%1$d)</string>
     <string name="preg_me">%1$s (du)</string>
     <string name="preg_without_team">Inget lag än</string>
-    <string name="preg_close">Stäng</string>
     <string name="preg_done_pending">Vi har skickat en länk till %1$s.\nÖppna den för att bekräfta din anmälan.\nSer du inte mejlet, titta i skräpposten.</string>
     <string name="preg_done_place">Du är anmäld, med plats %1$d.\nVi har mejlat dig länken för att hantera din anmälan.</string>
     <string name="preg_done_waiting">Platserna är fulla.\nDu är nummer %1$d på väntelistan. När en plats blir ledig går den direkt till den första på listan, och du får ett mejl.</string>
@@ -336,7 +335,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="summary_share_error">Bilden kunde inte delas.</string>
     <string name="ranking_now">Nu</string>
     <string name="ranking_share_title">Dela rankingen</string>
-    <string name="ranking_close">Stäng</string>
     <string name="ranking_title_now">Aktuell ranking</string>
     <string name="ranking_title_after_round">Ranking efter omgång %1$d</string>
 
@@ -350,7 +348,6 @@ Men en e-post kan bara ha ett konto i appen: den som vill ha ett eget konto beh�
     <string name="apps_soon">Kommer snart</string>
     <string name="apps_notice_title">MTS-appar</string>
     <string name="apps_notice_later">Du hittar dem senare i menyn Mer, under Hämta appen.</string>
-    <string name="apps_notice_close">Stäng</string>
     <string name="apps_notice_never">Visa inte igen</string>
     <string name="ranking_hidden_title">Rankingen är dold till prisutdelningen</string>
     <string name="ranking_hidden_message">Arrangören håller resultaten hemliga och visar dem vid prisutdelningen.</string>

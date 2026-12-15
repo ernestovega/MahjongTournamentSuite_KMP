@@ -16,6 +16,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.TableState
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentPlayer
 import com.etologic.mahjongtournamentsuite.domain.usecase.CalculateTournamentRankingsUseCase
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.roundTabTag
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import org.junit.Rule
@@ -75,7 +76,7 @@ class RankingByRoundUiTest {
         rule.onNodeWithTag(RANKING_SHARE_BUTTON_TAG).performClick()
         rule.onNodeWithTag(RANKING_SHARE_DIALOG_TAG).assertIsDisplayed()
         rule.onNodeWithText("Ranking after round 1").assertIsDisplayed()
-        rule.onNodeWithText("Close").performClick()
+        rule.onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         rule.onNodeWithTag(RANKING_SHARE_DIALOG_TAG).assertDoesNotExist()
     }
 }

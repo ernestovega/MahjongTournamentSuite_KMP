@@ -3,7 +3,6 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -103,7 +102,10 @@ private fun RoundsCardFrame(
     val section = @Composable { view: RoundView ->
         Column(Modifier.fillMaxWidth().testTag(roundViewTag(view)), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall.emphasized(), color = MtsTheme.colors.link)
-            Box(Modifier.padding(bottom = if (view in endsWithChart) MtsTheme.spacing.xs else 0.dp)) { content(view) }
+            // A Column, not a Box: a view such as Hands is several children one under the other.
+            Column(Modifier.padding(bottom = if (view in endsWithChart) MtsTheme.spacing.xs else 0.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                content(view)
+            }
         }
     }
     StatCard(stringResource(Res.string.rounds_title), modifier, info = info) {
@@ -169,16 +171,16 @@ private fun SkillCharts(
     endAt: Int = names.lastIndex,
 ) {
     val color = MaterialTheme.colorScheme.primary
-    // Each chart with its title goes in its own box, so the charts do not run into each other and a title reads with
-    // its own chart (Ernesto, 15-dic-2026).
-    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+    // A line without a diamond between the charts, so they do not run into each other and each title reads with its own
+    // chart (Ernesto, 15-dic-2026: no sub-cards).
+    MtsDividedColumn(spacing = MtsTheme.spacing.xxxl) {
         lines.forEachIndexed { index, (title, cumulative, single) ->
             val total = names.indices.map(cumulative)
             val alone = names.indices.map(single)
             val top = (total + alone).filterNotNull().maxOrNull() ?: 1.0
             val shown = total.getOrNull(selected)
-            MtsCard(Modifier.fillMaxWidth(), style = MtsCardStyle.Tile) {
-                Row(Modifier.fillMaxWidth().padding(start = MtsTheme.spacing.md, end = MtsTheme.spacing.md, top = MtsTheme.spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            Column {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         // With big letters the title takes two lines rather than being cut.
                         Text(stringResource(title), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -204,8 +206,6 @@ private fun SkillCharts(
                     format = formats[index],
                     height = 110.dp,
                     allValues = true,
-                    // The chart reaches the sides of the box, so its scroll and fading edges go to the edges.
-                    modifier = Modifier.padding(bottom = MtsTheme.spacing.xs),
                     tooltip = tooltips?.invoke(index),
                     endAt = endAt,
                 )
@@ -408,8 +408,10 @@ private fun PlayerHandsView(
         )
         return
     }
+    // A bit more room over and under the title of the round, between the rings and the legend (Ernesto, 15-dic-2026).
     Text(
         stringResource(Res.string.rounds_hands_of_round, round.roundId, s.handsPlayed),
+        Modifier.padding(vertical = MtsTheme.spacing.sm),
         style = MaterialTheme.typography.labelLarge.emphasized(),
     )
     val memberParts = members.map { (name, memberRounds) -> name to memberRounds.getOrNull(selected)?.round?.let { parts(it) } }

@@ -50,7 +50,7 @@ class DrawExplanationUiTest {
         onNodeWithTag("drawBackupTitle").performScrollTo()
         onNodeWithTag("drawBlocksTitle").performScrollTo()
         onNodeWithTag("drawExplanationEnd").performScrollTo()
-        onNode(hasClickAction() and hasText("Close")).performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         assertEquals(0, onAllNodesWithText("How the draw works").fetchSemanticsNodes().size)
     }

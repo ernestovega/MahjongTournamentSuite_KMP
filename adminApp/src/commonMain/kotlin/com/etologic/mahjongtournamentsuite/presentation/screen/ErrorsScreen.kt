@@ -53,13 +53,13 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
 import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderRow
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableHeaderText
 import com.etologic.mahjongtournamentsuite.presentation.components.DataTableRow
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
@@ -78,7 +78,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
 import com.etologic.mahjongtournamentsuite.presentation.components.StaggeredColumns
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
-import com.etologic.mahjongtournamentsuite.presentation.components.focusLoop
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersistentLazyListState
 import com.etologic.mahjongtournamentsuite.presentation.components.requestFocusIfAttached
 import com.etologic.mahjongtournamentsuite.presentation.components.screenFullBleed
@@ -99,7 +98,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.activity_filter_kind
 import mahjongtournamentsuite.adminapp.generated.resources.activity_filter_period
 import mahjongtournamentsuite.adminapp.generated.resources.app_errors
-import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.errors_app_admin
 import mahjongtournamentsuite.adminapp.generated.resources.errors_app_all
 import mahjongtournamentsuite.adminapp.generated.resources.errors_app_player
@@ -580,7 +578,6 @@ private fun ErrorGroupDialog(
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val closeFocus = remember { FocusRequester() }
-    val copyFocus = remember { FocusRequester() }
 
     var loadingMore by remember(id) { mutableStateOf(false) }
 
@@ -610,7 +607,12 @@ private fun ErrorGroupDialog(
             modifier = Modifier.appFocusGroup().padding(16.dp).widthIn(max = 900.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
-            title = { Text(group?.errorType.orEmpty(), Modifier.fillMaxWidth(), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) },
+            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+            title = {
+                ClosableDialogTitle(onClose = onDismiss, focusRequester = closeFocus) {
+                    Text(group?.errorType.orEmpty(), Modifier.fillMaxWidth(), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                }
+            },
             text = {
                 val scroll = rememberScrollState()
                 ScrollableColumnWithScrollbar(state = scroll, modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp), inDialog = true) {
@@ -646,19 +648,11 @@ private fun ErrorGroupDialog(
                         }
                     }
                     MtsDialogScrollButtons {
-                        FocusedButton(
-                            onClick = onDismiss,
-                            focusRequester = closeFocus,
-                            buttonModifier = Modifier.focusLoop(previous = copyFocus, next = copyFocus),
-                        ) { ButtonText(stringResource(Res.string.close)) }
-
                         FocusedTextButton(
                             onClick = {
                                 clipboard.setText(AnnotatedString(detail?.stackTrace.orEmpty()))
                             },
                             enabled = detail?.stackTrace?.isNotBlank() == true,
-                            focusRequester = copyFocus,
-                            buttonModifier = Modifier.focusLoop(previous = closeFocus, next = closeFocus),
                         ) { ButtonText(stringResource(Res.string.errors_copy_stack)) }
                     }
                 }

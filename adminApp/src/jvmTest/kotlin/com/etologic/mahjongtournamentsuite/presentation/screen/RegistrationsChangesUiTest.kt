@@ -34,6 +34,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.AppResult
 import com.etologic.mahjongtournamentsuite.domain.model.NewRegistration
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationPhase
 import com.etologic.mahjongtournamentsuite.domain.model.RegistrationUpdate
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.screenshots.adminModules
 import com.etologic.mahjongtournamentsuite.presentation.theme.LocalThemeController
@@ -219,7 +220,7 @@ class RegistrationsChangesUiTest {
         }
         click("How does the draw work?")
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("drawExplanationDialog")).fetchSemanticsNodes().isNotEmpty() }
-        click("Close", last = true)
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag("drawExplanationDialog")).fetchSemanticsNodes().isEmpty() }
         click("Make the draw", last = true)
         waitForText("5 tries")

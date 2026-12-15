@@ -286,7 +286,6 @@
     <string name="preg_title_waiting">Lista de espera (%1$d)</string>
     <string name="preg_me">%1$s (tú)</string>
     <string name="preg_without_team">Sin equipo todavía</string>
-    <string name="preg_close">Cerrar</string>
     <string name="preg_done_pending">Hemos enviado un enlace a %1$s.\nÁbrelo para confirmar tu inscripción.\nSi no ves el email, mira en la carpeta de spam.</string>
     <string name="preg_done_place">Ya estás inscrito, con la plaza %1$d.\nTe hemos enviado un email con el enlace para gestionar tu inscripción.</string>
     <string name="preg_done_waiting">Las plazas están completas.\nEres el número %1$d de la lista de espera. Cuando queda una plaza libre, pasa enseguida al primero de la lista, y te llega un correo.</string>
@@ -336,7 +335,6 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="summary_share_error">No se pudo compartir la imagen.</string>
     <string name="ranking_now">Ahora</string>
     <string name="ranking_share_title">Compartir la clasificación</string>
-    <string name="ranking_close">Cerrar</string>
     <string name="ranking_title_now">Clasificación actual</string>
     <string name="ranking_title_after_round">Clasificación tras la ronda %1$d</string>
 
@@ -350,7 +348,6 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="apps_soon">Próximamente</string>
     <string name="apps_notice_title">Apps de MTS</string>
     <string name="apps_notice_later">Más tarde las encontrarás en el menú Más, en Descargar la app.</string>
-    <string name="apps_notice_close">Cerrar</string>
     <string name="apps_notice_never">No volver a mostrar</string>
     <string name="ranking_hidden_title">Clasificación oculta hasta la entrega de premios</string>
     <string name="ranking_hidden_message">La organización mantiene los resultados en secreto y los revelará en la entrega de premios.</string>

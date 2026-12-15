@@ -32,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.ErrorLogCursor
 import com.etologic.mahjongtournamentsuite.domain.model.ErrorReportEntry
 import com.etologic.mahjongtournamentsuite.domain.model.GlobalUserRole
 import com.etologic.mahjongtournamentsuite.domain.repository.AdminRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalAppLogo
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalCompactLayout
 import com.etologic.mahjongtournamentsuite.presentation.presenter.ErrorsPresenter
@@ -336,12 +337,12 @@ class ErrorsScreenUiTest {
     }
 
     @Test
-    fun theCloseButtonClosesTheDetail() = runComposeUiTest {
+    fun theCrossClosesTheDetail() = runComposeUiTest {
         show()
         onAllNodesWithText("WebFailure").onFirst().performClick()
         waitUntil(timeoutMillis = 5_000) { onAllNodesWithText("Copy stack trace").fetchSemanticsNodes().isNotEmpty() }
 
-        onNodeWithText("Close").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
 
         onAllNodesWithText("Copy stack trace").assertCountEquals(0)

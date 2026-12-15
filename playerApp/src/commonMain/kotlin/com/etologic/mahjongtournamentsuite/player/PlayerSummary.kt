@@ -40,11 +40,10 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryCard
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMaxWidth
 import com.etologic.mahjongtournamentsuite.presentation.components.ResultsSummaryMinWidth
@@ -60,7 +59,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_close
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_error
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_mine
@@ -173,7 +171,8 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
                 .fillMaxWidth().testTag(RESULTS_SHARE_DIALOG_TAG),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(title) },
+            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(title, onClose = onDismiss) },
             text = {
                 ScrollableColumnWithScrollbar(scroll, Modifier.fillMaxWidth(), inDialog = true) {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -210,7 +209,6 @@ private fun ResultsShareDialog(view: PlayerTournamentView, slotId: Int, emaId: S
                             Spacer(Modifier.width(MtsTheme.spacing.sm))
                             ButtonText(shareTitle)
                         }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.ranking_close)) }
                     }
                 }
             },

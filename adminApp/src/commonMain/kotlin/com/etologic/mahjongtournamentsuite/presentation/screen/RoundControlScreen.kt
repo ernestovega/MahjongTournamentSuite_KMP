@@ -72,6 +72,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
@@ -81,11 +82,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -105,7 +106,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.enter_remaining_time_in_minutes
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
@@ -900,9 +900,10 @@ private fun TablesDialog(roundId: Int, onDismiss: () -> Unit, content: @Composab
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            MtsDialogTitleWithInfo(
+            ClosableDialogTitle(
                 stringResource(Res.string.round_control_tables_dialog_title, roundId),
-                stringResource(Res.string.round_control_tables_help),
+                onClose = onDismiss,
+                info = stringResource(Res.string.round_control_tables_help),
             )
         },
         text = content,
@@ -910,10 +911,8 @@ private fun TablesDialog(roundId: Int, onDismiss: () -> Unit, content: @Composab
         // segments of each table keep their words whole (the platform width broke "Geschlossen"). Material caps it at 560 dp.
         modifier = Modifier.padding(horizontal = MtsTheme.spacing.md).testTag("round_control_tables_dialog"),
         properties = DialogProperties(usePlatformDefaultWidth = false),
-        confirmButton = {
-            // Centered, like the buttons of every dialog (Ernesto, 2026-12-01).
-            MtsDialogButtons { FocusedButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.close)) } }
-        },
+        // The cross of the title closes it: the list scrolls to the bottom edge (Ernesto, 2026-12-15).
+        confirmButton = NoDialogButtons,
     )
 }
 
