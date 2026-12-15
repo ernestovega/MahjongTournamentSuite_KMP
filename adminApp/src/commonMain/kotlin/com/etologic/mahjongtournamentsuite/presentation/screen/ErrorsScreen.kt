@@ -88,6 +88,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.code
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -610,7 +611,7 @@ private fun ErrorGroupDialog(
             // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
             title = {
                 ClosableDialogTitle(onClose = onDismiss, focusRequester = closeFocus) {
-                    Text(group?.errorType.orEmpty(), Modifier.fillMaxWidth(), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    Text(group?.errorType.orEmpty(), Modifier.fillMaxWidth(), style = LocalTextStyle.current.holdingTitle(), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
             },
             text = {

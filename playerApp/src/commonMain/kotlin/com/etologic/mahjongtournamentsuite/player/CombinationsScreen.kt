@@ -1,16 +1,5 @@
 package com.etologic.mahjongtournamentsuite.player
 
-import androidx.compose.material3.AlertDialogDefaults
-import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
-import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
-import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
-import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
-import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -40,6 +29,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.filled.UnfoldMore
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,15 +55,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
+import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
+import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
+import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollArea
 import com.etologic.mahjongtournamentsuite.presentation.components.HideOnScrollTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.LazyColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
-import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
+import com.etologic.mahjongtournamentsuite.presentation.components.ShowTabsAtTop
+import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
+import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogVerticalScroll
 import com.etologic.mahjongtournamentsuite.presentation.components.entrance
 import com.etologic.mahjongtournamentsuite.presentation.components.horizontalScrollWithIndicators
@@ -81,6 +81,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.allStringResources
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_credits
@@ -583,7 +584,8 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                         Text(
                             stringResource(combination.name),
                             Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.headlineSmall,
+                            // Like every title, it grows with the letters only a little (Ernesto, 15-dic-2026).
+                            style = MaterialTheme.typography.headlineSmall.holdingTitle(),
                             textAlign = TextAlign.Center,
                         )
                     }

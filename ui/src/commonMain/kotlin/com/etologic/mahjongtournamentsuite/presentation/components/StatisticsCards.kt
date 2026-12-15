@@ -42,11 +42,10 @@ import com.etologic.mahjongtournamentsuite.domain.model.RivalWeights
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.holdingBigText
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
-import kotlin.math.max
-import kotlin.math.roundToInt
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.card_fold
 import mahjongtournamentsuite.ui.generated.resources.card_unfold
@@ -81,6 +80,8 @@ import mahjongtournamentsuite.ui.generated.resources.stats_records
 import mahjongtournamentsuite.ui.generated.resources.stats_standing
 import mahjongtournamentsuite.ui.generated.resources.stats_totals
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * The place, the points and the score of a player, or of a team, in one tournament. With [places], the place at the
@@ -191,6 +192,9 @@ internal fun CardTitle(
     style: TextStyle = MaterialTheme.typography.headlineMedium,
     bottomGap: Dp = 12.dp,
 ) {
+    // A title grows with the letters only to a quarter more than the body text, so at 200 % it does not take the
+    // screen (Ernesto, 15-dic-2026: a limit for every title).
+    val style = style.holdingTitle()
     Row(
         modifier.fillMaxWidth().padding(bottom = bottomGap),
         horizontalArrangement = Arrangement.Center,

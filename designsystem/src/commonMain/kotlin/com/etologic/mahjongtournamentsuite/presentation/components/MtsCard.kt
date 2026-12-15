@@ -27,7 +27,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
@@ -133,13 +132,12 @@ object MtsCardDefaults {
 
     /**
      * The face of a statistics card: [com.etologic.mahjongtournamentsuite.presentation.theme.MtsColors.statCard] in the
-     * dark theme, darker than the page so the edge of its tile shows (Ernesto, 2026-12-15); the grey of before in light.
+     * dark theme, darker than the page so the edge of its tile shows (Ernesto, 2026-12-15); in light the white of every
+     * tile card, never grey (Ernesto, 2026-12-15).
      */
     @Composable
     @ReadOnlyComposable
-    fun statCardColor(): Color = MtsTheme.colors.statCard.takeOrElse {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f).compositeOver(MaterialTheme.colorScheme.surface)
-    }
+    fun statCardColor(): Color = MtsTheme.colors.statCard.takeOrElse { containerColor(MtsCardStyle.Raised) }
 
     /**
      * A box inside a card (a figure with its label, a [MtsCardStyle.Tile]): [light] in light mode, and in dark mode a

@@ -28,6 +28,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
@@ -116,7 +117,8 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         Modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.headlineMedium,
+        // Like the titles of the cards, it grows with the letters only a little (Ernesto, 15-dic-2026).
+        style = MaterialTheme.typography.headlineMedium.holdingTitle(),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
     )
