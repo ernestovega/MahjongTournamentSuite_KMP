@@ -286,7 +286,6 @@
     <string name="preg_title_waiting">Waiting list (%1$d)</string>
     <string name="preg_me">%1$s (you)</string>
     <string name="preg_without_team">No team yet</string>
-    <string name="preg_close">Close</string>
     <string name="preg_done_pending">We sent a link to %1$s.\nOpen it to confirm your registration.\nIf you don't see the email, look in the spam folder.</string>
     <string name="preg_done_place">You are registered, with place %1$d.\nWe sent you an email with the link to manage your registration.</string>
     <string name="preg_done_waiting">The places are full.\nYou are number %1$d on the waiting list. When a place frees up, it goes to the first of the list at once, and you get an email.</string>
@@ -331,29 +330,24 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="tab_results">Results</string>
     <string name="tab_my_results">My results</string>
     <string name="summary_share">Share</string>
+    <string name="summary_share_mine">Share my results</string>
+    <string name="summary_share_results">Share results</string>
     <string name="summary_share_error">The image could not be shared.</string>
     <string name="ranking_now">Now</string>
     <string name="ranking_share_title">Share the ranking</string>
-    <string name="ranking_close">Close</string>
     <string name="ranking_title_now">Current ranking</string>
     <string name="ranking_title_after_round">Ranking after round %1$d</string>
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Get the app</string>
-    <string name="apps_ios">iPhone and iPad</string>
-    <string name="apps_android_detail">Google Play</string>
-    <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Windows 10 and 11</string>
-    <string name="apps_linux_detail">Debian and Ubuntu</string>
     <string name="apps_version">version %1$s</string>
     <string name="apps_download">Download</string>
     <string name="apps_go_to_store">Go to %1$s</string>
     <string name="apps_soon">Coming soon</string>
     <string name="apps_notice_title">MTS apps</string>
     <string name="apps_notice_later">You can find them later in the More menu, under Get the app.</string>
-    <string name="apps_notice_close">Close</string>
     <string name="apps_notice_never">Don't show again</string>
     <string name="ranking_hidden_title">Ranking hidden until the prize giving</string>
     <string name="ranking_hidden_message">The organizer keeps the results secret and will reveal them at the prize giving.</string>
@@ -386,8 +380,7 @@ But one email can have only one account in the app: whoever wants their own acco
     <string name="me_table_now">Your table now</string>
     <string name="me_table_next">Your next table</string>
     <string name="me_team">Your team</string>
-    <string name="me_see_ranking">See ranking</string>
-    <string name="me_tables_and_stats">Your tables and statistics</string>
+    <string name="me_tables_and_stats">See all your stats</string>
     <string name="me_not_drawn">You will see your table here when the tables of the round are drawn.</string>
     <string name="ranking_kind_label">Ranking</string>
     <string name="ranking_search">Find a player</string>

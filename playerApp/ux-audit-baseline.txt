@@ -7,7 +7,7 @@ components/tournament-standings-tooltip/phone-light-font200: "Mar 7, 2026 - Mar 
 components/tournament-standings-tooltip/phone-light-font200: "Paris Classic 2026" (text squeezed)
 components/tournament-standings/phone-light-font200: "Mar 7, 2026 - Mar 8, 2026" (text squeezed)
 components/tournament-standings/phone-light-font200: "Paris Classic 2026" (text squeezed)
-dialogs/apps-notice/phone-light-font200: "Go to Google Play" | "iPhone and iPad" (separator not centred)
+dialogs/apps-notice/phone-light-font200: "Go to Google Play" | "iOS" (separator not centred)
 seats-dialog/phone-light-font150: "CLAIRE DUBOIS" | "East" (separator not centred)
 seats-dialog/phone-light-font150: "Change the seats" | "Hands" (separator not centred)
 sign-in/desktop-light: "Show password" (no Tab)

@@ -42,6 +42,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
@@ -82,7 +83,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_confirm
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_message
 import mahjongtournamentsuite.playerapp.generated.resources.preg_cancel_title
 import mahjongtournamentsuite.playerapp.generated.resources.preg_captain
-import mahjongtournamentsuite.playerapp.generated.resources.preg_close
 import mahjongtournamentsuite.playerapp.generated.resources.preg_create_team
 import mahjongtournamentsuite.playerapp.generated.resources.preg_edit
 import mahjongtournamentsuite.playerapp.generated.resources.preg_ema_number_field
@@ -159,7 +159,14 @@ internal fun ManageRegistrationDialog(
     TrackedDialog("ManageRegistration") {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.preg_manage_title), subtitle = "${own.name} · ${if (own.emaPending) stringResource(Res.string.preg_ema_pending) else own.emaId}") },
+            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+            title = {
+                ClosableDialogTitle(
+                    stringResource(Res.string.preg_manage_title),
+                    onClose = onDismiss,
+                    subtitle = "${own.name} · ${if (own.emaPending) stringResource(Res.string.preg_ema_pending) else own.emaId}",
+                )
+            },
             text = {
                 Column(Modifier.dialogVerticalScroll(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -258,7 +265,6 @@ internal fun ManageRegistrationDialog(
                             },
                             modifier = Modifier.testTag("registration-save"),
                         ) { ButtonText(stringResource(Res.string.preg_save)) }
-                        TextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.preg_close)) }
                         if (!afterDraw) {
                             OutlinedButton(
                                 onClick = { confirmCancel = true },

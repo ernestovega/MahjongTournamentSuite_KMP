@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AdminSearchFi
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.EmaPlayerSearchField
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
@@ -95,7 +95,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.assign_tournaments
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
 import mahjongtournamentsuite.adminapp.generated.resources.change
 import mahjongtournamentsuite.adminapp.generated.resources.clear_all
-import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.confirm_email
 import mahjongtournamentsuite.adminapp.generated.resources.create
 import mahjongtournamentsuite.adminapp.generated.resources.delete
@@ -569,7 +568,6 @@ private fun TournamentAssignmentsDialog(
     var showSelectedOnly by remember { mutableStateOf(false) }
     val listState = rememberScrollState()
     val searchFocus = remember { FocusRequester() }
-    val closeFocus = remember { FocusRequester() }
     val filteredTournaments = tournaments.filter { tournament ->
         (!showSelectedOnly || assignments[tournament.id] == true) &&
             tournament.name.matchesSearch(searchText)
@@ -585,17 +583,12 @@ private fun TournamentAssignmentsDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             modifier = Modifier.appFocusGroup(),
-            title = { MtsDialogTitle(stringResource(Res.string.assign_tournaments)) },
+            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(Res.string.assign_tournaments), onClose = onDismiss, enabled = enabled) },
             text = {
                 // The buttons go at the end of the list, inside its scroll (Ernesto, 29-nov-2026).
                 val buttons: @Composable () -> Unit = {
                     MtsDialogScrollButtons {
-                        FocusedButton(
-                            onClick = onDismiss,
-                            enabled = enabled,
-                            focusRequester = closeFocus,
-                            buttonModifier = Modifier.focusProperties { next = searchFocus },
-                        ) { ButtonText(stringResource(Res.string.close)) }
                         FocusedTextButton(
                             onClick = {
                                 filteredTournaments.forEach { onAssignmentChange(it.id, true) }
@@ -616,7 +609,7 @@ private fun TournamentAssignmentsDialog(
                         onValueChange = { searchText = it },
                         modifier = Modifier
                             .fillMaxWidth(),
-                        fieldModifier = Modifier.focusRequester(searchFocus).focusProperties { previous = closeFocus },
+                        fieldModifier = Modifier.focusRequester(searchFocus),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),

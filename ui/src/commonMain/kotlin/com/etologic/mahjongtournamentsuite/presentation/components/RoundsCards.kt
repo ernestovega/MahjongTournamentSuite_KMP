@@ -92,27 +92,41 @@ private fun RoundsCardFrame(
     modifier: Modifier,
     /** The explanation of the card, in the info icon of its title. */
     info: String? = null,
+    /**
+     * The views that end with a chart. A chart ends right at its last label, while a text keeps the room of its line
+     * under it, so the chart gets that room too: the line between two views has the same space above and below it.
+     */
+    endsWithChart: Set<RoundView> = emptySet(),
     content: @Composable (RoundView) -> Unit,
 ) {
     val section = @Composable { view: RoundView ->
         Column(Modifier.fillMaxWidth().testTag(roundViewTag(view)), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-            Text(stringResource(view.title), style = MaterialTheme.typography.titleSmall.emphasized(), color = MtsTheme.colors.link)
-            content(view)
+            // The title in the middle of a line, which also parts the views (Ernesto, 15-dic-2026).
+            MtsTitledDivider(Modifier.padding(vertical = MtsTheme.spacing.sm)) {
+                // In capitals, so they stand apart from the titles of the charts inside, such as "Win rate" (Ernesto, 15-dic-2026).
+                Text(
+                    stringResource(view.title).uppercase(),
+                    style = MaterialTheme.typography.titleSmall.emphasized(),
+                    color = MtsTheme.colors.link,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            // A Column, not a Box: a view such as Hands is several children one under the other.
+            Column(Modifier.padding(bottom = if (view in endsWithChart) MtsTheme.spacing.xs else 0.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
+                content(view)
+            }
         }
     }
     StatCard(stringResource(Res.string.rounds_title), modifier, info = info) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= TwoColumnsWidth) {
                 // On a wide screen the views share the width in columns, so the charts do not stretch.
-                StaggeredColumns(minColumnWidth = SectionMinWidth, spacing = MtsTheme.spacing.xl) {
+                StaggeredColumns(minColumnWidth = SectionMinWidth, spacing = ColumnsGap, rowSpacing = MtsTheme.spacing.xl) {
                     views.forEach { section(it) }
                 }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                    views.forEachIndexed { index, view ->
-                        if (index > 0) MtsDivider(Modifier.padding(vertical = MtsTheme.spacing.xs), color = MaterialTheme.colorScheme.outlineVariant)
-                        section(view)
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.lg)) {
+                    views.forEach { section(it) }
                 }
             }
         }
@@ -163,9 +177,9 @@ private fun SkillCharts(
     endAt: Int = names.lastIndex,
 ) {
     val color = MaterialTheme.colorScheme.primary
-    // Each title sits right over its chart, and the charts keep a wider gap between them, so a title reads with its own
-    // chart and not with the one above (Ernesto, 15-dic-2026).
-    Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xl)) {
+    // A line without a diamond between the charts, so they do not run into each other and each title reads with its own
+    // chart (Ernesto, 15-dic-2026: no sub-cards).
+    MtsDividedColumn(spacing = MtsTheme.spacing.xxxl) {
         lines.forEachIndexed { index, (title, cumulative, single) ->
             val total = names.indices.map(cumulative)
             val alone = names.indices.map(single)
@@ -307,7 +321,7 @@ fun PlayerRoundsCard(
     val views = listOfNotNull(RoundView.PLACE.takeIf { !places.isNullOrEmpty() }, RoundView.POINTS, RoundView.SKILLS, RoundView.HANDS)
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
-    RoundsCardFrame(views, modifier) { view ->
+    RoundsCardFrame(views, modifier, endsWithChart = setOf(RoundView.PLACE, RoundView.POINTS, RoundView.SKILLS)) { view ->
         when (view) {
             RoundView.PLACE -> PlaceView(names, rounds.map { it.roundId }, places.orEmpty(), playerCount, rounds.map { round -> round.round.totalPoints.takeIf { !round.isEmpty } }, selected) { selected = it }
             RoundView.POINTS -> {
@@ -400,8 +414,10 @@ private fun PlayerHandsView(
         )
         return
     }
+    // A bit more room over and under the title of the round, between the rings and the legend (Ernesto, 15-dic-2026).
     Text(
         stringResource(Res.string.rounds_hands_of_round, round.roundId, s.handsPlayed),
+        Modifier.padding(vertical = MtsTheme.spacing.sm),
         style = MaterialTheme.typography.labelLarge.emphasized(),
     )
     val memberParts = members.map { (name, memberRounds) -> name to memberRounds.getOrNull(selected)?.round?.let { parts(it) } }
@@ -419,8 +435,11 @@ private fun PlayerHandsView(
 /** The narrowest column of a view of a card. */
 private val SectionMinWidth = 340.dp
 
+/** The room between the columns of a wide screen, so the lines of their titles do not run into each other (Ernesto, 15-dic-2026). */
+private val ColumnsGap = 48.dp
+
 /** From this width a card puts its views in two columns or more. */
-private val TwoColumnsWidth = SectionMinWidth * 2 + 24.dp
+private val TwoColumnsWidth = SectionMinWidth * 2 + ColumnsGap
 
 /** The charts of a team are taller, so their tooltips with a line for each player leave the bars in sight. */
 private val TeamChartHeight = 240.dp
@@ -444,7 +463,7 @@ fun TeamRoundsCard(
     var selected by remember(rounds.size) { mutableStateOf(lastPlayed(rounds)) }
     val names = roundNames(rounds.map { it.roundId })
     val colors = MtsTheme.colors.teamMembers
-    RoundsCardFrame(views, modifier, info) { view ->
+    RoundsCardFrame(views, modifier, info, endsWithChart = setOf(RoundView.SKILLS)) { view ->
         when (view) {
             RoundView.PLACE -> {
                 val pointsLines = members.map { (name, memberRounds) ->

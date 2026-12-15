@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -210,40 +211,46 @@ fun TournamentScreen(navController: NavHostController, tournamentId: String, myT
                     }
                 }
                 // The rows and cards of a tab enter when the tab opens.
-                EntranceScope(key = shownTab) {
-                    Column(
-                        Modifier.weight(1f).align(Alignment.CenterHorizontally).hideOnScroll(hideOnScroll)
-                            .widthIn(max = TournamentColumnWidth).fillMaxWidth(),
-                    ) {
-                        MessageDialog(message)
-                        val open: (PlayerTable) -> Unit = { navController.navigate(TableRoute(tournamentId, it.roundId, it.tableId)) }
-                        when (shownTab) {
-                            MainTab.ME -> MeTab(
-                                view = view,
-                                onOpenTable = open,
-                                onOpenRanking = { tab = MainTab.RANKING },
-                                onOpenTeam = ::openTeam,
-                                onOpenPlayer = ::openPlayer,
-                            )
-                            // All the tables, the round in play at the top. The own seat is green in its table.
-                            MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
-                            MainTab.RANKING -> RankingTab(view, onPlayerClick = ::openPlayer, onTeamClick = ::openTeam)
-                            MainTab.PLAYERS -> RegistrationsTab(
-                                view.tournament,
-                                onSignIn = { navController.navigate(SignInRoute()) },
-                                request = registrationRequest,
-                                onRequestHandled = { registrationRequest = null },
-                            )
-                            else -> TournamentInfoTab(
-                                view,
-                                onOpenStatistics = { navController.navigate(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)) },
-                                onOpenRegistration = { request ->
-                                    registrationRequest = request
-                                    tab = MainTab.PLAYERS
-                                },
-                            )
+                // The rounds of the player in one table, to share, from a floating button on Me (Ernesto, 15-dic-2026).
+                val shareSlot = view.mySlotId?.takeIf { shownTab == MainTab.ME && view.hasResultsOf(it) }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    ShareResultsFabClearance(shareSlot != null) {
+                        EntranceScope(key = shownTab) {
+                            Column(
+                                Modifier.fillMaxHeight().align(Alignment.TopCenter).hideOnScroll(hideOnScroll)
+                                    .widthIn(max = TournamentColumnWidth).fillMaxWidth(),
+                            ) {
+                                MessageDialog(message)
+                                val open: (PlayerTable) -> Unit = { navController.navigate(TableRoute(tournamentId, it.roundId, it.tableId)) }
+                                when (shownTab) {
+                                    MainTab.ME -> MeTab(
+                                        view = view,
+                                        onOpenTable = open,
+                                        onOpenTeam = ::openTeam,
+                                        onOpenPlayer = ::openPlayer,
+                                    )
+                                    // All the tables, the round in play at the top. The own seat is green in its table.
+                                    MainTab.TABLES -> TableList(view, view.tables, stringResource(Res.string.tables_all_empty), open, filterName = "all", startAtCurrentRound = true)
+                                    MainTab.RANKING -> RankingTab(view, onPlayerClick = ::openPlayer, onTeamClick = ::openTeam)
+                                    MainTab.PLAYERS -> RegistrationsTab(
+                                        view.tournament,
+                                        onSignIn = { navController.navigate(SignInRoute()) },
+                                        request = registrationRequest,
+                                        onRequestHandled = { registrationRequest = null },
+                                    )
+                                    else -> TournamentInfoTab(
+                                        view,
+                                        onOpenStatistics = { navController.navigate(StatisticsRoute(StatisticsScope.TOURNAMENT.name, tournamentId = tournamentId)) },
+                                        onOpenRegistration = { request ->
+                                            registrationRequest = request
+                                            tab = MainTab.PLAYERS
+                                        },
+                                    )
+                                }
+                            }
                         }
                     }
+                    shareSlot?.let { ShareResultsFab(view, it, emaId = null, Modifier.align(Alignment.BottomEnd)) }
                 }
             }
         }

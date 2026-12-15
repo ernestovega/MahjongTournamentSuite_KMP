@@ -55,6 +55,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.UserProfile
 import com.etologic.mahjongtournamentsuite.domain.repository.AuthRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.PlayerRepository
 import com.etologic.mahjongtournamentsuite.domain.repository.RegistrationRepository
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.FOOD_SCOPE_ONLY_HERE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.FOOD_SCOPE_PROFILE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.FOOD_SCOPE_TAG
@@ -251,7 +252,7 @@ class RegistrationActionsUiTest {
         click("Leave the team", scroll = true)
         waitUntil(timeoutMillis = 5_000) { repository.calls.size == 5 }
         assertEquals(listOf("food:Vegan:true", "rename:Tigers", "remove:10990002", "add:10990005", "leave"), repository.calls)
-        click("Close")
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
     }
 
     @Test

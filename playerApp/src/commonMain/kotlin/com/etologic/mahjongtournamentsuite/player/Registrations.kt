@@ -63,17 +63,18 @@ import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryLink
 import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CountryFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotion
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerPhoto
 import com.etologic.mahjongtournamentsuite.presentation.components.ProvidePullToRefresh
 import com.etologic.mahjongtournamentsuite.presentation.components.PullToRefresh
@@ -96,7 +97,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.preg_account_without_ema
-import mahjongtournamentsuite.playerapp.generated.resources.preg_close
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closed_detail
 import mahjongtournamentsuite.playerapp.generated.resources.preg_closes_label
@@ -228,8 +228,10 @@ internal fun RegistrationsTab(
         TrackedDialog("RegistrationDone") {
             AlertDialog(
                 onDismissRequest = { done = null },
+                // Only the cross in its corner closes it, with no Close button (Ernesto, 2026-12-15).
+                title = { ClosableDialogTitle(onClose = { done = null }) },
                 text = { MtsDialogText(message.asString()) },
-                confirmButton = { MtsDialogButtons { TextButton(onClick = { done = null }) { ButtonText(stringResource(Res.string.preg_close)) } } },
+                confirmButton = NoDialogButtons,
             )
         }
     }

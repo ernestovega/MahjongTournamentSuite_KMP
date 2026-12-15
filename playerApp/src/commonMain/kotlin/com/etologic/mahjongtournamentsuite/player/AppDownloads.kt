@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +28,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -48,6 +52,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
 import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton
@@ -64,7 +69,6 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -72,22 +76,16 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.apps_android_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_download
 import mahjongtournamentsuite.playerapp.generated.resources.apps_go_to_store
-import mahjongtournamentsuite.playerapp.generated.resources.apps_ios
-import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_soon
 import mahjongtournamentsuite.playerapp.generated.resources.apps_title
 import mahjongtournamentsuite.playerapp.generated.resources.apps_version
-import mahjongtournamentsuite.playerapp.generated.resources.apps_windows_detail
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_android
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_apple
 import mahjongtournamentsuite.playerapp.generated.resources.ic_platform_iphone
@@ -292,24 +290,22 @@ private val AppPlatform.icon: DrawableResource
         AppPlatform.LINUX -> Res.drawable.ic_platform_linux
     }
 
-/** The names of the systems are brands: the same in every language, except iPhone and iPad. */
-@Composable
+/** The names of the systems are brands: the same in every language. */
 private fun AppPlatform.title(): String = when (this) {
     AppPlatform.ANDROID -> "Android"
-    AppPlatform.IOS -> stringResource(Res.string.apps_ios)
+    // «iOS», not «iPhone and iPad», so it fits in one line (Ernesto, 15-dic-2026).
+    AppPlatform.IOS -> "iOS"
     AppPlatform.MACOS -> "Mac"
     AppPlatform.WINDOWS -> "Windows"
     AppPlatform.LINUX -> "Linux"
 }
 
-private val AppPlatform.detail: StringResource
-    get() = when (this) {
-        AppPlatform.ANDROID -> Res.string.apps_android_detail
-        AppPlatform.IOS -> Res.string.apps_ios_detail
-        AppPlatform.MACOS -> Res.string.apps_mac_detail
-        AppPlatform.WINDOWS -> Res.string.apps_windows_detail
-        AppPlatform.LINUX -> Res.string.apps_linux_detail
-    }
+/**
+ * The line under the name of an app: only the Mac has one, Apple Silicon (and Intel for its second download), to tell
+ * them apart. The others show only their name (Ernesto, 15-dic-2026: simpler).
+ */
+private val AppPlatform.detail: StringResource?
+    get() = if (this == AppPlatform.MACOS) Res.string.apps_mac_detail else null
 
 /**
  * The store of an app, or null for an installer that the web downloads. The Mac goes here too once it is on the
@@ -330,7 +326,7 @@ private fun AppPlatform.buttonText(): String = store?.let { stringResource(Res.s
  * One download of an app: the line that says which one it is, where its button goes (null: "Coming soon") and, once
  * it is out, its published version, which goes over the button (Ernesto, 30-nov-2026).
  */
-private class AppOption(val detail: String, url: String?, val buttonText: String, version: String?) {
+private class AppOption(val detail: String?, url: String?, val buttonText: String, version: String?) {
     val url: String? = url
     val version: String? = version?.takeIf { url != null }
 }
@@ -342,7 +338,7 @@ private class AppOption(val detail: String, url: String?, val buttonText: String
 @Composable
 private fun AppPlatform.options(version: String?, macIntelUrl: String?): List<AppOption> {
     val url = AppDownloads.url(this)
-    val main = AppOption(stringResource(detail), url, buttonText(), version)
+    val main = AppOption(detail?.let { stringResource(it) }, url, buttonText(), version)
     if (this != AppPlatform.MACOS) return listOf(main)
     return listOf(main, AppOption(stringResource(Res.string.apps_mac_intel_detail), macIntelUrl, buttonText(), version))
 }
@@ -369,6 +365,7 @@ private fun FeaturedButton(
 /** The published version of a download, small, over its button. Nothing while it is not known. */
 @Composable
 private fun AppVersion(option: AppOption) {
+    if (LocalVersionsAsSubtitle.current) return
     val version = option.version ?: return
     // A tap copies the version (Ernesto, 2026-12-01).
     CopyableText(
@@ -410,13 +407,15 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
         Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         platform.options(version, macIntelUrl).forEachIndexed { index, option ->
-            Text(
-                option.detail,
-                modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.md else 0.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            option.detail?.let {
+                Text(
+                    it,
+                    modifier = Modifier.padding(top = if (index > 0) MtsTheme.spacing.md else 0.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Box(Modifier.padding(top = MtsTheme.spacing.sm)) { FeaturedButton(option, onOpen) }
         }
     }
@@ -436,12 +435,11 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
             Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+            // Only the name (the Mac has a line over each of its buttons), and its version under it when the apps have
+            // different ones.
             Column {
                 Text(platform.title(), style = MaterialTheme.typography.titleLarge)
-                // One download: its line beside the icon. More (the Mac): each line over its own button.
-                if (options.size == 1) {
-                    Text(options[0].detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                if (LocalVersionsAsSubtitle.current) version?.takeIf { AppDownloads.url(platform) != null }?.let { VersionSubtitle(it) }
             }
         }
         if (options.size > 1 && LocalAppsInTwoColumns.current) {
@@ -505,7 +503,7 @@ private fun HalvesOrStack(modifier: Modifier, spacing: Dp, content: @Composable 
 @Composable
 private fun OptionDetail(option: AppOption, modifier: Modifier = Modifier) {
     Text(
-        option.detail,
+        option.detail.orEmpty(),
         modifier = modifier,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -517,10 +515,13 @@ private fun OptionDetail(option: AppOption, modifier: Modifier = Modifier) {
 private val LocalCompactApps = staticCompositionLocalOf { false }
 
 /**
- * True when the notice of the apps puts them two per row ([AppTileGrid]) and the Macs side by side: its width has room
+ * True when the notice of the apps puts them two per row ([AppTiles]) and the Macs side by side: its width has room
  * for two at the size of the text ([TWO_COLUMNS_MIN_WIDTH] each). A phone at 100 % and a computer up to 200 % have it.
  */
 private val LocalAppsInTwoColumns = staticCompositionLocalOf { false }
+
+/** True in the notice of the apps when they have different versions: each one goes under the name of its app. */
+private val LocalVersionsAsSubtitle = staticCompositionLocalOf { false }
 
 /** The width of one column of [LocalAppsInTwoColumns] at 100 %, which grows with the text. */
 private val TWO_COLUMNS_MIN_WIDTH = 120.dp
@@ -536,12 +537,13 @@ private fun AppTile(
     option: AppOption,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
-    /** True for half a row (the Macs): less padding around the icon and the text, so they fit on a phone. */
+    /** True for half a row: less padding around the icon and the text, so they fit on a phone. */
     narrow: Boolean = false,
 ) {
     val url = option.url
+    val asSubtitle = LocalVersionsAsSubtitle.current
     Column(modifier = modifier.entrance(), horizontalAlignment = Alignment.CenterHorizontally) {
-        option.version?.let {
+        option.version?.takeIf { !asSubtitle }?.let {
             CopyableText(
                 text = stringResource(Res.string.apps_version, it),
                 value = it,
@@ -554,15 +556,15 @@ private fun AppTile(
         OutlinedCard(
             onClick = { url?.let(onOpen) },
             enabled = url != null,
-            // Half a row: tall enough for a name in two lines, so both Macs keep the same height.
-            modifier = Modifier.fillMaxWidth().heightIn(min = if (narrow) 72.dp else 0.dp),
+            // Half a row: as tall as the other half, so both buttons of a row match.
+            modifier = Modifier.fillMaxWidth().then(if (narrow) Modifier.weight(1f) else Modifier),
             shape = ButtonDefaults.outlinedShape,
             // Like an outlined button: no fill, only the border, fainter while the app is not out.
             colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent),
             border = CardDefaults.outlinedCardBorder(enabled = url != null),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = if (narrow) 72.dp else 0.dp).padding(
+                modifier = Modifier.fillMaxWidth().then(if (narrow) Modifier.fillMaxHeight() else Modifier).padding(
                     horizontal = if (narrow) MtsTheme.spacing.sm else MtsTheme.spacing.lg,
                     vertical = MtsTheme.spacing.sm,
                 ),
@@ -580,11 +582,15 @@ private fun AppTile(
                 )
                 Column {
                     Text(platform.title(), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        option.detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else onSurface.copy(alpha = 0.24f),
-                    )
+                    // Plain text: the whole card is the button, a tap on the version also downloads.
+                    if (asSubtitle) option.version?.let { Text(versionShort(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    option.detail?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else onSurface.copy(alpha = 0.24f),
+                        )
+                    }
                 }
             }
         }
@@ -592,54 +598,41 @@ private fun AppTile(
 }
 
 /**
- * The other apps, one button per row. The two Macs share theirs (Ernesto, 1-dec-2026). In the notice of the apps they go
- * two per row ([AppTileGrid]), so it fits without a scroll (Ernesto, 15-dic-2026).
+ * The tile of an app among the others. The Mac has one tile for both of its downloads, which opens [MacDownloadDialog]
+ * to choose Apple Silicon or Intel (Ernesto, 15-dic-2026: four buttons, all alike, with no line under their names).
  */
 @Composable
-private fun AppTiles(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    if (LocalCompactApps.current && LocalAppsInTwoColumns.current) {
-        AppTileGrid(platforms, versions, macIntelUrl, onOpen)
-        return
-    }
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
-    ) {
-        platforms.forEach { platform ->
-            val options = platform.options(versions[platform], macIntelUrl)
-            if (options.size > 1 && bigLetters()) {
-                // With big letters half a row breaks "Silicon" in two: the Macs go one under the other (UX review, 14-dic-2026).
-                options.forEach { option -> AppTile(platform, option, onOpen) }
-            } else if (options.size > 1) {
-                // The buttons at the same height, also when only one of them has a version over it.
-                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalAlignment = Alignment.Bottom) {
-                    options.forEach { option -> AppTile(platform, option, onOpen, Modifier.weight(1f), narrow = true) }
-                }
-            } else {
-                options.forEach { option -> AppTile(platform, option, onOpen) }
-            }
-        }
-    }
+private fun AppPlatform.tileOption(version: String?, macIntelUrl: String?): AppOption {
+    val url = AppDownloads.url(this) ?: macIntelUrl.takeIf { this == AppPlatform.MACOS }
+    return AppOption(null, url, buttonText(), version)
 }
 
 /**
- * The other apps of the notice two per row, as the two Macs: half a row each, in their order. The Macs keep their row
- * together; an app left alone at the end takes the whole row. Without room for two they go one per row ([AppTiles]).
+ * The other apps, one button per row. In the notice of the apps they go two per row ([AppTiles]), so it fits without a
+ * scroll (Ernesto, 15-dic-2026). [onMac] opens the choice of the Mac.
  */
 @Composable
-private fun AppTileGrid(platforms: List<AppPlatform>, versions: Map<AppPlatform, String>, macIntelUrl: String?, onOpen: (String) -> Unit) {
-    val rows = appTileRows(platforms.map { platform -> platform.options(versions[platform], macIntelUrl).map { platform to it } })
+private fun AppTiles(
+    platforms: List<AppPlatform>,
+    versions: Map<AppPlatform, String>,
+    macIntelUrl: String?,
+    onOpen: (String) -> Unit,
+    onMac: () -> Unit,
+) {
+    val tiles = platforms.map { platform -> platform to platform.tileOption(versions[platform], macIntelUrl) }
+    val open = { platform: AppPlatform -> if (platform == AppPlatform.MACOS) { _: String -> onMac() } else onOpen }
+    val twoPerRow = LocalCompactApps.current && LocalAppsInTwoColumns.current
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = MtsTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
     ) {
-        rows.forEach { row ->
+        tiles.chunked(if (twoPerRow) 2 else 1).forEach { row ->
             if (row.size == 1) {
-                AppTile(row[0].first, row[0].second, onOpen)
+                AppTile(row[0].first, row[0].second, open(row[0].first))
             } else {
-                // The buttons at the same height, also when only one of them has a version over it.
-                Row(horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md), verticalAlignment = Alignment.Bottom) {
-                    row.forEach { (platform, option) -> AppTile(platform, option, onOpen, Modifier.weight(1f), narrow = true) }
+                // Half a row each, both buttons as tall as the taller one.
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md)) {
+                    row.forEach { (platform, option) -> AppTile(platform, option, open(platform), Modifier.weight(1f).fillMaxHeight(), narrow = true) }
                 }
             }
         }
@@ -647,24 +640,39 @@ private fun AppTileGrid(platforms: List<AppPlatform>, versions: Map<AppPlatform,
 }
 
 /**
- * The rows of [AppTileGrid]: the downloads of an app with more than one (the Macs) share a row; the others pair up in
- * their order, and the last one alone takes a row.
+ * The choice of the Mac that its tile opens: Apple Silicon or Intel, each a button that downloads its DMG, and the cross
+ * that closes it. A download that is not out yet has its button disabled.
  */
-internal fun <T> appTileRows(apps: List<List<T>>): List<List<T>> {
-    val rows = mutableListOf<List<T>>()
-    var waiting: T? = null
-    apps.forEach { downloads ->
-        when {
-            downloads.size > 1 -> downloads.chunked(2).forEach { rows += it }
-            waiting == null -> waiting = downloads.firstOrNull()
-            else -> {
-                rows += listOf(waiting, downloads.first())
-                waiting = null
-            }
-        }
+@Composable
+private fun MacDownloadDialog(macIntelUrl: String?, onOpen: (String) -> Unit, onClose: () -> Unit) {
+    val options = listOf(
+        stringResource(Res.string.apps_mac_detail) to AppDownloads.url(AppPlatform.MACOS),
+        stringResource(Res.string.apps_mac_intel_detail) to macIntelUrl,
+    )
+    TrackedDialog("AppsMac") {
+        AlertDialog(
+            onDismissRequest = onClose,
+            title = { ClosableDialogTitle("Mac", onClose = onClose) },
+            text = {
+                ScrollableColumnWithScrollbar(
+                    inDialog = true,
+                    state = rememberScrollState(),
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(bottom = MtsDialogPadding),
+                ) {
+                    MtsDialogButtons {
+                        options.forEach { (text, url) ->
+                            // Both as wide as the big buttons of the apps.
+                            DebouncedButton(onClick = { url?.let(onOpen) }, modifier = Modifier.widthIn(min = 220.dp), enabled = url != null) {
+                                ButtonText(text)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = ButtonsInContent,
+        )
     }
-    waiting?.let { rows += listOf(it) }
-    return rows
 }
 
 /**
@@ -692,8 +700,17 @@ internal fun AppList(
     }
     val apps = LocalWebApps.current
     LaunchedEffect(apps) { apps?.loadVersionsOnce() }
-    // In the notice the versions go once under its title ([AppVersionsUnderTitle]), not over every button (Ernesto, 15-dic-2026).
-    val versions = if (LocalCompactApps.current) emptyMap() else apps?.versions.orEmpty()
+    // In the notice the versions do not go over the buttons (Ernesto, 15-dic-2026): one for all goes under its title
+    // ([AppVersionsUnderTitle]); different ones go under the name of each app ([LocalVersionsAsSubtitle]).
+    val published = apps?.versions.orEmpty()
+    val compactNotice = LocalCompactApps.current
+    val asSubtitle = compactNotice && versionGroups(published).size > 1
+    val versions = if (compactNotice && !asSubtitle) emptyMap() else published
+    CompositionLocalProvider(LocalVersionsAsSubtitle provides asSubtitle) { AppListContent(device, versions, macIntelUrl, ::open) }
+}
+
+@Composable
+private fun AppListContent(device: AppPlatform?, versions: Map<AppPlatform, String>, macIntelUrl: String?, open: (String) -> (String) -> Unit) {
     Column {
         if (device != null) {
             FeaturedApp(device, versions[device], macIntelUrl, onOpen = open(TelemetryAppsSpot.FEATURED))
@@ -704,7 +721,8 @@ internal fun AppList(
             // the notice the button keeps an empty band under its fill, so the line gets xs more below when the first
             // tile under starts with its border, and lg on each side when it starts with its version.
             val compact = LocalCompactApps.current
-            val versionUnder = firstTilesHaveVersion(device, versions, macIntelUrl, twoPerRow = compact && LocalAppsInTwoColumns.current)
+            val overButtons = if (LocalVersionsAsSubtitle.current) emptyMap() else versions
+            val versionUnder = firstTilesHaveVersion(device, overButtons, macIntelUrl, twoPerRow = compact && LocalAppsInTwoColumns.current)
             MtsSectionDivider(
                 Modifier.padding(
                     top = MtsTheme.spacing.lg + if (compact) 0.dp else MtsTheme.spacing.xs,
@@ -713,23 +731,32 @@ internal fun AppList(
             )
         }
         val openOther = open(TelemetryAppsSpot.OTHER)
-        AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther)
+        var macChoice by remember { mutableStateOf(false) }
+        AppTiles(appsInOrder(device).filter { it != device }, versions, macIntelUrl, onOpen = openOther, onMac = { macChoice = true })
+        if (macChoice) {
+            MacDownloadDialog(
+                macIntelUrl,
+                onOpen = { url ->
+                    macChoice = false
+                    openOther(url)
+                },
+                onClose = { macChoice = false },
+            )
+        }
     }
 }
 
 /**
  * True when a tile of the first row under the line has its version over it: the row starts with that text, not with the
- * border of a tile. [twoPerRow] follows [AppTileGrid]; one per row, the first download of the first app.
+ * border of a tile: the first two apps with [twoPerRow] ([AppTiles] in the notice), else the first one.
  */
-internal fun firstTilesHaveVersion(device: AppPlatform?, versions: Map<AppPlatform, String>, macIntelUrl: String?, twoPerRow: Boolean): Boolean {
-    val others = appsInOrder(device).filter { it != device }.map { platform ->
-        val version = versions[platform] != null
-        val urls = if (platform == AppPlatform.MACOS) listOf(AppDownloads.url(platform), macIntelUrl) else listOf(AppDownloads.url(platform))
-        urls.map { version && it != null }
+internal fun firstTilesHaveVersion(device: AppPlatform?, versions: Map<AppPlatform, String>, macIntelUrl: String?, twoPerRow: Boolean): Boolean = appsInOrder(device)
+    .filter { it != device }
+    .take(if (twoPerRow) 2 else 1)
+    .any { platform ->
+        val url = AppDownloads.url(platform) ?: macIntelUrl.takeIf { platform == AppPlatform.MACOS }
+        versions[platform] != null && url != null
     }
-    val firstRow = if (twoPerRow) appTileRows(others).firstOrNull() else others.firstOrNull()?.take(1)
-    return firstRow.orEmpty().any { it }
-}
 
 /**
  * The page of the apps: only the address `/download` opens it (the admin app links to it). "Get the app" of the More
@@ -767,7 +794,7 @@ fun AppsTopBarButton() {
     )
 }
 
-/** The dialog of the apps that "Get the app" opens, over every screen. Close closes it; it has no "Don't show again". */
+/** The dialog of the apps that "Get the app" opens, over every screen. Its cross closes it; it has no "Don't show again". */
 @Composable
 fun AppsDialog() {
     val apps = LocalWebApps.current ?: return
@@ -777,7 +804,7 @@ fun AppsDialog() {
 
 /**
  * The notice of the apps on the list of tournaments of the web: the apps, their links, and where to find them later.
- * Close hides it until the next visit, "Don't show again" for good. It waits for the notice of the AI translations.
+ * Its cross hides it until the next visit, "Don't show again" for good. It waits for the notice of the AI translations.
  */
 @Composable
 fun AppsNotice() {
@@ -787,38 +814,50 @@ fun AppsNotice() {
 }
 
 /**
- * The published versions under the title of the notice of the apps, once and not over every button (Ernesto,
- * 15-dic-2026): one line when every app has the same, else one line per version with the apps that have it, such as
- * "Android 1.0.725" and "Mac, Windows, Linux 1.0.692". A tap copies the version. Nothing while they are not known.
+ * The published version under the title of the notice of the apps when every app has the same one, once and not over
+ * every button (Ernesto, 15-dic-2026). With different ones each button has its own under its name
+ * ([LocalVersionsAsSubtitle]). A tap copies the version. Nothing while they are not known.
  */
 @Composable
 private fun AppVersionsUnderTitle(versions: Map<AppPlatform, String>) {
-    val groups = versionGroups(versions)
-    if (groups.isEmpty()) return
-    Column(Modifier.padding(top = MtsTheme.spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
-        groups.forEach { (version, platforms) ->
-            val text = if (groups.size == 1) {
-                stringResource(Res.string.apps_version, version)
-            } else {
-                platforms.map { it.title() }.joinToString(", ") + " " + version
-            }
-            CopyableText(
-                text = text,
-                value = version,
-                kind = CopiedValue.APP_VERSION,
-                style = MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.Center),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    val version = versionGroups(versions).singleOrNull()?.first ?: return
+    CopyableText(
+        text = stringResource(Res.string.apps_version, version),
+        value = version,
+        kind = CopiedValue.APP_VERSION,
+        modifier = Modifier.padding(top = MtsTheme.spacing.xs),
+        style = MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.Center),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
-/** The versions of [AppVersionsUnderTitle], each with its apps in the order of [AppPlatform]. */
-internal fun versionGroups(versions: Map<AppPlatform, String>): List<Pair<String, List<AppPlatform>>> = AppPlatform.entries.filter { versions[it] != null }.groupBy { versions.getValue(it) }.map { (version, platforms) -> version to platforms }
+/**
+ * The version of an app under its name, short ("v1.0.725") so it fits in half a row of a phone: in the notice when the
+ * apps have different ones.
+ */
+internal fun versionShort(version: String): String = "v$version"
+
+/** [versionShort] under the name of the app of the device in the notice. A tap copies it. */
+@Composable
+private fun VersionSubtitle(version: String) {
+    CopyableText(
+        text = versionShort(version),
+        value = version,
+        kind = CopiedValue.APP_VERSION,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** The different versions of the apps, each with its apps in the order of [AppPlatform]. */
+internal fun versionGroups(versions: Map<AppPlatform, String>): List<Pair<String, List<AppPlatform>>> = AppPlatform.entries
+    .filter { versions[it] != null }
+    .groupBy { versions.getValue(it) }
+    .map { (version, platforms) -> version to platforms }
 
 /**
  * The dialog of [AppsNotice] and of [AppsDialog]. [onClose] gets true for "Don't show again". [requested] is true when
- * "Get the app" opened it: then it has only Close, without "Don't show again" or where to find the apps later.
+ * "Get the app" opened it: then it has only its cross, without "Don't show again" or where to find the apps later.
  */
 @Composable
 internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, onClose: (forever: Boolean) -> Unit) {
@@ -833,10 +872,27 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
     TrackedDialog(if (requested) "Apps" else "AppsNotice") {
         AlertDialog(
             onDismissRequest = { close(false) },
+            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
             title = {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
-                    AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                Column(Modifier.fillMaxWidth()) {
+                    ClosableDialogTitle(onClose = { close(false) }) {
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
+                            AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                        }
+                    }
+                    // A line with its diamond under the title (Ernesto, 15-dic-2026). The space under it is the gap of the dialog and the top of the
+                    // app of the device, whose name sits lower without its version under it, and over it the title ends with
+                    // its letters or with the version under it: as SeparatorAudit measures it, these even it out.
+                    val published = LocalWebApps.current?.versions.orEmpty()
+                    val groups = versionGroups(published).size
+                    val nameWithVersion = device != null && groups > 1 && published[device] != null && AppDownloads.url(device) != null
+                    val extra = when {
+                        groups == 1 -> 0.dp
+                        nameWithVersion -> MtsTheme.spacing.xs
+                        else -> MtsTheme.spacing.sm
+                    }
+                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg + extra))
                 }
             },
             text = {
@@ -845,25 +901,22 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
                     state = rememberScrollState(),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp),
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                    // The padding of the dialog goes under the end, inside the scroll: its fading edge reaches the bottom edge.
+                    contentPadding = PaddingValues(bottom = MtsDialogPadding),
                 ) {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val twoColumns = maxWidth >= TWO_COLUMNS_MIN_WIDTH * 2 * LocalDensity.current.fontScale
                         CompositionLocalProvider(LocalCompactApps provides true, LocalAppsInTwoColumns provides twoColumns) { AppList(device) }
                     }
-                    // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
-                    // With only Close, the padding of the dialog goes under it, inside the scroll (Ernesto, 14-dic-2026: it
-                    // touched the bottom edge); with "Don't show again", under the text that follows.
-                    MtsDialogButtons(Modifier.padding(bottom = if (requested) MtsDialogPadding else 0.dp)) {
-                        DebouncedButton(onClick = { close(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
-                        if (!requested) {
+                    // "Don't show again" scrolls with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
+                    // "Get the app" opens it with no button at all.
+                    if (!requested) {
+                        MtsDialogButtons {
                             AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
                         }
-                    }
-                    if (!requested) {
                         Text(
                             stringResource(Res.string.apps_notice_later),
-                            // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
-                            modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
+                            modifier = Modifier.fillMaxWidth(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,

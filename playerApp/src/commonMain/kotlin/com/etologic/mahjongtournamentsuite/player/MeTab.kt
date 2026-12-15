@@ -3,14 +3,11 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
@@ -30,11 +28,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.me_not_drawn
-import mahjongtournamentsuite.playerapp.generated.resources.me_see_ranking
 import mahjongtournamentsuite.playerapp.generated.resources.me_table_next
 import mahjongtournamentsuite.playerapp.generated.resources.me_table_now
 import mahjongtournamentsuite.playerapp.generated.resources.me_tables_and_stats
@@ -44,27 +42,23 @@ import mahjongtournamentsuite.playerapp.generated.resources.team_n
 import mahjongtournamentsuite.playerapp.generated.resources.team_see
 import org.jetbrains.compose.resources.stringResource
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedOutlinedButton as OutlinedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
 /** The test tag of the card of the own table in the Me tab. */
 const val ME_TABLE_TAG = "me-table"
-
-/** The test tag of the button of the Me tab that opens the ranking. */
-const val ME_RANKING_BUTTON_TAG = "me-ranking"
 
 /** The test tag of the button of the Me tab that opens the own tables and statistics. */
 const val ME_PLAYER_BUTTON_TAG = "me-player"
 
 /**
  * The Me tab of a tournament, for the signed-in player who plays it: the own table of the round in play (or the next
- * one), the place, all the rounds in one table, the team and the way to the own tables and statistics. Everything of
- * the player is here, in one place (navigation review, 9-dic-2026).
+ * one), the place, the team and the way to the own tables and statistics. Everything of
+ * the player is here, in one place (navigation review, 9-dic-2026). All the rounds in one table, to share, open from
+ * the floating button "Share my results" of the tournament screen (Ernesto, 15-dic-2026).
  */
 @Composable
 internal fun MeTab(
     view: PlayerTournamentView,
     onOpenTable: (PlayerTable) -> Unit,
-    onOpenRanking: () -> Unit,
     onOpenTeam: (Int) -> Unit,
     onOpenPlayer: (Int) -> Unit,
 ) {
@@ -101,26 +95,33 @@ internal fun MeTab(
         if (ranking != null && view.rankings.hasResults) {
             Column(pad, verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xs)) {
                 PlayerStandingCard(ranking.position, ranking.points, ranking.score, Modifier.fillMaxWidth(), places = places, of = view.players.size)
-                TextButton(onClick = onOpenRanking, modifier = Modifier.align(Alignment.End).testTag(ME_RANKING_BUTTON_TAG)) {
-                    ButtonText(stringResource(Res.string.me_see_ranking))
-                    Spacer(Modifier.width(MtsTheme.spacing.sm))
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, Modifier.size(18.dp.withTextScale()))
-                }
             }
         }
-        // All the rounds in one table, to share.
-        if (myTables.any { it.doneHands > 0 || it.isComplete }) PlayerSummaryCard(view, slot, emaId = null)
+        // All the own statistics, right under the place (Ernesto, 15-dic-2026: in place of "See ranking").
+        SeeAllStatsButton(pad) { onOpenPlayer(slot) }
         teamId?.let { TeamCard(view, it) { onOpenTeam(it) } }
-        OutlinedButton(onClick = { onOpenPlayer(slot) }, modifier = pad.fillMaxWidth().testTag(ME_PLAYER_BUTTON_TAG)) {
-            ButtonText(stringResource(Res.string.me_tables_and_stats))
-        }
     }
 }
 
-/** The title of a part of the Me tab. */
+/** The button that opens the page of the own statistics and tables in the tournament. */
+@Composable
+private fun SeeAllStatsButton(modifier: Modifier, onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(ME_PLAYER_BUTTON_TAG)) {
+        ButtonText(stringResource(Res.string.me_tables_and_stats))
+    }
+}
+
+/** The title of a part of the Me tab: big and centred over its card, as the titles of the cards (Ernesto, 15-dic-2026). */
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+    Text(
+        text,
+        Modifier.fillMaxWidth(),
+        // Like the titles of the cards, it grows with the letters only a little (Ernesto, 15-dic-2026).
+        style = MaterialTheme.typography.headlineMedium.holdingTitle(),
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** The team of the player: its name, its place and its points, and the way to its page. */

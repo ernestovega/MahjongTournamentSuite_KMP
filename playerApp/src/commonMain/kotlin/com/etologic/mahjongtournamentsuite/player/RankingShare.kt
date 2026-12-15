@@ -46,10 +46,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
-import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogScrollButtons
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerFlag
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
@@ -58,7 +57,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
 import mahjongtournamentsuite.playerapp.generated.resources.Res
-import mahjongtournamentsuite.playerapp.generated.resources.ranking_close
 import mahjongtournamentsuite.playerapp.generated.resources.ranking_share_title
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share
 import mahjongtournamentsuite.playerapp.generated.resources.summary_share_error
@@ -137,7 +135,8 @@ internal fun RankingShareDialog(
             modifier = Modifier.appFocusGroup().padding(16.dp).widthIn(max = 520.dp).fillMaxWidth().testTag(RANKING_SHARE_DIALOG_TAG),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.ranking_share_title)) },
+            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(Res.string.ranking_share_title), onClose = onDismiss) },
             text = {
                 ScrollableColumnWithScrollbar(scroll, Modifier.fillMaxWidth().heightIn(max = 520.dp), inDialog = true) {
                     // What this box draws becomes the image: the card with a margin of the background of the app.
@@ -164,7 +163,6 @@ internal fun RankingShareDialog(
                             Spacer(Modifier.width(MtsTheme.spacing.sm))
                             ButtonText(title)
                         }
-                        FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.ranking_close)) }
                     }
                 }
             },

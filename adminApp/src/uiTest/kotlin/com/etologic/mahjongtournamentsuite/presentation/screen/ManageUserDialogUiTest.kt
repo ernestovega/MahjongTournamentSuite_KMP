@@ -37,6 +37,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.Organization
 import com.etologic.mahjongtournamentsuite.domain.model.Player
 import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.model.TournamentAssignment
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalPressTimeSource
 import com.etologic.mahjongtournamentsuite.presentation.components.TOURNAMENT_FORM_SAVE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.scrollToAndClick
@@ -155,7 +156,7 @@ class ManageUserDialogUiTest {
     }
 
     private fun ComposeUiTest.closeTournamentPicker() {
-        button("Close").scrollToAndClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         waitForIdle()
         onNodeWithText("Assign tournaments").assertDoesNotExist()
     }

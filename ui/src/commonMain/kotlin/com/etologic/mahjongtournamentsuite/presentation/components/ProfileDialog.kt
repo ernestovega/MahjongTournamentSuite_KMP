@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,7 +56,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.ui.generated.resources.Res
 import mahjongtournamentsuite.ui.generated.resources.action_cancel
-import mahjongtournamentsuite.ui.generated.resources.action_close
 import mahjongtournamentsuite.ui.generated.resources.action_logout
 import mahjongtournamentsuite.ui.generated.resources.action_save
 import mahjongtournamentsuite.ui.generated.resources.consent_title
@@ -298,23 +295,13 @@ fun ProfileDialog(
             onDismissRequest = { if (!saving) onDismiss() },
             // The title is centered, like in the other dialogs. The version of the running app sits faint in the top left corner.
             title = {
-                Box(Modifier.fillMaxWidth()) {
-                    MtsDialogTitle(stringResource(Res.string.profile_title))
-                    AppVersionLabel(Modifier.align(Alignment.TopStart).offset(x = (-16).dp, y = (-16).dp))
-                    // A cross in the top right corner closes the dialog. It takes the place of a Close button, which made
-                    // the dialog taller on a phone (Ernesto, 2026-11-26). It does not count in the height of the title, so
-                    // the theme selector stays close to it.
-                    Box(Modifier.matchParentSize()) {
-                        FocusedIconButton(
-                            onClick = onDismiss,
-                            enabled = !saving,
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                                .offset(x = 12.dp, y = (-12).dp),
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.action_close))
-                        }
+                // A cross in the top right corner closes the dialog. It takes the place of a Close button, which made
+                // the dialog taller on a phone (Ernesto, 2026-11-26).
+                ClosableDialogTitle(onClose = onDismiss, enabled = !saving) {
+                    Box(Modifier.fillMaxWidth()) {
+                        MtsDialogTitle(stringResource(Res.string.profile_title))
+                        // Out of the margin that the title keeps for the cross, in the corner of the dialog.
+                        AppVersionLabel(Modifier.align(Alignment.TopStart).offset(x = (-52).dp, y = (-16).dp))
                     }
                 }
             },

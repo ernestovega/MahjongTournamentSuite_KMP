@@ -294,7 +294,6 @@
     <string name="preg_title_waiting">Лист ожидания (%1$d)</string>
     <string name="preg_me">%1$s (вы)</string>
     <string name="preg_without_team">Пока без команды</string>
-    <string name="preg_close">Закрыть</string>
     <string name="preg_done_pending">Мы отправили ссылку на %1$s.\nОткройте её, чтобы подтвердить регистрацию.\nЕсли письма нет, проверьте папку «Спам».</string>
     <string name="preg_done_place">Вы зарегистрированы, место %1$d.\nМы отправили письмо со ссылкой для управления регистрацией.</string>
     <string name="preg_done_waiting">Мест нет.\nВы номер %1$d в листе ожидания. Освободившееся место сразу получает первый в листе, и ему приходит письмо.</string>
@@ -339,29 +338,24 @@
     <string name="tab_results">Результаты</string>
     <string name="tab_my_results">Мои результаты</string>
     <string name="summary_share">Поделиться</string>
+    <string name="summary_share_mine">Поделиться моими результатами</string>
+    <string name="summary_share_results">Поделиться результатами</string>
     <string name="summary_share_error">Не удалось поделиться изображением.</string>
     <string name="ranking_now">Сейчас</string>
     <string name="ranking_share_title">Поделиться рейтингом</string>
-    <string name="ranking_close">Закрыть</string>
     <string name="ranking_title_now">Текущий рейтинг</string>
     <string name="ranking_title_after_round">Рейтинг после раунда %1$d</string>
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Скачать приложение</string>
-    <string name="apps_ios">iPhone и iPad</string>
-    <string name="apps_android_detail">Google Play</string>
-    <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Windows 10 и 11</string>
-    <string name="apps_linux_detail">Debian и Ubuntu</string>
     <string name="apps_version">версия %1$s</string>
     <string name="apps_download">Скачать</string>
     <string name="apps_go_to_store">Открыть %1$s</string>
     <string name="apps_soon">Скоро</string>
     <string name="apps_notice_title">Приложения MTS</string>
     <string name="apps_notice_later">Позже их можно найти в меню «Ещё», в пункте «Скачать приложение».</string>
-    <string name="apps_notice_close">Закрыть</string>
     <string name="apps_notice_never">Больше не показывать</string>
     <string name="ranking_hidden_title">Рейтинг скрыт до награждения</string>
     <string name="ranking_hidden_message">Организаторы держат результаты в секрете и откроют их на награждении.</string>
@@ -394,8 +388,7 @@
     <string name="me_table_now">Ваш стол сейчас</string>
     <string name="me_table_next">Ваш следующий стол</string>
     <string name="me_team">Ваша команда</string>
-    <string name="me_see_ranking">Открыть рейтинг</string>
-    <string name="me_tables_and_stats">Ваши столы и статистика</string>
+    <string name="me_tables_and_stats">Вся ваша статистика</string>
     <string name="me_not_drawn">Здесь появится ваш стол, когда столы раунда будут распределены.</string>
     <string name="ranking_kind_label">Рейтинг</string>
     <string name="ranking_search">Найти игрока</string>

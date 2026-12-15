@@ -71,7 +71,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AlertDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialog
 import com.etologic.mahjongtournamentsuite.presentation.components.AppLoadingCompact
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
+import com.etologic.mahjongtournamentsuite.presentation.components.BusyButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlinedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedTextButton
@@ -81,11 +83,11 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsCheckboxRo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitleWithInfo
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNotice
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsNoticeTone
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRadioRow
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.RowOrStack
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
@@ -105,7 +107,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.enter_remaining_time_in_minutes
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again
 import mahjongtournamentsuite.adminapp.generated.resources.hide_results_again_confirm_message
@@ -231,6 +232,8 @@ internal fun RoundControlContent(
     var error by remember { mutableStateOf<AppError?>(null) }
     var prompt by remember { mutableStateOf<RoundControlPrompt?>(null) }
     var busy by remember { mutableStateOf(false) }
+    // A confirmation whose action waits for the server: it stays open with a spinner in its button (Ernesto, 15-dic-2026).
+    var confirming by remember { mutableStateOf(false) }
     val telemetry = LocalTelemetry.current
     // The first open table of the finished rounds, to scroll to after Review.
     var scrollToTable by remember { mutableStateOf<TableKey?>(null) }
@@ -281,11 +284,25 @@ internal fun RoundControlContent(
     fun reveal(revealed: Boolean) {
         if (busy) return
         busy = true
+        confirming = true
         scope.launch {
             val result = setResultsRevealed(revealed)
             controller.refresh(reloadTournament = true)
             busy = false
+            confirming = false
+            prompt = null
             if (result is AppResult.Failure) error = result.error
+        }
+    }
+
+    // Runs the action of a confirmation and closes it once the server answered.
+    fun confirmAndClose(action: suspend () -> Unit) {
+        if (confirming) return
+        confirming = true
+        scope.launch {
+            action()
+            confirming = false
+            prompt = null
         }
     }
 
@@ -360,10 +377,8 @@ internal fun RoundControlContent(
             title = stringResource(Res.string.timer_stop_confirm_title),
             message = stringResource(Res.string.timer_stop_confirm_message),
             confirm = stringResource(Res.string.timer_stop_confirm),
-            onConfirm = {
-                prompt = null
-                scope.launch { controller.stop() }
-            },
+            busy = confirming,
+            onConfirm = { confirmAndClose { controller.stop() } },
             onDismiss = { prompt = null },
         )
         RoundControlPrompt.ConfirmReveal -> ConfirmDialog(
@@ -371,10 +386,8 @@ internal fun RoundControlContent(
             title = stringResource(Res.string.reveal_results_confirm_title),
             message = stringResource(Res.string.reveal_results_confirm_message),
             confirm = stringResource(Res.string.reveal_results),
-            onConfirm = {
-                prompt = null
-                reveal(true)
-            },
+            busy = confirming,
+            onConfirm = { reveal(true) },
             onDismiss = { prompt = null },
         )
         RoundControlPrompt.ConfirmHideAgain -> ConfirmDialog(
@@ -382,10 +395,8 @@ internal fun RoundControlContent(
             title = stringResource(Res.string.hide_results_again_confirm_title),
             message = stringResource(Res.string.hide_results_again_confirm_message),
             confirm = stringResource(Res.string.hide_results_again),
-            onConfirm = {
-                prompt = null
-                reveal(false)
-            },
+            busy = confirming,
+            onConfirm = { reveal(false) },
             onDismiss = { prompt = null },
         )
         null -> Unit
@@ -406,7 +417,16 @@ internal fun RoundControlContent(
             title = stringResource(Res.string.timer_reset_confirm_title),
             message = stringResource(Res.string.timer_reset_confirm_message),
             confirm = stringResource(Res.string.timer_reset_confirm),
-            onConfirm = { scope.launch { controller.reset(force = true) } },
+            busy = confirming,
+            onConfirm = {
+                if (!confirming) {
+                    confirming = true
+                    scope.launch {
+                        controller.reset(force = true)
+                        confirming = false
+                    }
+                }
+            },
             onDismiss = { controller.dismissResetConfirmation() },
         )
     }
@@ -900,9 +920,10 @@ private fun TablesDialog(roundId: Int, onDismiss: () -> Unit, content: @Composab
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            MtsDialogTitleWithInfo(
+            ClosableDialogTitle(
                 stringResource(Res.string.round_control_tables_dialog_title, roundId),
-                stringResource(Res.string.round_control_tables_help),
+                onClose = onDismiss,
+                info = stringResource(Res.string.round_control_tables_help),
             )
         },
         text = content,
@@ -910,10 +931,8 @@ private fun TablesDialog(roundId: Int, onDismiss: () -> Unit, content: @Composab
         // segments of each table keep their words whole (the platform width broke "Geschlossen"). Material caps it at 560 dp.
         modifier = Modifier.padding(horizontal = MtsTheme.spacing.md).testTag("round_control_tables_dialog"),
         properties = DialogProperties(usePlatformDefaultWidth = false),
-        confirmButton = {
-            // Centered, like the buttons of every dialog (Ernesto, 2026-12-01).
-            MtsDialogButtons { FocusedButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.close)) } }
-        },
+        // The cross of the title closes it: the list scrolls to the bottom edge (Ernesto, 2026-12-15).
+        confirmButton = NoDialogButtons,
     )
 }
 
@@ -1334,18 +1353,23 @@ internal fun ConfirmDialog(
     confirm: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    /**
+     * The action waits for the server: a spinner in the confirm button, and the dialog stays open until it answers
+     * (Ernesto, 15-dic-2026). [onConfirm] must ignore a press while busy.
+     */
+    busy: Boolean = false,
 ) {
     TrackedDialog(name) {
         AlertDialog(
             modifier = Modifier.appFocusGroup(),
-            onDismissRequest = onDismiss,
+            onDismissRequest = { if (!busy) onDismiss() },
             title = { MtsDialogTitle(title) },
             text = { MtsDialogText(message) },
             confirmButton = {
                 // Cancel goes under the action, on every window (Ernesto, 2026-11-29).
                 MtsDialogButtons {
-                    FocusedButton(onClick = onConfirm) { ButtonText(confirm) }
-                    FocusedTextButton(onClick = onDismiss) { ButtonText(stringResource(Res.string.cancel)) }
+                    FocusedButton(onClick = onConfirm) { BusyButtonText(confirm, busy = busy) }
+                    FocusedTextButton(onClick = onDismiss, enabled = !busy) { ButtonText(stringResource(Res.string.cancel)) }
                 }
             },
         )

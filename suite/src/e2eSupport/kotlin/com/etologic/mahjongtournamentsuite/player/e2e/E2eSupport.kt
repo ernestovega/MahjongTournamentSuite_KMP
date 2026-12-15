@@ -267,7 +267,7 @@ fun SemanticsNodeInteraction.scrollToIfHidden() {
 }
 
 /**
- * Opens the own page from Me: the button "Your tables and statistics" is at the end of Me, where the floating "Go to my
+ * Opens the own page from Me: the button "See all your stats" is under the place in Me, where the floating "Go to my
  * table" can cover it, so it gets its click action instead of a touch.
  */
 fun ComposeUiTest.openOwnPage() {

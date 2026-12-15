@@ -712,7 +712,6 @@ Die erste, die klappt, gewinnt</string>
     <string name="draw_swap_flow_stuck">Lange kein Fortschritt?</string>
     <string name="draw_swap_flow_shake">Ein paar zufällige Tausche</string>
     <string name="draw_swap_flow_limit">Bis zur Höchstzeit</string>
-    <string name="close">Schließen</string>
     <string name="draw_blocks_title">Dritter Fall: mehr Runden, als ohne Wiederholung passen</string>
     <string name="draw_blocks_intro">In jeder Runde trifft ein Spieler auf 3 neue Gegner, daher gehen die neuen Gegner aus: Mit 16 Spielern passen zum Beispiel 5 Runden, ohne dass jemand einen Gegner zweimal trifft. Bei mehr Runden lost die App in Blöcken.</string>
     <string name="draw_blocks_how">• Ein Block hat so viele Runden, wie bei dieser Spielerzahl ohne Wiederholung passen. Mit Teams eine Runde weniger.

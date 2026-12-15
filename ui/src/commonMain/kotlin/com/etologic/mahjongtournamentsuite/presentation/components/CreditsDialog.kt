@@ -2,21 +2,16 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,7 +27,6 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLi
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.action_close
 import mahjongtournamentsuite.ui.generated.resources.credits_gong_text
 import mahjongtournamentsuite.ui.generated.resources.credits_gong_title
 import mahjongtournamentsuite.ui.generated.resources.credits_tiles_text
@@ -130,22 +124,7 @@ private fun CreditsDialog(credits: List<Credit>, onDismiss: () -> Unit) {
             textScrolls = true,
             modifier = Modifier.appFocusGroup(),
             onDismissRequest = onDismiss,
-            title = {
-                Box(Modifier.fillMaxWidth()) {
-                    MtsDialogTitle(stringResource(Res.string.credits_title))
-                    Box(Modifier.matchParentSize()) {
-                        FocusedIconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                                .offset(x = 12.dp, y = (-12).dp),
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.action_close))
-                        }
-                    }
-                }
-            },
+            title = { ClosableDialogTitle(stringResource(Res.string.credits_title), onClose = onDismiss) },
             text = {
                 // No 48 dp touch target around the compact link buttons, so that their gaps look like the others.
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
@@ -164,7 +143,7 @@ private fun CreditsDialog(credits: List<Credit>, onDismiss: () -> Unit) {
                 }
             },
             // No buttons under the content: its scroll reaches the bottom edge of the dialog (Ernesto, 2026-12-06).
-            confirmButton = ButtonsInContent,
+            confirmButton = NoDialogButtons,
         )
     }
 }

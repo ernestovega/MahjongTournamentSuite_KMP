@@ -58,6 +58,7 @@ import com.etologic.mahjongtournamentsuite.player.RANKING_NEXT_TAG
 import com.etologic.mahjongtournamentsuite.player.RankingShareDialog
 import com.etologic.mahjongtournamentsuite.player.RoundMoment
 import com.etologic.mahjongtournamentsuite.player.SEAT_OPTION_TAG
+import com.etologic.mahjongtournamentsuite.player.SHARE_RESULTS_FAB_TAG
 import com.etologic.mahjongtournamentsuite.player.SharedRankingLine
 import com.etologic.mahjongtournamentsuite.player.SignInScreen
 import com.etologic.mahjongtournamentsuite.player.StatisticsRoute
@@ -460,6 +461,14 @@ class PlayerScreensScreenshotTest {
         waitForIdle()
     }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 2)) }
 
+    /** The preview of all the rounds of the player, from the floating button "Share my results", with its Share button. */
+    @Test
+    fun tournamentPlayerShareResults() = playerScreenshots("tournament-player-share-results", ready = {
+        waitForText(uiText("stats_totals"))
+        onNodeWithTag(SHARE_RESULTS_FAB_TAG).performClick()
+        waitForText(uiText("summary_place_chart"))
+    }) { nav -> TournamentPlayerScreen(nav, TournamentPlayerRoute(ONGOING, slotId = 1)) }
+
     @Test
     fun tournamentPlayerAllTournaments() = playerScreenshots(
         "tournament-player-all-tournaments",
@@ -481,6 +490,15 @@ class PlayerScreensScreenshotTest {
     fun tournamentTeamMembers() = playerScreenshots("tournament-team-members", ready = {
         waitForText(playerText("team_members"))
         onAllNodesWithText(playerText("team_member_win_rate"))[3].performScrollTo()
+        waitForIdle()
+    }) { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1)) }
+
+    /** The end of the page of a team: its tables, one round at a time. */
+    @Test
+    fun tournamentTeamTables() = playerScreenshots("tournament-team-tables", ready = {
+        waitForText(playerText("team_members"))
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(playerText("player_tables_title")).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(playerText("player_tables_title")).onFirst().performScrollTo()
         waitForIdle()
     }) { nav -> TournamentTeamScreen(nav, TournamentTeamRoute(ONGOING, 1)) }
 
@@ -641,7 +659,7 @@ class PlayerScreensScreenshotTest {
         TableScreen(nav, ONGOING, roundId = 4, tableId = 1)
     }
 
-    // The seats dialog with two seats picked: the picked players on the left with the icon of their wind, and Cancel
+    // The seats dialog with two seats picked: the seated players as quiet cards with their wind under the line, and Cancel
     // under Start again.
     @Test
     fun seatsDialog() = playerScreenshots(
@@ -649,7 +667,7 @@ class PlayerScreensScreenshotTest {
         modules = { playerModules(tournaments = SeatsOpenTournamentRepository()) },
         ready = {
             waitForText("PIERRE MOREAU", substring = true)
-            onAllNodesWithText(playerText("seats_change")).onFirst().performClick()
+            onAllNodesWithText(playerText("seats_change")).onFirst().performScrollTo().performClick()
             repeat(2) {
                 waitUntil(timeoutMillis = 10_000) { onAllNodesWithTag(SEAT_OPTION_TAG).fetchSemanticsNodes().isNotEmpty() }
                 // The last option, so no other card moves under the tap of the test and shows its press in the capture
@@ -693,7 +711,7 @@ class PlayerScreensScreenshotTest {
 
     /** The page of the apps of the web (`/download`), on a Windows browser: Windows goes first, with the versions. */
     @Test
-    fun apps() = playerScreenshots("apps", ready = { waitForText(playerText("apps_linux_detail")) }) {
+    fun apps() = playerScreenshots("apps", ready = { waitForText("Linux") }) {
         val web = WebApps(AppPlatform.WINDOWS, { false }, {}, loadVersions = { publishedVersions(SCREENSHOT_ANDROID_TAGS, SCREENSHOT_DESKTOP_TAGS) })
         CompositionLocalProvider(LocalWebApps provides web) { AppsScreen() }
     }

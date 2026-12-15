@@ -286,7 +286,6 @@
     <string name="preg_title_waiting">Lista de espera (%1$d)</string>
     <string name="preg_me">%1$s (tú)</string>
     <string name="preg_without_team">Sin equipo todavía</string>
-    <string name="preg_close">Cerrar</string>
     <string name="preg_done_pending">Hemos enviado un enlace a %1$s.\nÁbrelo para confirmar tu inscripción.\nSi no ves el email, mira en la carpeta de spam.</string>
     <string name="preg_done_place">Ya estás inscrito, con la plaza %1$d.\nTe hemos enviado un email con el enlace para gestionar tu inscripción.</string>
     <string name="preg_done_waiting">Las plazas están completas.\nEres el número %1$d de la lista de espera. Cuando queda una plaza libre, pasa enseguida al primero de la lista, y te llega un correo.</string>
@@ -331,29 +330,24 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="tab_results">Resultados</string>
     <string name="tab_my_results">Mis resultados</string>
     <string name="summary_share">Compartir</string>
+    <string name="summary_share_mine">Compartir mis resultados</string>
+    <string name="summary_share_results">Compartir resultados</string>
     <string name="summary_share_error">No se pudo compartir la imagen.</string>
     <string name="ranking_now">Ahora</string>
     <string name="ranking_share_title">Compartir la clasificación</string>
-    <string name="ranking_close">Cerrar</string>
     <string name="ranking_title_now">Clasificación actual</string>
     <string name="ranking_title_after_round">Clasificación tras la ronda %1$d</string>
 
     <!-- The apps: the page /download, the More menu and the notice of the web -->
     <string name="apps_title">Descargar la app</string>
-    <string name="apps_ios">iPhone y iPad</string>
-    <string name="apps_android_detail">Google Play</string>
-    <string name="apps_ios_detail">App Store</string>
     <string name="apps_mac_detail">Apple Silicon</string>
     <string name="apps_mac_intel_detail">Intel</string>
-    <string name="apps_windows_detail">Windows 10 y 11</string>
-    <string name="apps_linux_detail">Debian y Ubuntu</string>
     <string name="apps_version">versión %1$s</string>
     <string name="apps_download">Descargar</string>
     <string name="apps_go_to_store">Ir a %1$s</string>
     <string name="apps_soon">Próximamente</string>
     <string name="apps_notice_title">Apps de MTS</string>
     <string name="apps_notice_later">Más tarde las encontrarás en el menú Más, en Descargar la app.</string>
-    <string name="apps_notice_close">Cerrar</string>
     <string name="apps_notice_never">No volver a mostrar</string>
     <string name="ranking_hidden_title">Clasificación oculta hasta la entrega de premios</string>
     <string name="ranking_hidden_message">La organización mantiene los resultados en secreto y los revelará en la entrega de premios.</string>
@@ -386,8 +380,7 @@ Pero un email solo puede tener una cuenta en la app: quien quiera su propia cuen
     <string name="me_table_now">Tu mesa ahora</string>
     <string name="me_table_next">Tu próxima mesa</string>
     <string name="me_team">Tu equipo</string>
-    <string name="me_see_ranking">Ver ranking</string>
-    <string name="me_tables_and_stats">Tus mesas y estadísticas</string>
+    <string name="me_tables_and_stats">Ver todas tus estadísticas</string>
     <string name="me_not_drawn">Aquí verás tu mesa cuando se sorteen las mesas de la ronda.</string>
     <string name="ranking_kind_label">Ranking</string>
     <string name="ranking_search">Buscar jugador</string>

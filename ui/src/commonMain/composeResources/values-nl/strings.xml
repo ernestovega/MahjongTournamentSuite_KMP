@@ -712,7 +712,6 @@ De eerste die lukt, wint</string>
     <string name="draw_swap_flow_stuck">Lang geen vooruitgang?</string>
     <string name="draw_swap_flow_shake">Een paar willekeurige ruilen</string>
     <string name="draw_swap_flow_limit">Tot de maximale tijd</string>
-    <string name="close">Sluiten</string>
     <string name="draw_blocks_title">Derde geval: meer rondes dan er zonder herhaling passen</string>
     <string name="draw_blocks_intro">Elke ronde treft een speler 3 nieuwe tegenstanders, dus de nieuwe tegenstanders raken op: met 16 spelers passen bijvoorbeeld 5 rondes zonder dat iemand een tegenstander twee keer treft. Met meer rondes loot de app in blokken.</string>
     <string name="draw_blocks_how">• Een blok heeft zoveel rondes als er bij dat aantal spelers zonder herhaling passen. Met teams één ronde minder.
