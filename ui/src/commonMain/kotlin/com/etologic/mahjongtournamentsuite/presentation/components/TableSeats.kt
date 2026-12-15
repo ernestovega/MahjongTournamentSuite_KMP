@@ -71,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.domain.model.SeatDiffs
 import com.etologic.mahjongtournamentsuite.domain.model.calculateTableDiffs
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
@@ -654,7 +655,8 @@ private fun PodiumPlace(
                         1 -> MaterialTheme.typography.headlineMedium
                         2 -> MaterialTheme.typography.titleLarge
                         else -> MaterialTheme.typography.titleMedium
-                    }.inTextFont().emphasized(),
+                        // With big letters the three grow together, the first as a title (Ernesto, 2026-12-15).
+                    }.inTextFont().emphasized().holdingTitle(alongWith = MaterialTheme.typography.headlineMedium),
                     color = MedalInk,
                     textAlign = TextAlign.Center,
                 )
@@ -778,7 +780,7 @@ private fun SeatScore(text: String, score: AnimatedScore, big: Boolean = false, 
         // A score always shows whole: it gets smaller on a narrow place instead of being cut (Ernesto, 5-dic-2026).
         FitNumber(
             if (score.value.isRunning) "${score.value.value.roundToInt()}" else text.ifBlank { "0" },
-            style = style ?: ((if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium).inTextFont()).emphasized(),
+            style = style ?: ((if (big) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium).inTextFont()).emphasized().holdingTitle(alongWith = MaterialTheme.typography.headlineLarge),
             color = lerp(MaterialTheme.colorScheme.onSurface, accent, weight),
         )
         if (score.rise.value < 1f) RisingDelta(score, accent, Modifier.align(Alignment.CenterEnd))
@@ -799,7 +801,7 @@ private fun RisingDelta(score: AnimatedScore, color: Color, modifier: Modifier) 
             }
             // It appears fast, stays and fades out at the end, together with the color of the score.
             .graphicsLayer { alpha = minOf(score.rise.value * 6f, 1f) * score.accentWeight },
-        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized().holdingTitle(),
         color = color,
         maxLines = 1,
         softWrap = false,

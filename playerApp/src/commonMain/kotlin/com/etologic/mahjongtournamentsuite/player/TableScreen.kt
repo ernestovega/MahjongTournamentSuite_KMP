@@ -525,7 +525,7 @@ private fun ScoreValue(text: String, color: Color, small: Boolean = false, withP
     ) {
         FitNumber(
             text,
-            style = ((if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).inTextFont().tight()).emphasized(),
+            style = ((if (small) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).inTextFont().tight()).emphasized().holdingTitle(),
             color = color,
         )
         if (withPoints) {
@@ -626,7 +626,7 @@ private fun RoundClockLine(tournament: Tournament, roundId: Int) {
             Text(
                 text,
                 Modifier.testTag("round-clock").semantics { contentDescription = description },
-                style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+                style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized().holdingTitle(),
                 color = color,
             )
         }

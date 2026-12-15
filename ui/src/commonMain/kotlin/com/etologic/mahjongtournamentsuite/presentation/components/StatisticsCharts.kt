@@ -56,6 +56,7 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.MtsEmphasizedWeigh
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -266,7 +267,7 @@ internal fun SectorChart(
         }
         if (centerValue != null) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(centerValue, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
+                Text(centerValue, style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle())
                 if (centerLabel != null) {
                     Text(centerLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

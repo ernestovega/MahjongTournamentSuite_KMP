@@ -506,7 +506,8 @@ private fun CombinationRow(
                     Text(
                         name,
                         Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium.emphasized(),
+                        // Smaller than the header of its points also with big letters, when that one holds as a title.
+                        style = MaterialTheme.typography.titleMedium.emphasized().holdingTitle(alongWith = MaterialTheme.typography.titleLarge),
                     )
                     if (miniTiles) {
                         TileGroupsRow(
@@ -622,7 +623,7 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             Text(
                                 stringResource(Res.string.combinations_examples),
                                 Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.titleMedium.emphasized(),
+                                style = MaterialTheme.typography.titleMedium.emphasized().holdingTitle(alongWith = MaterialTheme.typography.titleLarge),
                                 textAlign = TextAlign.Center,
                             )
                             combination.examples.forEach { example -> CombinationExampleView(example) }

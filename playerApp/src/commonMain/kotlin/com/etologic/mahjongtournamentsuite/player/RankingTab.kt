@@ -99,6 +99,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPersi
 import com.etologic.mahjongtournamentsuite.presentation.components.rememberSelectMenuState
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -676,7 +677,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false) {
                     if (row.chipChicken) ChickenIcon()
                     Text(
                         row.chip,
-                        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+                        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized().holdingTitle(),
                         color = ink,
                         maxLines = 1,
                         softWrap = false,
@@ -823,7 +824,8 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                     1 -> MaterialTheme.typography.headlineLarge
                     2 -> MaterialTheme.typography.headlineSmall
                     else -> MaterialTheme.typography.titleLarge
-                }.inTextFont().emphasized(),
+                    // With big letters the three grow together, the first as a title (Ernesto, 2026-12-15).
+                }.inTextFont().emphasized().holdingTitle(alongWith = MaterialTheme.typography.headlineLarge),
                 textAlign = TextAlign.Center,
             )
             // The score under the points, smaller, on the step too (Ernesto, 2026-12-14).

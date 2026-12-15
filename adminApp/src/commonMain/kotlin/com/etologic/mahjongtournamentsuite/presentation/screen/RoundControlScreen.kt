@@ -97,9 +97,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.rememberPullT
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
@@ -731,7 +731,7 @@ private fun ClockTimeRow(state: RoundTimerState, remaining: Long, finished: Bool
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont().emphasized(), color = color)
+        Text(formatHms(remaining), style = MaterialTheme.typography.headlineMedium.inTextFont().emphasized().holdingTitle(), color = color)
         Text(
             stringResource(status),
             style = MaterialTheme.typography.titleMedium,

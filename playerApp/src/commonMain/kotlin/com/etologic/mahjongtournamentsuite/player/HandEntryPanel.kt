@@ -104,9 +104,9 @@ import com.etologic.mahjongtournamentsuite.presentation.components.signedText
 import com.etologic.mahjongtournamentsuite.presentation.components.windOfChair
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
-import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.UiText
@@ -554,7 +554,7 @@ fun HandEntryPanel(
                                         },
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         // A short field in the middle: a score has a few digits (Ernesto, 2026-11-25).
-                                        textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized(),
+                                        textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized().holdingTitle(),
                                         modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
                                         fieldModifier = if (numpad) Modifier.focusProperties { canFocus = false } else Modifier,
                                     )
@@ -808,7 +808,7 @@ private fun ScoreNumpad(value: String, onChange: (String) -> Unit) {
                                     Modifier.size(24.dp),
                                 )
                                 NUMPAD_CLEAR -> Text(stringResource(Res.string.entry_numpad_clear), style = MaterialTheme.typography.titleMedium.inTextFont().emphasized())
-                                else -> Text(key, style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized())
+                                else -> Text(key, style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized().holdingTitle())
                             }
                         }
                     }
@@ -934,7 +934,7 @@ private fun PenaltyForm(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 // A short field in the middle, and the box on the right with its short label (Ernesto, 2026-11-25).
-                textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized(),
+                textStyle = MaterialTheme.typography.headlineSmall.inTextFont().copy(textAlign = TextAlign.Center).emphasized().holdingTitle(),
                 modifier = Modifier.width(ScoreFieldWidth).align(Alignment.CenterHorizontally),
             )
         }
@@ -1115,7 +1115,7 @@ private fun HandScoreLine(score: Int, chicken: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm, Alignment.CenterHorizontally),
         ) {
-            FitNumber("$score", style = MaterialTheme.typography.displaySmall.inTextFont().emphasized())
+            FitNumber("$score", style = MaterialTheme.typography.displaySmall.inTextFont().emphasized().holdingTitle())
             Text(stringResource(Res.string.entry_points), style = MaterialTheme.typography.titleMedium.inTextFont(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (chicken) ChickenIcon(28.dp)
         }
@@ -1302,7 +1302,7 @@ private fun ReviewPenalty(penalties: List<PenaltyEntry>, view: PlayerTournamentV
         ReviewSideName(view.nameOf(slot))
         FitNumber(
             "-${penalty.amount} ${stringResource(Res.string.entry_points_abbr)}",
-            style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+            style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized().holdingTitle(),
             color = MaterialTheme.colorScheme.error,
         )
         if (penalty.shared) {
@@ -1361,7 +1361,7 @@ private fun ScoreCircle(score: String, modifier: Modifier) {
             FitNumber(
                 score,
                 Modifier.padding(horizontal = MtsTheme.spacing.xs),
-                style = MaterialTheme.typography.headlineSmall.inTextFont().tight().emphasized(),
+                style = MaterialTheme.typography.headlineSmall.inTextFont().tight().emphasized().holdingTitle(),
                 textAlign = TextAlign.Center,
             )
             Text(

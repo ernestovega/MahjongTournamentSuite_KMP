@@ -43,4 +43,19 @@ class HoldingBigTextTest {
         // At 150 % the body text shows at 21 sp, and a quarter more is 26 sp: the title shows at 26 sp, not at 36 sp.
         assertEquals(body.value * 1.5f * TITLE_ABOVE_BODY, base.headlineSmall.heldAt(1.5f, body, fromRatio = 1f, aboveBody = TITLE_ABOVE_BODY).fontSize.value * 1.5f, 0.01f)
     }
+
+    @Test
+    fun aPodiumKeepsTheOrderOfItsSizes() {
+        // The 1st step at 32 sp (headlineLarge) is held to 35 sp at 200 %: the 3rd, at 22 sp, shrinks by the same amount.
+        val largest = base.headlineLarge
+        val held = largest.heldAt(2f, body, fromRatio = 1f, aboveBody = TITLE_ABOVE_BODY)
+        val third = base.titleLarge.scaledLike(largest, held)
+        assertEquals(base.titleLarge.fontSize.value * held.fontSize.value / largest.fontSize.value, third.fontSize.value, 0.01f)
+        assert(third.fontSize.value < held.fontSize.value)
+    }
+
+    @Test
+    fun aPodiumWithTheNormalLettersStaysAsItIs() {
+        assertSame(base.titleLarge, base.titleLarge.scaledLike(base.headlineLarge, base.headlineLarge))
+    }
 }

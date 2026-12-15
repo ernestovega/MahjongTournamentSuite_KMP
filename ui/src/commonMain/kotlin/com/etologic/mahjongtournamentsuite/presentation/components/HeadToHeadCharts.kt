@@ -34,6 +34,7 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.Standing
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -311,7 +312,7 @@ private fun TournamentPlace(entry: Pair<Tournament, Standing?>?, colors: HeadToH
                 standing == null -> stringResource(Res.string.compare_no_place)
                 else -> stringResource(Res.string.h2h_rank_of, standing.rank.toString(), standing.of)
             },
-            style = (if (standing != null) MaterialTheme.typography.titleLarge.inTextFont() else MaterialTheme.typography.bodyMedium).emphasizedIf(standing != null),
+            style = (if (standing != null) MaterialTheme.typography.titleLarge.inTextFont() else MaterialTheme.typography.bodyMedium).emphasizedIf(standing != null).holdingTitle(),
             color = colors.text,
             textAlign = TextAlign.Center,
         )

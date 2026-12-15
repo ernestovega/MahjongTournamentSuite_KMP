@@ -561,7 +561,7 @@ internal fun TableSummaryCard(
                             seat.score.ifBlank { "-" },
                             // At least 48 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
                             Modifier.widthIn(min = 48.dp),
-                            style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
+                            style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle(),
                             color = ink,
                             textAlign = TextAlign.End,
                             maxLines = 1,
