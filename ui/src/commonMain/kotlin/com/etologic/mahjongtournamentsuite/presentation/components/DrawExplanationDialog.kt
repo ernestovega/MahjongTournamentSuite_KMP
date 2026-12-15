@@ -18,11 +18,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -30,7 +27,6 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.ui.generated.resources.Res
-import mahjongtournamentsuite.ui.generated.resources.close
 import mahjongtournamentsuite.ui.generated.resources.draw_backup_how
 import mahjongtournamentsuite.ui.generated.resources.draw_backup_intro
 import mahjongtournamentsuite.ui.generated.resources.draw_backup_running
@@ -60,8 +56,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DrawExplanationDialog(onDismiss: () -> Unit) {
     val scrollState = rememberScrollState()
-    val closeFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { closeFocusRequester.requestFocus() } }
 
     TrackedDialog("DrawExplanation") {
         AlertDialog(
@@ -70,15 +64,17 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
             modifier = Modifier.appFocusGroup().padding(16.dp).widthIn(max = 680.dp).fillMaxWidth().testTag("drawExplanationDialog"),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = onDismiss,
-            title = { MtsDialogTitle(stringResource(Res.string.draw_help_title)) },
+            title = { ClosableDialogTitle(stringResource(Res.string.draw_help_title), onClose = onDismiss) },
             text = {
                 ScrollableColumnWithScrollbar(
                     inDialog = true,
                     state = scrollState,
                     modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp),
                 ) {
+                    // The padding of the dialog goes under the end, inside the scroll: its fading edge reaches the bottom
+                    // edge of the dialog, with no Close button under it (Ernesto, 15-dic-2026).
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -122,11 +118,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                     }
                 }
             },
-            confirmButton = {
-                MtsDialogButtons {
-                    FocusedButton(onClick = onDismiss, focusRequester = closeFocusRequester) { ButtonText(stringResource(Res.string.close)) }
-                }
-            },
+            confirmButton = NoDialogButtons,
         )
     }
 }

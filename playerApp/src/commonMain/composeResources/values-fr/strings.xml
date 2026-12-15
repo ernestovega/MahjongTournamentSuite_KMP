@@ -286,7 +286,6 @@
     <string name="preg_title_waiting">Liste d'attente (%1$d)</string>
     <string name="preg_me">%1$s (vous)</string>
     <string name="preg_without_team">Pas encore d'équipe</string>
-    <string name="preg_close">Fermer</string>
     <string name="preg_done_pending">Nous avons envoyé un lien à %1$s.\nOuvrez-le pour confirmer votre inscription.\nSi vous ne voyez pas l'e-mail, regardez dans les spams.</string>
     <string name="preg_done_place">Vous êtes inscrit, à la place %1$d.\nNous vous avons envoyé un e-mail avec le lien pour gérer votre inscription.</string>
     <string name="preg_done_waiting">Les places sont complètes.\nVous êtes le numéro %1$d de la liste d'attente. Quand une place se libère, elle va tout de suite au premier de la liste, et vous recevez un e-mail.</string>
@@ -334,7 +333,6 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="summary_share_error">Impossible de partager l'image.</string>
     <string name="ranking_now">Maintenant</string>
     <string name="ranking_share_title">Partager le classement</string>
-    <string name="ranking_close">Fermer</string>
     <string name="ranking_title_now">Classement actuel</string>
     <string name="ranking_title_after_round">Classement après le tour %1$d</string>
 
@@ -353,7 +351,6 @@ Mais un email ne peut avoir qu'un seul compte dans l'app : qui veut son propre c
     <string name="apps_soon">Bientôt</string>
     <string name="apps_notice_title">Apps MTS</string>
     <string name="apps_notice_later">Vous les retrouverez plus tard dans le menu Plus, sous Télécharger l'app.</string>
-    <string name="apps_notice_close">Fermer</string>
     <string name="apps_notice_never">Ne plus afficher</string>
     <string name="ranking_hidden_title">Classement masqué jusqu'à la remise des prix</string>
     <string name="ranking_hidden_message">L'organisation garde les résultats secrets et les révélera à la remise des prix.</string>

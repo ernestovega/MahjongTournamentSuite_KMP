@@ -294,7 +294,6 @@
     <string name="preg_title_waiting">Лист ожидания (%1$d)</string>
     <string name="preg_me">%1$s (вы)</string>
     <string name="preg_without_team">Пока без команды</string>
-    <string name="preg_close">Закрыть</string>
     <string name="preg_done_pending">Мы отправили ссылку на %1$s.\nОткройте её, чтобы подтвердить регистрацию.\nЕсли письма нет, проверьте папку «Спам».</string>
     <string name="preg_done_place">Вы зарегистрированы, место %1$d.\nМы отправили письмо со ссылкой для управления регистрацией.</string>
     <string name="preg_done_waiting">Мест нет.\nВы номер %1$d в листе ожидания. Освободившееся место сразу получает первый в листе, и ему приходит письмо.</string>
@@ -342,7 +341,6 @@
     <string name="summary_share_error">Не удалось поделиться изображением.</string>
     <string name="ranking_now">Сейчас</string>
     <string name="ranking_share_title">Поделиться рейтингом</string>
-    <string name="ranking_close">Закрыть</string>
     <string name="ranking_title_now">Текущий рейтинг</string>
     <string name="ranking_title_after_round">Рейтинг после раунда %1$d</string>
 
@@ -361,7 +359,6 @@
     <string name="apps_soon">Скоро</string>
     <string name="apps_notice_title">Приложения MTS</string>
     <string name="apps_notice_later">Позже их можно найти в меню «Ещё», в пункте «Скачать приложение».</string>
-    <string name="apps_notice_close">Закрыть</string>
     <string name="apps_notice_never">Больше не показывать</string>
     <string name="ranking_hidden_title">Рейтинг скрыт до награждения</string>
     <string name="ranking_hidden_message">Организаторы держат результаты в секрете и откроют их на награждении.</string>

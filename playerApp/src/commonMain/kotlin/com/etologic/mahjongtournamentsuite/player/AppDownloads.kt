@@ -48,12 +48,12 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppTextButton
 import com.etologic.mahjongtournamentsuite.presentation.components.AppTopBarButton
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.CopiedValue
 import com.etologic.mahjongtournamentsuite.presentation.components.CopyableText
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.ScreenColumn
 import com.etologic.mahjongtournamentsuite.presentation.components.ScrollableColumnWithScrollbar
@@ -80,7 +80,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.apps_ios_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_linux_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_detail
 import mahjongtournamentsuite.playerapp.generated.resources.apps_mac_intel_detail
-import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_close
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_later
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_never
 import mahjongtournamentsuite.playerapp.generated.resources.apps_notice_title
@@ -755,7 +754,7 @@ fun AppsTopBarButton() {
     )
 }
 
-/** The dialog of the apps that "Get the app" opens, over every screen. Close closes it; it has no "Don't show again". */
+/** The dialog of the apps that "Get the app" opens, over every screen. Its cross closes it; it has no "Don't show again". */
 @Composable
 fun AppsDialog() {
     val apps = LocalWebApps.current ?: return
@@ -765,7 +764,7 @@ fun AppsDialog() {
 
 /**
  * The notice of the apps on the list of tournaments of the web: the apps, their links, and where to find them later.
- * Close hides it until the next visit, "Don't show again" for good. It waits for the notice of the AI translations.
+ * Its cross hides it until the next visit, "Don't show again" for good. It waits for the notice of the AI translations.
  */
 @Composable
 fun AppsNotice() {
@@ -776,7 +775,7 @@ fun AppsNotice() {
 
 /**
  * The dialog of [AppsNotice] and of [AppsDialog]. [onClose] gets true for "Don't show again". [requested] is true when
- * "Get the app" opened it: then it has only Close, without "Don't show again" or where to find the apps later.
+ * "Get the app" opened it: then it has only its cross, without "Don't show again" or where to find the apps later.
  */
 @Composable
 internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, onClose: (forever: Boolean) -> Unit) {
@@ -791,32 +790,30 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
     TrackedDialog(if (requested) "Apps" else "AppsNotice") {
         AlertDialog(
             onDismissRequest = { close(false) },
-            title = { MtsDialogTitle(stringResource(Res.string.apps_notice_title)) },
+            // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+            title = { ClosableDialogTitle(stringResource(Res.string.apps_notice_title), onClose = { close(false) }) },
             text = {
                 ScrollableColumnWithScrollbar(
                     inDialog = true,
                     state = rememberScrollState(),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp),
                     verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+                    // The padding of the dialog goes under the end, inside the scroll: its fading edge reaches the bottom edge.
+                    contentPadding = PaddingValues(bottom = MtsDialogPadding),
                 ) {
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val twoColumns = maxWidth >= TWO_COLUMNS_MIN_WIDTH * 2 * LocalDensity.current.fontScale
                         CompositionLocalProvider(LocalCompactApps provides true, LocalAppsInTwoColumns provides twoColumns) { AppList(device) }
                     }
-                    // The buttons scroll with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
-                    // With only Close, the padding of the dialog goes under it, inside the scroll (Ernesto, 14-dic-2026: it
-                    // touched the bottom edge); with "Don't show again", under the text that follows.
-                    MtsDialogButtons(Modifier.padding(bottom = if (requested) MtsDialogPadding else 0.dp)) {
-                        DebouncedButton(onClick = { close(false) }) { ButtonText(stringResource(Res.string.apps_notice_close)) }
-                        if (!requested) {
+                    // "Don't show again" scrolls with the apps (Ernesto, 29-nov-2026), so the list has the whole dialog.
+                    // "Get the app" opens it with no button at all.
+                    if (!requested) {
+                        MtsDialogButtons {
                             AppTextButton(onClick = { close(true) }) { ButtonText(stringResource(Res.string.apps_notice_never)) }
                         }
-                    }
-                    if (!requested) {
                         Text(
                             stringResource(Res.string.apps_notice_later),
-                            // The padding of the dialog, inside the scroll: its fading edge reaches the bottom edge.
-                            modifier = Modifier.fillMaxWidth().padding(bottom = MtsDialogPadding),
+                            modifier = Modifier.fillMaxWidth(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,

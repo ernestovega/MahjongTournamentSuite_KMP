@@ -711,7 +711,6 @@ Den första som fungerar vinner</string>
     <string name="draw_swap_flow_stuck">Länge utan förbättring?</string>
     <string name="draw_swap_flow_shake">Några slumpvisa byten</string>
     <string name="draw_swap_flow_limit">Tills den längsta tiden</string>
-    <string name="close">Stäng</string>
     <string name="draw_blocks_title">Tredje fallet: fler omgångar än som ryms utan upprepning</string>
     <string name="draw_blocks_intro">Varje omgång möter en spelare 3 nya motståndare, så de nya motståndarna tar slut: med 16 spelare ryms till exempel 5 omgångar utan att någon möter samma motståndare två gånger. Med fler omgångar lottar appen i block.</string>
     <string name="draw_blocks_how">• Ett block har så många omgångar som ryms utan upprepning med det antalet spelare. Med lag en omgång mindre.

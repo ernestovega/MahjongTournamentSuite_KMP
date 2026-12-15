@@ -712,7 +712,6 @@ Gana el primero que sale bien</string>
     <string name="draw_swap_flow_stuck">¿Mucho rato sin mejorar?</string>
     <string name="draw_swap_flow_shake">Unos cambios al azar</string>
     <string name="draw_swap_flow_limit">Hasta el tiempo máximo</string>
-    <string name="close">Cerrar</string>
     <string name="draw_blocks_title">Tercer caso: más rondas de las que caben sin repetir</string>
     <string name="draw_blocks_intro">En cada ronda un jugador se enfrenta a 3 rivales nuevos, así que los rivales nuevos se acaban: con 16 jugadores, por ejemplo, caben 5 rondas sin que nadie repita rival. Con más rondas, la app sortea por bloques.</string>
     <string name="draw_blocks_how">• Un bloque tiene tantas rondas como caben sin repetir con ese número de jugadores. Con equipos, una ronda menos.

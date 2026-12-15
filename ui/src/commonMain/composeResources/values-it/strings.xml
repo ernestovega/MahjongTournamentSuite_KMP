@@ -712,7 +712,6 @@ Vince la prima che riesce</string>
     <string name="draw_swap_flow_stuck">Molto tempo senza migliorare?</string>
     <string name="draw_swap_flow_shake">Qualche scambio a caso</string>
     <string name="draw_swap_flow_limit">Fino al tempo massimo</string>
-    <string name="close">Chiudi</string>
     <string name="draw_blocks_title">Terzo caso: più turni di quanti ne entrano senza ripetere</string>
     <string name="draw_blocks_intro">A ogni turno un giocatore incontra 3 nuovi avversari, quindi i nuovi avversari finiscono: con 16 giocatori, per esempio, entrano 5 turni senza che nessuno ripeta un avversario. Con più turni, l’app sorteggia a blocchi.</string>
     <string name="draw_blocks_how">• Un blocco ha tanti turni quanti ne entrano senza ripetere con quel numero di giocatori. Con le squadre, un turno in meno.

@@ -712,7 +712,6 @@ La première qui marche gagne</string>
     <string name="draw_swap_flow_stuck">Longtemps sans progrès ?</string>
     <string name="draw_swap_flow_shake">Quelques échanges au hasard</string>
     <string name="draw_swap_flow_limit">Jusqu’au temps maximum</string>
-    <string name="close">Fermer</string>
     <string name="draw_blocks_title">Troisième cas : plus de manches qu’il n’en tient sans répétition</string>
     <string name="draw_blocks_intro">À chaque manche, un joueur rencontre 3 nouveaux adversaires, donc les nouveaux adversaires s’épuisent : avec 16 joueurs, par exemple, 5 manches tiennent sans que personne ne retrouve un adversaire. Avec plus de manches, l’app tire au sort par blocs.</string>
     <string name="draw_blocks_how">• Un bloc a autant de manches qu’il en tient sans répétition avec ce nombre de joueurs. Avec des équipes, une manche de moins.

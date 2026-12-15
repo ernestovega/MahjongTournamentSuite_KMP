@@ -47,6 +47,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.AppErrorDialo
 import com.etologic.mahjongtournamentsuite.presentation.components.AppScaffold
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonsInContent
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.FieldTitlesAbove
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusHighlightContainer
 import com.etologic.mahjongtournamentsuite.presentation.components.FocusedButton
@@ -89,7 +90,6 @@ import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_r
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_role
 import mahjongtournamentsuite.adminapp.generated.resources.account_permissions_save_as_role
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.perm_accounts_changeEmaId
 import mahjongtournamentsuite.adminapp.generated.resources.perm_accounts_changeEmail
 import mahjongtournamentsuite.adminapp.generated.resources.perm_accounts_createPlayer
@@ -494,7 +494,13 @@ internal fun RoleEditorDialog(
                         draft.id == null -> stringResource(Res.string.role_new)
                         else -> stringResource(Res.string.role_edit)
                     }
-                    if (draft.readOnly) MtsDialogTitleWithInfo(title, stringResource(Res.string.roles_standard_info)) else MtsDialogTitle(title)
+                    // A standard role is only to read: the cross of its title closes it, with no Close button (Ernesto,
+                    // 2026-12-15). A role being edited keeps its Cancel.
+                    if (draft.readOnly) {
+                        ClosableDialogTitle(title, onClose = onDismiss, info = stringResource(Res.string.roles_standard_info), enabled = !saving)
+                    } else {
+                        MtsDialogTitle(title)
+                    }
                 },
                 text = {
                     ScrollableColumnWithScrollbar(state = rememberScrollState(), modifier = Modifier.heightIn(max = 560.dp), inDialog = true) {
@@ -552,8 +558,8 @@ internal fun RoleEditorDialog(
                                     ) { ButtonText(stringResource(Res.string.role_delete)) }
                                 }
                             }
-                            FocusedTextButton(onClick = onDismiss, enabled = !saving) {
-                                ButtonText(stringResource(if (draft.readOnly) Res.string.close else Res.string.cancel))
+                            if (!draft.readOnly) {
+                                FocusedTextButton(onClick = onDismiss, enabled = !saving) { ButtonText(stringResource(Res.string.cancel)) }
                             }
                         }
                     }

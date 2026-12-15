@@ -16,6 +16,7 @@ import com.etologic.mahjongtournamentsuite.player.e2e.clickButton
 import com.etologic.mahjongtournamentsuite.player.e2e.openTournament
 import com.etologic.mahjongtournamentsuite.player.e2e.waitForNoText
 import com.etologic.mahjongtournamentsuite.player.e2e.waitForText
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -69,8 +70,8 @@ class DesktopShareRankingTest : PlayerE2eTest() {
     @Test
     fun closeLeavesWithoutAFile() = e2e {
         openShare()
-        // The buttons are at the end of the preview.
-        c.onNode(hasText("Close") and hasClickAction() and hasAnyAncestor(hasTestTag("ranking-share-dialog"))).performScrollTo().performClick()
+        // The cross of the title closes it.
+        c.onNode(hasTestTag(DIALOG_CLOSE_TAG)).performClick()
         c.waitForNoText("Share the ranking")
         check(png() == null) { "Close saved a file" }
     }

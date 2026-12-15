@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.presentation.components
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +73,13 @@ fun AlertDialog(
     }
     val content: (@Composable () -> Unit)? = when {
         text == null -> null
+        // Closed by the cross of its title, with no buttons: the content takes their space, and the padding of the
+        // dialog goes under it inside the scroll, so the fading edge reaches the bottom edge (Ernesto, 15-dic-2026).
+        confirmButton === NoDialogButtons && dismissButton == null -> if (textScrolls) {
+            { Box(Modifier.intoButtonSpace()) { text() } }
+        } else {
+            { Box(Modifier.intoButtonSpace()) { Column(Modifier.dialogVerticalScroll().padding(bottom = MtsDialogPadding)) { text() } } }
+        }
         // With the buttons inside the content, the space that Material keeps under the text for them goes to the content.
         confirmButton === ButtonsInContent && dismissButton == null -> {
             { Box(Modifier.intoButtonSpace()) { text() } }
@@ -106,6 +114,14 @@ fun AlertDialog(
  * edge of the dialog. The buttons keep that padding under them, inside the scroll.
  */
 val ButtonsInContent: @Composable () -> Unit = {}
+
+/**
+ * The confirm slot of a dialog without buttons, closed by the cross of its title ([ClosableDialogTitle]):
+ * `confirmButton = NoDialogButtons`. Its content takes the space of the buttons and reaches the bottom edge of the
+ * dialog. A text that scrolls by itself ([textScrolls]) ends with [MtsDialogPadding] inside its scroll; any other
+ * text gets the scroll and that padding from the dialog.
+ */
+val NoDialogButtons: @Composable () -> Unit = {}
 
 /** The frames a dialog waits for its content to focus a control of its own. */
 private const val DIALOG_FOCUS_FRAMES = 3

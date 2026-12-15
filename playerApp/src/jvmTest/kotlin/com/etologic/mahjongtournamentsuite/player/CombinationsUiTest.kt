@@ -23,6 +23,7 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
+import com.etologic.mahjongtournamentsuite.presentation.components.DIALOG_CLOSE_TAG
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import java.util.Locale
 import kotlin.test.AfterTest
@@ -76,7 +77,7 @@ class CombinationsUiTest {
         // The three examples of the Green Book, with what they combine with.
         onAllNodesWithTag(COMBINATION_EXAMPLE_TAG).assertCountEquals(3)
         onNodeWithText("Combined with Half Flush.").assertExists()
-        onNodeWithText("Close").performClick()
+        onNodeWithTag(DIALOG_CLOSE_TAG).performClick()
         onNodeWithTag(COMBINATION_DIALOG_TAG).assertDoesNotExist()
     }
 
@@ -85,10 +86,10 @@ class CombinationsUiTest {
         setContent { MtsTheme(useDarkTheme = false) { CombinationsScreen(rememberNavController()) } }
         onNodeWithTag(COMBINATIONS_SEARCH_TAG).performTextInput("big four")
         onNodeWithText("Big four winds").performClick()
-        // The last example does not fit: it shows after a scroll, and the Close button stays on screen.
+        // The last example does not fit: it shows after a scroll, and the cross that closes it stays on screen.
         onNodeWithText("Combined with Half Flush.").assertIsNotDisplayed()
         onNodeWithText("Combined with Half Flush.").performScrollTo().assertIsDisplayed()
-        onNodeWithText("Close").assertIsDisplayed()
+        onNodeWithTag(DIALOG_CLOSE_TAG).assertIsDisplayed()
     }
 
     @Test

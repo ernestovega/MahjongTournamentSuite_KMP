@@ -3,8 +3,10 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.material3.AlertDialogDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.AppCreditsDialog
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadding
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
 import com.etologic.mahjongtournamentsuite.presentation.components.TileGroupsRow
 import com.etologic.mahjongtournamentsuite.presentation.components.TileNotation
@@ -81,7 +83,6 @@ import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
 import mahjongtournamentsuite.playerapp.generated.resources.Res
 import mahjongtournamentsuite.playerapp.generated.resources.allStringResources
-import mahjongtournamentsuite.playerapp.generated.resources.combinations_close
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_credits
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_empty
 import mahjongtournamentsuite.playerapp.generated.resources.combinations_examples
@@ -96,7 +97,6 @@ import mahjongtournamentsuite.playerapp.generated.resources.filter_search_label
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedButton as Button
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedIconButton as IconButton
 import com.etologic.mahjongtournamentsuite.presentation.components.DebouncedTextButton as TextButton
 
@@ -576,15 +576,19 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                 shape = AlertDialogDefaults.shape,
                 color = AlertDialogDefaults.containerColor,
             ) {
-                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        stringResource(combination.name),
-                        Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        textAlign = TextAlign.Center,
-                    )
+                // No padding at the bottom: the scroll and its fading edge reach the bottom edge of the dialog.
+                Column(Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+                    ClosableDialogTitle(onClose = onDismiss) {
+                        Text(
+                            stringResource(combination.name),
+                            Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     Column(
-                        Modifier.weight(1f, fill = false).dialogVerticalScroll(),
+                        Modifier.weight(1f, fill = false).dialogVerticalScroll().padding(bottom = MtsDialogPadding),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Text(
@@ -621,10 +625,6 @@ internal fun CombinationDialog(combination: Combination, onDismiss: () -> Unit) 
                             )
                             combination.examples.forEach { example -> CombinationExampleView(example) }
                         }
-                    }
-                    // Like every one-button dialog: the button filled and centered (Ernesto, 2026-12-01).
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.combinations_close)) }
                     }
                 }
             }

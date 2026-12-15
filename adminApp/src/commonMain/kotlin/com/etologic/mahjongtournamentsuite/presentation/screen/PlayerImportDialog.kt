@@ -1,6 +1,7 @@
 package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
+import com.etologic.mahjongtournamentsuite.presentation.components.ClosableDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.DialogBackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -74,6 +75,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogPadd
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
+import com.etologic.mahjongtournamentsuite.presentation.components.NoDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.appFocusGroup
 import com.etologic.mahjongtournamentsuite.presentation.components.dialogFullBleed
 import com.etologic.mahjongtournamentsuite.presentation.components.scrollIndicators
@@ -94,7 +96,6 @@ import com.etologic.mahjongtournamentsuite.presentation.util.toUiText
 import kotlinx.coroutines.launch
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.cancel
-import mahjongtournamentsuite.adminapp.generated.resources.close
 import mahjongtournamentsuite.adminapp.generated.resources.email
 import mahjongtournamentsuite.adminapp.generated.resources.id
 import mahjongtournamentsuite.adminapp.generated.resources.import_apply_count
@@ -295,13 +296,10 @@ fun PlayerImportDialog(
             AlertDialog(
                 onDismissRequest = onDismiss,
                 modifier = Modifier.appFocusGroup(),
-                title = { MtsDialogTitle(stringResource(Res.string.import_done_title)) },
+                // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
+                title = { ClosableDialogTitle(stringResource(Res.string.import_done_title), onClose = onDismiss) },
                 text = { ImportResultContent(current.result) },
-                confirmButton = {
-                    MtsDialogButtons {
-                        Button(onClick = onDismiss) { ButtonText(stringResource(Res.string.close)) }
-                    }
-                },
+                confirmButton = NoDialogButtons,
             )
         }
     }

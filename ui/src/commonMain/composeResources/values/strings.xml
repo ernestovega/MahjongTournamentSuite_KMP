@@ -712,7 +712,6 @@ The first one that works wins</string>
     <string name="draw_swap_flow_stuck">Long with no progress?</string>
     <string name="draw_swap_flow_shake">A few random swaps</string>
     <string name="draw_swap_flow_limit">Until the time limit</string>
-    <string name="close">Close</string>
     <string name="draw_blocks_title">Third case: more rounds than fit without repeats</string>
     <string name="draw_blocks_intro">Each round a player meets 3 new rivals, so the new rivals run out: 16 players, for example, can play 5 rounds without anyone meeting the same rival twice. With more rounds, the app draws in blocks.</string>
     <string name="draw_blocks_how">• A block has as many rounds as fit without repeats for that number of players. With teams, one round less.
