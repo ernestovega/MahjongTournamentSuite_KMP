@@ -49,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ListItemMotio
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
+import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardStyle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsRoundTabs
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSearchBox
@@ -181,8 +182,11 @@ internal fun PlayerListCard(row: PlayerListRow, onClick: () -> Unit) {
     MtsCard(
         onClick = onClick,
         modifier = Modifier.entrance().fillMaxWidth(),
-        border = if (row.mine) MtsCardDefaults.ownBorder() else null,
+        // The own line is filled with the green of a selected item, as the own line of the ranking (Ernesto, 15-dic-2026).
+        containerColor = if (row.mine) MtsTheme.colors.selection else MtsCardDefaults.containerColor(MtsCardStyle.Raised),
+        contentColor = if (row.mine) colors.onPrimary else colors.onSurface,
     ) {
+        val soft = if (row.mine) colors.onPrimary else colors.onSurfaceVariant
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -193,13 +197,13 @@ internal fun PlayerListCard(row: PlayerListRow, onClick: () -> Unit) {
                 // The names of the players are always bold, on two lines when they are long.
                 NameText(row.name)
                 row.team?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             row.position?.let {
-                Text(stringResource(Res.string.player_position, it), style = MaterialTheme.typography.labelLarge.inTextFont(), color = colors.onSurfaceVariant)
+                Text(stringResource(Res.string.player_position, it), style = MaterialTheme.typography.labelLarge.inTextFont(), color = soft)
             }
-            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant)
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = soft)
         }
     }
 }

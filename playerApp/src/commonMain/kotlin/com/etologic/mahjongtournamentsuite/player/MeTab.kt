@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.LocalFabClearance
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsCard
-import com.etologic.mahjongtournamentsuite.presentation.components.MtsCardDefaults
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.PlayerStandingCard
@@ -131,7 +130,7 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun TeamCard(view: PlayerTournamentView, teamId: Int, onOpen: () -> Unit) {
     val row = view.rankings.teams.firstOrNull { it.teamId == teamId }
-    MtsCard(onClick = onOpen, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(), border = MtsCardDefaults.ownBorder()) {
+    MtsCard(onClick = onOpen, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
             Text(stringResource(Res.string.me_team), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

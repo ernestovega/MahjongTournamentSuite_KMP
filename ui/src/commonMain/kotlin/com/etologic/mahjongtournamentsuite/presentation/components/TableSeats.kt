@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -679,7 +680,14 @@ private fun SeatCardFrame(
     if (filled) {
         MtsCard(frameModifier, containerColor = MaterialTheme.colorScheme.primaryContainer) { content() }
     } else {
-        MtsCard(frameModifier, border = if (seat.isMine) MtsCardDefaults.ownBorder() else MtsCardDefaults.outlinedBorder()) { content() }
+        // The others have a thin border only in dark mode, where the card is close to the page; in light mode the white
+        // card stands out on its own (Ernesto, 15-dic-2026).
+        val border = when {
+            seat.isMine -> MtsCardDefaults.ownBorder()
+            MaterialTheme.colorScheme.surface.luminance() < 0.5f -> MtsCardDefaults.outlinedBorder()
+            else -> MtsCardDefaults.tileBorder()
+        }
+        MtsCard(frameModifier, border = border) { content() }
     }
 }
 
