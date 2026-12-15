@@ -253,18 +253,6 @@ fun BigNumber(
     }
 }
 
-/**
- * The section line between a [StatGrid] and what follows it ([gridAbove]) or comes before it. A [BigNumber] keeps md
- * of padding and the room of its big digits inside its faint box, which the eye does not see as a border, so the line
- * gets that much more room on the other side: the empty space looks the same above and below (Ernesto, 14-dic-2026;
- * measured by the separator check of the screenshots).
- */
-@Composable
-internal fun StatGridDivider(gridAbove: Boolean) {
-    val beside = MtsTheme.spacing.md + MtsTheme.spacing.sm
-    MtsSectionDivider(Modifier.padding(top = if (gridAbove) 0.dp else beside, bottom = if (gridAbove) beside else MtsTheme.spacing.sm))
-}
-
 /** A count with its share of the played hands. */
 internal fun count(value: Int, of: Int): String = if (of > 0) "$value (${(value * 100.0 / of).roundToInt()}%)" else value.toString()
 
@@ -459,7 +447,7 @@ internal fun OverviewCard(statistics: PlayerStatistics, modifier: Modifier) {
             BigNumber(stringResource(Res.string.stat_hands), if (hasHands) statistics.handsPlayed.toString() else EMPTY)
         }
         if (hasHands) {
-            StatGridDivider(gridAbove = true)
+            MtsSectionDivider(Modifier.padding(vertical = 8.dp))
             HandOutcomes(statistics, 300.dp)
         }
     }

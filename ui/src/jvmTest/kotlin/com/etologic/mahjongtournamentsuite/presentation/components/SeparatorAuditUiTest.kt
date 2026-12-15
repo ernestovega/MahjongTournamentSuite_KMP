@@ -65,6 +65,11 @@ class SeparatorAuditUiTest {
 
     @Test
     fun aSeparatorWithNothingOnOneSideIsNotCompared() {
-        assertEquals(emptyList(), findings { Text("Above"); MtsDivider() })
+        val found =
+            findings {
+                Text("Above")
+                MtsDivider()
+            }
+        assertEquals(emptyList(), found)
     }
 }
