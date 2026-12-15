@@ -46,7 +46,12 @@ every window (the screen, its dialogs, menus and popups) it looks for
 - texts squeezed by a column with no room left (shown in part or not at all),
 - short words (8 letters or fewer, such as "2nd", "2025", "Yes") broken in two lines,
 - numbers cut, ended with "…" or broken in two lines (numbers always show whole), also a date or a year at the end of
-  a longer text that ends with "…".
+  a longer text that ends with "…",
+- separators (`MtsDivider` and `MtsSectionDivider`, marked with `MtsSeparator`) with more empty space on one side than
+  on the other (`SeparatorAudit.kt`, 14-dic-2026: the space around a separator is always symmetric). It measures the
+  picture, from the line to the first pixel that is not background, over the whole width of the line; more
+  than 3 dp of difference is a finding (a side with no text, icon or
+  button within 64 dp is not compared): `"<text above>" | "<text below>" (separator not centred)`.
 
 In one variant of each screenshot (the desktop, or else the first light one at normal size in English) it also presses
 Tab through the window on top (`KeyboardAudit.kt`, 13-dic-2026) and reports

@@ -426,7 +426,9 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                     SummaryDetail(stringResource(if (open) Res.string.preg_open_detail else Res.string.preg_closed_detail))
                 }
                 if (settings != null) {
-                    MtsDivider()
+                    // A small detail ends the row above and a big text starts the next one, which keeps more room over its
+                    // letters: xs more above keeps the line in the middle (Ernesto, 14-dic-2026).
+                    MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
                     SummaryRow(stringResource(Res.string.preg_places_label), compact) {
                         val max = settings.maxPlayers
                         Text(
@@ -442,7 +444,7 @@ private fun RegistrationSummaryCard(settings: RegistrationSettings?) {
                         )
                     }
                     settings.closesOn?.let { closesOn ->
-                        MtsDivider()
+                        MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
                         SummaryRow(stringResource(Res.string.preg_closes_label), compact) {
                             Text(stringResource(Res.string.preg_closes_until, formatLocalizedDate(closesOn)), style = MaterialTheme.typography.bodyLarge)
                         }

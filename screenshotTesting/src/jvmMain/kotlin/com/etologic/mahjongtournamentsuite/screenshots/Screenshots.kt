@@ -180,9 +180,14 @@ private fun ComposeUiTest.auditUx(name: String, variant: Variant, variants: List
     if (name in notAudited) return
     // A component drawn on its own sits in a screen that scrolls in the app, so the window edge does not count there.
     val component = variants === componentVariants || variants === componentDialogVariants
-    val found = findUnreachableContent(ignoreWindowEdgeOfContent = component).map { it.key } +
-        (if (variant == keyboardVariant(variants)) findKeyboardProblems() else emptyList())
+    val separators = findUnevenSeparators()
     val variantName = variant.fileName.removeSuffix(".png")
+    // The sizes of each uneven separator, which the key leaves out, to see how far off it is.
+    val sizes = File("build/outputs/ux-audit/$name/$variantName.separators.log")
+    if (separators.isEmpty()) sizes.delete() else sizes.apply { parentFile.mkdirs() }.writeText(separators.joinToString("\n", postfix = "\n"))
+    val found = findUnreachableContent(ignoreWindowEdgeOfContent = component).map { it.key } +
+        separators.map { it.key } +
+        (if (variant == keyboardVariant(variants)) findKeyboardProblems() else emptyList())
     val file = File("build/outputs/ux-audit/$name/$variantName.txt")
     // A clean screenshot leaves no file, also when an earlier run left one.
     if (found.isEmpty()) {
@@ -194,7 +199,7 @@ private fun ComposeUiTest.auditUx(name: String, variant: Variant, variants: List
     val fresh = found.filter { "$name/$variantName: $it" !in auditBaseline }
     if (fresh.isNotEmpty() && auditFails) {
         throw AssertionError(
-            "Content cut, squeezed or broken, or out of reach of the keyboard, in ${variant.fileName} (${fresh.size}), see UxAudit.kt and KeyboardAudit.kt:\n" + fresh.joinToString("\n") { "  - $it" },
+            "Content cut, squeezed or broken, a separator not centred, or out of reach of the keyboard, in ${variant.fileName} (${fresh.size}), see UxAudit.kt, SeparatorAudit.kt and KeyboardAudit.kt:\n" + fresh.joinToString("\n") { "  - $it" },
         )
     }
 }

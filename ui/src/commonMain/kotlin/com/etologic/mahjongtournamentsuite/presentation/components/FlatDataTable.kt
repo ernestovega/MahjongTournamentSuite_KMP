@@ -211,8 +211,8 @@ fun DataTableRow(
 }
 
 @Composable
-fun DataTableDivider() {
-    MtsDivider()
+fun DataTableDivider(modifier: Modifier = Modifier) {
+    MtsDivider(modifier)
 }
 
 data class RowActionMenuItem(

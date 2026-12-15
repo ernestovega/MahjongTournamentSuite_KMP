@@ -13,7 +13,6 @@ import com.etologic.mahjongtournamentsuite.player.chooseImageFile
 import com.etologic.mahjongtournamentsuite.player.e2e.E2eAccounts
 import com.etologic.mahjongtournamentsuite.player.e2e.PlayerE2eTest
 import com.etologic.mahjongtournamentsuite.player.e2e.clickButton
-import com.etologic.mahjongtournamentsuite.player.e2e.clickLastButton
 import com.etologic.mahjongtournamentsuite.player.e2e.openTournament
 import com.etologic.mahjongtournamentsuite.player.e2e.waitForNoText
 import com.etologic.mahjongtournamentsuite.player.e2e.waitForText

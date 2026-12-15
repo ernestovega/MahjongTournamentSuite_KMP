@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
@@ -26,7 +28,7 @@ fun MtsDivider(
     modifier: Modifier = Modifier,
     color: Color = MtsDividerDefaults.lineColor(),
 ) {
-    Canvas(modifier.fillMaxWidth().height(MtsDividerDefaults.LineHeight)) {
+    Canvas(modifier.fillMaxWidth().height(MtsDividerDefaults.LineHeight).semantics { this[MtsSeparator] = Unit }) {
         val dp = 1.dp.toPx()
         val y = size.height / 2
         val fade = MtsDividerDefaults.LineFade
@@ -52,7 +54,7 @@ fun MtsSectionDivider(
     color: Color = MtsDividerDefaults.lineColor(),
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    Canvas(modifier.fillMaxWidth().height(MtsDividerDefaults.Height)) {
+    Canvas(modifier.fillMaxWidth().height(MtsDividerDefaults.Height).semantics { this[MtsSeparator] = Unit }) {
         val dp = 1.dp.toPx()
         val width = size.width
         val y = size.height / 2
@@ -71,6 +73,12 @@ fun MtsSectionDivider(
         drawCircle(dot, 1.2f * dp, Offset(middle + gap + 3 * dp, y))
     }
 }
+
+/**
+ * Marks [MtsDivider] and [MtsSectionDivider], so the UX audit of the screenshots finds them and checks that the space
+ * above each one is the same as the space below (Ernesto, 14-dic-2026: always symmetric).
+ */
+val MtsSeparator = SemanticsPropertyKey<Unit>("MtsSeparator")
 
 /** The values of [MtsDivider] and [MtsSectionDivider]. */
 object MtsDividerDefaults {

@@ -371,7 +371,9 @@ private fun OrganizersCard(organizers: List<TournamentOrganizer>) {
     val openWebsite = rememberOpenLink(TelemetryLink.ORGANIZER_WEBSITE)
     InfoCard(stringResource(Res.string.info_organizers), Icons.Default.Groups) {
         organizers.forEachIndexed { index, organizer ->
-            if (index > 0) MtsSectionDivider() // The diamond reads well between the organizers (Ernesto, 2026-12-12).
+            // The diamond reads well between the organizers (Ernesto, 2026-12-12). The website above ends in the empty
+            // band of its link button, so the line gets as much room below (always symmetric, Ernesto 14-dic-2026).
+            if (index > 0) MtsSectionDivider(Modifier.padding(bottom = MtsTheme.spacing.lg))
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,

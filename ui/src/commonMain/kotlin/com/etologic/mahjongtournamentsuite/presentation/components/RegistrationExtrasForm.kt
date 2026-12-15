@@ -237,6 +237,8 @@ private fun SummaryLine(label: String, value: String, bold: Boolean = false, mod
 @Composable
 fun RegistrationExtrasTotal(feeCents: Long?, currency: String, fields: List<RegistrationExtra>, answers: Map<String, RegistrationExtraAnswer>) {
     val total = RegistrationExtras.totalCents(feeCents, fields, answers) ?: return
-    MtsDivider()
+    // The field above ends with its border, the total under it starts with letters that keep room over them: xs more
+    // above keeps the line in the middle (Ernesto, 14-dic-2026).
+    MtsDivider(Modifier.padding(top = MtsTheme.spacing.xs))
     SummaryLine(stringResource(Res.string.extras_total), money(total, currency), bold = true, modifier = Modifier.testTag("extras-form-total"))
 }

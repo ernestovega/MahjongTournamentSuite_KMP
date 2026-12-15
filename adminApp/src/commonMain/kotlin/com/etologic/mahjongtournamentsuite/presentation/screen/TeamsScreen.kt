@@ -426,7 +426,9 @@ fun TeamsScreen(
                                 Spacer(Modifier.width(96.dp))
                             }
                         }
-                        DataTableDivider()
+                        // A team row is as tall as its players, with its name in the middle: sm more over the line keeps
+                        // it in the middle of the titles and the first name (Ernesto, 14-dic-2026).
+                        DataTableDivider(Modifier.padding(top = MtsTheme.spacing.sm))
                         LazyColumnWithScrollbar(
                             state = listState,
                             // The list reaches the edges of the window, so its shadows take the whole width; the margins go inside.
