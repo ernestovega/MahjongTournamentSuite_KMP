@@ -53,6 +53,14 @@ class TableSeatsUiTest {
     }
 
     @Test
+    fun thePrevalentWindChangesEveryFourHands() {
+        assertEquals(List(4) { SeatWind.EAST }, (1..4).map { prevalentWind(it) })
+        assertEquals(List(4) { SeatWind.SOUTH }, (5..8).map { prevalentWind(it) })
+        assertEquals(List(4) { SeatWind.WEST }, (9..12).map { prevalentWind(it) })
+        assertEquals(List(4) { SeatWind.NORTH }, (13..16).map { prevalentWind(it) })
+    }
+
+    @Test
     fun showsSeatsAndDifferences() = runComposeUiTest {
         var opened: Int? = null
         setContent {
@@ -63,6 +71,7 @@ class TableSeatsUiTest {
                         handNumber = 5,
                         centerLabel = "Hand\n5/16",
                         showPoints = false,
+                        centerWind = SeatWind.SOUTH,
                         onPlayerClick = { opened = it },
                     )
                 }
