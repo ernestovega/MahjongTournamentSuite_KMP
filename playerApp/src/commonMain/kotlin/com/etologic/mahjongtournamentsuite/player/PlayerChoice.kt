@@ -21,6 +21,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.NumberAndFlagEdgeTag
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.WindEdgeTag
+import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
@@ -56,6 +57,50 @@ internal fun PlayerChoiceButton(
     ) { topInset ->
         ChoiceSurface(selected, Modifier, onClick, topInset = topInset) { ink ->
             NameText(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.inTextFont(), color = ink)
+        }
+    }
+}
+
+/**
+ * A player who already has a seat in the seats dialog: the same card as [PlayerChoiceButton], with the number and the
+ * flag on its top edge, but it is no button: no border, a soft grey face, the wind of the seat in green before the name
+ * and a smaller name, so it is clear at a glance which players are still to choose (Ernesto, 2026-12-15: "the format of
+ * the chosen seats is very ugly next to the others, keep them clearly different").
+ */
+@Composable
+internal fun SeatedPlayerCard(
+    slot: Int,
+    name: String,
+    country: String?,
+    wind: SeatWind,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    EdgeTagged(
+        modifier = modifier.fillMaxWidth(),
+        startTags = { NumberAndFlagEdgeTag(slot, country) },
+    ) { topInset ->
+        MtsCard(modifier = Modifier.fillMaxWidth(), style = MtsCardStyle.Tile) {
+            Row(
+                Modifier.padding(
+                    start = MtsTheme.spacing.lg,
+                    end = MtsTheme.spacing.lg,
+                    top = MtsTheme.spacing.sm + topInset,
+                    bottom = MtsTheme.spacing.sm,
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.md),
+            ) {
+                // The wind scales with the font (WindIcon), so it keeps its place next to a big name.
+                WindIcon(wind, size = 24.dp, tint = colors.primary)
+                NameText(
+                    name,
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge.inTextFont(),
+                    color = colors.onSurfaceVariant,
+                    emphasized = false,
+                )
+            }
         }
     }
 }

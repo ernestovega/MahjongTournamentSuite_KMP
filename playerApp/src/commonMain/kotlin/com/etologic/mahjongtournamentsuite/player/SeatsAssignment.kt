@@ -27,7 +27,6 @@ import com.etologic.mahjongtournamentsuite.presentation.components.ButtonText
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogButtons
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsDialogTitle
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsSectionDivider
-import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SeatWind
 import com.etologic.mahjongtournamentsuite.presentation.components.WindIcon
 import com.etologic.mahjongtournamentsuite.presentation.components.label
@@ -130,19 +129,19 @@ internal fun SeatsAssignment(
                             }
                         }
                     }
-                    // The seats already set grow below the names, above the buttons of the dialog.
-                    if (picks.isNotEmpty() && !complete) MtsSectionDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.xs))
-                    // A block in the middle, its lines on the left, with only the icon of the wind: the icon says it
-                    // (Ernesto, 2026-11-25).
-                    if (picks.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                            picks.forEachIndexed { index, slot ->
-                                // The wind with its name, then the player (UX review for older players, 5-dic-2026).
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                                    WindIcon(SeatWind.entries[index], size = 20.dp)
-                                    NameText(view.nameOf(slot), emphasized = false)
-                                }
-                            }
+                    // The seats already set grow below the names, above the buttons of the dialog, with the same air
+                    // above and below the line (Ernesto, 2026-12-15: "add air above and below that separator").
+                    if (picks.isNotEmpty() && !complete) MtsSectionDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.md))
+                    // Each seat set is a quiet card, not a button: the wind in green, the name, and the number and the
+                    // flag on its edge as in the cards to choose (Ernesto, 2026-12-15).
+                    picks.forEachIndexed { index, slot ->
+                        key("seat-$index") {
+                            SeatedPlayerCard(
+                                slot = slot,
+                                name = view.nameOf(slot),
+                                country = view.players[slot]?.country,
+                                wind = SeatWind.entries[index],
+                            )
                         }
                     }
                 }
