@@ -696,8 +696,10 @@ internal fun ColumnScope.ChooseContent(
         }
         item(key = "leave") {
             Column(verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm)) {
-                // As over the people who come: sm more above keeps the line in the middle.
-                MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm))
+                // As over the people who come: sm more above keeps the line in the middle. Under the waiting list
+                // the last row already ends in the empty band of its box.
+                val afterWaitingList = adding && tournament.registration != null
+                MtsSectionDivider(Modifier.padding(top = if (afterWaitingList) 0.dp else MtsTheme.spacing.sm))
                 SectionTitle(stringResource(Res.string.pc_leave_people))
                 MarkedStatus(current, form.chosen.size)
                 if (isTeams) Hint(stringResource(Res.string.pc_leave_people_teams))

@@ -7,10 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -112,8 +112,7 @@ class TableListUiTest {
     }
 
     /** The header of round [round] in the list, not its tab on top (the rounds are tabs since 14-dic-2026). */
-    private fun ComposeUiTest.roundHeader(round: Int) =
-        onNode(hasText("Round $round") and !SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
+    private fun ComposeUiTest.roundHeader(round: Int) = onNode(hasText("Round $round") and !SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
 
     /** A short swipe on the list, so its scrollbar shows. The clock then waits for the test, so it does not hide again. */
     private fun ComposeUiTest.showTheScrollbar() {

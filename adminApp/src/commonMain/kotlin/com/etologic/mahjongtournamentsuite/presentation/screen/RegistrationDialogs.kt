@@ -190,7 +190,9 @@ internal fun RegistrationEditDialog(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
                         )
                         if (settings.extras.isNotEmpty()) {
-                            MtsSectionDivider(Modifier.padding(vertical = MtsTheme.spacing.xs))
+                            // The field above ends at its border, the title below keeps room over its letters: sm over
+                            // the line and xs under it keep it in the middle (Ernesto, 14-dic-2026: always symmetric).
+                            MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.sm, bottom = MtsTheme.spacing.xs))
                             RegistrationExtrasForm(
                                 fields = settings.extras,
                                 answers = extras,

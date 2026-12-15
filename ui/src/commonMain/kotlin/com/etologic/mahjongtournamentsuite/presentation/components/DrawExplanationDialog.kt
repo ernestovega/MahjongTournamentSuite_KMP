@@ -88,7 +88,9 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                         )
                         MethodTitle(stringResource(Res.string.draw_help_first_title))
-                        DrawFlowDiagram(Modifier.fillMaxWidth().padding(vertical = 8.dp))
+                        // The diagrams keep an empty margin of their own under the drawing: no more padding under them
+                        // keeps the line below in the middle (Ernesto, 14-dic-2026: always symmetric).
+                        DrawFlowDiagram(Modifier.fillMaxWidth().padding(top = 8.dp))
                         MtsDivider()
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_help_how))
                         HelpSection(stringResource(Res.string.draw_help_rules_title), stringResource(Res.string.draw_help_rules))
@@ -101,7 +103,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        DrawSwapFlowDiagram(Modifier.fillMaxWidth().padding(vertical = 8.dp))
+                        DrawSwapFlowDiagram(Modifier.fillMaxWidth().padding(top = 8.dp))
                         MtsDivider()
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_backup_how))
                         HelpSection(stringResource(Res.string.draw_backup_time_title), stringResource(Res.string.draw_backup_time))
@@ -113,7 +115,7 @@ fun DrawExplanationDialog(onDismiss: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        DrawBlocksFlowDiagram(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("drawBlocksDiagram"))
+                        DrawBlocksFlowDiagram(Modifier.fillMaxWidth().padding(top = 8.dp).testTag("drawBlocksDiagram"))
                         MtsDivider()
                         HelpSection(stringResource(Res.string.draw_help_how_title), stringResource(Res.string.draw_blocks_how))
                         Spacer(Modifier.testTag("drawExplanationEnd"))
