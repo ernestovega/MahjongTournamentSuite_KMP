@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -173,11 +171,7 @@ fun SupportForm(
                         modifier = Modifier.fillMaxWidth(),
                         buttonModifier = Modifier.fillMaxWidth(),
                     ) {
-                        if (busy) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        } else {
-                            ButtonText(stringResource(Res.string.support_send))
-                        }
+                        BusyButtonText(stringResource(Res.string.support_send), busy = busy)
                     }
                 }
             }
