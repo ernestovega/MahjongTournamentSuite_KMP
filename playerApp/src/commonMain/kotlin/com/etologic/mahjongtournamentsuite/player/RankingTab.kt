@@ -103,6 +103,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.opensInNewTab
 import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRouteFor
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
@@ -680,7 +681,7 @@ private fun RankingLine(row: RankingRow, narrow: Boolean = false) {
                     if (row.chipChicken) ChickenIcon()
                     Text(
                         row.chip,
-                        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized(),
+                        style = MaterialTheme.typography.headlineSmall.inTextFont().emphasized().holdingTitle(),
                         color = ink,
                         maxLines = 1,
                         softWrap = false,
@@ -781,7 +782,7 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
             Modifier
                 .fillMaxWidth()
                 // The own place has the green border of the own seat.
-                .then(if (row.mine) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium) else Modifier)
+                .then(if (row.mine) Modifier.border(MtsCardDefaults.ownBorder(), MaterialTheme.shapes.medium) else Modifier)
                 .padding(horizontal = MtsTheme.spacing.xs, vertical = MtsTheme.spacing.sm),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.xxs),
@@ -827,7 +828,8 @@ private fun RankingPodiumPlace(row: RankingRow, place: Int, onPlayerClick: (Int)
                     1 -> MaterialTheme.typography.headlineLarge
                     2 -> MaterialTheme.typography.headlineSmall
                     else -> MaterialTheme.typography.titleLarge
-                }.inTextFont().emphasized(),
+                    // With big letters the three grow together, the first as a title (Ernesto, 2026-12-15).
+                }.inTextFont().emphasized().holdingTitle(alongWith = MaterialTheme.typography.headlineLarge),
                 textAlign = TextAlign.Center,
             )
             // The score under the points, smaller, on the step too (Ernesto, 2026-12-14).

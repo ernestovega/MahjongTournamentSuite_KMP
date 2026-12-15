@@ -69,6 +69,7 @@ import com.etologic.mahjongtournamentsuite.presentation.telemetry.LocalTelemetry
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.TrackedDialog
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -405,7 +406,7 @@ private fun FeaturedApp(platform: AppPlatform, version: String?, macIntelUrl: St
         verticalArrangement = Arrangement.spacedBy(MtsTheme.spacing.sm),
     ) {
         Icon(painterResource(platform.icon), contentDescription = null, modifier = Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(platform.title(), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(platform.title(), style = MaterialTheme.typography.headlineSmall.holdingTitle(), textAlign = TextAlign.Center)
         platform.options(version, macIntelUrl).forEachIndexed { index, option ->
             option.detail?.let {
                 Text(
@@ -438,7 +439,7 @@ private fun CompactFeaturedApp(platform: AppPlatform, version: String?, macIntel
             // Only the name (the Mac has a line over each of its buttons), and its version under it when the apps have
             // different ones.
             Column {
-                Text(platform.title(), style = MaterialTheme.typography.titleLarge)
+                Text(platform.title(), style = MaterialTheme.typography.titleLarge.holdingTitle())
                 if (LocalVersionsAsSubtitle.current) version?.takeIf { AppDownloads.url(platform) != null }?.let { VersionSubtitle(it) }
             }
         }
@@ -874,11 +875,25 @@ internal fun AppsNoticeDialog(device: AppPlatform?, requested: Boolean = false, 
             onDismissRequest = { close(false) },
             // The cross of the title closes it, with no Close button (Ernesto, 2026-12-15).
             title = {
-                ClosableDialogTitle(onClose = { close(false) }) {
-                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
-                        AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                Column(Modifier.fillMaxWidth()) {
+                    ClosableDialogTitle(onClose = { close(false) }) {
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            MtsDialogTitle(stringResource(Res.string.apps_notice_title), Modifier.fillMaxWidth())
+                            AppVersionsUnderTitle(LocalWebApps.current?.versions.orEmpty())
+                        }
                     }
+                    // A line with its diamond under the title (Ernesto, 15-dic-2026). The space under it is the gap of the dialog and the top of the
+                    // app of the device, whose name sits lower without its version under it, and over it the title ends with
+                    // its letters or with the version under it: as SeparatorAudit measures it, these even it out.
+                    val published = LocalWebApps.current?.versions.orEmpty()
+                    val groups = versionGroups(published).size
+                    val nameWithVersion = device != null && groups > 1 && published[device] != null && AppDownloads.url(device) != null
+                    val extra = when {
+                        groups == 1 -> 0.dp
+                        nameWithVersion -> MtsTheme.spacing.xs
+                        else -> MtsTheme.spacing.sm
+                    }
+                    MtsSectionDivider(Modifier.padding(top = MtsTheme.spacing.lg + extra))
                 }
             },
             text = {

@@ -98,6 +98,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.opening
 import com.etologic.mahjongtournamentsuite.presentation.navigation.openingEach
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDateRange
@@ -434,7 +435,7 @@ private fun RoundHeader(roundId: Int, start: String?) {
             Modifier.align(Alignment.CenterVertically).padding(end = 8.dp),
             maxLines = 1,
             softWrap = false,
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             color = colors.onSurface,
         )
         if (start != null) {
@@ -560,7 +561,7 @@ internal fun TableSummaryCard(
                             seat.score.ifBlank { "-" },
                             // At least 48 dp, so the scores line up; wider with a big system text, so "-266" is not cut.
                             Modifier.widthIn(min = 48.dp),
-                            style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
+                            style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle(),
                             color = ink,
                             textAlign = TextAlign.End,
                             maxLines = 1,

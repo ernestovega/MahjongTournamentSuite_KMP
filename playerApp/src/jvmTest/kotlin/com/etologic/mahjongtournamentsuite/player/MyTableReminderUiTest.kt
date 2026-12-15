@@ -3,6 +3,7 @@ package com.etologic.mahjongtournamentsuite.player
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -10,6 +11,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runComposeUiTest
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -74,16 +79,32 @@ class MyTableReminderUiTest {
 
     private var nav: NavHostController? = null
 
-    private fun ComposeUiTest.show(storage: SessionStateStorage?) = setContent {
+    /** The lifecycle of the app, to send it to the background and back. */
+    private val owner = object : LifecycleOwner {
+        val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
+        override val lifecycle: Lifecycle get() = registry
+    }
+
+    private fun ComposeUiTest.toBackgroundAndBack() {
+        runOnIdle { owner.registry.currentState = Lifecycle.State.STARTED }
+        runOnIdle { owner.registry.currentState = Lifecycle.State.RESUMED }
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.waitForTheDialog() = waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag(MY_TABLE_REMINDER_TAG).assertExists() }.isSuccess }
+
+    private fun ComposeUiTest.show(storage: SessionStateStorage?, start: Any = TournamentsRoute) = setContent {
         KoinApplication(application = { modules(module { factory { MyTableReminderPresenter(repositoryInPlay()) } }) }) {
             MtsTheme(useDarkTheme = false) {
                 val navController = rememberNavController().also { nav = it }
                 Box(Modifier.fillMaxSize()) {
-                    NavHost(navController, startDestination = TournamentsRoute) {
+                    NavHost(navController, startDestination = start) {
                         composable<TournamentsRoute> { Text("Tournament list") }
                         composable<TableRoute> { entry -> Text("Table ${entry.toRoute<TableRoute>().tableId}") }
                     }
-                    MyTableReminder(navController, storage)
+                    CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                        MyTableReminder(navController, storage)
+                    }
                 }
             }
         }
@@ -159,6 +180,77 @@ class MyTableReminderUiTest {
         waitForIdle()
         onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
         kotlin.test.assertTrue("t/2" in HandledReminders(null))
+    }
+
+    @Test
+    fun onTheTableOfAnotherPlayerTheReminderShows() = runComposeUiTest {
+        // The player looks at table 1. The own table is the 2.
+        show(MemoryStorage(), start = TableRoute("t", 2, 1))
+
+        waitForTheDialog()
+        onNodeWithText("Table 2 · Round 2").assertExists()
+        onNodeWithText("Later").performClick()
+        waitForIdle()
+        // The button to the own table stays on the table of the other player.
+        onNodeWithTag(MY_TABLE_BUTTON_TAG).assertExists()
+        onNodeWithTag(MY_TABLE_BUTTON_TAG).performClick()
+        waitForIdle()
+        onNodeWithText("Table 2").assertExists()
+        onNodeWithTag(MY_TABLE_BUTTON_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun backToTheFrontTheClosedReminderShowsAgain() = runComposeUiTest {
+        val storage = MemoryStorage()
+        show(storage)
+
+        waitForTheDialog()
+        onNodeWithText("Later").performClick()
+        waitForIdle()
+        onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
+
+        toBackgroundAndBack()
+        waitForTheDialog()
+        onNodeWithText("Started 20 minutes ago").assertExists()
+    }
+
+    @Test
+    fun backToTheFrontOnTheTableOfAnotherPlayerTheReminderShowsAgain() = runComposeUiTest {
+        show(MemoryStorage())
+
+        waitForTheDialog()
+        onNodeWithText("Later").performClick()
+        waitForIdle()
+        runOnIdle { nav!!.navigate(TableRoute("t", 2, 1)) }
+        waitForIdle()
+        onNodeWithText("Table 1").assertExists()
+        onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
+
+        toBackgroundAndBack()
+        waitForTheDialog()
+        onNodeWithText("Table 2 · Round 2").assertExists()
+    }
+
+    @Test
+    fun backToTheFrontOnTheOwnTableTheReminderDoesNotShow() = runComposeUiTest {
+        val storage = MemoryStorage()
+        show(storage)
+
+        waitForTheDialog()
+        onNodeWithText("Go to my table").performClick()
+        waitForIdle()
+        onNodeWithText("Table 2").assertExists()
+
+        toBackgroundAndBack()
+        waitForIdle()
+        onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
+        // Going back from the own table does not bring the dialog either: the player was at the table.
+        runOnIdle { nav!!.popBackStack() }
+        waitForIdle()
+        onNodeWithText("Tournament list").assertExists()
+        onNodeWithTag(MY_TABLE_REMINDER_TAG).assertDoesNotExist()
+        onNodeWithTag(MY_TABLE_BUTTON_TAG).assertExists()
+        kotlin.test.assertEquals("t/2", storage.values["handledTableReminders"])
     }
 
     @Test

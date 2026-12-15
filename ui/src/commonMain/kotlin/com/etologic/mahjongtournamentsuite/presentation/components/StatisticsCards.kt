@@ -189,7 +189,7 @@ internal fun CardTitle(
     text: String,
     modifier: Modifier = Modifier,
     info: String? = null,
-    style: TextStyle = MaterialTheme.typography.headlineMedium,
+    style: TextStyle = MaterialTheme.typography.headlineMedium.holdingTitle(),
     bottomGap: Dp = 12.dp,
 ) {
     // A title grows with the letters only to a quarter more than the body text, so at 200 % it does not take the

@@ -65,6 +65,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.rememberTemplate
@@ -175,7 +176,7 @@ internal fun PlayerDetailContent(
                 Text(
                     player?.let { "${it.firstName.trim()} ${it.lastName.trim()}" } ?: stringResource(Res.string.not_assigned),
                     // The name in the text font, as in the list: the display font of the titles reads badly in a name.
-                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized(),
+                    style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle(),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )

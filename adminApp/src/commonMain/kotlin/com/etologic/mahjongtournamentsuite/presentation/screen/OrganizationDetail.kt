@@ -46,6 +46,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.forItem
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.account
@@ -173,7 +174,7 @@ private fun OrganizationHeader(organization: Organization, details: String) {
         OrganizationLogo(organization, size = 120.dp)
         Text(
             organization.name,
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )

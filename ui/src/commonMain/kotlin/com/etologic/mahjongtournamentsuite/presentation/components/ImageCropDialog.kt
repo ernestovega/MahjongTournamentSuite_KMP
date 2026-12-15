@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -138,11 +137,7 @@ fun ImageCropDialog(
                             )
                         },
                     ) {
-                        if (isCropping) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        } else {
-                            ButtonText(stringResource(Res.string.crop_use))
-                        }
+                        BusyButtonText(stringResource(Res.string.crop_use), busy = isCropping)
                     }
 
                     FocusedTextButton(enabled = !isCropping, onClick = onDismiss) {

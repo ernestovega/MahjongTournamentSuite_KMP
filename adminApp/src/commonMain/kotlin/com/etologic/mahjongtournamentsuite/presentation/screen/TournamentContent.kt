@@ -71,6 +71,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrol
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.bigLetters
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import mahjongtournamentsuite.adminapp.generated.resources.Res
 import mahjongtournamentsuite.adminapp.generated.resources.preview_tournament
@@ -507,7 +508,7 @@ private fun TableChip(
                 Text(
                     text = label,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else LocalContentColor.current,
-                    style = MaterialTheme.typography.titleLarge.emphasized(),
+                    style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
                     maxLines = 1,
                 )
                 StatusIconWithTooltip(status = status)

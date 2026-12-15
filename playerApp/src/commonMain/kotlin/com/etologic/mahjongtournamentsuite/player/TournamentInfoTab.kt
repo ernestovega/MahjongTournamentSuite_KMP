@@ -76,6 +76,7 @@ import com.etologic.mahjongtournamentsuite.presentation.navigation.screenRoute
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.rememberOpenLink
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatLocalizedDate
@@ -447,7 +448,7 @@ private fun InfoCard(
                     title,
                     // A long title goes to a second line, never smaller: the weight lets it wrap beside the icon.
                     Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.titleLarge.emphasized(),
+                    style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
                     color = accent ?: Color.Unspecified,
                     textAlign = TextAlign.Center,
                 )

@@ -33,6 +33,7 @@ import com.etologic.mahjongtournamentsuite.domain.usecase.SharedTable
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasizedIf
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.formatPoints
@@ -239,7 +240,7 @@ private fun CompareValue(value: String, compare: Int, modifier: Modifier) {
         value,
         modifier.wholeWidth(),
         softWrap = false,
-        style = MaterialTheme.typography.titleLarge.inTextFont().emphasizedIf(compare > 0),
+        style = MaterialTheme.typography.titleLarge.inTextFont().emphasizedIf(compare > 0).holdingTitle(),
         color = when {
             compare > 0 -> MtsTheme.colors.gain
             compare < 0 -> MaterialTheme.colorScheme.error
@@ -275,7 +276,7 @@ private fun TablePlace(position: Int, points: Double, modifier: Modifier) {
                 Modifier.size(24.dp.withTextScale()),
                 tint = MtsTheme.colors.position(position, MaterialTheme.colorScheme.error),
             )
-            Text(position.toString(), style = MaterialTheme.typography.titleLarge.inTextFont().emphasized())
+            Text(position.toString(), style = MaterialTheme.typography.titleLarge.inTextFont().emphasized().holdingTitle())
         }
         Text(
             pluralStringResource(Res.plurals.points_short, if (points == 1.0) 1 else 2, formatPoints(points)),

@@ -32,6 +32,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.FocusedOutlin
 import com.etologic.mahjongtournamentsuite.presentation.components.MtsScrollbar
 import com.etologic.mahjongtournamentsuite.presentation.components.verticalScrollWithIndicators
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
 import com.etologic.mahjongtournamentsuite.presentation.theme.rememberThemeController
 import mahjongtournamentsuite.ui.generated.resources.Res
@@ -115,7 +116,7 @@ internal fun ConsentScreen(onAnswer: (Boolean) -> Unit, initiallyShowDetails: Bo
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(Res.string.consent_title), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(Res.string.consent_title), style = MaterialTheme.typography.headlineSmall.holdingTitle())
                 Text(stringResource(Res.string.consent_message), style = MaterialTheme.typography.bodyLarge)
                 FocusedTextButton(
                     onClick = { showDetails = !showDetails },

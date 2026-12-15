@@ -49,6 +49,7 @@ import com.etologic.mahjongtournamentsuite.presentation.components.NameText
 import com.etologic.mahjongtournamentsuite.presentation.components.SectionCard
 import com.etologic.mahjongtournamentsuite.presentation.theme.MtsTheme
 import com.etologic.mahjongtournamentsuite.presentation.theme.emphasized
+import com.etologic.mahjongtournamentsuite.presentation.theme.holdingTitle
 import com.etologic.mahjongtournamentsuite.presentation.theme.inTextFont
 import com.etologic.mahjongtournamentsuite.presentation.theme.withTextScale
 import com.etologic.mahjongtournamentsuite.presentation.util.asString
@@ -307,7 +308,7 @@ private fun HandsTotalsRow(totals: SeatTextValues, wide: Boolean, seatNames: Lis
         Text(
             text = stringResource(Res.string.total_scores),
             modifier = Modifier.weight(HandSummaryWeight),
-            style = MaterialTheme.typography.titleLarge.emphasized(),
+            style = MaterialTheme.typography.titleLarge.emphasized().holdingTitle(),
         )
         Spacer(Modifier.width(SigmaColumnWidth))
         listOf(totals.east, totals.south, totals.west, totals.north).forEach { value ->
@@ -359,7 +360,7 @@ internal fun HandSummaryTitleAction(editor: TableManagerEditorState, otherTables
             if (chickenHandCount > 0) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     ChickenIcon(contentDescription = stringResource(Res.string.chicken_hands))
-                    Text("$chickenHandCount", style = MaterialTheme.typography.titleLarge.inTextFont())
+                    Text("$chickenHandCount", style = MaterialTheme.typography.titleLarge.inTextFont().holdingTitle())
                 }
             }
             bestHands.forEach { (score, winnerId) ->
@@ -367,7 +368,7 @@ internal fun HandSummaryTitleAction(editor: TableManagerEditorState, otherTables
                 val place = tournamentScores.count { it > score } + 1
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     BestHandIcon(place, contentDescription = stringResource(Res.string.tournament_best_hand_n, place))
-                    Text("$score", style = MaterialTheme.typography.titleLarge.inTextFont())
+                    Text("$score", style = MaterialTheme.typography.titleLarge.inTextFont().holdingTitle())
                     winnerId?.let {
                         Text(
                             "#$it",

@@ -2,6 +2,7 @@ package com.etologic.mahjongtournamentsuite.presentation.screen
 
 import com.etologic.mahjongtournamentsuite.domain.model.AppError
 import com.etologic.mahjongtournamentsuite.domain.model.AppResult
+import com.etologic.mahjongtournamentsuite.domain.model.ConflictCode
 import com.etologic.mahjongtournamentsuite.domain.model.ControlMode
 import com.etologic.mahjongtournamentsuite.domain.model.MatchEndMode
 import com.etologic.mahjongtournamentsuite.domain.model.ROUND_HAS_HANDS
@@ -13,6 +14,8 @@ import com.etologic.mahjongtournamentsuite.domain.model.Tournament
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryEvent
 import com.etologic.mahjongtournamentsuite.domain.telemetry.TelemetryParam
 import com.etologic.mahjongtournamentsuite.presentation.telemetry.RecordingTelemetry
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,6 +143,83 @@ class RoundTimerControllerTest {
         controller.dismissRefusal()
         assertNull(controller.state.value.closePrevious)
         assertNull(controller.state.value.refusal)
+    }
+
+    /** Round 1 over with open tables: the Play of round 2 asks to close them first. */
+    private suspend fun askToClosePrevious(): Pair<FakeTournamentRepository, RoundTimerController> {
+        val (repository, controller) = setup(initialRound = 2)
+        repository.roundClocks = listOf(RoundClock(roundId = 1, startedAtMs = repository.serverNowMs - 200 * minute))
+        repository.startRefusal = { _, action ->
+            if (action.closePrevious) null else AppError.Conflict("open", code = ConflictCode.PREVIOUS_ROUND_OPEN_TABLES, args = listOf("1", "3", "true"))
+        }
+        controller.refresh()
+        controller.selectRound(2)
+        controller.play()
+        assertEquals(1, controller.state.value.closePrevious?.roundId)
+        return repository to controller
+    }
+
+    @Test
+    fun closeThemAndStartKeepsItsQuestionOpenUntilTheServerAnswers() = runTest {
+        val (repository, controller) = askToClosePrevious()
+        val gate = CompletableDeferred<Unit>()
+        repository.clockGate = gate
+
+        val press = launch { controller.startClosingPrevious() }
+        testScheduler.runCurrent()
+        assertEquals(true, controller.state.value.closePrevious?.closing)
+        // A second press and Cancel do nothing while the request is on its way.
+        val second = launch { controller.startClosingPrevious() }
+        controller.dismissClosePrevious()
+        testScheduler.runCurrent()
+        assertEquals(true, controller.state.value.closePrevious?.closing)
+
+        gate.complete(Unit)
+        press.join()
+        second.join()
+        assertNull(controller.state.value.closePrevious)
+        assertEquals(listOf(2 to (RoundClockAction.Start(closePrevious = true) as RoundClockAction)), repository.clockActions)
+        assertTrue(controller.state.value.isRunning)
+    }
+
+    @Test
+    fun aFailedCloseThemAndStartStaysInItsQuestionWithTheError() = runTest {
+        val (repository, controller) = askToClosePrevious()
+        repository.clockError = AppError.Network
+
+        controller.startClosingPrevious()
+
+        val ask = controller.state.value.closePrevious
+        assertEquals(false, ask?.closing)
+        assertEquals(AppError.Network, ask?.failure)
+        // Never sent again in the background: the organizer presses again or cancels.
+        assertFalse(controller.state.value.isOffline)
+        assertFalse(controller.state.value.isStarted)
+
+        repository.clockError = null
+        controller.startClosingPrevious()
+        assertNull(controller.state.value.closePrevious)
+        assertTrue(controller.state.value.isRunning)
+    }
+
+    @Test
+    fun theConfirmedResetKeepsItsQuestionUntilTheServerAnswers() = runTest {
+        val (repository, controller) = setup()
+        controller.refresh()
+        controller.play()
+        repository.roundsWithHands = setOf(1)
+        controller.reset()
+        val gate = CompletableDeferred<Unit>()
+        repository.clockGate = gate
+
+        val press = launch { controller.reset(force = true) }
+        testScheduler.runCurrent()
+        assertTrue(controller.state.value.confirmReset)
+
+        gate.complete(Unit)
+        press.join()
+        assertFalse(controller.state.value.confirmReset)
+        assertNull(controller.state.value.clock)
     }
 
     @Test
