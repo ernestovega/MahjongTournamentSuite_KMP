@@ -129,18 +129,20 @@ internal fun SeatsAssignment(
                             }
                         }
                     }
-                    // The seats already set grow below the names, above the buttons of the dialog, with the same air
-                    // above and below the line (Ernesto, 2026-12-15: "add air above and below that separator").
-                    if (picks.isNotEmpty() && !complete) MtsSectionDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.md))
-                    // Each seat set is a quiet card, not a button: the wind in green, the name, and the number and the
-                    // flag on its edge as in the cards to choose (Ernesto, 2026-12-15).
-                    picks.forEachIndexed { index, slot ->
+                    // The four seats are always there below the line, with the same air above and below it (Ernesto,
+                    // 2026-12-15): each pick fills its seat, so nothing moves and the seat being asked shows its place.
+                    if (!complete) MtsSectionDivider(modifier = Modifier.padding(vertical = MtsTheme.spacing.md))
+                    // Each seat is a quiet card, not a button: the wind, the name, and the number and the flag on its
+                    // edge as in the cards to choose (Ernesto, 2026-12-15).
+                    SeatWind.entries.forEachIndexed { index, wind ->
                         key("seat-$index") {
+                            val slot = picks.getOrNull(index)
                             SeatedPlayerCard(
+                                wind = wind,
                                 slot = slot,
-                                name = view.nameOf(slot),
-                                country = view.players[slot]?.country,
-                                wind = SeatWind.entries[index],
+                                name = slot?.let { view.nameOf(it) },
+                                country = slot?.let { view.players[it]?.country },
+                                current = index == picks.size,
                             )
                         }
                     }
